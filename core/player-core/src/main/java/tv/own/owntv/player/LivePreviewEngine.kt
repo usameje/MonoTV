@@ -21,7 +21,6 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
-import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,8 +32,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -51,40 +48,22 @@ import tv.own.owntv.player.LivePreviewPolicies.CONTENT_FAILURE_LIMIT
 import tv.own.owntv.player.LivePreviewPolicies.DECODER_EXHAUSTED_REASON
 import tv.own.owntv.player.LivePreviewPolicies.DECODER_REBUILD_DELAY_MS
 import tv.own.owntv.player.LivePreviewPolicies.FAIRPLAY_REASON
-import tv.own.owntv.player.LivePreviewPolicies.FLAP_LIMIT
-import tv.own.owntv.player.LivePreviewPolicies.FLAP_MIN_PROGRESS_MS
-import tv.own.owntv.player.LivePreviewPolicies.FLAP_WINDOW_MS
-import tv.own.owntv.player.LivePreviewPolicies.FREEZE_TIMEOUT_MS
 import tv.own.owntv.player.LivePreviewPolicies.FRESH_SURFACE_WAIT_MS
-import tv.own.owntv.player.LivePreviewPolicies.FROZEN_LIMIT
 import tv.own.owntv.player.LivePreviewPolicies.HANGING_ON_SURFACE_MS
 import tv.own.owntv.player.LivePreviewPolicies.HANGING_ON_ZAP_MS
-import tv.own.owntv.player.LivePreviewPolicies.HEALTHY_MS
-import tv.own.owntv.player.LivePreviewPolicies.HEALTH_LOG_EVERY
 import tv.own.owntv.player.LivePreviewPolicies.HLS_DEADLINE_MISSES_TO_RECONNECT
 import tv.own.owntv.player.LivePreviewPolicies.HLS_TIMESTAMP_ALIGN_TIMEOUT_MS
-import tv.own.owntv.player.LivePreviewPolicies.HTTP_TOO_MANY_REQUESTS
 import tv.own.owntv.player.LivePreviewPolicies.LIVE_CONNECT_TIMEOUT_MS
 import tv.own.owntv.player.LivePreviewPolicies.LOW_RAM_TARGET_BYTES
-import tv.own.owntv.player.LivePreviewPolicies.MAX_PROVIDER_BACKOFFS
 import tv.own.owntv.player.LivePreviewPolicies.MAX_RECONNECTS
 import tv.own.owntv.player.LivePreviewPolicies.MAX_RETIRED
 import tv.own.owntv.player.LivePreviewPolicies.MAX_VOLUME
-import tv.own.owntv.player.LivePreviewPolicies.MIN_PROVIDER_SENTENCE
-import tv.own.owntv.player.LivePreviewPolicies.NO_VIDEO_TIMEOUT_MS
-import tv.own.owntv.player.LivePreviewPolicies.OPEN_STUCK_POLLS
 import tv.own.owntv.player.LivePreviewPolicies.PICTURE_SETTLE_MS
-import tv.own.owntv.player.LivePreviewPolicies.PREROLL_MIN_GROWTH_MS
-import tv.own.owntv.player.LivePreviewPolicies.PREROLL_OPEN_GRACE_MS
-import tv.own.owntv.player.LivePreviewPolicies.PREROLL_POLL_MS
-import tv.own.owntv.player.LivePreviewPolicies.PREROLL_STUCK_POLLS
 import tv.own.owntv.player.LivePreviewPolicies.PROGRESSIVE_LIVE_RETRY_MS
-import tv.own.owntv.player.LivePreviewPolicies.PROGRESS_CHECK_MS
 import tv.own.owntv.player.LivePreviewPolicies.RECENT_BYTES_MS
 import tv.own.owntv.player.LivePreviewPolicies.RECONNECT_GIVE_UP_MS
 import tv.own.owntv.player.LivePreviewPolicies.RESPONSE_DEADLINE_MS
 import tv.own.owntv.player.LivePreviewPolicies.SESSION_BUSY_RETRY_MS
-import tv.own.owntv.player.LivePreviewPolicies.SESSION_RELEASE_MS
 import tv.own.owntv.player.LivePreviewPolicies.STALL_MS
 import tv.own.owntv.player.LivePreviewPolicies.SURFACE_WAIT_MS
 import tv.own.owntv.player.LivePreviewPolicies.TARGET_BUFFER_BYTES
@@ -235,6 +214,14 @@ class LivePreviewEngine(
     // a video track, so they never set this.
     private val _noVideoDetected = MutableStateFlow(false)
     val noVideoDetected: StateFlow<Boolean> = _noVideoDetected.asStateFlow()
+    private val _stalledSinceMs = MutableStateFlow<Long?>(null)
+    /** See [PlaybackEngine.stalledSinceMs]. Set when a channel that has played stops, cleared when it plays
+     *  again, is stopped, or ends in an error. */
+    override val stalledSinceMs: StateFlow<Long?> = _stalledSinceMs.asStateFlow()
+    private val _providerBackOff = MutableStateFlow<ProviderBackOff?>(null)
+    override val providerBackOff: StateFlow<ProviderBackOff?> = _providerBackOff.asStateFlow()
+    private val _smoothnessHint = MutableStateFlow(false)
+    override val smoothnessHint: StateFlow<Boolean> = _smoothnessHint.asStateFlow()
     // --- Audio Mode: keep audio playing, release the video surface ---
     private val _audioOnly = MutableStateFlow(false)
     override val audioOnly: StateFlow<Boolean> = _audioOnly.asStateFlow()
@@ -266,7 +253,7 @@ class LivePreviewEngine(
         activeRoute = { activeRoute },
         tune = { tune },
         hwDecodingEnabled = { settingsAndAudio.hwDecodingEnabled },
-        audioWatchdog = { audioWatchdog },
+        audioWatchdog = { healthWatchdogs.audioWatchdog },
         surroundMode = { settingsAndAudio.surroundMode },
         builtLoadControl = { settingsAndAudio.builtLoadControl },
         effectivePrerollSecs = { settingsAndAudio.effectivePrerollSecs() },
@@ -317,10 +304,8 @@ class LivePreviewEngine(
         prefsKey = { trackControls.prefsKey() },
         applyRememberedPrefs = { key, volumeOnly -> trackControls.applyRememberedPrefs(key, volumeOnly) },
         onResetWatchdogsAndReleasePlayer = {
-            audioWatchdog.reset()
-            mainHandler.removeCallbacks(stallWatchdog)
-            mainHandler.removeCallbacks(progressWatchdog)
-            mainHandler.removeCallbacks(healthyReset)
+            healthWatchdogs.audioWatchdog.reset()
+            healthWatchdogs.cancelStallProgressHealthy()
             letPlayerGo()
         },
         onReplayAfterSettingChange = { url, wasMuted, meta, ua, preroll, headers ->
@@ -352,7 +337,7 @@ class LivePreviewEngine(
         subtitleOn = { _subtitleOn },
         audioUnsupported = { _audioUnsupported },
         videoQualities = { _videoQualities },
-        audioWatchdog = { audioWatchdog },
+        audioWatchdog = { healthWatchdogs.audioWatchdog },
         isMuted = { settingsAndAudio.muted },
         builtTunneled = { settingsAndAudio.builtTunneled },
         prefSubLang = { settingsAndAudio.prefSubLang },
@@ -362,38 +347,54 @@ class LivePreviewEngine(
         ensureQualityPick = { settingsAndAudio.ensureQualityPick(it) },
     )
 
+    private val liveProviderBackOff: LiveProviderBackOff = LiveProviderBackOff(
+        context = context,
+        player = { player },
+        mainHandler = { mainHandler },
+        currentUrl = { currentUrl },
+        currentTune = { tune },
+        state = { _state },
+        isPlaying = { _isPlaying },
+        buffering = { _buffering },
+        error = { _error },
+        errorInfo = { _errorInfo },
+        providerBackOff = { _providerBackOff },
+        onCancelOpenWatchdog = { healthWatchdogs.cancelOpenWatchdog() },
+        onShowReopening = ::showReopening,
+        onReopenLater = ::reopenLater,
+        onReopen = ::reopen,
+    )
+
+    private val healthWatchdogs: LiveHealthWatchdogs = LiveHealthWatchdogs(
+        context = context,
+        connectivity = connectivity,
+        settingsScope = { settingsAndAudio.settingsScope },
+        player = { player },
+        mainHandler = { mainHandler },
+        currentUrl = { currentUrl },
+        currentMeta = { _currentMeta },
+        currentTune = { tune },
+        state = { _state },
+        buffering = { _buffering },
+        error = { _error },
+        errorInfo = { _errorInfo },
+        stalledSinceMs = { _stalledSinceMs },
+        audioOnly = { _audioOnly },
+        noVideoDetected = { _noVideoDetected },
+        smoothnessHint = { _smoothnessHint },
+        startBuffer = startBuffer,
+        pulse = { pulse },
+        liveStreamInfo = { liveStreamInfo },
+        settingsAndAudio = { settingsAndAudio },
+        onReconnect = { reason, immediate -> reconnect(reason, immediate = immediate) },
+        onFailLoad = { reason -> failLoad(reason) },
+        onRebuildDecoderAndRetry = ::rebuildDecoderAndRetry,
+        onRebuildDecoderAndSurface = ::rebuildDecoderAndSurface,
+    )
+
     init {
         settingsAndAudio.startCollectors()
-    }
-
-    /**
-     * Watches this engine's audio output for "accepted the format then played silence" and for a sink
-     * that keeps underrunning. Polled from [progressWatchdog] — the tick that already runs whenever a
-     * channel is up — so it adds no timer and cannot outlive the engine.
-     */
-    private val audioWatchdog = AudioWatchdog()
-    /** "Dropping more frames than it shows", also polled from [progressWatchdog]. */
-    private val dropWatch = FrameDropWatch()
-    private val smoothWatch = SmoothnessWatch()
-    private val _smoothnessHint = MutableStateFlow(false)
-    override val smoothnessHint: StateFlow<Boolean> = _smoothnessHint.asStateFlow()
-    /** rendererIndex -> (C.TrackType, ready). Written from analytics callbacks, read by [rendererReadiness]. */
-    private val rendererReady = java.util.concurrent.ConcurrentHashMap<Int, Pair<Int, Boolean>>()
-    /** A one-line "video=false audio=true" summary of [rendererReady], for the stuck-open diagnostics. */
-    private fun rendererReadiness(): String {
-        if (rendererReady.isEmpty()) return "renderers=unreported"
-        return rendererReady.entries.sortedBy { it.key }.joinToString(" ") { (_, v) ->
-            val name = when (v.first) {
-                C.TRACK_TYPE_VIDEO -> "video"; C.TRACK_TYPE_AUDIO -> "audio"; C.TRACK_TYPE_TEXT -> "text"
-                else -> "type${v.first}"
-            }
-            "$name=${v.second}"
-        }
-    }
-    /** Whether a video renderer is ready, from [rendererReady]; null when none has reported. */
-    private fun videoRendererReady(): Boolean? {
-        val video = rendererReady.values.filter { it.first == C.TRACK_TYPE_VIDEO }
-        return if (video.isEmpty()) null else video.any { it.second }
+        healthWatchdogs.startConnectivityObserver()
     }
     private val analytics = object : androidx.media3.exoplayer.analytics.AnalyticsListener {
         override fun onVideoCodecError(eventTime: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, videoCodecError: Exception) {
@@ -491,7 +492,7 @@ class LivePreviewEngine(
             rendererTrackType: Int,
             isRendererReady: Boolean,
         ) {
-            rendererReady[rendererIndex] = rendererTrackType to isRendererReady
+            healthWatchdogs.onRendererReadyChanged(rendererIndex, rendererTrackType, isRendererReady)
         }
 
         override fun onLoadCompleted(
@@ -520,7 +521,7 @@ class LivePreviewEngine(
             if (code == null || wasCanceled) return
             // Checked before the segment filter: the session limit is refused at the *manifest*, because
             // the panel never lets the request through to a stream at all.
-            if (LiveStreamQuirks.isSessionLimit(code)) { noteSessionLimit(loadEventInfo.uri.toString()); return }
+            if (LiveStreamQuirks.isSessionLimit(code)) { liveProviderBackOff.noteSessionLimit(loadEventInfo.uri.toString()); return }
             if (mediaLoadData.dataType != C.DATA_TYPE_MEDIA) return // a bad manifest is a different failure
             if (!activeIsHls || !LiveStreamQuirks.isEdgeRefusal(code)) return
             noteSegmentRefusal(loadEventInfo.uri.toString(), code)
@@ -539,12 +540,6 @@ class LivePreviewEngine(
      *  this moves, so the attempt made *after* a wait gets a full deadline of its own instead of
      *  inheriting the seconds left over from the refused one. */
     val providerBackOffsSpent: Int get() = tune.providerBackOffs
-    private val _stalledSinceMs = MutableStateFlow<Long?>(null)
-    /** See [PlaybackEngine.stalledSinceMs]. Set when a channel that has played stops, cleared when it plays
-     *  again, is stopped, or ends in an error. */
-    override val stalledSinceMs: StateFlow<Long?> = _stalledSinceMs.asStateFlow()
-    private val _providerBackOff = MutableStateFlow<ProviderBackOff?>(null)
-    override val providerBackOff: StateFlow<ProviderBackOff?> = _providerBackOff.asStateFlow()
     /** The tuned channel carries a User-Agent the user configured (per-source or per-channel). An explicit
      *  setting is a decision, so it is never swapped out for the fallback identity below. */
     private var uaIsCustom = false
@@ -623,309 +618,17 @@ class LivePreviewEngine(
         return !window.isPlaceholder && !window.isLive && !window.isDynamic && window.durationUs != androidx.media3.common.C.TIME_UNSET
     }
 
-    private val stallWatchdog = Runnable { reconnect("buffering stalled") }
-    // A STATE_READY on its own is not recovery — a feed that flaps READY→stall→READY every few seconds
-    // used to zero tune.retryCount on each blip, so the ladder never advanced and never gave up. The count is
-    // only cleared once playback has held for [HEALTHY_MS]; any reconnect cancels this.
-    private val healthyReset = Runnable {
-        if (tune.retryCount > 0) LiveDiagnosticsLog.event("playback healthy for ${HEALTHY_MS}ms — reconnect ladder reset")
-        tune.retryCount = 0
-        tune.failingSinceMs = 0L
-        tune.contentFailures = 0
-        tune.frozenHits = 0
-    }
-
-    // Auto-resume after the ladder is spent. The ladder covers ~2 minutes of blind retrying, which is as
-    // far as guessing usefully goes — a longer ladder would only make a genuinely dead provider take
-    // longer to report. Past that we stop guessing and wait to be told: when the network comes back,
-    // resume the channel we were parked on. An outage of any length then recovers by itself, while a
-    // provider outage (network never dropped, so nothing fires here) still surfaces its error.
-    // "Network dropped" includes an outage beyond the local link: with the cable in but the uplink gone,
-    // Android's own validation fails after ~90s (measured) and passes again when the uplink returns, so a
-    // channel parked on "Lost connection" by a long upstream outage resumes here too.
-    init {
-        connectivity.isOnline
-            .onEach { online -> if (online) onNetworkRestored() }
-            .launchIn(settingsAndAudio.settingsScope)
-    }
-
-    /**
-     * The network came back. Only act when a live channel is sitting on the terminal "Lost connection"
-     * state — anything else is either already playing, already recovering, or was stopped on purpose,
-     * and must not be restarted behind the user's back.
-     */
-    private fun onNetworkRestored() {
-        // Still reconnecting rather than given up: the attempt in flight may be stuck behind a connect or
-        // DNS lookup that began while the network was down. Start a fresh one now instead of waiting for
-        // it to time out. (Android only marks a network unvalidated after its own probes fail — ~90s
-        // measured on an upstream outage — so this only ever helps a long one.)
-        if (!tune.gaveUp && tune.hasPlayed && currentUrl != null && !tune.stoppingIntentionally &&
-            _stalledSinceMs.value != null && !tune.reconnectPending
-        ) {
-            LiveDiagnosticsLog.event("network re-validated while reconnecting — retrying now")
-            reconnect("network revalidated", immediate = true)
-            return
-        }
-        if (!tune.gaveUp || tune.terminal || currentUrl == null || !tune.hasPlayed || tune.stoppingIntentionally) return
-        LiveDiagnosticsLog.event("network restored — resuming the channel the ladder gave up on")
-        tune.gaveUp = false
-        tune.retryCount = 0
-        tune.failingSinceMs = 0L // a fresh ladder, timed from this resume — not from the outage that spent the last one
-        _error.value = null; _errorInfo.value = null
-        _state.value = State.LOADING; _buffering.value = true
-        reconnect("network restored")
-    }
-
-    // Silent-freeze watchdog. A live HLS feed can keep ExoPlayer in STATE_READY with the playback CLOCK
-    // still advancing — no buffering event, no onPlayerError — while the video renderer has stopped
-    // producing frames (a provider encoder/codec hiccup, a stale/empty segment, a mid-stream codec change).
-    // That looks exactly like a frozen channel with "nothing happening", and a position-only watchdog misses
-    // it because currentPosition keeps marching with the timeline. So we also tick a counter on every frame
-    // actually rendered to the surface (VideoFrameMetadataListener, wired in build()); if frames stop while
-    // ExoPlayer insists it's playing, the feed is dead → reconnect. Position-stall (a fully dead feed where
-    // even the clock stopped) is kept as a second trigger; audio-only channels have no video frames, so they
-    // rely on that position trigger alone.
-    private val frameCounter = java.util.concurrent.atomic.AtomicInteger(0)
     private var videoRenderer: Renderer? = null
-    // The first rendered frame of a load is also the answer to "how long did this tune take?", so it is
-    // logged with the elapsed time since play(). It is the number the Happy Eyeballs measurement reads.
-    private val firstFrameGate = FirstFrameGate()
-    private val frameListener = VideoFrameMetadataListener { presentationTimeUs, _, _, _ ->
-        frameCounter.incrementAndGet()
-        liveStreamInfo.ptsRate.add(presentationTimeUs)
-        // Latched per tune by the gate, not on the counter: the counter is reset again by the surface-reset
-        // and decoder-rebuild paths within one tune, which logged the same tune twice. The gate also skips
-        // the previous channel's frames that still arrive right after play() on the reused player.
-        firstFrameGate.take()?.let { t ->
-            val now = android.os.SystemClock.elapsedRealtime()
-            // A CH+/− press that led here adds the whole wait the user saw, including the app's zap delay.
-            val sincePress = ZapTiming.sincePress(t.pressAtMs, now)
-            LiveDiagnosticsLog.event("first frame after ${now - t.startedMs}ms${ZapTiming.pressSuffix(sincePress)}")
-        }
-    }
-    private val progressWatchdog = object : Runnable {
-        override fun run() {
-            val p = player
-            // Gate on INTENT to play (playWhenReady && STATE_READY), NOT isPlaying. isPlaying drops to false
-            // during transient playback suppression and brief internal stalls WITHOUT entering STATE_BUFFERING
-            // or STATE_ERROR — and the old gate then reset the freeze counter every poll, so a real frozen-
-            // but-"ready" channel was never caught (no spinner / reconnect / error). playWhenReady stays true
-            // through those flickers, which is exactly the "should be advancing but isn't" condition we want.
-            if (p != null && tune.hasPlayed && p.playWhenReady && p.playbackState == Player.STATE_READY) {
-                val now = android.os.SystemClock.elapsedRealtime()
-                val frames = frameCounter.get()
-                val hasVideo = p.videoFormat != null
-                if (frames > 0 || (settingsAndAudio.tunneledNow && tune.firstFrameRendered)) tune.everRendered = true
-                val pos = p.currentPosition
-                val posAdvanced = pos > 0 && pos != tune.lastProgressPos
-                if (posAdvanced) { tune.lastProgressPos = pos; tune.lastProgressWallMs = now }
-                else if (tune.lastProgressWallMs == 0L) tune.lastProgressWallMs = now // seed on the first ready poll
-                pulse.ask(p, "a check")
-                // Now and then, and whenever the picture stands still: that is when the numbers matter.
-                if (LiveDiagnosticsLog.enabled && (tune.healthPolls++ % HEALTH_LOG_EVERY == 0 || (hasVideo && frames == tune.lastFrameCount))) {
-                    val liveOffset = p.currentLiveOffset.takeUnless { it == C.TIME_UNSET }
-                    val dropped = (currentDroppedFrames(p) - liveStreamInfo.dropsBaseline).coerceAtLeast(0)
-                    LiveDiagnosticsLog.event(
-                        "health posMs=$pos bufferMs=${p.totalBufferedDuration} liveOffsetMs=${liveOffset ?: -1} " +
-                            "frames=$frames dropped=$dropped isPlaying=${p.isPlaying}",
-                    )
-                }
-                // Audio output health. Runs in EVERY surround mode including "Surround" — a user who asked
-                // for 5.1 did not ask for silence — and cannot be turned off. On a hit the session latches
-                // to stereo (which every engine reads) and this channel is rebuilt on a stereo-only sink.
-                // A muted preview deselects the audio track (applyMute), so nothing plays out by design: that is
-                // not "no sound". Measured: a preview left on for ~10s rebuilt its player as the user opened it
-                // full screen. Unmuting re-selects the track, whose format change re-arms the watchdog.
-                audioWatchdog.poll(p.isPlaying && !settingsAndAudio.audioTrackDisabled)?.let { reason ->
-                    // Already plain stereo PCM: the latch cannot change this output, and would only take
-                    // surround away from every later stream. Measured: a decoded 2ch AAC stream whose
-                    // AudioTrack never started latched the session; the rebuilt player played at once.
-                    if (audioWatchdog.outputWasStereoPcm) {
-                        LiveDiagnosticsLog.event("audioWatchdog: $reason — already stereo PCM, rebuilding without the stereo latch")
-                        settingsAndAudio.rebuildForSettingChange()
-                        return
-                    }
-                    LiveDiagnosticsLog.event("audioWatchdog: $reason — forcing stereo for this session")
-                    AudioOutputPolicy.latchStereo("exo/live: $reason")
-                    PlaybackErrorLog.event(context, "ExoPlayer", live = true, reason = PlayerFailureReason.STEREO_FALLBACK, detail = reason)
-                    settingsAndAudio.onAudioFallback?.invoke()
-                    settingsAndAudio.rebuildForSettingChange()
-                    return
-                }
-                // Audio-plays-no-video: a video track exists but has never rendered a single frame, even
-                // though we're not in the total-freeze case above (position/audio clock IS advancing). Only
-                // fires once per load so the VM's one-shot mpv fallback isn't retriggered after it acts.
-                if (!_audioOnly.value && !tune.noVideoTriggered && hasVideo && !tune.everRendered && now - tune.readySinceMs >= NO_VIDEO_TIMEOUT_MS) {
-                    tune.noVideoTriggered = true
-                    if (settingsAndAudio.tunneledNow) { settingsAndAudio.tunnelingFailed("no picture after ${now - tune.readySinceMs}ms"); return }
-                    LiveDiagnosticsLog.event("progressWatchdog: no video frame after ${now - tune.readySinceMs}ms (pos=$pos advancing, video track present)")
-                    _noVideoDetected.value = true
-                }
-                // Backstop: zero forward progress for the whole window while we intend to play == a dead feed.
-                // Wall-clock based, so it CAN'T be missed by isPlaying flicker or a non-functional frame hook.
-                val noProgressMs = now - tune.lastProgressWallMs
-                if (noProgressMs >= FREEZE_TIMEOUT_MS) {
-                    LiveDiagnosticsLog.event("progressWatchdog: no-progress detected for ${noProgressMs}ms (pos=$pos, state=READY, frameHook=${tune.everRendered})")
-                    tune.frozenChecks = 0
-                    reconnect("stream frozen — no progress ${noProgressMs}ms"); return
-                }
-                // Picture frozen but the live clock still advances (position moving) — only the rendered-frame
-                // count can see this. Guarded by tune.everRendered so a non-functional frame hook can't false-fire.
-                // In Audio Mode the surface is intentionally detached, so no frames render and the count
-                // sits still — that's expected, not a frozen picture. Skip the frame-based freeze check;
-                // the position/no-progress backstop above still catches a genuinely dead feed.
-                // A tunneled decoder never calls the frame hook: there the position backstop is all.
-                val framesStuck = !settingsAndAudio.tunneledNow && !_audioOnly.value && tune.everRendered && hasVideo && frames == tune.lastFrameCount
-                tune.lastFrameCount = frames
-                if (framesStuck) {
-                    if (++tune.frozenChecks >= FROZEN_LIMIT) {
-                        LiveDiagnosticsLog.event("progressWatchdog: picture frozen, frames stuck at $frames for ${tune.frozenChecks} polls (pos still advancing)")
-                        tune.frozenChecks = 0
-                        when (FrozenPictureLadder.rungFor(++tune.frozenHits)) {
-                            FrozenPictureLadder.Rung.RECONNECT -> reconnect("picture frozen")
-                            FrozenPictureLadder.Rung.FRESH_DECODER -> {
-                                LiveDiagnosticsLog.event("picture frozen again — new decoder and surface")
-                                rebuildDecoderAndSurface()
-                            }
-                            FrozenPictureLadder.Rung.OTHER_ENGINE -> {
-                                LiveDiagnosticsLog.event("picture frozen a third time — giving up on ExoPlayer for this stream")
-                                failLoad("picture frozen")
-                            }
-                        }
-                        return
-                    }
-                } else {
-                    tune.frozenChecks = 0
-                }
-                // A slideshow: the decoder hands back frames ExoPlayer discards faster than it shows any.
-                // Same frame-hook guards as above; a tunneled decoder reports no frames to compare with.
-                if (!settingsAndAudio.tunneledNow && !_audioOnly.value && tune.everRendered && hasVideo) {
-                    val dropped = (currentDroppedFrames(p) - liveStreamInfo.dropsBaseline).coerceAtLeast(0).toLong()
-                    if (dropWatch.poll(frames.toLong(), dropped)) {
-                        LiveDiagnosticsLog.event("progressWatchdog: dropping more frames than it shows (frames=$frames dropped=$dropped) — giving up on ExoPlayer for this stream")
-                        failLoad("frames dropped faster than shown"); return
-                    }
-                    if (smoothWatch.poll(frames.toLong(), dropped) &&
-                        smoothnessHinted.add(_currentMeta.value.contentKey ?: currentUrl.orEmpty())
-                    ) {
-                        LiveDiagnosticsLog.event("progressWatchdog: over 20% of frames dropped for 30 s (frames=$frames dropped=$dropped) — hinting the other engine")
-                        _smoothnessHint.value = true
-                    }
-                } else {
-                    dropWatch.reset(); smoothWatch.reset()
-                }
-            } else {
-                tune.frozenChecks = 0; tune.lastProgressPos = -1L; tune.lastProgressWallMs = 0L
-                dropWatch.reset(); smoothWatch.reset()
-            }
-            mainHandler.postDelayed(this, PROGRESS_CHECK_MS)
-        }
-    }
-
-    private var openStartMs = 0L
-    private var openStuckPolls = 0
-    private var prerollBufferedMs = 0L
-    private var prerollStuckPolls = 0
-
-    /**
-     * Watch the *first* open of a live channel and separate the two ways it can fail to start, which look
-     * identical from outside (a spinner that never clears) and which nothing else here can see — every
-     * other watchdog arms at the first frame, which is exactly what never arrives.
-     *
-     * **1. The buffer is full and playback still won't start.** `DefaultLoadControl` has released it and
-     * the load control is satisfied, so what is missing is a *renderer*: one of them has no sample it can
-     * play at the current position. That is a broken stream, not a slow one — a mux whose audio and video
-     * timestamps disagree, or an HLS rendition whose loading thread is blocked waiting for a timestamp
-     * adjuster that never initialises (Media3 waits for that one forever by default). Traced on a 4K
-     * channel that reported *twenty* seconds buffered and never produced a frame, whose `.ts` variant plays
-     * — with audible A/V sync drift, the same defect from the other side. Nothing in ExoPlayer will rescue
-     * it, so fail the load at once and let the ViewModel retry it in TS / hand it to mpv, instead of
-     * holding a dead spinner until its open timeout.
-     *
-     * **2. The pre-roll can't be reached.** "Pre-buffer = 10s of video" is a threshold on the buffer, not a
-     * wait, and a live stream can only be loaded as far ahead as its provider publishes. If the buffer has
-     * stopped growing *short of* the threshold there is nothing left to wait for: drop the pre-roll for
-     * that one stream and reopen it. A healthy stream keeps filling (at the live edge, roughly a second of
-     * media per second) and is left alone, and so is one that has not delivered its first sample yet.
-     * [PREROLL_OPEN_GRACE_MS] past the requested amount is the backstop for one that dribbles rather than
-     * stalls outright, or never starts.
-     */
-    private val openWatchdog = object : Runnable {
-        override fun run() {
-            val p = player
-            val url = currentUrl
-            if (p == null || url == null || tune.hasPlayed || tune.gaveUp || tune.prerollRetunePending) return
-            val buffered = p.totalBufferedDuration
-            val startMs = startBuffer.thresholdMs(settingsAndAudio.builtLoadControl?.bufferForPlaybackMs ?: LiveBuffer.DEFAULT_START_MS).toLong()
-            val waitedMs = android.os.SystemClock.elapsedRealtime() - openStartMs
-            // (1) enough buffered to start, and it isn't starting.
-            if (buffered >= startMs && buffered > 0L) {
-                if (++openStuckPolls >= OPEN_STUCK_POLLS) {
-                    liveStreamInfo.logHlsPlaylist("open stalled")
-                    val detail = "${buffered}ms buffered (needs ${startMs}ms) after ${waitedMs}ms, no frame, " +
-                        rendererReadiness()
-                    LiveDiagnosticsLog.event("open stalled: $detail — the stream is buffered but unplayable here")
-                    android.util.Log.i(
-                        LiveDiagnosticsLog.TAG,
-                        "open stalled — $detail" + (liveStreamInfo.hlsShape()?.let { ", $it" } ?: ""),
-                    )
-                    val decoderStall = LiveStartRungs.stalledOpenIsDecoder(tune.decoderRebuilds > 0, videoRendererReady())
-                    // Audio Mode disables the video track on purpose, so a video renderer not ready there is no verdict.
-                    if (decoderStall && !_audioOnly.value && LiveStartRungs.decoderRebuildDelayMs(tune.decoderRebuilds) != null) {
-                        rebuildDecoderAndRetry("rebuilt decoder never started, video=false")
-                        return
-                    }
-                    failLoad("buffered but never started playing ($detail)")
-                    return
-                }
-            } else {
-                openStuckPolls = 0
-            }
-            // (2) a pre-roll the stream can't fill.
-            val targetMs = settingsAndAudio.effectivePrerollSecs() * 1000L
-            if (targetMs > 0L && buffered < targetMs) {
-                val grew = buffered - prerollBufferedMs
-                // Nothing buffered yet is not "stopped growing": the redirect, the first byte and the first
-                // keyframe all come first. Measured on a 4K raw-TS channel: first response 2.3 s after
-                // play(), the check reopened the stream at 3.5 s, first frame at 7.0 s. A stream that never
-                // delivers anything is still caught by `tooLong`.
-                if (buffered == 0L || grew >= PREROLL_MIN_GROWTH_MS) prerollStuckPolls = 0 else prerollStuckPolls++
-                val stuck = prerollStuckPolls >= PREROLL_STUCK_POLLS
-                val tooLong = waitedMs >= targetMs + PREROLL_OPEN_GRACE_MS
-                if (stuck || tooLong) {
-                    val why = if (stuck) "buffer stopped growing at ${buffered}ms" else "still ${buffered}ms after ${waitedMs}ms"
-                    LiveDiagnosticsLog.event("pre-buffer unreachable ($why of ${targetMs}ms) — reopening this stream without one")
-                    android.util.Log.i(LiveDiagnosticsLog.TAG, "preroll defeated — $why of ${targetMs}ms, reopening without pre-buffer")
-                    dropPrerollAndReopen(url)
-                    return
-                }
-            } else {
-                prerollStuckPolls = 0
-            }
-            prerollBufferedMs = buffered
-            mainHandler.postDelayed(this, PREROLL_POLL_MS)
-        }
-    }
-
-    /** Start the open deadline for the load that was just prepared. Every attempt gets its own — a retry
-     *  after a provider wait is as entitled to the "buffered but never started" check as the first try. */
-    private fun armOpenWatchdog() {
-        openStartMs = android.os.SystemClock.elapsedRealtime()
-        openStuckPolls = 0; prerollBufferedMs = 0L; prerollStuckPolls = 0
-        rendererReady.clear()
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.postDelayed(openWatchdog, PREROLL_POLL_MS)
-    }
 
     /**
      * The one way this engine puts a URL into the live player — the first tune and every retry alike.
      *
-     * There were eight copies of these four lines, and [armOpenWatchdog] was the line that kept getting
+     * There were eight copies of these four lines, and [LiveHealthWatchdogs.armOpenWatchdog] was the line that kept getting
      * left off a new retry path: v4.2.1 had to add it back to four of them by hand. Routing every load
      * through here makes the watchdog's own promise — *every* attempt gets an open deadline — true by
      * construction rather than by review.
      *
-     * Always via [mediaSourceFor], never `setMediaItem`: a bare MediaItem drops the TS caption-descriptor
+     * Always via [LiveHttpStack.mediaSourceFor], never `setMediaItem`: a bare MediaItem drops the TS caption-descriptor
      * override (CC1) and the live target offset, so a channel silently lost its captions on reload.
      *
      * Callers keep their own `runCatching`, because what a failure *means* differs per path (a refused
@@ -938,61 +641,10 @@ class LivePreviewEngine(
         p.playWhenReady = true
         // Delivered on the playback thread after it has applied the source above (it handles commands in
         // order), so only frames rendered from here on can be this tune's first frame.
-        val gen = firstFrameGate.current
-        runCatching { p.createMessage { _, _ -> firstFrameGate.open(gen) }.send() }
+        val gen = healthWatchdogs.firstFrameGate.current
+        runCatching { p.createMessage { _, _ -> healthWatchdogs.firstFrameGate.open(gen) }.send() }
         pulse.ask(p, "the channel", report = true)
-        armOpenWatchdog()
-    }
-
-    /** Remember that [url] can't hold a pre-roll and reopen it without one. Posted rather than run inline:
-     *  the reopen releases the player, and a caller may be inside that player's own listener callback. */
-    private fun dropPrerollAndReopen(url: String) {
-        LiveStreamQuirks.rememberPrerollDefeated(url)
-        tune.prerollRetunePending = true
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.post { if (currentUrl == url) settingsAndAudio.rebuildForSettingChange() else tune.prerollRetunePending = false }
-    }
-
-    /**
-     * Catch a stream that oscillates `READY ↔ BUFFERING` several times a second instead of playing.
-     *
-     * Traced on a 4K live channel with "Pre-buffer = 10s of video": `DefaultLoadControl` starts and
-     * resumes playback on **either** threshold — the requested media duration *or* the byte cap — and on
-     * a feed that dense the byte cap is reached at well under 10 s of media, so the time threshold can
-     * never be met. Playback starts on the byte rule, plays a few frames, falls back under the cap and
-     * re-buffers at once: measured at ~8 transitions a second, indefinitely. To the user that is a frozen
-     * picture behind a flickering spinner.
-     *
-     * Nothing else in this class could see it. [stallWatchdog] is cancelled by every `STATE_READY`, and
-     * [progressWatchdog] only samples while `STATE_READY` is current and resets its counters whenever a
-     * poll misses one — so a flap this fast resets both faster than either can arm.
-     *
-     * The response is graded: first drop the pre-roll for this stream and reopen it (which is the actual
-     * cause, and keeps the channel on ExoPlayer with its captions and audio tracks intact); if it still
-     * flaps with no pre-roll, the stream simply cannot sustain playback here, so fail the load and let
-     * the ViewModel's ladder retry it in TS / hand it to mpv.
-     */
-    private fun noteRebufferFlap() {
-        if (tune.prerollRetunePending) return
-        val now = android.os.SystemClock.elapsedRealtime()
-        val pos = player?.currentPosition ?: 0L
-        if (now - tune.flapWindowStartMs > FLAP_WINDOW_MS) { tune.flapWindowStartMs = now; tune.flapCount = 0; tune.flapWindowStartPos = pos }
-        if (++tune.flapCount < FLAP_LIMIT) return
-        // A channel that re-buffers often but still moves forward is merely choppy — that's the reconnect
-        // ladder's business, not this. Only "many re-buffers, almost no playback" counts as a flap.
-        val advancedMs = pos - tune.flapWindowStartPos
-        if (advancedMs >= FLAP_MIN_PROGRESS_MS) { tune.flapWindowStartMs = now; tune.flapCount = 0; tune.flapWindowStartPos = pos; return }
-        val url = currentUrl
-        val detail = "${tune.flapCount} re-buffers in ${now - tune.flapWindowStartMs}ms, position advanced ${advancedMs}ms"
-        tune.flapWindowStartMs = now; tune.flapCount = 0; tune.flapWindowStartPos = pos
-        if (url != null && settingsAndAudio.effectivePrerollSecs() > 0) {
-            LiveDiagnosticsLog.event("re-buffer flap ($detail) — this stream can't reach its pre-buffer, reopening without one")
-            android.util.Log.i(LiveDiagnosticsLog.TAG, "preroll defeated — reopening without pre-buffer ($detail)")
-            dropPrerollAndReopen(url)
-            return
-        }
-        LiveDiagnosticsLog.event("re-buffer flap ($detail) with no pre-buffer — giving up on ExoPlayer for this stream")
-        failLoad("playback kept re-buffering ($detail)")
+        healthWatchdogs.armOpenWatchdog()
     }
 
     /** The fallback ladder has given up on this channel — there is no rung left, or the whole tune ran
@@ -1039,12 +691,9 @@ class LivePreviewEngine(
             if (tune.answered || TimeshiftServer.isLocal(currentUrl)) PlaybackFailure.Channel else PlaybackFailure.LostConnection,
         ),
     ) {
-        mainHandler.removeCallbacks(stallWatchdog)
-        mainHandler.removeCallbacks(progressWatchdog)
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.removeCallbacks(healthyReset)
+        healthWatchdogs.cancelAll()
         // A panel's "wait N s" counting down would otherwise re-open the channel after this error is on screen.
-        cancelProviderBackOff()
+        liveProviderBackOff.cancelProviderBackOff()
         tune.gaveUp = true
         _stalledSinceMs.value = null
         _isPlaying.value = false; _buffering.value = false
@@ -1104,14 +753,14 @@ class LivePreviewEngine(
                     if (tune.hasPlayed && !tune.gaveUp) {
                         if (_stalledSinceMs.value == null) _stalledSinceMs.value = android.os.SystemClock.elapsedRealtime()
                         LiveDiagnosticsLog.event("stallWatchdog armed (${STALL_MS}ms)")
-                        mainHandler.removeCallbacks(stallWatchdog); mainHandler.postDelayed(stallWatchdog, STALL_MS)
+                        healthWatchdogs.armStallWatchdog()
                         // …and the watchdog above can only fire if this state LASTS. A stream that bounces
-                        // straight back to READY re-arms it forever instead — see [noteRebufferFlap].
+                        // straight back to READY re-arms it forever instead — see [LiveHealthWatchdogs.noteRebufferFlap].
                         if (!tune.reconnectPending) {
                             if (startBuffer.onStall(android.os.SystemClock.elapsedRealtime())) {
                                 LiveDiagnosticsLog.event("stalled early — this channel starts on ${LiveBuffer.DEFAULT_START_MS}ms for the rest of the session")
                             }
-                            noteRebufferFlap()
+                            healthWatchdogs.noteRebufferFlap()
                         }
                     }
                 }
@@ -1128,12 +777,12 @@ class LivePreviewEngine(
                         _error.value = null; _errorInfo.value = null
                     }
                 _state.value = State.PLAYING; _buffering.value = false
-                tune.hasPlayed = true; httpStack.deadlineArmed = true; mainHandler.removeCallbacks(stallWatchdog)
+                tune.hasPlayed = true; httpStack.deadlineArmed = true; healthWatchdogs.cancelStallWatchdog()
                 trackControls.updateAudioOnlyClassification()
                 if (activeIsHls && !tune.playlistLogged) { tune.playlistLogged = true; liveStreamInfo.logHlsPlaylist("ready") }
                     // Recovery is measured, not assumed: arm the ladder reset and let it fire only if this
                     // READY actually holds (see [healthyReset]).
-                    mainHandler.removeCallbacks(healthyReset); mainHandler.postDelayed(healthyReset, HEALTHY_MS)
+                    healthWatchdogs.armHealthyReset()
                     // The picture is back, so the "2 minutes without recovering" clock restarts; the reconnect
                     // count still waits for [healthyReset]. Measured: after an outage a channel recovered, then
                     // re-buffered every few seconds on a busy device, never held 60s, and a routine
@@ -1143,11 +792,11 @@ class LivePreviewEngine(
                     // (re)start the silent-freeze poll now that we're actually playing. Reset the frame
                     // baseline so the freeze window is measured from this READY (a healthy stream renders its
                     // first frame well within the grace window; one that never does trips the watchdog).
-                    frameCounter.set(0); tune.lastFrameCount = 0; tune.everRendered = false; tune.lastProgressPos = -1L; tune.lastProgressWallMs = 0L; tune.frozenChecks = 0
+                    healthWatchdogs.frameCounter.set(0); tune.lastFrameCount = 0; tune.everRendered = false; tune.lastProgressPos = -1L; tune.lastProgressWallMs = 0L; tune.frozenChecks = 0
                     tune.readySinceMs = android.os.SystemClock.elapsedRealtime(); tune.noVideoTriggered = false
                     startBuffer.onReady(tune.readySinceMs)
-                    mainHandler.removeCallbacks(progressWatchdog); mainHandler.postDelayed(progressWatchdog, PROGRESS_CHECK_MS)
-                    mainHandler.removeCallbacks(openWatchdog) // it opened — the pre-roll was satisfiable
+                    healthWatchdogs.armProgressWatchdog()
+                    healthWatchdogs.cancelOpenWatchdog() // it opened — the pre-roll was satisfiable
                     liveStreamInfo.ensureFpsMeasurement()
                 }
                 Player.STATE_ENDED -> {
@@ -1156,7 +805,7 @@ class LivePreviewEngine(
                     // terminal state. Only react once we've actually been playing; before that, leave it
                     // alone (mirrors the pre-fix behavior so a channel that never opens still falls through
                     // to onPlayerError / the VM's mpv fallback instead of looping reconnects forever).
-                    mainHandler.removeCallbacks(stallWatchdog)
+                    healthWatchdogs.cancelStallWatchdog()
                     when {
                         !tune.hasPlayed -> {
                             LiveDiagnosticsLog.event("STATE_ENDED before first play — no action")
@@ -1171,7 +820,7 @@ class LivePreviewEngine(
                     }
                 }
                 Player.STATE_IDLE -> {
-                    mainHandler.removeCallbacks(stallWatchdog)
+                    healthWatchdogs.cancelStallWatchdog()
                     when {
                         tune.stoppingIntentionally -> {
                             LiveDiagnosticsLog.event("STATE_IDLE — clean cancellation (stop/release/back)")
@@ -1195,7 +844,7 @@ class LivePreviewEngine(
                         }
                     }
                 }
-                else -> { _buffering.value = false; mainHandler.removeCallbacks(stallWatchdog) }
+                else -> { _buffering.value = false; healthWatchdogs.cancelStallWatchdog() }
             }
         }
 
@@ -1339,14 +988,14 @@ class LivePreviewEngine(
                 // and an Xtream panel's URL we build ourselves, so neither can ever carry a `manifest_type`.
                 LiveStartRungs.Rung.REDIRECT_DASH -> { retryRedirectedStreamAsDash(); return }
                 // Refused only because the previous engine's session hasn't been released yet — wait it out
-                // once instead of failing the channel or handing it back to mpv (see [noteSessionLimit]).
-                LiveStartRungs.Rung.SESSION_WAIT -> { retryAfterSessionRelease(); return }
+                // once instead of failing the channel or handing it back to mpv (see [LiveProviderBackOff.noteSessionLimit]).
+                LiveStartRungs.Rung.SESSION_WAIT -> { liveProviderBackOff.retryAfterSessionRelease(); return }
                 else -> Unit
             }
             // Refused with a deadline rather than a verdict: the panel answered 429 and said how many
             // seconds until this channel is free again. Sit out its own countdown and ask again for the
-            // identical stream (see [maybeBackOffForProvider]).
-            if (maybeBackOffForProvider(error)) return
+            // identical stream (see [LiveProviderBackOff.maybeBackOffForProvider]).
+            if (liveProviderBackOff.maybeBackOffForProvider(error)) return
             when (LiveStartRungs.after(rungInput)) {
                 // Refused on *who is asking* rather than on what was asked for: some panels blocklist player
                 // User-Agents by name. mpv sends the very same default UA and can only reproduce this.
@@ -1449,7 +1098,7 @@ class LivePreviewEngine(
         p.stop()
         tune.stoppingIntentionally = false
         p.clearVideoSurface()
-        mainHandler.removeCallbacks(openWatchdog); mainHandler.removeCallbacks(progressWatchdog); mainHandler.removeCallbacks(stallWatchdog)
+        healthWatchdogs.cancelOpenProgressStall()
         _state.value = State.LOADING; _buffering.value = true
         awaitingFreshSurface = true
         prepareOnFreshSurface(p, url!!)
@@ -1661,7 +1310,7 @@ class LivePreviewEngine(
         // The CH+/− press that caused this tune (if any) is claimed now, so only this tune is timed from it.
         val zapPress = ZapTiming.shared.claim(tune.playStartedMs)
         if (zapPress != null) fullScreenAskedMs = null
-        firstFrameGate.arm(tune.playStartedMs, zapPress)
+        healthWatchdogs.firstFrameGate.arm(tune.playStartedMs, zapPress)
         httpStack.deadlineMisses.set(0); httpStack.deadlineArmed = false
         cancelPrepareOnSurface() // the previous channel's held prepare
         _stalledSinceMs.value = null
@@ -1691,10 +1340,8 @@ class LivePreviewEngine(
         currentUrl = url
         _segmentsRefused.value = false; _audioRuns.value = false
         // A new tune supersedes any wait the previous channel was serving (the user zapped away).
-        cancelProviderBackOff()
-        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); liveStreamInfo.cancelFpsRefresh()
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.removeCallbacks(healthyReset)
+        liveProviderBackOff.cancelProviderBackOff()
+        healthWatchdogs.cancelAll(); liveStreamInfo.cancelFpsRefresh()
         trackControls.cancelAudioOnlyConfirmation()
         _audioCount.value = 0
         _subCount.value = 0
@@ -1705,9 +1352,7 @@ class LivePreviewEngine(
         _videoRes.value = null
         _error.value = null
         _errorInfo.value = null
-        frameCounter.set(0)
-        liveStreamInfo.throughputTracker.reset(); liveStreamInfo.fpsSample.resetAll(); liveStreamInfo.ptsRate.reset(); dropWatch.reset(); smoothWatch.reset(); _smoothnessHint.value = false; liveStreamInfo.dropsBaseline = currentDroppedFrames(player)
-        audioWatchdog.reset()
+        liveStreamInfo.throughputTracker.reset(); liveStreamInfo.fpsSample.resetAll(); liveStreamInfo.ptsRate.reset(); healthWatchdogs.resetWatchersForNewTune(); _smoothnessHint.value = false; liveStreamInfo.dropsBaseline = currentDroppedFrames(player)
         _currentMeta.value = meta
         livePicture.value = meta.contentKey?.takeIf { !TimeshiftServer.isLocal(url) }?.let { LivePicture(it) }
         _zoomMode.value = settingsAndAudio.defaultZoom // start new content at the user's default zoom, same as mpv/VOD
@@ -1858,12 +1503,10 @@ class LivePreviewEngine(
         livePicture.value = null
         tune.hasPlayed = false; httpStack.deadlineArmed = false; tune.retryCount = 0; tune.reconnectPending = false; tune.gaveUp = false; tune.decoderRebuilds = 0
         tune.failingSinceMs = 0L; _stalledSinceMs.value = null; pendingReload = null
-        cancelProviderBackOff(); tune.providerBackOffs = 0
-        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); liveStreamInfo.cancelFpsRefresh()
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.removeCallbacks(healthyReset)
+        liveProviderBackOff.cancelProviderBackOff(); tune.providerBackOffs = 0
+        healthWatchdogs.cancelAll(); liveStreamInfo.cancelFpsRefresh()
         cancelPrepareOnSurface()
-        frameCounter.set(0); tune.lastFrameCount = 0; tune.everRendered = false; tune.lastProgressPos = -1L; tune.frozenChecks = 0
+        healthWatchdogs.frameCounter.set(0); tune.lastFrameCount = 0; tune.everRendered = false; tune.lastProgressPos = -1L; tune.frozenChecks = 0
         tune.audioTrackList = emptyList(); tune.audioSelections = emptyList(); _audioCount.value = 0
         tune.textTrackList = emptyList(); tune.textSelections = emptyList(); _subCount.value = 0
         _subtitleOn.value = false; _cues.value = emptyList(); _audioUnsupported.value = false
@@ -1904,11 +1547,8 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("release() — intentional")
         settingsAndAudio.releaseLoudness()
         tune.stoppingIntentionally = true
-        cancelProviderBackOff(); tune.providerBackOffs = 0
-        mainHandler.removeCallbacks(stallWatchdog)
-        mainHandler.removeCallbacks(progressWatchdog)
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.removeCallbacks(healthyReset)
+        liveProviderBackOff.cancelProviderBackOff(); tune.providerBackOffs = 0
+        healthWatchdogs.cancelAll()
         trackControls.cancelAudioOnlyConfirmation()
         cancelPrepareOnSurface()
         awaitingFreshSurface = false
@@ -1937,9 +1577,7 @@ class LivePreviewEngine(
         /** The panel refused for a session still in use: a fixed wait, not counted as an attempt. */
         sessionBusy: Boolean = false,
     ) {
-        mainHandler.removeCallbacks(stallWatchdog); mainHandler.removeCallbacks(progressWatchdog); liveStreamInfo.cancelFpsRefresh()
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.removeCallbacks(healthyReset) // this attempt is a failure, not a recovery
+        healthWatchdogs.cancelAll(); liveStreamInfo.cancelFpsRefresh()
         val p = player
         val url = currentUrl
         val nowMs = android.os.SystemClock.elapsedRealtime()
@@ -2005,7 +1643,7 @@ class LivePreviewEngine(
                 if (playing || refilling) {
                     LiveDiagnosticsLog.event("reconnect skipped — the stream came back on its own")
                     // Still buffering: if this refill stalls again, the watchdog reconnects as usual.
-                    if (refilling) { mainHandler.removeCallbacks(stallWatchdog); mainHandler.postDelayed(stallWatchdog, STALL_MS) }
+                    if (refilling) healthWatchdogs.armStallWatchdog()
                     return@Runnable
                 }
                 val loadUrl = fresh ?: url // null provider/result → replay the (still-valid) stored URL
@@ -2019,7 +1657,7 @@ class LivePreviewEngine(
                 // The player can stay in BUFFERING across the re-prepare, so no state change re-arms the
                 // watchdog — and without it a reconnect that doesn't open would be the ladder's last.
                 if (tune.hasPlayed && !tune.gaveUp) {
-                    mainHandler.removeCallbacks(stallWatchdog); mainHandler.postDelayed(stallWatchdog, STALL_MS)
+                    healthWatchdogs.armStallWatchdog()
                 }
             }
             if (tune !== forTune) return@launch // tuned again while the fresh URL was resolved
@@ -2083,130 +1721,6 @@ class LivePreviewEngine(
             reason = PlayerFailureReason.MPV_HANDOFF,
             detail = "provider refused $status on ${segments.count} signed segment URLs",
         )
-    }
-
-    /**
-     * The panel refused us because its one allowed session is still held — almost always by mpv, which
-     * this engine just took over from.
-     *
-     * The stream is fine and the URL is right; we are simply the second client. The socket the other
-     * engine held has to finish closing and the panel has to notice, which takes longer than the handoff
-     * delay, so the answer is to wait and ask again once rather than to fail the channel or bounce it
-     * back to mpv (which would hand the session straight back and make the toggle useless).
-     */
-    private fun noteSessionLimit(uri: String) {
-        val url = currentUrl ?: return
-        LiveStreamQuirks.rememberSessionLimit(url)
-        if (tune.sessionLimitSeen) return // one log line per load is enough; the retry is already armed
-        tune.sessionLimitSeen = true
-        LiveDiagnosticsLog.event(
-            "provider refused with HTTP 458 (account session still in use) uri=${HttpClient.redactUrl(uri)}",
-        )
-        PlaybackErrorLog.event(
-            context, "ExoPlayer", live = true,
-            reason = PlayerFailureReason.ONE_SESSION_PROVIDER,
-            detail = "HTTP 458 while the previous engine's session was still open — waiting and retrying once",
-        )
-    }
-
-    /**
-     * Give the previous engine's session time to actually die, then try the same channel once more.
-     * Only for [noteSessionLimit] — a retry helps nothing when the URL or the stream is the problem.
-     */
-    private fun retryAfterSessionRelease() {
-        val p = player ?: return
-        val url = currentUrl ?: return
-        tune.sessionLimitRetryDone = true
-        showReopening()
-        LiveDiagnosticsLog.event("waiting ${SESSION_RELEASE_MS}ms for the provider to free the account session, then retrying")
-        reopenLater(p, url, messageUrl = null, delayMs = SESSION_RELEASE_MS)
-    }
-
-    /**
-     * The panel refused this tune with `429` **and told us when to come back** (`Retry-After: 13`).
-     *
-     * That is not a verdict on the channel: it is the account still holding the stream the user just left,
-     * counted down in seconds. Nothing about the request is wrong, so nothing about it changes — same
-     * engine, same format, same URL, same identity, same headers. The channel keeps its spinner, shows the
-     * panel's own words with a live countdown, and re-asks the instant the panel said to; a further 429
-     * simply restarts the countdown with the newer value. Pressing Retry twice by hand — which is what the
-     * user had to do — is exactly this, done manually and with worse timing.
-     *
-     * Bounded by [MAX_PROVIDER_BACKOFFS] so a panel whose slot never frees still ends on the honest error
-     * screen instead of re-asking for the rest of the evening.
-     */
-    private fun maybeBackOffForProvider(error: PlaybackException): Boolean {
-        if (httpStatusOf(error) != HTTP_TOO_MANY_REQUESTS) return false
-        val secs = tune.providerRetryAfterSecs ?: return false // no deadline named → nothing to wait for
-        val url = currentUrl ?: return false
-        if (player == null) return false
-        if (tune.providerBackOffs >= MAX_PROVIDER_BACKOFFS) {
-            LiveDiagnosticsLog.event("provider still refusing after ${tune.providerBackOffs} waits — letting the failure through")
-            return false
-        }
-        tune.providerBackOffs++
-        tune.providerRetryAfterSecs = null // the next refusal brings its own deadline
-        _isPlaying.value = false
-        _error.value = null; _errorInfo.value = null
-        _state.value = State.LOADING; _buffering.value = true
-        // The open watchdog is still polling this load's empty buffer; left standing, its "pre-buffer
-        // unreachable" branch would reopen the stream in the middle of the countdown.
-        mainHandler.removeCallbacks(openWatchdog)
-        mainHandler.removeCallbacks(backOffTick)
-        _providerBackOff.value = ProviderBackOff(HTTP_TOO_MANY_REQUESTS, providerBackOffMessage(url), secs)
-        LiveDiagnosticsLog.event(
-            "provider asked for ${secs}s (HTTP $HTTP_TOO_MANY_REQUESTS Retry-After) — waiting, then retrying the " +
-                "same URL on the same engine (${tune.providerBackOffs}/$MAX_PROVIDER_BACKOFFS)",
-        )
-        // Once per tune: the user-visible log should say the channel was queued, not spam a line a second.
-        if (tune.providerBackOffs == 1) {
-            PlaybackErrorLog.event(
-                context, "ExoPlayer", live = true,
-                reason = PlayerFailureReason.ONE_SESSION_PROVIDER,
-                detail = "HTTP $HTTP_TOO_MANY_REQUESTS with Retry-After ${secs}s — waiting it out and retrying automatically",
-            )
-        }
-        mainHandler.postDelayed(backOffTick, 1_000L)
-        return true
-    }
-
-    /** The panel's own explanation of the refusal, shortened to its first sentence — the countdown line
-     *  has to stay readable across a room, and "Channel limit has been reached." already says it. */
-    private fun providerBackOffMessage(url: String): String? {
-        val full = LiveStreamQuirks.providerMessage(url, HTTP_TOO_MANY_REQUESTS) ?: return null
-        val end = full.indexOf(". ")
-        return if (end >= MIN_PROVIDER_SENTENCE) full.substring(0, end + 1) else full
-    }
-
-    /** One tick of the visible countdown; the last one performs the retry. */
-    private val backOffTick = object : Runnable {
-        override fun run() {
-            val pending = _providerBackOff.value ?: return
-            val left = pending.secondsLeft - 1
-            if (left > 0) {
-                _providerBackOff.value = pending.copy(secondsLeft = left)
-                mainHandler.postDelayed(this, 1_000L)
-                return
-            }
-            _providerBackOff.value = null
-            retryAfterProviderBackOff()
-        }
-    }
-
-    /** Re-ask for the channel the panel deferred. Deliberately identical to the load that was refused. */
-    private fun retryAfterProviderBackOff() {
-        if (tune.gaveUp) return // the channel was given up during the wait
-        val p = player ?: return
-        val url = currentUrl ?: return
-        LiveDiagnosticsLog.event("provider back-off elapsed — retrying the same URL on the same engine")
-        reopen(p, url, messageUrl = null)
-    }
-
-    /** Drop a pending provider wait — a new tune, a stop, a release or the user zapping away supersedes it. */
-    private fun cancelProviderBackOff() {
-        mainHandler.removeCallbacks(backOffTick)
-        _providerBackOff.value = null
-        tune.providerRetryAfterSecs = null
     }
 
     /**
@@ -2586,7 +2100,7 @@ class LivePreviewEngine(
                     if (autoFrameRateEnabled) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
                     else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF,
                 )
-                addListener(listener); addAnalyticsListener(analytics); addAnalyticsListener(audioWatchdog)
+                addListener(listener); addAnalyticsListener(analytics); addAnalyticsListener(healthWatchdogs.audioWatchdog)
                 // Wire the per-frame tick to the video renderer so the health watchdog can tell a frozen
                 // PICTURE (clock still running — invisible to a position-only check) from real playback.
                 // Best-effort: if the renderer isn't found / doesn't accept the message, the position and
@@ -2600,17 +2114,12 @@ class LivePreviewEngine(
                     runCatching {
                         createMessage(r)
                             .setType(MediaCodecVideoRenderer.MSG_SET_VIDEO_FRAME_METADATA_LISTENER)
-                            .setPayload(frameListener)
+                            .setPayload(healthWatchdogs.frameListener)
                             .send()
                     }.onFailure {
                         android.util.Log.w(LiveDiagnosticsLog.TAG, "frame hook send FAILED (${it.message}) — picture-freeze detection falls back to the no-progress backstop")
                     }
                 }
             }
-    }
-
-    companion object {
-        /** Channels already hinted this app session (main thread); the hint is shown once per channel. */
-        private val smoothnessHinted = HashSet<String>()
     }
 }
