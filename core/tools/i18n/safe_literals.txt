@@ -3846,6 +3846,7 @@
 1	mime	core/src/main/java/tv/own/owntv/core/player/ExternalPlayerLauncher.kt	video/mp2t
 2	mime	core/src/main/java/tv/own/owntv/core/player/ExternalPlayerLauncher.kt	video/mp4
 1	technical	core/src/main/java/tv/own/owntv/core/player/FfmpegAudioSetting.kt	ffmpeg_audio
+1	preference-key	core/src/main/java/tv/own/owntv/core/player/FfmpegAudioSetting.kt	ffmpeg_audio_default_on_v1
 1	technical	core/src/main/java/tv/own/owntv/core/player/FfmpegAudioSetting.kt	owntv_audio_engine
 1	technical	core/src/main/java/tv/own/owntv/core/player/ForceMpvStore.kt	EXO
 1	technical	core/src/main/java/tv/own/owntv/core/player/ForceMpvStore.kt	LIVE

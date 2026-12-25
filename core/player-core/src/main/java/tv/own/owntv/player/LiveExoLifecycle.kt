@@ -416,7 +416,7 @@ internal class LiveExoLifecycle(
             setParameters(
                 buildUponParameters()
                     .setTunnelingEnabled(tunneled)
-                    .setAllowInvalidateSelectionsOnRendererCapabilitiesChange(FfmpegAudio.switchedOn),
+                    .applyFfmpegAudioInvalidation(),
             )
         }
         connectionOwner = LiveConnections.Owner()
@@ -433,14 +433,7 @@ internal class LiveExoLifecycle(
         httpStack.resetDrmProvider()
         return playerFactory(builder)
             .apply {
-                setWakeMode(if (settingsAndAudio.backgroundPlayback) C.WAKE_MODE_NETWORK else C.WAKE_MODE_NONE)
-                // Media3's default ONLY_IF_SEAMLESS still issues Surface.setFrameRate() requests. Some
-                // vendor stacks advertise a seamless switch but visibly re-handshake HDMI, so Off must
-                // explicitly disable this second AFR mechanism as well as FrameRateController.
-                setVideoChangeFrameRateStrategy(
-                    if (autoFrameRateEnabled) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
-                    else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF,
-                )
+                applyCommonExoSettings(settingsAndAudio.backgroundPlayback, autoFrameRateEnabled)
                 addListener(listener()); addAnalyticsListener(analytics()); addAnalyticsListener(healthWatchdogs.audioWatchdog)
                 // Wire the per-frame tick to the video renderer so the health watchdog can tell a frozen
                 // PICTURE (clock still running — invisible to a position-only check) from real playback.

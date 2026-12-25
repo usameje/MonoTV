@@ -80,12 +80,18 @@ class ExoAudioGateTest {
     }
 
     @Test
-    fun `with FFmpeg audio off, FFmpeg never decodes and never counts`() {
-        // This process never loaded the setting, which is the same as "off".
-        assertFalse(FfmpegAudio.switchedOn)
-        assertFalse(FfmpegAudio.available)
-        assertFalse(FfmpegAudio.supports(MimeTypes.AUDIO_DTS))
-        assertFalse(FfmpegAudio.takes(MimeTypes.AUDIO_MPEG_L2))
+    fun `FFmpeg audio defaults on, and when switched off never decodes or counts`() {
+        assertTrue("FFmpeg audio setting defaults to ON before prefs load", FfmpegAudio.switchedOn)
+        val previous = tv.own.owntv.core.player.FfmpegAudioSetting.active
+        try {
+            tv.own.owntv.core.player.FfmpegAudioSetting.setActiveForTesting(false)
+            assertFalse(FfmpegAudio.switchedOn)
+            assertFalse(FfmpegAudio.available)
+            assertFalse(FfmpegAudio.supports(MimeTypes.AUDIO_DTS))
+            assertFalse(FfmpegAudio.takes(MimeTypes.AUDIO_MPEG_L2))
+        } finally {
+            tv.own.owntv.core.player.FfmpegAudioSetting.setActiveForTesting(previous)
+        }
     }
 
     @Test
