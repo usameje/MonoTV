@@ -152,6 +152,7 @@ class ExoSubtitleEngine(
                 onSoftwareRescue?.invoke(url, isArchiveItem)
                 return@NoFrameWatchdog
             }
+            lastFailureContext = MpvFallbackLog.ExoFailureContext.fromNoVideo(player)
             callbacks.onError(PlaybackFailure.AudioNoVideo)
         }
     }
@@ -188,6 +189,9 @@ class ExoSubtitleEngine(
     private data class AudioSel(val id: Int, val group: TrackGroup, val trackIndex: Int)
 
     val isActive: Boolean get() = player != null
+    /** Structured failure details captured right before [Callbacks.onError] for [MpvFallbackLog]. */
+    @Volatile internal var lastFailureContext: MpvFallbackLog.ExoFailureContext? = null
+        private set
 
     private val throughputTracker = ThroughputTracker()
     private val fileBitrate = FileBitrate()
@@ -346,6 +350,7 @@ class ExoSubtitleEngine(
                 onSoftwareRescue?.invoke(url, isArchiveItem)
                 return
             }
+            lastFailureContext = MpvFallbackLog.ExoFailureContext.fromPlayerError(player, error)
             callbacks.onError(friendlyFailure(error))
         }
     }
@@ -363,6 +368,7 @@ class ExoSubtitleEngine(
         undecodableAudioReported = true
         val formats = audio.flatMap { g -> (0 until g.length).map { g.getTrackFormat(it).sampleMimeType } }
         android.util.Log.w(TAG, "no audio track ExoPlayer can play ($formats) — handing the film back")
+        lastFailureContext = MpvFallbackLog.ExoFailureContext.fromUndecodableAudio(player, formats)
         callbacks.onError(
             PlaybackFailure.ExoDecode(PlaybackException.getErrorCodeName(PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED)),
         )
@@ -400,6 +406,7 @@ class ExoSubtitleEngine(
         firstFrameSeen = false
         hasVideoTrack = true
         undecodableAudioReported = false
+        lastFailureContext = null
         // The outgoing item's bitrate first (it needs the old player and the old passive count), then a
         // fresh passive count for this one.
         rememberFilmBitrate()

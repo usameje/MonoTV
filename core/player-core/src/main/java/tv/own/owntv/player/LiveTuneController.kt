@@ -911,6 +911,7 @@ class LiveTuneController(
         resolved: String? = null,
     ) {
         engineLog("starting mpv for #${channel.id} — reason=$reason")
+        MpvFallbackLog.recordLiveMpvStart(reason)
         host.onBackToLiveEdge()
         // What ExoPlayer discovered before it let go: some panels redirect their advertised `.ts` to HLS,
         // and handing mpv that misleading URL traps FFmpeg at the manifest EOF. "Discovered" strictly

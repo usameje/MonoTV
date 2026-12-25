@@ -445,6 +445,16 @@ internal class MpvLoadPipeline(
             }
             return
         }
+        if (!isLive && !startOnExo && resetRetries) {
+            MpvFallbackLog.record(
+                context = null,
+                scope = if (isArchive) MpvFallbackLog.Scope.ARCHIVE else MpvFallbackLog.Scope.VOD,
+                trigger = if (pinnedToExo == false) MpvFallbackLog.Trigger.ROUTE_PIN else MpvFallbackLog.Trigger.ROUTE_SETTING,
+                reason = MpvFallbackLog.Reason.USER_PIN_OR_OVERRIDE,
+                ffmpegAvailable = FfmpegAudio.available,
+                detail = route.itemEngine.name,
+            )
+        }
         // Mute is a global mpv property, so set it now (applies whenever the file actually loads). The
         // live preview mutes; everything else plays with sound.
         coreSession.mpvAsync { setPropertyBoolean("mute", muted) }

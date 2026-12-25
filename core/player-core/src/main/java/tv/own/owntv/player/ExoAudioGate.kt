@@ -35,8 +35,8 @@ object FfmpegAudio {
 
     /** Loads the library on first use and logs the outcome once, so a broken engine contract shows. */
     private val libraryLoaded: Boolean by lazy {
-        val ok = FfmpegLibrary.isAvailable()
-        android.util.Log.i(TAG, "available=$ok lavc=${FfmpegLibrary.getVersion()}")
+        val ok = runCatching { FfmpegLibrary.isAvailable() }.getOrDefault(false)
+        android.util.Log.i(TAG, "available=$ok lavc=${if (ok) runCatching { FfmpegLibrary.getVersion() }.getOrNull() else null}")
         ok
     }
 

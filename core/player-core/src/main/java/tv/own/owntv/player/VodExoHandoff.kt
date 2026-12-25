@@ -376,6 +376,17 @@ internal class VodExoHandoff(
         if (item().exoVodFallback) return // mpv already failed this item — never hand it back mid-fallback
         val url = currentUrl() ?: return
         val pos = position.value
+        if (error != null) {
+            MpvFallbackLog.record(
+                context = context,
+                scope = if (item().archiveThisItem) MpvFallbackLog.Scope.ARCHIVE else MpvFallbackLog.Scope.VOD,
+                trigger = MpvFallbackLog.Trigger.AUTO_FALLBACK,
+                reason = MpvFallbackLog.Reason.SUBTITLE_REQUIREMENT,
+                code = error.javaClass.simpleName,
+                ffmpegAvailable = FfmpegAudio.available,
+                detail = error.toString(),
+            )
+        }
         deactivateExo() // releases Exo's codec
         error?.let { toast(toastRenderer.render(it)) }
         item().pendingSelectSid = thenSelectSid
