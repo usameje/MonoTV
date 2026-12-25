@@ -67,7 +67,7 @@ class LiveHealthClockTest {
             .filter { (it.name == "play" || it.name.startsWith("play-")) && !it.name.endsWith("\$default") }
             .filter { it.parameterTypes.firstOrNull() == String::class.java }
             .maxOf { it.parameterCount }
-        val request = Class.forName("tv.own.owntv.player.LivePreviewEngine\$TunedRequest", false, engine.classLoader)
+        val request = TunedRequest::class.java
         val fields = request.declaredFields.count { !it.isSynthetic && !java.lang.reflect.Modifier.isStatic(it.modifiers) }
         assertEquals(playParams, fields)
     }
