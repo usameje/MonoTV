@@ -200,8 +200,8 @@ internal class MpvEventRouter(
                 setPropertyInt("sid", sid)
                 setPropertyString("sub-visibility", "yes")
             }
-            trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = it.mpvId == sid) }
-            trackManager.notifyActiveSubtitle(trackManager.subTrackList.value.firstOrNull { it.mpvId == sid })
+            trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = it.id == sid) }
+            trackManager.notifyActiveSubtitle(trackManager.subTrackList.value.firstOrNull { it.id == sid })
         }
         // An external subtitle added during an Exo handoff (or active across an Exo→mpv engine
         // toggle): attach + select it now that mpv is back.
@@ -214,10 +214,10 @@ internal class MpvEventRouter(
             state.item.pendingSelectSubOrdinal = null
             trackManager.subTrackList.value.getOrNull(ord)?.let { t ->
                 coreSession.mpvAsync {
-                    setPropertyInt("sid", t.mpvId)
+                    setPropertyInt("sid", t.id)
                     setPropertyString("sub-visibility", "yes")
                 }
-                trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = it.mpvId == t.mpvId) }
+                trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = it.id == t.id) }
                 trackManager.notifyActiveSubtitle(t)
             }
         }

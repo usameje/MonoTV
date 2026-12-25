@@ -49,6 +49,37 @@ internal class MpvLoadPipeline(
         }
     }
 
+    /** Play a single item described by [request] — clears any queue. */
+    fun play(request: PlaybackRequest) {
+        settingsBinder.vodEngineOverride = request.backendOverride
+        // The provider belongs to the load. A VOD load with none clears whatever the previous
+        // item left behind; live keeps the field as-is when none is passed, because LiveViewModel
+        // installs the live provider on BOTH engines just before calling this.
+        if (request.reconnectProvider != null || !request.isLive) state.reconnectUrlProvider = request.reconnectProvider
+        state.currentHeaders = StreamHeaders.decode(request.httpHeaders)
+        state.currentDrm = tv.own.owntv.core.drm.DrmConfig.decode(request.drmConfig)
+        state.currentManifestType = tv.own.owntv.core.player.ManifestType.decode(request.manifestType)
+        // The channel's own UA wins over the playlist-wide one: a playlist sets one UA for the
+        // whole provider, an EXTVLCOPT line sets it for the one restream that needs it.
+        state.currentUserAgent = StreamHeaders.userAgentOf(state.currentHeaders) ?: request.userAgent?.takeIf { it.isNotBlank() }
+        state.tunedUserAgent = request.userAgent?.takeIf { it.isNotBlank() }
+        state.tunedHttpHeaders = request.httpHeaders
+        settingsBinder.prerollOverrideSecs = request.livePrerollSecsOverride
+        settingsBinder.liveBufferOverride = request.liveBufferOverride
+        queue.clear()
+        state.zoomMode.value = settingsBinder.defaultZoom // start new content at the user's default zoom
+        if (!request.muted) transport.setVolume(settingsBinder.defaultVolume) // …and at the default volume; loadUrl re-applies any per-item override
+        loadUrl(
+            request.url,
+            request.meta,
+            request.isLive,
+            request.startPositionMs,
+            request.muted,
+            isArchive = request.isArchive,
+            startPaused = request.startPaused,
+        )
+    }
+
     /** Play a single item (movie / live channel) — clears any queue. [muted] is used by the live preview.
      *  [userAgent] is the per-source custom UA from source settings; null means use the default. */
     fun play(
@@ -76,38 +107,28 @@ internal class MpvLoadPipeline(
         vodEngineOverride: tv.own.owntv.core.player.EnginePreference? = null,
         trackKey: String? = null,
         programmeLengthMs: Long? = null,
-    ) {
-        settingsBinder.vodEngineOverride = vodEngineOverride
-        // The provider belongs to the load. A VOD load with none clears whatever the previous
-        // item left behind; live keeps the field as-is when none is passed, because LiveViewModel
-        // installs the live provider on BOTH engines just before calling this.
-        if (reconnectProvider != null || !isLive) state.reconnectUrlProvider = reconnectProvider
-        state.currentHeaders = StreamHeaders.decode(httpHeaders)
-        state.currentDrm = tv.own.owntv.core.drm.DrmConfig.decode(drmConfig)
-        state.currentManifestType = tv.own.owntv.core.player.ManifestType.decode(manifestType)
-        // The channel's own UA wins over the playlist-wide one: a playlist sets one UA for the
-        // whole provider, an EXTVLCOPT line sets it for the one restream that needs it.
-        state.currentUserAgent = StreamHeaders.userAgentOf(state.currentHeaders) ?: userAgent?.takeIf { it.isNotBlank() }
-        state.tunedUserAgent = userAgent?.takeIf { it.isNotBlank() }
-        state.tunedHttpHeaders = httpHeaders
-        settingsBinder.prerollOverrideSecs = livePrerollSecsOverride
-        settingsBinder.liveBufferOverride = liveBufferOverride
-        queue.clear()
-        state.zoomMode.value = settingsBinder.defaultZoom // start new content at the user's default zoom
-        if (!muted) transport.setVolume(settingsBinder.defaultVolume) // …and at the default volume; loadUrl re-applies any per-item override
-        loadUrl(
-            url,
-            MediaMeta(
+    ) = play(
+        PlaybackRequest(
+            url = url,
+            meta = MediaMeta(
                 title, subtitle, year, logoUrl, contentKey, seasonNumber, episodeNumber, rewindStartMs, trackKey,
                 programmeLengthMs = programmeLengthMs,
             ),
-            isLive,
-            startPositionMs,
-            muted,
+            isLive = isLive,
             isArchive = isArchive,
+            startPositionMs = startPositionMs,
             startPaused = startPaused,
-        )
-    }
+            muted = muted,
+            userAgent = userAgent,
+            httpHeaders = httpHeaders,
+            drmConfig = drmConfig,
+            manifestType = manifestType,
+            reconnectProvider = reconnectProvider,
+            livePrerollSecsOverride = livePrerollSecsOverride,
+            liveBufferOverride = liveBufferOverride,
+            backendOverride = vodEngineOverride,
+        ),
+    )
 
     /** Play a queue (a season's episodes) starting at [startIndex] — enables prev/next.
      *  [userAgent] is the per-source custom UA from source settings; null means use the default. */

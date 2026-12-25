@@ -83,7 +83,7 @@ internal class MpvTrackManager(
 
     // External subs attached during THIS item's playback (either engine). Re-seeded into the incoming
     // engine on a manual engine toggle so they stay listed and the active one stays active.
-    val sessionExternalSubs = ArrayList<OwnTVPlayer.ExternalSub>()
+    val sessionExternalSubs = ArrayList<ExternalSub>()
 
     // --- Remembered audio / subtitle language (playback_prefs, v44) ---
     @Volatile var trackRecall: TrackRecall? = null
@@ -174,7 +174,7 @@ internal class MpvTrackManager(
             out.add(
                 TrackOption(
                     label = title.orEmpty(),
-                    mpvId = id,
+                    id = id,
                     selected = selected,
                     image = image,
                     codec = codec,
@@ -189,30 +189,30 @@ internal class MpvTrackManager(
     }
 
     /** The user picked an audio track in the HUD — applied, and remembered by language (v44). */
-    fun selectAudio(mpvId: Int) {
-        applyAudioTrack(mpvId)
-        rememberAudioLang(audioTrackList.value.find { it.mpvId == mpvId }?.lang)
+    fun selectAudio(id: Int) {
+        applyAudioTrack(id)
+        rememberAudioLang(audioTrackList.value.find { it.id == id }?.lang)
     }
 
-    private fun applyAudioTrack(mpvId: Int) {
-        if (exoActive()) exoEngine()?.selectAudio(mpvId) else if (isInitialized()) mpvAsync { setPropertyInt("aid", mpvId) }
-        audioTrackList.value = audioTrackList.value.map { it.copy(selected = it.mpvId == mpvId) }
+    private fun applyAudioTrack(id: Int) {
+        if (exoActive()) exoEngine()?.selectAudio(id) else if (isInitialized()) mpvAsync { setPropertyInt("aid", id) }
+        audioTrackList.value = audioTrackList.value.map { it.copy(selected = it.id == id) }
     }
 
     /** The user picked a subtitle in the HUD — applied, and remembered by language when it took (v44). */
-    fun selectSubtitle(mpvId: Int) {
-        val lang = subTrackList.value.find { it.mpvId == mpvId }?.lang
-        if (applySubtitleTrack(mpvId)) rememberSubtitleLang(lang)
+    fun selectSubtitle(id: Int) {
+        val lang = subTrackList.value.find { it.id == id }?.lang
+        if (applySubtitleTrack(id)) rememberSubtitleLang(lang)
     }
 
     /** False when the track could not be shown (a bitmap subtitle on live), so nothing is remembered. */
-    private fun applySubtitleTrack(mpvId: Int): Boolean {
-        val track = subTrackList.value.find { it.mpvId == mpvId }
+    private fun applySubtitleTrack(id: Int): Boolean {
+        val track = subTrackList.value.find { it.id == id }
         // Engine-fallback playback: mpv already failed this item, so subtitle picks (text AND image —
         // ExoPlayer renders both natively) are applied on ExoPlayer instead of reverting to mpv.
         if (exoActive() && item().exoVodFallback) {
             track?.let { exoEngine()?.selectTextTrack(it.typeIndex, it.lang) }
-            subTrackList.value = subTrackList.value.map { it.copy(selected = it.mpvId == mpvId) }
+            subTrackList.value = subTrackList.value.map { it.copy(selected = it.id == id) }
             notifyActiveSubtitle(track)
             return true
         }
@@ -231,9 +231,9 @@ internal class MpvTrackManager(
         }
         // Text subtitle: mpv's direct path + app overlay. If we're mid-handoff, return to mpv first and
         // apply this sub once it reloads.
-        if (exoActive()) { revertToMpv(mpvId); return true }
+        if (exoActive()) { revertToMpv(id); return true }
         if (isInitialized()) mpvAsync {
-            setPropertyInt("sid", mpvId)
+            setPropertyInt("sid", id)
             setPropertyString("sub-visibility", "yes") // ensure subs aren't hidden
         }
         // CEA-608/708 CC: text only flows from the SOFTWARE decoder's side data, so decode in
@@ -248,7 +248,7 @@ internal class MpvTrackManager(
             if (isCc) android.util.Log.w(OwnTVPlayer.TAG, "CC track selected but software decode not viable (height=${currentHeightPx}px, gl=${!glUnsupported()}) — captions may stay empty")
             setCcSoftwareOverride(false)
         }
-        subTrackList.value = subTrackList.value.map { it.copy(selected = it.mpvId == mpvId) }
+        subTrackList.value = subTrackList.value.map { it.copy(selected = it.id == id) }
         notifyActiveSubtitle(track)
         return true
     }
@@ -277,7 +277,7 @@ internal class MpvTrackManager(
      * Re-attach previously downloaded subtitles WITHOUT changing the current selection (they show in
      * the Subtitles list; the user re-picks). No-op on ExoPlayer/live.
      */
-    fun restoreExternalSubtitles(subs: List<OwnTVPlayer.ExternalSub>) {
+    fun restoreExternalSubtitles(subs: List<ExternalSub>) {
         if (subs.isEmpty()) return
         subs.forEach { s -> if (sessionExternalSubs.none { it.path == s.path }) sessionExternalSubs.add(s) }
         if (exoActive()) {
@@ -296,7 +296,7 @@ internal class MpvTrackManager(
             toAdd.forEach { command(arrayOf("sub-add", it.path, "auto", it.title, "")) }
             setPropertyString("sid", originalSid) // "auto" may have selected one — undo that
             val sid = getPropertyInt("sid") ?: -1
-            val list = queryTracks("sub").map { it.copy(selected = it.mpvId == sid) }
+            val list = queryTracks("sub").map { it.copy(selected = it.id == sid) }
             subTrackList.value = list
             subCount.value = list.size
         }
@@ -308,7 +308,7 @@ internal class MpvTrackManager(
         lang: String? = null,
         source: ExternalSubtitleSource = ExternalSubtitleSource.OPENSUBTITLES,
     ) {
-        if (sessionExternalSubs.none { it.path == path }) sessionExternalSubs.add(OwnTVPlayer.ExternalSub(path, title, lang, source))
+        if (sessionExternalSubs.none { it.path == path }) sessionExternalSubs.add(ExternalSub(path, title, lang, source))
         if (exoActive()) {
             if (item().exoVodFallback) {
                 // Exo owns VOD playback (engine fallback / preferred engine): side-load natively.
@@ -317,7 +317,7 @@ internal class MpvTrackManager(
             } else {
                 // Image-sub handoff: an external TEXT sub means the image sub is being replaced — return
                 // to mpv and attach the sub once its file reloads (mirrors the item.pendingSelectSid path).
-                item().pendingExternalAdd = OwnTVPlayer.ExternalSub(path, title, lang, source)
+                item().pendingExternalAdd = ExternalSub(path, title, lang, source)
                 revertToMpv(null)
             }
             return
@@ -327,9 +327,9 @@ internal class MpvTrackManager(
             // Already attached (e.g. re-applied after an engine toggle raced the replay restore): don't add a
             // duplicate row — just select the existing track.
             subTrackList.value.firstOrNull { it.label == title }?.let { existing ->
-                setPropertyInt("sid", existing.mpvId)
+                setPropertyInt("sid", existing.id)
                 setPropertyString("sub-visibility", "yes")
-                subTrackList.value = subTrackList.value.map { it.copy(selected = it.mpvId == existing.mpvId) }
+                subTrackList.value = subTrackList.value.map { it.copy(selected = it.id == existing.id) }
                 onActiveSubtitleChanged?.invoke("path:$path")
                 return@mpvAsync
             }
@@ -342,7 +342,7 @@ internal class MpvTrackManager(
             // Mark "selected" from mpv's actual current sid so the Subtitles menu opens focused on the
             // just-added track (queryTracks' own selected flag can lag right after sub-add).
             val sid = getPropertyInt("sid") ?: -1
-            val subs = queryTracks("sub").map { it.copy(selected = it.mpvId == sid) }
+            val subs = queryTracks("sub").map { it.copy(selected = it.id == sid) }
             subTrackList.value = subs
             subCount.value = subs.size
             onActiveSubtitleChanged?.invoke("path:$path")

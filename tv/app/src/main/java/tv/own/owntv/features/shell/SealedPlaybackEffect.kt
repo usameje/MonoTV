@@ -14,7 +14,7 @@ import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.multiview.MultiviewState
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.host.PlayerMode
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 
 /**
  * Gives [shellVm] the shell's [SealedPlaybackGuard] while the shell is up. A sealed Live channel leaves
@@ -29,7 +29,7 @@ internal fun SealedPlaybackEffect(
     liveVm: LiveViewModel,
     movieVm: MovieViewModel,
     seriesVm: SeriesViewModel,
-    player: OwnTVPlayer,
+    player: PlaybackEngine,
     multiview: () -> MultiviewState?,
     exitPlayer: () -> Unit,
 ) {

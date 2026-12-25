@@ -121,7 +121,7 @@ class MultiviewState(
     }
 
     private fun failed(tile: Int): Boolean =
-        pool.peek(tile)?.state?.value == tv.own.owntv.player.LivePreviewEngine.State.ERROR
+        pool.peek(tile)?.playbackState?.value == tv.own.owntv.player.PlaybackState.ERROR
 
     /** Give the sound to a filled tile. An empty one keeps whatever had it — there is nothing to hear. */
     fun giveSoundTo(tile: Int) {

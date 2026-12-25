@@ -29,7 +29,9 @@ import tv.own.owntv.core.storage.missingFiles
 import tv.own.owntv.core.categorylock.PlayingFileCategory
 import tv.own.owntv.core.categorylock.anyLockSealed
 import tv.own.owntv.core.categorylock.withoutSealed
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.MediaMeta
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.PlaybackRequest
 import tv.own.owntv.core.categorylock.FileCategories
 import tv.own.owntv.core.categorylock.PlaybackGate
 
@@ -49,7 +51,7 @@ class RecordingsViewModel(
     appContext: android.content.Context,
     private val settings: SettingsRepository,
     private val recordings: RecordingManager,
-    val player: OwnTVPlayer,
+    val player: PlaybackEngine,
     private val externalPlayerLauncher: ExternalPlayerLauncher,
     private val channelDao: ChannelDao,
     private val customize: CustomizationStore,
@@ -129,7 +131,13 @@ class RecordingsViewModel(
                 return@launch
             }
             playingFiles.started(path, categoryId)
-            player.play(path, title = recording.title, isLive = false)
+            player.play(
+                PlaybackRequest(
+                    url = path,
+                    meta = MediaMeta(title = recording.title),
+                    isLive = false,
+                ),
+            )
         }
     }
 

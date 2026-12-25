@@ -101,6 +101,8 @@ internal class FakeMpvCore : MpvCore {
 
     fun property(name: String, value: Long) = onEventThread { observers.forEach { it.eventProperty(name, value) } }
 
+    fun property(name: String, value: Boolean) = onEventThread { observers.forEach { it.eventProperty(name, value) } }
+
     fun property(name: String, value: String) = onEventThread { observers.forEach { it.eventProperty(name, value) } }
 
     /** A line of mpv's log, at "warn". */

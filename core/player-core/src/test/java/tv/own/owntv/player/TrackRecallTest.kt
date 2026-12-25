@@ -8,7 +8,7 @@ import org.junit.Test
 class TrackRecallTest {
 
     private fun t(id: Int, lang: String?, selected: Boolean = false) =
-        TrackOption(label = "", mpvId = id, selected = selected, lang = lang)
+        TrackOption(label = "", id = id, selected = selected, lang = lang)
 
     private val picks = mutableListOf<String>()
 

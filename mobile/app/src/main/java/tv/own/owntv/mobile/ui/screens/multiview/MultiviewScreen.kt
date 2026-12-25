@@ -51,8 +51,9 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.displayText
 import tv.own.owntv.mobile.R
 import tv.own.owntv.mobile.ui.components.MobileIcons
-import tv.own.owntv.player.LivePreviewEngine
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.PlaybackFailure
+import tv.own.owntv.player.PlaybackState
 import tv.own.owntv.player.describe
 import tv.own.owntv.mobile.ui.stage.LocalStagePalette
 import tv.own.owntv.mobile.ui.stage.stageText
@@ -204,7 +205,7 @@ private fun Tile(
                     )
                 } else {
                     val engine = state.pool.engineFor(index)
-                    val engineState by engine.state.collectAsStateWithLifecycle()
+                    val engineState by engine.playbackState.collectAsStateWithLifecycle()
                     val failure by engine.error.collectAsStateWithLifecycle()
                     // A tile whose picture stops while the rest of the grid plays on. The provider
                     // was already asked and said yes, so this is the phone running out of what it
@@ -223,9 +224,9 @@ private fun Tile(
                     // The picture failing does not stop the audio track, so a tile showing its
                     // failure went on making a noise from a channel nobody could see.
                     LaunchedEffect(engineState, index) {
-                        if (engineState == LivePreviewEngine.State.ERROR) state.silenceFailed(index)
+                        if (engineState == PlaybackState.ERROR) state.silenceFailed(index)
                     }
-                    if (engineState == LivePreviewEngine.State.ERROR) {
+                    if (engineState == PlaybackState.ERROR) {
                         // Never a blank rectangle: with no explanation it is indistinguishable from
                         // the app being broken.
                         Text(
@@ -293,10 +294,10 @@ private fun Tile(
  */
 @UnstableApi
 @Composable
-private fun TileSurface(engine: LivePreviewEngine, modifier: Modifier = Modifier) {
-    val surfaceGeneration by engine.surfaceGeneration.collectAsStateWithLifecycle()
+private fun TileSurface(engine: PlaybackEngine, modifier: Modifier = Modifier) {
+    val surfaceResetToken by engine.surfaceResetToken.collectAsStateWithLifecycle()
     Box(modifier.background(Color.Black)) {
-        key(surfaceGeneration) {
+        key(engine, surfaceResetToken) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
@@ -306,10 +307,15 @@ private fun TileSurface(engine: LivePreviewEngine, modifier: Modifier = Modifier
                         var surface: Surface? = null
                         surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                             override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
-                                surface = Surface(texture).also { engine.setSurface(it) }
+                                surface = Surface(texture).also {
+                                    engine.attachSurface(it)
+                                    engine.setSurfaceSize(width, height)
+                                }
                             }
 
-                            override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = Unit
+                            override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {
+                                engine.setSurfaceSize(width, height)
+                            }
 
                             override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
                                 surface?.let { engine.detachSurface(it); it.release() }

@@ -30,7 +30,7 @@ import kotlin.math.abs
  * Two independent mechanisms exist on Android and OwnTV uses both:
  *
  * 1. `Surface.setFrameRate()` (API 30+) — a *hint* attached to the video surface. Cheap and seamless,
- *    but it does nothing at all on Android 10 and below. See [MpvVideoSurface] and ExoPlayer's
+ *    but it does nothing at all on Android 10 and below. See [PlayerVideoSurface] and ExoPlayer's
  *    `setVideoChangeFrameRateStrategy`.
  * 2. `WindowManager.LayoutParams.preferredDisplayModeId` (API 23+) — an explicit request for one of the
  *    display's advertised modes. This is what actually works on older TV boxes, notably Fire OS 7
@@ -39,7 +39,7 @@ import kotlin.math.abs
  *
  * This controller implements mechanism 2. It is deliberately **window-level**, not surface-level:
  * `preferredDisplayModeId` is an attribute of the Activity's window, so it cannot live inside
- * [MpvVideoSurface] / `ExoPreviewSurface`. Both engines route through here, which also means VOD/mpv
+ * [PlayerVideoSurface]. Both engines route through here, which also means VOD/mpv
  * gets working AFR on Fire OS 7 for the first time (previously mechanism 1 only → a silent no-op).
  *
  * Mode selection keeps the CURRENT resolution and only varies the refresh rate — never switch a 4K

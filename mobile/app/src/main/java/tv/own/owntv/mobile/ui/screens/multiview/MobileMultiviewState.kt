@@ -126,7 +126,7 @@ class MobileMultiviewState(
     }
 
     private fun failed(tile: Int): Boolean =
-        pool.peek(tile)?.state?.value == tv.own.owntv.player.LivePreviewEngine.State.ERROR
+        pool.peek(tile)?.playbackState?.value == tv.own.owntv.player.PlaybackState.ERROR
 
     fun giveSoundTo(tile: Int) {
         // A failed tile has no sound to give, so handing it the sound would only un-mute the audio of

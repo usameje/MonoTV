@@ -53,8 +53,6 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.mobile.R
 import tv.own.owntv.mobile.ui.components.MobileBottomSheet
 import tv.own.owntv.mobile.ui.stage.StageMenuItem
-import tv.own.owntv.mobile.ui.screens.live.LiveTuner
-import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.ZoomMode
 
@@ -108,12 +106,9 @@ private val WindowShape = RoundedCornerShape(16.dp)
  */
 @Composable
 fun FloatingMiniPlayer(
-    /** Handed to [VideoStage], which resolves the live engine itself — see its own comment. */
-    player: OwnTVPlayer,
     /**
      * The engine actually holding the stream. Everything this window READS and DRIVES comes from
-     * here: live plays on ExoPlayer, where `player` is a stopped mpv, so the window's play/pause
-     * button did nothing and its glyph said "paused" over a moving picture.
+     * here.
      */
     engine: PlaybackEngine,
     title: String,
@@ -125,16 +120,10 @@ fun FloatingMiniPlayer(
     isLive: Boolean = false,
     artworkUrl: String? = null,
     settings: SettingsRepository = koinInject(),
-    tuner: LiveTuner = koinInject(),
 ) {
     val playing by engine.isPlaying.collectAsStateWithLifecycle()
     val audioOnly by engine.audioOnlyMedia.collectAsStateWithLifecycle()
-    // The picture's shape is the one thing [PlaybackEngine] cannot answer — neither engine publishes
-    // it through the shared interface — so it is asked of the two directly, the way [VideoStage]
-    // does. Widening the interface would be a core change this needs nothing else from.
-    val liveOnExo by tuner.liveOnExo.collectAsStateWithLifecycle()
-    val videoAspect by (if (liveOnExo) tuner.exoEngine.videoAspect else player.videoAspect)
-        .collectAsStateWithLifecycle()
+    val videoAspect by engine.videoAspect.collectAsStateWithLifecycle()
     val step by engine.seekStepMs.collectAsStateWithLifecycle()
     val size by settings.pipSize.collectAsStateWithLifecycle(SettingsRepository.PipSize.MEDIUM)
     val snapToEdges by settings.pipSnap.collectAsStateWithLifecycle(true)
@@ -244,7 +233,6 @@ fun FloatingMiniPlayer(
                     // FIT, not the zoom the user set for full screen — see [VideoStage]. With the
                     // window already shaped to the picture, FIT fills it exactly, edge to edge.
                     VideoStage(
-                        player = player,
                         modifier = Modifier.fillMaxSize(),
                         zoomOverride = ZoomMode.FIT,
                     )

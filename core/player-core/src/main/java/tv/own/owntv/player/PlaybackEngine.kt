@@ -1,17 +1,30 @@
 package tv.own.owntv.player
 
+import android.graphics.Bitmap
+import android.view.Surface
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import tv.own.owntv.core.files.LocalFile
+import tv.own.owntv.core.home.mono.LivePicture
+import tv.own.owntv.core.player.EnginePreference
+import tv.own.owntv.core.stalker.ReconnectUrlProvider
 
 /**
- * What the player HUD needs from "whichever engine is currently playing" — mpv ([OwnTVPlayer], via
- * [MpvPlaybackEngine]) or the ExoPlayer live engine ([LivePreviewEngine] when a Live preview is promoted to
- * full-screen). VOD-only controls (seek/speed/prev-next/position) have no-op defaults so a live engine need
- * only implement the live-relevant members.
+ * Unified engine-agnostic playback contract shared across local players ([OwnTVPlayer],
+ * [LivePreviewEngine]) and remote receivers (`CastPlaybackEngine`). VOD-only, queue, local-file,
+ * loading, and surface members provide sensible empty/no-op defaults so specialized or remote
+ * engines only override what applies to them.
  */
 interface PlaybackEngine {
+    // --- Core playback & error state ---
+    val playbackState: StateFlow<PlaybackState> get() = IDLE_STATE
     val isPlaying: StateFlow<Boolean>
     val buffering: StateFlow<Boolean>
+    val playbackStarted: StateFlow<Boolean> get() = FALSE_FLOW
     val error: StateFlow<PlaybackFailure?>
     /** The structured underlying failure (plain reason • media spec • raw engine text), shown under the
      *  friendly message so users can report the real cause without adb/logcat. Null when none. */
@@ -28,22 +41,13 @@ interface PlaybackEngine {
      * don't track it leave it null.
      */
     val stalledSinceMs: StateFlow<Long?> get() = NULL_LONG
-    val videoRes: StateFlow<String?>
-    /** Up-to-4 mini stream chips (aspect · resolution · fps · audio) for the player top bar. */
-    val streamChips: StateFlow<List<String>> get() = NO_CHIPS
-    /** Re-check [streamChips] now. */
-    fun refreshStreamChips() {}
-    /** Bitrate is only ever displayed in the debug overlay — enable tracking only while it's open. */
-    fun setBitrateTrackingEnabled(enabled: Boolean) {}
-    /** Short label of the engine currently decoding ("MPV" / "EXO"), shown as the first top-bar chip.
-     *  Null = don't show one. */
-    val engineChip: StateFlow<String?> get() = NULL_STRING
-    val volume: StateFlow<Int>
-    val zoomMode: StateFlow<ZoomMode>
-    val audioCount: StateFlow<Int>
-    val subCount: StateFlow<Int>
+    val hasActiveStream: Boolean get() = false
+    val releasing: Boolean get() = false
+    val currentMediaUrl: String? get() = null
+    val currentMediaContentKey: String? get() = null
     val currentMeta: StateFlow<MediaMeta>
     val isLiveContent: Boolean
+    val isArchiveItem: Boolean get() = false
 
     /**
      * Whether the sound comes out of THIS device.
@@ -54,6 +58,27 @@ interface PlaybackEngine {
      * headphones out should not pause a film playing in another room.
      */
     val playsLocally: Boolean get() = true
+
+    // --- Video geometry, surface & subtitle overlay ---
+    val videoRes: StateFlow<String?>
+    val videoAspect: StateFlow<Float?> get() = NULL_FLOAT
+    val videoSize: StateFlow<Pair<Int, Int>?> get() = NULL_SIZE
+    val videoFps: StateFlow<Float?> get() = NULL_FLOAT
+    /** Up-to-4 mini stream chips (aspect · resolution · fps · audio) for the player top bar. */
+    val streamChips: StateFlow<List<String>> get() = NO_CHIPS
+    /** Short label of the backend currently decoding ("MPV" / "EXO" / "CAST"), shown as the first top-bar chip.
+     *  Null = don't show one. */
+    val backendLabel: StateFlow<String?> get() = NULL_STRING
+    val surfaceResetToken: StateFlow<Int> get() = ZERO_INT
+    val hasAttachedSurface: Boolean get() = false
+    val subtitleOutput: StateFlow<SubtitleOutput> get() = NO_SUBTITLE
+    val transitionFrame: StateFlow<Bitmap?> get() = NULL_BITMAP
+
+    /**
+     * True once this live channel has dropped enough frames that the other backend is worth a try;
+     * the player shows a one-time hint. Once per channel per app session, false again on every tune.
+     */
+    val smoothnessHint: StateFlow<Boolean> get() = FALSE_FLOW
 
     /** True while the engine decodes audio only (video output stopped to save power) — Audio Mode. */
     val audioOnly: StateFlow<Boolean> get() = FALSE_FLOW
@@ -68,64 +93,35 @@ interface PlaybackEngine {
      */
     val audioOnlyMedia: StateFlow<Boolean> get() = FALSE_FLOW
 
-    /**
-     * True once this live channel has dropped enough frames on ExoPlayer that the other engine is worth a
-     * try; the player shows a one-time hint. Once per channel per app session, false again on every tune.
-     */
-    val smoothnessHint: StateFlow<Boolean> get() = FALSE_FLOW
-    /** Stop the video decoder/output but keep audio playing at position (Audio Mode enter). No-op if
-     *  already audio-only. Audio is uninterrupted — mpv drops the video track (`vid=no`), ExoPlayer
-     *  releases its surface. */
-    fun enterAudioOnly() {}
-    /** Resume video output (Audio Mode exit → back to fullscreen/mini). No-op if not audio-only. */
-    fun exitAudioOnly() {}
-
-    fun togglePlayPause()
-    fun setZoomMode(mode: ZoomMode)
-    fun adjustVolume(delta: Int)
-
-    /**
-     * The two above, but as a DELIBERATE user choice: the engine applies the change and remembers it
-     * for the item currently playing (`playback_prefs`), so the same film/channel comes back at that
-     * zoom and volume. Everything else that moves zoom or volume — audio-focus ducking, an engine
-     * handoff carrying the level across, re-applying zoom on a new video track — must keep calling
-     * the plain setters, or the player would teach itself preferences the user never expressed.
-     */
-    fun setZoomModeByUser(mode: ZoomMode) = setZoomMode(mode)
-    fun adjustVolumeByUser(delta: Int) = adjustVolume(delta)
-    fun toggleMute()
-    fun retry()
-    fun selectAudio(id: Int)
-    fun selectSubtitle(id: Int)
-    fun disableSubtitles()
-    /** Attach + select an external subtitle file (OpenSubtitles/local). VOD only (mpv sub-add, or an
-     *  ExoPlayer side-load re-prepare); a live engine ignores it. */
-    fun addExternalSubtitle(path: String, title: String, lang: String?) {}
-    fun audioTracks(): List<TrackOption>
-    fun textTracks(): List<TrackOption>
-
+    // --- Audio, zoom, tracks & quality ---
+    val volume: StateFlow<Int>
+    val zoomMode: StateFlow<ZoomMode>
+    val audioCount: StateFlow<Int>
+    val subCount: StateFlow<Int>
     /** The picture heights this item offers, highest first; empty when there is nothing to choose
      *  between (the player's Quality button shows only then). */
     val videoQualities: StateFlow<List<Int>> get() = NO_QUALITIES
     /** The Quality-menu pick for this item, or null for Auto (Settings → Maximum video quality). */
     val videoQualityPick: StateFlow<Int?> get() = NULL_INT
-    fun selectVideoQuality(height: Int?) {}
+    /** In-player A/V-sync nudge (ms); positive = sound later. 0 on an engine that cannot shift it. */
+    val audioDelayMs: StateFlow<Int> get() = ZERO_INT
+    /** The hardware audio clock is currently in charge of sync. */
+    val audioDelayTunneled: StateFlow<Boolean> get() = FALSE_FLOW
+    /** Whether the current item has its own remembered A/V-sync offset. */
+    val audioDelayRemembered: StateFlow<Boolean> get() = FALSE_FLOW
+    /** Subtitle-timing offset (ms) for the ACTIVE subtitle — VOD only. */
+    val subDelayMs: StateFlow<Int> get() = ZERO_INT
 
-    /** Live technical readout (label → value) for the stream-info overlay — codec, resolution, fps, HDR,
-     *  bitrate, decoder, audio, buffer, source. A snapshot; the overlay re-reads it periodically.
-     *
-     *  Suspending because the mpv implementation reads ~25 properties and does so on its own executor
-     *  rather than on the caller's thread; the ExoPlayer implementations stay on the main thread, which
-     *  is what Media3 requires, and simply never suspend. */
-    suspend fun streamInfo(): List<StreamInfoRow> = emptyList()
-
-    // VOD-only — sensible no-op / empty defaults for a live engine.
+    // --- VOD timeline, queue & local files ---
     val position: StateFlow<Long> get() = ZERO_LONG
     val duration: StateFlow<Long> get() = ZERO_LONG
     /** How far ahead of [position] the engine has data, for the scrub bar's buffer ghost. 0 = unknown,
      *  which simply draws no ghost — an engine that cannot report it costs nothing. */
     val bufferedMs: StateFlow<Long> get() = ZERO_LONG
     val speed: StateFlow<Double> get() = ONE_DOUBLE
+    /** Settings → Seek step: how far one press of rewind/forward moves. VOD only; a live engine never
+     *  seeks (stepping through a live archive is Live TV's own rewind, with its own setting). */
+    val seekStepMs: StateFlow<Long> get() = DEFAULT_SEEK_STEP
     val nav: StateFlow<NavState> get() = NO_NAV
     /** Title of the next queued item (in-season next episode), for the HUD next-episode countdown card.
      *  Null when there is no next item — a live engine leaves it null. */
@@ -134,35 +130,125 @@ interface PlaybackEngine {
     val nextUp: StateFlow<MediaMeta?> get() = NULL_META
     /** True while the sleep timer waits for this item's end — the HUD then shows no next-episode card. */
     val stopsAtItemEnd: StateFlow<Boolean> get() = FALSE_FLOW
-    /** In-player A/V-sync nudge (ms); positive = sound later. 0 on an engine that cannot shift it. */
-    val audioDelayMs: StateFlow<Int> get() = ZERO_INT
-    /** True when this engine can shift audio against video — mpv (`audio-delay`) and the ExoPlayer
-     *  engines ([AudioDelayClock]), live and VOD; the HUD hides the nudge elsewhere (e.g. cast). */
-    fun audioDelayAvailable(): Boolean = false
-    /** The hardware audio clock is currently in charge of sync. */
-    val audioDelayTunneled: StateFlow<Boolean> get() = FALSE_FLOW
-    /** Whether the current item has its own remembered A/V-sync offset. */
-    val audioDelayRemembered: StateFlow<Boolean> get() = FALSE_FLOW
-    /** Remember the current A/V-sync offset for this item, or forget it again. */
-    fun toggleRememberAudioDelay() {}
-    /** Subtitle-timing offset (ms) for the ACTIVE subtitle — VOD only. */
-    val subDelayMs: StateFlow<Int> get() = ZERO_INT
-    /** Settings → Seek step: how far one press of rewind/forward moves. VOD only; a live engine never
-     *  seeks (stepping through a live archive is Live TV's own rewind, with its own setting). */
-    val seekStepMs: StateFlow<Long> get() = DEFAULT_SEEK_STEP
+    val autoNextCancelled: Boolean get() = false
+    val activeLocalFile: StateFlow<String?> get() = NULL_STRING
+    val audioQueue: StateFlow<AudioQueue> get() = EMPTY_AUDIO_QUEUE
+    val audioShuffle: StateFlow<Boolean> get() = FALSE_FLOW
+    val audioRepeat: StateFlow<AudioRepeat> get() = REPEAT_OFF
+
+    // --- Alternate-backend capability (for VOD / single-engine toggle, engine-neutral) ---
+    val alternateBackendActive: StateFlow<Boolean> get() = FALSE_FLOW
+    fun canTogglePlaybackBackend(): Boolean = false
+    fun togglePlaybackBackend() {}
+
+    // --- Events & telemetry hooks ---
+    val queueEnded: SharedFlow<Unit> get() = EMPTY_UNIT_FLOW
+    val queueItemChanged: SharedFlow<Int> get() = EMPTY_INT_FLOW
+    val archiveEnded: SharedFlow<Unit> get() = EMPTY_UNIT_FLOW
+    val archiveStalled: SharedFlow<Unit> get() = EMPTY_UNIT_FLOW
+    val livePicture: StateFlow<LivePicture?> get() = NULL_LIVE_PICTURE
+    val livePlaying: Flow<Boolean> get() = FALSE_FLOW
+    var reconnectUrlProvider: ReconnectUrlProvider?
+        get() = null
+        set(_) {}
+    var subtitleHooks: SubtitleHooks?
+        get() = null
+        set(_) {}
+
+    // --- Loading & lifecycle ---
+    fun play(request: PlaybackRequest) {}
+    fun playQueue(
+        items: List<PlaylistItem>,
+        startIndex: Int,
+        startPositionMs: Long = 0L,
+        userAgent: String? = null,
+        backendOverride: EnginePreference? = null,
+        startPaused: Boolean = false,
+    ) {}
+    fun stop() {}
+    suspend fun stopAndAwaitRelease() { stop() }
+    fun abandon(reason: String) {}
+    fun release() {}
+    fun onAppBackgrounded() {}
+    fun onAppForegrounded() {}
+    fun discardBackgroundRestore() {}
+    fun onMemoryPressure(critical: Boolean) {}
+
+    // --- Surface & display ---
+    fun attachSurface(surface: Surface) {}
+    fun setSurfaceSize(width: Int, height: Int) {}
+    fun detachSurface(surface: Surface) {}
+    fun detachSurface() {}
+    fun setAutoFrameRateEnabled(enabled: Boolean) {}
+    fun setMaxVideoHeight(maxHeightPx: Int?) {}
+
+    // --- Transport & audio/video controls ---
+    fun togglePlayPause()
+    fun seekBy(deltaMs: Long) {}
+    fun seekTo(positionMs: Long) {}
     fun setSpeed(speed: Double) {}
-    fun adjustAudioDelay(deltaMs: Int) {}
+    fun previous() {}
+    fun next() {}
+    /** HUD "Cancel" on the next-episode countdown — suppress the automatic advance for the current item. */
+    fun cancelAutoNext() {}
+    fun retry()
+    /** Stop the video decoder/output but keep audio playing at position (Audio Mode enter). No-op if
+     *  already audio-only. Audio is uninterrupted. */
+    fun enterAudioOnly() {}
+    /** Resume video output (Audio Mode exit → back to fullscreen/mini). No-op if not audio-only. */
+    fun exitAudioOnly() {}
+    fun setMuted(muted: Boolean) {}
+    fun setZoomMode(mode: ZoomMode)
+    /** Deliberate user choice — remembers zoom/volume for the current item (`playback_prefs`). */
+    fun setZoomModeByUser(mode: ZoomMode) = setZoomMode(mode)
+    fun adjustVolume(delta: Int)
+    fun adjustVolumeByUser(delta: Int) = adjustVolume(delta)
+    fun toggleMute()
+    fun setTitleLogo(key: String?, url: String?) {}
+
+    // --- Tracks, subtitles, sync & quality ---
+    fun audioTracks(): List<TrackOption>
+    fun textTracks(): List<TrackOption>
+    fun selectAudio(id: Int)
+    fun selectSubtitle(id: Int)
+    fun disableSubtitles()
+    /** Attach + select an external subtitle file (OpenSubtitles/local). VOD only; a live engine ignores it. */
+    fun addExternalSubtitle(
+        path: String,
+        title: String,
+        lang: String? = null,
+        source: ExternalSubtitleSource = ExternalSubtitleSource.OPENSUBTITLES,
+    ) {}
+    fun restoreExternalSubtitles(subs: List<ExternalSub>) {}
+    fun applySubtitleDelay(offsetMs: Int) {}
     fun adjustSubtitleDelay(deltaMs: Int) {}
     fun resetSubtitleDelay() {}
     /** True when timing adjustment applies to the active subtitle on this engine. */
     fun subtitleTimingAvailable(): Boolean = false
-    fun previous() {}
-    fun next() {}
-    fun seekBy(deltaMs: Long) {}
-    /** HUD "Cancel" on the next-episode countdown — suppress the automatic advance for the current item. */
-    fun cancelAutoNext() {}
+    /** True when this engine can shift audio against video; the HUD hides the nudge elsewhere (e.g. cast). */
+    fun audioDelayAvailable(): Boolean = false
+    fun adjustAudioDelay(deltaMs: Int) {}
+    /** Remember the current A/V-sync offset for this item, or forget it again. */
+    fun toggleRememberAudioDelay() {}
+    fun selectVideoQuality(height: Int?) {}
+
+    // --- Diagnostics ---
+    /** Live technical readout (label → value) for the stream-info overlay — codec, resolution, fps, HDR,
+     *  bitrate, decoder, audio, buffer, source. A snapshot; the overlay re-reads it periodically. */
+    suspend fun streamInfo(): List<StreamInfoRow> = emptyList()
+    /** Re-check [streamChips] now. */
+    fun refreshStreamChips() {}
+    /** Bitrate is only ever displayed in the debug overlay — enable tracking only while it's open. */
+    fun setBitrateTrackingEnabled(enabled: Boolean) {}
+
+    // --- Audio queue & local file management ---
+    fun toggleAudioShuffle() {}
+    fun cycleAudioRepeat() {}
+    fun playAudioQueueItem(index: Int) {}
+    suspend fun deleteLocalFile(file: LocalFile, action: suspend () -> Boolean): Boolean = false
 
     companion object {
+        private val IDLE_STATE: StateFlow<PlaybackState> = MutableStateFlow(PlaybackState.IDLE)
         private val ZERO_INT: StateFlow<Int> = MutableStateFlow(0)
         private val ZERO_LONG: StateFlow<Long> = MutableStateFlow(0L)
         private val ONE_DOUBLE: StateFlow<Double> = MutableStateFlow(1.0)
@@ -171,75 +257,21 @@ interface PlaybackEngine {
         private val NO_BACKOFF: StateFlow<ProviderBackOff?> = MutableStateFlow(null)
         private val NO_CHIPS: StateFlow<List<String>> = MutableStateFlow(emptyList())
         private val NULL_STRING: StateFlow<String?> = MutableStateFlow(null)
+        private val NULL_FLOAT: StateFlow<Float?> = MutableStateFlow(null)
+        private val NULL_SIZE: StateFlow<Pair<Int, Int>?> = MutableStateFlow(null)
+        private val NULL_BITMAP: StateFlow<Bitmap?> = MutableStateFlow(null)
         private val NULL_META: StateFlow<MediaMeta?> = MutableStateFlow(null)
+        private val NULL_LIVE_PICTURE: StateFlow<LivePicture?> = MutableStateFlow(null)
+        private val NO_SUBTITLE: StateFlow<SubtitleOutput> = MutableStateFlow(SubtitleOutput.None)
         private val FALSE_FLOW: StateFlow<Boolean> = MutableStateFlow(false)
         private val NO_QUALITIES: StateFlow<List<Int>> = MutableStateFlow(emptyList())
         private val NULL_INT: StateFlow<Int?> = MutableStateFlow(null)
         private val NULL_LONG: StateFlow<Long?> = MutableStateFlow(null)
+        private val EMPTY_AUDIO_QUEUE: StateFlow<AudioQueue> = MutableStateFlow(AudioQueue())
+        private val REPEAT_OFF: StateFlow<AudioRepeat> = MutableStateFlow(AudioRepeat.OFF)
+        private val EMPTY_UNIT_FLOW: SharedFlow<Unit> = MutableSharedFlow<Unit>().asSharedFlow()
+        private val EMPTY_INT_FLOW: SharedFlow<Int> = MutableSharedFlow<Int>().asSharedFlow()
         private val DEFAULT_SEEK_STEP: StateFlow<Long> =
             MutableStateFlow(tv.own.owntv.core.settings.SeekSteps.DEFAULT_SEEK_STEP_SEC * 1000L)
     }
-}
-
-/** Adapts the full mpv player to [PlaybackEngine] (delegation only — keeps [OwnTVPlayer] untouched). */
-class MpvPlaybackEngine(private val p: OwnTVPlayer) : PlaybackEngine {
-    override val isPlaying get() = p.isPlaying
-    override val buffering get() = p.buffering
-    override val error get() = p.error
-    override val errorInfo get() = p.errorInfo
-    override val videoRes get() = p.videoRes
-    override val streamChips get() = p.streamChips
-    override val engineChip get() = p.engineChip
-    override val volume get() = p.volume
-    override val zoomMode get() = p.zoomMode
-    override val audioCount get() = p.audioCount
-    override val subCount get() = p.subCount
-    override val currentMeta get() = p.currentMeta
-    override val isLiveContent get() = p.isLiveContent
-    override val audioOnly get() = p.audioOnly
-    override val audioOnlyMedia get() = p.audioOnlyMedia
-    override fun enterAudioOnly() = p.enterAudioOnly()
-    override fun exitAudioOnly() = p.exitAudioOnly()
-    override val position get() = p.position
-    override val duration get() = p.duration
-    override val bufferedMs get() = p.bufferedMs
-    override val speed get() = p.speed
-    override val nav get() = p.nav
-    override val nextUpTitle get() = p.nextUpTitle
-    override val nextUp get() = p.nextUp
-    override val stopsAtItemEnd get() = p.stopsAtItemEnd
-    override val audioDelayMs get() = p.audioDelayMs
-    override fun audioDelayAvailable() = true
-    override val subDelayMs get() = p.subDelayMs
-    override fun adjustSubtitleDelay(deltaMs: Int) = p.adjustSubtitleDelay(deltaMs)
-    override fun resetSubtitleDelay() = p.resetSubtitleDelay()
-    override fun subtitleTimingAvailable() = p.subtitleTimingAvailable()
-    override fun togglePlayPause() = p.togglePlayPause()
-    override fun setZoomMode(mode: ZoomMode) = p.setZoomMode(mode)
-    override fun adjustVolume(delta: Int) = p.adjustVolume(delta)
-    override fun setZoomModeByUser(mode: ZoomMode) = p.setZoomModeByUser(mode)
-    override fun adjustVolumeByUser(delta: Int) = p.adjustVolumeByUser(delta)
-    override fun toggleMute() = p.toggleMute()
-    override fun retry() = p.retry()
-    override fun selectAudio(id: Int) = p.selectAudio(id)
-    override fun selectSubtitle(id: Int) = p.selectSubtitle(id)
-    override fun disableSubtitles() = p.disableSubtitles()
-    override fun addExternalSubtitle(path: String, title: String, lang: String?) = p.addExternalSubtitle(path, title, lang)
-    override fun audioTracks() = p.audioTracks()
-    override fun textTracks() = p.textTracks()
-    override val videoQualities get() = p.videoQualities
-    override val videoQualityPick get() = p.videoQualityPick
-    override fun selectVideoQuality(height: Int?) = p.selectVideoQuality(height)
-    override suspend fun streamInfo() = p.streamInfo()
-    override fun setBitrateTrackingEnabled(enabled: Boolean) = p.setBitrateTrackingEnabled(enabled)
-    override fun refreshStreamChips() = p.refreshStreamChips()
-    override fun setSpeed(speed: Double) = p.setSpeed(speed)
-    override fun adjustAudioDelay(deltaMs: Int) = p.adjustAudioDelay(deltaMs)
-    override val audioDelayRemembered get() = p.audioDelayRemembered
-    override fun toggleRememberAudioDelay() = p.toggleRememberAudioDelay()
-    override fun previous() = p.previous()
-    override fun next() = p.next()
-    override fun seekBy(deltaMs: Long) = p.seekBy(deltaMs)
-    override val seekStepMs get() = p.seekStepMs
-    override fun cancelAutoNext() = p.cancelAutoNext()
 }

@@ -24,8 +24,9 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.features.live.LivePerf
 import tv.own.owntv.features.live.LiveViewModel
-import tv.own.owntv.player.ExoPreviewSurface
-import tv.own.owntv.player.LivePreviewEngine
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.PlaybackState
+import tv.own.owntv.player.PlayerVideoSurface
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
@@ -50,15 +51,15 @@ private const val FADE_MS = 180
  * picture plays, and when none can, the page's colour is there; the hero names the channel with its logo.
  */
 @Composable
-internal fun LivePreviewLayer(engine: LivePreviewEngine, showVideo: Boolean, modifier: Modifier = Modifier) {
-    val state by engine.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state) { if (state == LivePreviewEngine.State.PLAYING) LivePerf.previewPlaying() }
+internal fun LivePreviewLayer(engine: PlaybackEngine, showVideo: Boolean, modifier: Modifier = Modifier) {
+    val state by engine.playbackState.collectAsStateWithLifecycle()
+    LaunchedEffect(state) { if (state == PlaybackState.PLAYING) LivePerf.previewPlaying() }
     val background = MonoThemeTokens.colors.background
-    val playing = showVideo && state == LivePreviewEngine.State.PLAYING
+    val playing = showVideo && state == PlaybackState.PLAYING
     val cover = animateFloatAsState(if (playing) 0f else 1f, if (playing) ownTvTween(FADE_MS) else snap())
     Box(modifier.fillMaxSize().background(background)) {
-        if (showVideo && state != LivePreviewEngine.State.IDLE && state != LivePreviewEngine.State.ERROR) {
-            ExoPreviewSurface(engine = engine, centerCrop = true, modifier = Modifier.fillMaxSize())
+        if (showVideo && state != PlaybackState.IDLE && state != PlaybackState.ERROR) {
+            PlayerVideoSurface(engine = engine, centerCrop = true, modifier = Modifier.fillMaxSize())
         }
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = cover.value }.background(background))
         PreviewScrims(background)
@@ -80,7 +81,7 @@ private fun PreviewScrims(background: Color) {
 @Composable
 internal fun rememberPreviewNote(liveVm: LiveViewModel, channel: ChannelEntity?, offline: Boolean): PreviewNote? {
     val enabled by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
-    val state by liveVm.previewEngine.state.collectAsStateWithLifecycle()
+    val state by liveVm.previewEngine.playbackState.collectAsStateWithLifecycle()
     val failure by liveVm.previewEngine.error.collectAsStateWithLifecycle()
     val info by liveVm.previewEngine.errorInfo.collectAsStateWithLifecycle()
     val blocked by liveVm.previewBlockedSingleSession.collectAsStateWithLifecycle()
@@ -89,10 +90,10 @@ internal fun rememberPreviewNote(liveVm: LiveViewModel, channel: ChannelEntity?,
         PreviewFacts(
             enabled = enabled,
             offline = offline,
-            playing = state == LivePreviewEngine.State.PLAYING,
+            playing = state == PlaybackState.PLAYING,
             blocked = blocked,
             noLink = noLink,
-            failed = state == LivePreviewEngine.State.ERROR,
+            failed = state == PlaybackState.ERROR,
             failure = failure,
             reason = info?.reason,
         ),

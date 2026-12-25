@@ -50,7 +50,7 @@ import tv.own.owntv.mobile.R
 import tv.own.owntv.mobile.ui.components.MobileIcons
 import tv.own.owntv.player.AudioRepeat
 import tv.own.owntv.player.MediaKind
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.audioArtwork
 import tv.own.owntv.player.audioLyrics
 import tv.own.owntv.player.audioTags
@@ -69,7 +69,7 @@ private val AudioCyan = Color(0xFF2DD4CF)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AudioPlayerScreen(player: OwnTVPlayer, onMinimize: () -> Unit, onClose: () -> Unit) {
+internal fun AudioPlayerScreen(player: PlaybackEngine, onMinimize: () -> Unit, onClose: () -> Unit) {
     val activity = LocalActivity.current
     LaunchedEffect(activity) {
         activity?.let { it.requestedOrientation = ScreenOrientation.player(it, turned = false) }
@@ -82,7 +82,7 @@ internal fun AudioPlayerScreen(player: OwnTVPlayer, onMinimize: () -> Unit, onCl
     val playing by player.isPlaying.collectAsStateWithLifecycle()
     val position by player.position.collectAsStateWithLifecycle()
     val duration by player.duration.collectAsStateWithLifecycle()
-    val engine by player.engineChip.collectAsStateWithLifecycle()
+    val engine by player.backendLabel.collectAsStateWithLifecycle()
     val failure by player.errorInfo.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -93,15 +93,15 @@ internal fun AudioPlayerScreen(player: OwnTVPlayer, onMinimize: () -> Unit, onCl
     val http = koinInject<okhttp3.OkHttpClient>()
     val tags by produceState<AudioTags?>(null, file) {
         value = null
-        value = player.audioTags(meta)
+        value = audioTags(context, meta)
     }
     val artwork by produceState<Bitmap?>(null, file, tags, onlineCovers) {
         value = null
-        value = player.audioArtwork(meta, tags, onlineCovers == true, http)
+        value = audioArtwork(context, meta, tags, onlineCovers == true, http)
     }
     val lyrics by produceState<AudioLyrics?>(null, file, tags, onlineLyrics) {
         value = null
-        value = player.audioLyrics(meta, tags, onlineLyrics == true, http)
+        value = audioLyrics(context, meta, tags, onlineLyrics == true, http)
     }
     val waveform by produceState(emptyList<Float>(), file) {
         value = emptyList()
@@ -209,7 +209,7 @@ internal fun AudioPlayerScreen(player: OwnTVPlayer, onMinimize: () -> Unit, onCl
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(text = { Text(stringResource(R.string.player_tool_info)) },
                                     onClick = { menu = false; sheet = AudioSheet.INFO })
-                                DropdownMenuItem(text = { Text(engine.orEmpty()) }, onClick = { menu = false; player.toggleVodEngine() })
+                                DropdownMenuItem(text = { Text(engine.orEmpty()) }, onClick = { menu = false; player.togglePlaybackBackend() })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.content_close)) }, onClick = { menu = false; onClose() })
                             }
                         }
@@ -293,7 +293,7 @@ internal fun AudioPlayerScreen(player: OwnTVPlayer, onMinimize: () -> Unit, onCl
                 info.filter { it.label in setOf(StreamInfoLabel.FORMAT, StreamInfoLabel.AUDIO, StreamInfoLabel.BITRATE) }
                     .forEach { PhoneDetail(stringResource(it.label.titleRes), it.value.displayText(resources)) }
                 file?.name?.let { PhoneDetail(stringResource(R.string.audio_file), it) }
-                TextButton(onClick = player::toggleVodEngine) { PhoneLabel(engine.orEmpty(), 12, color = accent) }
+                TextButton(onClick = player::togglePlaybackBackend) { PhoneLabel(engine.orEmpty(), 12, color = accent) }
             }
         }
     }

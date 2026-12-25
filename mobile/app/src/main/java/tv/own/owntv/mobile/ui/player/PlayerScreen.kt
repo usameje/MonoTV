@@ -773,7 +773,6 @@ fun PlayerScreen(
             )),
     ) {
         VideoStage(
-            player = player,
             // Settings › Picture › Frame rate has one switch for Live TV and one for films and series.
             autoFrameRate = if (isLive) autoFrameRateLive else autoFrameRateFilms,
             // Where the picture actually is, so entering the little window is the picture shrinking
@@ -839,7 +838,6 @@ fun PlayerScreen(
         }
 
         PlayerControls(
-            player = player,
             engine = activeEngine,
             // Whichever tuner has the surface. Only one of them ever does.
             title = channel?.name ?: film?.title.orEmpty(),
@@ -938,7 +936,7 @@ fun PlayerScreen(
                     }
                     PlaybackErrorLog.report(
                         context = context,
-                        engine = player.engineChip.value ?: "?",
+                        engine = player.backendLabel.value ?: "?",
                         live = isLive,
                         title = meta.title,
                         snapshot = snapshot,

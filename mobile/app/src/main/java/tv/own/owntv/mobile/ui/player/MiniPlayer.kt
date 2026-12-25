@@ -45,7 +45,6 @@ import tv.own.owntv.mobile.ui.stage.StageProgress
 import tv.own.owntv.mobile.ui.stage.stageAccent
 import tv.own.owntv.mobile.ui.stage.stageGlass
 import tv.own.owntv.mobile.ui.stage.stageText
-import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaybackEngine
 import kotlin.math.roundToInt
 
@@ -68,12 +67,8 @@ private const val DISMISS_DRAG_PX = 120f
  */
 @Composable
 fun MiniPlayer(
-    /** Handed to [VideoStage], which resolves the live engine itself — see its own comment. */
-    player: OwnTVPlayer,
     /**
-     * The engine actually holding the stream. Everything this bar READS and DRIVES comes from here:
-     * live plays on ExoPlayer, where `player` is a stopped mpv, so the bar used to show the play
-     * glyph over a moving picture and its play/pause button did nothing at all.
+     * The engine actually holding the stream. Everything this bar READS and DRIVES comes from here.
      */
     engine: PlaybackEngine,
     title: String,
@@ -181,7 +176,7 @@ fun MiniPlayer(
                 )
                 Waveform(active = playing, modifier = Modifier.padding(6.dp))
             } else {
-                VideoStage(player = player, modifier = Modifier.fillMaxSize())
+                VideoStage(modifier = Modifier.fillMaxSize())
             }
             if (isLive) {
                 StageLiveBadge(

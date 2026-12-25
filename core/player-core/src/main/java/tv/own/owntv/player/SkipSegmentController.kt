@@ -35,7 +35,7 @@ import tv.own.owntv.core.subtitles.SubtitleController
  * [upNext] and call [skip]. See [SkipPlanner] for the rules themselves.
  */
 class SkipSegmentController(
-    private val player: OwnTVPlayer,
+    private val player: PlaybackEngine,
     private val subtitles: SubtitleController,
     private val repository: SkipSegmentRepository,
     settings: SettingsRepository,

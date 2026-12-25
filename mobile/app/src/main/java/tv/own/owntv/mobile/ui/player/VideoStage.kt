@@ -45,26 +45,55 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.SubtitleView
 import androidx.compose.material3.Text
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalView
+import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
-import tv.own.owntv.mobile.ui.theme.asComposeFamily
-import org.koin.compose.koinInject
 import tv.own.owntv.mobile.ui.screens.live.LiveTuner
-import tv.own.owntv.player.LivePreviewEngine
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.mobile.ui.theme.asComposeFamily
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.SubtitleOutput
+import tv.own.owntv.player.SurfaceFrameRate
 import tv.own.owntv.player.ZoomMode
+
+private const val SURFACE_LAYOUT_NUDGES = 30
+private const val SURFACE_LAYOUT_NUDGE_MS = 100L
+
+internal enum class MobileSubtitleOverlayKind { NONE, TEXT, CUES }
+
+/**
+ * Decides which subtitle overlay, if any, is mounted over the video surface.
+ *
+ * Returning [MobileSubtitleOverlayKind.NONE] mounts ZERO overlay view — crucial for direct scan-out,
+ * where even an empty `SubtitleView` over a `SurfaceView` knocks 4K playback onto GPU composition.
+ */
+internal fun resolveMobileSubtitleOverlayKind(output: SubtitleOutput): MobileSubtitleOverlayKind =
+    when (output) {
+        SubtitleOutput.None -> MobileSubtitleOverlayKind.NONE
+        is SubtitleOutput.Text -> MobileSubtitleOverlayKind.TEXT
+        is SubtitleOutput.Cues -> MobileSubtitleOverlayKind.CUES
+    }
+
+internal fun resolveVideoStageEngine(
+    liveOnExo: Boolean,
+    previewing: Boolean,
+    exoEngine: PlaybackEngine,
+    primaryEngine: PlaybackEngine,
+): PlaybackEngine = if (liveOnExo || previewing) exoEngine else primaryEngine
 
 /**
  * The picture: the engine's output surface, the zoom the user chose, and whichever subtitle layer the
  * engine is currently using.
  *
- * Used at three sizes without changing — the 16:9 preview in Live TV, the fullscreen player and
- * the docked mini player — because all three are the same stream and the same engine.
+ * Used across Live TV's preview, the TV Guide preview, the fullscreen player, the docked mini player,
+ * and the floating window — resolving the active engine in one place so every view always binds the
+ * engine that holds the stream.
  */
 @Composable
 fun VideoStage(
-    player: OwnTVPlayer,
     modifier: Modifier = Modifier,
     subtitleScale: Float = 1f,
     /**
@@ -81,44 +110,59 @@ fun VideoStage(
      * and leaving full screen hands it back.
      */
     autoFrameRate: Boolean = false,
+    tuner: LiveTuner = koinInject(),
 ) {
     // Which engine holds the picture. Resolved HERE rather than passed in, and that is the whole
-    // point: this composable is used at four sizes (Live TV's preview, full screen, the
-    // docked mini player and the floating window) and the first attempt passed the engine to ONE of
-    // them. The other three drew mpv's surface while ExoPlayer held the stream, so ExoPlayer had no
-    // surface at all — sound, no picture — and the watchdog dutifully handed every channel back to
-    // mpv within seconds. A parameter that three of four callers forget is the wrong shape.
-    val tuner: LiveTuner = koinInject()
+    // point: this composable is used across Live TV's preview, the guide preview, full screen, the
+    // docked mini player and the floating window — resolving once here ensures every view binds the
+    // engine actually holding the stream.
     val liveOnExo by tuner.liveOnExo.collectAsStateWithLifecycle()
     // Live TV's preview pane is always ExoPlayer's (core's preview), before any tune says so.
     val previewing by tuner.previewing.collectAsStateWithLifecycle()
-    val liveExo = tuner.exoEngine.takeIf { liveOnExo || previewing }
+    val activeEngine = resolveVideoStageEngine(
+        liveOnExo = liveOnExo,
+        previewing = previewing,
+        exoEngine = tuner.exoEngine,
+        primaryEngine = tuner.player,
+    )
+    VideoStage(
+        engine = activeEngine,
+        modifier = modifier,
+        subtitleScale = subtitleScale,
+        zoomOverride = zoomOverride,
+        autoFrameRate = autoFrameRate,
+    )
+}
 
-    // Shape comes from whichever engine actually holds the video, or the frame is laid out against
-    // numbers the idle one last reported.
-    // The zoom too: the aspect sheet sets it on the engine playing, so reading mpv's while ExoPlayer
-    // held live meant no aspect choice ever reached the picture.
-    val aspect: Float?
-    val videoSize: Pair<Int, Int>?
-    val chosenZoom: ZoomMode
-    if (liveExo != null) {
-        val a by liveExo.videoAspect.collectAsStateWithLifecycle()
-        val size by liveExo.videoSize.collectAsStateWithLifecycle()
-        val z by liveExo.zoomMode.collectAsStateWithLifecycle()
-        aspect = a
-        videoSize = size
-        chosenZoom = z
-    } else {
-        val a by player.videoAspect.collectAsStateWithLifecycle()
-        val size by player.videoSize.collectAsStateWithLifecycle()
-        val z by player.zoomMode.collectAsStateWithLifecycle()
-        aspect = a
-        videoSize = size
-        chosenZoom = z
-    }
+/**
+ * Unified video surface host for any [PlaybackEngine].
+ *
+ * Switches on [PlaybackEngine.surfaceResetToken], [PlaybackEngine.subtitleOutput], and
+ * [PlaybackEngine.transitionFrame] with zero engine-type branching.
+ */
+@Composable
+fun VideoStage(
+    engine: PlaybackEngine,
+    modifier: Modifier = Modifier,
+    subtitleScale: Float = 1f,
+    zoomOverride: ZoomMode? = null,
+    autoFrameRate: Boolean = false,
+) {
+    val aspect by engine.videoAspect.collectAsStateWithLifecycle()
+    val videoSize by engine.videoSize.collectAsStateWithLifecycle()
+    val chosenZoom by engine.zoomMode.collectAsStateWithLifecycle()
     val zoom = zoomOverride ?: chosenZoom
 
-    // Keeping the screen awake is MainActivity's job, not this composable's: three of these exist and
+    // Only the full-screen stage touches auto frame rate — a smaller stage still composed underneath
+    // (the channel screen) must not switch it off in the middle of full screen.
+    if (autoFrameRate) {
+        DisposableEffect(engine) {
+            engine.setAutoFrameRateEnabled(true)
+            onDispose { engine.setAutoFrameRateEnabled(false) }
+        }
+    }
+
+    // Keeping the screen awake is MainActivity's job, not this composable's: multiple stages exist and
     // they hand the stream to one another, so whichever one was disposed last won.
 
     BoxWithConstraints(
@@ -126,71 +170,48 @@ fun VideoStage(
         contentAlignment = Alignment.Center,
     ) {
         val viewModifier = Modifier.videoZoom(zoom, aspect, videoSize, maxWidth, maxHeight)
-        // key(surfaceResetToken): when the player bumps the token this whole view is disposed and
-        // rebuilt, making a genuinely FRESH Surface. Some decoders only recover on one.
-        if (liveExo != null) {
-            // Live on ExoPlayer. Its own generation counter replaces mpv's reset token for the same
-            // reason mpv has one: some hardware only ever accepts one 4K codec per Surface, so a
-            // fresh decoder needs a genuinely fresh Surface, not a reused one.
-            // Media3 applies its own seamless-only hint once asked; switched off again on leaving. Only
-            // the full-screen stage touches it — a smaller one still composed underneath (the channel
-            // screen) must not switch it off in the middle of full screen.
-            if (autoFrameRate) {
-                androidx.compose.runtime.DisposableEffect(liveExo) {
-                    liveExo.setAutoFrameRateEnabled(true)
-                    onDispose { liveExo.setAutoFrameRateEnabled(false) }
-                }
-            }
-            val exoGeneration by liveExo.surfaceGeneration.collectAsStateWithLifecycle()
-            key(exoGeneration) {
-                AndroidView(modifier = viewModifier, factory = { ctx -> ExoSurfaceView(ctx, liveExo) })
-            }
-            // Live subtitles come out of the same engine, and nothing of mpv's applies here. Mounted
-            // only while a subtitle track is on: a view over the SurfaceView costs the overlay path.
-            val subtitleOn by liveExo.subtitleOn.collectAsStateWithLifecycle()
-            if (subtitleOn) {
-                val cues by liveExo.cues.collectAsStateWithLifecycle()
-                StyledSubtitleView(cues = cues, modifier = viewModifier)
-            }
-            return@BoxWithConstraints
-        }
-        val surfaceResetToken by player.surfaceResetToken.collectAsStateWithLifecycle()
+        val surfaceResetToken by engine.surfaceResetToken.collectAsStateWithLifecycle()
         // The new SurfaceView gets its surface only once the window lays it out, and with nothing on screen
         // changing no frame may come: the waiting load would not start until the next touch. Ask for
         // layout until the surface arrives.
-        val hostView = androidx.compose.ui.platform.LocalView.current
-        androidx.compose.runtime.LaunchedEffect(surfaceResetToken) {
+        val hostView = LocalView.current
+        LaunchedEffect(engine, surfaceResetToken) {
             if (surfaceResetToken == 0) return@LaunchedEffect
-            repeat(30) {
+            repeat(SURFACE_LAYOUT_NUDGES) {
                 hostView.requestLayout()
                 hostView.invalidate()
-                kotlinx.coroutines.delay(100)
-                if (player.hasAttachedSurface) return@LaunchedEffect
+                delay(SURFACE_LAYOUT_NUDGE_MS)
+                if (engine.hasAttachedSurface) return@LaunchedEffect
             }
         }
-        // mpv's measured frame rate (it only measures while the setting is on).
-        val fps by player.videoFps.collectAsStateWithLifecycle()
-        key(surfaceResetToken) {
+        val fps by engine.videoFps.collectAsStateWithLifecycle()
+        // key(engine, surfaceResetToken): when the active engine changes or bumps the token, this
+        // whole view is disposed and rebuilt, making a genuinely FRESH Surface. Some decoders only
+        // recover on one.
+        key(engine, surfaceResetToken) {
             AndroidView(
                 modifier = viewModifier,
-                factory = { ctx -> MpvSurfaceView(ctx, player) },
+                factory = { ctx -> PlayerSurfaceView(ctx, engine) },
                 update = { it.applyVideoFrameRate(if (autoFrameRate) fps ?: 0f else 0f) },
             )
         }
-        // Image subtitles (PGS/VOBSUB/DVB) come through ExoPlayer. Mounted ONLY while ExoPlayer owns
-        // playback: putting any view over the SurfaceView knocks it off the hardware-overlay path,
-        // which turns 4K into a slideshow. During plain mpv playback this is not composed at all.
-        // And only while a subtitle track is actually on, as the live branch above already does: a film
-        // on ExoPlayer with subtitles off would otherwise keep an empty view over the surface.
-        val exoActive by player.exoActiveState.collectAsStateWithLifecycle()
-        val exoSubOn by player.exoSubtitleOn.collectAsStateWithLifecycle()
-        if (exoActive && exoSubOn) {
-            val cues by player.exoCues.collectAsStateWithLifecycle()
-            StyledSubtitleView(cues = cues, modifier = viewModifier)
+        // Mounted ONLY when SubtitleOutput is non-None: putting any view over the SurfaceView knocks
+        // it off the hardware-overlay path, which turns 4K into a slideshow.
+        val subtitleOutput by engine.subtitleOutput.collectAsStateWithLifecycle()
+        when (resolveMobileSubtitleOverlayKind(subtitleOutput)) {
+            MobileSubtitleOverlayKind.NONE -> Unit
+            MobileSubtitleOverlayKind.CUES -> {
+                val cues = (subtitleOutput as SubtitleOutput.Cues).cues
+                StyledSubtitleView(cues = cues, modifier = viewModifier)
+            }
+            MobileSubtitleOverlayKind.TEXT -> {
+                val line = (subtitleOutput as SubtitleOutput.Text).line
+                SubtitleOverlayText(line = line, modifier = viewModifier, sizeScale = subtitleScale)
+            }
         }
-        // The last mpv frame, held over the surface during the mpv→ExoPlayer swap so the decoder
-        // change does not flash black. Cleared on ExoPlayer's first frame.
-        val freeze by player.freezeFrame.collectAsStateWithLifecycle()
+        // The last frame, held over the surface during a backend swap so the decoder change does not
+        // flash black. Cleared on the incoming engine's first frame.
+        val freeze by engine.transitionFrame.collectAsStateWithLifecycle()
         freeze?.let { bmp ->
             Image(
                 bitmap = bmp.asImageBitmap(),
@@ -199,26 +220,10 @@ fun VideoStage(
                 contentScale = ContentScale.FillBounds,
             )
         }
-        if (!exoActive) SubtitleOverlay(player = player, modifier = viewModifier, sizeScale = subtitleScale)
     }
 }
 
-/**
- * A plain `SurfaceView` handed to the live ExoPlayer engine — the same thing a Multiview tile gives
- * its own engine, which is why it is this short: the engine does the rest.
- */
-private class ExoSurfaceView(context: Context, engine: LivePreviewEngine) :
-    android.view.SurfaceView(context) {
-    init {
-        holder.addCallback(object : android.view.SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: android.view.SurfaceHolder) = engine.setSurface(holder.surface)
-            override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) = Unit
-            override fun surfaceDestroyed(holder: android.view.SurfaceHolder) = engine.detachSurface(holder.surface)
-        })
-    }
-}
-
-private class MpvSurfaceView(context: Context, private val player: OwnTVPlayer) :
+private class PlayerSurfaceView(context: Context, private val engine: PlaybackEngine) :
     SurfaceView(context), SurfaceHolder.Callback {
 
     private var pendingFps = 0f
@@ -229,22 +234,26 @@ private class MpvSurfaceView(context: Context, private val player: OwnTVPlayer) 
 
     /** Seamless-only frame-rate hint; re-applied on each fps change and on a surface re-create. */
     fun applyVideoFrameRate(fps: Float) {
+        if (fps == pendingFps) return
         pendingFps = fps
         val surface = holder.surface ?: return
-        tv.own.owntv.player.SurfaceFrameRate.apply(surface, fps, seamlessOnly = true)
+        SurfaceFrameRate.apply(surface, fps, seamlessOnly = true)
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
-        player.attachSurface(holder.surface)
-        if (pendingFps > 0f) applyVideoFrameRate(pendingFps)
+        engine.attachSurface(holder.surface)
+        if (pendingFps > 0f) {
+            val surface = holder.surface ?: return
+            SurfaceFrameRate.apply(surface, pendingFps, seamlessOnly = true)
+        }
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) =
-        player.setSurfaceSize(width, height)
+        engine.setSurfaceSize(width, height)
 
-    // This app has three views of one stream, and the outgoing one is destroyed AFTER the incoming
+    // This app has multiple views of one stream, and the outgoing one is destroyed AFTER the incoming
     // one has attached — so the detach names its own surface and does nothing once it is stale.
-    override fun surfaceDestroyed(holder: SurfaceHolder) = player.detachSurface(holder.surface)
+    override fun surfaceDestroyed(holder: SurfaceHolder) = engine.detachSurface(holder.surface)
 }
 
 private const val ZOOM_CROP_FACTOR = 1.2f
@@ -302,9 +311,7 @@ private fun Modifier.videoZoom(
  * its own, and the player publishes the active line for the app to render instead.
  */
 @Composable
-private fun SubtitleOverlay(player: OwnTVPlayer, modifier: Modifier = Modifier, sizeScale: Float = 1f) {
-    val text by player.subText.collectAsStateWithLifecycle()
-    val line = text ?: return
+private fun SubtitleOverlayText(line: String, modifier: Modifier = Modifier, sizeScale: Float = 1f) {
     val settings = koinInject<SettingsRepository>()
     val styleOn by settings.subtitleStyleEnabled.collectAsStateWithLifecycle(initialValue = false)
     val scale by settings.subtitleScaleMpv.collectAsStateWithLifecycle(initialValue = SubtitleStyle.SCALE_DEFAULT)

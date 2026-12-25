@@ -62,7 +62,7 @@ class CastPlaybackEngine(
     override val zoomMode: StateFlow<ZoomMode> = MutableStateFlow(ZoomMode.FIT)
     override val audioCount: StateFlow<Int> = MutableStateFlow(0)
     override val subCount: StateFlow<Int> = MutableStateFlow(0)
-    override val engineChip: StateFlow<String?> = MutableStateFlow(ENGINE_CHIP)
+    override val backendLabel: StateFlow<String?> = MutableStateFlow(ENGINE_CHIP)
 
     private val client: RemoteMediaClient? get() = runCatching { session.remoteMediaClient }.getOrNull()
 

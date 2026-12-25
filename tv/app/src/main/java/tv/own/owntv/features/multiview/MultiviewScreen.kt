@@ -50,10 +50,10 @@ import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.displayText
-import tv.own.owntv.player.ExoPreviewSurface
 import tv.own.owntv.player.PlaybackFailure
+import tv.own.owntv.player.PlaybackState
+import tv.own.owntv.player.PlayerVideoSurface
 import tv.own.owntv.player.describe
-import tv.own.owntv.player.LivePreviewEngine
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /**
@@ -196,7 +196,7 @@ private fun Tile(
                 // A sound-only tile has no picture to draw by design, so the tile says what it is
                 // instead of showing the black rectangle that would otherwise read as a fault.
                 val engine = state.pool.engineFor(index)
-                val engineState by engine.state.collectAsState()
+                val engineState by engine.playbackState.collectAsState()
                 val failure by engine.error.collectAsState()
                 // A tile whose picture stops while the rest of the grid plays on. The provider was
                 // already asked and said yes, so this is the television running out of what it has —
@@ -215,7 +215,7 @@ private fun Tile(
                 // The picture failing does not stop the audio track, so a tile showing its failure
                 // went on making a noise from a channel nobody could see.
                 LaunchedEffect(engineState, index) {
-                    if (engineState == LivePreviewEngine.State.ERROR) state.silenceFailed(index)
+                    if (engineState == PlaybackState.ERROR) state.silenceFailed(index)
                 }
                 when {
                     index in state.soundOnly -> Text(
@@ -228,7 +228,7 @@ private fun Tile(
                     // A tile whose stream died must say so. It used to draw the surface regardless,
                     // which on a provider that quietly cut the stream left a black rectangle and no
                     // explanation — indistinguishable, to the user, from the app being broken.
-                    engineState == LivePreviewEngine.State.ERROR -> Text(
+                    engineState == PlaybackState.ERROR -> Text(
                         text = tileFailureText(failure = failure),
                         style = tv.own.owntv.ui.theme.stageText(25, 400),
                         color = tv.own.owntv.ui.theme.StageColors.Muted,
@@ -238,7 +238,7 @@ private fun Tile(
                     // Tiles draw through a TextureView, not the hardware video plane a SurfaceView
                     // takes: a television has very few of those and several have one, which is why a
                     // second tile could end up with sound and no picture while the first kept both.
-                    else -> ExoPreviewSurface(
+                    else -> PlayerVideoSurface(
                         engine = engine,
                         modifier = Modifier.fillMaxSize(),
                         useTextureView = true,

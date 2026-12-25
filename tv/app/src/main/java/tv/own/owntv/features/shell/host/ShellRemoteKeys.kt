@@ -32,7 +32,6 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.ShellViewModel
-import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.ToastKind
 
 /** The host's root key handlers and the action behind a remote shortcut. */
@@ -64,10 +63,9 @@ internal fun ShellRemoteKeys(
     val liveVm = koinViewModel<LiveViewModel>()
     val movieVm = koinViewModel<MovieViewModel>()
     val seriesVm = koinViewModel<SeriesViewModel>()
-    val player = koinInject<OwnTVPlayer>()
+    val player = state.player
     val settingsRepo = koinInject<SettingsRepository>()
     val resumeSettings = settingsRepo
-    val mpvEngine = state.mpvEngine
     val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
     val timeshifted by remember(liveVm) {
@@ -84,7 +82,7 @@ internal fun ShellRemoteKeys(
     val expandPlayer = state.playback.expandPlayer
     val toAudioMode = state.playback.toAudioMode
     // Whichever engine is on the speaker right now — what the media keys act on while the window is docked.
-    val dockedEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
+    val dockedEngine = if (liveOnExo) liveVm.previewEngine else player
     // Long-press Back toggles: into the window, and back out to the control you came from.
     val toggleNowPlayingFocus = {
         if (state.miniHasFocus) runCatching { state.shellContentFocus.requestFocus() } else state.enterNowPlaying()

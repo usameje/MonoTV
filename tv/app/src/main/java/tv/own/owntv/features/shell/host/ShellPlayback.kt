@@ -22,7 +22,6 @@ import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.SealedPlaybackEffect
 import tv.own.owntv.features.shell.ShellViewModel
-import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.ui.components.ToastKind
 
 /** The player's mode changes, as callbacks. */
@@ -51,10 +50,9 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     val movieVm = koinViewModel<MovieViewModel>()
     val seriesVm = koinViewModel<SeriesViewModel>()
     val homeVm = koinViewModel<HomeViewModel>()
-    val player = koinInject<OwnTVPlayer>()
+    val player = state.player
     val playbackSession = koinInject<tv.own.owntv.player.PlaybackSession>()
     val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
-    val mpvEngine = state.mpvEngine
     var restoreFocus by state::restoreFocus
     var multiview by state::multiview
     var multiviewPickFor by state::multiviewPickFor
@@ -81,7 +79,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
                 multiview != null -> multiviewAudibleEngine
                 playerMode == PlayerMode.NONE -> null
                 liveOnExo -> liveVm.previewEngine
-                else -> mpvEngine
+                else -> player
             },
         )
     }
@@ -197,7 +195,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     // video decoder FIRST, then drop the video surface by leaving FULLSCREEN/MINI.
     val toAudioMode = {
         val fromLocalAudio = playerMode == PlayerMode.AUDIO_HUD && selectedSection == MainSection.FILES
-        (if (liveOnExo) liveVm.previewEngine else mpvEngine).enterAudioOnly()
+        (if (liveOnExo) liveVm.previewEngine else player).enterAudioOnly()
         playerMode = PlayerMode.AUDIO
         restoreFocus = true
         if (!fromLocalAudio) focusChrome()

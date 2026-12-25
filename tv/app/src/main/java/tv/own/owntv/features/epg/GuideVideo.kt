@@ -45,13 +45,13 @@ internal fun GuideVideo(
     channel: ChannelEntity?,
     channelLine: String?,
     nowTitle: String?,
-    previewEngine: tv.own.owntv.player.LivePreviewEngine,
+    previewEngine: tv.own.owntv.player.PlaybackEngine,
     showVideo: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val previewState by previewEngine.state.collectAsStateWithLifecycle()
-    val playing = showVideo && previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR &&
-        previewState != tv.own.owntv.player.LivePreviewEngine.State.IDLE
+    val previewState by previewEngine.playbackState.collectAsStateWithLifecycle()
+    val playing = showVideo && previewState != tv.own.owntv.player.PlaybackState.ERROR &&
+        previewState != tv.own.owntv.player.PlaybackState.IDLE
     val r = 28.mpx
     val videoShadow = tv.own.owntv.ui.theme.stageShadow(0.55f)
     Box(
@@ -67,8 +67,8 @@ internal fun GuideVideo(
                 OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.size(48.mpx))
             }
         }
-        if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize())
-        if (showVideo && previewState == tv.own.owntv.player.LivePreviewEngine.State.LOADING) OwnTVSpinner(sizeDp = 24)
+        if (playing) tv.own.owntv.player.PlayerVideoSurface(engine = previewEngine, modifier = Modifier.fillMaxSize())
+        if (showVideo && previewState == tv.own.owntv.player.PlaybackState.LOADING) OwnTVSpinner(sizeDp = 24)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))
         Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), r.toPx()) })
         if (channel != null) {

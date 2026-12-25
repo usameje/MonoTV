@@ -60,9 +60,10 @@ import tv.own.owntv.player.LiveProgramme
 import tv.own.owntv.player.EnginePair
 import tv.own.owntv.player.LiveTuneController
 import tv.own.owntv.player.LivePreviewEngine
-import tv.own.owntv.player.PlaybackEngine
-import tv.own.owntv.player.MpvPlaybackEngine
+import tv.own.owntv.player.MediaMeta
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.PlaybackRequest
 import tv.own.owntv.player.PlaybackSession
 
 /**
@@ -226,14 +227,6 @@ class LiveTuner(
         )
     }
 
-    /**
-     * The engine as the rest of the system sees it. Published to [session] whenever a stream starts,
-     * withdrawn in [stop] — this class is the only thing that knows whether anything is playing at
-     * all, so it is the only thing that can answer a call, a headphone unplug or a lockscreen button
-     * correctly.
-     */
-    private val engine by lazy { MpvPlaybackEngine(player) }
-
     // --- Which engine is playing live -------------------------------------------------------
 
     /**
@@ -265,7 +258,7 @@ class LiveTuner(
     val liveOnExo: StateFlow<Boolean> = live.liveOnExo
 
     /** The live ExoPlayer engine, for the surface the player screen has to give it. */
-    val exoEngine: LivePreviewEngine get() = exo
+    val exoEngine: PlaybackEngine get() = exo
 
     /**
      * Whichever engine the HUD should be reading and driving.
@@ -275,8 +268,8 @@ class LiveTuner(
      * controls.
      */
     val activeEngine: StateFlow<PlaybackEngine> = liveOnExo
-        .map { onExo -> if (onExo) exo else engine }
-        .stateIn(scope, SharingStarted.Eagerly, engine)
+        .map { onExo -> if (onExo) exo else player }
+        .stateIn(scope, SharingStarted.Eagerly, player)
 
     /**
      * The same answer as [activeEngine], read straight from the flag instead of from the flow
@@ -289,7 +282,7 @@ class LiveTuner(
      * otherwise be talking to the one just stopped. The flow stays, because a composable has to be
      * able to *observe* the change; a caller that only needs the answer now uses this.
      */
-    val currentEngine: PlaybackEngine get() = if (liveOnExo.value) exo else engine
+    val currentEngine: PlaybackEngine get() = if (liveOnExo.value) exo else player
 
     /**
      * Whether anything is playing at all, asked of whichever engine would be holding it.
@@ -301,7 +294,7 @@ class LiveTuner(
      * a channel pinned to compatibility mode, because those genuinely are its streams.
      */
     val hasStream: Boolean
-        get() = if (liveOnExo.value) exo.currentUrl != null else player.hasActiveStream
+        get() = if (liveOnExo.value) exo.currentMediaUrl != null else player.hasActiveStream
 
     /**
      * The shape of the picture, from whichever engine is drawing it, or null before one is known.
@@ -322,7 +315,7 @@ class LiveTuner(
     private fun publishToSystem() {
         // Whichever engine actually holds the stream: a session published for the idle one would
         // answer the lockscreen and the headphone button for something that is not playing.
-        session.attach(if (liveOnExo.value) exo else engine)
+        session.attach(if (liveOnExo.value) exo else player)
         PlaybackService.start(context)
     }
 
@@ -1012,19 +1005,23 @@ class LiveTuner(
                 // stands down: its alarm would otherwise stop a replay that plays perfectly well.
                 releaseForArchive()
                 player.play(
-                    url = url,
-                    title = channel.name,
-                    subtitle = programme.title,
-                    logoUrl = channel.displayLogoUrl,
-                    isLive = false,
-                    isArchive = true,
-                    userAgent = source?.userAgent,
-                    httpHeaders = SourceOverrides.headersWithReferer(channel.httpHeaders, source),
-                    // Keyed on the channel's archive, not the time-specific URL; a Stalker archive
-                    // gets a fresh create_link on Retry.
-                    contentKey = catchupPinKey(channel),
-                    reconnectProvider = reconnect,
-                    programmeLengthMs = (programme.stopMs - programme.startMs).takeIf { it > 0 },
+                    PlaybackRequest(
+                        url = url,
+                        meta = MediaMeta(
+                            title = channel.name,
+                            subtitle = programme.title,
+                            logoUrl = channel.displayLogoUrl,
+                            // Keyed on the channel's archive, not the time-specific URL; a Stalker archive
+                            // gets a fresh create_link on Retry.
+                            contentKey = catchupPinKey(channel),
+                            programmeLengthMs = (programme.stopMs - programme.startMs).takeIf { it > 0 },
+                        ),
+                        isLive = false,
+                        isArchive = true,
+                        userAgent = source?.userAgent,
+                        httpHeaders = SourceOverrides.headersWithReferer(channel.httpHeaders, source),
+                        reconnectProvider = reconnect,
+                    ),
                 )
                 publishToSystem()
             }
@@ -1178,15 +1175,19 @@ class LiveTuner(
         live.cancelTune()
         live.releaseForArchive()
         player.play(
-            url = archive.url,
-            title = ch.name,
-            logoUrl = ch.displayLogoUrl,
-            isArchive = true,
-            userAgent = source.userAgent,
-            httpHeaders = SourceOverrides.headersWithReferer(ch.httpHeaders, source),
-            rewindStartMs = archive.startMs,
-            contentKey = catchupPinKey(ch),
-            reconnectProvider = archive.reconnect,
+            PlaybackRequest(
+                url = archive.url,
+                meta = MediaMeta(
+                    title = ch.name,
+                    logoUrl = ch.displayLogoUrl,
+                    contentKey = catchupPinKey(ch),
+                    rewindStartMs = archive.startMs,
+                ),
+                isArchive = true,
+                userAgent = source.userAgent,
+                httpHeaders = SourceOverrides.headersWithReferer(ch.httpHeaders, source),
+                reconnectProvider = archive.reconnect,
+            ),
         )
         publishToSystem()
         return archive.startMs

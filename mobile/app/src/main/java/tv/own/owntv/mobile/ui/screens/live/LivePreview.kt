@@ -105,7 +105,7 @@ internal fun LivePreview(
         ) {
             // The surface is punched through the window, so a sheet's glass showed it sharp. Under a sheet it
             // is covered with black rather than taken away: a new surface waits 2–5 s for the next keyframe.
-            VideoStage(player = tuner.player, modifier = Modifier.fillMaxSize())
+            VideoStage(modifier = Modifier.fillMaxSize())
             if (sheetOpen()) Box(Modifier.fillMaxSize().background(Color.Black))
             // A channel that failed says so. Without this the last frame stayed up under the LIVE badge,
             // looking like a picture that had merely frozen.

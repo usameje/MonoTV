@@ -687,7 +687,7 @@ private fun GuideTopBlock(
                 fallback = { StageIcon(MobileIcons.LiveTv, 22.dp, Color(0xFFA7B3AE)) },
             )
             // Covered, not removed, under a sheet — as Live TV's preview (a new surface waits for a keyframe).
-            if (playing) VideoStage(player = tuner.player, modifier = Modifier.fillMaxSize())
+            if (playing) VideoStage(modifier = Modifier.fillMaxSize())
             if (playing && sheetOpen()) Box(Modifier.fillMaxSize().background(Color.Black))
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))
             if (!palette.isLight) Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.dp.toPx(), 14.dp.toPx()) })

@@ -18,7 +18,6 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.shell.ShellViewModel
-import tv.own.owntv.player.OwnTVPlayer
 
 /**
  * The Multiview grid, its tile pickers, and the way it opens: from the player HUD
@@ -32,7 +31,7 @@ internal fun ShellMultiview(state: ShellOverlayState, directTuneEnabled: Boolean
     val shellVm = koinViewModel<ShellViewModel>()
     var playerMode by shellVm.playerMode
     val liveVm = koinViewModel<LiveViewModel>()
-    val player = koinInject<OwnTVPlayer>()
+    val player = state.player
     val settingsRepo = koinInject<SettingsRepository>()
     val multiviewTileCount by settingsRepo.multiviewTiles.collectAsStateWithLifecycle(
         tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES,

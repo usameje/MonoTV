@@ -1,10 +1,35 @@
 package tv.own.owntv.player
 
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.settings.LiveBuffer
 import tv.own.owntv.core.stalker.ReconnectUrlProvider
+
+/**
+ * Internal live-watchdog contract extending [PlaybackEngine] with the live-only diagnostic probes
+ * used strictly by [LiveExoWatchdog] and [EnginePair]. Never visible outside `:player-core`.
+ */
+internal interface LiveEngineSlot : PlaybackEngine {
+    val isHlsStream: Boolean
+    val activePrerollSecs: Int
+    val noVideoDetected: StateFlow<Boolean>
+    val segmentsRefused: StateFlow<Boolean>
+    val audioUnsupported: StateFlow<Boolean>
+    val audioBeyondLimitsOnly: Boolean
+    val audioRuns: StateFlow<Boolean>
+    val providerBackOffsSpent: Int
+    val decoderRebuildsSpent: Int
+    val stillReconnecting: Boolean
+    val contentBroken: Boolean
+    val terminal: Boolean
+    val receivingData: Boolean
+    val hasPicture: Boolean
+    suspend fun awaitPicture(limitMs: Long)
+    fun releaseDecoderForUhd()
+    fun livePositionMs(): Long
+}
 
 /** Everything a live tune hands an engine besides the URL. */
 data class LiveRequest(
@@ -143,10 +168,16 @@ internal fun LivePreviewEngine.play(url: String, muted: Boolean, request: LiveRe
 )
 
 /** The real engines: the live ExoPlayer engine and the process-wide mpv player. */
-class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlayer) : LiveEngines {
-    override val exoUrl: String? get() = exo.currentUrl
+class EnginePair internal constructor(
+    private val exo: LiveEngineSlot,
+    private val mpv: PlaybackEngine,
+) : LiveEngines {
+    @androidx.media3.common.util.UnstableApi
+    constructor(exo: LivePreviewEngine, mpv: OwnTVPlayer) : this(exo as LiveEngineSlot, mpv as PlaybackEngine)
+
+    override val exoUrl: String? get() = exo.currentMediaUrl
     override val exoIsHls: Boolean get() = exo.isHlsStream
-    override val exoFailed: Boolean get() = exo.state.value == LivePreviewEngine.State.ERROR
+    override val exoFailed: Boolean get() = exo.playbackState.value == PlaybackState.ERROR
     override val exoStillReconnecting: Boolean get() = exo.stillReconnecting
     override val exoContentBroken: Boolean get() = exo.contentBroken
     override val exoTerminal: Boolean get() = exo.terminal
@@ -155,7 +186,21 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
     override val mpvHasStream: Boolean get() = mpv.hasActiveStream
     override val mpvReleasing: Boolean get() = mpv.releasing
 
-    override fun exoPlay(url: String, muted: Boolean, request: LiveRequest) = exo.play(url, muted, request)
+    override fun exoPlay(url: String, muted: Boolean, request: LiveRequest) = exo.play(
+        PlaybackRequest(
+            url = url,
+            meta = request.meta,
+            isLive = true,
+            muted = muted,
+            userAgent = request.userAgent,
+            httpHeaders = request.httpHeaders,
+            drmConfig = request.drmConfig,
+            manifestType = request.manifestType,
+            directSource = request.directSource,
+            livePrerollSecsOverride = request.prerollSecs,
+            liveBufferOverride = request.liveBuffer,
+        ),
+    )
 
     override fun exoSetMuted(muted: Boolean) = exo.setMuted(muted)
     override fun exoStop() = exo.stop()
@@ -174,24 +219,28 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
     }
 
     override fun mpvPlay(url: String, request: LiveRequest) = mpv.play(
-        url = url,
-        title = request.meta.title,
-        subtitle = request.meta.subtitle,
-        logoUrl = request.meta.logoUrl,
-        isLive = true,
-        muted = false,
-        userAgent = request.userAgent,
-        httpHeaders = request.httpHeaders,
-        // The same stable key ExoPlayer files this channel under, so a zoom or volume set on one
-        // engine is not forgotten when the channel falls back to the other.
-        contentKey = request.meta.contentKey,
-        livePrerollSecsOverride = request.prerollSecs,
-        liveBufferOverride = request.liveBuffer,
+        PlaybackRequest(
+            url = url,
+            meta = MediaMeta(
+                title = request.meta.title,
+                subtitle = request.meta.subtitle,
+                logoUrl = request.meta.logoUrl,
+                // The same stable key ExoPlayer files this channel under, so a zoom or volume set on one
+                // engine is not forgotten when the channel falls back to the other.
+                contentKey = request.meta.contentKey,
+            ),
+            isLive = true,
+            muted = false,
+            userAgent = request.userAgent,
+            httpHeaders = request.httpHeaders,
+            livePrerollSecsOverride = request.prerollSecs,
+            liveBufferOverride = request.liveBuffer,
+        ),
     )
 
     override fun mpvStop() = mpv.stop()
     override suspend fun mpvStopAndAwaitRelease() { mpv.stopAndAwaitRelease() }
-    override fun mpvAbandon(reason: String) = mpv.abandonLive(reason)
+    override fun mpvAbandon(reason: String) = mpv.abandon(reason)
 
     override suspend fun awaitMpvOutcome(timeoutMs: Long): MpvOutcome? = withTimeoutOrNull(timeoutMs) {
         combine(mpv.playbackStarted, mpv.error, ::mpvOutcomeOf).first { it != null }

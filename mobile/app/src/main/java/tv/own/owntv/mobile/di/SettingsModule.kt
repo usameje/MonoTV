@@ -45,9 +45,7 @@ val settingsModule = module {
             trendingDao = get(),
             trendingActivity = get(),
             connectionLimits = get(),
-            player = get(),
-            livePreview = get(),
-            enginePool = get(),
+            engines = get(),
             sourceEditor = get(),
         )
     }

@@ -32,17 +32,16 @@ import tv.own.owntv.ui.theme.asComposeFamily
 
 /**
  * App-drawn subtitles for the direct render path: the decoder owns the video surface there, so mpv
- * can't draw its OSD — instead the player polls the active subtitle line ([OwnTVPlayer.subText])
- * and this overlay renders it Netflix-style. Inactive (empty) in GL mode, where mpv draws its own.
+ * can't draw its OSD — instead the engine emits [SubtitleOutput.Text] and this overlay renders the
+ * active line Netflix-style. Mounted only while [SubtitleOutput.Text] is active.
  */
 @Composable
-fun SubtitleOverlay(
-    player: OwnTVPlayer,
+internal fun SubtitleOverlayText(
+    line: String,
     modifier: Modifier = Modifier,
     /** Shrinks text and insets so the same overlay fits the docked mini-player; 1f = full screen. */
     sizeScale: Float = 1f,
 ) {
-    val text by player.subText.collectAsStateWithLifecycle()
     val settings = koinInject<SettingsRepository>()
     // Subtitle appearance — every option left on its own "Default" (and everything, while the
     // master toggle is off) resolves to the exact look this overlay has always had: white text on a
@@ -55,7 +54,6 @@ fun SubtitleOverlay(
     val colorHex by settings.subtitleColor.collectAsStateWithLifecycle(initialValue = SubtitleStyle.COLOR_DEFAULT)
     val position by settings.subtitlePosition.collectAsStateWithLifecycle(initialValue = SubtitleStyle.Position.DEFAULT)
     val bgOpacity by settings.subtitleBgOpacity.collectAsStateWithLifecycle(initialValue = SubtitleStyle.OPACITY_DEFAULT)
-    val line = text ?: return
 
     val textScale = if (styleOn) scale else SubtitleStyle.SCALE_DEFAULT
     val textColor = if (styleOn && SubtitleStyle.hasColor(colorHex)) Color(SubtitleStyle.colorArgb(colorHex)) else Color.White
@@ -132,7 +130,7 @@ internal fun isRtlSubtitle(text: String): Boolean {
  * previews in Settings, so the picker cannot show a corner the player then renders somewhere else.
  *
  * Six fixed anchors; anything unrecognised keeps the historical bottom-centre placement. The Media3
- * `Cue` path in [MpvVideoSurface] expresses the same six positions in Media3's own line/position
+ * `Cue` path in [PlayerVideoSurface] expresses the same six positions in Media3's own line/position
  * fraction geometry rather than in Compose types, so it necessarily stays a separate mapping — but it
  * reads the same [SubtitleStyle.Position] flags, and there is nowhere else these are derived.
  */

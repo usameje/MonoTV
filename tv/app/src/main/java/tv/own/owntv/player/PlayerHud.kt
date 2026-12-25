@@ -127,16 +127,14 @@ fun PlayerHud(
     // Channel identity key for direct tune: changing this cancels any in-flight submission.
     directTuneContextKey: Long = 0L,
     remoteOptions: PlayerRemoteOptions = PlayerRemoteOptions(), // Settings › Remote shortcuts › Player buttons
-    // Live "compatibility mode": pin this channel to the mpv engine (fixes UHD artifacts / undecodable
-    // streams ExoPlayer can't handle). null = not a live channel; true = currently pinned to mpv.
-    compatMode: Boolean? = null,
-    onToggleCompatMode: (() -> Unit)? = null,
+    // Live channel session flag so failure UI knows this is a live channel even before the engine
+    // opens it.
+    isLiveChannel: Boolean = false,
+    // Engine-neutral backend toggle (live compatibility toggle or VOD backend toggle): null hides it.
+    backendToggleLabel: String? = null,
+    backendToggleActive: Boolean = false,
+    onToggleBackend: (() -> Unit)? = null,
     onRetry: () -> Unit = { player.retry() },
-    // VOD engine toggle: switch THIS movie/episode between mpv and ExoPlayer (e.g. to reach tracks only
-    // one engine exposes, or to try the other engine on a problem file). null = not a VOD;
-    // true = currently playing on ExoPlayer.
-    vodOnExo: Boolean? = null,
-    onToggleVodEngine: (() -> Unit)? = null,
     // Movie/episode only: open the OpenSubtitles search from the Subtitles dialog.
     // Null for Live TV and when there's no current-item context, which hides the ADD SUBTITLES row.
     onSearchSubtitles: (() -> Unit)? = null,
@@ -198,7 +196,7 @@ fun PlayerHud(
     val volume by player.volume.collectAsStateWithLifecycle()
     val videoRes by player.videoRes.collectAsStateWithLifecycle()
     val streamChips by player.streamChips.collectAsStateWithLifecycle()
-    val engineChip by player.engineChip.collectAsStateWithLifecycle()
+    val backendLabel by player.backendLabel.collectAsStateWithLifecycle()
     val audioCount by player.audioCount.collectAsStateWithLifecycle()
     val audioDelayMs by player.audioDelayMs.collectAsStateWithLifecycle()
     val tunneled by player.audioDelayTunneled.collectAsStateWithLifecycle()
@@ -208,8 +206,8 @@ fun PlayerHud(
     val speed by player.speed.collectAsStateWithLifecycle()
     val isLive = player.isLiveContent
     // A live channel that does not play: a message over the hidden controls, so every channel key goes on
-    // working. mpv may not call itself live yet when it was given nothing to open; compatMode knows better.
-    val liveFailure = rememberLiveFailure(isLive || compatMode != null, error, errorInfo?.reason)
+    // working. An engine may not report live yet when it was given nothing to open; isLiveChannel knows better.
+    val liveFailure = rememberLiveFailure(isLive || isLiveChannel, error, errorInfo?.reason)
 
     val nextUp by player.nextUp.collectAsStateWithLifecycle()
     // The sleep timer's "End of episode" stops there, so there is no next to count down to.
@@ -474,7 +472,7 @@ fun PlayerHud(
             TopBar(
                 player, isLive,
                 // The details of the picture being left say nothing about the channel gone to.
-                listOfNotNull(engineChip) + if (openingChannel) emptyList() else streamChips.ifEmpty { listOfNotNull(videoRes) },
+                listOfNotNull(backendLabel) + if (openingChannel) emptyList() else streamChips.ifEmpty { listOfNotNull(videoRes) },
                 duration, onBack,
                 modifier = Modifier.align(Alignment.TopStart),
                 opening = (tuned ?: zapChannel).takeIf { openingChannel },
@@ -502,8 +500,9 @@ fun PlayerHud(
                 onPreviousChannel = onPreviousChannel,
                 onOtherChannels = onOtherChannels, otherChannelsCount = otherChannelsCount,
                 hasSources = sources != null,
-                compatMode = compatMode, onToggleCompatMode = onToggleCompatMode,
-                vodOnExo = vodOnExo, onToggleVodEngine = onToggleVodEngine,
+                backendToggleLabel = backendToggleLabel,
+                backendToggleActive = backendToggleActive,
+                onToggleBackend = onToggleBackend,
                 onInfo = { showInfo = !showInfo }, infoOn = showInfo,
                 onReport = {
                     val meta = player.currentMeta.value
@@ -519,7 +518,7 @@ fun PlayerHud(
                         }
                         PlaybackErrorLog.report(
                             context = reportContext,
-                            engine = engineChip ?: "?",
+                            engine = backendLabel ?: "?",
                             live = isLive,
                             title = meta.title,
                             snapshot = snapshot,

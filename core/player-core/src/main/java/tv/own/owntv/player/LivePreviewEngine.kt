@@ -74,7 +74,7 @@ class LivePreviewEngine(
     fastStart: Boolean = false,
     /** Stores the real quality of the channels played here; null = nobody asks. */
     liveQuality: LiveQualityRecorder? = null,
-) : PlaybackEngine {
+) : LiveEngineSlot {
 
     /**
      * The OS reported critical memory pressure. A built LoadControl cannot shrink, so the next tune
@@ -84,9 +84,13 @@ class LivePreviewEngine(
      */
     fun onMemoryPressure() = settingsAndAudio.onMemoryPressure()
 
+    override fun onMemoryPressure(critical: Boolean) {
+        if (critical) onMemoryPressure()
+    }
+
     /** The pre-roll the current tune is waiting on, in seconds. A caller timing the open has to add this:
      *  a 10 s pre-buffer legitimately delays the first frame by ~10 s before anything is wrong. */
-    val activePrerollSecs: Int get() = settingsAndAudio.activePrerollSecs
+    override val activePrerollSecs: Int get() = settingsAndAudio.activePrerollSecs
     enum class State { IDLE, LOADING, PLAYING, ERROR }
 
     init { LiveDiagnosticsLog.init(context) }
@@ -97,15 +101,17 @@ class LivePreviewEngine(
     override val videoQualities: StateFlow<List<Int>> = flows.videoQualities.asStateFlow()
     override val videoQualityPick: StateFlow<Int?> = flows.videoQualityPick.asStateFlow()
     val state: StateFlow<State> = flows.state.asStateFlow()
+    override val playbackState: StateFlow<PlaybackState> = DerivedStateFlow(state) { it.toPlaybackState() }
+    override val playbackStarted: StateFlow<Boolean> = DerivedStateFlow(state) { it == State.PLAYING || session.tune.hasPlayed }
     // PAR-corrected display aspect (w/h) + native pixel (w, h), used by ExoPreviewSurface's zoom/letterbox
     // sizing (see Modifier.videoZoom). Mirrors OwnTVPlayer._videoAspect/_videoSize so live-on-ExoPlayer
     // zooms identically to live-on-mpv / VOD.
-    val videoAspect: StateFlow<Float?> = flows.videoAspect.asStateFlow()
-    val videoSize: StateFlow<Pair<Int, Int>?> = flows.videoSize.asStateFlow()
+    override val videoAspect: StateFlow<Float?> = flows.videoAspect.asStateFlow()
+    override val videoSize: StateFlow<Pair<Int, Int>?> = flows.videoSize.asStateFlow()
     // Up-to-4 mini stream chips for the preview pane / player top bar: aspect · resolution · fps · audio.
     override val streamChips: StateFlow<List<String>> = flows.streamChips.asStateFlow()
     // This engine IS ExoPlayer — static first chip for the fullscreen top bar.
-    override val engineChip: StateFlow<String?> = MutableStateFlow("EXO")
+    override val backendLabel: StateFlow<String?> = MutableStateFlow("EXO")
 
     // --- PlaybackEngine: lets the full-screen HUD drive a promoted preview (play/pause, state, volume) ---
     override val isPlaying: StateFlow<Boolean> = flows.isPlaying.asStateFlow()
@@ -124,19 +130,20 @@ class LivePreviewEngine(
     // any overlaid view knocks the SurfaceView off the hardware-overlay path and stutters 4K — same as VOD).
     val cues: StateFlow<List<androidx.media3.common.text.Cue>> = flows.cues.asStateFlow()
     val subtitleOn: StateFlow<Boolean> = flows.subtitleOn.asStateFlow()
+    override val subtitleOutput: StateFlow<SubtitleOutput> = liveSubtitleOutput(flows.subtitleOn, flows.cues)
     // True when the stream HAS audio but ExoPlayer can decode NONE of it (e.g. AC3/E-AC3/DTS on a device
     // without that decoder) — the VM hands such a stream to mpv (FFmpeg decodes everything) so it isn't silent.
-    val audioUnsupported: StateFlow<Boolean> = flows.audioUnsupported.asStateFlow()
+    override val audioUnsupported: StateFlow<Boolean> = flows.audioUnsupported.asStateFlow()
     /** With [audioUnsupported]: the device has a decoder for the sound, only its advertised limits are exceeded. */
-    val audioBeyondLimitsOnly: Boolean get() = trackControls.audioBeyondLimitsOnly
+    override val audioBeyondLimitsOnly: Boolean get() = trackControls.audioBeyondLimitsOnly
     /** This tune's sound has really been played by the audio output. */
-    val audioRuns: StateFlow<Boolean> = flows.audioRuns.asStateFlow()
+    override val audioRuns: StateFlow<Boolean> = flows.audioRuns.asStateFlow()
     // One-shot per load: audio/position is progressing normally and a video track exists, but ExoPlayer has
     // never rendered a single frame of it — the "audio plays, no picture" case the freeze/frame watchdogs
     // below can't see (they only catch a freeze AFTER frames were once seen, or a total position stall).
     // The VM observes this to try the existing mpv fallback once; legitimate audio-only streams never have
     // a video track, so they never set this.
-    val noVideoDetected: StateFlow<Boolean> = flows.noVideoDetected.asStateFlow()
+    override val noVideoDetected: StateFlow<Boolean> = flows.noVideoDetected.asStateFlow()
     /** See [PlaybackEngine.stalledSinceMs]. Set when a channel that has played stops, cleared when it plays
      *  again, is stopped, or ends in an error. */
     override val stalledSinceMs: StateFlow<Long?> = flows.stalledSinceMs.asStateFlow()
@@ -149,15 +156,18 @@ class LivePreviewEngine(
     /** Bumped whenever the video output surface must be thrown away and rebuilt; [ExoPreviewSurface]
      *  keys its SurfaceView on this, so a new value means a brand-new [Surface]. */
     val surfaceGeneration: StateFlow<Int> = flows.surfaceGeneration
+    override val surfaceResetToken: StateFlow<Int> get() = surfaceGeneration
+    override val hasAttachedSurface: Boolean get() = lifecycle.surface != null
     override val currentMeta: StateFlow<MediaMeta> = flows.currentMeta.asStateFlow()
     override val isLiveContent: Boolean = true
     /** The provider refuses every one of its own signed segment URLs ([SegmentRefusals]); ExoPlayer cannot recover, mpv can. One-shot
      *  per load, collected by the ViewModel exactly like [noVideoDetected]. */
-    val segmentsRefused: StateFlow<Boolean> = flows.segmentsRefused
+    override val segmentsRefused: StateFlow<Boolean> = flows.segmentsRefused
     /** Video frame rate of the current live stream, or null while unknown. */
-    val videoFps: StateFlow<Float?> = flows.videoFps.asStateFlow()
+    override val videoFps: StateFlow<Float?> = flows.videoFps.asStateFlow()
     /** The channel playing and the best picture of it this TV can play, for its quality badge. */
-    internal val livePicture: MutableStateFlow<LivePicture?> = flows.livePicture
+    override val livePicture: StateFlow<LivePicture?> = flows.livePicture.asStateFlow()
+    override val livePlaying: kotlinx.coroutines.flow.Flow<Boolean> get() = isPlaying
 
     // Live auto-reconnect: a channel that DID play and then errors/stalls (provider hiccup / Wi-Fi blip)
     // re-fetches from the live edge instead of dead-ending. A channel that NEVER opened keeps the old
@@ -168,12 +178,15 @@ class LivePreviewEngine(
 
     /** URL the preview is currently on (null when stopped) — lets the VM skip a redundant reload. */
     val currentUrl: String? get() = session.currentUrl
+    override val hasActiveStream: Boolean get() = session.currentUrl != null
+    override val currentMediaUrl: String? get() = session.currentUrl
+    override val currentMediaContentKey: String? get() = if (session.currentUrl != null) flows.currentMeta.value.contentKey else null
     /** Actual media-source route for the current load, including runtime `.ts` -> HLS detection. */
-    val isHlsStream: Boolean get() = session.activeIsHls
+    override val isHlsStream: Boolean get() = session.activeIsHls
     /** How many of those waits this tune has been through. The ViewModel's open deadline restarts while
      *  this moves, so the attempt made *after* a wait gets a full deadline of its own instead of
      *  inheriting the seconds left over from the refused one. */
-    val providerBackOffsSpent: Int get() = session.tune.providerBackOffs
+    override val providerBackOffsSpent: Int get() = session.tune.providerBackOffs
 
     /**
      * Reconnect URL provider — set ONLY when the current item's URL is short-lived and must be
@@ -181,7 +194,7 @@ class LivePreviewEngine(
      * engine awaits this; a null provider or null result → replay [currentUrl] as-is (M3U/Xtream,
      * whose URLs are stable). Installed/cleared by `LiveViewModel` on each tune.
      */
-    @Volatile var reconnectUrlProvider: tv.own.owntv.core.stalker.ReconnectUrlProvider? = null
+    @Volatile override var reconnectUrlProvider: tv.own.owntv.core.stalker.ReconnectUrlProvider? = null
 
     private val lifecycle: LiveExoLifecycle = LiveExoLifecycle(
         context = context,
@@ -427,17 +440,17 @@ class LivePreviewEngine(
     /** The fallback ladder has given up on this channel — there is no rung left, or the whole tune ran
      *  out of time. Same terminal failure as the engine's own, so the HUD shows an error instead of a
      *  spinner that will never clear. */
-    fun abandon(reason: String) = recoveryLadder.failLoad(reason)
+    override fun abandon(reason: String) = recoveryLadder.failLoad(reason)
 
     /** ExoPlayer cannot play this stream's content (see [LivePreviewPolicies.isContentFailure]): the other engine should
      *  have it, whatever the tune's opening budget says. */
-    val contentBroken: Boolean get() = session.tune.contentBroken
+    override val contentBroken: Boolean get() = session.tune.contentBroken
 
     /**
      * A channel that has played is mid-way through this engine's own reconnect ladder: it has not given
      * up and has attempts left. Abandoning it then (see [LiveTuneController]) would cut that ladder off.
      */
-    val stillReconnecting: Boolean
+    override val stillReconnecting: Boolean
         get() = session.tune.hasPlayed && !session.tune.gaveUp && currentUrl != null &&
             !recoveryLadder.ladderSpent(android.os.SystemClock.elapsedRealtime())
 
@@ -445,24 +458,26 @@ class LivePreviewEngine(
      * Bytes arrived from the network in the last [RECENT_BYTES_MS]: a stalled stream that is receiving
      * data is coming back, one that is not may be dead.
      */
-    val receivingData: Boolean
+    override val receivingData: Boolean
         get() = android.os.SystemClock.elapsedRealtime() - liveStreamInfo.throughputTracker.lastBytesAtMs < RECENT_BYTES_MS
 
     /** The error on screen is final for this tune; only opening the channel again asks afresh. */
-    val terminal: Boolean get() = session.tune.terminal && flows.state.value == State.ERROR
+    override val terminal: Boolean get() = session.tune.terminal && flows.state.value == State.ERROR
 
     /** Attach the preview SurfaceView's surface, or null when it's destroyed. */
     fun setSurface(s: Surface?) = lifecycle.setSurface(s)
+    override fun attachSurface(surface: Surface) = setSurface(surface)
+    override fun detachSurface() = setSurface(null)
 
     /**
      * Returns once the preview has shown a picture and kept it for a moment, or cannot show one, or after
      * [limitMs]. A decoder that is moved to another surface while it starts can hang for good on some TVs, so
      * the full-screen player opens after that. At once for a picture that is already there.
      */
-    suspend fun awaitPicture(limitMs: Long) = lifecycle.awaitPicture(limitMs)
+    override suspend fun awaitPicture(limitMs: Long) = lifecycle.awaitPicture(limitMs)
 
     /** Whether the preview shows a picture; only for the log. */
-    val hasPicture: Boolean get() = lifecycle.hasPicture
+    override val hasPicture: Boolean get() = lifecycle.hasPicture
 
     /** For tests: how long a player may stay silent. */
     internal var stuckAfterMs: Long
@@ -471,17 +486,22 @@ class LivePreviewEngine(
 
     /** Enable/disable Media3's own Surface.setFrameRate mechanism. This is separate from the window-level
      *  [FrameRateController], so both must follow the same user setting. */
-    fun setAutoFrameRateEnabled(enabled: Boolean) = lifecycle.setAutoFrameRateEnabled(enabled)
+    override fun setAutoFrameRateEnabled(enabled: Boolean) = lifecycle.setAutoFrameRateEnabled(enabled)
 
-    /** Detach [s] only if it's still the surface in use. A surface-generation bump swaps one SurfaceView
+    /** Detach [surface] only if it's still the surface in use. A surface-generation bump swaps one SurfaceView
      *  for another, and the outgoing view's `surfaceDestroyed` can land after the incoming view's
      *  `surfaceCreated` — a plain `setSurface(null)` would then throw away the good new surface. */
-    fun detachSurface(s: Surface) = lifecycle.detachSurface(s)
+    override fun detachSurface(surface: Surface) = lifecycle.detachSurface(surface)
 
     /** Fully release the ExoPlayer instance (and its MediaCodec) — used when leaving a UHD channel so the
      *  4K hardware decoder is handed back cleanly instead of parked/reused, and recreate the surface with
      *  it (see [LiveExoLifecycle.recreateSurface]). */
-    fun releaseDecoderForUhd() = lifecycle.releaseDecoderForUhd()
+    override fun releaseDecoderForUhd() = lifecycle.releaseDecoderForUhd()
+
+    override fun play(request: PlaybackRequest) = play(
+        request.url, request.muted, request.meta, request.userAgent, request.livePrerollSecsOverride,
+        request.liveBufferOverride, request.httpHeaders, request.drmConfig, request.manifestType, request.directSource,
+    )
 
     /** Start (or switch to) [url] as a muted/unmuted preview. Never throws — a stream ExoPlayer can't set
      *  up just falls back to the channel logo (the full mpv player can still play it). [meta] populates the
@@ -523,7 +543,7 @@ class LivePreviewEngine(
      *
      * Applied immediately and re-applied after every player rebuild.
      */
-    fun setMaxVideoHeight(height: Int?) = settingsAndAudio.setMaxVideoHeight(height)
+    override fun setMaxVideoHeight(maxHeightPx: Int?) = settingsAndAudio.setMaxVideoHeight(maxHeightPx)
 
     /** The Quality menu: [height] for this channel, or null for Auto (the Settings limit). */
     override fun selectVideoQuality(height: Int?) = settingsAndAudio.selectVideoQuality(height)
@@ -534,16 +554,16 @@ class LivePreviewEngine(
     /** Which instance this is, so several engines' lines can be told apart in one log. */
     private val engineId: String get() = Integer.toHexString(System.identityHashCode(this))
 
-    fun setMuted(m: Boolean) = settingsAndAudio.setMuted(m)
-    fun onAppBackgrounded() = tuneSession.onAppBackgrounded()
-    fun onAppForegrounded() = tuneSession.onAppForegrounded()
-    fun discardBackgroundRestore() = tuneSession.discardBackgroundRestore()
-    fun livePositionMs(): Long = lifecycle.player?.currentPosition?.coerceAtLeast(0L) ?: 0L
-    fun stop() = tuneSession.stop()
-    fun release() = tuneSession.release()
+    override fun setMuted(muted: Boolean) = settingsAndAudio.setMuted(muted)
+    override fun onAppBackgrounded() = tuneSession.onAppBackgrounded()
+    override fun onAppForegrounded() = tuneSession.onAppForegrounded()
+    override fun discardBackgroundRestore() = tuneSession.discardBackgroundRestore()
+    override fun livePositionMs(): Long = lifecycle.player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+    override fun stop() = tuneSession.stop()
+    override fun release() = tuneSession.release()
 
     /** Decoder rebuilds this load has started; a new one is the tune still trying (see [LiveExoWatchdog]). */
-    val decoderRebuildsSpent: Int get() = session.tune.decoderRebuilds
+    override val decoderRebuildsSpent: Int get() = session.tune.decoderRebuilds
 
     // --- Audio Mode: keep audio playing, release the video surface ---
     override fun enterAudioOnly() = trackControls.enterAudioOnly()

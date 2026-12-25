@@ -101,7 +101,7 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.vod.mono.trimmedPosters
 import tv.own.owntv.features.vod.mono.vodCategoryLabels
 import tv.own.owntv.player.MediaMeta
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.PlaylistItem
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.CategoryNameSource
@@ -129,7 +129,7 @@ class SeriesViewModel(
     private val seriesRepository: SeriesRepository,
     private val settings: SettingsRepository,
     private val customize: CustomizationStore,
-    private val player: OwnTVPlayer,
+    private val player: PlaybackEngine,
     private val downloadManager: DownloadManager,
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
     private val contentOrderDao: ContentOrderDao,
@@ -1207,7 +1207,7 @@ class SeriesViewModel(
             }
             val showKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "SERIES", show.remoteId)
             val pictures = queuePictures(show, queue, startIndex)
-            player.playEpisodes(
+            player.playQueue(
                 items = queue.map { ep ->
                     PlaylistItem(
                         url = ep.streamUrl,
@@ -1234,7 +1234,7 @@ class SeriesViewModel(
                 startIndex = startIndex,
                 startPositionMs = startPositionMs,
                 userAgent = sourceUa,
-                vodEngineOverride = tv.own.owntv.core.settings.SourceOverrides.vodEngineOf(source),
+                backendOverride = tv.own.owntv.core.settings.SourceOverrides.vodEngineOf(source),
             )
             // The show's TMDB details, looked up after playback has started: its title art for the
             // player bar (keyed on the show, so it stays for the whole queue), and its TMDB id, which
