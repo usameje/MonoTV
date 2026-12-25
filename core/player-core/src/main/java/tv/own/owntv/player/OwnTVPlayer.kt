@@ -5,7 +5,6 @@ import android.view.Surface
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import dev.jdtech.mpv.MPVLib
-import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -23,9 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -41,12 +38,9 @@ import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.network.StreamHeaders
 import tv.own.owntv.core.player.EnginePreference
 import tv.own.owntv.core.player.PlayerBudget
-import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.player.TrackLanguages
 import tv.own.owntv.core.settings.LiveBuffer
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.core.settings.SubtitleStyle
-import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.timeshift.TimeshiftServer
 import tv.own.owntv.player.MpvCodecPolicy.BITMAP_SUB_CODECS
 import tv.own.owntv.player.MpvCodecPolicy.HWDEC_CODECS
@@ -64,7 +58,6 @@ import tv.own.owntv.player.MpvFailurePolicy.GENERIC_FAIL_RX
 import tv.own.owntv.player.MpvFailurePolicy.LadderRung
 import tv.own.owntv.player.MpvFailurePolicy.MAX_LIVE_RECONNECTS
 import tv.own.owntv.player.MpvFailurePolicy.MAX_PENDING_STOP_CREDITS
-import tv.own.owntv.player.MpvFailurePolicy.STREAM_RECONNECT_OPTIONS
 import tv.own.owntv.player.MpvFailurePolicy.TOLERANT_DEMUX_AFTER_RECONNECTS
 import tv.own.owntv.player.MpvFailurePolicy.VIDEO_CHAIN_FAILED_RX
 import tv.own.owntv.player.MpvFailurePolicy.endFileReasonName
@@ -165,12 +158,6 @@ class OwnTVPlayer(
 
     companion object {
         const val TAG = "OwnTVPlayer"
-        // mpv's stock subtitle values, restored verbatim for every option of the custom look
-        // that is left on "Default" — or whenever the master toggle is off.
-        private const val MPV_DEFAULT_SUB_COLOR = "#FFFFFFFF"
-        private const val MPV_DEFAULT_SUB_BACK_COLOR = "#00000000"
-        private const val MPV_DEFAULT_SUB_SCALE = 1.0
-        private const val MPV_DEFAULT_SUB_FONT = "sans-serif"
     }
 
     @Volatile private var mpv: MpvCore? = null
@@ -178,10 +165,6 @@ class OwnTVPlayer(
 
     /** Builds each mpv core, the first and every one after a hard reset. A unit test replaces it. */
     internal var mpvFactory: (Context) -> MpvCore? = LibMpvCore::create
-
-    /** Night mode and levelling on mpv: the newest `af` value from the settings. Kept even before mpv exists, and applied
-     *  right after every init, so a setting that finishes loading while mpv starts is never lost. */
-    @Volatile private var mpvAudioFilter = AudioDynamics.mpvFilter(AudioDynamics.nightMode, AudioDynamics.levelling)
 
     /**
      * The parts of [ensureInit] that belong to the player object rather than to an mpv core: the
@@ -332,126 +315,17 @@ class OwnTVPlayer(
     /** True while the direct (decoder-to-surface) output is in use — zoom is skipped, the app draws subs. */
     private val _directRender = MutableStateFlow(false)
 
-    /** Hardware decoding effectively in use right now — the global setting, minus a per-item override
-     *  forced on after the hardware decoder failed to start a stream. */
-    private fun hwDecodingActive(): Boolean = hwDecoding && !item.forceSoftwareThisLoad && !item.ccSoftwareOverride
-
     /** Flip the CC software-decode override and reinit the decoder/output if it changed. */
     private fun setCcSoftwareOverride(on: Boolean) {
         if (item.ccSoftwareOverride == on) return
         item.ccSoftwareOverride = on
         android.util.Log.i(TAG, "CC software-decode override ${if (on) "ON" else "OFF"} (height=${load.currentHeightPx}px)")
-        if (initialized) mpvAsync { applyRenderConfig() }
+        if (initialized) mpvAsync { with(settingsBinder) { applyRenderConfig() } }
     }
 
     private fun maxRetries(): Int = MpvFailurePolicy.maxRetries(isLiveContent)
 
     private fun backoffMs(attempt: Int): Long = MpvFailurePolicy.backoffMs(attempt)
-
-    private fun targetHwdec(): String = MpvCodecPolicy.targetHwdec(hwDecodingActive(), item.forceCopyThisLoad)
-    private fun targetVo(): String = MpvCodecPolicy.targetVo(hwDecodingActive(), item.forceCopyThisLoad)
-
-    /** Direct decoder-to-surface output. Non-direct = software decode only (hwdec off / per-item rescue),
-     *  which the direct surface can't display, so it goes through the GL renderer. */
-    private fun useDirect(): Boolean = targetVo() == "mediacodec_embed"
-
-    /** Apply vo/hwdec for the current render path (also safe live — mpv reinits decoder/output). */
-    private fun MpvCore.applyRenderConfig() {
-        setPropertyString("hwdec", targetHwdec())
-        if (surfaceAttached) setPropertyString("vo", targetVo())
-        _directRender.value = targetVo() == "mediacodec_embed"
-        applyDeinterlace()
-        // Software rescue rung on a TV-class CPU: 1080p H.264 in software on four A53 cores often isn't
-        // real time. Skipping the loop filter on non-reference frames and FFmpeg's "fast" shortcuts trade
-        // a little sharpness for frames that arrive. Never on the direct path, where they do nothing, and
-        // never on a CPU that can afford the full decode.
-        val lightDecode = item.forceSoftwareThisLoad && lowSpecDevice
-        setPropertyString("vd-lavc-skiploopfilter", if (lightDecode) "nonref" else "default")
-        setPropertyString("vd-lavc-fast", if (lightDecode) "yes" else "no")
-    }
-
-    /**
-     * Deinterlacing follows the render path, not a setting. No video filter runs on
-     * the direct decoder-to-surface output — the TV's own processing deinterlaces there — so it is only
-     * ever asked for while mpv renders the picture itself: hardware decoding off, the copy rung, or a
-     * software rescue.
-     *
-     * `auto` filters only frames flagged as interlaced, so progressive video on a slow CPU's software
-     * rung pays nothing. It is read back because an older libmpv does not know the value; then it stays
-     * off (the previous default) rather than filtering every progressive frame.
-     */
-    private fun MpvCore.applyDeinterlace() {
-        if (useDirect()) {
-            setPropertyString("deinterlace", "no")
-            return
-        }
-        runCatching { setPropertyString("deinterlace", "auto") }
-        if (runCatching { getPropertyString("deinterlace") }.getOrNull() != "auto") {
-            setPropertyString("deinterlace", "no")
-            android.util.Log.i(TAG, "deinterlace=auto unsupported by this libmpv; left off")
-        }
-    }
-
-    /** mpv `audio-channels`: multichannel allowed → the layouts the current output's PCM really takes
-     *  ([MpvAudioChannels]); Stereo only → force stereo. If a sink claims support but actually
-     *  mis-plays multichannel PCM (the "2× speed, no sound") or goes silent, the failsafe latches
-     *  [AudioOutputPolicy] and every engine forces stereo for the rest of the session. Always decoded
-     *  PCM, so the audio clock stays alive. */
-    private fun audioChannelsValue(): String =
-        if (AudioOutputPolicy.allowsMultichannel(surroundMode)) {
-            MpvAudioChannels.listFor(MpvAudioChannels.outputPcmChannelCounts(context))
-        } else {
-            "stereo"
-        }
-
-    /** The `audio-channels` this mpv instance was last given; a write re-inits audio, so only a change is written. */
-    @Volatile private var appliedAudioChannels: String? = null
-
-    /** Follow the output (a soundbar switched on mid-session moves the route) — see [audioChannelsValue]. */
-    private fun MpvCore.applyAudioChannels() {
-        val value = audioChannelsValue()
-        if (value == appliedAudioChannels) return
-        setPropertyString("audio-channels", value)
-        appliedAudioChannels = value
-        android.util.Log.i(TAG, "audio-channels=$value")
-    }
-
-    /** True when this load may use multichannel — the mode allows it and the session isn't latched. */
-    private fun multichannelAllowed(): Boolean = AudioOutputPolicy.allowsMultichannel(surroundMode)
-
-    /**
-     * Trim FFmpeg's stream probe for **live** sources so channels start faster (the default ~5 MB / 5 s
-     * probe adds ~1 s of black before the first frame). VOD keeps the full probe so HDR colorspace and
-     * all tracks are detected. If a trimmed live load returns no audio, [ItemState.forceFullProbe] re-probes fully.
-     */
-    private fun MpvCore.applyProbeProfile(url: String) {
-        applyAudioChannels()
-        val film = playbackSettings.value?.takeIf { !isLiveContent }
-        val o = MpvLoadOptions.of(
-            MpvLoadOptions.Input(
-                url = url,
-                live = isLiveContent,
-                knownHlsHost = LiveStreamQuirks.isKnownHls(url),
-                prerollSecs = effectivePrerollSecs(),
-                liveBufferSecs = effectiveLiveBufferSecs(),
-                filmBufferSecs = film?.vodBufferSecs ?: 0,
-                filmNetworkTimeoutSecs = film?.vodNetworkTimeoutSecs ?: 0,
-                budget = playerBudget,
-                cacheTrimmed = cacheTrimmed,
-                brokenTimestamps = LiveStreamQuirks.hasBrokenTimestamps(url),
-                directRender = useDirect(),
-                hardwareDecode = targetHwdec() != "no",
-                archive = item.archiveThisItem,
-                forceFullProbe = item.forceFullProbe,
-                // Error tolerance: this load's retry rung, or a stream already caught needing it this session.
-                tolerant = item.tolerantDemuxThisLoad || LiveStreamQuirks.needsTolerantDemux(url),
-            ),
-        )
-        o.options.forEach { (name, value) -> setPropertyString(name, value) }
-        o.bufferLog?.let { android.util.Log.i(TAG, it) }
-        usedTrimmedProbe = o.trimmed
-        LiveDiagnosticsLog.event(o.diagnostic)
-    }
 
     /** Reload the current item at its position (used when a setting change needs the chain re-inited). */
     private fun reloadCurrentInPlace() {
@@ -478,63 +352,6 @@ class OwnTVPlayer(
         restartExoOnFreshSurface(url, _position.value, selSub.takeIf { item.pendingExoExternalSelect == null }, loadGeneration)
     }
 
-    // Video Player Settings — cached so ensureInit can apply them as mpv options, and the observers
-    // below apply changes live to a running player.
-    private var hwDecoding = true
-    // Settings → Picture: software decoding allowed above 1080p. Off keeps the ≤1080p ceiling
-    // that [enforceDecodeGuard], the software rescue rung and the CC override all apply.
-    @Volatile private var softwareAbove1080p = false
-    @Volatile private var preferSdr = false
-
-    // Escape-hatch toggle: when off, no live fps/bitrate measuring runs at all (declared values only).
-    private var measuredStreamStats = settings.measuredStreamStatsDefault
-    // Live latency: mpv's live buffer seconds (see [MpvLiveBuffer]); null = keep the device budget
-    // default (Balanced). Applied per-load in applyProbeProfile (live only, so VOD is never affected).
-    @Volatile private var liveBufferSecs: Int? = null
-    // "Pre-buffer": the global choice, plus the per-playlist override the current item
-    // was opened with (null = follow the global one). Live only; applied per-load in applyProbeProfile.
-    @Volatile private var livePrerollSecs: Int = 0
-    @Volatile private var prerollOverrideSecs: Int? = null
-    private fun effectivePrerollSecs(): Int = prerollOverrideSecs ?: livePrerollSecs
-    /** This playlist's Live latency override, or null to follow the global setting. Wrapped because the
-     *  override's own value may be null (Balanced) — see [LiveBuffer.Override]. */
-    @Volatile private var liveBufferOverride: LiveBuffer.Override? = null
-    private fun effectiveLiveBufferSecs(): Int? = liveBufferOverride?.secs ?: liveBufferSecs
-    // The global "Movies & Series player" setting: which engine an item starts on and whether the other
-    // may rescue it. Default mpv-first — see SettingsRepository.vodEnginePreference.
-    @Volatile private var vodEngine = tv.own.owntv.core.player.EnginePreference.MPV_FIRST
-    // The global "Live TV player" setting (default ExoPlayer-first) — governs Live TV catch-up/archive too.
-    @Volatile private var liveEngine = tv.own.owntv.core.player.EnginePreference.EXO_FIRST
-    /** The current load's playlist-level [vodEngine] override (v44); set by every [play]/[playEpisodes]. */
-    @Volatile private var vodEngineOverride: tv.own.owntv.core.player.EnginePreference? = null
-    // The preference in force for the item currently loaded, after a per-item pin and the HUD toggle
-    // have had their say. Read by the two auto-fallback paths, which is why it is resolved once at load
-    // time rather than recomputed from the setting: the setting can change mid-film, and an item that
-    // started under the old one must keep the fallback rules it started with.
-    @Volatile private var itemEngine = tv.own.owntv.core.player.EnginePreference.MPV_FIRST
-    // Per-item engine pins from the gear toggle (VOD counterpart of Live's compatibility mode) —
-    // eagerly mirrored so loadUrl can consult them synchronously.
-    @Volatile private var vodPinnedMpv: Set<String> = emptySet()
-    @Volatile private var vodPinnedExo: Set<String> = emptySet()
-    // The Settings limits (0 = none). Declared before init: its collector may run during construction.
-    @Volatile private var qualityMaxHeight = 0
-    @Volatile private var qualityMobileMaxHeight = 0
-    private var surroundMode = SurroundMode.AUTO // see SettingsRepository.surroundMode
-    private var autoPlayNext = true
-    // Subtitle appearance. While subStyleOn is false NOTHING here is pushed to mpv, so its own
-    // defaults (and any ASS styling a file carries) stay exactly as they are today — and each option
-    // left on its own "Default" value is likewise never pushed.
-    private var subStyleOn = false
-    private var subScale = SubtitleStyle.SCALE_DEFAULT.toDouble()
-    private var subFont: AppFontFamily? = null
-    private var subColorHex = SubtitleStyle.COLOR_DEFAULT
-    private var subPosition = SubtitleStyle.Position.DEFAULT
-    private var subBgOpacity = SubtitleStyle.OPACITY_DEFAULT
-    private var audioDelaySec = 0.0
-    /** The same offset for the ExoPlayer film engine, which has no `audio-delay` of its own. */
-    private val exoAudioDelay = AudioDelayClock()
-    private var baseAudioDelayMs = 0 // the Settings audio-delay; each new file resets the in-player nudge to it
-    private var outputAudioDelayMs = 0 // extra for the current output (HDMI, Bluetooth, …); never shown in the HUD
     private val _audioDelayMs = MutableStateFlow(0)
     /** Effective audio delay in ms (Settings default + the in-player A/V-sync nudge). */
     val audioDelayMs: StateFlow<Int> = _audioDelayMs.asStateFlow()
@@ -550,26 +367,12 @@ class OwnTVPlayer(
     var onActiveSubtitleChanged: ((identity: String?) -> Unit)? = null
     /** Set by the subtitle layer: fired after each USER timing change with the value to persist. */
     var onSubtitleDelayUserChange: ((offsetMs: Int) -> Unit)? = null
-    private var prefAudioLang = ""
-    private var prefSubLang = ""
-    private var defaultZoom = ZoomMode.FIT
-
-    /** Settings → the volume a newly picked item starts at, before any per-item override. */
-    private var defaultVolume = 100
 
     /** Settings → Seek step: how far the HUD's rewind/forward and the seek bar's ◀/▶ jump. */
     private val _seekStepMs = MutableStateFlow(
         tv.own.owntv.core.settings.SeekSteps.DEFAULT_SEEK_STEP_SEC * 1000L,
     )
     val seekStepMs: StateFlow<Long> = _seekStepMs.asStateFlow()
-
-    /** Settings → Picture → Auto frame rate, films and series. mpv doesn't act on it (the Compose
-     *  surface does), but the ExoPlayer handoff engine has its own frame-rate mechanism that must
-     *  follow the same switch. */
-    private var autoFrameRateFilms = false
-
-    /** The same for Live TV. */
-    private var autoFrameRateLive = false
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val localFiles = LocalFileSession(
@@ -602,13 +405,6 @@ class OwnTVPlayer(
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return
         val message = "$what must be called on the main thread, was ${Thread.currentThread().name}"
         if (tv.own.owntv.core.CoreBuildInfo.debug) error(message) else android.util.Log.e(TAG, message)
-    }
-
-    /** Sets [mpvAudioFilter] as mpv's `af` and reads it back: mpv drops a filter it cannot build (only a
-     *  warning in its log), so the logged value is the proof that night mode / levelling really run. */
-    private fun applyMpvAudioFilter() = mpvAsync {
-        setPropertyString("af", mpvAudioFilter)
-        android.util.Log.i(TAG, "audio filters: ${getPropertyString("af").orEmpty().ifEmpty { "none" }}")
     }
 
     private fun mpvAsync(block: MpvCore.() -> Unit) {
@@ -674,161 +470,31 @@ class OwnTVPlayer(
 
     private fun consumePendingStopEndFile(): Boolean = pendingStopEndFiles.consume()
 
-    /** Every setting this engine reads, as one process-wide snapshot — see [PlaybackSettings]. */
-    private val playbackSettings = PlaybackSettings.of(settings)
-
-    init {
-        playbackSettings.field { it.hwDecoding }.onEach { on ->
-            hwDecoding = on
-            if (initialized) mpvAsync { applyRenderConfig() }
-        }.launchIn(scope)
-        playbackSettings.field { it.softwareDecodeAbove1080p }.onEach { on ->
-            softwareAbove1080p = on
-            exoEngine?.softwareAbove1080p = on
-        }.launchIn(scope)
-        playbackSettings.field { it.preferSdr }.onEach { on ->
-            preferSdr = on
-            exoEngine?.preferSdr = on
-        }.launchIn(scope)
-        playbackSettings.field { it.surroundMode }.onEach { mode ->
-            val changed = surroundMode != mode
-            surroundMode = mode
-            // Touching the setting is the user asking the audio output for another chance.
-            if (changed) AudioOutputPolicy.clearLatch()
-            exoEngine?.surroundMode = mode // read at ExoPlayer's build — the rebuild below picks it up
-            // A reload re-inits the audio chain so the new channel layout takes effect on the playing stream.
-            if (initialized) {
-                mpvAsync {
-                    val sur = multichannelAllowed() // AUTO or Surround; see the surround pin in ensureInit
-                    applyAudioChannels()
-                    // Only ever pin, never "unpin": mpv's audio-format cannot be put back to automatic at
-                    // runtime (it rejects both "" and "no"), and a 16-bit pin left on a stereo stream is
-                    // exactly what stereo output uses anyway.
-                    if (sur) setPropertyString("audio-format", "s16")
-                    setPropertyString("audio-samplerate", if (sur) "48000" else "0")
-                }
-                reloadCurrentInPlace()
-            }
-        }.launchIn(scope)
-        // mpv applies it to the file playing now; a handed-over film on its next start.
-        playbackSettings.field { it.maxVideoHeight to it.mobileDataMaxVideoHeight }.onEach { (max, mobile) ->
-            qualityMaxHeight = max; qualityMobileMaxHeight = mobile
-            if (initialized && !exoActive) mpvAsync { applyMpvVideoQuality() }
-        }.launchIn(scope)
-        // The mobile-data limit follows a Wi-Fi ⇄ mobile switch mid-play, on either engine.
-        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-        playbackSettings.field { it.mobileDataMaxVideoHeight > 0 }
-            .flatMapLatest { on -> if (on) connectivity.isMetered.drop(1) else emptyFlow() }
-            .onEach {
-                if (exoActive) exoEngine?.qualityCap = qualityCap()
-                else if (initialized) mpvAsync { applyMpvVideoQuality() }
-            }
-            .launchIn(scope)
-        // A live channel parked on "No internet" or "Lost connection" comes back by itself when the
-        // network does, as it does on ExoPlayer — it used to wait for Retry.
-        connectivity.isOnline.onEach { online -> if (online) resumeLiveOnNetworkBack() }.launchIn(scope)
-        // Night mode and levelling on mpv — live, on the file playing now (the filter chain is rebuilt in place).
-        playbackSettings.field { AudioDynamics.mpvFilter(it.nightMode, it.volumeLevelling) }.onEach { af ->
-            mpvAudioFilter = af
-            if (initialized) applyMpvAudioFilter()
-        }.launchIn(scope)
-        playbackSettings.field { AudioDynamics.passthroughAllowed(it.audioPassthrough, it.nightMode, it.volumeLevelling) }.onEach { on ->
-            val engine = exoEngine ?: return@onEach
-            if (engine.passthroughAllowed == on) return@onEach
-            engine.passthroughAllowed = on
-            if (exoActive) rebuildExoInPlace()
-        }.launchIn(scope)
-        playbackSettings.field { it.autoPlayNext }.onEach { autoPlayNext = it }.launchIn(scope)
-        // Applies from the next VOD / archive load.
-        playbackSettings.field { it.vodEnginePreference }.onEach { vodEngine = it }.launchIn(scope)
-        playbackSettings.field { it.liveEnginePreference }.onEach { liveEngine = it }.launchIn(scope)
-        playbackSettings.field { it.measuredStreamStats }.onEach { on ->
-            measuredStreamStats = on
-            if (!on) exoEngine?.setBitrateTrackingEnabled(false) // turning it off stops any in-flight measuring now
-        }.launchIn(scope)
-        playbackSettings.field { it.livePrerollSecs }.onEach { livePrerollSecs = it } // applies from the next live open
-            .launchIn(scope)
-        playbackSettings.field { it.liveBufferSeconds }.onEach {
-            liveBufferSecs = it
-            // Re-apply live to a playing live channel; VOD is untouched. Next-open covers the rest.
-            // A playlist override outranks the global value, so a global change is not this tune's to apply.
-            val budget = playerBudget
-            if (initialized && isLiveContent && liveBufferOverride == null && budget != null) {
-                val live = MpvLiveBuffer.resolve(effectiveLiveBufferSecs(), effectivePrerollSecs(), budget)
-                mpvAsync {
-                    setPropertyString("demuxer-readahead-secs", live.readahead)
-                    setPropertyString("cache-secs", live.cache)
-                }
-            }
-        }.launchIn(scope)
-        vodEngineStore.mpvUrls.onEach { vodPinnedMpv = it }.launchIn(scope)
-        vodEngineStore.exoUrls.onEach { vodPinnedExo = it }.launchIn(scope)
-        // Subtitle appearance. Moving anything back to "Default" — or turning the master toggle
-        // OFF — has to actively restore mpv's own value: the properties were already set on the
-        // running instance, so simply skipping the write would leave the last custom look on screen
-        // until the next channel/file load.
-        playbackSettings.field { it.subtitleStyleEnabled }.onEach { on ->
-            subStyleOn = on
-            if (initialized) mpvAsync { applySubtitleStyle() }
-        }.launchIn(scope)
-        playbackSettings.field { it.subtitleScaleMpv }.onEach { s ->
-            subScale = s.toDouble()
-            if (initialized) mpvAsync { applySubtitleStyle() }
-        }.launchIn(scope)
-        playbackSettings.field { it.subtitleFont }.onEach { font ->
-            subFont = font
-            if (initialized) mpvAsync { applySubtitleStyle() }
-        }.launchIn(scope)
-        playbackSettings.field { it.subtitleColor }.onEach { hex ->
-            subColorHex = hex
-            if (initialized) mpvAsync { applySubtitleStyle() }
-        }.launchIn(scope)
-        playbackSettings.field { it.subtitlePosition }.onEach { position ->
-            subPosition = position
-            if (initialized) mpvAsync { applySubtitleStyle() }
-        }.launchIn(scope)
-        playbackSettings.field { it.subtitleBgOpacity }.onEach { pct ->
-            subBgOpacity = pct
-            if (initialized) mpvAsync { applySubtitleStyle() }
-        }.launchIn(scope)
-        playbackSettings.field { it.audioDelayMs }.onEach { ms ->
-            baseAudioDelayMs = ms // the Settings default each new file resets to
-            applyAudioDelay(ms)
-        }.launchIn(scope)
-        playbackSettings.outputAudioDelayMs(context).onEach { ms ->
-            outputAudioDelayMs = ms
-            android.util.Log.i(TAG, "output audio delay: $ms ms, engine total ${_audioDelayMs.value + ms} ms")
-            applyAudioDelay(_audioDelayMs.value)
-        }.launchIn(scope)
-        // Clearing a preferred language has to be written through too. The property is already set on the
-        // running core, so skipping the write on a blank value left the old preference in force — turning
-        // "Preferred audio language" back to none did nothing until the app restarted. Empty is mpv's own
-        // "no preference", which is exactly what a cleared setting means.
-        playbackSettings.field { it.preferredAudioLang }.onEach { lang ->
-            prefAudioLang = lang
-            if (initialized) mpvAsync { setPropertyString("alang", mpvLanguageList(TrackLanguages.forEngine(lang))) }
-        }.launchIn(scope)
-        playbackSettings.field { it.preferredSubLang }.onEach { lang ->
-            prefSubLang = lang
-            if (initialized) mpvAsync {
-                setPropertyString("slang", mpvLanguageList(lang))
-                setPropertyString("subs-with-matching-audio", if (lang.isBlank()) "no" else "yes")
-            }
-        }.launchIn(scope)
-        playbackSettings.field { it.defaultZoom }.onEach { name ->
-            defaultZoom = runCatching { ZoomMode.valueOf(name) }.getOrDefault(ZoomMode.FIT)
-        }.launchIn(scope)
-        playbackSettings.field { it.defaultVolume }.onEach { defaultVolume = it }.launchIn(scope)
-        playbackSettings.field { it.seekStepSec }.onEach { _seekStepMs.value = it * 1000L }.launchIn(scope)
-        // Auto frame rate drives the display-mode switch from the Compose surface; ExoPlayer has a
-        // SECOND mechanism (Surface.setFrameRate) that must follow the same switch, so the value is
-        // tracked here and handed to the handoff engine in [startExo].
-        playbackSettings.field { it.autoFrameRateFilms }.onEach { autoFrameRateFilms = it }.launchIn(scope)
-        playbackSettings.field { it.autoFrameRateLive }.onEach { autoFrameRateLive = it }.launchIn(scope)
-        // Subtitle overlay is fed by OBSERVING "sub-text" (see eventProperty) — not polling. The old
-        // 250 ms getPropertyString poll logged a "property unavailable" error 4×/sec whenever no line
-        // was on screen, flooding logcat and burning a cross-thread call the whole time.
-    }
+    private val settingsBinder: MpvSettingsBinder = MpvSettingsBinder(
+        context = context,
+        settings = settings,
+        connectivity = connectivity,
+        vodEngineStore = vodEngineStore,
+        scope = scope,
+        directRender = _directRender,
+        audioDelayMs = _audioDelayMs,
+        seekStepMs = _seekStepMs,
+        isInitialized = { initialized },
+        isLiveContent = { isLiveContent },
+        surfaceAttached = { surfaceAttached },
+        lowSpecDevice = { lowSpecDevice },
+        playerBudget = { playerBudget },
+        cacheTrimmed = { cacheTrimmed },
+        item = { item },
+        exoActive = { exoActive },
+        exoEngine = { exoEngine },
+        setUsedTrimmedProbe = { usedTrimmedProbe = it },
+        mpvAsync = ::mpvAsync,
+        reloadCurrentInPlace = ::reloadCurrentInPlace,
+        rebuildExoInPlace = ::rebuildExoInPlace,
+        applyMpvVideoQuality = { applyMpvVideoQuality() },
+        resumeLiveOnNetworkBack = ::resumeLiveOnNetworkBack,
+    )
     // Bumped on every load/stop so stale work can tell it's been superseded: the end-of-file error
     // check, and queued loadfile commands (fast preview scrolling queues a burst — only the newest
     // may run, or a slow provider makes the worker grind through dead loads). Volatile: written on
@@ -1153,8 +819,8 @@ class OwnTVPlayer(
         exoStreamInfo = { exoEngine?.streamInfo().orEmpty() },
         currentUrl = { currentUrl },
         isLiveContent = { isLiveContent },
-        prerollOverrideSecs = { prerollOverrideSecs },
-        multichannelAllowed = ::multichannelAllowed,
+        prerollOverrideSecs = { settingsBinder.prerollOverrideSecs },
+        multichannelAllowed = { settingsBinder.multichannelAllowed() },
     )
 
     /** Current subtitle line(s) for the Compose overlay (direct mode only; null = nothing showing). */
@@ -1248,7 +914,7 @@ class OwnTVPlayer(
     init {
         // ExoPlayer keeps Wi-Fi and the CPU awake itself (WAKE_MODE_NETWORK); mpv has no such mode,
         // so with the screen off a film on mpv stalled where the same film on ExoPlayer played on.
-        combine(_isPlaying, _exoActiveState, _error, playbackSettings.field { it.backgroundPlayback }) { playing, exo, error, background ->
+        combine(_isPlaying, _exoActiveState, _error, settingsBinder.playbackSettings.field { it.backgroundPlayback }) { playing, exo, error, background ->
             playing && !exo && error == null && background
         }.distinctUntilChanged().onEach(::holdPlaybackLocks).launchIn(scope)
     }
@@ -1329,7 +995,7 @@ class OwnTVPlayer(
             when {
                 // "Only ExoPlayer": the user ruled mpv out, so a terminal Exo failure is the answer —
                 // surface it as the single-engine error it is rather than the both-engines one.
-                item.exoVodFallback && item.exoPrimaryThisItem && !itemEngine.allowsHandover ->
+                item.exoVodFallback && item.exoPrimaryThisItem && !settingsBinder.itemEngine.allowsHandover ->
                     scope.launch { failExoOnly(failure) }
                 item.exoVodFallback && item.exoPrimaryThisItem -> scope.launch { fallbackToMpvVod(failure) }
                 item.exoVodFallback -> scope.launch { failBothEngines(failure) }
@@ -1346,7 +1012,7 @@ class OwnTVPlayer(
         val sel = _audioTrackList.value.firstOrNull { it.selected } ?: _audioTrackList.value.firstOrNull()
         val codec = sel?.codec?.lowercase() ?: return true
         // A receiver that takes DTS/TrueHD is a way to play it too — when the settings let it bitstream.
-        val passthrough = multichannelAllowed() && playbackSettings.value?.let {
+        val passthrough = settingsBinder.multichannelAllowed() && settingsBinder.playbackSettings.value?.let {
             AudioDynamics.passthroughAllowed(it.audioPassthrough, it.nightMode, it.volumeLevelling)
         } != false
         val verdict = ExoAudioGate.verdict(
@@ -1392,12 +1058,12 @@ class OwnTVPlayer(
 
     /** The copy rung is available: hardware decoding is on, GL works, and we haven't used it yet. */
     private fun canTryCopyRescue(): Boolean =
-        hwDecodingActive() && !glUnsupported && !item.triedCopyRescue && currentUrl != null
+        settingsBinder.hwDecodingActive() && !glUnsupported && !item.triedCopyRescue && currentUrl != null
 
     /** The software rung is available. Kept gated at ≤1080p — [enforceDecodeGuard] would abort above it —
      *  unless the user allowed software decoding above 1080p. */
     private fun canTrySoftwareRescue(): Boolean =
-        hwDecodingActive() && !glUnsupported && (lastVideoHeightPx <= 1080 || softwareAbove1080p) && currentUrl != null
+        settingsBinder.hwDecodingActive() && !glUnsupported && (lastVideoHeightPx <= 1080 || settingsBinder.softwareAbove1080p) && currentUrl != null
 
     /** Honest terminal state for a decode failure; presentation wording belongs to the HUD. */
     private fun decodeFailureMessage(raw: String?): PlaybackFailure {
@@ -1425,7 +1091,7 @@ class OwnTVPlayer(
         load.expectingPlayback = false
         _buffering.value = true
         item.forceFullProbe = true
-        mpvAsync { applyRenderConfig() }
+        mpvAsync { with(settingsBinder) { applyRenderConfig() } }
         scope.launch {
             delay(RENDER_RECONFIG_MS)
             if (gen == loadGeneration) {
@@ -1627,34 +1293,34 @@ class OwnTVPlayer(
         _directRender.value = true // ExoPlayer also renders direct-to-surface → the view sizes for zoom
         _subText.value = null // mpv's text overlay is off during the handoff
         val budget = playerBudget ?: PlayerBudget.of(context).also { playerBudget = it }
-        val engine = exoEngine ?: ExoSubtitleEngine(context, streamingHttp, budget, exoCallbacks, exoAudioDelay).also { exoEngine = it }
+        val engine = exoEngine ?: ExoSubtitleEngine(context, streamingHttp, budget, exoCallbacks, settingsBinder.exoAudioDelay).also { exoEngine = it }
         engine.setVideoTrackDisabled(currentMetaSnapshot().isAudioItem || _audioOnly.value)
         // Keep the handoff engine on the same audio policy as mpv, and let its watchdog restart the item
         // on a stereo sink — the session latch is already set by the time this fires, so `start` rebuilds.
-        engine.surroundMode = surroundMode
-        engine.hwDecodingEnabled = hwDecoding
-        engine.softwareAbove1080p = softwareAbove1080p
-        engine.preferSdr = preferSdr
-        playbackSettings.value?.let {
+        engine.surroundMode = settingsBinder.surroundMode
+        engine.hwDecodingEnabled = settingsBinder.hwDecoding
+        engine.softwareAbove1080p = settingsBinder.softwareAbove1080p
+        engine.preferSdr = settingsBinder.preferSdr
+        settingsBinder.playbackSettings.value?.let {
             engine.passthroughAllowed = AudioDynamics.passthroughAllowed(it.audioPassthrough, it.nightMode, it.volumeLevelling)
         }
         // Auto frame rate and the preferred languages used to reach mpv only, so an item that landed on
         // ExoPlayer (image-subtitle handoff, "prefer ExoPlayer for VOD", or an mpv fallback) quietly
         // ignored three settings the user had set. Same values, same source of truth.
-        engine.autoFrameRateEnabled = autoFrameRateFilms
-        playbackSettings.value?.let {
+        engine.autoFrameRateEnabled = settingsBinder.autoFrameRateFilms
+        settingsBinder.playbackSettings.value?.let {
             engine.filmBufferSecs = it.vodBufferSecs
             engine.filmTimeoutSecs = it.vodNetworkTimeoutSecs
             engine.filmReconnects = it.vodReconnects
             engine.backgroundPlayback = it.backgroundPlayback
         }
-        engine.qualityCap = qualityCap()
+        engine.qualityCap = settingsBinder.qualityCap()
         // An engine switch is no new load, so the remembered audio language would count as applied
         // already and ExoPlayer would open on its default track: apply it again to ExoPlayer's list.
         // (The subtitle on screen is carried across explicitly — see [sub].)
         trackRecall?.audioDone = false
-        engine.prefAudioLang = TrackLanguages.forEngine(prefAudioLang)
-        engine.prefSubLang = prefSubLang
+        engine.prefAudioLang = TrackLanguages.forEngine(settingsBinder.prefAudioLang)
+        engine.prefSubLang = settingsBinder.prefSubLang
         // Carry this item's request identity across the handoff — a stream that needs a custom
         // UA/Referer on mpv needs exactly the same on ExoPlayer.
         engine.userAgent = currentUserAgent
@@ -1765,7 +1431,7 @@ class OwnTVPlayer(
      */
     private fun fallbackToExoVod(mpvError: PlaybackFailure, mpvStuck: Boolean): Boolean {
         if (isLiveContent || exoActive || item.triedExoVodFallback) return false
-        if (!itemEngine.allowsHandover) {
+        if (!settingsBinder.itemEngine.allowsHandover) {
             android.util.Log.w(TAG, "VOD failed on mpv but the engine setting is mpv-only — no fallback")
             return false
         }
@@ -1889,7 +1555,7 @@ class OwnTVPlayer(
             // The click is a per-item exception to the global setting, so it also re-opens the handover
             // an "only" mode would otherwise forbid — the user is switching engines by hand precisely
             // because the one the setting names is not working for this item.
-            itemEngine = tv.own.owntv.core.player.EnginePreference.MPV_FIRST
+            settingsBinder.itemEngine = tv.own.owntv.core.player.EnginePreference.MPV_FIRST
             _buffering.value = true
             // Remember the choice for THIS item (like Live's compatibility mode remembers the channel).
             scope.launch { vodEngineStore.pin(currentContentKey ?: url, tv.own.owntv.core.player.VodEnginePin.MPV) }
@@ -1919,7 +1585,7 @@ class OwnTVPlayer(
             item.exoVodFallback = true
             mpvFailureBeforeFallback = null
             item.triedExoVodFallback = false
-            itemEngine = tv.own.owntv.core.player.EnginePreference.EXO_FIRST // see the mpv branch above
+            settingsBinder.itemEngine = tv.own.owntv.core.player.EnginePreference.EXO_FIRST // see the mpv branch above
             loadGeneration++ // supersede mpv retry/watchdog work for this item
             val gen = loadGeneration
             errorCheckJob?.cancel(); videoCheckJob?.cancel()
@@ -2031,7 +1697,7 @@ class OwnTVPlayer(
             _stoppedAtItemEnd.tryEmit(Unit)
             return
         }
-        if (item.autoNextCancelled || (!autoPlayNext && !queue.isAudioQueue())) return
+        if (item.autoNextCancelled || (!settingsBinder.autoPlayNext && !queue.isAudioQueue())) return
         val advance: () -> Unit = when {
             queue.isAudioQueue() -> ({ queue.advanceAudioOnEnd() })
             queue.isEmpty -> if (item.archiveThisItem) ({ _archiveEnded.tryEmit(Unit) }) else return
@@ -2137,9 +1803,9 @@ class OwnTVPlayer(
         mpvAsync {
             runCatching { this.attachSurface(surface) }.onSuccess { mpvHasSurface = true } // mpv's attachSurface (the receiver)
             setOptionString("force-window", "yes")
-            setPropertyString("vo", targetVo())
+            setPropertyString("vo", settingsBinder.targetVo())
         }
-        _directRender.value = useDirect()
+        _directRender.value = settingsBinder.useDirect()
     }
 
     private fun toast(message: String) {
@@ -2162,141 +1828,24 @@ class OwnTVPlayer(
         }
     }
 
-    /** Expose bundled UI fonts to libass/fontconfig without shipping duplicate assets. */
-    private fun prepareSubtitleFontsDir(): java.io.File? = runCatching {
-        val dir = java.io.File(context.cacheDir, "subtitle-fonts").apply { mkdirs() }
-        AppFontFamily.entries.forEach { font ->
-            val resource = SubtitleFontAssets.resourceOf(font)
-            if (resource == 0) return@forEach
-            val target = java.io.File(dir, "${font.name.lowercase(Locale.US)}.ttf")
-            if (!target.isFile) {
-                context.resources.openRawResource(resource).use { input ->
-                    target.outputStream().use { output -> input.copyTo(output) }
-                }
-            }
-        }
-        dir
-    }.onFailure {
-        android.util.Log.w(TAG, "Could not prepare subtitle fonts: ${it.message}")
-    }.getOrNull()
-
     /** [audioItem]: the item about to load is audio, which may start the core before any surface exists. */
     private fun ensureInit(audioItem: Boolean = currentMetaSnapshot().isAudioItem) {
         if (initialized) return
         val budget = PlayerBudget.of(context)
         playerBudget = budget
         android.util.Log.i(TAG, "PlayerBudget: $budget")
-        val subtitleFontsDir = prepareSubtitleFontsDir()
+        val subtitleFontsDir = settingsBinder.prepareSubtitleFontsDir()
         mpv = mpvFactory(context)?.apply {
-            subtitleFontsDir?.let { setOptionString("sub-fonts-dir", it.absolutePath) }
-            // An audio item can start the core before any SurfaceView exists, and the direct video
-            // output cannot initialise without a native window, so audio starts on no video output.
-            setOptionString("vo", if (audioItem) "null" else if (useDirect()) "mediacodec_embed" else "gpu")
-            setOptionString("gpu-context", "android")
-            // The current item's decoder, not merely "direct or not": a core rebuilt by a hard reset keeps the
-            // item state, and an item on the copy rung (same path, so no reconfig runs) would otherwise
-            // decode in software, which drops frames at 1080p on a TV CPU.
-            setOptionString("hwdec", targetHwdec())
-            setOptionString("hwdec-codecs", HWDEC_CODECS)
-            setOptionString("ao", "audiotrack")
-            // Surround sound (opt-in, default off): decode Dolby/DTS to MULTICHANNEL LPCM (5.1/7.1) over HDMI. The
-            // AudioTrack stays a normal PCM track, so getTimestamp() keeps mpv's audio clock alive and the
-            // zero-copy mediacodec_embed 4K-HDR video path renders smoothly. The layouts are the ones the
-            // output's PCM reports ([MpvAudioChannels]), re-read on every load. Off → a plain stereo downmix.
-            // (We never bitstream/spdif: on Realtek the passthrough AudioTrack reports no clock, which
-            // stalls the direct VO into a ~2fps slideshow on Dolby/DTS content.)
-            appliedAudioChannels = audioChannelsValue().also {
-                setOptionString("audio-channels", it)
-                android.util.Log.i(TAG, "audio-channels=$it")
-            }
-            // Compatibility for multichannel: some HALs choke on Float / 44.1 kHz 5.1 PCM (mis-sized buffer
-            // → 2× drain). Pin the universally-safe 16-bit/48 kHz output whenever multichannel is
-            // allowed — that is AUTO (the default) as well as Surround, not only "when surround is on". On
-            // 44.1 kHz films and music this costs a resample pass; kept on purpose, because AUTO is where
-            // a sink that over-claims 5.1 does its damage.
-            val sur = multichannelAllowed()
-            if (sur) setOptionString("audio-format", "s16") // unset = mpv's automatic choice
-            setOptionString("audio-samplerate", if (sur) "48000" else "0")
-            setOptionString("force-window", "no")
-            setOptionString("idle", "yes")
-            setOptionString("ytdl", "no") // IPTV URLs are direct; skip the youtube-dl hook
-            // Keep mpv master's newer defaults from changing IPTV behaviour (OwnTV_libmpv UPDATING.md):
-            // - many panels serve HTTPS with self-signed or expired certificates, which 0.41 played;
-            // - HLS variants / MPEG-TS programs stay one flat track list, which the Quality menu reads;
-            // - the libcurl backend ignores FFmpeg's reconnect options (STREAM_RECONNECT_OPTIONS) and
-            //   never retries a live stream. This build has no libcurl; the option is a no-op there.
-            setOptionString("flatten-editions", "yes")
-            setOptionString("curl-enabled", "no")
-            // Closed captions (CEA-608/708): US premium channels (HBO/Showtime/Cinemax) and many movies carry
-            // captions embedded in the video stream rather than as a subtitle track. mpv (FFmpeg) decodes them
-            // into a selectable subtitle track — ExoPlayer doesn't surface undeclared CC, so this is the path
-            // that actually shows them. Harmless when there are none (no track is created).
-            setOptionString("sub-create-cc-track", "yes")
-            // Allow volume boost above 100% for quiet streams. The HUD's 150 % reaches mpv as ≈146.8
-            // (VolumeCurve's cube root), so this ceiling is never the limit; mpv soft-limits.
-            setOptionString("volume-max", "150")
-            // A/V sync on hardware decode: a few movies (high bitrate / 50–60 fps) decode just behind
-            // real time, so the picture drifts slightly behind the audio. mpv's default framedrop is "vo",
-            // which is a no-op with the direct mediacodec surface (the decoder presents its own frames) — so
-            // nothing drops the late frames. "decoder+vo" lets mpv skip decoding late frames at the
-            // MediaCodec stage to catch the picture back up to the audio clock. It only drops when actually
-            // behind, so content that decodes in time is untouched.
-            setOptionString("framedrop", "decoder+vo")
-            // Quiet logcat in release; debug builds keep decoder/video-out logs for diagnosing
-            // hwdec behavior on real TVs (which decoder engaged, why fallbacks happened).
-            setOptionString("msg-level", if (tv.own.owntv.core.CoreBuildInfo.debug) "all=warn,vd=v,vo=v" else "all=warn")
-            // Demuxer cache sized to the device (a fixed 256MiB OOM-killed real TVs — see PlayerBudget).
-            setOptionString("cache", "yes")
-            setOptionString("demuxer-max-bytes", budget.demuxerMaxBytes)
-            setOptionString("demuxer-max-back-bytes", budget.demuxerBackBytes)
-            setOptionString("demuxer-readahead-secs", budget.readaheadSecs)
-            setOptionString("cache-secs", budget.cacheSecs)
-            if (budget.lowSpec) {
-                // GL diet for TV-class GPUs (e.g. PowerVR BXE on budget 4K panels): mpv's default
-                // render path tone-maps 4K HDR in rgba16f with quality scalers — that alone drops
-                // a TCL G10 to half-speed video. "fast" = bilinear scalers, no dither/deband.
-                setOptionString("profile", "fast")
-                setOptionString("fbo-format", "rgba8") // 4K rgba16f intermediates are ~64MB each
-                setOptionString("tone-mapping", "clip") // cheapest HDR→SDR
-            }
-            setOptionString("network-timeout", "60")
-            // Strict IPTV panels briefly answer 5xx (e.g. 509 connection-limit right after a channel
-            // switch, while the old session still counts). Let FFmpeg retry those itself instead of
-            // EOF-ing the stream — the demuxer cache rides over the gap with no visible interruption.
-            setOptionString("stream-lavf-o", STREAM_RECONNECT_OPTIONS)
-            setOptionString("user-agent", HttpClient.DEFAULT_USER_AGENT)
-            setOptionString("sub-scale-with-window", "yes")
-            // Subtitle appearance — applied at init so the very first subtitle of the session
-            // already looks right. Each option is skipped entirely while it (or the master toggle)
-            // is on "Default", leaving mpv's own value in place.
-            if (subStyleOn) {
-                if (SubtitleStyle.hasScale(subScale.toFloat())) setOptionString("sub-scale", subScale.toString())
-                subFont?.let { setOptionString("sub-font", it.mpvFamilyName) }
-                if (SubtitleStyle.hasColor(subColorHex)) setOptionString("sub-color", SubtitleStyle.mpvColor(subColorHex))
-                if (SubtitleStyle.hasOpacity(subBgOpacity)) setOptionString("sub-back-color", SubtitleStyle.mpvBackColor(subBgOpacity))
-                if (subPosition != SubtitleStyle.Position.DEFAULT) {
-                    setOptionString("sub-pos", SubtitleStyle.mpvSubPos(subPosition).toString())
-                    setOptionString("sub-align-x", SubtitleStyle.mpvAlignX(subPosition))
-                }
-                if (subStyleOverridesAss()) setOptionString("sub-ass-override", "force")
-            }
-            setOptionString("audio-delay", audioDelaySec.toString())
-            // On mpv, night mode and volume levelling as FFmpeg filters (AudioDynamics.mpvFilter).
-            setOptionString("af", mpvAudioFilter)
-            mpvLanguageList(TrackLanguages.forEngine(prefAudioLang)).takeIf { it.isNotBlank() }?.let { setOptionString("alang", it) }
-            if (prefSubLang.isNotBlank()) setOptionString("slang", mpvLanguageList(prefSubLang))
-            setOptionString("subs-with-matching-audio", if (prefSubLang.isBlank()) "no" else "yes")
-            // HDR passthrough: signal the source colorspace (incl. HDR10/HLG) to the display surface.
-            setOptionString("target-colorspace-hint", "yes")
+            with(settingsBinder) { applyInitOptions(budget, audioItem, subtitleFontsDir) }
             init()
             // Read back what mpv actually accepted — setOptionString failures are silent, and this
             // line also identifies the running build in logcat captures.
-            _directRender.value = useDirect()
+            _directRender.value = settingsBinder.useDirect()
             android.util.Log.i(
                 TAG,
                 "mpv ready: ${getPropertyString("mpv-version")} ffmpeg=${getPropertyString("ffmpeg-version")} " +
                     "af=${getPropertyString("af").orEmpty().ifEmpty { "none" }} " +
-                    "lowSpec=${budget.lowSpec} direct=${useDirect()} hwdec=${getPropertyString("hwdec")} " +
+                    "lowSpec=${budget.lowSpec} direct=${settingsBinder.useDirect()} hwdec=${getPropertyString("hwdec")} " +
                     "fbo=${getPropertyString("fbo-format")} cache=${getPropertyString("demuxer-max-bytes")} " +
                     "audioFormat=${getPropertyString("audio-format")}",
             )
@@ -2346,7 +1895,7 @@ class OwnTVPlayer(
         }
         initialized = mpv != null
         // A settings value that arrived while this core was being built (see mpvAudioFilter).
-        if (initialized) applyMpvAudioFilter()
+        if (initialized) settingsBinder.applyMpvAudioFilter()
     }
 
     /** Play a single item (movie / live channel) — clears any queue. [muted] is used by the live preview.
@@ -2388,7 +1937,7 @@ class OwnTVPlayer(
         /** A catch-up programme's length from the guide; see [MediaMeta.programmeLengthMs]. */
         programmeLengthMs: Long? = null,
     ) {
-        this.vodEngineOverride = vodEngineOverride
+        settingsBinder.vodEngineOverride = vodEngineOverride
         // The provider belongs to the load. A VOD load with none clears whatever the previous
         // item left behind; live keeps the field as-is when none is passed, because LiveViewModel
         // installs the live provider on BOTH engines just before calling this.
@@ -2401,11 +1950,11 @@ class OwnTVPlayer(
         currentUserAgent = StreamHeaders.userAgentOf(currentHeaders) ?: userAgent?.takeIf { it.isNotBlank() }
         tunedUserAgent = userAgent?.takeIf { it.isNotBlank() }
         tunedHttpHeaders = httpHeaders
-        prerollOverrideSecs = livePrerollSecsOverride
-        this.liveBufferOverride = liveBufferOverride
+        settingsBinder.prerollOverrideSecs = livePrerollSecsOverride
+        settingsBinder.liveBufferOverride = liveBufferOverride
         queue.clear()
-        _zoomMode.value = defaultZoom // start new content at the user's default zoom
-        if (!muted) setVolume(defaultVolume) // …and at the default volume; loadUrl re-applies any per-item override
+        _zoomMode.value = settingsBinder.defaultZoom // start new content at the user's default zoom
+        if (!muted) setVolume(settingsBinder.defaultVolume) // …and at the default volume; loadUrl re-applies any per-item override
         loadUrl(
             url,
             MediaMeta(
@@ -2435,10 +1984,10 @@ class OwnTVPlayer(
     ) {
         // Headers are a per-ITEM property in a queue (an M3U episode line can carry its own
         // #EXTVLCOPT), so they're applied in loadItem, not once for the whole queue.
-        this.vodEngineOverride = vodEngineOverride
+        settingsBinder.vodEngineOverride = vodEngineOverride
         val item = queue.prepareQueue(items, startIndex, userAgent, preserveAudioOrder) ?: return
-        _zoomMode.value = defaultZoom
-        setVolume(defaultVolume)
+        _zoomMode.value = settingsBinder.defaultZoom
+        setVolume(settingsBinder.defaultVolume)
         loadItem(item, startPositionMs, startPaused)
         queue.updateNav()
     }
@@ -2664,7 +2213,7 @@ class OwnTVPlayer(
             // delay to the global value until the Room read came back (an audible sync jump), and
             // lost an un-remembered nudge outright. Zoom and volume already survive a retry
             // untouched; this is the same rule.
-            applyAudioDelay(baseAudioDelayMs)
+            settingsBinder.applyAudioDelay(settingsBinder.baseAudioDelayMs)
             _audioDelayRemembered.value = false
             // Decode path for this item, decided BEFORE the reset because it is a compare-then-set: a
             // catch-up archive starts mid-GOP, which SOME hardware decoders can't recover from (audio
@@ -2691,7 +2240,7 @@ class OwnTVPlayer(
             sessionExternalSubs.clear() // genuinely new item → its own external-sub session
             sessionExternalSubs.addAll(meta.localSubtitles)
             applySubtitleDelay(0) // timing never carries onto another item/subtitle
-            if (needReconfig) mpvAsync { applyRenderConfig() }
+            if (needReconfig) mpvAsync { with(settingsBinder) { applyRenderConfig() } }
         }
         // AFTER the per-load defaults above, never before: this reads the item's own remembered zoom /
         // volume / audio delay and applies them over those defaults, so a reset that ran later would
@@ -2737,10 +2286,10 @@ class OwnTVPlayer(
         // the user's remedy is the toggle, which is one click and visible.
         val pinKey = meta.contentKey
         val pinnedToExo: Boolean? = when {
-            pinKey != null && pinKey in vodPinnedMpv -> false
-            pinKey != null && pinKey in vodPinnedExo -> true
-            url in vodPinnedMpv -> { migrateVodPin(url, pinKey); false }
-            url in vodPinnedExo -> { migrateVodPin(url, pinKey); true }
+            pinKey != null && pinKey in settingsBinder.vodPinnedMpv -> false
+            pinKey != null && pinKey in settingsBinder.vodPinnedExo -> true
+            url in settingsBinder.vodPinnedMpv -> { migrateVodPin(url, pinKey); false }
+            url in settingsBinder.vodPinnedExo -> { migrateVodPin(url, pinKey); true }
             else -> null
         }
         // A protected item can only play on ExoPlayer, which has the CDM; mpv has none. That
@@ -2749,14 +2298,14 @@ class OwnTVPlayer(
         val drmProtected = currentDrm != null
         val route = VodArchiveRouting.decide(
             isArchive = isArchive,
-            liveSetting = liveEngine,
-            vodSetting = vodEngine,
-            playlistOverride = vodEngineOverride,
+            liveSetting = settingsBinder.liveEngine,
+            vodSetting = settingsBinder.vodEngine,
+            playlistOverride = settingsBinder.vodEngineOverride,
             pinnedToExo = pinnedToExo,
             drmProtected = drmProtected,
         )
         val startOnExo = route.startOnExo
-        itemEngine = route.itemEngine
+        settingsBinder.itemEngine = route.itemEngine
         if (!isLive && startOnExo && resetRetries) {
             item.exoPrimaryThisItem = true
             item.exoVodFallback = true // Exo owns VOD playback as an ENGINE — same HUD interception as fallback
@@ -3188,10 +2737,10 @@ class OwnTVPlayer(
                     runCatching { this.attachSurface(surface) }.onSuccess { mpvHasSurface = true }
                     setOptionString("force-window", "yes")
                 }
-                setPropertyString("vo", targetVo())
-                _directRender.value = useDirect()
+                setPropertyString("vo", settingsBinder.targetVo())
+                _directRender.value = settingsBinder.useDirect()
             }
-            applyProbeProfile(url) // trim the demuxer probe for live (faster zap); full probe for VOD
+            with(settingsBinder) { applyProbeProfile(url) } // trim the demuxer probe for live (faster zap); full probe for VOD
             // Apply the effective User-Agent for this stream. Per-load so a fallback-UA retry or a
             // newly-configured source UA takes effect without restarting the player. With no user
             // setting, a panel already caught refusing the default identity starts on the fallback one,
@@ -3219,7 +2768,7 @@ class OwnTVPlayer(
             val startMs = if (isLiveContent) 0L else load.pendingSeekMs
             setPropertyString("start", MpvLoadCommand.startOption(startMs))
             load.openedAtStart = startMs > 0 && getPropertyString("start").let { it != null && it != "none" }
-            val verify = playbackSettings.value?.verifyMpvCertificates
+            val verify = settingsBinder.playbackSettings.value?.verifyMpvCertificates
                 ?: kotlinx.coroutines.runBlocking { PlaybackSettings.await(settings).verifyMpvCertificates }
             val configured = runCatching {
                 if (verify) check(setOptionString("tls-ca-file", MpvCertificates.file(context).absolutePath) >= 0)
@@ -3288,63 +2837,10 @@ class OwnTVPlayer(
         _speed.value = speed
     }
 
-    /**
-     * True when the user's picks can only be honoured by discarding a file's own ASS styling —
-     * mpv's default "yes" already lets [sub-color] through for plain SRT, but ASS wins otherwise.
-     * A file left entirely on "Default" options keeps its authored styling untouched.
-     */
-    private fun subStyleOverridesAss(): Boolean = subStyleOn && (
-        subFont != null ||
-        SubtitleStyle.hasColor(subColorHex) ||
-            SubtitleStyle.hasOpacity(subBgOpacity) ||
-            subPosition != SubtitleStyle.Position.DEFAULT
-        )
-
-    /**
-     * Push the custom subtitle look onto the running mpv instance. Every option resolves to
-     * mpv's own value when it's on "Default" (or the master toggle is off). Must run on the mpv
-     * thread (call inside [mpvAsync]).
-     *
-     * Writing the defaults back is not optional: these properties persist on the instance, so
-     * restoring them explicitly is the only thing that makes turning an option back to "Default"
-     * take effect on a file that is already playing.
-     */
-    private fun MpvCore.applySubtitleStyle() {
-        val on = subStyleOn
-        setPropertyDouble(
-            "sub-scale",
-            if (on && SubtitleStyle.hasScale(subScale.toFloat())) subScale else MPV_DEFAULT_SUB_SCALE,
-        )
-        setPropertyString("sub-font", if (on) subFont?.mpvFamilyName ?: MPV_DEFAULT_SUB_FONT else MPV_DEFAULT_SUB_FONT)
-        setPropertyString(
-            "sub-color",
-            if (on && SubtitleStyle.hasColor(subColorHex)) SubtitleStyle.mpvColor(subColorHex) else MPV_DEFAULT_SUB_COLOR,
-        )
-        setPropertyString(
-            "sub-back-color",
-            if (on && SubtitleStyle.hasOpacity(subBgOpacity)) SubtitleStyle.mpvBackColor(subBgOpacity) else MPV_DEFAULT_SUB_BACK_COLOR,
-        )
-        val position = if (on) subPosition else SubtitleStyle.Position.DEFAULT
-        setPropertyInt("sub-pos", SubtitleStyle.mpvSubPos(position))
-        // Horizontal alignment is a newer mpv option than the rest — never let a build without it
-        // take down the whole style update.
-        runCatching { setPropertyString("sub-align-x", SubtitleStyle.mpvAlignX(position)) }
-        setPropertyString("sub-ass-override", if (subStyleOverridesAss()) "force" else "yes")
-    }
-
-    /** [ms] is the delay the HUD shows; the engines get it plus the current output's extra delay. */
-    private fun applyAudioDelay(ms: Int) {
-        _audioDelayMs.value = ms
-        val total = ms + outputAudioDelayMs
-        audioDelaySec = total / 1000.0
-        exoAudioDelay.delayMs = total
-        if (initialized) mpvAsync { setPropertyDouble("audio-delay", audioDelaySec) }
-    }
-
     /** In-player A/V-sync nudge for a badly-muxed file (positive = delay audio). Per-file: resets to the
      *  Settings default on the next item, so it never carries a wrong offset onto a good file. */
     fun adjustAudioDelay(deltaMs: Int) {
-        applyAudioDelay((_audioDelayMs.value + deltaMs).coerceIn(-5_000, 5_000))
+        settingsBinder.applyAudioDelay((_audioDelayMs.value + deltaMs).coerceIn(-5_000, 5_000))
         // Already remembering this item? Then the stored number follows the one on screen, or the
         // toggle would keep claiming to remember a value the user has since nudged away from.
         if (_audioDelayRemembered.value) {
@@ -3421,7 +2917,7 @@ class OwnTVPlayer(
             }
             row.volumeBoost?.let { setVolume(it) }
             row.audioDelayMs?.let {
-                applyAudioDelay(it)
+                settingsBinder.applyAudioDelay(it)
                 _audioDelayRemembered.value = true
             }
         }
@@ -3438,7 +2934,7 @@ class OwnTVPlayer(
             val remembered = playbackPrefs.tracksFor(key)
             // "Original language": the title's own language from TMDB, standing in for a remembered
             // one. Bounded, because a first play may ask TMDB; with no answer the stream's main track stays.
-            val original = if (remembered?.first == null && prefAudioLang == TrackLanguages.ORIGINAL) {
+            val original = if (remembered?.first == null && settingsBinder.prefAudioLang == TrackLanguages.ORIGINAL) {
                 withTimeoutOrNull(ORIGINAL_LANGUAGE_WAIT_MS) { runCatching { originalLanguage.of(key) }.getOrNull() }
             } else null
             if (trackRecall !== recall) return@launch // a newer load started while we were reading
@@ -3505,7 +3001,7 @@ class OwnTVPlayer(
         val remember = !_audioDelayRemembered.value
         _audioDelayRemembered.value = remember
         val ms = if (remember) _audioDelayMs.value else null
-        if (!remember) applyAudioDelay(baseAudioDelayMs)
+        if (!remember) settingsBinder.applyAudioDelay(settingsBinder.baseAudioDelayMs)
         scope.launch { playbackPrefs.rememberAudioDelay(key, ms) }
     }
 
@@ -3765,7 +3261,7 @@ class OwnTVPlayer(
                     tunedUserAgent, tunedHttpHeaders, reconnectUrlProvider, item.archiveThisItem,
                     tv.own.owntv.core.drm.DrmConfig.encode(currentDrm),
                     tv.own.owntv.core.player.ManifestType.encode(currentManifestType),
-                    vodEngineOverride, queue.playlist, queue.playlistIndex, queue.queueUserAgent,
+                    settingsBinder.vodEngineOverride, queue.playlist, queue.playlistIndex, queue.queueUserAgent,
                 )
             } else null
             stop()
@@ -3841,7 +3337,7 @@ class OwnTVPlayer(
     private fun maybeRefineFilmCache() {
         val l = load
         if (l.filmCacheRefined || !l.fileLoaded || isLiveContent || cacheTrimmed) return
-        val userSecs = playbackSettings.value?.vodBufferSecs ?: 0
+        val userSecs = settingsBinder.playbackSettings.value?.vodBufferSecs ?: 0
         if (userSecs <= 0) { l.filmCacheRefined = true; return }
         if (android.os.SystemClock.elapsedRealtime() - l.fileLoadedAt < SmartBuffer.REFINE_AFTER_SECS * 1000) return
         l.filmCacheRefined = true
@@ -3946,7 +3442,7 @@ class OwnTVPlayer(
             attachSurface(surface)
             mpvHasSurface = true
             setOptionString("force-window", "yes")
-            setOptionString("vo", targetVo())
+            setOptionString("vo", settingsBinder.targetVo())
             LiveDiagnosticsLog.event("mpv surface attached in ${android.os.SystemClock.elapsedRealtime() - t0}ms, pending load=$pendingLoad")
         }
         // Flush a load that was waiting for the surface (so video output inits correctly the first time).
@@ -4054,10 +3550,6 @@ class OwnTVPlayer(
     /** mpv's video tracks of the loaded file, id to height — read on its event thread, kept on main. */
     @Volatile private var mpvVideoTracks: List<Pair<Int, Int>> = emptyList()
 
-    /** The Settings limit right now (the mobile-data one only on a metered connection). */
-    private fun qualityCap(): Int? =
-        VideoQuality.cap(qualityMaxHeight, qualityMobileMaxHeight, connectivity.isMeteredNow())
-
     fun selectVideoQuality(height: Int?) {
         _videoQualityPick.value = height
         qualityPickUrl = currentUrl
@@ -4069,8 +3561,8 @@ class OwnTVPlayer(
     private fun MpvCore.applyMpvVideoQuality() {
         if (_audioOnly.value) return
         val pick = _videoQualityPick.value.takeIf { qualityPickUrl == currentUrl }
-        val sdr = load.sdrTrackIds.takeIf { preferSdr }
-        val id = VideoQuality.mpvTrackWithin(mpvVideoTracks, sdr, qualityCap(), pick) ?: return
+        val sdr = load.sdrTrackIds.takeIf { settingsBinder.preferSdr }
+        val id = VideoQuality.mpvTrackWithin(mpvVideoTracks, sdr, settingsBinder.qualityCap(), pick) ?: return
         if (getPropertyInt("vid") != id) setPropertyInt("vid", id)
     }
 
@@ -4115,7 +3607,7 @@ class OwnTVPlayer(
 
     fun setBitrateTrackingEnabled(enabled: Boolean) {
         // Gated by the escape-hatch toggle: with it off, no throughput measuring ever starts.
-        exoEngine?.setBitrateTrackingEnabled(enabled && measuredStreamStats)
+        exoEngine?.setBitrateTrackingEnabled(enabled && settingsBinder.measuredStreamStats)
     }
 
     fun refreshStreamChips() = mpvStreamInfo.updateStreamChips()
@@ -4211,7 +3703,7 @@ class OwnTVPlayer(
         // software while this track is selected — but only where that's viable (≤1080p unless software
         // decoding above 1080p is allowed, GL works).
         val isCc = track?.codec?.lowercase()?.startsWith("eia") == true
-        val ccHeightOk = load.currentHeightPx in 1..1080 || (softwareAbove1080p && load.currentHeightPx > 0)
+        val ccHeightOk = load.currentHeightPx in 1..1080 || (settingsBinder.softwareAbove1080p && load.currentHeightPx > 0)
         if (isCc && !glUnsupported && ccHeightOk) {
             setCcSoftwareOverride(true)
         } else {
@@ -4453,14 +3945,14 @@ class OwnTVPlayer(
      * software decoding above 1080p for a device with the CPU for it.
      */
     private fun enforceDecodeGuard() {
-        if (load.decodeGuardTripped || softwareAbove1080p) return
+        if (load.decodeGuardTripped || settingsBinder.softwareAbove1080p) return
         val hw = load.currentHwdec ?: return
         val h = load.currentHeightPx
         if (h <= 1080 || (hw != "no" && hw.isNotEmpty())) return
         android.util.Log.w(TAG, "Decode guard TRIPPED: ${h}px on software decoder")
         load.decodeGuardTripped = true
         val res = resolutionLabel(h) ?: "${h}p"
-        val msg: PlaybackFailure = if (hwDecoding) {
+        val msg: PlaybackFailure = if (settingsBinder.hwDecoding) {
             PlaybackFailure.HardwareFallback(res)
         } else {
             PlaybackFailure.HardwareDisabled(res)
@@ -4505,7 +3997,7 @@ class OwnTVPlayer(
     private fun onProperty(property: String, value: String) {
         when (property) {
             "hwdec-current" -> {
-                android.util.Log.i(TAG, "hwdec-current='$value' (height=${load.currentHeightPx}px, setting=${if (hwDecoding) "on" else "off"})")
+                android.util.Log.i(TAG, "hwdec-current='$value' (height=${load.currentHeightPx}px, setting=${if (settingsBinder.hwDecoding) "on" else "off"})")
                 // Into the exported report too: a frame-drop report said how many frames went, never whether
                 // the picture was decoded in hardware, copied through the GPU, or in software.
                 LiveDiagnosticsLog.event("mpv decoder: hwdec-current='$value'")
@@ -4658,7 +4150,7 @@ class OwnTVPlayer(
         updateLivePicture()
         val url = currentUrl
         // Not on a one-use link (a Stalker portal's): reading the master again would spend it.
-        if (preferSdr && url != null && reconnectUrlProvider == null && opened.videoBitrates.values.distinct().size > 1) {
+        if (settingsBinder.preferSdr && url != null && reconnectUrlProvider == null && opened.videoBitrates.values.distinct().size > 1) {
             mpvLiveProbes.preferSdrVariants(url, gen, opened.videoBitrates)
         }
         _audioCount.value = _audioTrackList.value.size
@@ -4735,7 +4227,7 @@ class OwnTVPlayer(
             val sgen = loadGeneration
             scope.launch {
                 delay(SURROUND_CHECK_MS)
-                if (sgen != loadGeneration || !multichannelAllowed()) return@launch
+                if (sgen != loadGeneration || !settingsBinder.multichannelAllowed()) return@launch
                 // Two independent tells, because the two ways an output fails look nothing alike:
                 //
                 //  1. RUNAWAY — the sink drains multichannel PCM ~2× fast, so mpv's audio-master
@@ -4759,7 +4251,7 @@ class OwnTVPlayer(
                 val (startAudioPts, startTimePos) =
                     kotlinx.coroutines.withTimeoutOrNull(1_000) { baseline.await() } ?: (null to null)
                 delay(SURROUND_SILENCE_CHECK_MS)
-                if (sgen != loadGeneration || !multichannelAllowed()) return@launch
+                if (sgen != loadGeneration || !settingsBinder.multichannelAllowed()) return@launch
                 mpvAsync {
                     if (getPropertyString("seeking") == "yes") return@mpvAsync // catching up — not a real runaway
                     if (getPropertyString("pause") == "yes") return@mpvAsync    // paused audio is not stalled audio
@@ -4784,7 +4276,7 @@ class OwnTVPlayer(
                     android.util.Log.w(TAG, "surround failsafe: $reason (est-vf-fps=$vfps container-fps=$cfps) — falling back to stereo")
                     AudioOutputPolicy.latchStereo("mpv: $reason")
                     PlaybackErrorLog.event(context, "mpv", isLiveContent, PlayerFailureReason.STEREO_FALLBACK, reason)
-                    applyAudioChannels() // latched → stereo (the 16-bit pin stays — see the surround observer)
+                    with(settingsBinder) { applyAudioChannels() } // latched → stereo (the 16-bit pin stays — see the surround observer)
                     setPropertyString("audio-samplerate", "0")
                     toast(toastRenderer.render(PlaybackFailure.Surround))
                     // Back on the main thread: loadUrl replaces state that only that thread may touch.
@@ -4808,7 +4300,7 @@ class OwnTVPlayer(
         // Only when something consumes the result: Auto frame rate (the display-mode switch) or
         // the measured-stats escape hatch (the fps chip). With both off nobody reads _videoFps,
         // and the probe was still waking the mpv worker three times per open for nothing.
-        if ((if (isLiveContent) autoFrameRateLive else autoFrameRateFilms) || measuredStreamStats) {
+        if ((if (isLiveContent) settingsBinder.autoFrameRateLive else settingsBinder.autoFrameRateFilms) || settingsBinder.measuredStreamStats) {
             val fgen = loadGeneration
             scope.launch {
                 delay(LIVE_FPS_PROBE_MS)
@@ -5235,7 +4727,7 @@ class OwnTVPlayer(
                 // error, which is still better than the silent freeze it used to get.
                 // "Reconnect attempts" (default 1, the single reload films always had), earned
                 // back by a minute of playback since the last one — see [FilmNetwork.nextReconnect].
-                val budget = playbackSettings.value?.vodReconnects ?: 1
+                val budget = settingsBinder.playbackSettings.value?.vodReconnects ?: 1
                 val next = FilmNetwork.nextReconnect(item.midStreamReloads, item.midStreamReloadAtMs, pos, budget)
                 if (next != null && !item.archiveThisItem && currentUrl != null) {
                     item.midStreamReloads = next
@@ -5260,5 +4752,9 @@ class OwnTVPlayer(
                 }
             }
         }
+    }
+
+    init {
+        settingsBinder.startCollectors()
     }
 }
