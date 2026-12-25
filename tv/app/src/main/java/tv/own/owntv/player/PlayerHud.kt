@@ -18,7 +18,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -37,7 +36,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,14 +44,8 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.R
-import tv.own.owntv.core.i18n.HorizontalDirection
-import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.settings.PlayerRemoteOptions
-import tv.own.owntv.core.settings.RemoteShortcutAction
-import tv.own.owntv.core.settings.RemoteShortcutPress
-import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
@@ -68,11 +60,6 @@ import tv.own.owntv.ui.theme.gradientWash
  * (buttons, seek bars, shared formatters) and [PlayerHudDialogs] (every dialog the HUD opens).
  */
 
-internal const val DIRECT_TUNE_TIMEOUT_MS = 2_000L
-private const val DIRECT_TUNE_FEEDBACK_MS = 1_500L
-private const val DIRECT_TUNE_PLAYBACK_WAIT_MS = 8_000L
-private const val MAX_DIRECT_TUNE_DIGITS = 5
-private const val PLAYER_SHORTCUT_LONG_PRESS_MS = 600L
 /** Where the skip button sits: above the controls' dock, so the two never touch. */
 private val SKIP_PILL_BOTTOM = 150.dp
 
@@ -101,14 +88,6 @@ class HudSources(
 
 /** The guide's answer for "Go back to…"'s first row; held in a box so "answered: no row" differs from "not answered yet". */
 private class Lookup(val start: tv.own.owntv.core.live.CatchupProgrammeStart?)
-
-/** What the top-left channel OSD shows for direct tune: the digits being typed, the channel a number
- *  resolved to, or a failure message. All three render as the same card as the channel OSD. */
-private sealed interface TuneOsd {
-    data class Entry(val digits: String) : TuneOsd
-    data class Tuned(val info: DirectTuneChannelInfo) : TuneOsd
-    data class Message(val digits: String, val text: String) : TuneOsd
-}
 
 @Composable
 fun PlayerHud(
@@ -258,9 +237,6 @@ fun PlayerHud(
     // A live channel that does not play: a message over the hidden controls, so every channel key goes on
     // working. mpv may not call itself live yet when it was given nothing to open; compatMode knows better.
     val liveFailure = rememberLiveFailure(isLive || compatMode != null, error, errorInfo?.reason)
-    val tuneNotFound = stringResource(R.string.player_channel_not_found)
-    val multipleChannels = stringResource(R.string.player_multiple_channels)
-    val tuneFailed = stringResource(R.string.player_tune_failed)
 
     val nextUp by player.nextUp.collectAsStateWithLifecycle()
     // The sleep timer's "End of episode" stops there, so there is no next to count down to.
@@ -345,104 +321,20 @@ fun PlayerHud(
     }
 
     // ---- Direct tune (channel-number entry) ----
-    var digitBuffer by remember { mutableStateOf("") }
-    var submissionRequest by remember { mutableStateOf<Int?>(null) }
-    var submissionTick by remember { mutableIntStateOf(0) }
-
-    var lookupInFlight by remember { mutableStateOf(false) }
-
-    var tuneOsd by remember { mutableStateOf<TuneOsd?>(null) }
-    var tuneOsdTick by remember { mutableIntStateOf(0) }
-
-    val digitsActive = digitBuffer.isNotEmpty()
-    val heldDigitKeys = remember { mutableSetOf<Key>() }
-
-    val cancelDirectTune: () -> Unit = {
-        digitBuffer = ""
-        submissionRequest = null
-        tuneOsd = null
-        heldDigitKeys.clear()
-        submissionTick++
-        tuneOsdTick++
-    }
+    val directTune = rememberDirectTuneController(
+        onTuneToNumber = onTuneToNumber,
+        directTuneContextKey = directTuneContextKey,
+        inert = inert,
+        dialog = dialog,
+        isPlaying = isPlaying,
+        buffering = buffering,
+        hasError = error != null,
+    )
 
     val zap: (Int) -> Unit = { d ->
-        cancelDirectTune()
+        directTune.cancel()
         (if (d < 0) onChannelUp else onChannelDown)?.invoke(); channelFlash++
     }
-
-    // Restartable timeout: each new digit restarts the ~2 s window. On expiry, submit.
-    LaunchedEffect(digitBuffer) {
-        if (digitBuffer.isEmpty()) return@LaunchedEffect
-        delay(DIRECT_TUNE_TIMEOUT_MS)
-        val num = digitBuffer.toIntOrNull()
-        digitBuffer = ""
-        if (num != null) { submissionRequest = num; submissionTick++ }
-        else tuneOsd = null
-    }
-    // Submission: keyed on the immutable tick so setting submissionRequest=null doesn't cancel us.
-    // lookupInFlight covers only the suspend callback, not the result-display period.
-    LaunchedEffect(submissionTick) {
-        val num = submissionRequest ?: return@LaunchedEffect
-        submissionRequest = null
-        lookupInFlight = true
-        val result = try {
-            onTuneToNumber?.invoke(num)
-        } finally {
-            lookupInFlight = false
-            // A KeyUp can be lost when focus or the window changes mid-entry (dialog, PiP, app switch),
-            // which would strand that digit in the held set and make the key dead until the next KeyUp.
-            // A completed submission ends the entry, so no held state can legitimately survive it.
-            heldDigitKeys.clear()
-        }
-        tuneOsd = when (result) {
-            is DirectTuneResult.Found -> TuneOsd.Tuned(result.channel)
-            is DirectTuneResult.NotFound -> TuneOsd.Message(num.toString(), tuneNotFound)
-            is DirectTuneResult.Ambiguous -> TuneOsd.Message(num.toString(), multipleChannels)
-            is DirectTuneResult.Failed -> TuneOsd.Message(num.toString(), tuneFailed)
-            is DirectTuneResult.Cancelled -> null
-            null -> null
-        }
-        if (tuneOsd != null) tuneOsdTick++
-    }
-    // Result-feedback expiry, keyed on tuneOsdTick so a new entry invalidates the old timer. A tuned
-    // channel holds the OSD until the new stream is actually on screen (the lookup returns the moment
-    // playback is KICKED OFF, not when it starts) and then DIRECT_TUNE_FEEDBACK_MS longer.
-    LaunchedEffect(tuneOsdTick) {
-        when (val osd = tuneOsd) {
-            is TuneOsd.Tuned -> {
-                if (osd.info.restarted) {
-                    withTimeoutOrNull(DIRECT_TUNE_PLAYBACK_WAIT_MS) {
-                        // Two phases: the outgoing stream can still report playing for a beat (Stalker/mpv
-                        // resolve their URL asynchronously), so wait for the teardown before the start.
-                        snapshotFlow { isPlaying && !buffering && error == null }.first { !it }
-                        snapshotFlow { (isPlaying && !buffering) || error != null }.first { it }
-                    }
-                }
-                delay(DIRECT_TUNE_FEEDBACK_MS)
-                tuneOsd = null
-            }
-            is TuneOsd.Message -> { delay(DIRECT_TUNE_FEEDBACK_MS); tuneOsd = null }
-            is TuneOsd.Entry, null -> Unit
-        }
-    }
-    // Cancellation triggers (CH+/-, D-pad, overlay open, HUD dialog open).
-    LaunchedEffect(inert) { if (inert) cancelDirectTune() }
-    LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) cancelDirectTune() }
-    // Channel-key cleanup: narrow to pending entry state only. Do not clear timed result feedback
-    // from a successful tune that changed the playing channel.
-    LaunchedEffect(directTuneContextKey) {
-        if (digitBuffer.isNotEmpty() || submissionRequest != null) {
-            digitBuffer = ""
-            submissionRequest = null
-            heldDigitKeys.clear()
-            submissionTick++
-            // Abandoned digits have no timer of their own — drop the card with the entry it belonged to.
-            if (tuneOsd is TuneOsd.Entry) tuneOsd = null
-        }
-    }
-    // Back cancels digit entry before it hides/exits controls.
-    BackHandler(enabled = digitsActive) { digitBuffer = ""; tuneOsd = null }
 
     // Only for the "report this stream" button, whose readout is now gathered off the main thread.
     val hudScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -494,197 +386,44 @@ fun PlayerHud(
 
     // The player sits over opaque video (never a glass surface — see Glass.kt), so its HUD buttons
     // stay flat regardless of glass mode: opt out of the DIALOGS default explicitly.
-    val remoteShortcuts = LocalRemoteShortcuts.current
-    var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
-    var shortcutPressedAt by remember { mutableLongStateOf(0L) }
-    val okPress = remember { PlayerOkPressTracker() }
     val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
-    val dispatchPlayerShortcut: (RemoteShortcutAction) -> Unit = { action ->
-        when (action) {
-            RemoteShortcutAction.OPEN_SUBTITLE_CONTROLS -> { controlsVisible = true; dialog = HudDialog.SUBS }
-            RemoteShortcutAction.OPEN_AUDIO_CONTROLS -> { controlsVisible = true; dialog = HudDialog.AUDIO }
-            RemoteShortcutAction.OPEN_ASPECT_CONTROLS -> { controlsVisible = true; dialog = HudDialog.ZOOM }
-            RemoteShortcutAction.TOGGLE_PLAYBACK_INFO -> showInfo = !showInfo
-            else -> remoteShortcuts.dispatch(action)
-        }
-    }
     Box(
         modifier = modifier.fillMaxSize()
             .onFocusChanged { hudHasFocus = it.hasFocus }
-            .onPreviewKeyEvent { e ->
-            // The 3-second "Next episode" notice at the end credits: any key stays on the credits.
-            if (showNextNotice && !inert && dialog == HudDialog.NONE) {
-                if (e.type == KeyEventType.KeyDown) { autoNextDismissed = true; player.cancelAutoNext() }
-                return@onPreviewKeyEvent true
-            }
-            // ---- Direct-tune digit capture (before the existing KeyDown guard) ----
-            // Number keys are consumed globally here, HUD visible or not: on a TV remote a digit press
-            // during live playback can only mean "tune to this channel", and swallowing both KeyDown and
-            // KeyUp keeps a half-typed number from leaking into whatever else is focused underneath.
-            // onTuneToNumber is null outside fullscreen live (see ShellPlayerOverlay), so nothing else is affected.
-            if (onTuneToNumber != null && !inert && dialog == HudDialog.NONE) {
-                val digit = keyToDigit(e.key)
-                if (digit != null) {
-                    if (e.type == KeyEventType.KeyUp) {
-                        heldDigitKeys.remove(e.key)
-                        return@onPreviewKeyEvent true
-                    }
-                    if (e.type == KeyEventType.KeyDown) {
-                        if (lookupInFlight || !heldDigitKeys.add(e.key)) {
-                            return@onPreviewKeyEvent true
-                        }
-                        val enteredDigits = digitBuffer + digit
-                        tuneOsd = TuneOsd.Entry(enteredDigits)
-                        tuneOsdTick++
-                        if (enteredDigits.length == MAX_DIRECT_TUNE_DIGITS) {
-                            digitBuffer = ""
-                            submissionRequest = enteredDigits.toIntOrNull()
-                            submissionTick++
-                        } else {
-                            digitBuffer = enteredDigits
-                        }
-                        return@onPreviewKeyEvent true
-                    }
-                }
-                // Enter/Center/NumpadEnter: submit immediately while digits are pending.
-                if (e.type == KeyEventType.KeyDown && !lookupInFlight && digitsActive &&
-                    (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter)
-                ) {
-                    val num = digitBuffer.toIntOrNull()
-                    digitBuffer = ""
-                    if (num != null) { submissionRequest = num; submissionTick++ }
-                    return@onPreviewKeyEvent true
-                }
-            }
-            // A dedicated TV channel key belongs to the channel player for the whole session. Handle it
-            // before configurable browse shortcuts so an OSD button, an engine handoff, or a paging binding
-            // cannot temporarily claim it. KeyUp is swallowed too, keeping the complete press inside the HUD.
-            if (canZap && (e.key == Key.ChannelUp || e.key == Key.ChannelDown)) {
-                if (e.type == KeyEventType.KeyDown) {
-                    zap(zapDirection(up = e.key == Key.ChannelUp, remoteOptions))
-                }
-                return@onPreviewKeyEvent true
-            }
-            // Configured player shortcuts run inside this original, stable preview handler. Direct
-            // tune above has first priority, so number keys keep changing live channels fullscreen.
-            if (remoteShortcuts.enabled && !inert && dialog == HudDialog.NONE && !digitsActive) {
-                val keyCode = e.nativeKeyEvent.keyCode
-                val keyBindings = remoteShortcuts.bindings.filter {
-                    it.keyCode == keyCode &&
-                        it.action != RemoteShortcutAction.PAGE_TOWARD_FIRST &&
-                        it.action != RemoteShortcutAction.PAGE_TOWARD_LAST &&
-                        it.action != RemoteShortcutAction.JUMP_TO_FIRST &&
-                        it.action != RemoteShortcutAction.JUMP_TO_LAST
-                }
-                if (keyBindings.isNotEmpty()) {
-                    when (e.type) {
-                        KeyEventType.KeyDown -> {
-                            if (shortcutKeyCode != keyCode) {
-                                shortcutKeyCode = keyCode
-                                shortcutPressedAt = e.nativeKeyEvent.eventTime
-                            }
-                            return@onPreviewKeyEvent true
-                        }
-                        KeyEventType.KeyUp -> if (shortcutKeyCode == keyCode) {
-                            val heldLong = e.nativeKeyEvent.eventTime - shortcutPressedAt >= PLAYER_SHORTCUT_LONG_PRESS_MS
-                            val binding = if (heldLong) {
-                                keyBindings.firstOrNull { it.press == RemoteShortcutPress.LONG }
-                                    ?: keyBindings.firstOrNull { it.press == RemoteShortcutPress.SHORT }
-                            } else {
-                                keyBindings.firstOrNull { it.press == RemoteShortcutPress.SHORT }
-                            }
-                            shortcutKeyCode = android.view.KeyEvent.KEYCODE_UNKNOWN
-                            binding?.let { dispatchPlayerShortcut(it.action) }
-                            return@onPreviewKeyEvent true
-                        }
-                    }
-                }
-            }
-            // Player buttons: OK with the controls hidden. No plan (the default) leaves OK to the code below.
-            if (isPlayerOkKey(e.key) && e.type != KeyEventType.Unknown) {
-                val okPlan = if (controlsVisible || showNextCard || showSkipPill || inert || dialog != HudDialog.NONE || digitsActive || onToastOk != null || failureButton) null
-                    else playerOkPlan(remoteOptions, PlayerOkTargets(channelList = onOpenChannelList != null, guide = isLive, programmeInfo = isLive))
-                val ok = okPress.onKey(e.type == KeyEventType.KeyDown, e.nativeKeyEvent.repeatCount, e.nativeKeyEvent.eventTime, okPlan)
-                if (ok is PlayerOkResult.Fire) when (ok.outcome) {
-                    PlayerOkOutcome.SHOW_CONTROLS -> controlsVisible = liveFailure == null
-                    PlayerOkOutcome.CHANNEL_LIST -> onOpenChannelList?.invoke()
-                    PlayerOkOutcome.GUIDE -> dispatchPlayerShortcut(RemoteShortcutAction.OPEN_GUIDE)
-                    PlayerOkOutcome.PROGRAMME_INFO -> channelFlash++
-                }
-                if (ok != PlayerOkResult.Pass) return@onPreviewKeyEvent true
-            }
-            // ---- Existing key handling (unchanged, but skip for digit KeyUp already consumed above) ----
-            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            when {
-                // Channel surfing: media prev/next always zap alongside the dedicated CH keys handled
-                // above. D-pad Up/Down zap ONLY on live streams while the HUD is hidden (when it's visible,
-                // Up/Down navigate the controls) —
-                // this is the only way to change channels on remotes without CH keys (e.g. Fire TV).
-                //
-                // Direction is channel-number order, not list-position order: "up" (CH+, D-pad Up) is
-                // the NEXT channel — further down an ascending list, delta +1 — matching the
-                // de facto TV convention (Live Channels, YouTube TV, Pluto TV). CH and D-pad keys move together:
-                // Swap channel up/down flips both (see zapDirection), never the media keys. Wrapping is
-                // intended: CH-/Down from the first channel lands on the last, and vice versa.
-                canZap && e.key == Key.MediaNext -> { zap(1); true }
-                canZap && e.key == Key.MediaPrevious -> { zap(-1); true }
-                //
-                // Player buttons can give D-pad Up/Down another job instead: Down shows the controls and
-                // Up opens the recently watched channels (the controls when there is no such list), or
-                // nothing at all. The CH keys above zap whatever the choice.
-                (liveFailure != null || (!controlsVisible && isLive)) && (e.key == Key.DirectionUp || e.key == Key.DirectionDown) -> {
-                    val action = LiveFailurePolicy.upDown(e.key == Key.DirectionUp, remoteOptions, canZap, onOpenHistoryList != null)
-                    when (action) {
-                        UpDownAction.NEXT -> zap(1)
-                        UpDownAction.PREVIOUS -> zap(-1)
-                        UpDownAction.HISTORY -> onOpenHistoryList?.invoke()
-                        // A failure has no controls to show.
-                        UpDownAction.CONTROLS -> controlsVisible = liveFailure == null
-                        UpDownAction.NOTHING, UpDownAction.PASS -> Unit
-                    }
-                    action != UpDownAction.PASS
-                }
-                liveFailure != null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) -> {
-                    val direction = e.key.horizontalDirection(layoutDirection) ?: HorizontalDirection.START
-                    val action = LiveFailurePolicy.side(direction, liveFailure.button, onOpenChannelList != null, onOpenHistoryList != null)
-                    when (action) {
-                        SideAction.CHANNEL_LIST -> onOpenChannelList?.invoke()
-                        SideAction.HISTORY -> onOpenHistoryList?.invoke()
-                        SideAction.BUTTONS, SideAction.NOTHING -> Unit
-                    }
-                    action != SideAction.BUTTONS
-                }
-                // Left/Right with the controls hidden: reveal them on the timeline and take the first
-                // step, so the jump is seen and holding the key goes on scrubbing the bar itself. Physical
-                // keys, like the bars: left is back in time in every locale. A film always does this; a
-                // live channel only with its archive and the setting on — otherwise the lists below.
-                // Decided in the bottom bar's own order: a channel with an archive draws the live timeline
-                // even while rewound (when the engine is playing a file and calls it not live), so that
-                // is what the keys scrub; only without one does a film's seek bar apply.
-                !controlsVisible && error == null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) &&
-                    (if (onScrubLive != null) liveLeftRightRewinds else !isLive && duration > 0L) -> {
-                    val back = e.key == Key.DirectionLeft
-                    if (onScrubLive != null) {
-                        onScrubLive(if (back) LIVE_SCRUB_STEP_SEC else -LIVE_SCRUB_STEP_SEC)
-                    } else {
-                        val step = player.seekStepMs.value
-                        player.seekBy(if (back) -step else step)
-                    }
-                    focusSeekOnShow = true
-                    controlsVisible = true
-                    true
-                }
-                // The category list lives at logical Start; history lives at logical End.
-                onOpenChannelList != null && !controlsVisible &&
-                    e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START -> { onOpenChannelList(); true }
-                onOpenHistoryList != null && !controlsVisible &&
-                    e.key.horizontalDirection(layoutDirection) == HorizontalDirection.END -> { onOpenHistoryList(); true }
-                onToastOk != null && !controlsVisible && !failureButton &&
-                    (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> { onToastOk(); true }
-                controlsVisible -> { wakeTick++; false }
-                else -> false
-            }
-        },
+            .playerHudKeys(
+                directTune = directTune,
+                remoteOptions = remoteOptions,
+                layoutDirection = layoutDirection,
+                controlsVisible = controlsVisible,
+                inert = inert,
+                dialog = dialog,
+                showNextNotice = showNextNotice,
+                showNextCard = showNextCard,
+                showSkipPill = showSkipPill,
+                liveFailure = liveFailure,
+                hasError = error != null,
+                isLive = isLive,
+                duration = duration,
+                canZap = canZap,
+                hasDirectTune = onTuneToNumber != null,
+                liveLeftRightRewinds = liveLeftRightRewinds,
+                onDismissNextNotice = { autoNextDismissed = true; player.cancelAutoNext() },
+                onZap = zap,
+                onOpenDialog = { dialog = it },
+                onToggleInfo = { showInfo = !showInfo },
+                onControlsVisibleChange = { controlsVisible = it },
+                onChannelFlash = { channelFlash++ },
+                onOpenChannelList = onOpenChannelList,
+                onOpenHistoryList = onOpenHistoryList,
+                onScrubLive = onScrubLive,
+                onSeekVod = { back ->
+                    val step = player.seekStepMs.value
+                    player.seekBy(if (back) -step else step)
+                },
+                onFocusSeekOnShow = { focusSeekOnShow = true },
+                onToastOk = onToastOk,
+                onWake = { wakeTick++ },
+            ),
     ) {
         if (!controlsVisible && !showNextCard) {
             Box(
@@ -705,7 +444,7 @@ fun PlayerHud(
         // zapping and digit entry stay visible with the HUD hidden. With the controls up the unified top
         // strip already names the channel, so only a direct tune — whose card names the channel the stream
         // is still switching to — draws here.
-        val tuned = (tuneOsd as? TuneOsd.Tuned)?.info
+        val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
         // It names the channel itself, so the channel's card is away while it is up.
         if (liveFailure != null) {
             // The tuned channel, while the shell still names the one before.
@@ -733,7 +472,7 @@ fun PlayerHud(
                     ChannelCard(player, guide = zapGuide)
                 }
             }
-            when (val osd = tuneOsd) {
+            when (val osd = directTune.tuneOsd) {
                 is TuneOsd.Entry -> ChannelNumberCard(osd.digits)
                 is TuneOsd.Message -> ChannelNumberCard(osd.digits, error = osd.text)
                 is TuneOsd.Tuned, null -> Unit
