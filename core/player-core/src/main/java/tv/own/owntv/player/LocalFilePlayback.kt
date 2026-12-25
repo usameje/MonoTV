@@ -18,7 +18,7 @@ import tv.own.owntv.core.storage.MediaTarget
  * copies a same-name subtitle to this device just before its film is opened, and a track's lyrics and
  * cover when the audio screen shows them.
  */
-fun OwnTVPlayer.playLocalFiles(
+fun PlaybackEngine.playLocalFiles(
     context: Context,
     listing: FileListing,
     visible: List<LocalFile>,
@@ -66,14 +66,14 @@ fun OwnTVPlayer.playLocalFiles(
             },
         )
     }
-    playEpisodes(items, start, startPositionMs, vodEngineOverride = EnginePreference.MPV_FIRST)
+    playQueue(items, start, startPositionMs, backendOverride = EnginePreference.MPV_FIRST)
 }
 
 private fun LocalFile.externalSub(path: String) =
-    OwnTVPlayer.ExternalSub(path, name, null, ExternalSubtitleSource.LOCAL)
+    ExternalSub(path, name, null, ExternalSubtitleSource.LOCAL)
 
 /** Both engines use a path for external subtitle tracks. Copy only the item being opened. */
-private suspend fun copySubtitle(context: Context, sub: LocalFile): OwnTVPlayer.ExternalSub? =
+private suspend fun copySubtitle(context: Context, sub: LocalFile): ExternalSub? =
     withContext(Dispatchers.IO) {
         val directory = File(context.cacheDir, "local_subtitles")
         val key = "${sub.location.hashCode()}_${sub.modifiedAt}_${sub.sizeBytes}.${sub.extension}"

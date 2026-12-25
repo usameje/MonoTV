@@ -60,7 +60,7 @@ class OwnTVPlayer(
     // Both apps pass it (EngineBindings). It is optional only because the engine tests run on
     // Robolectric with no database, which the progress store needs.
     localProgress: LocalFileProgressStore? = null,
-) : SleepTimer.ItemEnd {
+) : PlaybackEngine, SleepTimer.ItemEnd {
     /**
      * The same context, for the rest of this module. [SubtitleController] needs one to resolve a
      * finished download's stored location before it can fingerprint it, and this player is the only
@@ -100,29 +100,38 @@ class OwnTVPlayer(
      * the previous channel's provider and retry into a live stream. Stalker VOD passes its own
      * provider — a `create_link` URL expires in a couple of hours, which is well inside a film.
      */
-    var reconnectUrlProvider: tv.own.owntv.core.stalker.ReconnectUrlProvider?
+    override var reconnectUrlProvider: tv.own.owntv.core.stalker.ReconnectUrlProvider?
         get() = state.reconnectUrlProvider
         set(value) { state.reconnectUrlProvider = value }
 
-    val audioQueue: StateFlow<AudioQueue> get() = wiring.queue.audioQueue
-    val audioShuffle: StateFlow<Boolean> get() = wiring.queue.audioShuffle
-    val audioRepeat: StateFlow<AudioRepeat> get() = wiring.queue.audioRepeat
+    override var subtitleHooks: SubtitleHooks? = null
+        set(value) {
+            field = value
+            wiring.trackManager.onVodFileLoaded = value?.let { h -> { h.onVodFileLoaded() } }
+            wiring.trackManager.onActiveSubtitleChanged = value?.let { h -> { id -> h.onActiveSubtitleChanged(id) } }
+            wiring.trackManager.onSubtitleDelayUserChange = value?.let { h -> { ms -> h.onSubtitleDelayUserChange(ms) } }
+        }
 
-    fun toggleAudioShuffle() = wiring.queue.toggleAudioShuffle()
+    override val audioQueue: StateFlow<AudioQueue> get() = wiring.queue.audioQueue
+    override val audioShuffle: StateFlow<Boolean> get() = wiring.queue.audioShuffle
+    override val audioRepeat: StateFlow<AudioRepeat> get() = wiring.queue.audioRepeat
 
-    fun cycleAudioRepeat() = wiring.queue.cycleAudioRepeat()
+    override fun toggleAudioShuffle() = wiring.queue.toggleAudioShuffle()
 
-    suspend fun deleteLocalFile(file: LocalFile, action: suspend () -> Boolean): Boolean =
+    override fun cycleAudioRepeat() = wiring.queue.cycleAudioRepeat()
+
+    override suspend fun deleteLocalFile(file: LocalFile, action: suspend () -> Boolean): Boolean =
         wiring.queue.deleteLocalFile(file, action)
 
-    fun playAudioQueueItem(index: Int) = wiring.queue.playAudioQueueItem(index)
+    override fun playAudioQueueItem(index: Int) = wiring.queue.playAudioQueueItem(index)
 
     /** Effective audio delay in ms (Settings default + the in-player A/V-sync nudge). */
-    val audioDelayMs: StateFlow<Int> = state.audioDelayMs.asStateFlow()
+    override val audioDelayMs: StateFlow<Int> = state.audioDelayMs.asStateFlow()
+    override fun audioDelayAvailable(): Boolean = true
     /** Whether the current item has its own remembered A/V-sync offset (playback_prefs, DB v35). */
-    val audioDelayRemembered: StateFlow<Boolean> = state.audioDelayRemembered.asStateFlow()
+    override val audioDelayRemembered: StateFlow<Boolean> = state.audioDelayRemembered.asStateFlow()
     /** Subtitle-timing offset (ms) for the active subtitle. Positive = shown later. */
-    val subDelayMs: StateFlow<Int> get() = wiring.trackManager.subDelayMs
+    override val subDelayMs: StateFlow<Int> get() = wiring.trackManager.subDelayMs
     /** Set by the subtitle layer: fired when the ACTIVE subtitle changes so its remembered
      *  timing can be applied. Identity: "path:&lt;file&gt;" external, "emb:&lt;ordinal&gt;:&lt;lang&gt;" embedded, null off. */
     var onActiveSubtitleChanged: ((identity: String?) -> Unit)?
@@ -133,26 +142,26 @@ class OwnTVPlayer(
         get() = wiring.trackManager.onSubtitleDelayUserChange
         set(value) { wiring.trackManager.onSubtitleDelayUserChange = value }
 
-    val seekStepMs: StateFlow<Long> = state.seekStepMs.asStateFlow()
-    val activeLocalFile: StateFlow<String?> get() = wiring.localFiles.activeLocalFile
-    val nav: StateFlow<NavState> get() = wiring.queue.nav
-    val nextUpTitle: StateFlow<String?> get() = wiring.queue.nextUpTitle
+    override val seekStepMs: StateFlow<Long> = state.seekStepMs.asStateFlow()
+    override val activeLocalFile: StateFlow<String?> get() = wiring.localFiles.activeLocalFile
+    override val nav: StateFlow<NavState> get() = wiring.queue.nav
+    override val nextUpTitle: StateFlow<String?> get() = wiring.queue.nextUpTitle
     /** The item [nextUpTitle] names. */
-    val nextUp: StateFlow<MediaMeta?> get() = wiring.queue.nextUp
+    override val nextUp: StateFlow<MediaMeta?> get() = wiring.queue.nextUp
 
     /** HUD "Cancel" on the next-episode countdown: skip the automatic advance for the current item. */
-    fun cancelAutoNext() { state.item.autoNextCancelled = true }
+    override fun cancelAutoNext() { state.item.autoNextCancelled = true }
 
     /** True once the viewer cancelled this item's automatic advance (the card's Cancel / Watch credits). */
-    val autoNextCancelled: Boolean get() = state.item.autoNextCancelled
+    override val autoNextCancelled: Boolean get() = state.item.autoNextCancelled
 
     /** A catch-up or live-rewind archive programme is loaded — never a film or an episode. */
-    val isArchiveItem: Boolean get() = state.item.archiveThisItem
+    override val isArchiveItem: Boolean get() = state.item.archiveThisItem
 
-    val queueEnded: SharedFlow<Unit> = state.queueEnded
-    val queueItemChanged: SharedFlow<Int> = state.queueItemChanged
-    val archiveEnded: SharedFlow<Unit> = state.archiveEnded
-    val archiveStalled: SharedFlow<Unit> = state.archiveStalled
+    override val queueEnded: SharedFlow<Unit> = state.queueEnded
+    override val queueItemChanged: SharedFlow<Int> = state.queueItemChanged
+    override val archiveEnded: SharedFlow<Unit> = state.archiveEnded
+    override val archiveStalled: SharedFlow<Unit> = state.archiveStalled
 
     // Sleep timer "End of film / episode": the next natural end stops here instead of continuing.
     override var stopAtItemEnd: Boolean
@@ -160,7 +169,7 @@ class OwnTVPlayer(
         set(value) { state.stopsAtItemEnd.value = value }
 
     /** Watched by both HUDs: no "Next episode" countdown for an episode that will not be followed. */
-    val stopsAtItemEnd: StateFlow<Boolean> = state.stopsAtItemEnd.asStateFlow()
+    override val stopsAtItemEnd: StateFlow<Boolean> = state.stopsAtItemEnd.asStateFlow()
     override val stoppedAtItemEnd: SharedFlow<Unit> = state.stoppedAtItemEnd
 
     override fun itemEndKind(): SleepTimer.EndKind? = state.itemEndKind()
@@ -171,59 +180,62 @@ class OwnTVPlayer(
     val currentSubtitle: String? get() = state.currentSubtitle
     val currentYear: String? get() = state.currentYear
     val currentLogoUrl: String? get() = state.currentLogoUrl
-    val isLiveContent: Boolean get() = state.isLiveContent
+    override val isLiveContent: Boolean get() = state.isLiveContent
 
-    val currentMeta: StateFlow<MediaMeta> = state.currentMeta.asStateFlow()
+    override val currentMeta: StateFlow<MediaMeta> = state.currentMeta.asStateFlow()
 
-    fun setTitleLogo(key: String?, url: String?) = state.setTitleLogo(key, url)
+    override fun setTitleLogo(key: String?, url: String?) = state.setTitleLogo(key, url)
 
-    val isPlaying: StateFlow<Boolean> = state.isPlaying.asStateFlow()
-    val position: StateFlow<Long> = state.position.asStateFlow()
-    val duration: StateFlow<Long> = state.duration.asStateFlow()
-    val bufferedMs: StateFlow<Long> = state.bufferedMs.asStateFlow()
-    val buffering: StateFlow<Boolean> = state.buffering.asStateFlow()
-    val error: StateFlow<PlaybackFailure?> = state.error.asStateFlow()
-    val errorInfo: StateFlow<ErrorInfo?> = state.errorInfo.asStateFlow()
-    val volume: StateFlow<Int> = state.volume.asStateFlow()
-    val audioOnly: StateFlow<Boolean> = state.audioOnly.asStateFlow()
+    override val playbackState: StateFlow<PlaybackState> = ownTvPlaybackState(
+        state.error, state.active, state.buffering, state.playbackStarted, wiring.exoBridge.exoActiveState,
+    )
+    override val isPlaying: StateFlow<Boolean> = state.isPlaying.asStateFlow()
+    override val position: StateFlow<Long> = state.position.asStateFlow()
+    override val duration: StateFlow<Long> = state.duration.asStateFlow()
+    override val bufferedMs: StateFlow<Long> = state.bufferedMs.asStateFlow()
+    override val buffering: StateFlow<Boolean> = state.buffering.asStateFlow()
+    override val error: StateFlow<PlaybackFailure?> = state.error.asStateFlow()
+    override val errorInfo: StateFlow<ErrorInfo?> = state.errorInfo.asStateFlow()
+    override val volume: StateFlow<Int> = state.volume.asStateFlow()
+    override val audioOnly: StateFlow<Boolean> = state.audioOnly.asStateFlow()
     /** The loaded item has no video track of its own — see [PlaybackEngine.audioOnlyMedia]. Set once the
      *  file is open and audio is genuinely progressing, so a stream that is merely slow to show its first
      *  frame is never labelled audio-only. Cleared by every new load. */
-    val audioOnlyMedia: StateFlow<Boolean> = state.audioOnlyMedia.asStateFlow()
-    val videoRes: StateFlow<String?> = state.videoRes.asStateFlow()
+    override val audioOnlyMedia: StateFlow<Boolean> = state.audioOnlyMedia.asStateFlow()
+    override val videoRes: StateFlow<String?> = state.videoRes.asStateFlow()
     /** This load's playback has moved: the first `time-pos` past zero after its own FILE_LOADED. Position,
      *  not picture, so audio-only radio counts too. Cleared by every load — live tuning's "opened on mpv". */
-    val playbackStarted: StateFlow<Boolean> = state.playbackStarted.asStateFlow()
+    override val playbackStarted: StateFlow<Boolean> = state.playbackStarted.asStateFlow()
     /** The video's frame rate (e.g. 23.976) — used to ask the display to match it, killing the 3:2
      *  pulldown judder you get playing 24fps content on a fixed 60Hz panel. Null until known. */
-    val videoFps: StateFlow<Float?> = state.videoFps.asStateFlow()
+    override val videoFps: StateFlow<Float?> = state.videoFps.asStateFlow()
     /** Video aspect ratio (w/h) — the surface view sizes itself with this in direct mode. */
-    val videoAspect: StateFlow<Float?> = state.videoAspect.asStateFlow()
+    override val videoAspect: StateFlow<Float?> = state.videoAspect.asStateFlow()
     /** Native video pixel size (w, h) — the surface view uses it for the Original (1:1) zoom mode. */
-    val videoSize: StateFlow<Pair<Int, Int>?> = state.videoSize.asStateFlow()
+    override val videoSize: StateFlow<Pair<Int, Int>?> = state.videoSize.asStateFlow()
     /** The live channel on mpv and the best picture it offers, for its quality badge; null for anything else. */
-    val livePicture: StateFlow<LivePicture?> = state.livePicture.asStateFlow()
+    override val livePicture: StateFlow<LivePicture?> = state.livePicture.asStateFlow()
 
     /** The picture really moves: not opening, loading, paused or failed. */
-    val livePlaying: Flow<Boolean> by lazy {
+    override val livePlaying: Flow<Boolean> by lazy {
         combine(state.isPlaying, state.playbackStarted, state.buffering, state.error) { playing, started, buffering, error ->
             playing && started && !buffering && error == null
         }
     }
 
     /** Up-to-4 mini stream chips for the player top bar: aspect · resolution · fps · audio. */
-    val streamChips: StateFlow<List<String>> = state.streamChips.asStateFlow()
-    /** First top-bar chip: which engine is decoding right now ("MPV", or "EXO" during an ExoPlayer
+    override val streamChips: StateFlow<List<String>> = state.streamChips.asStateFlow()
+    /** First top-bar chip: which backend is decoding right now ("MPV", or "EXO" during an ExoPlayer
      *  handoff/fallback/preferred VOD playback). */
-    val engineChip: StateFlow<String?> = state.engineChip.asStateFlow()
+    override val backendLabel: StateFlow<String?> = state.engineChip.asStateFlow()
     /** Current subtitle line(s) for the Compose overlay (direct mode only; null = nothing showing). */
     val subText: StateFlow<String?> = state.subText.asStateFlow()
-    val audioCount: StateFlow<Int> = state.audioCount.asStateFlow()
-    val subCount: StateFlow<Int> = state.subCount.asStateFlow()
-    val zoomMode: StateFlow<ZoomMode> = state.zoomMode.asStateFlow()
-    val speed: StateFlow<Double> = state.speed.asStateFlow()
+    override val audioCount: StateFlow<Int> = state.audioCount.asStateFlow()
+    override val subCount: StateFlow<Int> = state.subCount.asStateFlow()
+    override val zoomMode: StateFlow<ZoomMode> = state.zoomMode.asStateFlow()
+    override val speed: StateFlow<Double> = state.speed.asStateFlow()
 
-    val currentMediaUrl: String? get() = state.currentUrl
+    override val currentMediaUrl: String? get() = state.currentUrl
 
     /**
      * Stable identity of the loaded item ([MediaMeta.contentKey]); null when nothing is loaded or the
@@ -233,14 +245,21 @@ class OwnTVPlayer(
      * minted per play and never equals the stored cmd, so a URL comparison meant those items never
      * saved a position at all.
      */
-    val currentMediaContentKey: String? get() = state.currentMediaContentKey
+    override val currentMediaContentKey: String? get() = state.currentMediaContentKey
 
     /** Bumped to force the video SurfaceView to be recreated. The Realtek decoder throws 0x80001000 when a
      *  new 4K-class MediaCodec is bound to the SAME Surface a previous 4K-class session used (its VPU
      *  buffer queue stays dirty even after release) — so a back-to-back >1080p load gets a FRESH Surface. */
-    val surfaceResetToken: StateFlow<Int> = state.surfaceResetToken.asStateFlow()
+    override val surfaceResetToken: StateFlow<Int> = state.surfaceResetToken.asStateFlow()
     /** A video surface is attached right now; the host stops nudging its layout once this is true. */
-    val hasAttachedSurface: Boolean get() = state.surfaceAttached
+    override val hasAttachedSurface: Boolean get() = state.surfaceAttached
+    override val subtitleOutput: StateFlow<SubtitleOutput> = ownTvSubtitleOutput(
+        wiring.exoBridge.exoActiveState, wiring.exoBridge.exoSubtitleOn, wiring.exoBridge.exoCues, state.subText,
+    )
+    override val transitionFrame: StateFlow<android.graphics.Bitmap?> get() = wiring.exoHandoff.freezeFrame
+    override val alternateBackendActive: StateFlow<Boolean> get() = wiring.exoBridge.exoActiveState
+    override fun canTogglePlaybackBackend(): Boolean = !isLiveContent && currentMediaUrl != null
+    override fun togglePlaybackBackend() = toggleVodEngine()
 
     /** Bitmap/text subtitle cues from the ExoPlayer handoff — drawn by the SubtitleView overlay. */
     val exoCues: StateFlow<List<androidx.media3.common.text.Cue>> get() = wiring.exoBridge.exoCues
@@ -265,6 +284,17 @@ class OwnTVPlayer(
      *  engine exposes the tracks/behavior they need (e.g. mpv-only subtitle or audio tracks after an
      *  ExoPlayer start, or the reverse). Not persisted — the next item follows the setting again. */
     fun toggleVodEngine() = wiring.engineSwitch.toggleVodEngine()
+
+    override fun play(request: PlaybackRequest) = wiring.loadPipeline.play(request)
+
+    override fun playQueue(
+        items: List<PlaylistItem>,
+        startIndex: Int,
+        startPositionMs: Long,
+        userAgent: String?,
+        backendOverride: tv.own.owntv.core.player.EnginePreference?,
+        startPaused: Boolean,
+    ) = playEpisodes(items, startIndex, startPositionMs, userAgent, backendOverride, startPaused)
 
     /** Play a single item (movie / live channel) — clears any queue. [muted] is used by the live preview.
      *  [userAgent] is the per-source custom UA from source settings; null means use the default. */
@@ -327,48 +357,50 @@ class OwnTVPlayer(
         items, startIndex, startPositionMs, userAgent, vodEngineOverride, startPaused, preserveAudioOrder,
     )
 
-    fun next() = wiring.queue.next()
+    override fun next() = wiring.queue.next()
 
-    fun previous() = wiring.queue.previous()
+    override fun previous() = wiring.queue.previous()
 
     /** Mute/unmute without reloading — lets preview → fullscreen reuse the same stream connection. */
-    fun setMuted(muted: Boolean) = wiring.transportControls.setMuted(muted)
+    override fun setMuted(muted: Boolean) = wiring.transportControls.setMuted(muted)
 
-    fun togglePlayPause() = wiring.transportControls.togglePlayPause()
+    override fun togglePlayPause() = wiring.transportControls.togglePlayPause()
 
-    fun seekBy(deltaMs: Long) = wiring.transportControls.seekBy(deltaMs)
+    override fun seekBy(deltaMs: Long) = wiring.transportControls.seekBy(deltaMs)
 
-    fun seekTo(positionMs: Long) = wiring.transportControls.seekTo(positionMs)
+    override fun seekTo(positionMs: Long) = wiring.transportControls.seekTo(positionMs)
 
-    fun setSpeed(speed: Double) = wiring.transportControls.setSpeed(speed)
+    override fun setSpeed(speed: Double) = wiring.transportControls.setSpeed(speed)
 
-    fun adjustAudioDelay(deltaMs: Int) = wiring.transportControls.adjustAudioDelay(deltaMs)
+    override fun adjustAudioDelay(deltaMs: Int) = wiring.transportControls.adjustAudioDelay(deltaMs)
 
-    fun subtitleTimingAvailable(): Boolean = wiring.trackManager.subtitleTimingAvailable()
+    override fun subtitleTimingAvailable(): Boolean = wiring.trackManager.subtitleTimingAvailable()
 
-    fun adjustSubtitleDelay(deltaMs: Int) = wiring.trackManager.adjustSubtitleDelay(deltaMs)
+    override fun adjustSubtitleDelay(deltaMs: Int) = wiring.trackManager.adjustSubtitleDelay(deltaMs)
 
-    fun resetSubtitleDelay() = wiring.trackManager.resetSubtitleDelay()
+    override fun resetSubtitleDelay() = wiring.trackManager.resetSubtitleDelay()
 
-    fun applySubtitleDelay(offsetMs: Int) = wiring.trackManager.applySubtitleDelay(offsetMs)
+    override fun applySubtitleDelay(offsetMs: Int) = wiring.trackManager.applySubtitleDelay(offsetMs)
 
-    fun setZoomModeByUser(mode: ZoomMode) = wiring.transportControls.setZoomModeByUser(mode)
+    override fun setZoomModeByUser(mode: ZoomMode) = wiring.transportControls.setZoomModeByUser(mode)
 
-    fun adjustVolumeByUser(delta: Int) = wiring.transportControls.adjustVolumeByUser(delta)
+    override fun adjustVolumeByUser(delta: Int) = wiring.transportControls.adjustVolumeByUser(delta)
 
-    fun toggleRememberAudioDelay() = wiring.transportControls.toggleRememberAudioDelay()
+    override fun toggleRememberAudioDelay() = wiring.transportControls.toggleRememberAudioDelay()
 
     fun setVolume(percent: Int) = wiring.transportControls.setVolume(percent)
 
-    fun adjustVolume(delta: Int) = wiring.transportControls.adjustVolume(delta)
+    override fun adjustVolume(delta: Int) = wiring.transportControls.adjustVolume(delta)
 
-    fun toggleMute() = wiring.transportControls.toggleMute()
+    override fun toggleMute() = wiring.transportControls.toggleMute()
 
-    fun setZoomMode(mode: ZoomMode) = wiring.transportControls.setZoomMode(mode)
+    override fun setZoomMode(mode: ZoomMode) = wiring.transportControls.setZoomMode(mode)
 
-    fun retry() = wiring.loadPipeline.retry()
+    override fun retry() = wiring.loadPipeline.retry()
 
-    fun stop() = wiring.transportControls.stop()
+    override fun stop() = wiring.transportControls.stop()
+
+    override fun abandon(reason: String) = abandonLive(reason)
 
     /** Live TV's fallback ladder has given up on the channel mpv is holding — no rung left, or the whole
      *  tune ran out of time. Stop the stream and put the failure on screen: mpv can sit on a stream that
@@ -376,10 +408,10 @@ class OwnTVPlayer(
     fun abandonLive(reason: String) = wiring.recoveryCoordinator.abandonLive(reason)
 
     /** True while mpv owns a stream (loaded or loading) — i.e. while it may still hold a provider session. */
-    val hasActiveStream: Boolean get() = state.hasActiveStream
+    override val hasActiveStream: Boolean get() = state.hasActiveStream
 
     /** [stop] was asked for a stream and mpv has not carried it out yet, so the connection may still be open. */
-    val releasing: Boolean get() = wiring.coreSession.releasing
+    override val releasing: Boolean get() = wiring.coreSession.releasing
 
     /**
      * [hasActiveStream] as a flow, for UI that has to appear and disappear with the stream rather than
@@ -388,66 +420,63 @@ class OwnTVPlayer(
      */
     val active: StateFlow<Boolean> = state.active.asStateFlow()
 
-    suspend fun stopAndAwaitRelease(timeoutMs: Long = MPV_RELEASE_TIMEOUT_MS): Boolean =
+    override suspend fun stopAndAwaitRelease() {
+        wiring.coreSession.stopAndAwaitRelease(MPV_RELEASE_TIMEOUT_MS)
+    }
+
+    suspend fun stopAndAwaitRelease(timeoutMs: Long): Boolean =
         wiring.coreSession.stopAndAwaitRelease(timeoutMs)
 
-    fun onAppBackgrounded() = wiring.transportControls.onAppBackgrounded()
+    override fun onAppBackgrounded() = wiring.transportControls.onAppBackgrounded()
 
-    fun onAppForegrounded() = wiring.transportControls.onAppForegrounded()
+    override fun onAppForegrounded() = wiring.transportControls.onAppForegrounded()
 
-    fun discardBackgroundRestore() = wiring.transportControls.discardBackgroundRestore()
+    override fun discardBackgroundRestore() = wiring.transportControls.discardBackgroundRestore()
 
     fun onTrimMemory() = wiring.coreSession.onTrimMemory()
 
-    fun release() = wiring.transportControls.release()
+    override fun onMemoryPressure(critical: Boolean) = onTrimMemory()
 
-    fun attachSurface(surface: Surface) = wiring.transportControls.attachSurface(surface)
+    override fun release() = wiring.transportControls.release()
 
-    fun setSurfaceSize(width: Int, height: Int) = wiring.transportControls.setSurfaceSize(width, height)
+    override fun attachSurface(surface: Surface) = wiring.transportControls.attachSurface(surface)
 
-    fun detachSurface(surface: Surface) = wiring.transportControls.detachSurface(surface)
+    override fun setSurfaceSize(width: Int, height: Int) = wiring.transportControls.setSurfaceSize(width, height)
 
-    fun detachSurface() = wiring.transportControls.detachSurface()
+    override fun detachSurface(surface: Surface) = wiring.transportControls.detachSurface(surface)
 
-    fun enterAudioOnly() = wiring.transportControls.enterAudioOnly()
+    override fun detachSurface() = wiring.transportControls.detachSurface()
 
-    fun exitAudioOnly() = wiring.transportControls.exitAudioOnly()
+    override fun enterAudioOnly() = wiring.transportControls.enterAudioOnly()
+
+    override fun exitAudioOnly() = wiring.transportControls.exitAudioOnly()
 
     // --- Video quality ---
-    val videoQualities: StateFlow<List<Int>> get() = wiring.trackManager.videoQualities
-    val videoQualityPick: StateFlow<Int?> get() = wiring.trackManager.videoQualityPick
+    override val videoQualities: StateFlow<List<Int>> get() = wiring.trackManager.videoQualities
+    override val videoQualityPick: StateFlow<Int?> get() = wiring.trackManager.videoQualityPick
 
-    fun selectVideoQuality(height: Int?) = wiring.trackManager.selectVideoQuality(height)
+    override fun selectVideoQuality(height: Int?) = wiring.trackManager.selectVideoQuality(height)
 
-    fun audioTracks(): List<TrackOption> = wiring.trackManager.audioTracks()
-    fun textTracks(): List<TrackOption> = wiring.trackManager.textTracks()
+    override fun audioTracks(): List<TrackOption> = wiring.trackManager.audioTracks()
+    override fun textTracks(): List<TrackOption> = wiring.trackManager.textTracks()
 
-    fun setBitrateTrackingEnabled(enabled: Boolean) = wiring.transportControls.setBitrateTrackingEnabled(enabled)
+    override fun setBitrateTrackingEnabled(enabled: Boolean) = wiring.transportControls.setBitrateTrackingEnabled(enabled)
 
-    fun refreshStreamChips() = wiring.mpvStreamInfo.updateStreamChips()
+    override fun refreshStreamChips() = wiring.mpvStreamInfo.updateStreamChips()
 
     /** Technical readout for the stream-info overlay, read live from whichever engine owns playback —
      *  mpv (libmpv get_property is thread-safe) or ExoPlayer (image-sub handoff / engine fallback /
      *  ExoPlayer-preferred; the overlay polls from composition, i.e. the main thread Exo requires). */
-    suspend fun streamInfo(): List<StreamInfoRow> = wiring.mpvStreamInfo.streamInfo()
+    override suspend fun streamInfo(): List<StreamInfoRow> = wiring.mpvStreamInfo.streamInfo()
 
     /** The user picked an audio track in the HUD — applied, and remembered by language (v44). */
-    fun selectAudio(mpvId: Int) = wiring.trackManager.selectAudio(mpvId)
+    override fun selectAudio(id: Int) = wiring.trackManager.selectAudio(id)
 
     /** The user picked a subtitle in the HUD — applied, and remembered by language when it took (v44). */
-    fun selectSubtitle(mpvId: Int) = wiring.trackManager.selectSubtitle(mpvId)
+    override fun selectSubtitle(id: Int) = wiring.trackManager.selectSubtitle(id)
 
     /** The user turned subtitles off in the HUD — applied, and remembered as "off" (v44). */
-    fun disableSubtitles() = wiring.trackManager.disableSubtitles()
-
-    /** One external subtitle to (re)attach — see [restoreExternalSubtitles]. */
-    data class ExternalSub(
-        val path: String,
-        /** Stable/raw engine label used for matching; presentation adds the localized source label. */
-        val title: String,
-        val lang: String?,
-        val source: ExternalSubtitleSource = ExternalSubtitleSource.OPENSUBTITLES,
-    )
+    override fun disableSubtitles() = wiring.trackManager.disableSubtitles()
 
     /** Set by the subtitle layer; fired after a VOD file finishes loading so previously downloaded
      *  subtitles can be re-listed. Runs on the main thread. */
@@ -459,13 +488,13 @@ class OwnTVPlayer(
      * Re-attach previously downloaded subtitles WITHOUT changing the current selection (they show in
      * the Subtitles list; the user re-picks). No-op on ExoPlayer/live.
      */
-    fun restoreExternalSubtitles(subs: List<ExternalSub>) = wiring.trackManager.restoreExternalSubtitles(subs)
+    override fun restoreExternalSubtitles(subs: List<ExternalSub>) = wiring.trackManager.restoreExternalSubtitles(subs)
 
-    fun addExternalSubtitle(
+    override fun addExternalSubtitle(
         path: String,
         title: String,
-        lang: String? = null,
-        source: ExternalSubtitleSource = ExternalSubtitleSource.OPENSUBTITLES,
+        lang: String?,
+        source: ExternalSubtitleSource,
     ) = wiring.trackManager.addExternalSubtitle(path, title, lang, source)
 
     init {

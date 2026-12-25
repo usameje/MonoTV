@@ -277,12 +277,12 @@ class VodExoHandoffTest {
 
         // Unsafe audio codec blocks fallback even under MPV_FIRST.
         h.settingsBinder.itemEngine = EnginePreference.MPV_FIRST
-        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "MLP", mpvId = 1, selected = true, codec = "mlp", lang = "eng"))
+        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "MLP", id = 1, selected = true, codec = "mlp", lang = "eng"))
         assertFalse(h.engineSwitch.fallbackToExoVod(PlaybackFailure.MpvOpenDecode, mpvStuck = false))
         assertFalse(h.item.triedExoVodFallback)
 
         // Safe audio + responsive mpv: stops mpv, detaches surface, waits SURFACE_HANDOFF_MS, starts Exo.
-        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "AAC", mpvId = 1, selected = true, codec = "aac", lang = "eng"))
+        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "AAC", id = 1, selected = true, codec = "aac", lang = "eng"))
         h.load.fileLoaded = true
         h.position.value = 42_000L
         assertTrue(h.engineSwitch.fallbackToExoVod(PlaybackFailure.MpvOpenDecode, mpvStuck = false))
@@ -378,11 +378,11 @@ class VodExoHandoffTest {
     @Test
     fun `toggleVodEngine switches both directions with subtitle carry-over, archive 0L resume, and pins`() = runTest {
         val h = Harness(this)
-        val extSub = OwnTVPlayer.ExternalSub("/tmp/movie.srt", "English (OS)", "en")
+        val extSub = ExternalSub("/tmp/movie.srt", "English (OS)", "en")
         h.trackManager.sessionExternalSubs += extSub
         h.trackManager.subTrackList.value = listOf(
-            TrackOption(label = "Arabic", mpvId = 1, selected = false, lang = "ar", typeIndex = 0),
-            TrackOption(label = "English (OS)", mpvId = 2, selected = true, lang = "en", typeIndex = 1),
+            TrackOption(label = "Arabic", id = 1, selected = false, lang = "ar", typeIndex = 0),
+            TrackOption(label = "English (OS)", id = 2, selected = true, lang = "en", typeIndex = 1),
         )
         h.load.fileLoaded = true
         h.position.value = 123_000L
@@ -411,7 +411,7 @@ class VodExoHandoffTest {
         h.handoff.exoActive = true
         h.item.archiveThisItem = true
         h.trackManager.subTrackList.value = listOf(
-            TrackOption(label = "Arabic", mpvId = 1, selected = true, lang = "ar", typeIndex = 2),
+            TrackOption(label = "Arabic", id = 1, selected = true, lang = "ar", typeIndex = 2),
         )
         h.engineSwitch.toggleVodEngine()
         assertEquals(2, h.item.pendingSelectSubOrdinal)
@@ -440,24 +440,24 @@ class VodExoHandoffTest {
     @Test
     fun `handoffToExo, restartExoOnFreshSurface, rebuildExoInPlace, deactivateExo, and revertToMpv preserve handoff invariants`() = runTest {
         val h = Harness(this)
-        val pgs = TrackOption(label = "PGS", mpvId = 3, selected = false, image = true, lang = "eng", typeIndex = 0)
+        val pgs = TrackOption(label = "PGS", id = 3, selected = false, image = true, lang = "eng", typeIndex = 0)
         h.trackManager.subTrackList.value = listOf(
-            TrackOption(label = "SRT", mpvId = 1, selected = true, image = false, lang = "eng", typeIndex = 0),
+            TrackOption(label = "SRT", id = 1, selected = true, image = false, lang = "eng", typeIndex = 0),
             pgs,
         )
 
         // Unsafe audio rejects image-sub handoff and leaves existing subtitle selection intact.
-        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "MLP", mpvId = 1, selected = true, codec = "mlp", lang = "eng"))
+        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "MLP", id = 1, selected = true, codec = "mlp", lang = "eng"))
         h.handoff.handoffToExo(pgs)
         assertEquals(1, h.toasts.size)
-        assertTrue(h.trackManager.subTrackList.value.first { it.mpvId == 1 }.selected)
+        assertTrue(h.trackManager.subTrackList.value.first { it.id == 1 }.selected)
         assertTrue(h.stopReasons.isEmpty())
 
         // Safe audio accepts handoff, stops mpv, detaches surface, waits DECODER_RELEASE_MS, arms fresh surface.
-        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "AAC", mpvId = 1, selected = true, codec = "aac", lang = "eng"))
+        h.trackManager.audioTrackList.value = listOf(TrackOption(label = "AAC", id = 1, selected = true, codec = "aac", lang = "eng"))
         h.position.value = 55_000L
         h.handoff.handoffToExo(pgs)
-        assertTrue(h.trackManager.subTrackList.value.first { it.mpvId == 3 }.selected)
+        assertTrue(h.trackManager.subTrackList.value.first { it.id == 3 }.selected)
         assertEquals(listOf("handoff to exo"), h.stopReasons)
         assertTrue(h.core.surfaceDetached)
         assertFalse(h.mpvHasSurface)
@@ -469,9 +469,9 @@ class VodExoHandoffTest {
         assertEquals(1, h.surfaceResetToken.value)
 
         // rebuildExoInPlace carries active external sub across restartExoOnFreshSurface.
-        val ext = OwnTVPlayer.ExternalSub("/tmp/sub.srt", "English (OS)", "en")
+        val ext = ExternalSub("/tmp/sub.srt", "English (OS)", "en")
         h.trackManager.sessionExternalSubs += ext
-        h.trackManager.subTrackList.value = listOf(TrackOption(label = "English (OS)", mpvId = 4, selected = true, lang = "en", typeIndex = 0))
+        h.trackManager.subTrackList.value = listOf(TrackOption(label = "English (OS)", id = 4, selected = true, lang = "en", typeIndex = 0))
         h.handoff.exoActive = true
         h.load.pendingExoStart = false
         h.handoff.rebuildExoInPlace()
@@ -529,7 +529,7 @@ class VodExoHandoffTest {
         assertNull(h.handoff.freezeFrame.value)
 
         // startExo propagates autoFrameRateFilms, headers/UA/manifestType, resets audioDone, and reports subtitle identity.
-        val ext = OwnTVPlayer.ExternalSub("/tmp/film.srt", "Arabic (OS)", "ar")
+        val ext = ExternalSub("/tmp/film.srt", "Arabic (OS)", "ar")
         h.trackManager.sessionExternalSubs += ext
         h.item.exoVodFallback = true
         h.item.pendingExoExternalSelect = ext

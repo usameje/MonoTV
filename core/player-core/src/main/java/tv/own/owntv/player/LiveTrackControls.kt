@@ -165,7 +165,7 @@ internal class LiveTrackControls(
 
     fun selectAudio(id: Int) {
         applyAudioTrack(id)
-        rememberTrack(audio = true, lang = currentTune().audioTrackList.firstOrNull { it.mpvId == id }?.lang)
+        rememberTrack(audio = true, lang = currentTune().audioTrackList.firstOrNull { it.id == id }?.lang)
     }
 
     private fun applyAudioTrack(id: Int) {
@@ -175,7 +175,7 @@ internal class LiveTrackControls(
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .setOverrideForType(androidx.media3.common.TrackSelectionOverride(sel.group, listOf(sel.trackIndex)))
             .build()
-        tune.audioTrackList = tune.audioTrackList.map { it.copy(selected = it.mpvId == id) }
+        tune.audioTrackList = tune.audioTrackList.map { it.copy(selected = it.id == id) }
         // Same defect, same fix as the VOD engine: a bitstreamed Dolby/DTS track re-selected in place
         // leaves the TV's decoder producing broken sound, with nothing in the sink reporting a fault.
         // Re-priming from the current position rebuilds the output once, the way tuning in does.
@@ -192,7 +192,7 @@ internal class LiveTrackControls(
 
     fun selectSubtitle(id: Int) {
         applySubtitleTrack(id)
-        rememberTrack(audio = false, lang = currentTune().textTrackList.firstOrNull { it.mpvId == id }?.lang)
+        rememberTrack(audio = false, lang = currentTune().textTrackList.firstOrNull { it.id == id }?.lang)
     }
 
     private fun applySubtitleTrack(id: Int) {
@@ -204,7 +204,7 @@ internal class LiveTrackControls(
             .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
             .build()
         subtitleOn().value = true // mount the SubtitleView overlay
-        tune.textTrackList = tune.textTrackList.map { it.copy(selected = it.mpvId == id) }
+        tune.textTrackList = tune.textTrackList.map { it.copy(selected = it.id == id) }
     }
 
     fun disableSubtitles() {
@@ -252,7 +252,7 @@ internal class LiveTrackControls(
                     audio.add(
                         TrackOption(
                             label = f.label.orEmpty(),
-                            mpvId = aId,
+                            id = aId,
                             selected = group.isTrackSelected(i),
                             lang = lang,
                             typeIndex = aId,
@@ -267,7 +267,7 @@ internal class LiveTrackControls(
                     text.add(
                         TrackOption(
                             label = f.label.orEmpty(),
-                            mpvId = tId,
+                            id = tId,
                             selected = subtitleOn().value && group.isTrackSelected(i),
                             lang = lang,
                             typeIndex = tId,

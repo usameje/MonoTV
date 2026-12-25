@@ -161,7 +161,7 @@ internal class VodExoHandoff(
         }
         val pos = position.value
         pendingImageSub = sub
-        trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = it.mpvId == sub.mpvId) }
+        trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = it.id == sub.id) }
         bumpLoadGeneration() // supersede any mpv retry/watchdog work for this item
         cancelErrorAndVideoChecks()
         load().expectingPlayback = false
@@ -379,7 +379,7 @@ internal class VodExoHandoff(
         deactivateExo() // releases Exo's codec
         error?.let { toast(toastRenderer.render(it)) }
         item().pendingSelectSid = thenSelectSid
-        trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = thenSelectSid != null && it.mpvId == thenSelectSid) }
+        trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = thenSelectSid != null && it.id == thenSelectSid) }
         buffering.value = true
         scope.launch {
             delay(DECODER_RELEASE_MS) // let ExoPlayer's MediaCodec finish releasing before mpv claims the decoder

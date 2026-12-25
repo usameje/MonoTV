@@ -103,8 +103,8 @@ class LiveEnginePool(private val newEngine: () -> LivePreviewEngine) {
     /** Forget what [onAppForegrounded] would bring back — see [PlaybackEngines.discardBackgroundRestore]. */
     fun discardBackgroundRestore() = engines.values.forEach { it.discardBackgroundRestore() }
 
-    /** Critical memory pressure — see [LivePreviewEngine.onMemoryPressure]. */
-    fun onMemoryPressure() = engines.values.forEach { it.onMemoryPressure() }
+    /** Critical memory pressure — see [PlaybackEngine.onMemoryPressure]. */
+    fun onMemoryPressure(critical: Boolean = true) = engines.values.forEach { it.onMemoryPressure(critical) }
 
     /** Free every engine. Leaving Multiview, and the only thing a caller must not forget. */
     fun releaseAll() {

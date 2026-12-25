@@ -378,7 +378,7 @@ class ExoSubtitleEngine(
         fallback: Boolean = false,
         // External subtitle files to side-load from the first prepare (engine toggle carry-over);
         // [selectExternalLabel] names the one to select, or null to attach them all unselected.
-        sideloadSubs: List<OwnTVPlayer.ExternalSub> = emptyList(),
+        sideloadSubs: List<ExternalSub> = emptyList(),
         selectExternalLabel: String? = null,
         /** Decode this item on a software decoder — see [ownTVRenderers]. */
         preferSoftware: Boolean = false,
@@ -518,7 +518,7 @@ class ExoSubtitleEngine(
 
     /** Re-attach previously downloaded subtitles WITHOUT changing the current selection (they
      *  show in the Subtitles list; the user re-picks). No-op when nothing new to attach. */
-    fun restoreExternalSubtitles(subs: List<OwnTVPlayer.ExternalSub>) {
+    fun restoreExternalSubtitles(subs: List<ExternalSub>) {
         val p = player ?: return
         val url = currentUrl ?: return
         var added = false
@@ -1036,7 +1036,7 @@ class ExoSubtitleEngine(
                 out.add(
                     TrackOption(
                         label = format.label.orEmpty(),
-                        mpvId = id,
+                        id = id,
                         selected = group.isTrackSelected(i),
                         lang = format.language,
                         typeIndex = id,
@@ -1051,7 +1051,7 @@ class ExoSubtitleEngine(
         callbacks.onAudioTracks(out)
     }
 
-    /** Enumerate the file's text/image subtitle tracks for the HUD menu. [TrackOption.mpvId] and
+    /** Enumerate the file's text/image subtitle tracks for the HUD menu. [TrackOption.id] and
      *  [TrackOption.typeIndex] are both the ordinal among text tracks — [selectTextTrack] selects by it. */
     private fun rebuildTextTracks(tracks: Tracks) {
         val out = ArrayList<TrackOption>()
@@ -1070,7 +1070,7 @@ class ExoSubtitleEngine(
                 out.add(
                     TrackOption(
                         label = format.label.orEmpty(),
-                        mpvId = id,
+                        id = id,
                         selected = group.isTrackSelected(i),
                         image = image,
                         lang = format.language,

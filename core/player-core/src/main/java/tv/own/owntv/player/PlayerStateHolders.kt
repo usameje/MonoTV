@@ -166,11 +166,11 @@ internal data class ItemState(
     /** A text subtitle picked while an Exo handoff is active: applied after mpv reloads (FILE_LOADED). */
     @field:Volatile var pendingSelectSid: Int? = null,
     /** An external subtitle added while an Exo image-sub handoff was active: attached after mpv reloads. */
-    @field:Volatile var pendingExternalAdd: OwnTVPlayer.ExternalSub? = null,
+    @field:Volatile var pendingExternalAdd: ExternalSub? = null,
     /** Embedded sub to re-select after an Exo to mpv toggle reload (0-based ordinal among sub tracks). */
     @field:Volatile var pendingSelectSubOrdinal: Int? = null,
     /** The external sub a deferred Exo start must select (engine toggle with an external sub active). */
-    @field:Volatile var pendingExoExternalSelect: OwnTVPlayer.ExternalSub? = null,
+    @field:Volatile var pendingExoExternalSelect: ExternalSub? = null,
     /** ExoPlayer-preferred mode: the item STARTED on Exo, so an Exo failure falls back to mpv (the
      *  reverse chain); a later terminal mpv failure shows the combined error. */
     @field:Volatile var exoPrimaryThisItem: Boolean = false,

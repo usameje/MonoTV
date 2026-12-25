@@ -39,8 +39,8 @@ import kotlinx.coroutines.flow.first
  * backs out, or starts a film — and firing after that would stop a stream nobody complained about.
  * On the television's single-Activity player that stream can be a completely different programme.
  */
-class LiveExoWatchdog(
-    private val engine: LivePreviewEngine,
+class LiveExoWatchdog internal constructor(
+    private val engine: LiveEngineSlot,
     /**
      * Whether the channel this watchdog was armed for is still the one playing on this engine. False
      * ends the watch silently — a newer tune owns the engine now.
@@ -87,13 +87,13 @@ class LiveExoWatchdog(
         // means the first frame is *supposed* to be ~10s out, so the deadline moves with it or every
         // pre-buffered channel looks stuck.
         val openBudgetMs = OPEN_TIMEOUT_MS + engine.activePrerollSecs.coerceAtLeast(0) * 1000L
-        var terminal: LivePreviewEngine.State?
+        var terminal: PlaybackState?
         var waitsSeen = 0
         var rebuildsSeen = 0
         while (true) {
             terminal = withTimeoutOrNull(openBudgetMs) {
-                engine.state.first {
-                    it == LivePreviewEngine.State.PLAYING || it == LivePreviewEngine.State.ERROR
+                engine.playbackState.first {
+                    it == PlaybackState.PLAYING || it == PlaybackState.ERROR
                 }
             }
             if (terminal != null) break
@@ -120,7 +120,7 @@ class LiveExoWatchdog(
             handOver(HandOver("ExoPlayer never opened it (${openBudgetMs / 1000}s, no frame and no error)"))
             return
         }
-        if (terminal == LivePreviewEngine.State.ERROR) {
+        if (terminal == PlaybackState.ERROR) {
             // onPlayerError assigns the state before the detail, and a collector can resume inline on
             // Dispatchers.Main.immediate — so yield first, or the detail is always read as null.
             yield()
@@ -158,36 +158,36 @@ class LiveExoWatchdog(
         var lastLoggedMs = 0L
         while (stillOurs()) {
             // Suspends for as long as the channel is healthy — LOADING means buffering or reconnecting.
-            val left = engine.state.first { it != LivePreviewEngine.State.PLAYING }
+            val left = engine.playbackState.first { it != PlaybackState.PLAYING }
             if (!stillOurs()) return
-            if (left == LivePreviewEngine.State.IDLE) return // stopped or zapped away — not our business
+            if (left == PlaybackState.IDLE) return // stopped or zapped away — not our business
             // Throttled: a stream that re-buffers several times a second would otherwise fill the log.
             val nowMs = android.os.SystemClock.elapsedRealtime()
             if (nowMs - lastLoggedMs >= STALL_LOG_THROTTLE_MS) {
                 lastLoggedMs = nowMs
                 log("'$channelName' stopped playing (state=$left) — ${STALL_HANDOFF_MS / 1000}s to recover")
             }
-            var recovered = if (left == LivePreviewEngine.State.ERROR) {
+            var recovered = if (left == PlaybackState.ERROR) {
                 null
             } else {
                 withTimeoutOrNull(STALL_HANDOFF_MS) {
-                    engine.state.first { it != LivePreviewEngine.State.LOADING }
+                    engine.playbackState.first { it != PlaybackState.LOADING }
                 }
             }
             if (!stillOurs()) return
             // Out of time, but the engine's reconnect is receiving data: it is refilling, not dead, and
             // handing over now would throw away a stream about to show a picture.
-            if (left != LivePreviewEngine.State.ERROR && recovered == null && engine.receivingData) {
+            if (left != PlaybackState.ERROR && recovered == null && engine.receivingData) {
                 log("'$channelName' still stalled, but its reconnect is receiving data — ${STALL_REFILL_GRACE_MS / 1000}s more to show a picture")
                 recovered = withTimeoutOrNull(STALL_REFILL_GRACE_MS) {
-                    engine.state.first { it != LivePreviewEngine.State.LOADING }
+                    engine.playbackState.first { it != PlaybackState.LOADING }
                 }
                 if (!stillOurs()) return
             }
-            if (recovered == LivePreviewEngine.State.PLAYING) continue // it came back — keep watching
-            if (recovered == LivePreviewEngine.State.IDLE) return
+            if (recovered == PlaybackState.PLAYING) continue // it came back — keep watching
+            if (recovered == PlaybackState.IDLE) return
             yield() // let onPlayerError finish assigning the detail (see the ERROR branch above)
-            val reason = if (left == LivePreviewEngine.State.ERROR || recovered != null) {
+            val reason = if (left == PlaybackState.ERROR || recovered != null) {
                 HandOver.engineError("ExoPlayer gave up mid-stream", engineDetail())
             } else {
                 HandOver("played, then stalled for ${STALL_HANDOFF_MS / 1000}s without recovering")
@@ -197,10 +197,10 @@ class LiveExoWatchdog(
             // Keep watching for one outcome the ladder can still answer: the stream's content turning
             // out unplayable on ExoPlayer, which mpv may play.
             if (!stillOurs() || !engine.stillReconnecting) return
-            val settled = engine.state.first { it != LivePreviewEngine.State.LOADING }
+            val settled = engine.playbackState.first { it != PlaybackState.LOADING }
             if (!stillOurs()) return
-            if (settled == LivePreviewEngine.State.PLAYING) continue
-            if (settled == LivePreviewEngine.State.ERROR && engine.contentBroken) {
+            if (settled == PlaybackState.PLAYING) continue
+            if (settled == PlaybackState.ERROR && engine.contentBroken) {
                 yield() // see the ERROR branch above
                 handOver(HandOver.engineError("ExoPlayer can't play this stream's content", engineDetail()))
             }

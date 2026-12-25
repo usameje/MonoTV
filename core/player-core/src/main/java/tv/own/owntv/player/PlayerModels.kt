@@ -1,29 +1,81 @@
 package tv.own.owntv.player
 
 import androidx.compose.runtime.Immutable
+import androidx.media3.common.text.Cue
 import tv.own.owntv.core.files.LocalFile
+import tv.own.owntv.core.player.EnginePreference
+import tv.own.owntv.core.settings.LiveBuffer
+import tv.own.owntv.core.stalker.ReconnectUrlProvider
 
 /**
- * A selectable audio/subtitle track. [mpvId] is the mpv track id used for `aid`/`sid` (when ExoPlayer
- * owns playback its tracks reuse this field as an opaque ordinal). [image] flags an image-based subtitle
- * (PGS/VOBSUB/DVB) — selecting one on a VOD hands playback to ExoPlayer to render it. [typeIndex] is the
- * track's 0-based position among tracks of its own type, used to line a picked sub up with ExoPlayer's. */
+ * A selectable audio/subtitle track. [id] is the engine track id (mpv `aid`/`sid`, or ExoPlayer
+ * opaque ordinal). [image] flags an image-based subtitle (PGS/VOBSUB/DVB) — selecting one on a VOD
+ * hands playback to ExoPlayer to render it. [typeIndex] is the track's 0-based position among tracks
+ * of its own type, used to line a picked sub up with ExoPlayer's.
+ */
 enum class TrackLabelKind { AUDIO, SUBTITLE }
 
 enum class ExternalSubtitleSource { LOCAL, OPENSUBTITLES }
+
+enum class PlaybackState { IDLE, LOADING, PLAYING, ERROR }
+
+sealed interface SubtitleOutput {
+    data object None : SubtitleOutput
+    data class Text(val line: String) : SubtitleOutput
+    data class Cues(val cues: List<Cue>) : SubtitleOutput
+}
+
+/** One external subtitle to (re)attach — see [PlaybackEngine.restoreExternalSubtitles]. */
+@Immutable
+data class ExternalSub(
+    val path: String,
+    /** Stable/raw engine label used for matching; presentation adds the localized source label. */
+    val title: String,
+    val lang: String?,
+    val source: ExternalSubtitleSource = ExternalSubtitleSource.OPENSUBTITLES,
+)
+
+@Immutable
+data class PlaybackRequest(
+    val url: String,
+    val meta: MediaMeta = MediaMeta(),
+    val isLive: Boolean = false,
+    val isArchive: Boolean = false,
+    val startPositionMs: Long = 0L,
+    val startPaused: Boolean = false,
+    val muted: Boolean = false,
+    val userAgent: String? = null,
+    val httpHeaders: String? = null,
+    val drmConfig: String? = null,
+    val manifestType: String? = null,
+    val directSource: String? = null,
+    val reconnectProvider: ReconnectUrlProvider? = null,
+    val livePrerollSecsOverride: Int? = null,
+    val liveBufferOverride: LiveBuffer.Override? = null,
+    val backendOverride: EnginePreference? = null,
+)
+
+interface SubtitleHooks {
+    fun onVodFileLoaded()
+    fun onActiveSubtitleChanged(identity: String?)
+    fun onSubtitleDelayUserChange(offsetMs: Int)
+}
 
 @Immutable
 data class TrackOption(
     /** Raw engine/provider label. It is an identity, not translated in the player engine. */
     val label: String,
-    val mpvId: Int,
+    val id: Int,
     val selected: Boolean,
     val image: Boolean = false,
     val codec: String? = null,
     val lang: String? = null,
     val typeIndex: Int = -1,
     val labelKind: TrackLabelKind = TrackLabelKind.AUDIO,
-)
+) {
+    @Deprecated("Use id", ReplaceWith("id"))
+    val mpvId: Int get() = id
+}
 
 enum class MediaKind { VIDEO, AUDIO }
 
@@ -59,7 +111,7 @@ data class MediaMeta(
     val audioCoverFile: String? = null,
     /** A server file's [audioLyricsFile] or [audioCoverFile] copied to this device, as a path; null for a device file. */
     val fetchSidecar: (suspend (String) -> String?)? = null,
-    val localSubtitles: List<OwnTVPlayer.ExternalSub> = emptyList(),
+    val localSubtitles: List<ExternalSub> = emptyList(),
     /** An episode's wide pictures for the next-episode card, best first (its still, then the show's backdrop). */
     val pictureUrls: List<String> = emptyList(),
 ) {
@@ -86,7 +138,7 @@ data class PlaylistItem(
      *  [tv.own.owntv.core.player.ManifestType.key]; null = infer from the URL. */
     val manifestType: String? = null,
     /** Copies external subtitle documents just before the queued local file is loaded. */
-    val resolveLocalSubtitles: (suspend () -> List<OwnTVPlayer.ExternalSub>)? = null,
+    val resolveLocalSubtitles: (suspend () -> List<ExternalSub>)? = null,
 )
 
 /** Whether prev/next are available in the current queue. */

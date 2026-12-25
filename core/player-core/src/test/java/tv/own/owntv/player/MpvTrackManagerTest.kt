@@ -102,12 +102,12 @@ class MpvTrackManagerTest {
     fun `notifyActiveSubtitle formats external path, embedded ordinal+lang, and null`() {
         val h = harness()
         h.manager.sessionExternalSubs.add(
-            OwnTVPlayer.ExternalSub(path = "/subs/movie.en.srt", title = "English — OpenSubtitles", lang = "en"),
+            ExternalSub(path = "/subs/movie.en.srt", title = "English — OpenSubtitles", lang = "en"),
         )
 
         val externalTrack = TrackOption(
             label = "English — OpenSubtitles",
-            mpvId = 10,
+            id = 10,
             selected = true,
             lang = "en",
             typeIndex = 2,
@@ -115,7 +115,7 @@ class MpvTrackManagerTest {
         )
         val embeddedTrack = TrackOption(
             label = "French",
-            mpvId = 2,
+            id = 2,
             selected = true,
             lang = "fr",
             typeIndex = 1,
@@ -123,7 +123,7 @@ class MpvTrackManagerTest {
         )
         val embeddedNoLang = TrackOption(
             label = "Track 3",
-            mpvId = 3,
+            id = 3,
             selected = true,
             lang = null,
             typeIndex = 3,
@@ -147,7 +147,7 @@ class MpvTrackManagerTest {
         h.load.currentHeightPx = 1080
         val ccTrack = TrackOption(
             label = "CC 1",
-            mpvId = 4,
+            id = 4,
             selected = false,
             codec = "eia_608",
             lang = "en",
@@ -156,7 +156,7 @@ class MpvTrackManagerTest {
         )
         val srtTrack = TrackOption(
             label = "English",
-            mpvId = 5,
+            id = 5,
             selected = false,
             codec = "subrip",
             lang = "en",
@@ -169,7 +169,7 @@ class MpvTrackManagerTest {
         assertEquals(listOf(true), h.ccOverrides)
         assertEquals(4, h.core.props["sid"])
         assertEquals("yes", h.core.props["sub-visibility"])
-        assertTrue(h.manager.textTracks().first { it.mpvId == 4 }.selected)
+        assertTrue(h.manager.textTracks().first { it.id == 4 }.selected)
 
         h.manager.selectSubtitle(5)
         assertEquals(listOf(true, false), h.ccOverrides)
@@ -187,7 +187,7 @@ class MpvTrackManagerTest {
         h.manager.subTrackList.value = listOf(
             TrackOption(
                 label = "CC 1",
-                mpvId = 4,
+                id = 4,
                 selected = false,
                 codec = "eia_708",
                 lang = "en",
@@ -208,7 +208,7 @@ class MpvTrackManagerTest {
     fun `bitmap subtitle on VOD triggers Exo handoff and never on live`() {
         val pgsTrack = TrackOption(
             label = "English PGS",
-            mpvId = 7,
+            id = 7,
             selected = false,
             image = true,
             codec = "hdmv_pgs_subtitle",
@@ -306,7 +306,7 @@ class MpvTrackManagerTest {
         val h = harness()
         val textSub = TrackOption(
             label = "English",
-            mpvId = 1,
+            id = 1,
             selected = true,
             image = false,
             lang = "en",

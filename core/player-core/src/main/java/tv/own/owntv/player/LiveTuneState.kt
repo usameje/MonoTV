@@ -246,3 +246,11 @@ internal class LiveSessionState {
     @Volatile var tunedDirectSource: String? = null
     @Volatile var backgroundRestore: TunedRequest? = null
 }
+
+@androidx.media3.common.util.UnstableApi
+internal fun LivePreviewEngine.State.toPlaybackState(): PlaybackState = when (this) {
+    LivePreviewEngine.State.IDLE -> PlaybackState.IDLE
+    LivePreviewEngine.State.LOADING -> PlaybackState.LOADING
+    LivePreviewEngine.State.PLAYING -> PlaybackState.PLAYING
+    LivePreviewEngine.State.ERROR -> PlaybackState.ERROR
+}

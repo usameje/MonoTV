@@ -71,14 +71,14 @@ internal class TrackRecall(val key: String) {
         if (!loaded) return
         if (!audioDone && audioTracks.isNotEmpty()) {
             audioDone = true
-            TrackMemory.audioToSelect(audioTracks, audio)?.let { selectAudio(it.mpvId) }
+            TrackMemory.audioToSelect(audioTracks, audio)?.let { selectAudio(it.id) }
         }
         if (!subDone && subTracks.isNotEmpty()) {
             subDone = true
             when (val action = TrackMemory.subtitleAction(subTracks, sub, allowImage)) {
                 TrackMemory.SubtitleAction.None -> Unit
                 TrackMemory.SubtitleAction.Off -> subtitlesOff()
-                is TrackMemory.SubtitleAction.Select -> selectSubtitle(action.track.mpvId)
+                is TrackMemory.SubtitleAction.Select -> selectSubtitle(action.track.id)
             }
         }
     }

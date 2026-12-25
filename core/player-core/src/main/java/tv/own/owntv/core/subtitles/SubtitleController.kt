@@ -1,5 +1,6 @@
 package tv.own.owntv.core.subtitles
 
+import android.content.Context as AndroidContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,7 +16,10 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.nameKeyOf
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.player.ExternalSub
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.SubtitleHooks
 
 /**
  * The bridge between "what movie/episode is playing right now" and the OpenSubtitles feature.
@@ -29,11 +33,18 @@ class NoActiveProfileException : IllegalStateException()
 class NoCurrentItemException : IllegalStateException()
 
 class SubtitleController(
+    private val context: AndroidContext,
     private val repository: SubtitleRepository,
     private val accounts: OpenSubtitlesAccountManager,
     private val settings: SettingsRepository,
-    private val player: OwnTVPlayer,
+    private val player: PlaybackEngine,
 ) {
+    constructor(
+        repository: SubtitleRepository,
+        accounts: OpenSubtitlesAccountManager,
+        settings: SettingsRepository,
+        player: OwnTVPlayer,
+    ) : this(player.appContext, repository, accounts, settings, player)
     /** Identity of the item currently playing, enough to pre-fill an OpenSubtitles search. */
     data class Context(
         val profileId: Long,
@@ -69,16 +80,18 @@ class SubtitleController(
     // generating a fresh (numbered) one — see [rawTrackLabel].
     private val pathToLabel = HashMap<String, String>()
 
-    private val folder = LocalSubtitleFolder(player.appContext)
+    private val folder = LocalSubtitleFolder(context)
 
     init {
         // Re-list a title's previously downloaded subtitles whenever its file finishes loading.
         // They're attached but not selected — the user re-picks.
-        player.onVodFileLoaded = { restoreForCurrentItem() }
         // When the active subtitle changes, apply ITS remembered offset (never another release's);
         // when the user adjusts timing, persist it under the exact subtitle identity.
-        player.onActiveSubtitleChanged = { identity -> applyRememberedTiming(identity) }
-        player.onSubtitleDelayUserChange = { offsetMs -> persistTiming(offsetMs) }
+        player.subtitleHooks = object : SubtitleHooks {
+            override fun onVodFileLoaded() = restoreForCurrentItem()
+            override fun onActiveSubtitleChanged(identity: String?) = applyRememberedTiming(identity)
+            override fun onSubtitleDelayUserChange(offsetMs: Int) = persistTiming(offsetMs)
+        }
     }
 
     private fun applyRememberedTiming(identity: String?) {
@@ -190,7 +203,7 @@ class SubtitleController(
         val moviehash = if (ctx.localFilePath != null && useQuery == null) {
             kotlinx.coroutines.withTimeoutOrNull(2_000) {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    MovieHash.compute(tv.own.owntv.core.storage.MediaTarget.of(player.appContext, ctx.localFilePath))
+                    MovieHash.compute(tv.own.owntv.core.storage.MediaTarget.of(context, ctx.localFilePath))
                 }
             }
         } else {
@@ -374,7 +387,7 @@ class SubtitleController(
             val taken = labelsInUse()
             player.restoreExternalSubtitles(
                 subs.map { s ->
-                    OwnTVPlayer.ExternalSub(
+                    ExternalSub(
                         path = s.path,
                         title = rawTrackLabel(s, taken).also(taken::add),
                         lang = s.language,

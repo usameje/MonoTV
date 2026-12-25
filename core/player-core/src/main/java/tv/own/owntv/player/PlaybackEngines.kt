@@ -2,6 +2,7 @@ package tv.own.owntv.player
 
 import android.app.ActivityManager
 import android.content.ComponentCallbacks2
+import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.media3.common.util.UnstableApi
@@ -28,10 +29,16 @@ import kotlinx.coroutines.launch
  */
 @UnstableApi
 class PlaybackEngines(
-    private val player: OwnTVPlayer,
-    private val livePreview: LivePreviewEngine,
+    private val context: Context,
+    private val player: PlaybackEngine,
+    private val livePreview: PlaybackEngine,
     private val pool: LiveEnginePool,
 ) {
+    constructor(
+        player: OwnTVPlayer,
+        livePreview: LivePreviewEngine,
+        pool: LiveEnginePool,
+    ) : this(player.appContext, player, livePreview, pool)
 
     /** How hard the OS is squeezing, from an `onTrimMemory` level. */
     enum class Pressure { NONE, LOW, CRITICAL }
@@ -51,7 +58,7 @@ class PlaybackEngines(
     }
 
     private suspend fun pollMemory() {
-        val am = player.appContext.getSystemService(ActivityManager::class.java) ?: return
+        val am = context.getSystemService(ActivityManager::class.java) ?: return
         val info = ActivityManager.MemoryInfo()
         var applied = Pressure.NONE
         Log.i(TAG, "memory poll on")
@@ -77,11 +84,17 @@ class PlaybackEngines(
 
     private fun applyPressure(pressure: Pressure) {
         if (pressure == Pressure.NONE) return
-        player.onTrimMemory()
-        if (pressure == Pressure.CRITICAL) {
-            livePreview.onMemoryPressure()
-            pool.onMemoryPressure()
-        }
+        val critical = pressure == Pressure.CRITICAL
+        player.onMemoryPressure(critical)
+        livePreview.onMemoryPressure(critical)
+        if (critical) pool.onMemoryPressure(critical)
+    }
+
+    /** Stop every playback engine and release all Multiview tiles. */
+    fun stopAll() {
+        player.stop()
+        livePreview.stop()
+        pool.releaseAll()
     }
 
     /**
