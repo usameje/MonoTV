@@ -1,5 +1,7 @@
 package tv.own.owntv.player
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import tv.own.owntv.core.home.mono.LivePicture
 import tv.own.owntv.core.settings.LiveBuffer
 
 // Snapshot of the live channel taken when the app backgrounds (screensaver / Home), so it can be restored
@@ -168,3 +170,79 @@ internal data class TuneState(
     /** elapsedRealtime of the last play() call. Its first frame is timed by [FirstFrameGate]. */
     @field:Volatile var playStartedMs: Long = 0L,
 )
+
+/** Mutable backing flows shared across [LivePreviewEngine] and its internal collaborators. */
+@androidx.media3.common.util.UnstableApi
+internal class LiveEngineFlows {
+    val videoQualities = MutableStateFlow<List<Int>>(emptyList())
+    val videoQualityPick = MutableStateFlow<Int?>(null)
+    val state = MutableStateFlow(LivePreviewEngine.State.IDLE)
+    val videoAspect = MutableStateFlow<Float?>(null)
+    val videoSize = MutableStateFlow<Pair<Int, Int>?>(null)
+    val streamChips = MutableStateFlow<List<String>>(emptyList())
+    val isPlaying = MutableStateFlow(false)
+    val buffering = MutableStateFlow(false)
+    val error = MutableStateFlow<PlaybackFailure?>(null)
+    val errorInfo = MutableStateFlow<ErrorInfo?>(null)
+    val videoRes = MutableStateFlow<String?>(null)
+    val volume = MutableStateFlow(100)
+    val audioDelayMs = MutableStateFlow(0)
+    val audioDelayTunneled = MutableStateFlow(false)
+    val audioDelayRemembered = MutableStateFlow(false)
+    val zoomMode = MutableStateFlow(ZoomMode.FIT)
+    val audioCount = MutableStateFlow(0)
+    val subCount = MutableStateFlow(0)
+    val cues = MutableStateFlow<List<androidx.media3.common.text.Cue>>(emptyList())
+    val subtitleOn = MutableStateFlow(false)
+    val audioUnsupported = MutableStateFlow(false)
+    val audioRuns = MutableStateFlow(false)
+    val noVideoDetected = MutableStateFlow(false)
+    val stalledSinceMs = MutableStateFlow<Long?>(null)
+    val providerBackOff = MutableStateFlow<ProviderBackOff?>(null)
+    val smoothnessHint = MutableStateFlow(false)
+    val audioOnly = MutableStateFlow(false)
+    val audioOnlyMedia = MutableStateFlow(false)
+    val pictureAt = MutableStateFlow<Long?>(null)
+    val surfaceGeneration = MutableStateFlow(0)
+    val currentMeta = MutableStateFlow(MediaMeta())
+    val segmentsRefused = MutableStateFlow(false)
+    val videoFps = MutableStateFlow<Float?>(null)
+    val livePicture = MutableStateFlow<LivePicture?>(null)
+}
+
+/** Per-engine session state shared across [LiveTuneSession], [LiveExoObservers], and [LiveRecoveryLadder]. */
+internal class LiveSessionState {
+    /** Everything this tune must forget when the next channel starts — see [TuneState]. One assignment
+     *  in [LiveTuneSession.play] resets the lot, which is what stops a field being left out of the reset by accident. */
+    @Volatile var tune = TuneState()
+    /** URL the preview is currently on (null when stopped) — lets the VM skip a redundant reload. */
+    var currentUrl: String? = null
+    var activeRoute = StreamRoute.PROGRESSIVE
+    val activeIsHls: Boolean get() = activeRoute == StreamRoute.HLS
+    /** The tuned channel carries a User-Agent the user configured (per-source or per-channel). An explicit
+     *  setting is a decision, so it is never swapped out for the fallback identity below. */
+    var uaIsCustom = false
+    /** The URL of the previous tune, so [LiveTuneSession.play] can tell a genuine zap from the same channel re-opening
+     *  (retry, decoder rebuild, background restore) and keep that channel's volume boost. */
+    var lastTunedUrl: String? = null
+    /**
+     * The identity the current channel was tuned with, exactly as the caller supplied it, so recovery
+     * (HUD Retry, background restore) replays the same request instead of re-opening with the URL alone.
+     *
+     * Kept RAW on purpose. Handing the resolved `currentUa` back would read as a user-configured
+     * per-channel UA ([uaIsCustom]) and silently disable the fallback-User-Agent retry rung.
+     */
+    @Volatile var tunedUserAgent: String? = null
+    @Volatile var tunedPrerollSecs: Int? = null
+    @Volatile var tunedLiveBufferOverride: LiveBuffer.Override? = null
+    @Volatile var tunedHttpHeaders: String? = null
+    /** This channel's DRM licence details, decoded once per tune; null for a plain stream. */
+    @Volatile var currentDrm: tv.own.owntv.core.drm.DrmConfig? = null
+    @Volatile var tunedDrmConfig: String? = null
+    /** The container this channel DECLARED, decoded once per tune (v43); null = infer from the URL. */
+    @Volatile var currentManifestType: tv.own.owntv.core.player.ManifestType? = null
+    @Volatile var tunedManifestType: String? = null
+    /** The panel's own URL for this channel, kept for the last-resort rung only (v43). */
+    @Volatile var tunedDirectSource: String? = null
+    @Volatile var backgroundRestore: TunedRequest? = null
+}
