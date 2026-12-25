@@ -8323,28 +8323,19 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvWatchdogs.kt	watchdog — item has no video track and audio is playing; standing down
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvWatchdogs.kt	watchdog: archive decoder failed ('$decoderErr')
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvWatchdogs.kt	watchdog: archive loaded but produced no video
-1	empty	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	$what must be called on the main thread, was ${Thread.currentThread().name}
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	${at - l.loadStartTime}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	${d.refreshRate}Hz@modeId=${d.mode?.modeId}
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	(file loaded ${since(l.fileLoadedAt)}, video ${since(l.firstVideoAt)})${ZapTiming.pressSuffix(sincePress)}
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	-
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	CC software-decode override ${if (on) "ON" else "OFF"} (height=${load.currentHeightPx}px)
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	EXO
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	Exo codec gate: audio codec='$codec' → $verdict
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	FILE_LOADED for generation $gen, now $loadGeneration — ignored
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	FairPlay-protected item — not playable on Android
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	HUD engine toggle: ExoPlayer → mpv
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	HUD engine toggle: mpv → ExoPlayer
-2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	MPV
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	MPV
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OFF
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	ON
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OwnTVPlayer
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD failed on mpv but audio codec unsafe for ExoPlayer — no fallback
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD failed on mpv but the engine setting is mpv-only — no fallback
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD starting on ExoPlayer (preferred engine setting)
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD terminally failed on ExoPlayer ($exoError) — falling back to mpv
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD terminally failed on mpv ($mpvError) — falling back to ExoPlayer
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	attachSurface
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	auto
 1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	container-fps
@@ -8356,20 +8347,11 @@
 1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	dheight
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	duration
 1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	dwidth
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	emb:${sub.typeIndex}:${sub.lang ?: ""}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	exo primary vod
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	exo vod fallback
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	exoplayer
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	freeze-frame PixelCopy result=$result (SUCCESS=${android.view.PixelCopy.SUCCESS})
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	freeze-frame skipped: bitmap alloc failed ${cw}x$ch
-1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	freeze-frame skipped: surface=${surface != null} size=${w}x$h sdk=${android.os.Build.VERSION.SDK_INT}
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	handoff to exo
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	hardware decoder produced no usable video on ExoPlayer
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	height
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	hwdec-current
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	hwdec-current='$value' (height=${load.currentHeightPx}px, setting=${if (settingsBinder.hwDecoding) "on" else "off"})
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	keepaspect
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	manual engine toggle
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv decoder: hwdec-current='$value'
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv live first position after ${now - l.loadStartTime}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv load waits for a fresh surface (previous item ${lastVideoHeightPx}p)
@@ -8377,11 +8359,10 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mpv_load live=$isLive url=${HttpClient.redactUrl(url)}
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	mute
 4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	no
-4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	null
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	null
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	off
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	on
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	panscan
-1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:${extSelect.path}
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	pause
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	paused-for-cache
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	queue item resolve failed: ${e.message}
@@ -8403,7 +8384,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-aspect-override
 1	protocol	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-codec
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	video-unscaled
-4	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	vo
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	vo
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	volume
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	width
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	yes
@@ -8668,8 +8649,32 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/VideoQuality.kt	dash
 1	technical	player-core/src/main/java/tv/own/owntv/player/VideoQuality.kt	hls
 1	technical	player-core/src/main/java/tv/own/owntv/player/VideoQuality.kt	video/
+1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	HUD engine toggle: ExoPlayer → mpv
+1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	HUD engine toggle: mpv → ExoPlayer
+1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	VOD failed on mpv but audio codec unsafe for ExoPlayer — no fallback
+1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	VOD failed on mpv but the engine setting is mpv-only — no fallback
+1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	VOD terminally failed on ExoPlayer ($exoError) — falling back to mpv
+1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	VOD terminally failed on mpv ($mpvError) — falling back to ExoPlayer
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	exo vod fallback
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	manual engine toggle
+2	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	null
+2	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	vo
 1	log	player-core/src/main/java/tv/own/owntv/player/VodExoBridge.kt	VOD failed on BOTH engines — mpv: '$mpvFailureBeforeFallback' / exo: '$exoError'
 1	log	player-core/src/main/java/tv/own/owntv/player/VodExoBridge.kt	VOD failed on ExoPlayer ($exoError) and the engine setting is ExoPlayer-only
+1	empty	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	\0
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	EXO
+1	log	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	Exo codec gate: audio codec='$codec' → $verdict
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	MPV
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	emb:${sub.typeIndex}:${sub.lang ?: ""}
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	exoplayer
+1	log	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	freeze-frame PixelCopy result=$result (SUCCESS=${android.view.PixelCopy.SUCCESS})
+1	log	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	freeze-frame skipped: bitmap alloc failed ${cw}x$ch
+1	log	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	freeze-frame skipped: surface=${surface != null} size=${w}x$h sdk=${android.os.Build.VERSION.SDK_INT}
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	handoff to exo
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	hardware decoder produced no usable video on ExoPlayer
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	null
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	path:${extSelect.path}
+1	technical	player-core/src/main/java/tv/own/owntv/player/VodExoHandoff.kt	vo
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost failed: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost unavailable: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/ZapTiming.kt	(zap key press to first frame ${it}ms)

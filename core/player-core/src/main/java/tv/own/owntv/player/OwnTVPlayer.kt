@@ -2,7 +2,6 @@ package tv.own.owntv.player
 
 import android.content.Context
 import android.view.Surface
-import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
@@ -36,13 +35,9 @@ import tv.own.owntv.core.timeshift.TimeshiftServer
 import tv.own.owntv.player.MpvCodecPolicy.HWDEC_CODECS
 import tv.own.owntv.player.MpvCodecPolicy.glUnsupported
 import tv.own.owntv.player.MpvCodecPolicy.hwdecCovers
-import tv.own.owntv.player.MpvCodecPolicy.regularCodecInfos
-import tv.own.owntv.player.MpvTimings.CORE_RESET_SETTLE_MS
 import tv.own.owntv.player.MpvTimings.DECODER_RELEASE_MS
-import tv.own.owntv.player.MpvTimings.FREEZE_MAX_W
 import tv.own.owntv.player.MpvTimings.LOW_FPS_SURFACE_RESET
 import tv.own.owntv.player.MpvTimings.MPV_RELEASE_TIMEOUT_MS
-import tv.own.owntv.player.MpvTimings.SURFACE_HANDOFF_MS
 
 /**
  * App-wide single libmpv player. mpv (FFmpeg) decodes virtually any codec/container and exposes every
@@ -251,24 +246,12 @@ class OwnTVPlayer(
         val url = currentUrl ?: return
         // mpv only. With ExoPlayer holding the item this opened the same film on mpv underneath it — a
         // second connection, the sound twice, then mpv's open watchdog put an error over the film.
-        if (exoActive) { rebuildExoInPlace(); return }
+        if (exoHandoff.exoActive) { exoHandoff.rebuildExoInPlace(); return }
         val gen = loadGeneration
         scope.launch {
             if (gen != loadGeneration) return@launch
             loadUrl(url, currentMetaSnapshot(), isLiveContent, if (isLiveContent) 0L else _position.value, resetRetries = false)
         }
-    }
-
-    /**
-     * ExoPlayer's counterpart of [reloadCurrentInPlace]: rebuild it at its position, so an audio setting
-     * it reads at build time (surround, passthrough) reaches the film playing now. The subtitle on screen
-     * comes along, as on the HUD engine toggle.
-     */
-    private fun rebuildExoInPlace() {
-        val url = currentUrl ?: return
-        val selSub = trackManager.subTrackList.value.firstOrNull { it.selected }
-        item.pendingExoExternalSelect = selSub?.let { s -> trackManager.sessionExternalSubs.firstOrNull { it.title == s.label } }
-        restartExoOnFreshSurface(url, _position.value, selSub.takeIf { item.pendingExoExternalSelect == null }, loadGeneration)
     }
 
     private val _audioDelayMs = MutableStateFlow(0)
@@ -329,7 +312,7 @@ class OwnTVPlayer(
         loadGeneration = { loadGeneration },
         bumpLoadGeneration = { loadGeneration++ },
         isLiveContent = { isLiveContent },
-        exoActive = { exoActive },
+        exoActive = { exoHandoff.exoActive },
         surfaceAttached = { surfaceAttached },
         setSurfaceAttached = { surfaceAttached = it },
         attachedSurface = { attachedSurface },
@@ -373,12 +356,12 @@ class OwnTVPlayer(
         playerBudget = { coreSession.playerBudget },
         cacheTrimmed = { coreSession.cacheTrimmed },
         item = { item },
-        exoActive = { exoActive },
-        exoEngine = { exoEngine },
+        exoActive = { exoHandoff.exoActive },
+        exoEngine = { exoHandoff.exoEngine },
         setUsedTrimmedProbe = { usedTrimmedProbe = it },
         mpvAsync = coreSession::mpvAsync,
         reloadCurrentInPlace = ::reloadCurrentInPlace,
-        rebuildExoInPlace = ::rebuildExoInPlace,
+        rebuildExoInPlace = { exoHandoff.rebuildExoInPlace() },
         applyMpvVideoQuality = { with(trackManager) { applyMpvVideoQuality() } },
         resumeLiveOnNetworkBack = { recoveryCoordinator.resumeLiveOnNetworkBack() },
     )
@@ -621,10 +604,10 @@ class OwnTVPlayer(
         videoRes = _videoRes,
         videoFps = _videoFps,
         directRender = _directRender,
-        exoActive = { exoActive },
-        exoCurrentFps = { exoEngine?.currentFps() },
-        exoCurrentBitrateMbps = { exoEngine?.currentBitrateMbps() },
-        exoStreamInfo = { exoEngine?.streamInfo().orEmpty() },
+        exoActive = { exoHandoff.exoActive },
+        exoCurrentFps = { exoHandoff.exoEngine?.currentFps() },
+        exoCurrentBitrateMbps = { exoHandoff.exoEngine?.currentBitrateMbps() },
+        exoStreamInfo = { exoHandoff.exoEngine?.streamInfo().orEmpty() },
         currentUrl = { currentUrl },
         isLiveContent = { isLiveContent },
         prerollOverrideSecs = { settingsBinder.prerollOverrideSecs },
@@ -657,8 +640,8 @@ class OwnTVPlayer(
         loadGeneration = { loadGeneration },
         load = { load },
         item = { item },
-        exoActive = { exoActive },
-        exoEngine = { exoEngine },
+        exoActive = { exoHandoff.exoActive },
+        exoEngine = { exoHandoff.exoEngine },
         glUnsupported = { glUnsupported },
         preferSdr = { settingsBinder.preferSdr },
         qualityCap = { settingsBinder.qualityCap() },
@@ -668,8 +651,8 @@ class OwnTVPlayer(
         setZoomMode = ::setZoomMode,
         setVolume = ::setVolume,
         setCcSoftwareOverride = ::setCcSoftwareOverride,
-        handoffToExo = ::handoffToExo,
-        revertToMpv = { sid -> revertToMpv(thenSelectSid = sid) },
+        handoffToExo = { exoHandoff.handoffToExo(it) },
+        revertToMpv = { sid -> exoHandoff.revertToMpv(thenSelectSid = sid) },
         toastFailure = { toast(toastRenderer.render(it)) },
         mpvAsync = coreSession::mpvAsync,
     )
@@ -714,14 +697,14 @@ class OwnTVPlayer(
         loadGeneration = { loadGeneration },
         load = { load },
         item = { item },
-        exoActive = { exoActive },
+        exoActive = { exoHandoff.exoActive },
         currentMetaSnapshot = ::currentMetaSnapshot,
         archiveHlsFallbackUrl = { recoveryCoordinator.archiveHlsFallbackUrl() },
         looksLikeDecoderFailure = decodeRescue::looksLikeDecoderFailure,
         hardwareCannotDecodeCurrent = decodeRescue::hardwareCannotDecodeCurrent,
         tryArchiveSoftwareRescue = decodeRescue::tryArchiveSoftwareRescue,
         tryDecodeRescue = decodeRescue::tryDecodeRescue,
-        fallbackToExoVod = ::fallbackToExoVod,
+        fallbackToExoVod = { err, stuck -> engineSwitch.fallbackToExoVod(err, stuck) },
         vodErrorMessage = decodeRescue::vodErrorMessage,
         decodeFailureMessage = decodeRescue::decodeFailureMessage,
         mediaSpec = ::mediaSpec,
@@ -769,7 +752,7 @@ class OwnTVPlayer(
         saveLocalPosition = localFiles::saveLocalPosition,
         scheduleEofGrace = watchdogs::scheduleEofGrace,
         cancelVideoCheck = watchdogs::cancelVideoCheck,
-        fallbackToExoVod = ::fallbackToExoVod,
+        fallbackToExoVod = { err, stuck -> engineSwitch.fallbackToExoVod(err, stuck) },
         hardReset = coreSession::hardReset,
         loadUrl = { url, meta, isLive, startPositionMs, resetRetries ->
             loadUrl(url, meta, isLive, startPositionMs, resetRetries = resetRetries)
@@ -798,7 +781,7 @@ class OwnTVPlayer(
         bumpLoadGeneration = { loadGeneration++ },
         load = { load },
         item = { item },
-        exoActive = { exoActive },
+        exoActive = { exoHandoff.exoActive },
         videoChainFailed = { videoChainFailed },
         mpvLoadCount = { mpvLoadCount },
         usedFreshSurface = { usedFreshSurface },
@@ -809,7 +792,7 @@ class OwnTVPlayer(
         tryArchiveSoftwareRescue = decodeRescue::tryArchiveSoftwareRescue,
         trySoftwareRescue = decodeRescue::trySoftwareRescue,
         tryDecodeRescue = decodeRescue::tryDecodeRescue,
-        fallbackToExoVod = ::fallbackToExoVod,
+        fallbackToExoVod = { err, stuck -> engineSwitch.fallbackToExoVod(err, stuck) },
         vodErrorMessage = decodeRescue::vodErrorMessage,
         maxRetries = ::maxRetries,
         backoffMs = ::backoffMs,
@@ -834,7 +817,7 @@ class OwnTVPlayer(
         videoChainFailed = { videoChainFailed },
         isLiveContent = { isLiveContent },
         loadGeneration = { loadGeneration },
-        exoActive = { exoActive },
+        exoActive = { exoHandoff.exoActive },
         onMain = ::onMain,
         onSubTextCleared = { _subText.value = null },
         onPropertyLong = ::onProperty,
@@ -866,9 +849,9 @@ class OwnTVPlayer(
         item = { item },
         isLiveContent = { isLiveContent },
         loadGeneration = { loadGeneration },
-        exoActive = { exoActive },
+        exoActive = { exoHandoff.exoActive },
         itemEngineAllowsHandover = { settingsBinder.itemEngine.allowsHandover },
-        mpvFailureBeforeFallback = { mpvFailureBeforeFallback },
+        mpvFailureBeforeFallback = { exoHandoff.mpvFailureBeforeFallback },
         activeLocalFile = { localFiles.activeLocalFile.value },
         markLocalExoStarted = { localFiles.localExoStarted = true },
         setLastVideoHeightPx = { lastVideoHeightPx = it },
@@ -876,14 +859,14 @@ class OwnTVPlayer(
         updateAspect = ::updateAspect,
         resolutionLabel = ::resolutionLabel,
         updateStreamChips = mpvStreamInfo::updateStreamChips,
-        setFreezeFrame = ::setFreezeFrame,
+        setFreezeFrame = { exoHandoff.setFreezeFrame(it) },
         onVodFileLoaded = { trackManager.onVodFileLoaded?.invoke() },
         applyRememberedTracks = trackManager::applyRememberedTracks,
         onExoVideoQualities = trackManager::onExoVideoQualities,
-        emitPositionDuration = { exoEngine?.emitPositionDuration() },
-        deactivateExo = ::deactivateExo,
-        fallbackToMpvVod = ::fallbackToMpvVod,
-        revertToMpv = { revertToMpv(error = it) },
+        emitPositionDuration = { exoHandoff.exoEngine?.emitPositionDuration() },
+        deactivateExo = { exoHandoff.deactivateExo() },
+        fallbackToMpvVod = { engineSwitch.fallbackToMpvVod(it) },
+        revertToMpv = { exoHandoff.revertToMpv(error = it) },
         advanceAfterNaturalEnd = recoveryCoordinator::advanceAfterNaturalEnd,
     )
     private val _zoomMode = MutableStateFlow(ZoomMode.FIT)
@@ -911,42 +894,9 @@ class OwnTVPlayer(
     @Volatile private var attachedSurface: Surface? = null
     @Volatile private var surfaceW = 0
     @Volatile private var surfaceH = 0
-    private var exoEngine: ExoSubtitleEngine? = null
-    @Volatile private var exoActive = false
-    private var mpvFailureBeforeFallback: PlaybackFailure? = null
     // One-shot: the next loadUrl must recreate the SurfaceView even for ≤1080p content — set by the
     // manual engine toggle, where the outgoing engine's MediaCodec session leaves the surface dirty.
     @Volatile private var forceSurfaceResetNextLoad = false
-    private var pendingImageSub: TrackOption? = null
-    private val freezeHandler = android.os.Handler(android.os.Looper.getMainLooper())
-
-    /** Bitmap/text subtitle cues from the ExoPlayer handoff — drawn by the SubtitleView overlay. */
-    val exoCues: StateFlow<List<androidx.media3.common.text.Cue>> get() = exoBridge.exoCues
-
-    private val _freezeFrame = MutableStateFlow<android.graphics.Bitmap?>(null)
-    /** A snapshot of the last mpv frame, shown over the surface during the mpv→ExoPlayer swap so the
-     *  ~second-long decoder switch doesn't flash black. Cleared on ExoPlayer's first rendered frame. */
-    val freezeFrame: StateFlow<android.graphics.Bitmap?> = _freezeFrame.asStateFlow()
-
-    /**
-     * Replace the freeze frame, recycling the one it replaces.
-     *
-     * The bitmap is an `ARGB_8888` captured at up to [FREEZE_MAX_W] wide (~2 MB; it used to be captured
-     * full-size, ~33 MB at 4K). It was recycled only on the PixelCopy failure branch, so every
-     * *successful* handoff left the previous one to the garbage collector, and a session of engine
-     * switches on a 4K film walked the heap up a step at a time.
-     *
-     * Recycling here is safe because the only consumer draws it from `freezeFrame` and is unmounted before
-     * the value changes: the swap sets it once, and it is cleared when ExoPlayer renders its first frame
-     * or the handoff is torn down.
-     */
-    private fun setFreezeFrame(next: android.graphics.Bitmap?) {
-        val previous = _freezeFrame.value
-        _freezeFrame.value = next
-        if (previous != null && previous !== next && !previous.isRecycled) {
-            runCatching { previous.recycle() }
-        }
-    }
 
     private val _surfaceResetToken = MutableStateFlow(0)
     /** Bumped to force the video SurfaceView to be recreated. The Realtek decoder throws 0x80001000 when a
@@ -955,6 +905,95 @@ class OwnTVPlayer(
     val surfaceResetToken: StateFlow<Int> = _surfaceResetToken.asStateFlow()
     /** A video surface is attached right now; the host stops nudging its layout once this is true. */
     val hasAttachedSurface: Boolean get() = surfaceAttached
+
+    private val exoHandoff: VodExoHandoff = VodExoHandoff(
+        context = context,
+        streamingHttp = streamingHttp,
+        scope = scope,
+        settingsBinder = settingsBinder,
+        trackManager = trackManager,
+        localFiles = localFiles,
+        exoBridge = exoBridge,
+        toastRenderer = toastRenderer,
+        directRender = _directRender,
+        position = _position,
+        buffering = _buffering,
+        error = _error,
+        volume = _volume,
+        audioOnly = _audioOnly,
+        engineChip = _engineChip,
+        subText = _subText,
+        surfaceResetToken = _surfaceResetToken,
+        isLiveContent = { isLiveContent },
+        currentUrl = { currentUrl },
+        loadGeneration = { loadGeneration },
+        bumpLoadGeneration = { loadGeneration++ },
+        load = { load },
+        item = { item },
+        currentUserAgent = { currentUserAgent },
+        currentHeaders = { currentHeaders },
+        currentDrm = { currentDrm },
+        currentManifestType = { currentManifestType },
+        attachedSurface = { attachedSurface },
+        surfaceWidth = { surfaceW },
+        surfaceHeight = { surfaceH },
+        playerBudget = { coreSession.playerBudget },
+        setPlayerBudget = { coreSession.playerBudget = it },
+        setPendingUrl = { pendingUrl = it },
+        setForceSurfaceResetNextLoad = { forceSurfaceResetNextLoad = it },
+        currentMetaSnapshot = ::currentMetaSnapshot,
+        cancelErrorAndVideoChecks = watchdogs::cancelErrorAndVideoChecks,
+        toast = ::toast,
+        loadUrl = { url, meta, isLive, startPositionMs, resetRetries ->
+            loadUrl(url, meta, isLive, startPositionMs, resetRetries = resetRetries)
+        },
+        mpvAsync = coreSession::mpvAsync,
+        stopWithStopClassification = { reason -> with(coreSession) { stopWithStopClassification(reason) } },
+        setMpvHasSurface = { coreSession.mpvHasSurface = it },
+        reattachMpvSurface = coreSession::reattachMpvSurface,
+    )
+
+    private val engineSwitch: VodEngineSwitch = VodEngineSwitch(
+        scope = scope,
+        vodEngineStore = vodEngineStore,
+        settingsBinder = settingsBinder,
+        trackManager = trackManager,
+        position = _position,
+        buffering = _buffering,
+        error = _error,
+        surfaceResetToken = _surfaceResetToken,
+        isLiveContent = { isLiveContent },
+        currentUrl = { currentUrl },
+        currentContentKey = { currentContentKey },
+        loadGeneration = { loadGeneration },
+        bumpLoadGeneration = { loadGeneration++ },
+        load = { load },
+        item = { item },
+        exoActive = { exoHandoff.exoActive },
+        setMpvFailureBeforeFallback = { exoHandoff.mpvFailureBeforeFallback = it },
+        attachedSurface = { attachedSurface },
+        setPendingUrl = { pendingUrl = it },
+        setForceSurfaceResetNextLoad = { forceSurfaceResetNextLoad = it },
+        currentMetaSnapshot = ::currentMetaSnapshot,
+        audioCodecSafeForExo = exoHandoff::audioCodecSafeForExo,
+        cancelErrorAndVideoChecks = watchdogs::cancelErrorAndVideoChecks,
+        hardReset = coreSession::hardReset,
+        startExo = exoHandoff::startExo,
+        deactivateExo = exoHandoff::deactivateExo,
+        loadUrl = { url, meta, isLive, startPositionMs, resetRetries, isArchive ->
+            loadUrl(url, meta, isLive, startPositionMs, resetRetries = resetRetries, isArchive = isArchive)
+        },
+        mpvAsync = coreSession::mpvAsync,
+        stopWithStopClassification = { reason -> with(coreSession) { stopWithStopClassification(reason) } },
+        setMpvHasSurface = { coreSession.mpvHasSurface = it },
+    )
+
+    /** Bitmap/text subtitle cues from the ExoPlayer handoff — drawn by the SubtitleView overlay. */
+    val exoCues: StateFlow<List<androidx.media3.common.text.Cue>> get() = exoBridge.exoCues
+
+    /** A snapshot of the last mpv frame, shown over the surface during the mpv→ExoPlayer swap so the
+     *  ~second-long decoder switch doesn't flash black. Cleared on ExoPlayer's first rendered frame. */
+    val freezeFrame: StateFlow<android.graphics.Bitmap?> get() = exoHandoff.freezeFrame
 
     /** True while ExoPlayer (not mpv) owns playback for an image-subtitle VOD. The UI mounts the SubtitleView overlay ONLY while this is true,
      *  so during normal mpv playback nothing is composited over the video SurfaceView — otherwise the
@@ -978,495 +1017,11 @@ class OwnTVPlayer(
      */
     val exoSubtitleOn: StateFlow<Boolean> get() = exoBridge.exoSubtitleOn
 
-    /** ExoPlayer can play this VOD's active audio? The hand-off to ExoPlayer (image subtitle, fallback)
-     *  is refused when it cannot, so it doesn't fail and bounce back to mpv. Video is the same MediaCodec
-     *  under both, so only audio gates it — see [ExoAudioGate.verdict]. Unknown codec → try. */
-    private fun audioCodecSafeForExo(): Boolean {
-        val sel = trackManager.audioTrackList.value.firstOrNull { it.selected } ?: trackManager.audioTrackList.value.firstOrNull()
-        val codec = sel?.codec?.lowercase() ?: return true
-        // A receiver that takes DTS/TrueHD is a way to play it too — when the settings let it bitstream.
-        val passthrough = settingsBinder.multichannelAllowed() && settingsBinder.playbackSettings.value?.let {
-            AudioDynamics.passthroughAllowed(it.audioPassthrough, it.nightMode, it.volumeLevelling)
-        } != false
-        val verdict = ExoAudioGate.verdict(
-            codec,
-            deviceDecoder = ::deviceHasAudioDecoder,
-            ffmpeg = FfmpegAudio::supports,
-            passthrough = { passthrough && outputTakesPassthrough(it) },
-        )
-        android.util.Log.i(TAG, "Exo codec gate: audio codec='$codec' → $verdict")
-        return verdict.safe
-    }
-
-    /** The current audio output (HDMI/ARC receiver) can bitstream [mime] undecoded. */
-    private fun outputTakesPassthrough(mime: String): Boolean = runCatching {
-        val attributes = OWNTV_MEDIA_AUDIO
-        androidx.media3.exoplayer.audio.AudioCapabilities.getCapabilities(context, attributes, null, emptyList())
-            .isPassthroughPlaybackSupported(androidx.media3.common.Format.Builder().setSampleMimeType(mime).build(), attributes)
-    }.getOrDefault(false)
-
-    /** Does this device expose a (hardware or software) MediaCodec decoder for [mime]? */
-    private fun deviceHasAudioDecoder(mime: String): Boolean = runCatching {
-        regularCodecInfos().any { info -> !info.isEncoder && info.supportedTypes.any { it.equals(mime, ignoreCase = true) } }
-    }.getOrDefault(false)
-
-    /** Hand playback from mpv to ExoPlayer to show an image subtitle (VOD only). */
-    private fun handoffToExo(sub: TrackOption) {
-        // A guard, not a value: the handoff deliberately tears this surface down and starts ExoPlayer on
-        // a fresh one (see the capture/settle comment below), so there must BE one, but never this one.
-        if (attachedSurface == null) return
-        val url = currentUrl ?: return
-        if (!audioCodecSafeForExo()) {
-            toast(toastRenderer.render(PlaybackFailure.ImageSubtitleAudio))
-            // The selection is deliberately left alone. The handoff was refused, so mpv keeps playing with
-            // whatever subtitle was already on — blanking the list claimed the user's working text subtitle
-            // had been switched off while it carried on rendering.
-            return
-        }
-        val pos = _position.value
-        pendingImageSub = sub
-        trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = it.mpvId == sub.mpvId) }
-        loadGeneration++ // supersede any mpv retry/watchdog work for this item
-        watchdogs.cancelErrorAndVideoChecks()
-        load.expectingPlayback = false
-        _error.value = null
-        _buffering.value = true
-        val gen = loadGeneration
-        // Capture the current frame to mask the decoder swap, THEN stop mpv + release its surface on the
-        // worker (frees the connection + decoder), THEN — after a settle beat, on a FRESH surface — start
-        // ExoPlayer. The settle + recreation matter: mpv's MediaCodec takes a moment to release and leaves
-        // the surface dirty (Realtek), which intermittently gave Exo "audio plays, no video".
-        captureFreezeThen {
-            coreSession.mpvAsync {
-                with(coreSession) { stopWithStopClassification("handoff to exo") }
-                setPropertyString("vo", "null")
-                runCatching { this.detachSurface() }; coreSession.mpvHasSurface = false // mpv's detachSurface (the receiver), not OwnTVPlayer's
-                scope.launch {
-                    delay(DECODER_RELEASE_MS) // let mpv's MediaCodec finish releasing before ExoPlayer claims the decoder
-                    if (gen != loadGeneration) return@launch // superseded meanwhile
-                    pendingUrl = url
-                    load.pendingSeekMs = pos
-                    load.pendingStartPaused = false
-                    load.pendingExoSub = sub
-                    load.pendingExoStart = true
-                    _surfaceResetToken.value++ // fresh surface → attachSurface routes it into startExo
-                }
-            }
-        }
-    }
-
-    private fun startExo(url: String, pos: Long, surface: Surface?, sub: TrackOption?) {
-        exoActive = true
-        _engineChip.value = "EXO"
-        exoBridge.markActive()
-        _directRender.value = true // ExoPlayer also renders direct-to-surface → the view sizes for zoom
-        _subText.value = null // mpv's text overlay is off during the handoff
-        val budget = coreSession.playerBudget ?: PlayerBudget.of(context).also { coreSession.playerBudget = it }
-        val engine = exoEngine ?: ExoSubtitleEngine(context, streamingHttp, budget, exoBridge, settingsBinder.exoAudioDelay).also { exoEngine = it }
-        engine.setVideoTrackDisabled(currentMetaSnapshot().isAudioItem || _audioOnly.value)
-        // Keep the handoff engine on the same audio policy as mpv, and let its watchdog restart the item
-        // on a stereo sink — the session latch is already set by the time this fires, so `start` rebuilds.
-        engine.surroundMode = settingsBinder.surroundMode
-        engine.hwDecodingEnabled = settingsBinder.hwDecoding
-        engine.softwareAbove1080p = settingsBinder.softwareAbove1080p
-        engine.preferSdr = settingsBinder.preferSdr
-        settingsBinder.playbackSettings.value?.let {
-            engine.passthroughAllowed = AudioDynamics.passthroughAllowed(it.audioPassthrough, it.nightMode, it.volumeLevelling)
-        }
-        // Auto frame rate and the preferred languages used to reach mpv only, so an item that landed on
-        // ExoPlayer (image-subtitle handoff, "prefer ExoPlayer for VOD", or an mpv fallback) quietly
-        // ignored three settings the user had set. Same values, same source of truth.
-        engine.autoFrameRateEnabled = settingsBinder.autoFrameRateFilms
-        settingsBinder.playbackSettings.value?.let {
-            engine.filmBufferSecs = it.vodBufferSecs
-            engine.filmTimeoutSecs = it.vodNetworkTimeoutSecs
-            engine.filmReconnects = it.vodReconnects
-            engine.backgroundPlayback = it.backgroundPlayback
-        }
-        engine.qualityCap = settingsBinder.qualityCap()
-        // An engine switch is no new load, so the remembered audio language would count as applied
-        // already and ExoPlayer would open on its default track: apply it again to ExoPlayer's list.
-        // (The subtitle on screen is carried across explicitly — see [sub].)
-        trackManager.trackRecall?.audioDone = false
-        engine.prefAudioLang = TrackLanguages.forEngine(settingsBinder.prefAudioLang)
-        engine.prefSubLang = settingsBinder.prefSubLang
-        // Carry this item's request identity across the handoff — a stream that needs a custom
-        // UA/Referer on mpv needs exactly the same on ExoPlayer.
-        engine.userAgent = currentUserAgent
-        engine.httpHeaders = currentHeaders
-        engine.drmConfig = currentDrm
-        engine.manifestType = currentManifestType
-        val restartGen = loadGeneration
-        engine.onAudioFallback = { stereoLatched ->
-            if (stereoLatched) toast(toastRenderer.render(PlaybackFailure.Surround))
-            // Rebuilding immediately on the same Surface leaves some Realtek/TCL decoders alive-but-
-            // blank. Release first, give MediaCodec time to settle, then restart on a fresh Surface.
-            if (restartGen == loadGeneration && exoActive) {
-                restartExoOnFreshSurface(url, _position.value, sub, restartGen)
-            }
-        }
-        // ExoPlayer's own software rung: this item failed on Exo's hardware decoder in a way a software
-        // decoder can plausibly fix, so restart it HERE rather than handing it to mpv. Keeps the ladder
-        // symmetric (Exo hardware → Exo software → mpv hardware → mpv copy → mpv software) instead of
-        // leaving the user's preferred engine after a single hardware stumble.
-        //
-        // fromStart: a mid-GOP archive has no Range support, so resuming at an offset would fail
-        // outright — it restarts at 0. A normal movie/episode resumes where it stopped.
-        engine.onSoftwareRescue = { _, fromStart ->
-            if (restartGen == loadGeneration && exoActive) {
-                item.forceSoftwareThisLoad = true
-                PlaybackErrorLog.event(
-                    context, "exoplayer", isLiveContent,
-                    reason = PlayerFailureReason.SOFTWARE_FALLBACK,
-                    detail = "hardware decoder produced no usable video on ExoPlayer",
-                )
-                restartExoOnFreshSurface(
-                    url = url,
-                    pos = if (fromStart) 0L else _position.value,
-                    sub = sub,
-                    generation = restartGen,
-                )
-            }
-        }
-        val extSelect = item.pendingExoExternalSelect
-        item.pendingExoExternalSelect = null
-        engine.start(
-            localFiles.sourceUrl(url), pos, surface, sub?.lang, sub?.typeIndex ?: -1, fallback = item.exoVodFallback,
-            // Re-seed this session's external subs so they stay listed across the engine switch;
-            // only when Exo owns playback as a VOD engine (the HUD shows Exo's track list then).
-            sideloadSubs = if (item.exoVodFallback) trackManager.sessionExternalSubs.toList() else emptyList(),
-            selectExternalLabel = extSelect?.title,
-            // Carry this item's decode path across the engine switch: whichever rung mpv ended up on is
-            // the one that works for this stream, and a mid-GOP archive fails ExoPlayer's hardware
-            // decoder the same way it failed mpv's.
-            preferSoftware = item.forceSoftwareThisLoad,
-            isArchive = item.archiveThisItem,
-        )
-        // Re-apply the carried subtitle's remembered timing on the incoming engine.
-        if (extSelect != null) trackManager.onActiveSubtitleChanged?.invoke("path:${extSelect.path}")
-        else if (sub != null && !sub.image) trackManager.onActiveSubtitleChanged?.invoke("emb:${sub.typeIndex}:${sub.lang ?: ""}")
-        engine.setVolume(_volume.value) // carry the current HUD volume into ExoPlayer
-        exoBridge.startExoTick()
-    }
-
-    /**
-     * Rebuild Exo after a renderer configuration change without reusing the outgoing decoder's Surface.
-     *
-     * Both the surround -> stereo fallback and the hardware -> software rescue replace the renderer
-     * factory, which means replacing the whole ExoPlayer and its MediaCodec video decoder. Realtek/TCL
-     * devices can leave that decoder's buffer queue dirty after release; immediately binding the new
-     * decoder to the same Surface then gives audio with a permanently blank picture. Every cross-engine
-     * transition already observes [DECODER_RELEASE_MS] and recreates the Surface for this reason.
-     *
-     * Keep Exo logically active so the UI never exposes or reattaches mpv during the short restart. Once
-     * the fresh Surface arrives, [attachSurface] consumes [LoadState.pendingExoStart] and calls [startExo]
-     * at the captured position with the new stereo/software policy already latched.
-     */
-    private fun restartExoOnFreshSurface(
-        url: String,
-        pos: Long,
-        sub: TrackOption?,
-        generation: Int,
-    ) {
-        if (generation != loadGeneration || !exoActive || currentUrl != url) return
-        _buffering.value = true
-        exoBridge.stopExoTick()
-        exoEngine?.stop()
-        scope.launch {
-            delay(DECODER_RELEASE_MS)
-            if (generation != loadGeneration || !exoActive || currentUrl != url) return@launch
-            if (currentMetaSnapshot().isAudioItem) {
-                startExo(url, pos, surface = null, sub = sub)
-                return@launch
-            }
-            pendingUrl = url
-            load.pendingSeekMs = pos
-            load.pendingStartPaused = false
-            load.pendingExoSub = sub
-            load.pendingExoStart = true
-            _surfaceResetToken.value++
-        }
-    }
-
-    /**
-     * Terminal mpv failure on a VOD → retry the same item ONCE on ExoPlayer before surfacing an error
-     * (some devices/streams play on ExoPlayer's MediaCodec path where mpv's can't — the Live TV screen
-     * already works this way, just in the other direction). Returns true when the fallback was started,
-     * in which case the caller must NOT surface its error.
-     *
-     * [mpvStuck] = mpv's core may be blocked in a stuck HTTP read (the hard-reset path): the instance is
-     * destroyed to abort the connection instead of being politely stopped — an IPTV panel capping VOD at
-     * one connection would otherwise refuse ExoPlayer's open while mpv still holds the slot.
-     */
-    private fun fallbackToExoVod(mpvError: PlaybackFailure, mpvStuck: Boolean): Boolean {
-        if (isLiveContent || exoActive || item.triedExoVodFallback) return false
-        if (!settingsBinder.itemEngine.allowsHandover) {
-            android.util.Log.w(TAG, "VOD failed on mpv but the engine setting is mpv-only — no fallback")
-            return false
-        }
-        val url = currentUrl ?: return false
-        val localAudio = currentMetaSnapshot().isAudioItem
-        if (attachedSurface == null && !localAudio) return false
-        if (!audioCodecSafeForExo()) {
-            android.util.Log.w(TAG, "VOD failed on mpv but audio codec unsafe for ExoPlayer — no fallback")
-            return false
-        }
-        item.triedExoVodFallback = true
-        item.exoVodFallback = true
-        mpvFailureBeforeFallback = mpvError
-        android.util.Log.w(TAG, "VOD terminally failed on mpv ($mpvError) — falling back to ExoPlayer")
-        // Resume where mpv got to only if the file actually opened; otherwise _position is stale from the
-        // previous item — use the intended start position instead.
-        val pos = if (load.fileLoaded && _position.value > 0) _position.value else load.pendingSeekMs
-        loadGeneration++ // supersede any mpv retry/watchdog work for this item
-        val gen = loadGeneration
-        watchdogs.cancelErrorAndVideoChecks()
-        load.expectingPlayback = false
-        _error.value = null
-        _buffering.value = true
-        load.currentHwdec = null // keep the mpv decode guard inert while ExoPlayer owns playback
-        if (mpvStuck) {
-            coreSession.hardReset()
-            // The reset moves the generation on itself; the start below belongs to the one after it.
-            // Checked against the one before, it always looked superseded and never ran — the film
-            // stayed on its spinner with no error.
-            val resetGen = loadGeneration
-            // hardReset() destroys mpv on its own thread and forces a fresh Surface; give the core a
-            // moment to die (it holds the panel's connection slot), then arm the deferred Exo start and
-            // request ANOTHER surface recreate. Grabbing `attachedSurface` here instead would race the
-            // recreate hardReset() just triggered: the old surface is already abandoned but not yet
-            // reported destroyed, so ExoPlayer configures onto a dead window and dies with
-            // `nativeWindowConnect returned an error: Invalid argument (-22)` → "failed on both engines"
-            // for an item that plays fine on retry. Routing through load.pendingExoStart guarantees the
-            // surface startExo receives was created AFTER this point.
-            scope.launch {
-                delay(CORE_RESET_SETTLE_MS)
-                if (resetGen != loadGeneration) return@launch // superseded (user zapped/backed out meanwhile)
-                if (localAudio) {
-                    startExo(url, pos, surface = null, sub = null)
-                    return@launch
-                }
-                pendingUrl = url
-                load.pendingSeekMs = pos
-                load.pendingExoSub = null
-                load.pendingStartPaused = false
-                load.pendingExoStart = true
-                _surfaceResetToken.value++
-            }
-        } else {
-            // mpv is responsive (END_FILE / decode guard): stop it cleanly to free the connection +
-            // decoder, then start ExoPlayer — same single-owner ordering as the image-sub handoff.
-            coreSession.mpvAsync {
-                with(coreSession) { stopWithStopClassification("exo vod fallback") }
-                setPropertyString("vo", "null")
-                runCatching { this.detachSurface() }; coreSession.mpvHasSurface = false
-                scope.launch {
-                    delay(SURFACE_HANDOFF_MS) // let mpv's MediaCodec release — a busy decoder would fail Exo instantly
-                    if (gen != loadGeneration) return@launch // another item started meanwhile; it owns the surface
-                    val s = attachedSurface.takeUnless { localAudio }
-                    if (s == null && !localAudio) return@launch
-                    startExo(url, pos, s, sub = null)
-                }
-            }
-        }
-        return true
-    }
-
-    /** ExoPlayer-preferred mode: the item started on Exo and Exo failed — retry it on mpv (the reverse
-     *  of [fallbackToExoVod]). mpv gets its full retry ladder; a terminal mpv failure after this shows
-     *  the combined both-engines error via [vodErrorMessage]. */
-    private fun fallbackToMpvVod(exoError: PlaybackFailure) {
-        if (!exoActive) return
-        val url = currentUrl ?: return
-        android.util.Log.w(TAG, "VOD terminally failed on ExoPlayer ($exoError) — falling back to mpv")
-        val pos = engineSwitchResumePos()
-        item.exoFailureBeforeMpv = exoError
-        item.exoPrimaryThisItem = false
-        item.triedExoVodFallback = true // never bounce this item back to Exo
-        // mpv starts on its OWN hardware rung and walks its own ladder from there (hardware → copy →
-        // software). "ExoPlayer couldn't decode this in hardware" says nothing about mpv's hardware
-        // path: the two negotiate MediaCodec differently, which is the whole reason both engines
-        // exist. Carrying Exo's software verdict over would skip the rung most likely to work.
-        item.forceSoftwareThisLoad = false
-        item.triedCopyRescue = false
-        deactivateExo()
-        _buffering.value = true
-        loadUrl(url, currentMetaSnapshot(), isLive = false, pos, resetRetries = false, isArchive = item.archiveThisItem)
-    }
-
     /** HUD engine toggle for VOD: switch the CURRENT movie/episode between mpv and ExoPlayer at the same
      *  position, without touching the global "Movies & Series player" setting. Lets the user check which
      *  engine exposes the tracks/behavior they need (e.g. mpv-only subtitle or audio tracks after an
      *  ExoPlayer start, or the reverse). Not persisted — the next item follows the setting again. */
-    fun toggleVodEngine() {
-        if (isLiveContent) return
-        val url = currentUrl ?: return
-        // Both directions swap one MediaCodec session for another on TV-class silicon: the outgoing
-        // decoder takes a moment to release, and the surface it rendered to stays dirty (Realtek
-        // 0x80001000). So each direction waits a settle beat AND starts the incoming engine on a FRESH
-        // surface — same recipe as the autoplay >1080p fix — otherwise the incoming engine hits
-        // "decoder busy", errors, and (via the auto-fallback) bounces straight back.
-        if (exoActive) {
-            // → mpv. Manual choice: clear the chain state so this doesn't read as "mpv after Exo failed"
-            // (which would turn a later mpv failure into the combined error) and re-arm the auto-fallback.
-            android.util.Log.i(TAG, "HUD engine toggle: ExoPlayer → mpv")
-            val pos = engineSwitchResumePos()
-            // Carry the active subtitle across the switch: an external sub re-attaches + selects
-            // after mpv reloads; an embedded pick re-selects by its ordinal among sub tracks.
-            val selSub = trackManager.subTrackList.value.firstOrNull { it.selected }
-            val extSel = selSub?.let { s -> trackManager.sessionExternalSubs.firstOrNull { it.title == s.label } }
-            if (extSel != null) item.pendingExternalAdd = extSel
-            else if (selSub != null) item.pendingSelectSubOrdinal = selSub.typeIndex.takeIf { it >= 0 }
-            item.exoPrimaryThisItem = false
-            item.exoFailureBeforeMpv = null
-            deactivateExo() // releases Exo's codec
-            item.triedExoVodFallback = false // re-arm the auto-fallback for the manual choice
-            // The click is a per-item exception to the global setting, so it also re-opens the handover
-            // an "only" mode would otherwise forbid — the user is switching engines by hand precisely
-            // because the one the setting names is not working for this item.
-            settingsBinder.itemEngine = tv.own.owntv.core.player.EnginePreference.MPV_FIRST
-            _buffering.value = true
-            // Remember the choice for THIS item (like Live's compatibility mode remembers the channel).
-            scope.launch { vodEngineStore.pin(currentContentKey ?: url, tv.own.owntv.core.player.VodEnginePin.MPV) }
-            scope.launch {
-                delay(DECODER_RELEASE_MS) // let ExoPlayer's MediaCodec finish releasing before mpv claims the decoder
-                if (currentUrl != url) return@launch // superseded (user zapped/backed out meanwhile)
-                forceSurfaceResetNextLoad = true
-                loadUrl(url, currentMetaSnapshot(), isLive = false, pos, resetRetries = false, isArchive = item.archiveThisItem)
-            }
-        } else {
-            // → ExoPlayer. Marked primary so an Exo failure falls back to mpv instead of erroring as
-            // "both engines failed"; same mpv-first single-connection ordering as the preferred-engine path.
-            val localAudio = currentMetaSnapshot().isAudioItem
-            if (attachedSurface == null && !localAudio) return
-            android.util.Log.i(TAG, "HUD engine toggle: mpv → ExoPlayer")
-            // The same rule as the other direction: a catch-up archive has no Range support, so it restarts
-            // at its beginning. Handed an offset, ExoPlayer waited on it with one input buffer queued until
-            // its no-frame watchdog (12 s) restarted it at 0 — in software, on the TCL.
-            val pos = if (item.archiveThisItem) 0L else if (load.fileLoaded && _position.value > 0) _position.value else load.pendingSeekMs
-            // Carry the active subtitle across the switch: session externals are re-seeded into
-            // ExoPlayer by startExo — an active external is selected there by label, an embedded pick
-            // by its ordinal (via load.pendingExoSub).
-            val selSub = trackManager.subTrackList.value.firstOrNull { it.selected }
-            item.pendingExoExternalSelect = selSub?.let { s -> trackManager.sessionExternalSubs.firstOrNull { it.title == s.label } }
-            val carrySub = if (item.pendingExoExternalSelect == null) selSub else null
-            item.exoPrimaryThisItem = true
-            item.exoVodFallback = true
-            mpvFailureBeforeFallback = null
-            item.triedExoVodFallback = false
-            settingsBinder.itemEngine = tv.own.owntv.core.player.EnginePreference.EXO_FIRST // see the mpv branch above
-            loadGeneration++ // supersede mpv retry/watchdog work for this item
-            val gen = loadGeneration
-            watchdogs.cancelErrorAndVideoChecks()
-            load.expectingPlayback = false
-            _error.value = null
-            _buffering.value = true
-            load.currentHwdec = null // keep the mpv decode guard inert while ExoPlayer owns playback
-            load.pendingSeekMs = pos
-            load.pendingStartPaused = false
-            // Remember the choice for THIS item (like Live's compatibility mode remembers the channel).
-            scope.launch { vodEngineStore.pin(currentContentKey ?: url, tv.own.owntv.core.player.VodEnginePin.EXO) }
-            coreSession.mpvAsync {
-                with(coreSession) { stopWithStopClassification("manual engine toggle") }
-                setPropertyString("vo", "null")
-                runCatching { this.detachSurface() }; coreSession.mpvHasSurface = false
-                scope.launch {
-                    delay(DECODER_RELEASE_MS) // let mpv's MediaCodec finish releasing before ExoPlayer claims the decoder
-                    if (gen != loadGeneration) return@launch // superseded meanwhile
-                    if (localAudio) {
-                        startExo(url, pos, surface = null, sub = carrySub)
-                        return@launch
-                    }
-                    // Start Exo on a FRESH surface: attachSurface sees load.pendingExoStart and routes the
-                    // recreated surface straight into startExo (mpv never touches it).
-                    pendingUrl = url
-                    load.pendingExoSub = carrySub
-                    load.pendingExoStart = true
-                    _surfaceResetToken.value++
-                }
-            }
-        }
-    }
-
-    /**
-     * Where mpv should resume when an item is handed back to it (engine toggle or Exo fallback).
-     *
-     * Normally that's the current position. But a catch-up archive ([ItemState.archiveThisItem]) is served
-     * by the panel as a plain stream with no Range support, so re-opening it at an offset fails outright:
-     * the MOOV-AT-END watchdog aborts ("server lacks Range support") and the user gets a "failed on both
-     * engines" error for a programme mpv had been playing happily seconds earlier. Restarting the archive
-     * from the beginning actually plays — and for a "Watch from start" programme that's the intended
-     * position anyway.
-     */
-    private fun engineSwitchResumePos(): Long =
-        if (item.archiveThisItem) 0L
-        else if (_position.value > 0) _position.value
-        else load.pendingSeekMs
-
-    /** PixelCopy the live surface into a bitmap (shown during the swap), then run [block]. Best-effort:
-     *  on any failure or after a short timeout it proceeds with no freeze (no worse than a black flash). */
-    private fun captureFreezeThen(block: () -> Unit) {
-        val surface = attachedSurface
-        val w = surfaceW; val h = surfaceH
-        if (surface == null || w <= 0 || h <= 0) {
-            android.util.Log.w(TAG, "freeze-frame skipped: surface=${surface != null} size=${w}x$h sdk=${android.os.Build.VERSION.SDK_INT}")
-            block(); return
-        }
-        // PixelCopy scales into whatever destination it is given, and the frame is drawn with
-        // FillBounds over the same geometry, so a reduced capture looks the same. At 4K a full-size
-        // ARGB_8888 bitmap is ~33 MB allocated, copied and thrown away for a 250 ms placeholder that
-        // sits behind a decoder switch; capped at FREEZE_MAX_W it is under 4 MB.
-        val scale = minOf(1f, FREEZE_MAX_W.toFloat() / w)
-        val cw = (w * scale).toInt().coerceAtLeast(1)
-        val ch = (h * scale).toInt().coerceAtLeast(1)
-        val bmp = runCatching { createBitmap(cw, ch) }.getOrNull()
-        if (bmp == null) { android.util.Log.w(TAG, "freeze-frame skipped: bitmap alloc failed ${cw}x$ch"); block(); return }
-        var proceeded = false
-        val proceed = { if (!proceeded) { proceeded = true; block() } }
-        runCatching {
-            android.view.PixelCopy.request(surface, bmp, { result ->
-                android.util.Log.i(TAG, "freeze-frame PixelCopy result=$result (SUCCESS=${android.view.PixelCopy.SUCCESS})")
-                if (result == android.view.PixelCopy.SUCCESS) setFreezeFrame(bmp) else bmp.recycle()
-                proceed()
-            }, freezeHandler)
-        }.onFailure { runCatching { bmp.recycle() }; proceed() }
-        // Safety net: never block the handoff if PixelCopy doesn't call back.
-        freezeHandler.postDelayed({ proceed() }, 250)
-    }
-
-    /** Tear down the Exo handoff and give the surface back to mpv (does NOT reload — caller decides). */
-    private fun deactivateExo() {
-        if (!exoActive) return
-        exoActive = false
-        item.exoVodFallback = false
-        mpvFailureBeforeFallback = null
-        _engineChip.value = "MPV"
-        exoBridge.resetOnDeactivate()
-        setFreezeFrame(null)
-        exoEngine?.stop()
-        pendingImageSub = null
-        attachedSurface?.let(coreSession::reattachMpvSurface)
-    }
-
-    /** Hand playback back to mpv (image sub turned off, a text sub picked, or an Exo failure), resuming
-     *  the same item at its current position with subtitles off (or [thenSelectSid] applied after load). */
-    private fun revertToMpv(error: PlaybackFailure? = null, thenSelectSid: Int? = null) {
-        if (!exoActive) return
-        if (item.exoVodFallback) return // mpv already failed this item — never hand it back mid-fallback
-        val url = currentUrl ?: return
-        val pos = _position.value
-        deactivateExo() // releases Exo's codec
-        error?.let { toast(toastRenderer.render(it)) }
-        item.pendingSelectSid = thenSelectSid
-        trackManager.subTrackList.value = trackManager.subTrackList.value.map { it.copy(selected = thenSelectSid != null && it.mpvId == thenSelectSid) }
-        _buffering.value = true
-        scope.launch {
-            delay(DECODER_RELEASE_MS) // let ExoPlayer's MediaCodec finish releasing before mpv claims the decoder
-            if (currentUrl != url) return@launch // superseded (user zapped/backed out meanwhile)
-            forceSurfaceResetNextLoad = true // Exo left the surface dirty — mpv gets a fresh one
-            loadUrl(url, currentMetaSnapshot(), isLiveContent, pos, resetRetries = false)
-        }
-    }
+    fun toggleVodEngine() = engineSwitch.toggleVodEngine()
 
     private fun toast(message: String) {
         val epoch = toastEpoch.get()
@@ -1688,7 +1243,7 @@ class OwnTVPlayer(
             expectingPlayback = true,
             pendingSeekMs = startPositionMs,
         )
-        if (resetRetries) deactivateExo() // a brand-new item always plays on mpv (drops any Exo handoff)
+        if (resetRetries) exoHandoff.deactivateExo() // a brand-new item always plays on mpv (drops any Exo handoff)
         currentTitle = meta.title
         currentSubtitle = meta.subtitle
         currentYear = meta.year
@@ -1877,8 +1432,8 @@ class OwnTVPlayer(
                         }
                         val s = attachedSurface.takeUnless { localAudio }
                         if (s == null && !localAudio) return@launch
-                        startExo(url, startPositionMs, s, sub = null)
-                        if (startPaused) exoEngine?.pause()
+                        exoHandoff.startExo(url, startPositionMs, s, sub = null)
+                        if (startPaused) exoHandoff.exoEngine?.pause()
                     }
                 }
             } else if (needsFreshSurface) {
@@ -1887,8 +1442,8 @@ class OwnTVPlayer(
                 load.pendingExoStart = true
                 _surfaceResetToken.value++
             } else {
-                startExo(url, startPositionMs, surface, sub = null)
-                if (startPaused) exoEngine?.pause()
+                exoHandoff.startExo(url, startPositionMs, surface, sub = null)
+                if (startPaused) exoHandoff.exoEngine?.pause()
             }
             return
         }
@@ -1935,7 +1490,7 @@ class OwnTVPlayer(
             loadItem(queued, startPositionMs = 0)
             return
         }
-        if (exoActive) { exoEngine?.togglePlayPause(); return }
+        if (exoHandoff.exoActive) { exoHandoff.exoEngine?.togglePlayPause(); return }
         val url = currentUrl
         val now = android.os.SystemClock.elapsedRealtime()
         val pausedAt = load.pausedAtMs
@@ -1951,7 +1506,7 @@ class OwnTVPlayer(
     }
 
     fun seekBy(deltaMs: Long) {
-        if (exoActive) { exoEngine?.seekBy(deltaMs); return }
+        if (exoHandoff.exoActive) { exoHandoff.exoEngine?.seekBy(deltaMs); return }
         if (coreSession.initialized) coreSession.mpvAsync { command(arrayOf("seek", (deltaMs / 1000).toString(), "relative")) }
     }
 
@@ -1962,12 +1517,12 @@ class OwnTVPlayer(
      */
     fun seekTo(positionMs: Long) {
         if (isLiveContent) return
-        if (exoActive) { exoEngine?.seekTo(positionMs); return }
+        if (exoHandoff.exoActive) { exoHandoff.exoEngine?.seekTo(positionMs); return }
         if (coreSession.initialized) coreSession.mpvAsync { command(MpvLoadCommand.seekTo(positionMs.coerceAtLeast(0))) }
     }
 
     fun setSpeed(speed: Double) {
-        if (exoActive) exoEngine?.setSpeed(speed) else if (coreSession.initialized) coreSession.mpvAsync { setPropertyDouble("speed", speed) }
+        if (exoHandoff.exoActive) exoHandoff.exoEngine?.setSpeed(speed) else if (coreSession.initialized) coreSession.mpvAsync { setPropertyDouble("speed", speed) }
         _speed.value = speed
     }
 
@@ -2037,7 +1592,7 @@ class OwnTVPlayer(
     fun setVolume(percent: Int) {
         val v = percent.coerceIn(0, VolumeCurve.MAX_PERCENT)
         // mpv cubes its volume property; VolumeCurve hands it the value that gives ExoPlayer's loudness.
-        if (exoActive) exoEngine?.setVolume(v) else if (coreSession.initialized) coreSession.mpvAsync { setPropertyDouble("volume", VolumeCurve.mpvVolume(v)) }
+        if (exoHandoff.exoActive) exoHandoff.exoEngine?.setVolume(v) else if (coreSession.initialized) coreSession.mpvAsync { setPropertyDouble("volume", VolumeCurve.mpvVolume(v)) }
         _volume.value = v
         if (v > 0) preMuteVolume = v
     }
@@ -2118,7 +1673,7 @@ class OwnTVPlayer(
     fun stop() {
         localFiles.stop()
         clearToast()
-        deactivateExo() // give the surface back to mpv before tearing down
+        exoHandoff.deactivateExo() // give the surface back to mpv before tearing down
         load.pendingExoStart = false
         loadGeneration++ // cancels any queued-but-not-yet-executed load
         load.expectingPlayback = false
@@ -2234,13 +1789,10 @@ class OwnTVPlayer(
         localFiles.release()
         clearToast()
         coreSession.holdPlaybackLocks(false)
-        // Queued freeze-frame/PixelCopy callbacks must never fire after teardown (released surface/bitmap).
-        freezeHandler.removeCallbacksAndMessages(null)
+        exoHandoff.clearFreezeCallbacks()
         watchdogs.cancelErrorCheck()
         exoBridge.stopExoTick()
-        exoActive = false
-        exoEngine?.release()
-        exoEngine = null
+        exoHandoff.release()
         scope.cancel()
         coreSession.releaseCore()
     }
@@ -2261,13 +1813,13 @@ class OwnTVPlayer(
             pendingUrl = null
             load.pendingExoSub = null
             if (url != null) {
-                startExo(url, load.pendingSeekMs, surface, sub = sub)
-                if (load.pendingStartPaused) exoEngine?.pause()
+                exoHandoff.startExo(url, load.pendingSeekMs, surface, sub = sub)
+                if (load.pendingStartPaused) exoHandoff.exoEngine?.pause()
             }
             return
         }
         // ExoPlayer owns playback right now (ordinary Surface recreation) → give it the new surface.
-        if (exoActive) { exoEngine?.setSurface(surface); return }
+        if (exoHandoff.exoActive) { exoHandoff.exoEngine?.setSurface(surface); return }
         val pendingLoad = pendingUrl != null
         coreSession.attachSurface(surface, gen, pendingLoad)
         // Flush a load that was waiting for the surface (so video output inits correctly the first time).
@@ -2277,7 +1829,7 @@ class OwnTVPlayer(
     fun setSurfaceSize(width: Int, height: Int) {
         assertMainThread("setSurfaceSize") // surfaceW/H are plain fields, published to main-thread readers
         surfaceW = width; surfaceH = height // remembered for the freeze-frame PixelCopy at handoff time
-        if (exoActive) return // ExoPlayer scales to the surface itself; nothing to tell mpv
+        if (exoHandoff.exoActive) return // ExoPlayer scales to the surface itself; nothing to tell mpv
         coreSession.setSurfaceSize(width, height)
     }
 
@@ -2300,7 +1852,7 @@ class OwnTVPlayer(
         surfaceAttached = false
         attachedSurface = null
         coreSession.bumpSurfaceGeneration()
-        if (exoActive) { exoEngine?.setSurface(null); return }
+        if (exoHandoff.exoActive) { exoHandoff.exoEngine?.setSurface(null); return }
         coreSession.detachSurface()
     }
 
@@ -2314,7 +1866,7 @@ class OwnTVPlayer(
         // Deselect the video track as well as dropping the surface: without it ExoPlayer keeps decoding
         // frames into nothing, so Audio Mode cost the same power as watching (and its first-frame
         // watchdog would eventually declare the device unable to render video).
-        if (exoActive) { exoEngine?.setVideoTrackDisabled(true); exoEngine?.setSurface(null); return }
+        if (exoHandoff.exoActive) { exoHandoff.exoEngine?.setVideoTrackDisabled(true); exoHandoff.exoEngine?.setSurface(null); return }
         if (!coreSession.initialized) return
         coreSession.mpvAsync { setPropertyString("vid", "no") }
     }
@@ -2322,13 +1874,13 @@ class OwnTVPlayer(
     fun exitAudioOnly() {
         if (!_audioOnly.value) return
         _audioOnly.value = false
-        if (exoActive) {
+        if (exoHandoff.exoActive) {
             // Surface before track, always: leaving Audio Mode from the now-playing bar runs while the
             // full-screen SurfaceView is still unmounted, and re-enabling video with no surface makes
             // ExoPlayer build its decoder against a placeholder. The engine defers the re-enable to
             // whichever of these two arrives with a real surface (here, or the later attachSurface).
-            attachedSurface?.let { exoEngine?.setSurface(it) }
-            exoEngine?.setVideoTrackDisabled(false)
+            attachedSurface?.let { exoHandoff.exoEngine?.setSurface(it) }
+            exoHandoff.exoEngine?.setVideoTrackDisabled(false)
             return
         }
         if (!coreSession.initialized) return
@@ -2346,7 +1898,7 @@ class OwnTVPlayer(
 
     fun setBitrateTrackingEnabled(enabled: Boolean) {
         // Gated by the escape-hatch toggle: with it off, no throughput measuring ever starts.
-        exoEngine?.setBitrateTrackingEnabled(enabled && settingsBinder.measuredStreamStats)
+        exoHandoff.exoEngine?.setBitrateTrackingEnabled(enabled && settingsBinder.measuredStreamStats)
     }
 
     fun refreshStreamChips() = mpvStreamInfo.updateStreamChips()
@@ -2397,7 +1949,7 @@ class OwnTVPlayer(
     // --- mpv property callbacks (delivered on main thread via MpvCoreObservers) ---
     private fun onProperty(property: String, value: Long) {
         // mpv's stop() during a handoff to Exo fires stale events afterward that would overwrite state Exo already set.
-        if (exoActive) return
+        if (exoHandoff.exoActive) return
         when (property) {
             "time-pos" -> {
                 _position.value = value * 1000
@@ -2486,7 +2038,7 @@ class OwnTVPlayer(
         classifyResolution(width, height)
 
     private fun onProperty(property: String, value: Boolean) {
-        if (exoActive) return
+        if (exoHandoff.exoActive) return
         when (property) {
             "pause" -> {
                 _isPlaying.value = !value
@@ -2519,13 +2071,13 @@ class OwnTVPlayer(
         }
     }
     private fun onProperty(property: String, value: Double) {
-        if (exoActive) return
+        if (exoHandoff.exoActive) return
         if (property == "speed") _speed.value = value
         if (property == "container-fps" && value > 0) _videoFps.value = value.toFloat()
     }
 
     private fun onFileLoaded(gen: Int, opened: OpenedFile) {
-        if (exoActive) return
+        if (exoHandoff.exoActive) return
         // Opened for a load that has since been replaced or stopped: the newer load's state is not this file's.
         if (gen != loadGeneration) {
             android.util.Log.i(TAG, "FILE_LOADED for generation $gen, now $loadGeneration — ignored")
