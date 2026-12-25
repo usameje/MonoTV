@@ -99,7 +99,7 @@ open class MainActivity : ComponentActivity() {
     @Volatile
     private var startupSettled = false
 
-    private val player: tv.own.owntv.player.OwnTVPlayer by inject()
+    private val player: tv.own.owntv.player.PlaybackEngine by inject()
     private val engines: tv.own.owntv.player.PlaybackEngines by inject()
     private val visibility: tv.own.owntv.core.player.PlaybackVisibilityWatch by inject()
     private val handOff: tv.own.owntv.features.pip.AppHandOff by inject()

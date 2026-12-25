@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import android.content.Context
 import android.graphics.Bitmap
 import okhttp3.OkHttpClient
 import tv.own.owntv.core.files.AudioDetails
@@ -13,16 +14,27 @@ import tv.own.owntv.core.files.AudioTags
  * the user's proxy and DNS.
  */
 
-suspend fun OwnTVPlayer.audioTags(meta: MediaMeta): AudioTags? =
-    meta.localFile?.let { AudioDetails.tags(appContext, it) }
+suspend fun audioTags(context: Context, meta: MediaMeta): AudioTags? =
+    meta.localFile?.let { AudioDetails.tags(context, it) }
 
-suspend fun OwnTVPlayer.audioArtwork(meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): Bitmap? =
-    tags?.let { AudioDetails.artwork(appContext, it, meta.sidecar(meta.audioCoverFile), online, http) }
+suspend fun audioArtwork(context: Context, meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): Bitmap? =
+    tags?.let { AudioDetails.artwork(context, it, meta.sidecar(meta.audioCoverFile), online, http) }
 
-suspend fun OwnTVPlayer.audioLyrics(meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): AudioLyrics? {
+suspend fun audioLyrics(context: Context, meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): AudioLyrics? {
     val file = meta.localFile ?: return null
-    return tags?.let { AudioDetails.lyrics(appContext, file, it, meta.sidecar(meta.audioLyricsFile), online, http) }
+    return tags?.let { AudioDetails.lyrics(context, file, it, meta.sidecar(meta.audioLyricsFile), online, http) }
 }
+
+/** Temporary shim kept until Step 22 migrates mobile/. */
+suspend fun OwnTVPlayer.audioTags(meta: MediaMeta): AudioTags? = audioTags(appContext, meta)
+
+/** Temporary shim kept until Step 22 migrates mobile/. */
+suspend fun OwnTVPlayer.audioArtwork(meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): Bitmap? =
+    audioArtwork(appContext, meta, tags, online, http)
+
+/** Temporary shim kept until Step 22 migrates mobile/. */
+suspend fun OwnTVPlayer.audioLyrics(meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): AudioLyrics? =
+    audioLyrics(appContext, meta, tags, online, http)
 
 /** [location] readable on this device: itself, or a server file's local copy. */
 private suspend fun MediaMeta.sidecar(location: String?): String? =

@@ -37,6 +37,6 @@ class OneToastTest {
         assertTrue("key = received.apiKey" in sources.getValue("MetadataSettingsScreen.kt"))
         val introDb = sources.getValue("TheIntroDbSettingsScreen.kt")
         assertTrue("keyDraft = received.apiKey" in introDb && "showAccount = true" in introDb)
-        assertTrue("listOfNotNull(engineChip)" in sources.getValue("PlayerHud.kt"))
+        assertTrue("listOfNotNull(backendLabel)" in sources.getValue("PlayerHud.kt"))
     }
 }

@@ -12,7 +12,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.multiview.MultiviewState
 import tv.own.owntv.player.MediaKind
-import tv.own.owntv.player.MpvPlaybackEngine
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.ToastKind
 
@@ -38,8 +38,8 @@ internal interface ShellHostScope {
     /** The playlist filter's name, as the pill and the rail show it. */
     val playlistLabel: String
 
-    /** The one mpv engine wrapper: the audio bar, the HUD and the system's media session must share it. */
-    val mpvEngine: MpvPlaybackEngine
+    /** The primary playback engine: the audio bar, the HUD and the system's media session share it. */
+    val player: PlaybackEngine
 
     /** Audio Mode's now-playing bar for the shell's top cluster, or null outside Audio Mode. */
     val audioBarContent: (@Composable () -> Unit)?
@@ -72,7 +72,7 @@ internal class ShellOverlayState(
     private val playerModeState: State<PlayerMode>,
     private val playlistLabelState: State<String>,
     private val audioBackKeepsPlaying: State<Boolean>,
-    override val mpvEngine: MpvPlaybackEngine,
+    override val player: PlaybackEngine,
     val toast: InAppToastState,
 ) : ShellHostScope {
     val playerMode: PlayerMode get() = playerModeState.value

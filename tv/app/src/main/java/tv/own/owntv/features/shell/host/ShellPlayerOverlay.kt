@@ -44,9 +44,9 @@ import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.player.MiniPlayer
-import tv.own.owntv.player.MpvVideoSurface
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.PlayerHud
+import tv.own.owntv.player.PlayerVideoSurface
 import tv.own.owntv.player.alignment
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.components.ToastKind
@@ -73,10 +73,9 @@ internal fun BoxScope.ShellPlayerOverlay(
     val epgVm = koinViewModel<tv.own.owntv.features.epg.EpgViewModel>()
     val movieVm = koinViewModel<MovieViewModel>()
     val seriesVm = koinViewModel<SeriesViewModel>()
-    val player = koinInject<OwnTVPlayer>()
+    val player = state.player
     val channelVersions = koinInject<tv.own.owntv.core.live.ChannelVersions>()
     val settingsRepo = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-    val mpvEngine = state.mpvEngine
     val miniSizePct by settingsRepo.miniPlayerSizePct.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.player.MiniPlayerSize.DEFAULT)
     val miniPosName by settingsRepo.miniPlayerPosition.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.player.MiniPlayerPosition.DEFAULT.name)
     val miniPos = tv.own.owntv.core.player.MiniPlayerPosition.fromName(miniPosName)
@@ -94,21 +93,21 @@ internal fun BoxScope.ShellPlayerOverlay(
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
     val openingChannel by liveVm.openingChannel.collectAsStateWithLifecycle()
     // Whichever engine is on the speaker right now.
-    val dockedEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
+    val activeEngine: PlaybackEngine = if (liveOnExo) liveVm.previewEngine else player
     // Leaving the app while video plays can keep it going in a picture-in-picture window, which shows
     // the video alone. Coming back from the window always lands on full screen.
     val (inPip, pipSource) = tv.own.owntv.features.pip.rememberShellPictureInPicture(
         playerShown = playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI,
         multiview = state.multiview != null,
-        engine = dockedEngine,
-        videoAspect = if (liveOnExo) liveVm.previewEngine.videoAspect else player.videoAspect,
+        engine = activeEngine,
+        videoAspect = activeEngine.videoAspect,
         onReturnToApp = { if (playerMode == PlayerMode.MINI) playback.expandPlayer() },
     )
     val previousLiveChannel by liveVm.previousChannelTarget.collectAsStateWithLifecycle()
     // A catch-up archive programme is playing (Guide "Watch from start" or the Live TV catch-up picker)
     // rather than the live stream — the HUD swaps live-only controls for the VOD ones.
     val catchupActive by liveVm.catchupActive.collectAsStateWithLifecycle()
-    val vodExoActive by player.exoActiveState.collectAsStateWithLifecycle()
+    val vodAlternateActive by player.alternateBackendActive.collectAsStateWithLifecycle()
     // Auto frame rate: only ever applied to the FULL-SCREEN surface (never the mini-player or the
     // in-pane Live preview) — see FrameRateController.
     val autoFrameRateFilms by settingsRepo.autoFrameRateFilms.collectAsStateWithLifecycle(initialValue = false)
@@ -199,57 +198,39 @@ internal fun BoxScope.ShellPlayerOverlay(
                     .clip(RoundedCornerShape(14.dp)).background(Color.Black)
             }).then(pipSource),
         ) {
-            // "Promote Preview": a Live channel playing on ExoPlayer renders the ExoPlayer surface — in BOTH
+            // Single unified video surface: renders whichever PlaybackEngine owns playback in BOTH
             // full-screen AND the docked mini-player (same call site = the surface persists across dock/
-            // expand, so playback never blips). Everything else (mpv) renders mpv's surface.
-            if (liveOnExo) {
-                tv.own.owntv.player.ExoPreviewSurface(
-                    engine = liveVm.previewEngine, modifier = Modifier.fillMaxSize(),
-                    keepAwake = true, autoFrameRate = isFull && !inPip && autoFrameRateLive,
-                )
-            } else {
-                MpvVideoSurface(
-                    player = player, modifier = Modifier.fillMaxSize(),
-                    autoFrameRateFilms = isFull && !inPip && autoFrameRateFilms,
-                    autoFrameRateLive = isFull && !inPip && autoFrameRateLive,
-                    afrMatchResolution = afrMatchResolution, afrHoldSecs = afrPauseSecs,
-                )
-            }
+            // expand, so playback never blips). Subtitle overlays are mounted inside PlayerVideoSurface
+            // strictly when SubtitleOutput is non-None (keeping 4K direct scan-out intact).
+            PlayerVideoSurface(
+                engine = activeEngine,
+                modifier = Modifier.fillMaxSize(),
+                keepAwake = liveOnExo,
+                autoFrameRateFilms = isFull && !inPip && autoFrameRateFilms,
+                autoFrameRateLive = isFull && !inPip && autoFrameRateLive,
+                afrMatchResolution = afrMatchResolution,
+                afrHoldSecs = afrPauseSecs,
+                showSubtitles = !inPip,
+                // Tied to the chosen mini size, but nudged up and floored: a strictly proportional
+                // line would be unreadable in the smallest box.
+                subtitleSizeScale = if (isFull) 1f else {
+                    (tv.own.owntv.core.player.MiniPlayerSize.fraction(miniSizePct) * 1.5f).coerceIn(0.35f, 0.7f)
+                },
+            )
             // The item has no video track of its own (a radio channel, a music-only "movie"). Playing it is
             // correct — but a black screen with sound reads as a broken player, so name what is happening.
             // Read from whichever engine is on screen; only ever composed when there is no video to lose.
-            val audioOnlyMedia by if (liveOnExo) {
-                liveVm.previewEngine.audioOnlyMedia.collectAsStateWithLifecycle()
-            } else {
-                player.audioOnlyMedia.collectAsStateWithLifecycle()
-            }
+            val audioOnlyMedia by activeEngine.audioOnlyMedia.collectAsStateWithLifecycle()
             if (audioOnlyMedia && !inPip) {
                 tv.own.owntv.player.AudioOnlyBadge(modifier = Modifier.fillMaxSize(), compact = !isFull)
             }
-            // Direct render mode: mpv can't draw subtitles on the decoder-owned surface — the app does.
-            // Also drawn docked: the mini-player is a real watching mode for a subtitled film, and
-            // dropping the only line of dialogue there made subtitles look broken. Scaled to the box.
-            if (!liveOnExo && !inPip) {
-                tv.own.owntv.player.SubtitleOverlay(
-                    player = player, modifier = Modifier.fillMaxSize(),
-                    // Tied to the chosen mini size, but nudged up and floored: a strictly proportional
-                    // line would be unreadable in the smallest box.
-                    sizeScale = if (isFull) 1f else {
-                        (tv.own.owntv.core.player.MiniPlayerSize.fraction(miniSizePct) * 1.5f).coerceIn(0.35f, 0.7f)
-                    },
-                )
-            }
             // The switch for what is on screen: Live TV's for a channel, films and series' otherwise.
-            val afrLive = liveOnExo || player.isLiveContent
+            val afrLive = activeEngine.isLiveContent
             val autoFrameRate = if (afrLive) autoFrameRateLive else autoFrameRateFilms
             if (isFull && !inPip && !autoFrameRate && !afrPrompted) {
                 // Frame rate of whichever engine is on screen. On the mpv side this is what the direct
                 // path judders on; on Exo it now survives "Measured stream stats" being off.
-                val activeFps by if (liveOnExo) {
-                    liveVm.previewEngine.videoFps.collectAsStateWithLifecycle()
-                } else {
-                    player.videoFps.collectAsStateWithLifecycle()
-                }
+                val activeFps by activeEngine.videoFps.collectAsStateWithLifecycle()
                 tv.own.owntv.player.AutoFrameRatePrompt(
                     fps = activeFps,
                     afrEnabled = autoFrameRate,
@@ -268,7 +249,7 @@ internal fun BoxScope.ShellPlayerOverlay(
             if (isFull && !inPip) {
                 // Engine state still distinguishes the live edge from catch-up/archive playback for
                 // controls such as direct number tuning. It must not gate the physical CH keys below.
-                val isLiveStream = liveOnExo || player.isLiveContent
+                val isLiveStream = activeEngine.isLiveContent
                 // Dedicated CH+/CH- belong to a Live TV/catch-up player for its whole lifetime. Do not
                 // derive this callback from the active engine or current list readiness: both legitimately
                 // go through short false/empty windows during startup and ExoPlayer/mpv handoffs. Browse
@@ -314,8 +295,25 @@ internal fun BoxScope.ShellPlayerOverlay(
                         }
                     }
                 }
+                val canToggleLiveBackend = isTunedLive && (!timeshifted || onLocalCopy) && previewChannel?.drmConfig == null
+                val canToggleVodBackend = !isLiveStream && !isTunedLive
+                val backendToggleLabel = when {
+                    canToggleLiveBackend -> stringResource(if (!liveOnExo) R.string.player_engine_mpv else R.string.player_engine_exo)
+                    canToggleVodBackend -> stringResource(if (vodAlternateActive) R.string.player_engine_exo else R.string.player_engine_mpv)
+                    else -> null
+                }
+                val backendToggleActive = when {
+                    canToggleLiveBackend -> !liveOnExo
+                    canToggleVodBackend -> vodAlternateActive
+                    else -> false
+                }
+                val onToggleBackend: (() -> Unit)? = when {
+                    canToggleLiveBackend -> liveVm::toggleForceMpv
+                    canToggleVodBackend -> player::togglePlaybackBackend
+                    else -> null
+                }
                 PlayerHud(
-                    player = if (liveOnExo) liveVm.previewEngine else mpvEngine, // HUD drives the active engine
+                    player = activeEngine, // HUD drives the active engine
                     onBack = playback.exitPlayer,
                     onPip = playback.dockPlayer, // PiP/dock works for live on either engine now
                     onAudioMode = playback.toAudioMode,
@@ -378,25 +376,17 @@ internal fun BoxScope.ShellPlayerOverlay(
                     onTuneToNumber = if (tv.own.owntv.player.numberKeysTune(directTuneEnabled, playerRemoteOptions) && isTunedLive && isLiveStream && !timeshifted && previewChannel != null) liveVm::tuneByNumber else null,
                     directTuneContextKey = previewChannel?.id ?: 0L,
                     remoteOptions = playerRemoteOptions,
-                    // Show the ACTUAL running engine (mpv when pinned OR auto-fallen-back), not just the pin —
-                    // otherwise an auto-fallback to mpv still read "EXO". true = on mpv (pill shows MPV, teal).
-                    compatMode = if (isTunedLive) !liveOnExo else null,
-                    // Hidden while rewound into the archive (same `!timeshifted` rule direct
-                    // tune follows above): switching engine restarts the channel at the live edge, which
-                    // threw the user out of the rewind with the HUD still counting "behind live".
-                    // Also hidden for a protected channel: only ExoPlayer can license it, so the
-                    // toggle's other position is not a compatibility choice but a guaranteed failure.
-                    // A copy saved on this device is the exception: the other engine re-opens the same copy
-                    // at the same moment, so the rewind survives the switch.
-                    onToggleCompatMode = if (isTunedLive && (!timeshifted || onLocalCopy) && previewChannel?.drmConfig == null) liveVm::toggleForceMpv else null,
+                    // Live channel indicator so failure UI treats a live channel as live even before mpv opens it.
+                    isLiveChannel = isTunedLive,
+                    // Show the ACTUAL running backend (live compatibility toggle or VOD backend toggle),
+                    // hidden while rewound into a non-local archive or on DRM-protected live channels.
+                    backendToggleLabel = backendToggleLabel,
+                    backendToggleActive = backendToggleActive,
+                    onToggleBackend = onToggleBackend,
                     // A channel that failed on mpv is tuned afresh, ExoPlayer first; anything else retries its own engine.
                     onRetry = {
-                        if (!isTunedLive || !liveVm.retryAfterMpv()) (if (liveOnExo) liveVm.previewEngine else mpvEngine).retry()
+                        if (!isTunedLive || !liveVm.retryAfterMpv()) activeEngine.retry()
                     },
-                    // VOD engine toggle (movies/series only — live and catch-up channels keep their own
-                    // engine handling above): flip the current item between mpv and ExoPlayer.
-                    vodOnExo = if (!isLiveStream && !isTunedLive) vodExoActive else null,
-                    onToggleVodEngine = if (!isLiveStream && !isTunedLive) player::toggleVodEngine else null,
                     // ADD SUBTITLES entry: movies/episodes only, and only when the play path set an
                     // item context. Opens the OpenSubtitles search overlay below.
                     onSearchSubtitles = if (!isLiveStream && !isLiveChannel && subtitleContext != null) {
@@ -643,7 +633,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                 }
             } else if (!inPip) {
                 MiniPlayer(
-                    player = if (liveOnExo) liveVm.previewEngine else mpvEngine,
+                    player = activeEngine,
                     onExpand = playback.expandPlayer,
                     onClose = playback.exitPlayer,
                     onCycleSize = { scope.launch { settingsRepo.setMiniPlayerSizePct(tv.own.owntv.core.player.MiniPlayerSize.next(miniSizePct)) } },

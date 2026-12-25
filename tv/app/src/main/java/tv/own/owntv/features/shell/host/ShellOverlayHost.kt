@@ -43,8 +43,7 @@ import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.StagePlaylistMenu
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.features.update.UpdateStatusToast
-import tv.own.owntv.player.MpvPlaybackEngine
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
@@ -100,12 +99,11 @@ internal fun ShellOverlayHost(
         else -> playlists.firstOrNull { it.id == activePlaylistId }?.name ?: (sourceSummary ?: noSourceLabel)
     }
     val latestPlaylistLabel = rememberUpdatedState(playlistLabel)
-    val player = koinInject<OwnTVPlayer>()
-    val mpvEngine = remember(player) { MpvPlaybackEngine(player) }
+    val player = koinInject<PlaybackEngine>()
     val settingsRepo = koinInject<SettingsRepository>()
     val audioBackKeepsPlaying = settingsRepo.audioBackKeepsPlaying.collectAsStateWithLifecycle(initialValue = true)
     val toast = rememberInAppToast()
-    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel, audioBackKeepsPlaying, mpvEngine, toast) }
+    val state = remember { ShellOverlayState(shellVm.playerMode, latestPlaylistLabel, audioBackKeepsPlaying, player, toast) }
     // Registered before [content], so every handler the shell and its screens add wins over it.
     BackHandler(enabled = state.isHostOverlayActive) {
         when (state.backAction) {

@@ -263,7 +263,7 @@ internal fun HudDialogHost(
             }
             TrackDialog(
                 stringResource(R.string.player_audio_track), audioTracks,
-                onSelect = { player.selectAudio(it.mpvId); onDismissDialog() }, onOff = null,
+                onSelect = { player.selectAudio(it.id); onDismissDialog() }, onOff = null,
                 onDismiss = onDismissDialog,
                 // A/V-sync nudge wherever the engine can actually shift audio: mpv, VOD *and* live (a live
                 // stream can arrive with the provider's own drift baked in), on mpv and ExoPlayer alike.
@@ -286,7 +286,7 @@ internal fun HudDialogHost(
             val subDelay by player.subDelayMs.collectAsStateWithLifecycle()
             TrackDialog(
                 stringResource(R.string.player_subtitles), subTracks,
-                onSelect = { player.selectSubtitle(it.mpvId); onDismissDialog() },
+                onSelect = { player.selectSubtitle(it.id); onDismissDialog() },
                 onOff = { player.disableSubtitles(); onDismissDialog() },
                 onDismiss = onDismissDialog,
                 onSearchSubtitles = onSearchSubtitles?.let { open -> { onDismissDialog(); open() } },

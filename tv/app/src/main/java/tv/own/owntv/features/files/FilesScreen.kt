@@ -66,7 +66,7 @@ import tv.own.owntv.core.files.LocalFile
 import tv.own.owntv.core.files.LocalFileKind
 import tv.own.owntv.core.files.LocalFiles
 import tv.own.owntv.core.files.LocalFileProgressStore
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.core.files.labelRes
 import tv.own.owntv.core.player.ExternalPlayerLauncher
 import tv.own.owntv.core.settings.SettingsRepository
@@ -112,7 +112,7 @@ internal fun FilesScreen(
     onRestored: () -> Unit,
     onChildFocused: () -> Unit,
     onEntryHook: ((() -> Boolean)?) -> Unit,
-    player: OwnTVPlayer,
+    player: PlaybackEngine,
     onPlay: (FileListing, List<LocalFile>, LocalFile, Long, Long?) -> Unit,
     onPlayWebdav: (tv.own.owntv.core.download.DownloadServerProfile, FileListing, List<LocalFile>, LocalFile, Long, Long?) -> Unit,
     settings: SettingsRepository = koinInject(),

@@ -86,7 +86,7 @@ private val HudBody = StagePalette.Dark.body
 private enum class AudioTab { LYRICS, QUEUE, INFO }
 
 @Composable
-internal fun AudioPlayerHud(player: OwnTVPlayer, onMinimize: () -> Unit, onClose: () -> Unit) {
+internal fun AudioPlayerHud(player: PlaybackEngine, onMinimize: () -> Unit, onClose: () -> Unit) {
     val meta by player.currentMeta.collectAsStateWithLifecycle()
     val nav by player.nav.collectAsStateWithLifecycle()
     val queue by player.audioQueue.collectAsStateWithLifecycle()
@@ -95,7 +95,7 @@ internal fun AudioPlayerHud(player: OwnTVPlayer, onMinimize: () -> Unit, onClose
     val position by player.position.collectAsStateWithLifecycle()
     val duration by player.duration.collectAsStateWithLifecycle()
     val playing by player.isPlaying.collectAsStateWithLifecycle()
-    val engine by player.engineChip.collectAsStateWithLifecycle()
+    val engine by player.backendLabel.collectAsStateWithLifecycle()
     val failure by player.errorInfo.collectAsStateWithLifecycle()
     val speed by player.speed.collectAsStateWithLifecycle()
     val sleepTimer = koinInject<SleepTimer>()
@@ -109,15 +109,15 @@ internal fun AudioPlayerHud(player: OwnTVPlayer, onMinimize: () -> Unit, onClose
     val http = koinInject<okhttp3.OkHttpClient>()
     val tags by produceState<AudioTags?>(null, file) {
         value = null
-        value = player.audioTags(meta)
+        value = audioTags(context, meta)
     }
     val artwork by produceState<Bitmap?>(null, file, tags, onlineCovers) {
         value = null
-        value = player.audioArtwork(meta, tags, onlineCovers == true, http)
+        value = audioArtwork(context, meta, tags, onlineCovers == true, http)
     }
     val lyrics by produceState<AudioLyrics?>(null, file, tags, onlineLyrics) {
         value = null
-        value = player.audioLyrics(meta, tags, onlineLyrics == true, http)
+        value = audioLyrics(context, meta, tags, onlineLyrics == true, http)
     }
     val waveform by produceState(emptyList<Float>(), file) {
         value = emptyList()
@@ -222,7 +222,7 @@ internal fun AudioPlayerHud(player: OwnTVPlayer, onMinimize: () -> Unit, onClose
                                         Modifier.onFocusChanged { focused = it.isFocused }
                                             .clip(CircleShape).background(Color.White.copy(alpha = 0.92f))
                                             .then(if (focused) Modifier.border(2.dp, focusColor, CircleShape) else Modifier)
-                                            .clickable(onClick = player::toggleVodEngine).padding(horizontal = 10.dp, vertical = 4.dp),
+                                            .clickable(onClick = player::togglePlaybackBackend).padding(horizontal = 10.dp, vertical = 4.dp),
                                     ) { HudLabel(label, 10, color = Color(0xFF111111), weight = FontWeight.ExtraBold, letterSpacing = 0.8f) }
                                 }
                                 format?.let { AudioChip(it) }
@@ -377,7 +377,7 @@ internal fun AudioPlayerHud(player: OwnTVPlayer, onMinimize: () -> Unit, onClose
             HudDialog.SLEEP_TIMER -> SleepTimerDialog(sleepTimer, null) { dialog = HudDialog.NONE }
             HudDialog.AUDIO -> TrackDialog(
                 stringResource(R.string.player_audio_track), player.audioTracks(),
-                onSelect = { player.selectAudio(it.mpvId); dialog = HudDialog.NONE }, onOff = null,
+                onSelect = { player.selectAudio(it.id); dialog = HudDialog.NONE }, onOff = null,
                 onDismiss = { dialog = HudDialog.NONE },
             )
             else -> Unit

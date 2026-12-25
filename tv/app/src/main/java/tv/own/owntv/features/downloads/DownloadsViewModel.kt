@@ -34,7 +34,9 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.categorylock.PlayingFileCategory
 import tv.own.owntv.core.categorylock.anyLockSealed
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.MediaMeta
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.PlaybackRequest
 import tv.own.owntv.core.categorylock.FileCategories
 import tv.own.owntv.core.categorylock.PlaybackGate
 
@@ -50,7 +52,7 @@ class DownloadsViewModel(
     private val customize: CustomizationStore,
     private val settings: SettingsRepository,
     private val downloadManager: DownloadManager,
-    val player: OwnTVPlayer,
+    val player: PlaybackEngine,
     private val externalPlayerLauncher: tv.own.owntv.core.player.ExternalPlayerLauncher,
     private val subtitleController: tv.own.owntv.core.subtitles.SubtitleController,
     private val metadata: tv.own.owntv.core.metadata.MetadataRepository,
@@ -221,7 +223,14 @@ class DownloadsViewModel(
                 return@launch
             }
             playingFiles.started(path, (fileCategories.of(download) as? ItemCategory.Found)?.id)
-            player.play(path, title = download.title, isLive = false, startPositionMs = startPositionMs)
+            player.play(
+                PlaybackRequest(
+                    url = path,
+                    meta = MediaMeta(title = download.title),
+                    isLive = false,
+                    startPositionMs = startPositionMs,
+                ),
+            )
             setSubtitleContext(download, path)
         }
     }

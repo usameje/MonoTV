@@ -34,4 +34,4 @@ fun TrackOption.displayLabel(): String {
     return raw ?: language ?: fallback
 }
 
-private fun TrackOption.displayNumber(): Int = (typeIndex.takeIf { it >= 0 } ?: mpvId) + 1
+private fun TrackOption.displayNumber(): Int = (typeIndex.takeIf { it >= 0 } ?: id) + 1

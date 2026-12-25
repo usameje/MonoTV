@@ -1,8 +1,11 @@
 package tv.own.owntv.di
 
 import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.bind
 import org.koin.dsl.module
+import tv.own.owntv.player.LivePreviewEngine
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.livePreviewEngine
 import tv.own.owntv.player.ownTVPlayer
 
@@ -11,7 +14,8 @@ val playerModule = module {
     // Tails own-process logcat for MediaCodec/AudioTrack errors the engines can't expose.
     single { tv.own.owntv.player.PlayerDiagnostics() }
     // Both engines are built by core's shared builders (named arguments, one copy for both apps).
-    single { ownTVPlayer() }
+    // OwnTVPlayer is also bound as the default PlaybackEngine for VOD/local/session consumers.
+    single { ownTVPlayer() } bind PlaybackEngine::class
     // ExoPlayer engine for the fast Live preview pane (mpv stays the full/fullscreen player).
     single { livePreviewEngine(fastStart = true) }
     // Multiview's engines. The `single` above stays exactly what it was — the one long-lived engine
@@ -22,8 +26,9 @@ val playerModule = module {
     // the Multiview pool included, which the hand-kept list in MainActivity used to miss.
     single {
         tv.own.owntv.player.PlaybackEngines(
-            player = get(),
-            livePreview = get(),
+            context = androidContext(),
+            player = get<PlaybackEngine>(),
+            livePreview = get<LivePreviewEngine>(),
             pool = get(),
         )
     }
@@ -46,8 +51,8 @@ val playerModule = module {
     single { tv.own.owntv.player.SleepTimer(active = get<tv.own.owntv.player.PlaybackSession>().active, screenOff = get(), itemEnd = get<OwnTVPlayer>()) }
     // Bridges the playing item to the OpenSubtitles search. Bound here rather than with the rest of
     // the subtitle stack because it takes the player; it follows the engine to :player-core.
-    single { tv.own.owntv.core.subtitles.SubtitleController(get(), get(), get(), get()) }
+    single { tv.own.owntv.core.subtitles.SubtitleController(androidContext(), get(), get(), get(), get<PlaybackEngine>()) }
     // Skip intro & credits: reads the playing title from the subtitle context above (player, subtitles,
     // TheIntroDB repository, settings).
-    single { tv.own.owntv.player.SkipSegmentController(get(), get(), get(), get()) }
+    single { tv.own.owntv.player.SkipSegmentController(get<PlaybackEngine>(), get(), get(), get()) }
 }

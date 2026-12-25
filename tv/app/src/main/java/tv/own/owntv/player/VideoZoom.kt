@@ -14,11 +14,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Zoom/aspect sizing shared by both video surfaces: [MpvVideoSurface] (mpv / VOD / Live-on-mpv) and
- * [ExoPreviewSurface] (ExoPlayer live preview + promoted full-screen). The video engine always fills its
- * surface edge-to-edge, so zoom / letterbox / crop is done entirely by **sizing the surface view itself**
- * inside a clipped black box (the approach ExoPlayer/YouTube use). Identical math for both engines ⇒
- * identical zoom behavior whether a Live channel plays on ExoPlayer or mpv.
+ * Zoom/aspect sizing shared by every video surface via [PlayerVideoSurface]. The video engine always
+ * fills its surface edge-to-edge, so zoom / letterbox / crop is done entirely by **sizing the surface
+ * view itself** inside a clipped black box (the approach ExoPlayer/YouTube use). Identical math for
+ * every backend ⇒ identical zoom behavior across live and VOD playback.
  *
  * Must be called inside a [androidx.compose.foundation.layout.BoxWithConstraints] scope so the caller can
  * pass the incoming [maxWidth]/[maxHeight] (the on-screen container).
@@ -28,6 +27,69 @@ import androidx.compose.ui.unit.dp
  */
 private const val ZOOM_CROP_FACTOR = 1.2f
 
+internal sealed interface VideoBoxSpec {
+    data object FillMax : VideoBoxSpec
+    data class Aspect(val ratio: Float) : VideoBoxSpec
+    data class RequiredPx(val widthPx: Int, val heightPx: Int) : VideoBoxSpec
+    data class RequiredDp(val widthDp: Float, val heightDp: Float) : VideoBoxSpec
+    data class ClampedDp(val widthDp: Float, val heightDp: Float) : VideoBoxSpec
+}
+
+internal fun computeVideoZoomSpec(
+    zoom: ZoomMode,
+    aspect: Float?,
+    videoSize: Pair<Int, Int>?,
+    maxWidthDp: Float,
+    maxHeightDp: Float,
+): VideoBoxSpec {
+    if (aspect == null || aspect <= 0f) {
+        // No video dimensions yet — just fill the slot.
+        return VideoBoxSpec.FillMax
+    }
+    val containerAspect = maxWidthDp / maxHeightDp
+    return when (zoom) {
+        ZoomMode.STRETCH -> VideoBoxSpec.FillMax
+        ZoomMode.ORIGINAL -> {
+            if (videoSize != null && videoSize.first > 0 && videoSize.second > 0) {
+                VideoBoxSpec.RequiredPx(videoSize.first, videoSize.second)
+            } else {
+                VideoBoxSpec.Aspect(aspect)
+            }
+        }
+        ZoomMode.FILL -> {
+            val fitWidthDriven = aspect >= containerAspect
+            val fitW = if (fitWidthDriven) maxWidthDp else maxHeightDp * aspect
+            val fitH = if (fitWidthDriven) maxWidthDp / aspect else maxHeightDp
+            VideoBoxSpec.RequiredDp(fitW * ZOOM_CROP_FACTOR, fitH * ZOOM_CROP_FACTOR)
+        }
+        else -> {
+            val targetAspect = zoom.forcedAspect ?: aspect // FIT keeps the video aspect
+            val widthDriven = targetAspect >= containerAspect
+            if (widthDriven) {
+                VideoBoxSpec.ClampedDp(maxWidthDp, maxWidthDp / targetAspect)
+            } else {
+                VideoBoxSpec.ClampedDp(maxHeightDp * targetAspect, maxHeightDp)
+            }
+        }
+    }
+}
+
+internal fun computeVideoCenterCropSpec(
+    aspect: Float?,
+    maxWidthDp: Float,
+    maxHeightDp: Float,
+): VideoBoxSpec {
+    if (aspect == null || aspect <= 0f || maxWidthDp <= 0f || maxHeightDp <= 0f) {
+        return VideoBoxSpec.FillMax
+    }
+    val containerAspect = maxWidthDp / maxHeightDp
+    return if (aspect >= containerAspect) {
+        VideoBoxSpec.RequiredDp(maxHeightDp * aspect, maxHeightDp)
+    } else {
+        VideoBoxSpec.RequiredDp(maxWidthDp, maxWidthDp / aspect)
+    }
+}
+
 @Composable
 fun Modifier.videoZoom(
     zoom: ZoomMode,
@@ -35,55 +97,7 @@ fun Modifier.videoZoom(
     videoSize: Pair<Int, Int>?,
     maxWidth: Dp,
     maxHeight: Dp,
-): Modifier {
-    if (aspect == null || aspect <= 0f) {
-        // No video dimensions yet — just fill the slot.
-        return fillMaxSize()
-    }
-    val cw = maxWidth
-    val ch = maxHeight
-    val containerAspect = cw.value / ch.value
-    return when (zoom) {
-        ZoomMode.STRETCH -> fillMaxSize()
-        ZoomMode.ORIGINAL -> {
-            val vs = videoSize
-            if (vs != null && vs.first > 0 && vs.second > 0) {
-                // requiredSize (not size): native pixel dims can exceed the container (e.g. a 4K frame on
-                // a smaller output), and a plain size()/width()/height() modifier is clamped back down to
-                // the incoming BoxWithConstraints max — it can shrink a box but never grow one past the
-                // container. requiredSize ignores that ceiling so the view genuinely overflows and the
-                // parent's clipToBounds() does the cropping.
-                val density = LocalDensity.current
-                with(density) { requiredSize(vs.first.toDp(), vs.second.toDp()) }
-            } else {
-                aspectRatio(aspect)
-            }
-        }
-        ZoomMode.FILL -> {
-            // TV-style "zoom/crop": take the letterboxed FIT box, then scale it up by a fixed factor so
-            // it overflows the container on every side; the parent's clipToBounds() crops the excess.
-            // Always visible, even when the video's native aspect already matches the container's (unlike
-            // a plain aspect-correct "cover", which is a no-op in that case). requiredWidth/Height (not
-            // width/height): the whole point is to exceed the container, and plain width()/height() get
-            // silently clamped back to the incoming max constraint.
-            val fitWidthDriven = aspect >= containerAspect
-            val fitW = if (fitWidthDriven) cw.value else ch.value * aspect
-            val fitH = if (fitWidthDriven) cw.value / aspect else ch.value
-            requiredWidth((fitW * ZOOM_CROP_FACTOR).dp).requiredHeight((fitH * ZOOM_CROP_FACTOR).dp)
-        }
-        else -> {
-            // Target box aspect for the view; the surface stretches to fill it.
-            val targetAspect = zoom.forcedAspect ?: aspect // FIT keeps the video aspect
-            // contain: largest box of targetAspect fitting inside the container.
-            val widthDriven = targetAspect >= containerAspect
-            if (widthDriven) {
-                width(cw).height((cw.value / targetAspect).dp)
-            } else {
-                height(ch).width((ch.value * targetAspect).dp)
-            }
-        }
-    }
-}
+): Modifier = applyVideoBoxSpec(computeVideoZoomSpec(zoom, aspect, videoSize, maxWidth.value, maxHeight.value))
 
 /**
  * True full-bleed center-crop (`RESIZE_MODE_ZOOM` equivalent) that guarantees zero black
@@ -94,14 +108,21 @@ fun Modifier.videoCenterCrop(
     aspect: Float?,
     maxWidth: Dp,
     maxHeight: Dp,
-): Modifier {
-    if (aspect == null || aspect <= 0f || maxWidth.value <= 0f || maxHeight.value <= 0f) {
-        return fillMaxSize()
+): Modifier = applyVideoBoxSpec(computeVideoCenterCropSpec(aspect, maxWidth.value, maxHeight.value))
+
+@Composable
+private fun Modifier.applyVideoBoxSpec(spec: VideoBoxSpec): Modifier = when (spec) {
+    VideoBoxSpec.FillMax -> fillMaxSize()
+    is VideoBoxSpec.Aspect -> aspectRatio(spec.ratio)
+    is VideoBoxSpec.RequiredPx -> {
+        // requiredSize (not size): native pixel dims can exceed the container (e.g. a 4K frame on
+        // a smaller output), and a plain size()/width()/height() modifier is clamped back down to
+        // the incoming BoxWithConstraints max — it can shrink a box but never grow one past the
+        // container. requiredSize ignores that ceiling so the view genuinely overflows and the
+        // parent's clipToBounds() does the cropping.
+        val density = LocalDensity.current
+        with(density) { requiredSize(spec.widthPx.toDp(), spec.heightPx.toDp()) }
     }
-    val containerAspect = maxWidth.value / maxHeight.value
-    return if (aspect >= containerAspect) {
-        requiredWidth((maxHeight.value * aspect).dp).requiredHeight(maxHeight)
-    } else {
-        requiredWidth(maxWidth).requiredHeight((maxWidth.value / aspect).dp)
-    }
+    is VideoBoxSpec.RequiredDp -> requiredWidth(spec.widthDp.dp).requiredHeight(spec.heightDp.dp)
+    is VideoBoxSpec.ClampedDp -> width(spec.widthDp.dp).height(spec.heightDp.dp)
 }

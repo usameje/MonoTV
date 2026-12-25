@@ -87,8 +87,9 @@ internal fun BottomBar(
     jumpBackIsArchive: Boolean = false,
     liveProgrammes: List<LiveProgramme> = emptyList(),
     liveGaps: () -> List<LongRange> = { emptyList() },
-    compatMode: Boolean?, onToggleCompatMode: (() -> Unit)?,
-    vodOnExo: Boolean?, onToggleVodEngine: (() -> Unit)?,
+    backendToggleLabel: String?,
+    backendToggleActive: Boolean,
+    onToggleBackend: (() -> Unit)?,
     onInfo: (() -> Unit)? = null, infoOn: Boolean = false, onReport: (() -> Unit)? = null,
     favorite: Boolean = false, onToggleFavorite: (() -> Unit)? = null,
     onPreviousChannel: (() -> Unit)? = null,
@@ -214,21 +215,18 @@ internal fun BottomBar(
                 PlayerControl.clusterFor(tv = true, cluster = ControlCluster.TOOLS).forEach { control ->
                     when (control) {
                         PlayerControl.ENGINE -> {
-                            // Live "compatibility mode" (Live TV + channels opened from the Guide):
-                            // pin this channel to mpv. The pill shows the active engine and flips on
-                            // click (teal while pinned to mpv).
-                            if (onToggleCompatMode != null) {
-                                EngineToggle(label = stringResource(if (compatMode == true) R.string.player_engine_mpv else R.string.player_engine_exo), active = compatMode == true, toolLabel = stringResource(R.string.player_tool_engine)) { onToggleCompatMode() }
-                            }
-                            // VOD engine toggle (Movies/Series): flip THIS movie/episode between mpv
-                            // and ExoPlayer. The pill shows the active engine (teal while ExoPlayer
-                            // owns playback).
-                            if (onToggleVodEngine != null) {
-                                EngineToggle(label = stringResource(if (vodOnExo == true) R.string.player_engine_exo else R.string.player_engine_mpv), active = vodOnExo == true, toolLabel = stringResource(R.string.player_tool_engine)) { onToggleVodEngine() }
+                            // Unified backend toggle (live compatibility or VOD alternate backend).
+                            if (onToggleBackend != null && backendToggleLabel != null) {
+                                EngineToggle(
+                                    label = backendToggleLabel,
+                                    active = backendToggleActive,
+                                    toolLabel = stringResource(R.string.player_tool_engine),
+                                    onClick = onToggleBackend,
+                                )
                             }
                         }
                         // Aspect/zoom works in every mode now — direct mode resizes the surface view
-                        // itself (see MpvVideoSurface), GL mode scales internally.
+                        // itself (see PlayerVideoSurface), GL mode scales internally.
                         // A press steps to the next mode (named beside the label, so each press shows
                         // where it landed); OK held opens the whole list.
                         PlayerControl.ASPECT ->

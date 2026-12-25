@@ -94,7 +94,9 @@ import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.vod.mono.trimmedPosters
 import tv.own.owntv.features.vod.mono.vodCategoryLabels
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.MediaMeta
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.PlaybackRequest
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.live.CategoryNameSource
 import tv.own.owntv.core.live.LiveKey
@@ -121,7 +123,7 @@ class MovieViewModel(
     private val sourceDao: SourceDao,
     private val settings: SettingsRepository,
     private val customize: CustomizationStore,
-    private val player: OwnTVPlayer,
+    private val player: PlaybackEngine,
     private val downloadManager: DownloadManager,
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
     private val contentOrderDao: ContentOrderDao,
@@ -851,28 +853,32 @@ class MovieViewModel(
             Log.d(TAG, "play movieId=${movie.id} profile=$pid startPositionMs=$startPositionMs")
             val pinKey = tv.own.owntv.core.player.enginePinKey(movie.sourceId, "MOVIE", movie.remoteId)
             player.play(
-                playUrl,
-                title = movie.name,
-                year = movie.year?.toString(),
-                isLive = false,
-                startPositionMs = startPositionMs,
-                userAgent = sourceUa,
-                httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
-                vodEngineOverride = SourceOverrides.vodEngineOf(source),
-                drmConfig = movie.drmConfig,
-                manifestType = movie.manifestType,
-                // Engine pins key on this, not on playUrl (a Stalker playUrl is minted per play).
-                contentKey = pinKey,
-                // A Stalker create_link URL dies before a long film ends; give the player a way to
-                // mint a fresh one instead of retrying the expired link. Null for M3U/Xtream, which also
-                // clears any provider the previous item left on the player.
-                reconnectProvider = if (streamUrlResolver.needsResolve(source)) {
-                    tv.own.owntv.core.stalker.ReconnectUrlProvider {
-                        runCatching { streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true, movieId = movie.remoteId) }
-                            .onFailure { Log.w(TAG, "stalker VOD reconnect resolve failed movieId=${movie.id}", it) }
-                            .getOrNull()
-                    }
-                } else null,
+                PlaybackRequest(
+                    url = playUrl,
+                    meta = MediaMeta(
+                        title = movie.name,
+                        year = movie.year?.toString(),
+                        // Engine pins key on this, not on playUrl (a Stalker playUrl is minted per play).
+                        contentKey = pinKey,
+                    ),
+                    isLive = false,
+                    startPositionMs = startPositionMs,
+                    userAgent = sourceUa,
+                    httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
+                    backendOverride = SourceOverrides.vodEngineOf(source),
+                    drmConfig = movie.drmConfig,
+                    manifestType = movie.manifestType,
+                    // A Stalker create_link URL dies before a long film ends; give the player a way to
+                    // mint a fresh one instead of retrying the expired link. Null for M3U/Xtream, which also
+                    // clears any provider the previous item left on the player.
+                    reconnectProvider = if (streamUrlResolver.needsResolve(source)) {
+                        tv.own.owntv.core.stalker.ReconnectUrlProvider {
+                            runCatching { streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true, movieId = movie.remoteId) }
+                                .onFailure { Log.w(TAG, "stalker VOD reconnect resolve failed movieId=${movie.id}", it) }
+                                .getOrNull()
+                        }
+                    } else null,
+                ),
             )
             _playingMovie.value = movie
             playingRef = pid?.let { PlayingRef(movie, it, pinKey) }

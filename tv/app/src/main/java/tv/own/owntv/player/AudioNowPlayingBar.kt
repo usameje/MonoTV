@@ -59,6 +59,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
@@ -112,8 +113,6 @@ import tv.own.owntv.ui.theme.animationsOn
 @Composable
 fun AudioNowPlayingBar(
     player: PlaybackEngine,
-    /** The mpv player behind [player], which reads tags and cover art; null while ExoPlayer plays. */
-    tagSource: OwnTVPlayer?,
     isLive: Boolean,
     canPrev: Boolean,
     canNext: Boolean,
@@ -136,14 +135,15 @@ fun AudioNowPlayingBar(
     val volume by player.volume.collectAsStateWithLifecycle()
     val audioFile = meta.localFile?.takeIf { meta.kind == MediaKind.AUDIO }
     val localAudio = audioFile != null
+    val context = LocalContext.current
     val http = koinInject<okhttp3.OkHttpClient>()
     val onlineCovers by koinInject<SettingsRepository>().onlineCovers.collectAsStateWithLifecycle(null)
     val details by produceState<AudioTags?>(null, audioFile) {
-        value = tagSource?.audioTags(meta)
+        value = audioTags(context, meta)
     }
     val artwork by produceState<Bitmap?>(null, audioFile, details, onlineCovers) {
         value = null
-        value = tagSource?.audioArtwork(meta, details, onlineCovers == true, http)
+        value = audioArtwork(context, meta, details, onlineCovers == true, http)
     }
     val palette = LocalStagePalette.current
     val muted = volume <= 0

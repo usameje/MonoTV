@@ -30,7 +30,7 @@ import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.host.ShellHostScope
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.playLocalFiles
 
 /**
@@ -252,7 +252,7 @@ internal fun ShellContent(
     detailsFullBleed: Boolean = false,
 ) = with(state) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val player = koinInject<OwnTVPlayer>()
+    val player = koinInject<PlaybackEngine>()
     val remoteFiles = koinInject<tv.own.owntv.core.files.RemoteFiles>()
     val gate = koinInject<tv.own.owntv.core.categorylock.PlaybackGate>()
     val fileCategories = koinInject<tv.own.owntv.core.categorylock.FileCategories>()

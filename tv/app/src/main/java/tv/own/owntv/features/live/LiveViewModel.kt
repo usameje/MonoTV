@@ -1420,7 +1420,7 @@ class LiveViewModel(
         viewModelScope.launch { _previewChannel.whileSealed(sealedCategoryIds) { it.categoryId }.collect { if (_previewChannel.value?.id == it.id) stopPreview() } }
         viewModelScope.launch {
             livePreviewAudio.collect { on ->
-                if (!liveOnExo.value && previewEngine.currentUrl != null) previewEngine.setMuted(!on)
+                if (!liveOnExo.value && previewEngine.currentMediaUrl != null) previewEngine.setMuted(!on)
             }
         }
         viewModelScope.launch { player.archiveEnded.collect { continueAfterCatchup() } }
@@ -1934,11 +1934,22 @@ class LiveViewModel(
             // Keyed on the channel's archive, not the time-specific URL; a Stalker archive gets a
             // fresh create_link on Retry.
             player.play(
-                url, title = ch.name, subtitle = programme.title, logoUrl = ch.displayLogoUrl, isLive = false, isArchive = true,
-                userAgent = sourceUa, httpHeaders = headersFor(ch), contentKey = tv.own.owntv.core.player.catchupPinKey(ch),
-                reconnectProvider = archiveUrls.reconnectFor(ch, programme),
-                vodEngineOverride = liveOverride,
-                programmeLengthMs = (programme.stopMs - programme.startMs).takeIf { it > 0 },
+                tv.own.owntv.player.PlaybackRequest(
+                    url = url,
+                    meta = tv.own.owntv.player.MediaMeta(
+                        title = ch.name,
+                        subtitle = programme.title,
+                        logoUrl = ch.displayLogoUrl,
+                        contentKey = tv.own.owntv.core.player.catchupPinKey(ch),
+                        programmeLengthMs = (programme.stopMs - programme.startMs).takeIf { it > 0 },
+                    ),
+                    isLive = false,
+                    isArchive = true,
+                    userAgent = sourceUa,
+                    httpHeaders = headersFor(ch),
+                    reconnectProvider = archiveUrls.reconnectFor(ch, programme),
+                    backendOverride = liveOverride,
+                ),
             )
             // The picture is this programme's own airtime, not the present — drive the "watching" clock
             // from its start, exactly as the rewind path does from the archive's start. The offset stays
@@ -1956,7 +1967,7 @@ class LiveViewModel(
      * same switch that carries a series from one episode to the next). Continue down the guide instead
      * of leaving the black screen a finished archive used to leave.
      *
-     * The player raises [OwnTVPlayer.archiveEnded] because it cannot know what "next" is — that lives
+     * The player raises [tv.own.owntv.player.PlaybackEngine.archiveEnded] because it cannot know what "next" is — that lives
      * in the guide. [CatchupContinue] decides between the next programme, the live stream and stopping;
      * everything here is the lookup.
      *
@@ -1983,7 +1994,7 @@ class LiveViewModel(
     }
 
     /**
-     * The archive on screen stopped arriving ([OwnTVPlayer.archiveStalled]). A replay of a programme
+     * The archive on screen stopped arriving ([tv.own.owntv.player.PlaybackEngine.archiveStalled]). A replay of a programme
      * still on air, or a rewind close to now, goes live instead of freezing; anything else stays with
      * the player's own recovery. The rule is core's [CatchupContinue.liveAfterStall].
      */
@@ -2135,16 +2146,20 @@ class LiveViewModel(
         tuned(ch)
         clearLiveOnExo() // archive starts on ExoPlayer by default (Live TV engine preference) with mpv fallback
         player.play(
-            url = archive.url,
-            title = ch.name,
-            logoUrl = ch.displayLogoUrl,
-            isArchive = true,
-            userAgent = sourceUa,
-            httpHeaders = headersFor(ch),
-            rewindStartMs = archive.startMs,
-            contentKey = tv.own.owntv.core.player.catchupPinKey(ch),
-            reconnectProvider = archive.reconnect,
-            vodEngineOverride = liveOverride,
+            tv.own.owntv.player.PlaybackRequest(
+                url = archive.url,
+                meta = tv.own.owntv.player.MediaMeta(
+                    title = ch.name,
+                    logoUrl = ch.displayLogoUrl,
+                    contentKey = tv.own.owntv.core.player.catchupPinKey(ch),
+                    rewindStartMs = archive.startMs,
+                ),
+                isArchive = true,
+                userAgent = sourceUa,
+                httpHeaders = headersFor(ch),
+                reconnectProvider = archive.reconnect,
+                backendOverride = liveOverride,
+            ),
         )
         return archive.startMs
     }

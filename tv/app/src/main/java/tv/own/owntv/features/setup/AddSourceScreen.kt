@@ -222,9 +222,7 @@ fun AddSourceScreen(
     // the provider's connections straight back instead of leaving them held.
     var measureJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val connectionLimits: tv.own.owntv.core.live.ConnectionLimits = koinInject()
-    val player: tv.own.owntv.player.OwnTVPlayer = koinInject()
-    val livePreview: tv.own.owntv.player.LivePreviewEngine = koinInject()
-    val enginePool: tv.own.owntv.player.LiveEnginePool = koinInject()
+    val engines: tv.own.owntv.player.PlaybackEngines = koinInject()
 
     fun formSource(): SourceEntity {
         fun opt(value: String) = value.trim().takeIf { it.isNotBlank() }
@@ -285,9 +283,7 @@ fun AddSourceScreen(
         val label = name.ifBlank { source.url }
         measureJob?.cancel()
         measureJob = scope.launch {
-            runCatching { player.stop() }
-            runCatching { livePreview.stop() }
-            runCatching { enginePool.releaseAll() }
+            runCatching { engines.stopAll() }
             sourceTest = SourceTestUi.Measuring(label, tv.own.owntv.core.live.ProbeProgress(1, 1, tv.own.owntv.core.live.MAX_PROBE_STREAMS))
             val limit = connectionLimits.measureAndStore(source, force = true) { progress ->
                 if (sourceTest is SourceTestUi.Measuring) sourceTest = SourceTestUi.Measuring(label, progress)

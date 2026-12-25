@@ -97,9 +97,7 @@ class SettingsViewModel(
     private val connectionLimits: tv.own.owntv.core.live.ConnectionLimits,
     // The measurement opens streams, so whatever is playing has to stop first — on a
     // single-connection account the measurement IS the thing that cuts the picture off.
-    private val player: tv.own.owntv.player.OwnTVPlayer,
-    private val livePreview: tv.own.owntv.player.LivePreviewEngine,
-    private val enginePool: tv.own.owntv.player.LiveEnginePool,
+    private val engines: tv.own.owntv.player.PlaybackEngines,
     // Adding a playlist is core's sequence, not a copy of it — see [importState].
     private val importer: SourceImporter,
     private val sourceEditor: SourceEditor,
@@ -1220,9 +1218,7 @@ class SettingsViewModel(
 
     /** Every engine that could be holding one of this provider's connections. */
     private fun stopAllPlayback() {
-        runCatching { player.stop() }
-        runCatching { livePreview.stop() }
-        runCatching { enginePool.releaseAll() }
+        runCatching { engines.stopAll() }
     }
 
     fun dismissSourceTest() {
