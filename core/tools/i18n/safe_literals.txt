@@ -7568,6 +7568,7 @@
 2	technical	player-core/src/main/java/tv/own/owntv/player/LiveHttpStack.kt	User-Agent
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveHttpStack.kt	X-Cache
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveHttpStack.kt	age=${response.header("Age").orEmpty()} retryAfter=${response.header("Retry-After").orEmpty()}
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveHttpStack.kt	body="$failureText"
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveHttpStack.kt	connection pool evict failed: ${it.javaClass.simpleName}
 2	technical	player-core/src/main/java/tv/own/owntv/player/LiveHttpStack.kt	elapsedMs=${android.os.SystemClock.elapsedRealtime() - startedAt}
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveHttpStack.kt	fixed file instead of a stream: same as another channel=${if (verdict == SharedClips.Verdict.SHARED) "yes" else "no"}
