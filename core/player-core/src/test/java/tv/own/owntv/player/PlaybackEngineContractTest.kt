@@ -1,12 +1,18 @@
 package tv.own.owntv.player
 
 import android.content.ComponentCallbacks2
+import android.graphics.SurfaceTexture
+import android.view.Surface
 import androidx.media3.common.text.Cue
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,8 +98,6 @@ class PlaybackEngineContractTest {
         assertEquals(PlaybackState.IDLE, engine.playbackState.value)
         assertEquals(SubtitleOutput.None, engine.subtitleOutput.value)
         assertEquals("MPV", engine.backendLabel.value)
-        @Suppress("DEPRECATION")
-        assertEquals("MPV", engine.engineChip.value)
         assertTrue(engine.audioDelayAvailable())
         assertFalse(engine.canTogglePlaybackBackend())
 
@@ -151,14 +155,6 @@ class PlaybackEngineContractTest {
         engine.abandon("ladder gave up")
         h.settle()
         assertEquals(PlaybackState.ERROR, engine.playbackState.value)
-
-        // Legacy forwarding wrapper delegates to OwnTVPlayer's PlaybackEngine implementation.
-        @Suppress("DEPRECATION")
-        val wrapped: PlaybackEngine = MpvPlaybackEngine(h.player)
-        assertEquals(engine.backendLabel.value, wrapped.backendLabel.value)
-        assertEquals(engine.playbackState.value, wrapped.playbackState.value)
-        assertEquals(engine.subtitleOutput.value, wrapped.subtitleOutput.value)
-        assertTrue(wrapped.audioDelayAvailable())
     }
 
     @Test
@@ -205,8 +201,6 @@ class PlaybackEngineContractTest {
             assertEquals(PlaybackState.IDLE, engine.playbackState.value)
             assertEquals(SubtitleOutput.None, engine.subtitleOutput.value)
             assertEquals("EXO", engine.backendLabel.value)
-            @Suppress("DEPRECATION")
-            assertEquals("EXO", engine.engineChip.value)
             assertTrue(engine.isLiveContent)
             assertFalse(engine.hasActiveStream)
             assertFalse(engine.canTogglePlaybackBackend())
@@ -271,11 +265,93 @@ class PlaybackEngineContractTest {
     }
 
     @Test
-    @Suppress("DEPRECATION")
-    fun `TrackOption id and deprecated mpvId alias agree`() {
+    fun `TrackOption exposes engine-agnostic id`() {
         val track = TrackOption(label = "English", id = 7, selected = true, lang = "en")
         assertEquals(7, track.id)
-        assertEquals(7, track.mpvId)
+    }
+
+    @Test
+    fun `detachSurface ignores stale surface after incoming surface handover on both engines`() {
+        val tex1 = SurfaceTexture(1)
+        val tex2 = SurfaceTexture(2)
+        val outgoing = Surface(tex1)
+        val incoming = Surface(tex2)
+        try {
+            // OwnTVPlayer: outgoing view detaching after incoming attached must keep incoming attached.
+            val h = MpvHarness()
+            val ownEngine: PlaybackEngine = h.player
+            ownEngine.attachSurface(outgoing)
+            assertTrue(ownEngine.hasAttachedSurface)
+            ownEngine.attachSurface(incoming)
+            assertTrue(ownEngine.hasAttachedSurface)
+            ownEngine.detachSurface(outgoing)
+            assertTrue("Stale surface detach must not clear incoming OwnTVPlayer surface", ownEngine.hasAttachedSurface)
+            ownEngine.detachSurface(incoming)
+            assertFalse("Matching surface detach must clear OwnTVPlayer surface", ownEngine.hasAttachedSurface)
+
+            // LivePreviewEngine: same specific-surface identity guard across multi-view handover.
+            val app = RuntimeEnvironment.getApplication()
+            val settings = SettingsRepository(app, LocaleStore.from(app))
+            val live = LivePreviewEngine(
+                context = app,
+                streamingHttp = StreamingHttpClient(OkHttpClient()),
+                diagnostics = quietDiagnostics(),
+                settings = settings,
+                connectivity = ConnectivityObserver(app),
+                playbackPrefs = PlaybackPrefsStore(inert(), settings, inert()),
+            )
+            try {
+                val liveEngine: PlaybackEngine = live
+                liveEngine.attachSurface(outgoing)
+                assertTrue(liveEngine.hasAttachedSurface)
+                liveEngine.attachSurface(incoming)
+                assertTrue(liveEngine.hasAttachedSurface)
+                liveEngine.detachSurface(outgoing)
+                assertTrue("Stale surface detach must not clear incoming LivePreviewEngine surface", liveEngine.hasAttachedSurface)
+                liveEngine.detachSurface(incoming)
+                assertFalse("Matching surface detach must clear LivePreviewEngine surface", liveEngine.hasAttachedSurface)
+            } finally {
+                live.release()
+            }
+        } finally {
+            outgoing.release()
+            incoming.release()
+            tex1.release()
+            tex2.release()
+        }
+    }
+
+    @Test
+    fun `LiveEnginePool peek returns PlaybackEngine and AudioNowPlaying helpers work with Context`() = runBlocking {
+        val app = RuntimeEnvironment.getApplication()
+        val settings = SettingsRepository(app, LocaleStore.from(app))
+        val pool = LiveEnginePool {
+            LivePreviewEngine(
+                context = app,
+                streamingHttp = StreamingHttpClient(OkHttpClient()),
+                diagnostics = quietDiagnostics(),
+                settings = settings,
+                connectivity = ConnectivityObserver(app),
+                playbackPrefs = PlaybackPrefsStore(inert(), settings, inert()),
+            )
+        }
+        try {
+            assertNull(pool.peek(0))
+            val created: PlaybackEngine = pool.engineFor(0)
+            val peeked: PlaybackEngine? = pool.peek(0)
+            assertNotNull(peeked)
+            assertSame(created, peeked)
+            pool.release(0)
+            assertNull(pool.peek(0))
+        } finally {
+            pool.releaseAll()
+        }
+
+        val http = OkHttpClient()
+        val emptyMeta = MediaMeta(title = "Stream")
+        assertNull(audioTags(app, emptyMeta))
+        assertNull(audioArtwork(app, emptyMeta, tags = null, online = false, http = http))
+        assertNull(audioLyrics(app, emptyMeta, tags = null, online = false, http = http))
     }
 
     private class RecordingEngine : PlaybackEngine {

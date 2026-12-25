@@ -34,12 +34,6 @@ class PlaybackEngines(
     private val livePreview: PlaybackEngine,
     private val pool: LiveEnginePool,
 ) {
-    constructor(
-        player: OwnTVPlayer,
-        livePreview: LivePreviewEngine,
-        pool: LiveEnginePool,
-    ) : this(player.appContext, player, livePreview, pool)
-
     /** How hard the OS is squeezing, from an `onTrimMemory` level. */
     enum class Pressure { NONE, LOW, CRITICAL }
 

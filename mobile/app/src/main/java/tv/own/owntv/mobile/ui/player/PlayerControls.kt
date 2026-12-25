@@ -59,7 +59,6 @@ import tv.own.owntv.mobile.ui.theme.MobileDimens
 import tv.own.owntv.mobile.ui.theme.SquircleShape
 import tv.own.owntv.player.LiveProgramme
 import tv.own.owntv.player.PlaybackEngine
-import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.SleepTimer
 import tv.own.owntv.player.isUltraHd
 import org.koin.compose.koinInject
@@ -80,14 +79,7 @@ enum class PlayerSheet {
  */
 @Composable
 fun PlayerControls(
-    player: OwnTVPlayer,
-    /**
-     * The engine actually holding the stream, which on live is now either one.
-     *
-     * Everything the bar READS comes from here; `player` stays only for the two things that are mpv's
-     * alone. Without this the HUD read a stopped mpv while ExoPlayer played: the title line said MPV
-     * beside a button saying EXO, and the play/pause glyph showed "paused" over a moving picture.
-     */
+    /** The engine actually holding the stream. */
     engine: PlaybackEngine,
     title: String,
     subtitle: String?,
@@ -244,10 +236,9 @@ fun PlayerControls(
                             gaps = liveGaps,
                         )
                     } else {
-                        SeekBar(player, gestureScrubMs)
+                        SeekBar(engine, gestureScrubMs)
                     }
                     ToolBar(
-                        player = player,
                         engine = engine,
                         isLive = isLive,
                         goLive = if (isLive && behindLive) onGoLive else null,
@@ -290,7 +281,7 @@ private fun TopRow(
     onLock: () -> Unit,
     matchLine: (@Composable () -> Unit)? = null,
 ) {
-    val engine by player.engineChip.collectAsStateWithLifecycle()
+    val engine by player.backendLabel.collectAsStateWithLifecycle()
     val resolution by player.videoRes.collectAsStateWithLifecycle()
     val meta by player.currentMeta.collectAsStateWithLifecycle()
     // Films and series: the title art in place of the name, once it has arrived and loaded. Drawn as it
@@ -454,7 +445,7 @@ private fun RoundControl(
  * bubble in the same place — [gestureDeltaMs] is the gesture's running total, still unapplied.
  */
 @Composable
-private fun SeekBar(player: OwnTVPlayer, gestureDeltaMs: Long?) {
+private fun SeekBar(player: PlaybackEngine, gestureDeltaMs: Long?) {
     val position by player.position.collectAsStateWithLifecycle()
     val duration by player.duration.collectAsStateWithLifecycle()
     val buffered by player.bufferedMs.collectAsStateWithLifecycle()
@@ -545,8 +536,6 @@ private fun LiveBar(
  */
 @Composable
 private fun ToolBar(
-    player: OwnTVPlayer,
-    /** Read state from here; `player` is used only for the VOD engine toggle, which is mpv's own. */
     engine: PlaybackEngine,
     isLive: Boolean,
     /** The way back to the live edge, or null when the picture is already there. */
@@ -583,7 +572,7 @@ private fun ToolBar(
     // Only whether one runs: the countdown ticks every second, and the bar must not redraw with it.
     val sleepLeft = sleepTimer.remainingMs.collectAsStateWithLifecycle()
     val sleepRunning by remember { derivedStateOf { sleepLeft.value != null } }
-    val engineName by engine.engineChip.collectAsStateWithLifecycle()
+    val engineName by engine.backendLabel.collectAsStateWithLifecycle()
     val qualities by engine.videoQualities.collectAsStateWithLifecycle()
     val qualityPick by engine.videoQualityPick.collectAsStateWithLifecycle()
     // The engine chip in the title line is small and easy to miss, so the swap says which engine it
@@ -698,7 +687,7 @@ private fun ToolBar(
                     icon = MobileIcons.SwapHoriz,
                     onClick = {
                         onToast(if (engineName == EXO) switchedToMpv else switchedToExo)
-                        player.toggleVodEngine()
+                        engine.togglePlaybackBackend()
                     },
                 )
             }

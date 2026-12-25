@@ -224,7 +224,7 @@ private fun SubtitleSheet(
                 val label = track.displayLabel()
                 StageMenuItem(
                     if (track.image) stringResource(R.string.player_image_track, label) else label,
-                    onClick = { player.selectSubtitle(track.mpvId); onDismiss() },
+                    onClick = { player.selectSubtitle(track.id); onDismiss() },
                     checked = track.selected,
                 )
             }
@@ -306,7 +306,7 @@ private fun AudioSheet(player: PlaybackEngine, onDismiss: () -> Unit) {
             tracks.forEach { track ->
                 StageMenuItem(
                     track.displayLabel(),
-                    onClick = { player.selectAudio(track.mpvId); onDismiss() },
+                    onClick = { player.selectAudio(track.id); onDismiss() },
                     checked = track.selected,
                 )
             }

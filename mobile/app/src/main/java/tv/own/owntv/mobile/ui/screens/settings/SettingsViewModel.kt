@@ -96,9 +96,7 @@ class SettingsViewModel(
     private val connectionLimits: tv.own.owntv.core.live.ConnectionLimits,
     // Measuring opens streams, so whatever is playing has to stop first — on a single-connection
     // account the measurement IS the thing that cuts the picture off.
-    private val player: tv.own.owntv.player.OwnTVPlayer,
-    private val livePreview: tv.own.owntv.player.LivePreviewEngine,
-    private val enginePool: tv.own.owntv.player.LiveEnginePool,
+    private val engines: tv.own.owntv.player.PlaybackEngines,
     private val sourceEditor: SourceEditor,
 ) : ViewModel() {
 
@@ -369,9 +367,7 @@ class SettingsViewModel(
     fun retestSource(source: SourceEntity) {
         measureJob?.cancel()
         measureJob = viewModelScope.launch {
-            runCatching { player.stop() }
-            runCatching { livePreview.stop() }
-            runCatching { enginePool.releaseAll() }
+            runCatching { engines.stopAll() }
             _sourceTest.value = SourceTestState.Measuring(
                 source.name,
                 tv.own.owntv.core.live.ProbeProgress(1, 1, tv.own.owntv.core.live.MAX_PROBE_STREAMS),

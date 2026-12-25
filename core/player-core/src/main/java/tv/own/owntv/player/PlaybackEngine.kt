@@ -69,8 +69,6 @@ interface PlaybackEngine {
     /** Short label of the backend currently decoding ("MPV" / "EXO" / "CAST"), shown as the first top-bar chip.
      *  Null = don't show one. */
     val backendLabel: StateFlow<String?> get() = NULL_STRING
-    @Deprecated("Use backendLabel", ReplaceWith("backendLabel"))
-    val engineChip: StateFlow<String?> get() = backendLabel
     val surfaceResetToken: StateFlow<Int> get() = ZERO_INT
     val hasAttachedSurface: Boolean get() = false
     val subtitleOutput: StateFlow<SubtitleOutput> get() = NO_SUBTITLE
@@ -277,7 +275,3 @@ interface PlaybackEngine {
             MutableStateFlow(tv.own.owntv.core.settings.SeekSteps.DEFAULT_SEEK_STEP_SEC * 1000L)
     }
 }
-
-/** Temporary forwarding wrapper kept until Steps 21–22 drop it; [OwnTVPlayer] now implements [PlaybackEngine] directly. */
-@Deprecated("OwnTVPlayer implements PlaybackEngine directly")
-class MpvPlaybackEngine(private val p: OwnTVPlayer) : PlaybackEngine by p

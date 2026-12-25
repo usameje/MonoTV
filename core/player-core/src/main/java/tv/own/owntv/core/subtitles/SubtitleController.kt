@@ -17,7 +17,6 @@ import tv.own.owntv.core.database.entity.nameKeyOf
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.ExternalSub
-import tv.own.owntv.player.OwnTVPlayer
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.SubtitleHooks
 
@@ -39,12 +38,6 @@ class SubtitleController(
     private val settings: SettingsRepository,
     private val player: PlaybackEngine,
 ) {
-    constructor(
-        repository: SubtitleRepository,
-        accounts: OpenSubtitlesAccountManager,
-        settings: SettingsRepository,
-        player: OwnTVPlayer,
-    ) : this(player.appContext, repository, accounts, settings, player)
     /** Identity of the item currently playing, enough to pre-fill an OpenSubtitles search. */
     data class Context(
         val profileId: Long,

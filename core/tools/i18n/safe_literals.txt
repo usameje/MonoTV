@@ -8364,9 +8364,6 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvWatchdogs.kt	watchdog: archive decoder failed ('$decoderErr')
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvWatchdogs.kt	watchdog: archive loaded but produced no video
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OwnTVPlayer
-1	compiler	player-core/src/main/java/tv/own/owntv/player/PlaybackEngine.kt	OwnTVPlayer implements PlaybackEngine directly
-1	compiler	player-core/src/main/java/tv/own/owntv/player/PlaybackEngine.kt	Use backendLabel
-1	compiler	player-core/src/main/java/tv/own/owntv/player/PlaybackEngine.kt	backendLabel
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlaybackEngines.kt	DEPRECATION
 1	log	player-core/src/main/java/tv/own/owntv/player/PlaybackEngines.kt	OwnTV-Memory
 1	log	player-core/src/main/java/tv/own/owntv/player/PlaybackEngines.kt	memory poll off
@@ -8505,8 +8502,6 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	timed out
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	unrecognized file format
-1	compiler	player-core/src/main/java/tv/own/owntv/player/PlayerModels.kt	Use id
-1	compiler	player-core/src/main/java/tv/own/owntv/player/PlayerModels.kt	id
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerSessionState.kt	MPV
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	$what must be called on the main thread, was ${Thread.currentThread().name}
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	${d.refreshRate}Hz@modeId=${d.mode?.modeId}

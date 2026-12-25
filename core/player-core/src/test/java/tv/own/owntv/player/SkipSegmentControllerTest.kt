@@ -27,7 +27,7 @@ class SkipSegmentControllerTest {
     private val client = OpenSubtitlesClient(OkHttpClient(), h.settings)
     private val accounts = OpenSubtitlesAccountManager(client, OpenSubtitlesAuthStore(h.app))
     private val subtitles = SubtitleController(
-        SubtitleRepository(h.app, client, accounts, OkHttpClient(), inert()), accounts, h.settings, h.player,
+        h.app, SubtitleRepository(h.app, client, accounts, OkHttpClient(), inert()), accounts, h.settings, h.player,
     )
     private val skip = SkipSegmentController(h.player, subtitles, SkipSegmentRepository(lookup = { key, _ ->
         asked += key.tmdbId

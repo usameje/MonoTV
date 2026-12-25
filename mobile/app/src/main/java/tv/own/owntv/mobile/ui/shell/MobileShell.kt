@@ -539,7 +539,6 @@ fun MobileShell(
                         // playing and the live one is what the other stops before it starts.
                         val live = channel
                         MiniPlayer(
-                            player = tuner.player,
                             engine = playingEngine,
                             title = live?.name ?: filmTitle,
                             subtitle = if (live != null) nowNext?.now?.title else film?.subtitle,
@@ -602,7 +601,6 @@ fun MobileShell(
                     if (showMini && miniStyle == SettingsRepository.MiniPlayerStyle.FLOATING) {
                         val live = channel
                         FloatingMiniPlayer(
-                            player = tuner.player,
                             engine = playingEngine,
                             title = live?.name ?: filmTitle,
                             isLive = live != null,

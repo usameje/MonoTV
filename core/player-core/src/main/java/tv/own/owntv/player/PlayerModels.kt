@@ -72,10 +72,7 @@ data class TrackOption(
     val lang: String? = null,
     val typeIndex: Int = -1,
     val labelKind: TrackLabelKind = TrackLabelKind.AUDIO,
-) {
-    @Deprecated("Use id", ReplaceWith("id"))
-    val mpvId: Int get() = id
-}
+)
 
 enum class MediaKind { VIDEO, AUDIO }
 

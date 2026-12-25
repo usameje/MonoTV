@@ -52,7 +52,7 @@ class LiveEnginePool(private val newEngine: () -> LivePreviewEngine) {
     }.also { _inUse.value = true }
 
     /** The engine for [tile] if it has one, without building one. */
-    fun peek(tile: Int): LivePreviewEngine? = engines[tile]
+    fun peek(tile: Int): PlaybackEngine? = engines[tile]
 
     /**
      * Move the sound to [tile] — or, with null, mute everything. The tile that gains the sound also

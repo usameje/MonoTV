@@ -25,17 +25,6 @@ suspend fun audioLyrics(context: Context, meta: MediaMeta, tags: AudioTags?, onl
     return tags?.let { AudioDetails.lyrics(context, file, it, meta.sidecar(meta.audioLyricsFile), online, http) }
 }
 
-/** Temporary shim kept until Step 22 migrates mobile/. */
-suspend fun OwnTVPlayer.audioTags(meta: MediaMeta): AudioTags? = audioTags(appContext, meta)
-
-/** Temporary shim kept until Step 22 migrates mobile/. */
-suspend fun OwnTVPlayer.audioArtwork(meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): Bitmap? =
-    audioArtwork(appContext, meta, tags, online, http)
-
-/** Temporary shim kept until Step 22 migrates mobile/. */
-suspend fun OwnTVPlayer.audioLyrics(meta: MediaMeta, tags: AudioTags?, online: Boolean, http: OkHttpClient): AudioLyrics? =
-    audioLyrics(appContext, meta, tags, online, http)
-
 /** [location] readable on this device: itself, or a server file's local copy. */
 private suspend fun MediaMeta.sidecar(location: String?): String? =
     location?.let { fetchSidecar?.invoke(it) ?: it.takeUnless { fetchSidecar != null } }

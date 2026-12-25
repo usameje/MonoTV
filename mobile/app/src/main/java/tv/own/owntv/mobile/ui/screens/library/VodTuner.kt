@@ -50,8 +50,8 @@ import tv.own.owntv.mobile.playback.DataSaverGate
 import tv.own.owntv.mobile.playback.PlaybackService
 import tv.own.owntv.mobile.ui.screens.live.LiveTuner
 import tv.own.owntv.player.MediaMeta
-import tv.own.owntv.player.MpvPlaybackEngine
-import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
+import tv.own.owntv.player.PlaybackRequest
 import tv.own.owntv.player.PlaybackSession
 import tv.own.owntv.player.PlaylistItem
 
@@ -115,7 +115,7 @@ class VodTuner(
     private val liveTuner: LiveTuner,
     private val dataSaver: DataSaverGate,
     private val cast: CastController,
-    val player: OwnTVPlayer,
+    val player: PlaybackEngine,
     /** Lets core's background catalogue drain know a playlist is in use. */
     private val watchSession: tv.own.owntv.core.live.WatchSession,
     /** Category locks: nothing in a category the PIN has not opened plays. */
@@ -127,8 +127,6 @@ class VodTuner(
 ) : CastHandoff {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-
-    private val engine by lazy { MpvPlaybackEngine(player) }
 
     private val _playing = MutableStateFlow<VodPlayback?>(null)
 
@@ -260,18 +258,22 @@ class VodTuner(
         )
         if (!handedOver) {
             player.play(
-                url = url,
-                title = movie.name,
-                year = movie.year?.toString(),
-                isLive = false,
-                startPositionMs = startPositionMs,
-                userAgent = source?.userAgent,
-                httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
-                drmConfig = movie.drmConfig,
-                manifestType = movie.manifestType,
-                contentKey = movieKey,
-                reconnectProvider = reconnect,
-                vodEngineOverride = SourceOverrides.vodEngineOf(source),
+                PlaybackRequest(
+                    url = url,
+                    meta = MediaMeta(
+                        title = movie.name,
+                        year = movie.year?.toString(),
+                        contentKey = movieKey,
+                    ),
+                    isLive = false,
+                    startPositionMs = startPositionMs,
+                    userAgent = source?.userAgent,
+                    httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
+                    drmConfig = movie.drmConfig,
+                    manifestType = movie.manifestType,
+                    reconnectProvider = reconnect,
+                    backendOverride = SourceOverrides.vodEngineOf(source),
+                ),
             )
         }
         began(pid, VodPlayback(MediaType.MOVIE, movie.id, movie.name, posterUrl = movie.posterUrl, sourceId = movie.sourceId, categoryId = movie.categoryId), handedOver)
@@ -336,7 +338,7 @@ class VodTuner(
                 drm = episode.drmConfig != null,
             ),
         )
-        if (!handedOver) player.playEpisodes(
+        if (!handedOver) player.playQueue(
             items = episodes.map { ep ->
                 PlaylistItem(
                     url = ep.streamUrl,
@@ -365,7 +367,7 @@ class VodTuner(
             startIndex = startIndex,
             startPositionMs = startPositionMs,
             userAgent = source?.userAgent,
-            vodEngineOverride = SourceOverrides.vodEngineOf(source),
+            backendOverride = SourceOverrides.vodEngineOf(source),
         )
         began(pid, VodPlayback(MediaType.EPISODE, episode.id, title, subtitle, show.posterUrl, show.id, show.sourceId, show.categoryId), handedOver)
         // The show's details, after playback has started: its title art for the player bar (keyed on
@@ -400,7 +402,7 @@ class VodTuner(
         player.exitAudioOnly()
         player.playLocalFiles(context, listing, entries, file, position, profileId)
         if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) player.enterAudioOnly()
-        session.attach(engine)
+        session.attach(player)
         PlaybackService.start(context)
     }
 
@@ -421,7 +423,7 @@ class VodTuner(
         player.exitAudioOnly()
         player.playLocalFiles(context, listing, entries, file, position, profileId, headers, fetchSubtitle)
         if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) player.enterAudioOnly()
-        session.attach(engine)
+        session.attach(player)
         PlaybackService.start(context)
         return true
     }
@@ -449,10 +451,12 @@ class VodTuner(
         // leaving the television on the previous item.
         cast.release(this)
         player.play(
-            url = filePath,
-            title = title,
-            isLive = false,
-            startPositionMs = startPositionMs,
+            PlaybackRequest(
+                url = filePath,
+                meta = MediaMeta(title = title),
+                isLive = false,
+                startPositionMs = startPositionMs,
+            ),
         )
         began(pid, VodPlayback(mediaType, itemId, title, posterUrl = posterUrl, categoryId = (category as? ItemCategory.Found)?.id))
         playingQueue = null
@@ -487,9 +491,9 @@ class VodTuner(
         // A file on this phone is not reachable from a receiver, so starting one ends the cast rather
         // than leaving the television on whatever was playing before.
         cast.release(this)
-        player.play(url = filePath, title = title, isLive = false)
+        player.play(PlaybackRequest(url = filePath, meta = MediaMeta(title = title), isLive = false))
         player.exitAudioOnly()
-        session.attach(engine)
+        session.attach(player)
         PlaybackService.start(context)
         playingProfileId = pid
         _playing.value = VodPlayback(MediaType.LIVE, RECORDING_ITEM_ID, title, posterUrl = posterUrl, categoryId = categoryId)
@@ -633,7 +637,7 @@ class VodTuner(
             // engine holds the sound-only flag across a change of stream, so without this a channel
             // watched without a picture handed the next film the same fate.
             player.exitAudioOnly()
-            session.attach(engine)
+            session.attach(player)
         }
         PlaybackService.start(context)
         playingProfileId = profileId

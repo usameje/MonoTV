@@ -2,6 +2,7 @@ package tv.own.owntv.mobile.di
 
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import tv.own.owntv.core.subtitles.SubtitleController
 import tv.own.owntv.mobile.cast.CastController
@@ -11,7 +12,9 @@ import tv.own.owntv.mobile.ui.player.FolderSubtitleViewModel
 import tv.own.owntv.mobile.ui.player.SubtitleSearchViewModel
 import tv.own.owntv.mobile.ui.screens.library.VodTuner
 import tv.own.owntv.mobile.ui.screens.live.LiveTuner
+import tv.own.owntv.player.LivePreviewEngine
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.PlaybackSession
 import tv.own.owntv.player.PlayerDiagnostics
 import tv.own.owntv.player.ScreenOff
@@ -48,8 +51,9 @@ val playerModule = module {
     // its own, and the television's stop-everything-on-Home is exactly what it must not do.
     single {
         tv.own.owntv.player.PlaybackEngines(
-            player = get(),
-            livePreview = get(),
+            context = androidContext(),
+            player = get<PlaybackEngine>(),
+            livePreview = get<LivePreviewEngine>(),
             pool = get(),
         )
     }
@@ -76,17 +80,17 @@ val playerModule = module {
         CastController(
             context = androidContext(),
             session = get(),
-            seekStepMs = get<tv.own.owntv.player.OwnTVPlayer>().seekStepMs,
+            seekStepMs = get<PlaybackEngine>().seekStepMs,
         )
     }
-    single { ownTVPlayer() }
+    single { ownTVPlayer() } bind PlaybackEngine::class
     // Bridges the playing item to the OpenSubtitles search, and owns the downloaded-subtitle cache
     // the settings page deletes from. Bound here rather than with the rest of the subtitle stack
     // because it takes the player, which is this module's.
-    single { SubtitleController(get(), get(), get(), get()) }
+    single { SubtitleController(androidContext(), get(), get(), get(), get<PlaybackEngine>()) }
     // Skip intro & credits: reads the playing title from the subtitle context above (player, subtitles,
     // TheIntroDB repository, settings).
-    single { tv.own.owntv.player.SkipSegmentController(get(), get(), get(), get()) }
+    single { tv.own.owntv.player.SkipSegmentController(get<PlaybackEngine>(), get(), get(), get()) }
     // Backs the player's "Add subtitles" sheet.
     viewModelOf(::SubtitleSearchViewModel)
     viewModelOf(::FolderSubtitleViewModel)
