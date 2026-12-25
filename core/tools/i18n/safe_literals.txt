@@ -7461,7 +7461,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveLadder.kt	ExoPlayer + TS
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveLadder.kt	mpv + HLS
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveLadder.kt	mpv + TS
-8	empty	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
+6	empty	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	\0
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$MAX_RETIRED players still hang
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	$name=${v.second}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${buffered}ms buffered (needs ${startMs}ms) after ${waitedMs}ms, no frame,
@@ -7504,7 +7504,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	buffered but never started playing ($detail)
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	buffering stalled
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	building tunneled player (N19)
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	critical memory pressure — next tune rebuilds with the low-RAM buffer
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	dataType=${mediaLoadData.dataType} canceled=$wasCanceled
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder exhausted — no MediaCodec instance available
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder failed before first frame ($why) — rebuild ${tune.decoderRebuilds} in ${delayMs}ms
@@ -7531,13 +7530,13 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	it does not react
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	kind unknown
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	lang=$it
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	latencySec=${liveBufferSecs ?: -1}
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	latencySec=${settingsAndAudio.liveBufferSecs ?: -1}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	learned HLS route could not parse this channel — retrying it as TS
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live_buffer preroll=${effectivePrerollSecs()}s start=${lc.bufferForPlaybackMs}ms
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live_buffer preroll=${settingsAndAudio.effectivePrerollSecs()}s start=${lc.bufferForPlaybackMs}ms
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	load_control min=${lc.minBufferMs} max=${lc.maxBufferMs} start=${lc.bufferForPlaybackMs}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	load_error status=${code ?: -1} type=${error.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	media server not answering
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	min=${lc.minBufferMs}ms max=${lc.maxBufferMs}ms latency=${liveBufferSecs ?: -1}
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	min=${lc.minBufferMs}ms max=${lc.maxBufferMs}ms latency=${settingsAndAudio.liveBufferSecs ?: -1}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	ms=${android.os.SystemClock.elapsedRealtime() - asked}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	network re-validated while reconnecting — retrying now
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	network restored
@@ -7550,9 +7549,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open stalled
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open stalled — $detail
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open stalled: $detail — the stream is buffered but unplayable here
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	output audio delay: $ms ms, engine total ${_audioDelayMs.value + ms} ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	panel serves both HLS and plain TS — dropped the HLS lesson
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	passthrough audio: re-priming the output after the track change
 2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture frozen
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture frozen a third time — giving up on ExoPlayer for this stream
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture frozen again — new decoder and surface
@@ -7563,7 +7560,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	playback kept re-buffering ($detail)
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	player given up: $why
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	player released
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	player stale (load_control was=$builtLoadControl want=$wanted, hw decoding was=$builtHwDecoding want=$hwDecodingEnabled) — rebuilding player
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	player stale (load_control was=${settingsAndAudio.builtLoadControl} want=$wanted, hw decoding was=${settingsAndAudio.builtHwDecoding} want=${settingsAndAudio.hwDecodingEnabled}) — rebuilding player
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	player_error code=${error.errorCodeName} hasPlayed=${tune.hasPlayed}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	playing — READY, spinner cleared, stallWatchdog cancelled
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	pos=${p?.currentPosition} buffered=${p?.bufferedPosition} hasPlayed=${tune.hasPlayed}
@@ -7599,13 +7596,12 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	released while it hangs
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	renderers=unreported
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	response is a DASH manifest — retrying with DashMediaSource
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	restart=${lc.bufferForPlaybackAfterRebufferMs} preroll=${effectivePrerollSecs()}s
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	restart=${lc.bufferForPlaybackAfterRebufferMs} preroll=${settingsAndAudio.effectivePrerollSecs()}s
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	retry fresh-url failed: ${it.message}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	running
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	same URL on the same engine (${tune.providerBackOffs}/$MAX_PROVIDER_BACKOFFS)
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	segment HTTP $status
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	segment refused (HTTP $status) ${segments.count}/${LiveStreamQuirks.REFUSALS_BEFORE_HANDOFF}
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	setMuted engine=$engineId muted=$m
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software decoder for ${format.height}p while software decoding above 1080p is off — failing the load
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software decoding above 1080p is off
@@ -7626,12 +7622,8 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the next channel was chosen
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the player hung again
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the renderer fell back after the hardware one failed
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	tracks: audio=${audio.size} text=${text.size}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	trying direct_source: ${HttpClient.redactUrl(target)}
-2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	tunneled playback failed ($reason) — turned off on this device
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	tunneled playback requested, active=${player?.isTunnelingEnabled == true}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	type${v.first}
-2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	und
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	uri=${HttpClient.redactUrl(loadEventInfo.uri.toString())}
 2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video decoder release asked: $why
@@ -7673,6 +7665,11 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveRouting.kt	mpv
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveRouting.kt	mpv (panel refuses segments)
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveRouting.kt	mpv (untrusted certificate)
+2	technical	player-core/src/main/java/tv/own/owntv/player/LiveSettingsAndAudio.kt	\0
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveSettingsAndAudio.kt	critical memory pressure — next tune rebuilds with the low-RAM buffer
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveSettingsAndAudio.kt	output audio delay: $ms ms, engine total ${audioDelayMs().value + ms} ms
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveSettingsAndAudio.kt	setMuted engine=${engineId()} muted=$m
+2	log	player-core/src/main/java/tv/own/owntv/player/LiveSettingsAndAudio.kt	tunneled playback failed ($reason) — turned off on this device
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	$idx@${LiveStreamQuirks.hostKey(abs)}${HttpClient.redactUrl(abs.substringAfter("://").substringAfter('/')).takeLast(28)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	$kind codec: ${e.message ?: e.javaClass.simpleName}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	$kind codec: ${it.diagnosticInfo}
@@ -7725,6 +7722,10 @@
 1	regex	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	Will (?:reconnect|retry) at (\\d+) in .*End of file
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	provider lessons kept from earlier runs: ${kept.keys.joinToString { "${it.kind.name.lowercase()} ${it.host}" }}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	stream=
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveTrackControls.kt	passthrough audio: re-priming the output after the track change
+1	technical	player-core/src/main/java/tv/own/owntv/player/LiveTrackControls.kt	tracks: audio=${audio.size} text=${text.size}
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveTrackControls.kt	tunneled playback requested, active=${player()?.isTunnelingEnabled == true}
+2	technical	player-core/src/main/java/tv/own/owntv/player/LiveTrackControls.kt	und
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	#${channel.id}
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	#${channel.id} falling back to $label ($reason)
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	#${channel.id} opened on mpv
