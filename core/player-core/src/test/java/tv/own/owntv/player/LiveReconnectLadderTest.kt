@@ -16,11 +16,11 @@ class LiveReconnectLadderTest {
 
     @Test
     fun `the ladder widens instead of flat-lining at four seconds`() {
-        assertEquals(1_500L, LivePreviewEngine.reconnectDelayMs(1))
-        assertEquals(3_000L, LivePreviewEngine.reconnectDelayMs(2))
-        assertEquals(6_000L, LivePreviewEngine.reconnectDelayMs(3))
-        assertEquals(10_000L, LivePreviewEngine.reconnectDelayMs(4))
-        assertEquals(15_000L, LivePreviewEngine.reconnectDelayMs(5))
+        assertEquals(1_500L, LivePreviewPolicies.reconnectDelayMs(1))
+        assertEquals(3_000L, LivePreviewPolicies.reconnectDelayMs(2))
+        assertEquals(6_000L, LivePreviewPolicies.reconnectDelayMs(3))
+        assertEquals(10_000L, LivePreviewPolicies.reconnectDelayMs(4))
+        assertEquals(15_000L, LivePreviewPolicies.reconnectDelayMs(5))
     }
 
     @Test
@@ -29,68 +29,68 @@ class LiveReconnectLadderTest {
         // they had: a flat 30s handoff against a 12s verdict meant sitting through two of the engine's
         // own reconnect attempts before the channel was ever offered to the other player.
         // 12s buffering stall (the slowest of the three checks) + 1.5s before the first retry.
-        assertEquals(13_500L, LivePreviewEngine.DEATH_VERDICT_MS)
-        assertEquals(12_000L + LivePreviewEngine.reconnectDelayMs(1), LivePreviewEngine.DEATH_VERDICT_MS)
+        assertEquals(13_500L, LivePreviewPolicies.DEATH_VERDICT_MS)
+        assertEquals(12_000L + LivePreviewPolicies.reconnectDelayMs(1), LivePreviewPolicies.DEATH_VERDICT_MS)
     }
 
     @Test
     fun `attempts past the ladder hold at the last step`() {
-        assertEquals(15_000L, LivePreviewEngine.reconnectDelayMs(6))
-        assertEquals(15_000L, LivePreviewEngine.reconnectDelayMs(8))
+        assertEquals(15_000L, LivePreviewPolicies.reconnectDelayMs(6))
+        assertEquals(15_000L, LivePreviewPolicies.reconnectDelayMs(8))
     }
 
     @Test
     fun `a defensive out-of-range attempt still yields the first step`() {
-        assertEquals(1_500L, LivePreviewEngine.reconnectDelayMs(0))
-        assertEquals(1_500L, LivePreviewEngine.reconnectDelayMs(-3))
+        assertEquals(1_500L, LivePreviewPolicies.reconnectDelayMs(0))
+        assertEquals(1_500L, LivePreviewPolicies.reconnectDelayMs(-3))
     }
 
     @Test
     fun `the ladder outlives a minute-long outage`() {
         // The pre-fix rule (1500 * n capped at 4 s) spent its eight attempts in ~26 s, so a router
         // reboot always ended in "Lost connection". Five attempts alone now span ~35 s.
-        val fiveAttempts = (1..5).sumOf { LivePreviewEngine.reconnectDelayMs(it) }
+        val fiveAttempts = (1..5).sumOf { LivePreviewPolicies.reconnectDelayMs(it) }
         assertEquals(35_500L, fiveAttempts)
-        assertTrue((1..8).sumOf { LivePreviewEngine.reconnectDelayMs(it) } > 60_000L)
+        assertTrue((1..8).sumOf { LivePreviewPolicies.reconnectDelayMs(it) } > 60_000L)
     }
 
     @Test
     fun `recovery is only credited after a sustained healthy window`() {
-        assertEquals(60_000L, LivePreviewEngine.HEALTHY_MS)
+        assertEquals(60_000L, LivePreviewPolicies.HEALTHY_MS)
     }
 
     @Test
     fun `fatal HLS HTTP recovery stays short instead of widening to fifteen seconds`() {
-        assertEquals(1_500L, LivePreviewEngine.hlsHttpReconnectDelayMs(1))
-        assertEquals(1_500L, LivePreviewEngine.hlsHttpReconnectDelayMs(5))
-        assertEquals(1_500L, LivePreviewEngine.hlsHttpReconnectDelayMs(8))
+        assertEquals(1_500L, LivePreviewPolicies.hlsHttpReconnectDelayMs(1))
+        assertEquals(1_500L, LivePreviewPolicies.hlsHttpReconnectDelayMs(5))
+        assertEquals(1_500L, LivePreviewPolicies.hlsHttpReconnectDelayMs(8))
     }
 
     @Test
     fun `redirected playlist is recognized from final URL or response content type`() {
-        assertTrue(LivePreviewEngine.isHlsResponse("http://cdn.test/live/7.m3u8?token=x", "application/octet-stream"))
-        assertTrue(LivePreviewEngine.isHlsResponse("http://cdn.test/live/7", "application/x-mpegURL; charset=UTF-8"))
-        assertTrue(LivePreviewEngine.isHlsResponse("http://cdn.test/live/7", "application/vnd.apple.mpegurl"))
-        assertFalse(LivePreviewEngine.isHlsResponse("http://cdn.test/live/7.ts", "video/MP2T"))
+        assertTrue(LivePreviewPolicies.isHlsResponse("http://cdn.test/live/7.m3u8?token=x", "application/octet-stream"))
+        assertTrue(LivePreviewPolicies.isHlsResponse("http://cdn.test/live/7", "application/x-mpegURL; charset=UTF-8"))
+        assertTrue(LivePreviewPolicies.isHlsResponse("http://cdn.test/live/7", "application/vnd.apple.mpegurl"))
+        assertFalse(LivePreviewPolicies.isHlsResponse("http://cdn.test/live/7.ts", "video/MP2T"))
     }
 
     @Test
     fun `a played DASH channel rides out an outage on segments and the MPD, like raw TS`() {
-        assertTrue(LivePreviewEngine.retriesOutageForever(StreamRoute.DASH, C.DATA_TYPE_MEDIA))
-        assertTrue(LivePreviewEngine.retriesOutageForever(StreamRoute.DASH, C.DATA_TYPE_MANIFEST))
-        assertTrue(LivePreviewEngine.retriesOutageForever(StreamRoute.PROGRESSIVE, C.DATA_TYPE_MEDIA))
-        assertTrue(LivePreviewEngine.retriesOutageForever(StreamRoute.PROGRESSIVE, C.DATA_TYPE_MEDIA_PROGRESSIVE_LIVE))
+        assertTrue(LivePreviewPolicies.retriesOutageForever(StreamRoute.DASH, C.DATA_TYPE_MEDIA))
+        assertTrue(LivePreviewPolicies.retriesOutageForever(StreamRoute.DASH, C.DATA_TYPE_MANIFEST))
+        assertTrue(LivePreviewPolicies.retriesOutageForever(StreamRoute.PROGRESSIVE, C.DATA_TYPE_MEDIA))
+        assertTrue(LivePreviewPolicies.retriesOutageForever(StreamRoute.PROGRESSIVE, C.DATA_TYPE_MEDIA_PROGRESSIVE_LIVE))
         // Licence and init loads keep the stock count; HLS has its own policy.
-        assertFalse(LivePreviewEngine.retriesOutageForever(StreamRoute.DASH, C.DATA_TYPE_DRM))
-        assertFalse(LivePreviewEngine.retriesOutageForever(StreamRoute.PROGRESSIVE, C.DATA_TYPE_MANIFEST))
-        assertFalse(LivePreviewEngine.retriesOutageForever(StreamRoute.HLS, C.DATA_TYPE_MEDIA))
+        assertFalse(LivePreviewPolicies.retriesOutageForever(StreamRoute.DASH, C.DATA_TYPE_DRM))
+        assertFalse(LivePreviewPolicies.retriesOutageForever(StreamRoute.PROGRESSIVE, C.DATA_TYPE_MANIFEST))
+        assertFalse(LivePreviewPolicies.retriesOutageForever(StreamRoute.HLS, C.DATA_TYPE_MEDIA))
     }
 
     @Test
     fun `a refused segment is retried once, not hammered until fatal`() {
-        assertEquals(LivePreviewEngine.EDGE_REFUSAL_RETRY_MS, LivePreviewEngine.edgeRefusalRetryDelayMs(1))
-        assertEquals(C.TIME_UNSET, LivePreviewEngine.edgeRefusalRetryDelayMs(2))
-        assertEquals(C.TIME_UNSET, LivePreviewEngine.edgeRefusalRetryDelayMs(5))
+        assertEquals(LivePreviewPolicies.EDGE_REFUSAL_RETRY_MS, LivePreviewPolicies.edgeRefusalRetryDelayMs(1))
+        assertEquals(C.TIME_UNSET, LivePreviewPolicies.edgeRefusalRetryDelayMs(2))
+        assertEquals(C.TIME_UNSET, LivePreviewPolicies.edgeRefusalRetryDelayMs(5))
     }
 
     @Test
@@ -98,16 +98,16 @@ class LiveReconnectLadderTest {
         // Live HLS keeps the shipped reconnect options: dropping them was an unproven experiment and one
         // provider's mpv playback stopped working under it.
         assertEquals(
-            OwnTVPlayer.STREAM_RECONNECT_OPTIONS,
-            OwnTVPlayer.streamLavfOptionsFor("http://panel/live/7.m3u8?token=x", live = true, hls = true),
+            MpvFailurePolicy.STREAM_RECONNECT_OPTIONS,
+            MpvFailurePolicy.streamLavfOptionsFor("http://panel/live/7.m3u8?token=x", live = true, hls = true),
         )
         assertEquals(
-            "${OwnTVPlayer.STREAM_RECONNECT_OPTIONS},${OwnTVPlayer.LIVE_TS_RECONNECT_OPTIONS}",
-            OwnTVPlayer.streamLavfOptionsFor("http://panel/live/7.ts", live = true, hls = false),
+            "${MpvFailurePolicy.STREAM_RECONNECT_OPTIONS},${MpvFailurePolicy.LIVE_TS_RECONNECT_OPTIONS}",
+            MpvFailurePolicy.streamLavfOptionsFor("http://panel/live/7.ts", live = true, hls = false),
         )
         assertEquals(
-            OwnTVPlayer.STREAM_RECONNECT_OPTIONS,
-            OwnTVPlayer.streamLavfOptionsFor("http://panel/movie/7.m3u8", live = false, hls = false),
+            MpvFailurePolicy.STREAM_RECONNECT_OPTIONS,
+            MpvFailurePolicy.streamLavfOptionsFor("http://panel/movie/7.m3u8", live = false, hls = false),
         )
     }
 
@@ -115,25 +115,25 @@ class LiveReconnectLadderTest {
     fun `a ts in the host name or the query is not a raw TS stream`() {
         // An extensionless HLS URL on such a host got reconnect_at_eof and re-fetched its manifest forever.
         assertEquals(
-            OwnTVPlayer.STREAM_RECONNECT_OPTIONS,
-            OwnTVPlayer.streamLavfOptionsFor("http://line.tsnet.tv/live/u/p/7", live = true, hls = false),
+            MpvFailurePolicy.STREAM_RECONNECT_OPTIONS,
+            MpvFailurePolicy.streamLavfOptionsFor("http://line.tsnet.tv/live/u/p/7", live = true, hls = false),
         )
-        assertFalse(OwnTVPlayer.hasTsPath("http://line.tsnet.tv:8080/live/u/p/7"))
-        assertFalse(OwnTVPlayer.hasTsPath("http://panel/play?file=7.ts"))
-        assertFalse(OwnTVPlayer.hasTsPath("http://panel.ts"))
-        assertTrue(OwnTVPlayer.hasTsPath("http://line.tsnet.tv/live/u/p/7.TS?token=a.ts"))
-        assertTrue(OwnTVPlayer.hasTsPath("https://panel:443/timeshift/u/p/60/2026-10-15:20-00/7.ts"))
+        assertFalse(MpvFailurePolicy.hasTsPath("http://line.tsnet.tv:8080/live/u/p/7"))
+        assertFalse(MpvFailurePolicy.hasTsPath("http://panel/play?file=7.ts"))
+        assertFalse(MpvFailurePolicy.hasTsPath("http://panel.ts"))
+        assertTrue(MpvFailurePolicy.hasTsPath("http://line.tsnet.tv/live/u/p/7.TS?token=a.ts"))
+        assertTrue(MpvFailurePolicy.hasTsPath("https://panel:443/timeshift/u/p/60/2026-10-15:20-00/7.ts"))
     }
 
     @Test
     fun `live raw TS retries 458 in FFmpeg, and gives up inside the open timeout`() {
-        val opts = OwnTVPlayer.LIVE_TS_RECONNECT_OPTIONS
+        val opts = MpvFailurePolicy.LIVE_TS_RECONNECT_OPTIONS
         // `[…]` keeps FFmpeg's comma list as one mpv value; unquoted, `458` would become a key of its own.
         assertTrue(opts.contains("reconnect_on_http_error=[5xx,458]"))
         // FFmpeg sleeps 0, 1, 3, 7… s between tries (delay = 1 + 2 × previous).
         val retries = Regex("reconnect_max_retries=(\\d+)").find(opts)!!.groupValues[1].toInt()
         val sleptMs = generateSequence(0) { 1 + 2 * it }.take(retries).sum() * 1000L
-        assertTrue("$sleptMs ms", sleptMs < OwnTVPlayer.LIVE_OPEN_TIMEOUT_MS)
+        assertTrue("$sleptMs ms", sleptMs < MpvTimings.LIVE_OPEN_TIMEOUT_MS)
     }
 
     @Test
@@ -141,13 +141,13 @@ class LiveReconnectLadderTest {
         // The permanent-black-screen case: mpv reconnected to the same 1.8 KB manifest forever because
         // the URL said `.ts`. Nothing about the URL changes — only what we learned about the panel.
         assertEquals(
-            "${OwnTVPlayer.STREAM_RECONNECT_OPTIONS},${OwnTVPlayer.LIVE_TS_RECONNECT_OPTIONS}",
-            OwnTVPlayer.streamLavfOptionsFor("http://panel/live/7.ts", live = true, hls = false),
+            "${MpvFailurePolicy.STREAM_RECONNECT_OPTIONS},${MpvFailurePolicy.LIVE_TS_RECONNECT_OPTIONS}",
+            MpvFailurePolicy.streamLavfOptionsFor("http://panel/live/7.ts", live = true, hls = false),
         )
         // Learned to be HLS → the manifest's EOF is legitimate, so no reconnect_at_eof.
         assertEquals(
-            OwnTVPlayer.STREAM_RECONNECT_OPTIONS,
-            OwnTVPlayer.streamLavfOptionsFor("http://panel/live/7.ts", live = true, hls = true),
+            MpvFailurePolicy.STREAM_RECONNECT_OPTIONS,
+            MpvFailurePolicy.streamLavfOptionsFor("http://panel/live/7.ts", live = true, hls = true),
         )
     }
 
@@ -155,19 +155,19 @@ class LiveReconnectLadderTest {
     fun `a numeric Retry-After becomes the wait, anything else becomes no wait at all`() {
         // The panel counts the seconds down across successive refusals ("13", "12", "10"), and each one
         // replaces the pending countdown — see LivePreviewEngine.maybeBackOffForProvider.
-        assertEquals(13, LivePreviewEngine.retryAfterSecs("13"))
-        assertEquals(10, LivePreviewEngine.retryAfterSecs(" 10 "))
+        assertEquals(13, LivePreviewPolicies.retryAfterSecs("13"))
+        assertEquals(10, LivePreviewPolicies.retryAfterSecs(" 10 "))
         // "come back now" still costs one tick, so the countdown always has something to show.
-        assertEquals(1, LivePreviewEngine.retryAfterSecs("0"))
+        assertEquals(1, LivePreviewPolicies.retryAfterSecs("0"))
         // Up to the ceiling is waited; longer reads as a hang behind a spinner, so the error screen shows.
-        assertEquals(LivePreviewEngine.MAX_RETRY_AFTER_SECS, LivePreviewEngine.retryAfterSecs("60"))
-        assertNull(LivePreviewEngine.retryAfterSecs("61"))
-        assertNull(LivePreviewEngine.retryAfterSecs("3600"))
+        assertEquals(LivePreviewPolicies.MAX_RETRY_AFTER_SECS, LivePreviewPolicies.retryAfterSecs("60"))
+        assertNull(LivePreviewPolicies.retryAfterSecs("61"))
+        assertNull(LivePreviewPolicies.retryAfterSecs("3600"))
         // The HTTP-date form and junk name no deadline we can honestly count down, so there is no wait.
-        assertNull(LivePreviewEngine.retryAfterSecs("Wed, 21 Oct 2015 07:28:00 GMT"))
-        assertNull(LivePreviewEngine.retryAfterSecs("-5"))
-        assertNull(LivePreviewEngine.retryAfterSecs(""))
-        assertNull(LivePreviewEngine.retryAfterSecs(null))
+        assertNull(LivePreviewPolicies.retryAfterSecs("Wed, 21 Oct 2015 07:28:00 GMT"))
+        assertNull(LivePreviewPolicies.retryAfterSecs("-5"))
+        assertNull(LivePreviewPolicies.retryAfterSecs(""))
+        assertNull(LivePreviewPolicies.retryAfterSecs(null))
     }
 
     @Test
@@ -175,12 +175,12 @@ class LiveReconnectLadderTest {
         // A panel that refuses outright cannot be talked round by the same request, so only one repeat
         // is allowed — enough for the format/User-Agent fallbacks, which need autoRetries >= 1, to
         // still get their turn.
-        assertTrue(OwnTVPlayer.isHardHttpRefusal("ffmpeg: http: HTTP error 403 Forbidden"))
-        assertTrue(OwnTVPlayer.isHardHttpRefusal("ffmpeg: http: HTTP error 404 Not Found"))
-        assertFalse(OwnTVPlayer.isHardHttpRefusal("ffmpeg: http: HTTP error 502 Bad Gateway"))
-        assertFalse(OwnTVPlayer.isHardHttpRefusal("stream: Failed to open http://panel/live/7.ts."))
-        assertFalse(OwnTVPlayer.isHardHttpRefusal(null))
-        assertEquals(1, OwnTVPlayer.HARD_REFUSAL_MAX_RETRIES)
+        assertTrue(MpvFailurePolicy.isHardHttpRefusal("ffmpeg: http: HTTP error 403 Forbidden"))
+        assertTrue(MpvFailurePolicy.isHardHttpRefusal("ffmpeg: http: HTTP error 404 Not Found"))
+        assertFalse(MpvFailurePolicy.isHardHttpRefusal("ffmpeg: http: HTTP error 502 Bad Gateway"))
+        assertFalse(MpvFailurePolicy.isHardHttpRefusal("stream: Failed to open http://panel/live/7.ts."))
+        assertFalse(MpvFailurePolicy.isHardHttpRefusal(null))
+        assertEquals(1, MpvFailurePolicy.HARD_REFUSAL_MAX_RETRIES)
     }
 
     @Test
@@ -189,40 +189,40 @@ class LiveReconnectLadderTest {
         // a rate limit and a request timeout all mean the stream is fine and we should ask again after
         // a back-off — which is what the ExoPlayer side already does via LiveStreamQuirks.isSessionLimit.
         // Treating them as hard refusals made mpv give up on panels ExoPlayer reconnects to.
-        assertEquals(OwnTVPlayer.HttpRefusal.BUSY, OwnTVPlayer.httpRefusalKind("ffmpeg: http: HTTP error 458 <none>"))
-        assertEquals(OwnTVPlayer.HttpRefusal.BUSY, OwnTVPlayer.httpRefusalKind("ffmpeg: http: HTTP error 429 Too Many Requests"))
-        assertEquals(OwnTVPlayer.HttpRefusal.BUSY, OwnTVPlayer.httpRefusalKind("ffmpeg: http: HTTP error 408 Request Timeout"))
-        assertEquals(OwnTVPlayer.HttpRefusal.HARD, OwnTVPlayer.httpRefusalKind("ffmpeg: http: HTTP error 401 Unauthorized"))
-        assertEquals(OwnTVPlayer.HttpRefusal.NONE, OwnTVPlayer.httpRefusalKind("ffmpeg: http: HTTP error 503 Unavailable"))
-        assertEquals(OwnTVPlayer.HttpRefusal.NONE, OwnTVPlayer.httpRefusalKind(null))
+        assertEquals(MpvFailurePolicy.HttpRefusal.BUSY, MpvFailurePolicy.httpRefusalKind("ffmpeg: http: HTTP error 458 <none>"))
+        assertEquals(MpvFailurePolicy.HttpRefusal.BUSY, MpvFailurePolicy.httpRefusalKind("ffmpeg: http: HTTP error 429 Too Many Requests"))
+        assertEquals(MpvFailurePolicy.HttpRefusal.BUSY, MpvFailurePolicy.httpRefusalKind("ffmpeg: http: HTTP error 408 Request Timeout"))
+        assertEquals(MpvFailurePolicy.HttpRefusal.HARD, MpvFailurePolicy.httpRefusalKind("ffmpeg: http: HTTP error 401 Unauthorized"))
+        assertEquals(MpvFailurePolicy.HttpRefusal.NONE, MpvFailurePolicy.httpRefusalKind("ffmpeg: http: HTTP error 503 Unavailable"))
+        assertEquals(MpvFailurePolicy.HttpRefusal.NONE, MpvFailurePolicy.httpRefusalKind(null))
     }
 
     @Test
     fun `a film refused as account in use takes no rung, live keeps its ladder`() {
         val busy = "ffmpeg: http: HTTP error 458"
-        for (rung in OwnTVPlayer.LadderRung.entries) {
-            assertFalse(rung.name, OwnTVPlayer.ladderRungUseful(rung, busy, live = false))
-            assertTrue(rung.name, OwnTVPlayer.ladderRungUseful(rung, busy, live = true))
+        for (rung in MpvFailurePolicy.LadderRung.entries) {
+            assertFalse(rung.name, MpvFailurePolicy.ladderRungUseful(rung, busy, live = false))
+            assertTrue(rung.name, MpvFailurePolicy.ladderRungUseful(rung, busy, live = true))
         }
-        assertTrue(OwnTVPlayer.isSessionLimitRefusal(busy))
-        assertFalse(OwnTVPlayer.isSessionLimitRefusal("ffmpeg: http: HTTP error 404 Not Found"))
+        assertTrue(MpvFailurePolicy.isSessionLimitRefusal(busy))
+        assertFalse(MpvFailurePolicy.isSessionLimitRefusal("ffmpeg: http: HTTP error 404 Not Found"))
     }
 
     @Test
     fun `a refused file skips the rungs that assume it was delivered`() {
         // A dead film link walked the tolerant-demux and decoder rungs — ~6 opens before its error.
-        val rungs = OwnTVPlayer.LadderRung.entries
-        fun useful(rung: OwnTVPlayer.LadderRung, error: String?) = OwnTVPlayer.ladderRungUseful(rung, error)
+        val rungs = MpvFailurePolicy.LadderRung.entries
+        fun useful(rung: MpvFailurePolicy.LadderRung, error: String?) = MpvFailurePolicy.ladderRungUseful(rung, error)
         for (code in listOf("401 Unauthorized", "403 Forbidden", "404 Not Found", "410 Gone")) {
             val e = "ffmpeg: http: HTTP error $code"
-            assertFalse(code, useful(OwnTVPlayer.LadderRung.TOLERANT_DEMUX, e))
-            assertFalse(code, useful(OwnTVPlayer.LadderRung.DECODE_RESCUE, e))
+            assertFalse(code, useful(MpvFailurePolicy.LadderRung.TOLERANT_DEMUX, e))
+            assertFalse(code, useful(MpvFailurePolicy.LadderRung.DECODE_RESCUE, e))
         }
         // Another identity can talk a WAF round; nothing turns a missing file into a present one.
-        assertTrue(useful(OwnTVPlayer.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 401 Unauthorized"))
-        assertTrue(useful(OwnTVPlayer.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 403 Forbidden"))
-        assertFalse(useful(OwnTVPlayer.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 404 Not Found"))
-        assertFalse(useful(OwnTVPlayer.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 410 Gone"))
+        assertTrue(useful(MpvFailurePolicy.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 401 Unauthorized"))
+        assertTrue(useful(MpvFailurePolicy.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 403 Forbidden"))
+        assertFalse(useful(MpvFailurePolicy.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 404 Not Found"))
+        assertFalse(useful(MpvFailurePolicy.LadderRung.UA_RETRY, "ffmpeg: http: HTTP error 410 Gone"))
         // Busy, server-side and non-HTTP failures keep the whole ladder.
         for (e in listOf("ffmpeg: http: HTTP error 458 <none>", "ffmpeg: http: HTTP error 503 Unavailable",
             "ffmpeg/demuxer: mpegts: Invalid data found", null)) {
@@ -236,11 +236,11 @@ class LiveReconnectLadderTest {
         // asked for staler signed segment URLs. Live HLS must carry no demuxer option at all.
         assertEquals(
             "",
-            OwnTVPlayer.demuxerLavfOptionsFor(trimmedRawTsProbe = false, tolerant = false),
+            MpvFailurePolicy.demuxerLavfOptionsFor(trimmedRawTsProbe = false, tolerant = false),
         )
         assertEquals(
             "fflags=+nobuffer+genpts",
-            OwnTVPlayer.demuxerLavfOptionsFor(trimmedRawTsProbe = true, tolerant = false),
+            MpvFailurePolicy.demuxerLavfOptionsFor(trimmedRawTsProbe = true, tolerant = false),
         )
     }
 
@@ -251,30 +251,30 @@ class LiveReconnectLadderTest {
         // retry — the first open of any stream must stay strict.
         assertEquals(
             "fflags=+discardcorrupt+genpts,err_detect=ignore_err",
-            OwnTVPlayer.demuxerLavfOptionsFor(trimmedRawTsProbe = false, tolerant = true),
+            MpvFailurePolicy.demuxerLavfOptionsFor(trimmedRawTsProbe = false, tolerant = true),
         )
         // Combined with the fast-zap trimmed probe: one fflags list, both option sets kept.
         assertEquals(
             "fflags=+nobuffer+genpts+discardcorrupt,err_detect=ignore_err",
-            OwnTVPlayer.demuxerLavfOptionsFor(trimmedRawTsProbe = true, tolerant = true),
+            MpvFailurePolicy.demuxerLavfOptionsFor(trimmedRawTsProbe = true, tolerant = true),
         )
-        assertEquals(3, OwnTVPlayer.TOLERANT_DEMUX_AFTER_RECONNECTS)
+        assertEquals(3, MpvFailurePolicy.TOLERANT_DEMUX_AFTER_RECONNECTS)
     }
 
     @Test
     fun `mpv live opening loop is bounded`() {
-        assertEquals(10_000L, OwnTVPlayer.LIVE_OPEN_TIMEOUT_MS)
+        assertEquals(10_000L, MpvTimings.LIVE_OPEN_TIMEOUT_MS)
     }
 
     @Test
     fun `an early end-file hard-resets a VOD but never a live channel`() {
-        assertTrue(OwnTVPlayer.shouldHardResetOnEarlyEndFile(fileLoaded = false, expectingPlayback = true, isLive = false))
-        assertFalse(OwnTVPlayer.shouldHardResetOnEarlyEndFile(fileLoaded = false, expectingPlayback = true, isLive = true))
+        assertTrue(MpvFailurePolicy.shouldHardResetOnEarlyEndFile(fileLoaded = false, expectingPlayback = true, isLive = false))
+        assertFalse(MpvFailurePolicy.shouldHardResetOnEarlyEndFile(fileLoaded = false, expectingPlayback = true, isLive = true))
     }
 
     @Test
     fun `an end-file after the file loaded is never an early end-file`() {
-        assertFalse(OwnTVPlayer.shouldHardResetOnEarlyEndFile(fileLoaded = true, expectingPlayback = true, isLive = false))
-        assertFalse(OwnTVPlayer.shouldHardResetOnEarlyEndFile(fileLoaded = false, expectingPlayback = false, isLive = false))
+        assertFalse(MpvFailurePolicy.shouldHardResetOnEarlyEndFile(fileLoaded = true, expectingPlayback = true, isLive = false))
+        assertFalse(MpvFailurePolicy.shouldHardResetOnEarlyEndFile(fileLoaded = false, expectingPlayback = false, isLive = false))
     }
 }

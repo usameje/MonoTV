@@ -53,7 +53,7 @@ internal object LiveStartRungs {
         /** Decoder rebuilds this load has already spent. */
         val decoderRebuildsDone: Int,
         val altFormatRetryDone: Boolean,
-        /** [LivePreviewEngine.shouldTryDirectSource] for this failure. */
+        /** [LivePreviewPolicies.shouldTryDirectSource] for this failure. */
         val directSourceUseful: Boolean,
     )
 

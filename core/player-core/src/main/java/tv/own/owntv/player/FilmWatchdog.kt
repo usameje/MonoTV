@@ -18,7 +18,7 @@ internal class FilmWatchdog {
         val playing: Boolean,
         val buffering: Boolean,
         val fileLoaded: Boolean,
-        /** The decoder has had [OwnTVPlayer.DECODER_GRACE_AFTER_LOAD_MS] since FILE_LOADED. */
+        /** The decoder has had [MpvTimings.DECODER_GRACE_AFTER_LOAD_MS] since FILE_LOADED. */
         val decoderHadTime: Boolean,
         /** Audio Mode turned the picture off, or the item has no video codec at all. */
         val noVideoTrack: Boolean,
@@ -83,11 +83,11 @@ internal class FilmWatchdog {
             // that froze on its first frame — no sound, the clock stuck at the start and nothing ever
             // reported.
             if (openedAtPos < 0) openedAtPos = t.positionMs
-            if (t.positionMs > openedAtPos + OwnTVPlayer.FROZEN_START_PROOF_MS) return Step.PLAYING
+            if (t.positionMs > openedAtPos + MpvTimings.FROZEN_START_PROOF_MS) return Step.PLAYING
             if (!t.playing || t.buffering) { stillSince = 0L; return Step.WAIT }
             if (stillSince == 0L) stillSince = t.now
             stillForMs = t.now - stillSince
-            if (stillForMs < OwnTVPlayer.FROZEN_START_MS) return Step.WAIT
+            if (stillForMs < MpvTimings.FROZEN_START_MS) return Step.WAIT
             return if (!t.triedFrozenReset) Step.FROZEN_RESET else Step.FROZEN_AGAIN
         }
         // Nothing below can judge an item that has no video track at all: it loads with no height and no

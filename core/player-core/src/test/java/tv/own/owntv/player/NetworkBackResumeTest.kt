@@ -9,23 +9,23 @@ class NetworkBackResumeTest {
 
     @Test
     fun `a live channel that played and lost its connection is reconnected`() {
-        assertTrue(OwnTVPlayer.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = PlaybackFailure.NoInternet))
-        assertTrue(OwnTVPlayer.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = PlaybackFailure.LostConnection))
+        assertTrue(MpvFailurePolicy.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = PlaybackFailure.NoInternet))
+        assertTrue(MpvFailurePolicy.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = PlaybackFailure.LostConnection))
     }
 
     @Test
     fun `a channel that never opened is left on its error`() {
-        assertFalse(OwnTVPlayer.resumesOnNetworkBack(isLive = true, hadPlayed = false, error = PlaybackFailure.NoInternet))
+        assertFalse(MpvFailurePolicy.resumesOnNetworkBack(isLive = true, hadPlayed = false, error = PlaybackFailure.NoInternet))
     }
 
     @Test
     fun `a film keeps its own resume`() {
-        assertFalse(OwnTVPlayer.resumesOnNetworkBack(isLive = false, hadPlayed = true, error = PlaybackFailure.LostConnection))
+        assertFalse(MpvFailurePolicy.resumesOnNetworkBack(isLive = false, hadPlayed = true, error = PlaybackFailure.LostConnection))
     }
 
     @Test
     fun `a failure the network cannot fix, or none at all, is left alone`() {
-        assertFalse(OwnTVPlayer.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = PlaybackFailure.AudioNoVideo))
-        assertFalse(OwnTVPlayer.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = null))
+        assertFalse(MpvFailurePolicy.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = PlaybackFailure.AudioNoVideo))
+        assertFalse(MpvFailurePolicy.resumesOnNetworkBack(isLive = true, hadPlayed = true, error = null))
     }
 }

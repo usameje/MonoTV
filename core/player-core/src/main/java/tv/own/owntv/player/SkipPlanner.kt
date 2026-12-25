@@ -41,7 +41,7 @@ internal object SkipPlanner {
 
     fun upNext(endCredits: SkipSegment?, durationMs: Long, creditsMode: SkipMode, s: Situation): UpNext {
         if (endCredits == null || creditsMode == SkipMode.OFF || !s.movesOnByItself) {
-            val advance = durationMs - OwnTVPlayer.END_TOLERANCE_MS
+            val advance = durationMs - MpvFailurePolicy.END_TOLERANCE_MS
             return UpNext(advance - CARD_LEAD_MS, advance, notice = false, coreAdvances = false)
         }
         val start = endCredits.startMs

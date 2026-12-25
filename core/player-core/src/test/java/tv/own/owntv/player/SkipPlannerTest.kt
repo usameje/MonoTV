@@ -21,8 +21,8 @@ class SkipPlannerTest {
     private val sleepTimerEnd = SkipPlanner.Situation(nextFollows = true, autoPlayNext = true, stopsAtItemEnd = true)
 
     private val todays = UpNext(
-        cardAtMs = duration - OwnTVPlayer.END_TOLERANCE_MS - SkipPlanner.CARD_LEAD_MS,
-        advanceAtMs = duration - OwnTVPlayer.END_TOLERANCE_MS,
+        cardAtMs = duration - MpvFailurePolicy.END_TOLERANCE_MS - SkipPlanner.CARD_LEAD_MS,
+        advanceAtMs = duration - MpvFailurePolicy.END_TOLERANCE_MS,
         notice = false,
         coreAdvances = false,
     )

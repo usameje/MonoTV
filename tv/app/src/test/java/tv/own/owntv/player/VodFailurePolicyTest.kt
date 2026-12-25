@@ -51,7 +51,8 @@ class VodFailurePolicyTest {
     @Test
     fun `the screen reads no codec, resolution or engine text`() {
         val message = File("src/main/java/tv/own/owntv/player/VodFailureMessage.kt").readText()
-        val hud = File("src/main/java/tv/own/owntv/player/PlayerHud.kt").readText()
+        val hud = File("src/main/java/tv/own/owntv/player/PlayerHud.kt").readText() +
+            File("src/main/java/tv/own/owntv/player/PlayerHudOverlays.kt").readText()
         assertTrue("VodFailureMessage(" in hud)
         for (technical in listOf("player_raw_error", ".raw", ".spec", "displayText", "describe")) assertFalse(technical, technical in message)
         for (technical in listOf("player_raw_error", "info.raw", "info.spec", "displayText()")) assertFalse(technical, technical in hud)

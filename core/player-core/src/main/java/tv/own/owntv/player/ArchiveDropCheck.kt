@@ -3,7 +3,7 @@ package tv.own.owntv.player
 /**
  * Is a catch-up programme losing so many frames that its decode path is too slow for this device?
  *
- * Measured over a window of [OwnTVPlayer.ARCHIVE_DROP_WINDOW_MS] of steady playback: more than a tenth of
+ * Measured over a window of [MpvTimings.ARCHIVE_DROP_WINDOW_MS] of steady playback: more than a tenth of
  * the frames the stream sends dropped (by the output or the decoder). A healthy stream drops a handful
  * at most; the report that caused this lost about five frames in every twenty-five on the copy path.
  */

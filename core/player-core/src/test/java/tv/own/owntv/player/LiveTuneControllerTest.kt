@@ -156,7 +156,7 @@ class LiveTuneControllerTest {
         controller.stopForHandoff()
         assertEquals(null, engines.exoUrl)
         assertEquals(listOf("mpv-released"), engines.order)
-        assertEquals(OwnTVPlayer.SURFACE_HANDOFF_MS, testScheduler.currentTime)
+        assertEquals(MpvTimings.SURFACE_HANDOFF_MS, testScheduler.currentTime)
     }
 
     @Test
@@ -189,7 +189,7 @@ class LiveTuneControllerTest {
         runCurrent()
         assertTrue(c.liveOnExo.value)
         engines.exoWatch!!.complete("boom")
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
         assertFalse(c.liveOnExo.value)
         assertTrue(engines.log.contains("mpv:${channel(3).streamUrl}"))
         engines.mpvWatch!!.complete(MpvOutcome(opened = false, error = "nope"))
@@ -240,7 +240,7 @@ class LiveTuneControllerTest {
         engines.exoWatch!!.complete(null)
         advanceTimeBy(60_000)
         later.complete("played, then stalled for 18s without recovering")
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
         return host
     }
 
@@ -290,7 +290,7 @@ class LiveTuneControllerTest {
         engines.exoWatch!!.complete(null) // opened: the alarm stands down
         advanceTimeBy(2_000)
         later.complete("played, then stalled for 18s without recovering")
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
         assertFalse(c.liveOnExo.value)
         // mpv never opens it. Its own open timeout is 35 s; "Give up after" (10 s) ends it first.
         advanceTimeBy(10_000)
@@ -345,7 +345,7 @@ class LiveTuneControllerTest {
         c.expectPromotion(channel(10))
         assertFalse(c.liveOnExo.value)
         c.tune(channel(10))
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1_000)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1_000)
         assertTrue(engines.log.any { it.startsWith("mpv:") })
         assertFalse("the failed preview is not promoted", engines.log.contains("exo-unmute"))
     }
@@ -392,7 +392,7 @@ class LiveTuneControllerTest {
         c.tune(channel(9))
         runCurrent()
         c.toggleEngine()
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
         assertEquals(listOf(true), host.pins)
         assertTrue(engines.log.contains("mpv:${channel(9).streamUrl}"))
         engines.mpvWatch!!.complete(MpvOutcome(opened = false, error = "nope"))
@@ -573,7 +573,7 @@ class LiveTuneControllerTest {
         engines.mpvWatch!!.complete(MpvOutcome(opened = true, error = null))
         advanceTimeBy(60_000) // long past the opening budget
         engines.mpvLaterFailure!!.complete("LostConnection")
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
         assertTrue(c.liveOnExo.value)
         assertEquals(1, engines.log.count { it.startsWith("exo:") })
         engines.exoWatch!!.complete("ExoPlayer never opened it")
@@ -630,7 +630,7 @@ class LiveTuneControllerTest {
         host.links += null // channel 51's link
         host.links += "http://minted.invalid/51" // what the next rung mints
         c.tune(channel(51))
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
         assertTrue("the old channel is silenced before minting: ${engines.log}", "exo-mute" in engines.log)
         assertEquals(null, engines.exoUrl)
         assertEquals("mpv:http://minted.invalid/51", engines.log.last())
@@ -648,7 +648,7 @@ class LiveTuneControllerTest {
         }
         val c = controller(engines, host)
         c.tune(channel(52))
-        advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+        advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
         assertTrue(c.liveOnExo.value)
         assertEquals("exo:http://minted.invalid/52", engines.log.last())
     }

@@ -32,7 +32,7 @@ class LiveMpvLessonTest {
 
     private fun TestScope.controller(host: FakeHost = FakeHost(this)) = LiveTuneController(backgroundScope, engines, host)
 
-    private fun TestScope.settle() = advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1)
+    private fun TestScope.settle() = advanceTimeBy(MpvTimings.SURFACE_HANDOFF_MS + 1)
 
     /** Which engine was asked last, and for what. */
     private fun last() = engines.log.last { it.startsWith("exo:") || it.startsWith("mpv:") }

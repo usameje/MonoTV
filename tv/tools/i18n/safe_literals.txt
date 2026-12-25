@@ -1039,19 +1039,20 @@
 1	empty	app/src/main/java/tv/own/owntv/player/MiniPlayer.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/MiniPlayer.kt	miniControls
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerClock.kt	EEEdMMM
-8	empty	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	\0
+1	empty	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	$k: $v
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	/ $it
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	?
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	position: $reportPosition${reportDuration?.let { " / $it" }.orEmpty()}
-3	empty	app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt	\0
-2	technical	app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt	?
-1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt	tuneCaret
-1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt	tuneCaretAlpha
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt	liveDot
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt	liveDotAlpha
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt	toolPadding
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudDialogs.kt	\0
+7	empty	app/src/main/java/tv/own/owntv/player/PlayerHudDirectTune.kt	\0
+3	empty	app/src/main/java/tv/own/owntv/player/PlayerHudTopBar.kt	\0
+2	technical	app/src/main/java/tv/own/owntv/player/PlayerHudTopBar.kt	?
+1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudTopBar.kt	tuneCaret
+1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudTopBar.kt	tuneCaretAlpha
 1	technical	app/src/main/java/tv/own/owntv/player/RecordingBadge.kt	rec
 1	technical	app/src/main/java/tv/own/owntv/player/RecordingBadge.kt	recPulse
 1	technical	app/src/main/java/tv/own/owntv/player/VodFailureMessage.kt	·

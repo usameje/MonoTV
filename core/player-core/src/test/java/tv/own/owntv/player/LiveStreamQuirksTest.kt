@@ -330,10 +330,10 @@ class LiveStreamQuirksTest {
     @Test
     fun `one timestamp complaint is not enough to give up accurate timing`() {
         // A discontinuity at an ad break is normal live TV; the pathological feeds complain every frame.
-        assertTrue(OwnTVPlayer.BROKEN_PTS_HITS > 1)
-        assertTrue(OwnTVPlayer.BROKEN_PTS_RX.containsMatchIn("Invalid video timestamp: 5.000000 -> 4.000000"))
-        assertTrue(OwnTVPlayer.BROKEN_PTS_RX.containsMatchIn("Audio/Video desynchronisation detected!"))
-        assertFalse(OwnTVPlayer.BROKEN_PTS_RX.containsMatchIn("Using hardware decoding (mediacodec)."))
+        assertTrue(MpvFailurePolicy.BROKEN_PTS_HITS > 1)
+        assertTrue(MpvFailurePolicy.BROKEN_PTS_RX.containsMatchIn("Invalid video timestamp: 5.000000 -> 4.000000"))
+        assertTrue(MpvFailurePolicy.BROKEN_PTS_RX.containsMatchIn("Audio/Video desynchronisation detected!"))
+        assertFalse(MpvFailurePolicy.BROKEN_PTS_RX.containsMatchIn("Using hardware decoding (mediacodec)."))
     }
 
     // --- "this panel's catch-up archive needs a software decoder" ----------------------------------
@@ -395,8 +395,8 @@ class LiveStreamQuirksTest {
     @Test
     fun `the waits around a handoff are long enough to matter and short enough to feel instant`() {
         // The traced panel needed ~2 s after the other engine's socket closed before it let us back in.
-        assertTrue(LivePreviewEngine.SESSION_RELEASE_MS in 1_000L..5_000L)
+        assertTrue(LivePreviewPolicies.SESSION_RELEASE_MS in 1_000L..5_000L)
         // …but a wedged mpv core must never freeze the engine toggle for that long.
-        assertTrue(OwnTVPlayer.MPV_RELEASE_TIMEOUT_MS < LivePreviewEngine.SESSION_RELEASE_MS)
+        assertTrue(MpvTimings.MPV_RELEASE_TIMEOUT_MS < LivePreviewPolicies.SESSION_RELEASE_MS)
     }
 }

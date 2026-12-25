@@ -890,7 +890,7 @@ class LiveTuneController(
         host.onBackToLiveEdge()
         if (!_liveOnExo.value) {
             engines.mpvStopAndAwaitRelease()
-            delay(OwnTVPlayer.SURFACE_HANDOFF_MS)
+            delay(MpvTimings.SURFACE_HANDOFF_MS)
             if (!isCurrent(token)) return
         }
         startOnExo(channel, source, token)
@@ -977,7 +977,7 @@ class LiveTuneController(
      */
     private suspend fun awaitExoRelease() {
         val stoppedAt = exoStoppedAtMs ?: return
-        val left = OwnTVPlayer.SURFACE_HANDOFF_MS - (host.nowMs() - stoppedAt)
+        val left = MpvTimings.SURFACE_HANDOFF_MS - (host.nowMs() - stoppedAt)
         if (left > 0) delay(left)
     }
 

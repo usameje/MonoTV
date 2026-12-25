@@ -8,7 +8,7 @@ import org.junit.Test
 /**
  * The mpv live reconnect budget used to be cleared by the first advancing poll, so a channel that
  * played for two seconds after every reconnect never ran out of attempts and spun for ever. These pin
- * the replacement rule: only an unbroken run of [LivePreviewEngine.HEALTHY_MS] earns the budget back.
+ * the replacement rule: only an unbroken run of [LivePreviewPolicies.HEALTHY_MS] earns the budget back.
  */
 class LiveHealthClockTest {
 
@@ -52,8 +52,8 @@ class LiveHealthClockTest {
     fun `the default window is the live engine's`() {
         val clock = LiveHealthClock()
         clock.onProgress(0L)
-        assertFalse(clock.onProgress(LivePreviewEngine.HEALTHY_MS - 1))
-        assertTrue(clock.onProgress(LivePreviewEngine.HEALTHY_MS))
+        assertFalse(clock.onProgress(LivePreviewPolicies.HEALTHY_MS - 1))
+        assertTrue(clock.onProgress(LivePreviewPolicies.HEALTHY_MS))
     }
 
     @Test

@@ -39,12 +39,12 @@ internal object StartFailureLadder {
         // A panel that answered with an HTTP refusal will answer the identical request the same way; cut the
         // repeats short so the fallbacks that DO change the request run instead of a storm — for a film as
         // much as a channel: a dead film link took six opens before its error. A *busy* answer (458/429/408)
-        // is not a refusal and keeps its full ladder — see [OwnTVPlayer.httpRefusalKind].
+        // is not a refusal and keeps its full ladder — see [MpvFailurePolicy.httpRefusalKind].
         i.autoRetries < i.maxRetries && i.hasUrl &&
-            !((OwnTVPlayer.isHardHttpRefusal(i.lastMpvError) || (!i.live && OwnTVPlayer.isSessionLimitRefusal(i.lastMpvError))) &&
-                i.autoRetries >= OwnTVPlayer.HARD_REFUSAL_MAX_RETRIES) -> Rung.AUTO_RETRY
+            !((MpvFailurePolicy.isHardHttpRefusal(i.lastMpvError) || (!i.live && MpvFailurePolicy.isSessionLimitRefusal(i.lastMpvError))) &&
+                i.autoRetries >= MpvFailurePolicy.HARD_REFUSAL_MAX_RETRIES) -> Rung.AUTO_RETRY
         !i.triedTolerantDemux && i.hasUrl &&
-            OwnTVPlayer.ladderRungUseful(OwnTVPlayer.LadderRung.TOLERANT_DEMUX, i.lastMpvError, i.live) -> Rung.TOLERANT_DEMUX
+            MpvFailurePolicy.ladderRungUseful(MpvFailurePolicy.LadderRung.TOLERANT_DEMUX, i.lastMpvError, i.live) -> Rung.TOLERANT_DEMUX
         else -> null
     }
 }

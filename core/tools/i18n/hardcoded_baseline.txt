@@ -200,11 +200,7 @@
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	body="$failureText"
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder rebuild failed: ${it.message}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	default User-Agent refused — retrying once as ${HttpClient.FALLBACK_USER_AGENT}
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	insufficient resource
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	insufficientresources
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	no more instances
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	provider refused the default User-Agent — retrying as ${HttpClient.FALLBACK_USER_AGENT}
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	reclaim
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream didn't open — trying the ${alt.substringBefore('?').substringAfterLast('.')} form of this channel
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	trying alternate format: ${HttpClient.redactUrl(alt)}
 4	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.m3u8
@@ -219,7 +215,6 @@
 1	player-core/src/main/java/tv/own/owntv/player/LogScrub.kt	\\b\\d{1,3}(?:\\.\\d{1,3}){3}(?::\\d+)?\\b
 1	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	#00000000
 1	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	#FFFFFFFF
-1	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	demuxer
 2	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	force
 1	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	playback failed — retrying once as ${HttpClient.FALLBACK_USER_AGENT}
 2	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-align-x
@@ -227,7 +222,6 @@
 2	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-back-color
 2	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-color
 2	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sub-pos
-1	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	track-list/$i/selected
 1	player-core/src/main/java/tv/own/owntv/player/PlaybackStartup.kt	\0
 2	player-core/src/main/java/tv/own/owntv/player/PlaybackStartup.kt	clips
 1	player-core/src/main/java/tv/own/owntv/player/PlaybackStartup.kt	owntv_shared_clips

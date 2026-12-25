@@ -465,7 +465,7 @@ object LiveStreamQuirks {
      *
      * mpv runs FFmpeg's demuxers at their strict defaults, which is why a re-streamed feed with lost
      * packets, malformed PSI tables or jumping timestamps ends as an `END_FILE` here while VLC — whose TS
-     * demuxer is its own, and forgiving — plays it. The tolerant options ([OwnTVPlayer.demuxerLavfOptionsFor])
+     * demuxer is its own, and forgiving — plays it. The tolerant options ([MpvFailurePolicy.demuxerLavfOptionsFor])
      * close most of that gap, but they are a *retry*, never a default: dropping corrupt packets and
      * synthesising timestamps costs accuracy on a stream whose data was fine all along.
      *

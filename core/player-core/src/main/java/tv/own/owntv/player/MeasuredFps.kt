@@ -11,6 +11,6 @@ internal object MeasuredFps {
     /** The standard rate [previous] and [current] agree on, or null. */
     fun settle(previous: Float?, current: Float?): Float? {
         if (previous == null || current == null || abs(previous - current) > 0.5f) return null
-        return OwnTVPlayer.STANDARD_FPS.minByOrNull { abs(it - current) }?.takeIf { abs(it - current) <= 0.6f }
+        return MpvCodecPolicy.STANDARD_FPS.minByOrNull { abs(it - current) }?.takeIf { abs(it - current) <= 0.6f }
     }
 }
