@@ -34,7 +34,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.R
 import tv.own.owntv.core.download.RemoteFileRelay
 import tv.own.owntv.core.files.LocalFile
-import tv.own.owntv.core.files.LocalFileProgress
 import tv.own.owntv.core.files.LocalFileProgressStore
 import tv.own.owntv.core.home.mono.LivePicture
 import tv.own.owntv.core.i18n.LocaleStore
@@ -155,9 +154,6 @@ class OwnTVPlayer(
 ) : MPVLib.EventObserver, SleepTimer.ItemEnd {
     private val toastRenderer = PlayerToastRenderer(context, localeStore)
 
-    /** Lets mpv play a download or recording saved into a folder the user picked (a SAF document). */
-    private val contentFds = ContentFds(context)
-
     /**
      * The same context, for the rest of this module. [SubtitleController] needs one to resolve a
      * finished download's stored location before it can fingerprint it, and this player is the only
@@ -223,95 +219,25 @@ class OwnTVPlayer(
      */
     @Volatile var reconnectUrlProvider: tv.own.owntv.core.stalker.ReconnectUrlProvider? = null
     private var consecutiveHardResets = 0
-    // Snapshot of a non-live item taken when the app backgrounds (screensaver / Home), so it can be restored
-    // paused at its position on return — otherwise the stream is freed and Play does nothing until a reload.
-    /** A URL and a position are not enough to reopen an item: the request identity ([userAgent],
-     *  [httpHeaders]) and, for an expiring-URL source, its [reconnectProvider] have to come back with it,
-     *  or the restore 403s a movie that had just been playing. So do its licence ([drmConfig]), declared
-     *  container, per-playlist engine and — for an episode — the whole [queue], or it came back with no
-     *  next/previous and nothing to roll into at its end. */
-    private data class BackgroundRestore(
-        val url: String,
-        val meta: MediaMeta,
-        val positionMs: Long,
-        val wasPlaying: Boolean,
-        val userAgent: String?,
-        val httpHeaders: String?,
-        val reconnectProvider: tv.own.owntv.core.stalker.ReconnectUrlProvider?,
-        val isArchive: Boolean,
-        val drmConfig: String?,
-        val manifestType: String?,
-        val vodEngineOverride: tv.own.owntv.core.player.EnginePreference?,
-        val queue: List<PlaylistItem>,
-        val queueIndex: Int,
-        val queueUserAgent: String?,
-    )
     @Volatile private var backgroundRestore: BackgroundRestore? = null
-    private var playlist: List<PlaylistItem> = emptyList()
-    private var playlistIndex = 0
-    private val _audioQueue = MutableStateFlow(AudioQueue())
-    val audioQueue = _audioQueue.asStateFlow()
-    private val _audioShuffle = MutableStateFlow(false)
-    val audioShuffle = _audioShuffle.asStateFlow()
-    private val _audioRepeat = MutableStateFlow(AudioRepeat.OFF)
-    val audioRepeat = _audioRepeat.asStateFlow()
-    private var shuffledAudioOrder = emptyList<Int>()
+    private val queue = PlaybackQueue(
+        activeLocalFile = { localFiles.activeLocalFile.value },
+        currentUrl = { currentUrl },
+        onLoadItem = { loadItem(it, startPositionMs = 0) },
+        onQueueItemChanged = { _queueItemChanged.tryEmit(it) },
+    )
+    val audioQueue: StateFlow<AudioQueue> get() = queue.audioQueue
+    val audioShuffle: StateFlow<Boolean> get() = queue.audioShuffle
+    val audioRepeat: StateFlow<AudioRepeat> get() = queue.audioRepeat
 
-    private fun audioOrder(): List<Int> =
-        if (_audioShuffle.value) shuffledAudioOrder else playlist.indices.toList()
+    fun toggleAudioShuffle() = queue.toggleAudioShuffle()
 
-    private fun isAudioQueue(): Boolean =
-        playlist.getOrNull(playlistIndex)?.meta?.kind == MediaKind.AUDIO &&
-            playlist.all { it.meta.kind == MediaKind.AUDIO }
+    fun cycleAudioRepeat() = queue.cycleAudioRepeat()
 
-    fun toggleAudioShuffle() {
-        _audioShuffle.value = !_audioShuffle.value
-        shuffledAudioOrder = if (_audioShuffle.value && isAudioQueue()) shuffledFromCurrent() else emptyList()
-        updateNav()
-    }
+    suspend fun deleteLocalFile(file: LocalFile, action: suspend () -> Boolean): Boolean =
+        queue.deleteLocalFile(file, action)
 
-    /** The current track first, the rest of the queue in a random order after it. */
-    private fun shuffledFromCurrent(): List<Int> =
-        listOf(playlistIndex) + playlist.indices.filterNot { it == playlistIndex }.shuffled()
-
-    fun cycleAudioRepeat() {
-        _audioRepeat.value = AudioRepeat.entries[(_audioRepeat.value.ordinal + 1) % AudioRepeat.entries.size]
-        updateNav()
-    }
-
-    private val deletingFiles = mutableSetOf<String>()
-
-    suspend fun deleteLocalFile(file: LocalFile, action: suspend () -> Boolean): Boolean {
-        val path = file.location
-        val opened = currentUrl
-        if (_activeLocalFile.value == path || opened == path ||
-            (opened?.startsWith("file:") == true && opened.toUri().path == path) ||
-            !deletingFiles.add(path)
-        ) return false
-        try {
-            if (!action()) return false
-            val index = playlist.indexOfFirst { it.meta.localFile?.location == path }
-            if (index >= 0 && index != playlistIndex) {
-                playlist = playlist.filterIndexed { i, _ -> i != index }
-                shuffledAudioOrder = shuffledAudioOrder.filterNot { it == index }.map { if (it > index) it - 1 else it }
-                if (playlistIndex > index) playlistIndex--
-                updateNav()
-            }
-            return true
-        } finally {
-            deletingFiles.remove(path)
-        }
-    }
-
-    private fun queueItemAvailable(index: Int): Boolean =
-        playlist[index].meta.localFile?.location !in deletingFiles
-
-    fun playAudioQueueItem(index: Int) {
-        if (playlist.getOrNull(playlistIndex)?.meta?.kind != MediaKind.AUDIO) return
-        val order = if (isAudioQueue()) audioOrder() else playlist.indices.toList()
-        playlistIndex = order.getOrNull(index)?.takeIf(::queueItemAvailable) ?: return
-        playCurrent()
-    }
+    fun playAudioQueueItem(index: Int) = queue.playAudioQueueItem(index)
     // mpv's android video output needs a surface at loadfile time, or it deselects video (audio-only).
     // So when no surface is attached yet we defer the load until attachSurface().
     private var surfaceAttached = false
@@ -351,9 +277,6 @@ class OwnTVPlayer(
     private var currentDrm: tv.own.owntv.core.drm.DrmConfig? = null
     /** The container this item DECLARED (v43), decoded once per load; null = infer from the URL. */
     private var currentManifestType: tv.own.owntv.core.player.ManifestType? = null
-    // The source-level UA for the queue currently loaded (playEpisodes). Each item re-derives
-    // currentUserAgent from its own headers and falls back to this.
-    private var queueUserAgent: String? = null
     // The request identity of the loaded item, kept exactly as the caller supplied it, so a background
     // restore replays the same request instead of re-opening with the URL alone — an item needing a
     // Referer or a custom UA came back from the screensaver with neither and 403'd.
@@ -649,40 +572,17 @@ class OwnTVPlayer(
     private var autoFrameRateLive = false
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val _activeLocalFile = MutableStateFlow<String?>(null)
-    val activeLocalFile = _activeLocalFile.asStateFlow()
-    private var localProgressJob: Job? = null
-    private var savedLocalPosition: Long? = null
-    private var localExoStarted = false
-
-    private fun saveLocalPosition() {
-        val store = localProgress ?: return
-        val meta = _currentMeta.value
-        val file = meta.localFile?.takeIf { it.location == _activeLocalFile.value } ?: return
-        val profile = meta.localProfileId?.takeIf { it >= 0 } ?: return
-        val size = file.sizeBytes ?: return
-        val length = _duration.value
-        if (length <= 0 || (!_playbackStarted.value && !localExoStarted)) return
-        val position = _position.value.coerceIn(0, length)
-        if (savedLocalPosition == position) return
-        savedLocalPosition = position
-        val progress = LocalFileProgress(profile, file.location, size, position, length, System.currentTimeMillis())
-        store.enqueue(progress)
-    }
-
-    private fun trackLocalFile(meta: MediaMeta) {
-        saveLocalPosition()
-        localProgressJob?.cancel()
-        savedLocalPosition = null
-        localExoStarted = false
-        _activeLocalFile.value = meta.localFile?.location
-        localProgressJob = if (localProgress != null && meta.localProfileId != null) scope.launch {
-            while (true) {
-                delay(10_000)
-                saveLocalPosition()
-            }
-        } else null
-    }
+    private val localFiles = LocalFileSession(
+        scope = scope,
+        localProgress = localProgress,
+        contentFds = ContentFds(context),
+        currentMeta = { _currentMeta.value },
+        durationMs = { _duration.value },
+        positionMs = { _position.value },
+        playbackStarted = { _playbackStarted.value },
+        onMain = ::onMain,
+    )
+    val activeLocalFile: StateFlow<String?> get() = localFiles.activeLocalFile
 
     /**
      * All mpv commands/property writes run on this single worker thread, never on the UI thread.
@@ -744,7 +644,7 @@ class OwnTVPlayer(
         try {
             // A document has no path for mpv to open, so it is handed an already-open descriptor
             // instead. Everything else passes through untouched.
-            val playable = contentFds.playable(sourceUrl(url))
+            val playable = localFiles.playableUrl(url)
             // Files attaches its matching subtitles explicitly so both engines use the same tracks.
             val status = if (currentMetaSnapshot().localFile != null) {
                 command(arrayOf("loadfile", playable, "replace", "-1", "sub-auto=no"))
@@ -965,16 +865,11 @@ class OwnTVPlayer(
     // item.forceFullProbe = a trimmed load came back with no audio, so re-probe fully (the safety net).
     @Volatile private var usedTrimmedProbe = false
 
-    private val _nav = MutableStateFlow(NavState(false, false))
-    val nav: StateFlow<NavState> = _nav.asStateFlow()
+    val nav: StateFlow<NavState> get() = queue.nav
 
-    // Title of the next queued item (in-season next episode), for the HUD's "Next episode in Ns" card.
-    // Null when there's no next item (single movie, or the season's last episode).
-    private val _nextUpTitle = MutableStateFlow<String?>(null)
-    val nextUpTitle: StateFlow<String?> = _nextUpTitle.asStateFlow()
-    private val _nextUp = MutableStateFlow<MediaMeta?>(null)
+    val nextUpTitle: StateFlow<String?> get() = queue.nextUpTitle
     /** The item [nextUpTitle] names. */
-    val nextUp: StateFlow<MediaMeta?> = _nextUp.asStateFlow()
+    val nextUp: StateFlow<MediaMeta?> get() = queue.nextUp
 
 
     /** HUD "Cancel" on the next-episode countdown: skip the automatic advance for the current item. */
@@ -1395,7 +1290,7 @@ class OwnTVPlayer(
             }
         }
         override fun onPositionDuration(positionMs: Long, durationMs: Long, bufferedMs: Long) {
-            if (_activeLocalFile.value != null && _isPlaying.value && positionMs > 0) localExoStarted = true
+            if (localFiles.activeLocalFile.value != null && _isPlaying.value && positionMs > 0) localFiles.localExoStarted = true
             _position.value = positionMs
             if (durationMs > 0 && _currentMeta.value.programmeLengthMs == null) _duration.value = durationMs
             _bufferedMs.value = bufferedMs
@@ -1801,7 +1696,7 @@ class OwnTVPlayer(
         val extSelect = item.pendingExoExternalSelect
         item.pendingExoExternalSelect = null
         engine.start(
-            sourceUrl(url), pos, surface, sub?.lang, sub?.typeIndex ?: -1, fallback = item.exoVodFallback,
+            localFiles.sourceUrl(url), pos, surface, sub?.lang, sub?.typeIndex ?: -1, fallback = item.exoVodFallback,
             // Re-seed this session's external subs so they stay listed across the engine switch;
             // only when Exo owns playback as a VOD engine (the HUD shows Exo's track list then).
             sideloadSubs = if (item.exoVodFallback) sessionExternalSubs.toList() else emptyList(),
@@ -2129,23 +2024,18 @@ class OwnTVPlayer(
             _isPlaying.value = false
             _buffering.value = false
             if (_duration.value > 0) _position.value = _duration.value
-            saveLocalPosition()
+            localFiles.saveLocalPosition()
         }
         if (stopAtItemEnd) {
             stopAtItemEnd = false
             _stoppedAtItemEnd.tryEmit(Unit)
             return
         }
-        if (item.autoNextCancelled || (!autoPlayNext && !isAudioQueue())) return
+        if (item.autoNextCancelled || (!autoPlayNext && !queue.isAudioQueue())) return
         val advance: () -> Unit = when {
-            isAudioQueue() -> ({
-                audioQueueNext(audioOrder().filter(::queueItemAvailable), playlistIndex, _audioRepeat.value)?.let {
-                    playlistIndex = it
-                    playCurrent()
-                }
-            })
-            playlist.isEmpty() -> if (item.archiveThisItem) ({ _archiveEnded.tryEmit(Unit) }) else return
-            playlistIndex < playlist.size - 1 -> ({ next() })
+            queue.isAudioQueue() -> ({ queue.advanceAudioOnEnd() })
+            queue.isEmpty -> if (item.archiveThisItem) ({ _archiveEnded.tryEmit(Unit) }) else return
+            queue.hasNextInPlaylist -> ({ next() })
             localFile -> return
             else -> ({ _queueEnded.tryEmit(Unit) })
         }
@@ -2513,9 +2403,7 @@ class OwnTVPlayer(
         tunedHttpHeaders = httpHeaders
         prerollOverrideSecs = livePrerollSecsOverride
         this.liveBufferOverride = liveBufferOverride
-        playlist = emptyList()
-        playlistIndex = 0
-        updateNav()
+        queue.clear()
         _zoomMode.value = defaultZoom // start new content at the user's default zoom
         if (!muted) setVolume(defaultVolume) // …and at the default volume; loadUrl re-applies any per-item override
         loadUrl(
@@ -2547,44 +2435,17 @@ class OwnTVPlayer(
     ) {
         // Headers are a per-ITEM property in a queue (an M3U episode line can carry its own
         // #EXTVLCOPT), so they're applied in loadItem, not once for the whole queue.
-        queueUserAgent = userAgent?.takeIf { it.isNotBlank() }
         this.vodEngineOverride = vodEngineOverride
-        playlist = items
-        playlistIndex = startIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
-        val item = items.getOrNull(playlistIndex) ?: return
-        if (_audioShuffle.value && isAudioQueue() &&
-            (shuffledAudioOrder.size != items.size || !preserveAudioOrder)
-        ) {
-            shuffledAudioOrder = shuffledFromCurrent()
-        }
+        val item = queue.prepareQueue(items, startIndex, userAgent, preserveAudioOrder) ?: return
         _zoomMode.value = defaultZoom
         setVolume(defaultVolume)
         loadItem(item, startPositionMs, startPaused)
-        updateNav()
+        queue.updateNav()
     }
 
-    fun next() = moveInQueue(1)
+    fun next() = queue.next()
 
-    fun previous() = moveInQueue(-1)
-
-    private fun moveInQueue(direction: Int) {
-        val audio = isAudioQueue()
-        val order = (if (audio) audioOrder() else playlist.indices.toList()).filter(::queueItemAvailable)
-        val candidate = order.indexOf(playlistIndex) + direction
-        val target = order.getOrNull(candidate)
-            ?: if (audio && _audioRepeat.value == AudioRepeat.ALL && order.size > 1) {
-                if (direction > 0) order.first() else order.last()
-            } else return
-        playlistIndex = target
-        playCurrent()
-    }
-
-    private fun playCurrent() {
-        val item = playlist.getOrNull(playlistIndex) ?: return
-        loadItem(item, startPositionMs = 0)
-        updateNav()
-        _queueItemChanged.tryEmit(playlistIndex)
-    }
+    fun previous() = queue.previous()
 
     private var queueLoadGeneration = 0
     /** The queue load whose URL is still being fetched (a Stalker link), or -1.
@@ -2603,8 +2464,8 @@ class OwnTVPlayer(
         currentHeaders = StreamHeaders.decode(item.httpHeaders)
         currentDrm = tv.own.owntv.core.drm.DrmConfig.decode(item.drmConfig)
         currentManifestType = tv.own.owntv.core.player.ManifestType.decode(item.manifestType)
-        currentUserAgent = StreamHeaders.userAgentOf(currentHeaders) ?: queueUserAgent
-        tunedUserAgent = queueUserAgent
+        currentUserAgent = StreamHeaders.userAgentOf(currentHeaders) ?: queue.queueUserAgent
+        tunedUserAgent = queue.queueUserAgent
         tunedHttpHeaders = item.httpHeaders
         // A queue item that mints its URL (Stalker episode) reuses that same resolver as its
         // reconnect provider, so a retry after the short-lived link expires asks the portal again
@@ -2635,23 +2496,6 @@ class OwnTVPlayer(
             if (gen != loadGeneration || queueGeneration != queueLoadGeneration) return@launch
             resolvingQueueGeneration = -1
             loadUrl(url, meta, isLive = false, startPositionMs, startPaused = startPaused)
-        }
-    }
-
-    private fun updateNav() {
-        val audio = isAudioQueue()
-        val order = if (audio) audioOrder() else emptyList()
-        val index = if (audio) order.indexOf(playlistIndex) else playlistIndex
-        val size = if (audio) order.size else playlist.size
-        val wraps = audio && _audioRepeat.value == AudioRepeat.ALL && size > 1
-        _nav.value = NavState(index > 0 || wraps, index < size - 1 || wraps)
-        val next = (if (audio) order.getOrNull(index + 1) else playlistIndex + 1)?.let { playlist.getOrNull(it)?.meta }
-        _nextUp.value = next
-        _nextUpTitle.value = next?.title
-        _audioQueue.value = when {
-            audio -> AudioQueue(order.map { playlist[it].meta }, index)
-            playlist.getOrNull(playlistIndex)?.meta?.kind == MediaKind.AUDIO -> AudioQueue(playlist.map { it.meta }, index)
-            else -> AudioQueue()
         }
     }
 
@@ -2723,11 +2567,6 @@ class OwnTVPlayer(
         scope.launch { vodEngineStore.migrateKey(url, stableKey) }
     }
 
-    private var fileRelay: RemoteFileRelay? = null
-
-    private fun sourceUrl(url: String): String =
-        if (RemoteFileRelay.isRemote(url)) requireNotNull(fileRelay).url else url
-
     private fun loadUrl(
         url: String,
         meta: MediaMeta,
@@ -2738,26 +2577,15 @@ class OwnTVPlayer(
         isArchive: Boolean = false,
         startPaused: Boolean = false,
     ) {
-        fileRelay?.close()
-        fileRelay = null
-        if (RemoteFileRelay.isRemote(url)) {
-            fileRelay = runCatching {
-                RemoteFileRelay.open(url) { failed ->
-                    onMain {
-                        if (fileRelay === failed) toast(toastRenderer.text(R.string.sync_error_unreachable))
-                    }
-                }
-            }.getOrNull()
-            if (fileRelay == null) {
-                stop()
-                _error.value = PlaybackFailure.LostConnection
-                return
-            }
+        if (!localFiles.openRelayFor(url) { toast(toastRenderer.text(R.string.sync_error_unreachable)) }) {
+            stop()
+            _error.value = PlaybackFailure.LostConnection
+            return
         }
         // Internal retries keep the current item's notice; a new item must never inherit it.
         if (resetRetries) {
             clearToast()
-            trackLocalFile(meta)
+            localFiles.trackLocalFile(meta)
         }
         val wasLocalAudio = currentMetaSnapshot().isAudioItem
         abandonedLiveUrl = null
@@ -3417,7 +3245,7 @@ class OwnTVPlayer(
     }
 
     fun togglePlayPause() {
-        val queued = playlist.getOrNull(playlistIndex)
+        val queued = queue.currentItem
         if (queued?.meta?.localFile != null && !_isPlaying.value && _duration.value > 0 &&
             _position.value >= _duration.value
         ) {
@@ -3764,11 +3592,7 @@ class OwnTVPlayer(
     }
 
     fun stop() {
-        fileRelay?.close()
-        fileRelay = null
-        saveLocalPosition()
-        localProgressJob?.cancel()
-        _activeLocalFile.value = null
+        localFiles.stop()
         clearToast()
         deactivateExo() // give the surface back to mpv before tearing down
         load.pendingExoStart = false
@@ -3941,7 +3765,7 @@ class OwnTVPlayer(
                     tunedUserAgent, tunedHttpHeaders, reconnectUrlProvider, item.archiveThisItem,
                     tv.own.owntv.core.drm.DrmConfig.encode(currentDrm),
                     tv.own.owntv.core.player.ManifestType.encode(currentManifestType),
-                    vodEngineOverride, playlist, playlistIndex, queueUserAgent,
+                    vodEngineOverride, queue.playlist, queue.playlistIndex, queue.queueUserAgent,
                 )
             } else null
             stop()
@@ -4071,13 +3895,9 @@ class OwnTVPlayer(
     }
 
     fun release() {
-        fileRelay?.close()
-        fileRelay = null
-        saveLocalPosition()
-        _activeLocalFile.value = null
+        localFiles.release()
         clearToast()
         holdPlaybackLocks(false)
-        contentFds.release()
         // Queued freeze-frame/PixelCopy callbacks must never fire after teardown (released surface/bitmap).
         freezeHandler.removeCallbacksAndMessages(null)
         errorCheckJob?.cancel()
@@ -4713,20 +4533,6 @@ class OwnTVPlayer(
     /** mpv's own `paused-for-cache`, for the live stall watchdog. The spinner flag is not enough — the
      *  app raises it itself while it waits or reconnects. Main thread. */
     private var mpvPausedForCache = false
-
-    /** What mpv said about a file it just opened, read on the event thread while that is still true. */
-    private class OpenedFile(
-        val audio: List<TrackOption>,
-        val subs: List<TrackOption>,
-        val video: List<Pair<Int, Int>>?,
-        val paused: Boolean?,
-        val height: Int?,
-        val width: Int?,
-        /** Each video track's HLS variant bandwidth (`hls-bitrate`), by id; empty when not HLS. */
-        val videoBitrates: Map<Int, Long>,
-        /** The size of each video track it offers, 0 where it does not say; null for a file of a fixed length. */
-        val liveSizes: List<Pair<Int, Int>>?,
-    )
 
     private var endFileReason = -1
 
@@ -5456,163 +5262,3 @@ class OwnTVPlayer(
         }
     }
 }
-
-/**
- * The two groups of per-playback state in [OwnTVPlayer], split exactly as the player's own reset was
- * already split - because that split is load-bearing, not incidental.
- *
- * [LoadState] is cleared on **every** load, including a silent retry or a software-fallback reload of
- * the same item. [ItemState] is cleared only when a **genuinely new** item starts (`resetRetries`),
- * because a retry of the same film must keep what it has already tried: an item whose retry budget and
- * "already tried software / the other extension / the fallback UA" flags reset on each attempt would
- * retry forever.
- *
- * They exist for the same reason as `TuneState` next door. The reset used to be two hand-written lists
- * of three dozen assignments, and a field added later but not added to the right list bleeds into the
- * next film - or, worse, into the next retry, where a spent rung looks unspent. One assignment each
- * cannot be partially done.
- *
- * **Deliberately NOT here:** the item's identity (title, url, contentKey and friends, assigned
- * unconditionally on every load, so they cannot go stale), the StateFlows the HUD collects (they must
- * keep their identity and are reset by value in `loadUrl`), the collections with their own clear
- * (`sessionExternalSubs`), and everything the user's settings own. Absence from these classes is a
- * statement that a field legitimately outlives a load.
- *
- * Mutable `var`s, like `TuneState`: these are written from mpv's log thread and command worker as well as the
- * main thread, exactly as before, and the fields that were `@Volatile` keep that individually.
- */
-internal data class LoadState(
-    /** The video sizes a live stream offers; null until it opened, and for a file of a fixed length. */
-    var liveSizes: List<Pair<Int, Int>>? = null,
-    /** Set when mpv fires EVENT_FILE_LOADED; with [loadStartTime] it decides which stage of the
-     *  VOD/archive load watchdog applies - open timeout at 10s, moov-at-end at 6s, decode at 7s. */
-    var fileLoaded: Boolean = false,
-    /** When [fileLoaded] became true (elapsedRealtime); the decoder's own wait starts here. */
-    var fileLoadedAt: Long = 0L,
-    /** The load generation [fileLoaded] became true in; a stop or a newer load moves on from it. */
-    @field:Volatile var fileLoadedGeneration: Int = -1,
-    /** When loadUrl started (elapsedRealtime, like every watchdog time here — an NTP correction right
-     *  after boot must not fire or postpone one), for the watchdog stages above. */
-    var loadStartTime: Long = 0L,
-    /** Load this item paused (restoring a backgrounded VOD). */
-    @field:Volatile var pendingStartPaused: Boolean = false,
-    /** mpv took [pendingSeekMs] as its `start` option, so the file opens there and needs no seek after. */
-    @field:Volatile var openedAtStart: Boolean = false,
-    /** A VOD load that wants to start on ExoPlayer but arrived before the surface exists (first open):
-     *  attachSurface flushes pendingUrl into startExo instead of mpv's startLoad. */
-    @field:Volatile var pendingExoStart: Boolean = false,
-    /** The image subtitle a deferred Exo start ([pendingExoStart]) must select once its surface arrives. */
-    var pendingExoSub: TrackOption? = null,
-    /** Last warn/error-level mpv log line (e.g. "ffmpeg: http: HTTP error 400"). Snapshotted into the
-     *  error info when one surfaces, so the HUD can show the real cause. */
-    @field:Volatile var lastMpvError: String? = null,
-    /** Broken-timestamp detection. Touched from mpv's log thread. */
-    @field:Volatile var brokenPtsHits: Int = 0,
-    @field:Volatile var brokenPtsHandled: Boolean = false,
-    var expectingPlayback: Boolean = false,
-    /** elapsedRealtime when mpv last went paused on this load; 0 while playing. */
-    @field:Volatile var pausedAtMs: Long = 0L,
-    var pendingSeekMs: Long = 0L,
-    /** Decode watchdog: if a >1080p video ends up on the software decoder, playback is aborted with a
-     *  friendly error - CPU-decoding 4K on a TV chip stutters, overheats and OOM-kills the app (observed
-     *  on a TCL G10). These arrive with mpv's events per loaded file. */
-    @field:Volatile var currentHwdec: String? = null,
-    /** For the error screen's media spec line. */
-    @field:Volatile var currentVideoCodec: String? = null,
-    @field:Volatile var currentHeightPx: Int = 0,
-    @field:Volatile var currentWidthPx: Int = 0,
-    /** The size the picture is meant to be shown at — the stored size with the stream's pixel shape
-     *  applied (a wide film kept in a narrower frame). 0 until an engine reports it. */
-    @field:Volatile var displayWidthPx: Int = 0,
-    @field:Volatile var displayHeightPx: Int = 0,
-    @field:Volatile var decodeGuardTripped: Boolean = false,
-    /** When mpv first reported a video size for this load (elapsedRealtime); 0 = not yet. Timing log only. */
-    @field:Volatile var firstVideoAt: Long = 0L,
-    /** The live first-position timing line has been logged for this load. */
-    @field:Volatile var firstPositionLogged: Boolean = false,
-    /** The CH+/− press this item was tuned for (elapsedRealtime), claimed at load; null = not a zap. */
-    val zapPressAt: Long? = null,
-    /** The film cache has been re-sized from the measured bitrate (or needs none) — see maybeRefineFilmCache. */
-    @field:Volatile var filmCacheRefined: Boolean = false,
-    /** "Prefer SDR": the SDR video tracks of an HLS stream that also has HDR ones; null = no restriction. */
-    @field:Volatile var sdrTrackIds: Set<Int>? = null,
-)
-
-internal data class ItemState(
-    /** Silent auto-retry budget for a load that fails to start (cold-boot decoder-busy, a provider 5xx,
-     *  the surface-timing race). Counts up across retries with backoff, then the error UI takes over. */
-    @field:Volatile var autoRetries: Int = 0,
-    /** Set when the user hits "Cancel" on the next-episode countdown card - suppresses the automatic
-     *  end-of-file advance for the CURRENT item only. */
-    var autoNextCancelled: Boolean = false,
-    var liveStallReconnects: Int = 0,
-    /** A stream that will not start on the extension it was asked for is retried once on the other one -
-     *  `.ts` or `.m3u8` - before erroring. For live that covers the panel which only serves HLS; for a
-     *  catch-up archive the opposite, a panel whose live edge remuxes to HLS while its timeshift server
-     *  only ever has `.ts` on disk. */
-    @field:Volatile var triedAltFormat: Boolean = false,
-    /** This channel's early EOF has been checked once ([MpvLiveProbes.checkEarlyEof]). One shot, so a
-     *  response that keeps ending early falls through to the open timeout instead of reloading forever. */
-    @field:Volatile var eofChecked: Boolean = false,
-    /** The catch-up `timeshift.php` query form - a SEPARATE alternate from the extension swap, for the
-     *  panels that reject the path-style archive URL outright. Sharing one flag with [triedAltFormat]
-     *  meant whichever alternate ran first consumed the other's turn. */
-    @field:Volatile var triedCatchupPhpForm: Boolean = false,
-    /** The URL the extension swap is derived from: the item's ORIGINAL url, not the live `currentUrl`.
-     *  Once the `timeshift.php` alternate has loaded there is no extension left to swap. */
-    @field:Volatile var altFormatBaseUrl: String? = null,
-    /** FFmpeg error tolerance for this load - the retry rung for a stream mpv's strict demuxer defaults
-     *  reject. [triedTolerantDemux] keeps it to a single attempt. */
-    @field:Volatile var tolerantDemuxThisLoad: Boolean = false,
-    @field:Volatile var triedTolerantDemux: Boolean = false,
-    /** With no custom User-Agent, a failed load is retried once under the neutral FALLBACK_USER_AGENT -
-     *  some panels sit behind a WAF that blocklists player identities by name. */
-    @field:Volatile var triedUaFallback: Boolean = false,
-    /** That retry is in flight: if it loads, the panel really was refusing the default identity, and the
-     *  lesson is recorded panel-wide in `LiveStreamQuirks`. */
-    @field:Volatile var uaFallbackPending: Boolean = false,
-    /** T_OPEN first-strike: a hung open gets ONE silent hard-reset + reload of the same item before any
-     *  error is shown. Covers auto-play advancing while the provider still holds the previous episode's
-     *  connection slot. */
-    var triedOpenReset: Boolean = false,
-    /** The same one silent hard-reset + reload, for a load that froze on its first frame instead. */
-    var triedFrozenReset: Boolean = false,
-    /** Silent reloads from the current position a VOD that died mid-stream has used, and the position of
-     *  the last one — the budget is Settings → Reconnect attempts, earned back by a minute of playback. */
-    var midStreamReloads: Int = 0,
-    var midStreamReloadAtMs: Long = 0L,
-    @field:Volatile var triedExoVodFallback: Boolean = false,
-    /** A text subtitle picked while an Exo handoff is active: applied after mpv reloads (FILE_LOADED). */
-    @field:Volatile var pendingSelectSid: Int? = null,
-    /** An external subtitle added while an Exo image-sub handoff was active: attached after mpv reloads. */
-    @field:Volatile var pendingExternalAdd: OwnTVPlayer.ExternalSub? = null,
-    /** Embedded sub to re-select after an Exo to mpv toggle reload (0-based ordinal among sub tracks). */
-    @field:Volatile var pendingSelectSubOrdinal: Int? = null,
-    /** The external sub a deferred Exo start must select (engine toggle with an external sub active). */
-    @field:Volatile var pendingExoExternalSelect: OwnTVPlayer.ExternalSub? = null,
-    /** ExoPlayer-preferred mode: the item STARTED on Exo, so an Exo failure falls back to mpv (the
-     *  reverse chain); a later terminal mpv failure shows the combined error. */
-    @field:Volatile var exoPrimaryThisItem: Boolean = false,
-    @field:Volatile var exoFailureBeforeMpv: PlaybackFailure? = null,
-    /** Engine-fallback state: a VOD that terminally failed on mpv is retried once on ExoPlayer. While
-     *  this is set, Exo owns playback as a *player* (not an image-sub handoff). */
-    @field:Volatile var exoVodFallback: Boolean = false,
-    @field:Volatile var forceFullProbe: Boolean = false,
-    /** This item is a catch-up / live-rewind ARCHIVE (timeshift) stream rather than a normal VOD file.
-     *  Archives start mid-GOP and are served without Range support, which changes three things: they
-     *  never start on the Exo-primary route, they resume from 0 across an engine switch, and a decode
-     *  failure gets the software rescue. */
-    @field:Volatile var archiveThisItem: Boolean = false,
-    /** A stream the hardware decoder cannot start (weak TV decoders reject some otherwise-fine files) is
-     *  retried ONCE in pure software, per item, before the error shows. Never changes the user setting. */
-    @field:Volatile var forceSoftwareThisLoad: Boolean = false,
-    /** The RESCUE rung between "direct hardware" and "software 1080p or less": hwdec=mediacodec-copy
-     *  + vo=gpu - still hardware decoding, but frames are copied out and composited by GL. The default
-     *  only for a catch-up archive, whose first frame froze the direct path; otherwise it exists
-     *  for the 4K file the direct path cannot open at all. */
-    @field:Volatile var forceCopyThisLoad: Boolean = false,
-    @field:Volatile var triedCopyRescue: Boolean = false,
-    /** CEA-608/708 CC text is decoder side data the hardware decoder never surfaces, so the synthetic CC
-     *  track stays empty under hwdec. While a CC track is selected we decode in software. */
-    @field:Volatile var ccSoftwareOverride: Boolean = false,
-)
