@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import dev.jdtech.mpv.MPVLib
 import dev.jdtech.mpv.MPVLib.MpvEndFileReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,8 +75,8 @@ class MpvEngineTest {
         h.opened()
         h.core.rejectLoad = true
         h.playLive(B)
-        val field = OwnTVPlayer::class.java.getDeclaredField("pendingStopEndFiles").apply { isAccessible = true }
-        assertEquals(0, (field.get(h.player) as PendingStopCredits).peek())
+        val field = MpvCoreSession::class.java.getDeclaredField("pendingStopEndFiles").apply { isAccessible = true }
+        assertEquals(0, (field.get(h.player.coreSession) as PendingStopCredits).peek())
     }
 
     // --- END_FILE classification ------------------------------------------------------------------
@@ -505,6 +506,45 @@ class MpvEngineTest {
         assertTrue("and of the surface, for ExoPlayer", h.core.surfaceDetached)
         assertNull(h.player.error.value)
         assertFalse("the core is kept — it was not stuck", h.core.destroyed)
+    }
+
+    @Test
+    fun ownTVPlayerDoesNotImplementEventObserverWhileCoreEventsStillFlow() {
+        assertFalse(MPVLib.EventObserver::class.java.isAssignableFrom(OwnTVPlayer::class.java))
+
+        h.playLive(A)
+        val firstEntry = h.core.entry
+        h.core.props["track-list/count"] = 2
+        h.core.props["track-list/0/type"] = "video"; h.core.props["track-list/0/id"] = 1
+        h.core.props["track-list/1/type"] = "audio"; h.core.props["track-list/1/id"] = 1
+        h.core.props["track-list/1/codec"] = "aac"; h.core.props["track-list/1/selected"] = true
+        h.core.taggedLoaded(firstEntry)
+        h.core.property("width", 1920L)
+        h.core.property("height", 1080L)
+        h.core.property("time-pos", 2L)
+        h.core.property("sub-text", "caption line")
+        h.core.log("HTTP error 403 Forbidden")
+        h.settle()
+
+        assertTrue(h.player.playbackStarted.value)
+        assertEquals("1080p", h.player.videoRes.value)
+        assertEquals("caption line", h.player.subText.value)
+        assertTrue(LiveDiagnosticsLog.snapshot().contains("mpv level=30 ffmpeg: HTTP error 403 Forbidden"))
+
+        h.playLive(B)
+        h.core.taggedEnd(firstEntry)
+        h.settle()
+        assertEquals(listOf(A, B), h.core.loads)
+        assertNull(h.player.error.value)
+
+        h.core.taggedLoaded(h.core.entry)
+        h.core.property("time-pos", 1L)
+        h.settle()
+        h.core.endFile(MpvEndFileReason.EOF)
+        h.settle()
+        assertTrue(h.player.buffering.value)
+        h.advance(MpvTimings.LIVE_RECONNECT_DELAY_MS)
+        assertEquals(listOf(A, B, B), h.core.loads)
     }
 
     private companion object {

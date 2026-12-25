@@ -56,10 +56,10 @@ internal class FakeMpvCore : MpvCore {
 
     var entry = 0L
     fun taggedLoaded(id: Long) = onEventThread {
-        observers.forEach { (it as? OwnTVPlayer)?.fileEvent(this, MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED, id, 0, 0) }
+        observers.forEach { (it as? MpvCoreObservers)?.fileEvent(this, MPVLib.MpvEvent.MPV_EVENT_FILE_LOADED, id, 0, 0) }
     }
     fun taggedEnd(id: Long) = onEventThread {
-        observers.forEach { (it as? OwnTVPlayer)?.fileEvent(this, MPVLib.MpvEvent.MPV_EVENT_END_FILE, id, MPVLib.MpvEndFileReason.ERROR, -13) }
+        observers.forEach { (it as? MpvCoreObservers)?.fileEvent(this, MPVLib.MpvEvent.MPV_EVENT_END_FILE, id, MPVLib.MpvEndFileReason.ERROR, -13) }
     }
     var rejectLoad = false
     override fun command(cmd: Array<String>): Long {
@@ -96,7 +96,7 @@ internal class FakeMpvCore : MpvCore {
 
     /** The latest `loadfile`'s file ended, for [reason]. */
     fun endFile(reason: Int, error: Int = 0) = onEventThread {
-        observers.forEach { (it as? OwnTVPlayer)?.fileEvent(this, MPVLib.MpvEvent.MPV_EVENT_END_FILE, entry, reason, error) }
+        observers.forEach { (it as? MpvCoreObservers)?.fileEvent(this, MPVLib.MpvEvent.MPV_EVENT_END_FILE, entry, reason, error) }
     }
 
     fun property(name: String, value: Long) = onEventThread { observers.forEach { it.eventProperty(name, value) } }
@@ -156,7 +156,7 @@ internal class MpvHarness(attachInitially: Boolean = true) {
             playbackPrefs = PlaybackPrefsStore(inert(), settings, inert()),
             originalLanguage = OriginalLanguageLookup(inert(), inert(), metadata),
         )
-        player.mpvFactory = { FakeMpvCore().also { cores += it } }
+        player.coreSession.mpvFactory = { FakeMpvCore().also { cores += it } }
         idle()
         if (attachInitially) player.attachSurface(surface)
         settle()
