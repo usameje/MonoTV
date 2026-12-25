@@ -89,8 +89,8 @@ internal class MpvSettingsBinder(
     @Volatile var liveBufferOverride: LiveBuffer.Override? = null
     fun effectiveLiveBufferSecs(): Int? = liveBufferOverride?.secs ?: liveBufferSecs
     // The global "Movies & Series player" setting: which engine an item starts on and whether the other
-    // may rescue it. Default mpv-first — see SettingsRepository.vodEnginePreference.
-    @Volatile var vodEngine = EnginePreference.MPV_FIRST
+    // may rescue it. Default ExoPlayer-first — see SettingsRepository.vodEnginePreference.
+    @Volatile var vodEngine = EnginePreference.EXO_FIRST
     // The global "Live TV player" setting (default ExoPlayer-first) — governs Live TV catch-up/archive too.
     @Volatile var liveEngine = EnginePreference.EXO_FIRST
     /** The current load's playlist-level [vodEngine] override (v44); set by every [play]/[playEpisodes]. */
@@ -99,7 +99,7 @@ internal class MpvSettingsBinder(
     // have had their say. Read by the two auto-fallback paths, which is why it is resolved once at load
     // time rather than recomputed from the setting: the setting can change mid-film, and an item that
     // started under the old one must keep the fallback rules it started with.
-    @Volatile var itemEngine = EnginePreference.MPV_FIRST
+    @Volatile var itemEngine = EnginePreference.EXO_FIRST
     // Per-item engine pins from the gear toggle (VOD counterpart of Live's compatibility mode) —
     // eagerly mirrored so loadUrl can consult them synchronously.
     @Volatile var vodPinnedMpv: Set<String> = emptySet()

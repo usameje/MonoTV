@@ -308,7 +308,8 @@ class ExoSubtitleEngine(
             if (qualityPick != null && player?.trackSelectionParameters?.overrides?.keys?.none { it.type == C.TRACK_TYPE_VIDEO } == true &&
                 tracks.groups.any { it.type == C.TRACK_TYPE_VIDEO }
             ) applyVideoQuality()
-            callbacks.onSubtitleSelected(tracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected })
+            val textDisabled = player?.trackSelectionParameters?.disabledTrackTypes?.contains(C.TRACK_TYPE_TEXT) == true
+            callbacks.onSubtitleSelected(!textDisabled && tracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected })
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -1163,6 +1164,7 @@ class ExoSubtitleEngine(
         pendingSubTypeIndex = -1
         pendingSubLang = null
         subtitleApplied = true
+        callbacks.onSubtitleSelected(false)
         val p = player ?: return
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)

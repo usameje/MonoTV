@@ -773,7 +773,7 @@ internal fun VideoPlayerGroupRows(
             quickKey = "vp_vod_engine",
             choices = EnginePreference.entries.map { engineLabel(it) },
             chosen = vodEngine.ordinal,
-            recommended = EnginePreference.MPV_FIRST.ordinal,
+            recommended = EnginePreference.EXO_FIRST.ordinal,
             icon = OwnTVIcon.PLAY,
             title = stringResource(R.string.settings_movies_series_player),
             desc = stringResource(R.string.settings_movies_player_description),
@@ -1401,7 +1401,7 @@ internal fun VideoPlayerGroupRows(
         )
         Dialog.VOD_ENGINE -> PickerDialog(
             title = stringResource(R.string.settings_movies_series_player),
-            options = engineOptions(default = EnginePreference.MPV_FIRST),
+            options = engineOptions(default = EnginePreference.EXO_FIRST),
             selected = vodEngine.name,
             onSelect = { vm.setVodEnginePreference(EnginePreference.valueOf(it)); dialog = Dialog.NONE },
             onDismiss = { dialog = Dialog.NONE },

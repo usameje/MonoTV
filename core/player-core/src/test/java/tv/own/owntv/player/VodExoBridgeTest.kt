@@ -553,6 +553,39 @@ class VodExoBridgeTest {
         j1.cancel(); j2.cancel(); j3.cancel()
     }
 
+    @Test
+    fun `Exo-first VOD keeps SubtitleOutput None for 4K direct scan-out while subs are off and emits Cues in-place when selected`() = runTest {
+        val h = Harness(this)
+        h.item.exoVodFallback = true
+        h.item.exoPrimaryThisItem = true
+        val subText = MutableStateFlow<String?>(null)
+        val output = ownTvSubtitleOutput(
+            exoActive = h.bridge.exoActiveState,
+            exoSubtitleOn = h.bridge.exoSubtitleOn,
+            exoCues = h.bridge.exoCues,
+            subText = subText,
+        )
+
+        h.bridge.markActive()
+        assertEquals("4K direct scan-out requires SubtitleOutput.None when subtitles are off", SubtitleOutput.None, output.value)
+
+        // Selecting an Arabic SRT or PGS track renders via SubtitleOutput.Cues without leaving ExoPlayer.
+        val cue = Cue.Builder().setText("مرحبا بالعالم").build()
+        h.bridge.onTextTracks(
+            listOf(
+                TrackOption(label = "Arabic SRT", id = 0, selected = true, image = false, lang = "ar", typeIndex = 0),
+                TrackOption(label = "English PGS", id = 1, selected = false, image = true, lang = "en", typeIndex = 1),
+            ),
+        )
+        h.bridge.onSubtitleSelected(true)
+        h.bridge.onCues(listOf(cue))
+        assertEquals(SubtitleOutput.Cues(listOf(cue)), output.value)
+
+        // Turning subtitles off returns immediately to SubtitleOutput.None so zero overlay sits over SurfaceView.
+        h.bridge.onSubtitleSelected(false)
+        assertEquals(SubtitleOutput.None, output.value)
+    }
+
     private inline fun <reified T : Any> inert(): T =
         Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, _, _ -> null } as T
 }

@@ -71,13 +71,12 @@ object LiveRouting {
 }
 
 /**
- * Engine routing for Movies & Series (VOD) vs Live TV catch-up/timeshift archives.
+ * Engine routing for Movies & Series (VOD) and Live TV catch-up/timeshift archives.
  *
- * Defaults split by media family:
- * - Live TV catch-up/timeshift (`isArchive = true`) uses [liveSetting] (default
- *   [EnginePreference.EXO_FIRST] → ExoPlayer, with automatic mpv fallback).
- * - Movies & Series (`isArchive = false`) uses [vodSetting] (default
- *   [EnginePreference.MPV_FIRST] → mpv, with automatic ExoPlayer fallback).
+ * Both media families now default to [EnginePreference.EXO_FIRST] (ExoPlayer primary with hidden
+ * automatic mpv fallback):
+ * - Live TV catch-up/timeshift (`isArchive = true`) follows [liveSetting].
+ * - Movies & Series (`isArchive = false`) follows [vodSetting].
  *
  * Explicit per-playlist overrides, per-item pins, and DRM (always ExoPlayer) are preserved.
  */

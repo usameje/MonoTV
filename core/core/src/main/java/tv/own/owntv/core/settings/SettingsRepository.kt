@@ -232,7 +232,7 @@ data class EpgRefresh(
     }
 }
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "owntv_settings")
+internal val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "owntv_settings")
 
 /**
  * The positions written while the user browses — last channel, last category per section — kept apart
@@ -501,6 +501,8 @@ class SettingsRepository(
         val VOD_PREFER_EXO = booleanPreferencesKey("vod_prefer_exo") // legacy; read for migration only
         val LIVE_ENGINE = stringPreferencesKey("live_engine")
         val VOD_ENGINE = stringPreferencesKey("vod_engine")
+        // Player rewrite Step 2 one-shot: migrate existing installs to ExoPlayer primary for VOD once.
+        val VOD_ENGINE_EXO_FIRST_V1 = booleanPreferencesKey("vod_engine_exo_first_v1")
         val MEASURED_STREAM_STATS = booleanPreferencesKey("measured_stream_stats")
         val DETAILED_DIAGNOSTICS = booleanPreferencesKey("detailed_diagnostics")
         val DIRECT_TUNE = booleanPreferencesKey("direct_tune")
@@ -1724,30 +1726,20 @@ class SettingsRepository(
     /**
      * Which engine Movies & Series start on, and whether it may hand over to the other one.
      *
-     * Default is [EnginePreference.MPV_FIRST] — the opposite of Live TV's, deliberately: a film is one
-     * long open where breadth of codec support beats speed of opening, and mpv has the wider set
-     * (DTS/TrueHD audio, odd containers) plus the A/V-sync nudge. ExoPlayer-first is for devices and
-     * providers where mpv's path can't open files ExoPlayer plays fine.
+     * Default is [EnginePreference.EXO_FIRST] — ExoPlayer is the primary engine for both Live and VOD
+     * (with FFmpeg audio enabled for DTS/TrueHD/MP2), while mpv remains as a hidden automatic fallback.
      *
-     * The two "only" modes drop the automatic handover for anyone whose second engine never works —
-     * see [liveEnginePreference] for the reasoning, which is identical. Two caveats specific to VOD:
-     * ExoPlayer cannot decode DTS/TrueHD at all (the handoff is refused rather than attempted, so
-     * "only ExoPlayer" means those files simply don't play), and the image-subtitle handoff to
-     * ExoPlayer is not a fallback — it stays available in both "only" modes, since it is the only way
-     * PGS/VOBSUB subtitles are ever rendered.
-     *
-     * Migrated in place from the older `vod_prefer_exo` switch, which is still read when the new key
-     * has never been written: on → [EnginePreference.EXO_FIRST], off → [EnginePreference.MPV_FIRST].
-     * Nobody's playback changes on upgrade.
+     * Existing installs from before Step 2 are migrated once to [EnginePreference.EXO_FIRST] via
+     * [Keys.VOD_ENGINE_EXO_FIRST_V1]; any manual choice saved afterwards is preserved. When [Keys.VOD_ENGINE]
+     * is absent (including legacy `vod_prefer_exo` true/false), it resolves to [EnginePreference.EXO_FIRST].
      */
-    val vodEnginePreference: Flow<tv.own.owntv.core.player.EnginePreference> = prefsFlow { prefs ->
-        prefs[Keys.VOD_ENGINE]?.let { runCatching { tv.own.owntv.core.player.EnginePreference.valueOf(it) }.getOrNull() }
-            ?: if (prefs[Keys.VOD_PREFER_EXO] == true) tv.own.owntv.core.player.EnginePreference.EXO_FIRST
-            else tv.own.owntv.core.player.EnginePreference.MPV_FIRST
-    }
+    val vodEnginePreference: Flow<tv.own.owntv.core.player.EnginePreference> = prefsFlow(::resolveVodEngine)
 
     suspend fun setVodEnginePreference(preference: tv.own.owntv.core.player.EnginePreference) {
-        context.dataStore.edit { it[Keys.VOD_ENGINE] = preference.name }
+        context.dataStore.edit {
+            it[Keys.VOD_ENGINE] = preference.name
+            it[Keys.VOD_ENGINE_EXO_FIRST_V1] = true
+        }
     }
 
     /** Measure live fps / bitrate / dropped frames for the stream-info overlay. On (default) = the
@@ -2843,6 +2835,12 @@ class SettingsRepository(
         runCatching { migrateAutoFrameRatePre12() }
         runCatching { migrateLiveLatency416() }
         runCatching { migrateSystemSansToJakarta() }
+        runCatching { migrateVodEngineExoFirstV1() }
+    }
+
+    /** Player rewrite Step 2 one-shot: switch existing installs to ExoPlayer primary for VOD once. */
+    suspend fun migrateVodEngineExoFirstV1() {
+        context.dataStore.edit(::applyVodEngineExoFirstV1)
     }
 
     /** Whether the one-time drop of old list orders (see `ContentOrderDao.dropListOrdersExcept`) has run. */
@@ -3341,6 +3339,7 @@ class SettingsRepository(
             // Settings, so the v4.1.6 one-shot resets must neither hide it nor overwrite it later. The
             // pre-Android-12 AFR reset is deliberately left to run: it is a fact about this device.
             if (o.has(Keys.LIVE_LATENCY_MODE.name)) prefs[Keys.LIVE_LATENCY_RESET_416] = true
+            if (o.has(Keys.VOD_ENGINE.name) && !keepDeviceSettings) prefs[Keys.VOD_ENGINE_EXO_FIRST_V1] = true
             if (o.has(Keys.AUTO_FRAME_RATE.name) && !keepDeviceSettings) {
                 prefs[Keys.AUTO_FRAME_RATE_RESET_416] = true
                 // A backup from before Live TV had its own switch: Live TV follows the restored one.
@@ -3864,6 +3863,21 @@ internal fun historySection(type: tv.own.owntv.core.model.MediaType): String = w
 
 /** Per-profile preferred-language keys; the profile id follows. */
 internal const val PREF_AUDIO_LANG_PREFIX = "pref_audio_lang_"
+
+internal fun resolveVodEngine(prefs: Preferences): tv.own.owntv.core.player.EnginePreference =
+    if (prefs[SettingsRepository.Keys.VOD_ENGINE_EXO_FIRST_V1] == true) {
+        prefs[SettingsRepository.Keys.VOD_ENGINE]
+            ?.let { runCatching { tv.own.owntv.core.player.EnginePreference.valueOf(it) }.getOrNull() }
+            ?: tv.own.owntv.core.player.EnginePreference.EXO_FIRST
+    } else {
+        tv.own.owntv.core.player.EnginePreference.EXO_FIRST
+    }
+
+internal fun applyVodEngineExoFirstV1(prefs: MutablePreferences) {
+    if (prefs[SettingsRepository.Keys.VOD_ENGINE_EXO_FIRST_V1] == true) return
+    prefs[SettingsRepository.Keys.VOD_ENGINE] = tv.own.owntv.core.player.EnginePreference.EXO_FIRST.name
+    prefs[SettingsRepository.Keys.VOD_ENGINE_EXO_FIRST_V1] = true
+}
 internal const val PREF_SUB_LANG_PREFIX = "pref_sub_lang_"
 
 internal fun activeProfileLangKey(prefs: Preferences, prefix: String): Preferences.Key<String> =
