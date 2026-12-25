@@ -4,7 +4,7 @@ package tv.own.owntv.player
  * The one vocabulary for the stream-info overlay's Format row.
  *
  * Three engines can own playback — live ExoPlayer ([LivePreviewEngine]), VOD ExoPlayer
- * ([ExoSubtitleEngine]) and mpv ([OwnTVPlayer.mpvStreamInfo]) — and each learns the container a
+ * ([ExoSubtitleEngine]) and mpv ([MpvStreamInfo.mpvStreamInfo]) — and each learns the container a
  * different way: live *chooses* it ([StreamRoute]), VOD reads back what Media3 resolved, and mpv
  * reports FFmpeg's own demuxer name. Left to themselves they disagree in wording, so the same film
  * reads `MP4` on one engine and `MOV,MP4,M4A,3GP,3G2,MJ2` on another. These labels are what someone
