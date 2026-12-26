@@ -1,15 +1,36 @@
 package tv.own.owntv.player
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.theme.AccentColor
@@ -312,5 +333,181 @@ class PlayerHudChromeTest {
         rule.onNodeWithText("BBC 4 / CBEEBIES").assertIsDisplayed()
         rule.onNodeWithText("Next: Planet Earth").assertIsDisplayed()
         rule.onNodeWithText("LIVE NEXT", ignoreCase = true).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
+    fun vodActionRowAndShelfCue_stayPhysicallyLtrInArabicRtlAndNavigatePhysically() {
+        val playFocus = FocusRequester()
+        lateinit var input: InputModeManager
+        var pauseLabel = ""
+        var nextLabel = ""
+        var subsLabel = ""
+        var audioLabel = ""
+        var moreLabel = ""
+        var episodesLabel = ""
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    pauseLabel = stringResource(R.string.player_pause)
+                    nextLabel = stringResource(R.string.content_action_next_episode)
+                    subsLabel = stringResource(R.string.player_tool_subtitles)
+                    audioLabel = stringResource(R.string.player_tool_audio)
+                    moreLabel = stringResource(R.string.common_nav_more)
+                    episodesLabel = stringResource(R.string.content_episodes)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Column(Modifier.fillMaxWidth()) {
+                            VodActionRow(
+                                isPlaying = true,
+                                playFocus = playFocus,
+                                hasNextEpisode = true,
+                                onTogglePlay = {},
+                                onNextOrRestart = {},
+                                onSubtitles = {},
+                                onAudio = {},
+                                onMore = {},
+                                onOpenShelf = {},
+                            )
+                            HudShelfAffordanceCue(isLive = false, onClick = {})
+                        }
+                    }
+                }
+            }
+        }
+        rule.runOnIdle {
+            assertTrue(input.requestInputMode(InputMode.Keyboard))
+            assertTrue(playFocus.requestFocus())
+        }
+        rule.waitForIdle()
+
+        val pauseBounds = rule.onNodeWithContentDescription(pauseLabel).getUnclippedBoundsInRoot()
+        val nextBounds = rule.onNodeWithContentDescription(nextLabel).getUnclippedBoundsInRoot()
+        val subsBounds = rule.onNodeWithContentDescription(subsLabel).getUnclippedBoundsInRoot()
+        val audioBounds = rule.onNodeWithContentDescription(audioLabel).getUnclippedBoundsInRoot()
+        val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
+        val captionBounds = rule.onNodeWithText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val cueBounds = rule.onNodeWithText(episodesLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+
+        assertTrue("Play/Pause must be physical left of Next in RTL", pauseBounds.left < nextBounds.left)
+        assertTrue("Next must be physical left of Subtitles in RTL", nextBounds.left < subsBounds.left)
+        assertTrue("Subtitles must be physical left of Audio in RTL", subsBounds.left < audioBounds.left)
+        assertTrue("Audio must be physical left of More in RTL", audioBounds.left < moreBounds.left)
+        assertTrue("Focused caption must be anchored on physical right in RTL", captionBounds.left > moreBounds.right)
+        assertTrue("Focused caption must sit near physical right edge", captionBounds.right > 700.dp)
+        assertTrue("Play/Pause must sit near physical left edge", pauseBounds.left < 100.dp)
+        assertTrue("Episodes shelf cue must stay anchored on physical left in RTL", cueBounds.left < 200.dp)
+
+        // D-pad Right moves physically left-to-right across the LTR action bar even in Arabic RTL.
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(nextLabel).assertIsFocused()
+        rule.onNodeWithText(nextLabel).assertIsDisplayed()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(subsLabel).assertIsFocused()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(audioLabel).assertIsFocused()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(moreLabel).assertIsFocused()
+
+        // D-pad Left moves physically right-to-left back toward Play/Pause.
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(audioLabel).assertIsFocused()
+
+        repeat(3) {
+            rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+            rule.waitForIdle()
+        }
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
+    fun liveActionRowAndShelfCue_stayPhysicallyLtrInArabicRtl() {
+        val playFocus = FocusRequester()
+        lateinit var input: InputModeManager
+        var pauseLabel = ""
+        var subsLabel = ""
+        var audioLabel = ""
+        var guideLabel = ""
+        var recordLabel = ""
+        var moreLabel = ""
+        var onNowLabel = ""
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    pauseLabel = stringResource(R.string.player_pause)
+                    subsLabel = stringResource(R.string.player_tool_subtitles)
+                    audioLabel = stringResource(R.string.player_tool_audio)
+                    guideLabel = stringResource(R.string.settings_seg_guide)
+                    recordLabel = stringResource(R.string.recording_record)
+                    moreLabel = stringResource(R.string.common_nav_more)
+                    onNowLabel = stringResource(R.string.home_row_on_now)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Column(Modifier.fillMaxWidth()) {
+                            LiveActionRow(
+                                isPlaying = true,
+                                showPlayPause = true,
+                                playFocus = playFocus,
+                                behindLive = false,
+                                onTogglePlay = {},
+                                onGoToLive = null,
+                                onSubtitles = {},
+                                onAudio = {},
+                                onGuideOrArchive = {},
+                                archiveLabel = false,
+                                onRecordThis = {},
+                                recordingThis = false,
+                                onMultiview = null,
+                                onMore = {},
+                                onOpenShelf = {},
+                            )
+                            HudShelfAffordanceCue(isLive = true, onClick = {})
+                        }
+                    }
+                }
+            }
+        }
+        rule.runOnIdle {
+            assertTrue(input.requestInputMode(InputMode.Keyboard))
+            assertTrue(playFocus.requestFocus())
+        }
+        rule.waitForIdle()
+
+        val pauseBounds = rule.onNodeWithContentDescription(pauseLabel).getUnclippedBoundsInRoot()
+        val subsBounds = rule.onNodeWithContentDescription(subsLabel).getUnclippedBoundsInRoot()
+        val audioBounds = rule.onNodeWithContentDescription(audioLabel).getUnclippedBoundsInRoot()
+        val guideBounds = rule.onNodeWithContentDescription(guideLabel).getUnclippedBoundsInRoot()
+        val recordBounds = rule.onNodeWithContentDescription(recordLabel).getUnclippedBoundsInRoot()
+        val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
+        val captionBounds = rule.onNodeWithText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val cueBounds = rule.onNodeWithText(onNowLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+
+        assertTrue(pauseBounds.left < subsBounds.left)
+        assertTrue(subsBounds.left < audioBounds.left)
+        assertTrue(audioBounds.left < guideBounds.left)
+        assertTrue(guideBounds.left < recordBounds.left)
+        assertTrue(recordBounds.left < moreBounds.left)
+        assertTrue(captionBounds.left > moreBounds.right)
+        assertTrue("On now shelf cue must stay anchored on physical left in RTL", cueBounds.left < 200.dp)
+
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(subsLabel).assertIsFocused()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
     }
 }

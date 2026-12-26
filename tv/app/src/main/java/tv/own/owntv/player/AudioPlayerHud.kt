@@ -303,42 +303,44 @@ private fun EditorialAudioTransportRow(
     onSleepTimer: () -> Unit,
     onMore: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().focusGroup(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (canPrev) HudIconAction(icon = OwnTVIcon.SKIP_PREVIOUS, onClick = onPrev)
-        HudIconAction(
-            icon = if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
-            onClick = onTogglePlay,
-            modifier = Modifier.focusRequester(playFocus),
-        )
-        if (canNext) HudIconAction(icon = OwnTVIcon.SKIP_NEXT, onClick = onNext)
-        Spacer(Modifier.width(8.dp))
-        if (onReturnToVideo != null) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(
+            modifier = Modifier.fillMaxWidth().focusGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (canPrev) HudIconAction(icon = OwnTVIcon.SKIP_PREVIOUS, onClick = onPrev)
+            HudIconAction(
+                icon = if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
+                onClick = onTogglePlay,
+                modifier = Modifier.focusRequester(playFocus),
+            )
+            if (canNext) HudIconAction(icon = OwnTVIcon.SKIP_NEXT, onClick = onNext)
+            Spacer(Modifier.width(8.dp))
+            if (onReturnToVideo != null) {
+                HudTextAction(
+                    label = stringResource(R.string.player_return_to_video),
+                    icon = OwnTVIcon.VIDEO,
+                    onClick = onReturnToVideo,
+                )
+            }
             HudTextAction(
-                label = stringResource(R.string.player_return_to_video),
-                icon = OwnTVIcon.VIDEO,
-                onClick = onReturnToVideo,
+                label = stringResource(R.string.audio_minimize),
+                icon = OwnTVIcon.PIP,
+                onClick = onMinimize,
+            )
+            Spacer(Modifier.weight(1f))
+            HudTextAction(
+                label = stringResource(R.string.player_sleep_timer),
+                icon = OwnTVIcon.BEDTIME,
+                onClick = onSleepTimer,
+            )
+            HudTextAction(
+                label = stringResource(R.string.common_nav_more),
+                icon = OwnTVIcon.MORE,
+                onClick = onMore,
             )
         }
-        HudTextAction(
-            label = stringResource(R.string.audio_minimize),
-            icon = OwnTVIcon.PIP,
-            onClick = onMinimize,
-        )
-        Spacer(Modifier.weight(1f))
-        HudTextAction(
-            label = stringResource(R.string.player_sleep_timer),
-            icon = OwnTVIcon.BEDTIME,
-            onClick = onSleepTimer,
-        )
-        HudTextAction(
-            label = stringResource(R.string.common_nav_more),
-            icon = OwnTVIcon.MORE,
-            onClick = onMore,
-        )
     }
 }
 

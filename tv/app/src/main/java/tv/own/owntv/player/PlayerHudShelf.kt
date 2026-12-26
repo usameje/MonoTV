@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,10 +45,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
@@ -104,26 +107,33 @@ internal fun HudShelfAffordanceCue(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .focusProperties { canFocus = false }
-            .clickable(onClick = onClick)
-            .padding(top = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        OwnTVIcon(
-            OwnTVIcon.CHEVRON_DOWN,
-            tint = PlayerCinemaColors.InkMuted,
-            modifier = Modifier.size(15.dp),
-        )
-        MonoText(
-            text = stringResource(if (isLive) R.string.home_row_on_now else R.string.content_episodes),
-            style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Medium),
-            color = PlayerCinemaColors.InkMuted,
-            maxLines = 1,
-            textDirection = TextDirection.Content,
-        )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(
+            modifier = modifier.fillMaxWidth(),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Row(
+                modifier = Modifier
+                    .focusProperties { canFocus = false }
+                    .clickable(onClick = onClick)
+                    .padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                OwnTVIcon(
+                    OwnTVIcon.CHEVRON_DOWN,
+                    tint = PlayerCinemaColors.InkMuted,
+                    modifier = Modifier.size(15.dp),
+                )
+                MonoText(
+                    text = stringResource(if (isLive) R.string.home_row_on_now else R.string.content_episodes),
+                    style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Medium),
+                    color = PlayerCinemaColors.InkMuted,
+                    maxLines = 1,
+                    textDirection = TextDirection.Content,
+                )
+            }
+        }
     }
 }
 

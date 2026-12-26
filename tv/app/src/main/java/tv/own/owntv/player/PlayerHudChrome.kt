@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -24,8 +25,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
@@ -129,24 +132,29 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     }
 
     HudBottomScrim()
-    Column(
-        modifier = Modifier
-            .align(Alignment.BottomStart)
-            .fillMaxWidth()
-            .padding(
-                start = spacing.tvSafeHorizontal,
-                end = spacing.tvSafeHorizontal,
-                bottom = if (hasShelf) 22.dp else spacing.tvSafeVertical,
-            ),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        HudTimelineBlock(model, meta, activeEpg)
-        HudActionRowBlock(model)
-        if (hasShelf && model.onOpenShelf != null) {
-            HudShelfAffordanceCue(
-                isLive = model.isLive,
-                onClick = model.onOpenShelf,
-            )
+    // Media playback controls (timeline, transport/action bar, and shelf cue) remain strictly LTR
+    // in every locale (including RTL Arabic) so Play/Pause stays anchored on the physical left
+    // directly under elapsed time while Arabic labels keep natural RTL shaping via TextDirection.Content.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .padding(
+                    start = spacing.tvSafeHorizontal,
+                    end = spacing.tvSafeHorizontal,
+                    bottom = if (hasShelf) 22.dp else spacing.tvSafeVertical,
+                ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            HudTimelineBlock(model, meta, activeEpg)
+            HudActionRowBlock(model)
+            if (hasShelf && model.onOpenShelf != null) {
+                HudShelfAffordanceCue(
+                    isLive = model.isLive,
+                    onClick = model.onOpenShelf,
+                )
+            }
         }
     }
 }
