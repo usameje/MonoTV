@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import android.content.Context
 import android.view.Surface
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -55,6 +56,8 @@ internal class VodEngineSwitch(
     private val mpvAsync: (MpvCore.() -> Unit) -> Unit,
     private val stopWithStopClassification: MpvCore.(String) -> Unit,
     private val setMpvHasSurface: (Boolean) -> Unit,
+    private val context: Context? = null,
+    private val lastExoFailure: () -> MpvFallbackLog.ExoFailureContext? = { null },
 ) {
     /**
      * Terminal mpv failure on a VOD → retry the same item ONCE on ExoPlayer before surfacing an error
@@ -146,7 +149,9 @@ internal class VodEngineSwitch(
     fun fallbackToMpvVod(exoError: PlaybackFailure) {
         if (!exoActive()) return
         val url = currentUrl() ?: return
+        val failureContext = lastExoFailure()
         android.util.Log.w(OwnTVPlayer.TAG, "VOD terminally failed on ExoPlayer ($exoError) — falling back to mpv")
+        MpvFallbackLog.recordVodAutoFallback(context, isArchive = item().archiveThisItem, failure = exoError, exoContext = failureContext)
         val pos = engineSwitchResumePos()
         item().exoFailureBeforeMpv = exoError
         item().exoPrimaryThisItem = false
@@ -178,6 +183,14 @@ internal class VodEngineSwitch(
             // → mpv. Manual choice: clear the chain state so this doesn't read as "mpv after Exo failed"
             // (which would turn a later mpv failure into the combined error) and re-arm the auto-fallback.
             android.util.Log.i(OwnTVPlayer.TAG, "HUD engine toggle: ExoPlayer → mpv")
+            MpvFallbackLog.record(
+                context = null,
+                scope = if (item().archiveThisItem) MpvFallbackLog.Scope.ARCHIVE else MpvFallbackLog.Scope.VOD,
+                trigger = MpvFallbackLog.Trigger.MANUAL_TOGGLE,
+                reason = MpvFallbackLog.Reason.USER_MANUAL_TOGGLE,
+                ffmpegAvailable = FfmpegAudio.available,
+                detail = "hud_toggle",
+            )
             val pos = engineSwitchResumePos()
             // Carry the active subtitle across the switch: an external sub re-attaches + selects
             // after mpv reloads; an embedded pick re-selects by its ordinal among sub tracks.

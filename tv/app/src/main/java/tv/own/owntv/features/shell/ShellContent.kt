@@ -257,8 +257,6 @@ internal fun ShellContent(
     val gate = koinInject<tv.own.owntv.core.categorylock.PlaybackGate>()
     val fileCategories = koinInject<tv.own.owntv.core.categorylock.FileCategories>()
     var playerMode by shellVm.playerMode
-    // Which section armed the current fullscreen stream — picks whose channel list CH+/CH- step through.
-    var zapSource by shellVm.zapSource
     // One-shot: set when leaving the player so the returning browse screen re-focuses the item you played.
     var restoreFocus by host::restoreFocus
     val playlistLabel = host.playlistLabel
@@ -269,18 +267,14 @@ internal fun ShellContent(
     // How the guide starts a channel or an archive programme: through LiveViewModel, the one live path.
     val guidePlayChannel: (ChannelEntity, List<ChannelEntity>, tv.own.owntv.core.live.LiveKey) -> Unit = { ch, channels, key ->
         liveVm.watchFromGuide(ch, channels, key) {
-            restoreFocus = false
-            zapSource = MainSection.LIVE_TV
             // Live TV set to play externally → the channel went to another app;
             // don't mount the fullscreen player over it.
-            if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+            if (!liveVm.externalPlayerOn.value) openFullscreen(MainSection.LIVE_TV)
         }
     }
     val guidePlayCatchup: (ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -> Unit = { ch, prog ->
         liveVm.playCatchupProgramme(ch, prog) {
-            restoreFocus = false
-            zapSource = MainSection.LIVE_TV
-            if (playerMode != PlayerMode.MINI) playerMode = PlayerMode.FULLSCREEN
+            openFullscreen(MainSection.LIVE_TV)
         }
     }
 

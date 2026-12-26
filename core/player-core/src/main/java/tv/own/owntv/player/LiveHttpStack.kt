@@ -77,13 +77,10 @@ internal class LiveHttpStack(
     private var cachedHlsCcFactory: HlsMediaSource.Factory? = null
     /** Renewed with every player in `build`, which also drops the cached factories above so none keeps
      *  the old one: a DRM provider cannot be shared between players ([InlineClearKeyDrmProvider]). */
-    private var drmProvider = newDrmProvider()
-    private fun newDrmProvider() = tv.own.owntv.core.drm.InlineClearKeyDrmProvider(
-        OkHttpDataSource.Factory(streamingHttp.client).setUserAgent(HttpClient.DEFAULT_USER_AGENT),
-    )
+    private var drmProvider = newInlineClearKeyDrmProvider(streamingHttp.client)
 
     fun resetDrmProvider() {
-        drmProvider = newDrmProvider()
+        drmProvider = newInlineClearKeyDrmProvider(streamingHttp.client)
         cachedHttpDataSource = null
     }
 

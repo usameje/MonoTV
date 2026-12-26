@@ -487,6 +487,8 @@ internal class OwnTVPlayerWiring(
         mpvAsync = coreSession::mpvAsync,
         stopWithStopClassification = { reason -> with(coreSession) { stopWithStopClassification(reason) } },
         setMpvHasSurface = { coreSession.mpvHasSurface = it },
+        context = context,
+        lastExoFailure = { exoHandoff.exoEngine?.lastFailureContext },
     )
 
     val eventRouter: MpvEventRouter = MpvEventRouter(

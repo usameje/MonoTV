@@ -1,12 +1,19 @@
 package tv.own.owntv.player
 
 import android.content.Context
+import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import okhttp3.OkHttpClient
+import tv.own.owntv.core.drm.InlineClearKeyDrmProvider
+import tv.own.owntv.core.network.HttpClient
 
 /**
- * The one place every in-app ExoPlayer's renderers are configured.
+ * The one place every in-app ExoPlayer's renderers and shared Media3 defaults are configured.
  *
  * Two engines build an ExoPlayer — [LivePreviewEngine] (Live TV's default engine) and
  * [ExoSubtitleEngine] (VOD / image-subtitle handoff / mpv fallback). Each used to configure its own, so a decode-path setting could land on one and not the
@@ -22,9 +29,32 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
  * stays with [PlaybackSession], so the players are given these without handling it.
  */
 internal val OWNTV_MEDIA_AUDIO: androidx.media3.common.AudioAttributes = androidx.media3.common.AudioAttributes.Builder()
-    .setUsage(androidx.media3.common.C.USAGE_MEDIA)
-    .setContentType(androidx.media3.common.C.AUDIO_CONTENT_TYPE_MOVIE)
+    .setUsage(C.USAGE_MEDIA)
+    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
     .build()
+
+/** Shared wake-lock and frame-rate-strategy wiring for both live and VOD ExoPlayer builds. */
+@UnstableApi
+internal fun ExoPlayer.applyCommonExoSettings(
+    backgroundPlayback: Boolean,
+    autoFrameRateEnabled: Boolean,
+) {
+    setWakeMode(if (backgroundPlayback) C.WAKE_MODE_NETWORK else C.WAKE_MODE_NONE)
+    setVideoChangeFrameRateStrategy(
+        if (autoFrameRateEnabled) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
+        else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF,
+    )
+}
+
+/** Shared ClearKey/Widevine DRM provider wired into both live and VOD MediaSource factories. */
+@UnstableApi
+internal fun newInlineClearKeyDrmProvider(client: OkHttpClient): InlineClearKeyDrmProvider =
+    InlineClearKeyDrmProvider(OkHttpDataSource.Factory(client).setUserAgent(HttpClient.DEFAULT_USER_AGENT))
+
+/** Re-pick passthrough vs decode when audio output capabilities change mid-playback (FFmpeg audio path). */
+@UnstableApi
+internal fun DefaultTrackSelector.Parameters.Builder.applyFfmpegAudioInvalidation(): DefaultTrackSelector.Parameters.Builder =
+    setAllowInvalidateSelectionsOnRendererCapabilitiesChange(FfmpegAudio.switchedOn)
 
 @UnstableApi
 fun ownTVRenderers(

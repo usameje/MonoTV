@@ -216,7 +216,7 @@ internal class LiveSessionState {
      *  in [LiveTuneSession.play] resets the lot, which is what stops a field being left out of the reset by accident. */
     @Volatile var tune = TuneState()
     /** URL the preview is currently on (null when stopped) — lets the VM skip a redundant reload. */
-    var currentUrl: String? = null
+    @Volatile var currentUrl: String? = null
     var activeRoute = StreamRoute.PROGRESSIVE
     val activeIsHls: Boolean get() = activeRoute == StreamRoute.HLS
     /** The tuned channel carries a User-Agent the user configured (per-source or per-channel). An explicit

@@ -3846,6 +3846,7 @@
 1	mime	core/src/main/java/tv/own/owntv/core/player/ExternalPlayerLauncher.kt	video/mp2t
 2	mime	core/src/main/java/tv/own/owntv/core/player/ExternalPlayerLauncher.kt	video/mp4
 1	technical	core/src/main/java/tv/own/owntv/core/player/FfmpegAudioSetting.kt	ffmpeg_audio
+1	preference-key	core/src/main/java/tv/own/owntv/core/player/FfmpegAudioSetting.kt	ffmpeg_audio_default_on_v1
 1	technical	core/src/main/java/tv/own/owntv/core/player/FfmpegAudioSetting.kt	owntv_audio_engine
 1	technical	core/src/main/java/tv/own/owntv/core/player/ForceMpvStore.kt	EXO
 1	technical	core/src/main/java/tv/own/owntv/core/player/ForceMpvStore.kt	LIVE
@@ -4510,6 +4511,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	verify_mpv_certificates
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_buffer_secs
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_engine
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_engine_exo_first_v1
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_grid_columns
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_layout
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	vod_network_timeout_secs
@@ -7296,7 +7298,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	ac-3
 2	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	ac3
 2	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	alac
-1	log	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	available=$ok lavc=${FfmpegLibrary.getVersion()}
+1	log	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	available=$ok lavc=${if (ok) runCatching { FfmpegLibrary.getVersion() }.getOrNull() else null}
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	dca
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	dts
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	e-ac-3
@@ -8003,6 +8005,60 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvFailurePolicy.kt	stop
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvFailurePolicy.kt	unknown($reason)
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvFailurePolicy.kt	unsupported|connection|reset|4\\d\\d|5\\d\\d
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	$mime/${exoContext.audioChannels}ch
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	$mime/${exoContext.videoWidth}x${exoContext.videoHeight}
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	,
+4	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	-
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	ExoPlayer
+2	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	HTTP_$it
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	MpvFallback
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	archive
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	audio_decode_or_sink_failed
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	audio_unsupported_after_ffmpeg
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	audio_unsupported_no_ffmpeg
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	auto_fallback
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	code=$safeCode ffmpeg=${if (ffmpegAvailable) "on" else "off"}
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	codec
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	compatibility mode
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	container
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	container_demux
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	error_code_audio_track_
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	error_code_decod
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	error_code_io_
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	error_code_parsing_
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	http_or_network
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	learned_panel_quirk
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	live
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	manifest
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	manual_toggle
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	mpv (pinned)
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	mpv (setting)
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	mpv_fallback $line
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	never opened
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	no decodable audio
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	no video frame
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	no_decodable_audio
+2	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	no_video_frame
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	off
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	on
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	other
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	panel refuses segments
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	portal gave no link
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	refuses exoplayer every segment
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	route_lesson
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	route_pin
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	route_setting
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	scope=${scope.wire} trigger=${trigger.wire} reason=${reason.wire}
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	stall_or_timeout
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	stalled
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	subtitle_requirement
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	timeout
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	untrusted certificate
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	user_manual_toggle
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	user_pin_or_override
+1	log	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	video=$safeVideo audio=$safeAudio detail=$safeDetail
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	video_codec_unsupported
+1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvFallbackLog.kt	vod
 1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvLiveProbes.kt	User-Agent
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvLiveProbes.kt	live eof check
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvLiveProbes.kt	mpv hit EOF at $offset bytes opening a live .ts — checking what the response is
@@ -8659,6 +8715,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	VOD terminally failed on ExoPlayer ($exoError) — falling back to mpv
 1	log	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	VOD terminally failed on mpv ($mpvError) — falling back to ExoPlayer
 1	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	exo vod fallback
+1	protocol	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	hud_toggle
 1	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	manual engine toggle
 2	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	null
 2	technical	player-core/src/main/java/tv/own/owntv/player/VodEngineSwitch.kt	vo

@@ -55,7 +55,7 @@ internal fun playerSections(vm: SettingsViewModel): List<SettingSection> {
     val livePins by vm.livePinCount.collectAsStateWithLifecycle()
     val vodPins by vm.vodEnginePinCount.collectAsStateWithLifecycle()
     val liveEngine = s.liveEnginePreference.pref(EnginePreference.EXO_FIRST)
-    val vodEngine = s.vodEnginePreference.pref(EnginePreference.MPV_FIRST)
+    val vodEngine = s.vodEnginePreference.pref(EnginePreference.EXO_FIRST)
     val buffer = s.vodBufferSecs.pref(0)
     val timeout = s.vodNetworkTimeoutSecs.pref(0)
     val reconnects = s.vodReconnects.pref(1)
@@ -83,7 +83,7 @@ internal fun playerSections(vm: SettingsViewModel): List<SettingSection> {
                 choiceItem(
                     "vp_vod_engine", MobileIcons.Movie, g, stringResource(R.string.settings_movies_series_player),
                     stringResource(R.string.settings_line_vod_engine), stringResource(R.string.settings_movies_player_description_mobile),
-                    engines, vodEngine, EnginePreference.MPV_FIRST, { p -> vm.edit { setVodEnginePreference(p) } },
+                    engines, vodEngine, EnginePreference.EXO_FIRST, { p -> vm.edit { setVodEnginePreference(p) } },
                 ),
                 if (sources.isNotEmpty()) pageItem(
                     "vp_vod_engine_sources", MobileIcons.Layers, stringResource(R.string.settings_vod_engine_per_playlist),

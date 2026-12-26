@@ -1,7 +1,9 @@
 package tv.own.owntv.player
 
+import android.graphics.SurfaceTexture
 import android.os.Handler
 import android.os.Looper
+import android.view.Surface
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionParameters
@@ -52,6 +54,7 @@ class LiveTrackControlsTest {
         var playbackState: Int = Player.STATE_READY
         var params: TrackSelectionParameters = TrackSelectionParameters.DEFAULT
         var clearedSurfaceCount: Int = 0
+        val callOrder = mutableListOf<String>()
     }
 
     private fun fakePlayer(state: FakePlayerState): ExoPlayer =
@@ -63,11 +66,22 @@ class LiveTrackControlsTest {
                 "setVolume" -> { state.volume = args[0] as Float; null }
                 "getVolume" -> state.volume
                 "getTrackSelectionParameters" -> state.params
-                "setTrackSelectionParameters" -> { state.params = args[0] as TrackSelectionParameters; null }
+                "setTrackSelectionParameters" -> {
+                    state.callOrder += "setTrackSelectionParameters"
+                    state.params = args[0] as TrackSelectionParameters
+                    null
+                }
                 "getAudioSessionId" -> C.AUDIO_SESSION_ID_UNSET
                 "getPlaybackState" -> state.playbackState
-                "clearVideoSurface" -> { state.clearedSurfaceCount++; null }
-                "setVideoSurface" -> null
+                "clearVideoSurface" -> {
+                    state.callOrder += "clearVideoSurface"
+                    state.clearedSurfaceCount++
+                    null
+                }
+                "setVideoSurface" -> {
+                    state.callOrder += "setVideoSurface"
+                    null
+                }
                 "isTunnelingEnabled" -> false
                 else -> when (method.returnType) {
                     Boolean::class.javaPrimitiveType -> false
@@ -133,6 +147,7 @@ class LiveTrackControlsTest {
 
     private fun newTrackControls(
         player: ExoPlayer? = null,
+        surface: () -> Surface? = { null },
         tune: TuneState = TuneState(),
         currentUrl: () -> String? = { "http://panel.example/live/1.ts" },
         audioOnly: MutableStateFlow<Boolean> = MutableStateFlow(false),
@@ -146,7 +161,7 @@ class LiveTrackControlsTest {
         return LiveTrackControls(
             playbackPrefs = prefs,
             player = { player },
-            surface = { null },
+            surface = surface,
             mainHandler = { handler },
             scope = { scope },
             currentUrl = currentUrl,
@@ -294,6 +309,50 @@ class LiveTrackControlsTest {
         assertTrue(C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
 
         tc.exitAudioOnly()
+        assertFalse(audioOnly.value)
+        assertTrue("video stays disabled until a surface attaches", C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
+
+        tc.onSurfaceAttached()
         assertFalse(C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
+    }
+
+    @Test
+    fun `exitAudioOnly binds surface before re-enabling video track and defers when surface is null`() {
+        val state = FakePlayerState()
+        val audioOnly = MutableStateFlow(false)
+        var attached: Surface? = null
+        val tc = newTrackControls(
+            player = fakePlayer(state),
+            surface = { attached },
+            audioOnly = audioOnly,
+        )
+
+        // Leave Audio Mode while surface is unmounted: video must stay disabled until surface attaches.
+        tc.enterAudioOnly()
+        assertTrue(C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
+        tc.onSurfaceAttached()
+        assertTrue("onSurfaceAttached while still audio-only must keep video off", C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
+
+        tc.exitAudioOnly()
+        assertFalse(audioOnly.value)
+        assertTrue(C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
+
+        tc.onSurfaceAttached()
+        assertFalse(C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
+
+        // When a surface is already attached, exitAudioOnly binds the surface BEFORE re-enabling video.
+        val surface = Surface(SurfaceTexture(0))
+        try {
+            attached = surface
+            tc.enterAudioOnly()
+            state.callOrder.clear()
+
+            tc.exitAudioOnly()
+
+            assertFalse(C.TRACK_TYPE_VIDEO in state.params.disabledTrackTypes)
+            assertEquals(listOf("setVideoSurface", "setTrackSelectionParameters"), state.callOrder)
+        } finally {
+            surface.release()
+        }
     }
 }

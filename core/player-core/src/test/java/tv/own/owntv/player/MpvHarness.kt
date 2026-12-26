@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.Surface
 import dev.jdtech.mpv.MPVLib
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -20,6 +21,7 @@ import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.network.ProxyConfig
 import tv.own.owntv.core.network.ProxyConfigHolder
 import tv.own.owntv.core.network.StreamingHttpClient
+import tv.own.owntv.core.player.EnginePreference
 import tv.own.owntv.core.player.PlaybackPrefsStore
 import tv.own.owntv.core.player.VodEngineStore
 import tv.own.owntv.core.settings.SettingsRepository
@@ -113,7 +115,10 @@ internal class FakeMpvCore : MpvCore {
  * The real [OwnTVPlayer] on Robolectric, with [FakeMpvCore] cores. Time is Robolectric's paused main
  * looper: [advance] moves it, and with it every `delay` the player's main-thread coroutines wait on.
  */
-internal class MpvHarness(attachInitially: Boolean = true) {
+internal class MpvHarness(
+    attachInitially: Boolean = true,
+    vodEngine: EnginePreference = EnginePreference.MPV_FIRST,
+) {
     val app: Context = RuntimeEnvironment.getApplication()
     val cores = CopyOnWriteArrayList<FakeMpvCore>()
     val core: FakeMpvCore get() = cores.last()
@@ -143,6 +148,7 @@ internal class MpvHarness(attachInitially: Boolean = true) {
 
         val localeStore = LocaleStore.from(app)
         settings = SettingsRepository(app, localeStore)
+        runBlocking { settings.setVodEnginePreference(vodEngine) }
         val metadata = MetadataRepository(inert(), inert(), settings, MetadataOverrideStore(app), inert(), inert(),
             inert(), inert(),
             tv.own.owntv.core.metadata.EffectiveRatingScheduler(app))

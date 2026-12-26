@@ -60,11 +60,11 @@ class LiveRoutingTest {
     }
 
     @Test
-    fun `default routing splits Live TV catch-up to ExoPlayer and VOD to mpv`() {
+    fun `default routing starts both Live TV catch-up and Movies or Series VOD on ExoPlayer`() {
         val catchup = VodArchiveRouting.decide(
             isArchive = true,
             liveSetting = EnginePreference.EXO_FIRST,
-            vodSetting = EnginePreference.MPV_FIRST,
+            vodSetting = EnginePreference.EXO_FIRST,
             playlistOverride = null,
             pinnedToExo = null,
             drmProtected = false,
@@ -75,13 +75,13 @@ class LiveRoutingTest {
         val vod = VodArchiveRouting.decide(
             isArchive = false,
             liveSetting = EnginePreference.EXO_FIRST,
-            vodSetting = EnginePreference.MPV_FIRST,
+            vodSetting = EnginePreference.EXO_FIRST,
             playlistOverride = null,
             pinnedToExo = null,
             drmProtected = false,
         )
-        assertFalse(vod.startOnExo)
-        assertEquals(EnginePreference.MPV_FIRST, vod.itemEngine)
+        assertTrue(vod.startOnExo)
+        assertEquals(EnginePreference.EXO_FIRST, vod.itemEngine)
     }
 
     @Test
@@ -89,7 +89,7 @@ class LiveRoutingTest {
         val manualMpvLive = VodArchiveRouting.decide(
             isArchive = true,
             liveSetting = EnginePreference.MPV_ONLY,
-            vodSetting = EnginePreference.MPV_FIRST,
+            vodSetting = EnginePreference.EXO_FIRST,
             playlistOverride = null,
             pinnedToExo = null,
             drmProtected = false,
@@ -97,16 +97,16 @@ class LiveRoutingTest {
         assertFalse(manualMpvLive.startOnExo)
         assertEquals(EnginePreference.MPV_ONLY, manualMpvLive.itemEngine)
 
-        val manualExoVod = VodArchiveRouting.decide(
+        val manualMpvVod = VodArchiveRouting.decide(
             isArchive = false,
             liveSetting = EnginePreference.EXO_FIRST,
-            vodSetting = EnginePreference.EXO_FIRST,
+            vodSetting = EnginePreference.MPV_FIRST,
             playlistOverride = null,
             pinnedToExo = null,
             drmProtected = false,
         )
-        assertTrue(manualExoVod.startOnExo)
-        assertEquals(EnginePreference.EXO_FIRST, manualExoVod.itemEngine)
+        assertFalse(manualMpvVod.startOnExo)
+        assertEquals(EnginePreference.MPV_FIRST, manualMpvVod.itemEngine)
 
         val pinnedVod = VodArchiveRouting.decide(
             isArchive = false,

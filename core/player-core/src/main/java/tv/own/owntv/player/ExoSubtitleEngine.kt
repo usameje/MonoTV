@@ -152,6 +152,7 @@ class ExoSubtitleEngine(
                 onSoftwareRescue?.invoke(url, isArchiveItem)
                 return@NoFrameWatchdog
             }
+            lastFailureContext = MpvFallbackLog.ExoFailureContext.fromNoVideo(player)
             callbacks.onError(PlaybackFailure.AudioNoVideo)
         }
     }
@@ -188,6 +189,9 @@ class ExoSubtitleEngine(
     private data class AudioSel(val id: Int, val group: TrackGroup, val trackIndex: Int)
 
     val isActive: Boolean get() = player != null
+    /** Structured failure details captured right before [Callbacks.onError] for [MpvFallbackLog]. */
+    @Volatile internal var lastFailureContext: MpvFallbackLog.ExoFailureContext? = null
+        private set
 
     private val throughputTracker = ThroughputTracker()
     private val fileBitrate = FileBitrate()
@@ -308,7 +312,8 @@ class ExoSubtitleEngine(
             if (qualityPick != null && player?.trackSelectionParameters?.overrides?.keys?.none { it.type == C.TRACK_TYPE_VIDEO } == true &&
                 tracks.groups.any { it.type == C.TRACK_TYPE_VIDEO }
             ) applyVideoQuality()
-            callbacks.onSubtitleSelected(tracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected })
+            val textDisabled = player?.trackSelectionParameters?.disabledTrackTypes?.contains(C.TRACK_TYPE_TEXT) == true
+            callbacks.onSubtitleSelected(!textDisabled && tracks.groups.any { it.type == C.TRACK_TYPE_TEXT && it.isSelected })
         }
 
         override fun onPlayerError(error: PlaybackException) {
@@ -345,6 +350,7 @@ class ExoSubtitleEngine(
                 onSoftwareRescue?.invoke(url, isArchiveItem)
                 return
             }
+            lastFailureContext = MpvFallbackLog.ExoFailureContext.fromPlayerError(player, error)
             callbacks.onError(friendlyFailure(error))
         }
     }
@@ -362,6 +368,7 @@ class ExoSubtitleEngine(
         undecodableAudioReported = true
         val formats = audio.flatMap { g -> (0 until g.length).map { g.getTrackFormat(it).sampleMimeType } }
         android.util.Log.w(TAG, "no audio track ExoPlayer can play ($formats) — handing the film back")
+        lastFailureContext = MpvFallbackLog.ExoFailureContext.fromUndecodableAudio(player, formats)
         callbacks.onError(
             PlaybackFailure.ExoDecode(PlaybackException.getErrorCodeName(PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED)),
         )
@@ -399,6 +406,7 @@ class ExoSubtitleEngine(
         firstFrameSeen = false
         hasVideoTrack = true
         undecodableAudioReported = false
+        lastFailureContext = null
         // The outgoing item's bitrate first (it needs the old player and the old passive count), then a
         // fresh passive count for this one.
         rememberFilmBitrate()
@@ -724,7 +732,7 @@ class ExoSubtitleEngine(
                 .setPreferredTextLanguage(prefSubLang.takeIf { it.isNotBlank() })
                 // Re-pick passthrough vs decode when the audio output changes mid-film (soundbar wakes).
                 // Part of the FFmpeg audio path: with that setting off, the audio decoder stays as first picked.
-                .setAllowInvalidateSelectionsOnRendererCapabilitiesChange(FfmpegAudio.switchedOn)
+                .applyFfmpegAudioInvalidation()
                 .build()
         }
         // Software decoding is a rescue, not the default. A catch-up archive starts mid-GOP and SOME
@@ -754,25 +762,14 @@ class ExoSubtitleEngine(
                     DefaultMediaSourceFactory(dataSource, extractors),
                     androidx.media3.exoplayer.hls.HlsMediaSource.Factory(dataSource)
                         .setPlaylistParserFactory(SdrVariants.ParserFactory { true }),
-                ) { preferSdr }.setDrmSessionManagerProvider(
-                    tv.own.owntv.core.drm.InlineClearKeyDrmProvider(
-                        OkHttpDataSource.Factory(client).setUserAgent(HttpClient.DEFAULT_USER_AGENT),
-                    ),
-                ),
+                ) { preferSdr }.setDrmSessionManagerProvider(newInlineClearKeyDrmProvider(client)),
             )
             .setLoadControl(loadControl)
             .setTrackSelector(trackSelector)
             .setAudioAttributes(OWNTV_MEDIA_AUDIO, false)
             .build()
             .apply {
-                setWakeMode(if (backgroundPlayback) C.WAKE_MODE_NETWORK else C.WAKE_MODE_NONE)
-                // Media3's default ONLY_IF_SEAMLESS still issues Surface.setFrameRate() requests, and this
-                // engine plays whole movies — exactly where a 24 fps file on a 60 Hz panel judders. mpv and
-                // the live engine already follow the setting; this one used to ignore it in both directions.
-                setVideoChangeFrameRateStrategy(
-                    if (autoFrameRateEnabled) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS
-                    else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF,
-                )
+                applyCommonExoSettings(backgroundPlayback, autoFrameRateEnabled)
                 addListener(listener); addAnalyticsListener(analytics); addAnalyticsListener(audioWatchdog)
                 setVideoFrameMetadataListener(frameRateListener)
             }
@@ -1174,6 +1171,7 @@ class ExoSubtitleEngine(
         pendingSubTypeIndex = -1
         pendingSubLang = null
         subtitleApplied = true
+        callbacks.onSubtitleSelected(false)
         val p = player ?: return
         p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)

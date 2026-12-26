@@ -216,6 +216,7 @@ class LivePreviewEngine(
         onCancelOpenProgressStall = { healthWatchdogs.cancelOpenProgressStall() },
         onFailTerminally = { reason, failure -> recoveryLadder.failTerminally(reason, failure) },
         onRebuildDecoderAndSurface = { recoveryLadder.rebuildDecoderAndSurface() },
+        onSurfaceAttached = { trackControls.onSurfaceAttached() },
     )
 
     private val liveStreamInfo: LiveStreamInfo = LiveStreamInfo(
