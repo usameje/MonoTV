@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,9 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -35,10 +40,19 @@ import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.ui.components.keepsToastBelow
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.components.MonoTechBadge
+import tv.own.owntv.ui.shared.components.centeredInLine
+import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/** Subtle text shadow keeping header typography crisp over bright scenes with lighter HUD scrims. */
+private val HudHeaderTextShadow = Shadow(
+    color = Color.Black.copy(alpha = 0.48f),
+    offset = Offset(0f, 1.5f),
+    blurRadius = 4f,
+)
 
 /** Borderless clock (Western digits) ticking every 10s. */
 @Composable
@@ -57,15 +71,15 @@ internal fun HudBorderlessClock(watchingMs: Long? = null, modifier: Modifier = M
         if (watchingText != null) {
             MonoText(
                 text = watchingText,
-                style = MonoThemeTokens.typography.clock,
+                style = MonoThemeTokens.typography.clock.copy(shadow = HudHeaderTextShadow),
                 color = PlayerHudAccents.BehindAmber,
                 maxLines = 1,
             )
         }
         MonoText(
             text = timeText,
-            style = MonoThemeTokens.typography.clock,
-            color = palette.ink.copy(alpha = 0.90f),
+            style = MonoThemeTokens.typography.clock.copy(shadow = HudHeaderTextShadow),
+            color = palette.ink.copy(alpha = 0.92f),
             maxLines = 1,
         )
     }
@@ -106,7 +120,7 @@ internal fun PrimeVodTopHeader(
             if (overline.isNotBlank()) {
                 MonoText(
                     text = overline,
-                    style = MonoThemeTokens.typography.label,
+                    style = MonoThemeTokens.typography.label.copy(shadow = HudHeaderTextShadow),
                     color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -116,7 +130,7 @@ internal fun PrimeVodTopHeader(
             if (title.isNotBlank()) {
                 MonoText(
                     text = title,
-                    style = MonoThemeTokens.typography.title,
+                    style = MonoThemeTokens.typography.title.copy(shadow = HudHeaderTextShadow),
                     color = palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -203,7 +217,7 @@ private fun LiveHeaderLead(
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             MonoText(
                 text = headline,
-                style = MonoThemeTokens.typography.title,
+                style = MonoThemeTokens.typography.title.copy(shadow = HudHeaderTextShadow),
                 color = palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -212,7 +226,7 @@ private fun LiveHeaderLead(
             if (!subtitle.isNullOrBlank()) {
                 MonoText(
                     text = subtitle,
-                    style = MonoThemeTokens.typography.label,
+                    style = MonoThemeTokens.typography.label.copy(shadow = HudHeaderTextShadow),
                     color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -240,38 +254,49 @@ private fun LiveOnNowMetaRow(
         if (behind && timeshiftOffsetSec != null) {
             MonoText(
                 text = stringResource(R.string.player_live_offset, mmss(timeshiftOffsetSec)).westernDigits(),
-                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
+                style = MonoThemeTokens.typography.meta.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    shadow = HudHeaderTextShadow,
+                ),
                 color = PlayerHudAccents.BehindAmber,
                 maxLines = 1,
                 textDirection = TextDirection.Ltr,
             )
         } else {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                LivePulseDot(size = 11.dp)
-                MonoText(
-                    text = stringResource(R.string.home_row_on_now).uppercase(),
-                    style = MonoThemeTokens.typography.meta.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.6.sp,
-                    ),
-                    color = palette.ink,
-                    maxLines = 1,
-                )
-            }
+            LiveHeaderBadge()
         }
         if (!timeRange.isNullOrBlank()) {
             MonoText(
                 text = timeRange,
-                style = MonoThemeTokens.typography.meta,
+                style = MonoThemeTokens.typography.meta.copy(shadow = HudHeaderTextShadow),
                 color = palette.inkMuted,
                 maxLines = 1,
                 textDirection = TextDirection.Ltr,
             )
         }
         StreamSpecBadgesRow(specs = specs)
+    }
+}
+
+/** Solid red-fill localized `LIVE` badge matching [MonoTechBadge] height and corner radius, zero border. */
+@Composable
+private fun LiveHeaderBadge() {
+    Box(
+        modifier = Modifier
+            .height(ratingLineHeight())
+            .background(PlayerHudAccents.LivePulseRed, MonoThemeTokens.shapes.small)
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        MonoText(
+            text = stringResource(R.string.player_live).uppercase(Locale.current.platformLocale),
+            style = MonoThemeTokens.typography.meta.centeredInLine().copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.5.sp,
+            ),
+            color = Color.White,
+            maxLines = 1,
+        )
     }
 }
 

@@ -134,13 +134,13 @@ internal fun VodMonoTimeline(
     }
 }
 
-/** Floating 16:9 seek preview thumbnail + timestamp above the thumb, clamped inside bar bounds. */
+/** Floating 16:9 seek preview thumbnail + borderless timestamp pill above the thumb, clamped inside bar bounds. */
 @Composable
 private fun VodSeekPreview(fraction: Float, timestamp: String, artworkUrl: String?) {
     val palette = PlayerHudTheme.palette
     Box(Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.placeAtFraction(fraction).offset(y = (-136).dp),
+            modifier = Modifier.placeAtFraction(fraction).offset(y = (-144).dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -148,8 +148,7 @@ private fun VodSeekPreview(fraction: Float, timestamp: String, artworkUrl: Strin
                 modifier = Modifier
                     .size(PREVIEW_WIDTH, PREVIEW_HEIGHT)
                     .clip(MonoThemeTokens.shapes.medium)
-                    .background(palette.cardSurface)
-                    .border(1.dp, palette.panelBorder, MonoThemeTokens.shapes.medium),
+                    .background(palette.hudControlSurface),
                 contentAlignment = Alignment.Center,
             ) {
                 if (!artworkUrl.isNullOrBlank()) {
@@ -163,13 +162,29 @@ private fun VodSeekPreview(fraction: Float, timestamp: String, artworkUrl: Strin
                     OwnTVIcon(OwnTVIcon.VIDEO, tint = palette.inkMuted, modifier = Modifier.size(28.dp))
                 }
             }
-            MonoText(
-                text = timestamp,
-                style = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.SemiBold),
-                color = palette.ink,
-                maxLines = 1,
-            )
+            VodSeekTimestampPill(timestamp = timestamp)
         }
+    }
+}
+
+/** Borderless floating timestamp pill shown above the VOD seek thumb during scrubbing. */
+@Composable
+internal fun VodSeekTimestampPill(timestamp: String, modifier: Modifier = Modifier) {
+    val palette = PlayerHudTheme.palette
+    Box(
+        modifier = modifier
+            .clip(MonoThemeTokens.shapes.small)
+            .background(palette.hudControlSurface)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        MonoText(
+            text = timestamp.westernDigits(),
+            style = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.SemiBold),
+            color = palette.ink,
+            maxLines = 1,
+            textDirection = TextDirection.Ltr,
+        )
     }
 }
 
@@ -355,8 +370,7 @@ private fun LiveScrubBubble(
                 .placeAtFraction(frac)
                 .offset(y = (-38).dp)
                 .clip(MonoThemeTokens.shapes.small)
-                .background(palette.panelSurface)
-                .border(1.dp, palette.panelBorder, MonoThemeTokens.shapes.small)
+                .background(palette.hudControlSurface)
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         ) {
             MonoText(

@@ -158,6 +158,54 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     }
 }
 
+/** True when Live TV channel zapping should show ONLY the top Live HUD header (no bottom chrome). */
+internal fun shouldShowLiveZapPeek(
+    isLive: Boolean,
+    showFlash: Boolean,
+    hasTuned: Boolean,
+    controlsVisible: Boolean,
+    menuOrShelfOpen: Boolean,
+    hasError: Boolean,
+    hasLiveFailure: Boolean,
+): Boolean = isLive && !controlsVisible && !menuOrShelfOpen && !hasError && !hasLiveFailure && (showFlash || hasTuned)
+
+/**
+ * Top-only Live TV HUD header shown during channel zapping: subtle top gradient + channel logo +
+ * cleaned channel name + current programme / red `LIVE` badge + stream tech badges + top-right
+ * clock, with bottom timeline, action bar, and shelf cue hidden.
+ */
+@Composable
+internal fun BoxScope.HudLiveZapTopHeaderLayer(
+    player: PlaybackEngine,
+    zapInfo: DirectTuneChannelInfo?,
+    specs: List<String>,
+    timeshiftOffsetSec: Int?,
+    watchingWallMs: (() -> Long?)?,
+    liveNowNextFlow: StateFlow<EpgNowNext?>?,
+    archiveNowNextFlow: StateFlow<EpgNowNext?>?,
+    matchLine: (@Composable () -> Unit)?,
+) {
+    val meta by player.currentMeta.collectAsStateWithLifecycle()
+    val liveEpg = liveNowNextFlow?.collectAsStateWithLifecycle()?.value
+    val archiveEpg = archiveNowNextFlow?.collectAsStateWithLifecycle()?.value
+    val watchingMs = watchingWallMs?.invoke()
+    val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
+    val channelName = cleanLiveChannelTitle(zapInfo?.shown?.name ?: zapInfo?.name ?: meta.title)
+    val logoUrl = zapInfo?.logoUrl ?: meta.logoUrl
+
+    HudTopScrim()
+    PrimeLiveTopHeader(
+        channelName = channelName,
+        logoUrl = logoUrl,
+        epg = activeEpg,
+        specs = specs,
+        timeshiftOffsetSec = timeshiftOffsetSec,
+        watchingMs = watchingMs,
+        matchLine = matchLine,
+        modifier = Modifier.align(Alignment.TopStart),
+    )
+}
+
 /**
  * Strict mutual-exclusion header rendered when ANY menu, bottom bar, side panel, or shelf is open.
  * Keeps only a quiet minimal top-start title (VOD) or single-line channel logo + programme (Live).

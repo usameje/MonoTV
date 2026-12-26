@@ -2,6 +2,7 @@ package tv.own.owntv.ui.components.mono
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -73,6 +74,8 @@ fun MonoSidePanelHost(
     hintHidden: Boolean = false,
     /** For a panel that holds a keyboard; every other panel keeps the shared width. */
     width: Dp = MonoSidePanelDefaults.Width,
+    /** Optional overlay rendered inside the popup ABOVE the background scrim (e.g. live subtitle sample). */
+    overlay: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scrollState = rememberScrollState()
@@ -109,6 +112,9 @@ fun MonoSidePanelHost(
                 edge = edge,
                 content = content,
             )
+        }
+        if (overlay != null) {
+            Box(Modifier.fillMaxSize(), content = overlay)
         }
         if (hints != null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {

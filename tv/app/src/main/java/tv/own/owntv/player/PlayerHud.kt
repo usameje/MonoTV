@@ -219,7 +219,9 @@ fun PlayerHud(
     val canZap = onChannelUp != null && onChannelDown != null
     var channelFlash by remember { mutableIntStateOf(0) }
     var showFlash by remember { mutableStateOf(false) }
+    var streamInfoRows by remember(player) { mutableStateOf<List<StreamInfoRow>>(emptyList()) }
     LaunchedEffect(channelFlash) { if (channelFlash > 0) { showFlash = true; delay(3000); showFlash = false } }
+    LaunchedEffect(controlsVisible) { if (controlsVisible) showFlash = false }
 
     val toast = rememberInAppToast()
     val skipWindowOpen by remember(activeSkip, skipButtonShow) {
@@ -255,7 +257,12 @@ fun PlayerHud(
     LaunchedEffect(forceShow, liveFailure != null) {
         if (forceShow) controlsVisible = true else if (liveFailure != null) controlsVisible = false
     }
-    LaunchedEffect(controlsVisible, player) { if (controlsVisible) player.refreshStreamChips() }
+    LaunchedEffect(controlsVisible, showFlash, streamChips, videoRes, videoFps, player) {
+        if (controlsVisible || showFlash) {
+            player.refreshStreamChips()
+            streamInfoRows = player.streamInfo()
+        }
+    }
     DisposableEffect(showInfo, player) {
         if (showInfo) player.refreshStreamChips()
         player.setBitrateTrackingEnabled(showInfo)
@@ -419,16 +426,15 @@ fun PlayerHud(
                 retryFocus = retryFocus,
                 onRetry = onRetry,
                 onBack = onBack,
-                controlsVisible = controlsVisible || menuOrShelfOpen,
-                isLive = isLive,
-                showFlash = showFlash,
-                zapGuide = zapGuide,
                 tuneOsd = directTune.tuneOsd,
             )
 
             if (!menuOrShelfOpen) {
                 RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
             }
+
+            val fpsChip = videoFps?.takeIf { it > 0f }?.let { stringResource(R.string.player_badge_fps, it.roundToInt()) }
+            val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, fpsChip, backendLabel, streamInfoRows, videoFps)
 
             if (menuOrShelfOpen && error == null) {
                 HudMinimalHeaderLayer(
@@ -439,9 +445,6 @@ fun PlayerHud(
                     archiveNowNextFlow = archiveNowNextFlow,
                     watchingWallMs = watchingWallMs,
                 )
-                if (dialog == HudDialog.SUBTITLE_STYLE) {
-                    LiveSubtitlePreview(enabled = true, modifier = Modifier.align(Alignment.Center))
-                }
                 if (activeShelf != HudShelf.NONE && dialog == HudDialog.NONE) {
                     HudExpandedShelfOverlay(
                         shelf = activeShelf,
@@ -455,8 +458,6 @@ fun PlayerHud(
                     )
                 }
             } else if (controlsVisible && error == null) {
-                val fpsChip = videoFps?.takeIf { it > 0f }?.let { stringResource(R.string.player_badge_fps, it.roundToInt()) }
-                val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, fpsChip, excludeBackend = backendLabel)
                 HudControlsLayer(
                     HudControlsModel(
                         player = player,
@@ -491,6 +492,8 @@ fun PlayerHud(
                         onOpenShelf = openShelf,
                     ),
                 )
+            } else if (shouldShowLiveZapPeek(isLive, showFlash, tuned != null, controlsVisible, menuOrShelfOpen, error != null, liveFailure != null)) {
+                HudLiveZapTopHeaderLayer(player, tuned ?: zapChannel, specs, timeshiftOffset(), watchingWallMs, liveNowNextFlow, archiveNowNextFlow, matchLine)
             }
 
             if (!menuOrShelfOpen) {

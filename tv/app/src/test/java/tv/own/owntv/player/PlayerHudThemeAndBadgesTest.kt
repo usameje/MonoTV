@@ -1,13 +1,20 @@
 package tv.own.owntv.player
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -44,31 +51,75 @@ class PlayerHudThemeAndBadgesTest {
     }
 
     @Test
-    fun formatTechSpecs_appendsFpsWhenMissingAndDeduplicates() {
+    fun formatTechSpecs_dropsAspectRatioAndNormalizesInLogicalOrder() {
         assertEquals(
-            listOf("FHD", "50 FPS"),
+            listOf("1080p", "50 FPS"),
             formatTechSpecs(chips = emptyList(), videoRes = "FHD", fpsChip = "50 FPS"),
         )
         assertEquals(
-            listOf("16:9", "4K", "60 FPS", "5.1"),
-            formatTechSpecs(chips = listOf("EXO", "16:9", "4K", "60 FPS", "5.1"), videoRes = "4K", fpsChip = "60 FPS", excludeBackend = "EXO"),
+            listOf("4K", "60 FPS", "5.1"),
+            formatTechSpecs(chips = listOf("EXO", "16:9", "21:9", "4K", "60 FPS", "12.5 Mbps", "5.1"), videoRes = "4K", fpsChip = "60 FPS", excludeBackend = "EXO"),
+        )
+        assertTrue(isAspectRatioBadge("21:9"))
+        assertTrue(isAspectRatioBadge("16:9"))
+        assertTrue(isAspectRatioBadge("4:3"))
+        assertTrue(isAspectRatioBadge("2.39:1"))
+        assertFalse(isAspectRatioBadge("5.1"))
+    }
+
+    @Test
+    fun buildPlayerTechBadges_extractsAndOrdersExoPlayerAndMpvMetadataCleanly() {
+        val exoRows = listOf(
+            StreamInfoRow(StreamInfoLabel.VIDEO, StreamInfoValue.Video(codec = "HEVC", width = 3840, height = 2160, fps = 23.976)),
+            StreamInfoRow(StreamInfoLabel.HDR, StreamInfoValue.Hdr(StreamHdrMode.HDR10_PQ)),
+            StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "EAC3-JOC", channelCount = 8)),
+        )
+        assertEquals(
+            listOf("4K", "HDR10", "HEVC", "24 FPS", "Atmos", "7.1"),
+            buildPlayerTechBadges(streamInfo = exoRows, chips = listOf("21:9", "4K", "24 FPS"), excludeBackend = "EXO"),
+        )
+
+        val mpvRows = listOf(
+            StreamInfoRow(StreamInfoLabel.VIDEO, StreamInfoValue.Video(codec = "h264 (H.264 / AVC)", width = 1920, height = 1080, fps = 50.0)),
+            StreamInfoRow(StreamInfoLabel.HDR, StreamInfoValue.Hdr(StreamHdrMode.SDR)),
+            StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "DTS", channelCount = 6)),
+        )
+        assertEquals(
+            listOf("1080p", "H.264", "50 FPS", "DTS", "5.1"),
+            buildPlayerTechBadges(streamInfo = mpvRows, chips = listOf("16:9", "FHD", "50 FPS"), excludeBackend = "MPV"),
+        )
+
+        val dvRows = listOf(
+            StreamInfoRow(StreamInfoLabel.VIDEO, StreamInfoValue.Video(codec = "DOLBY-VISION", width = 3840, height = 2160, fps = 24.0)),
+            StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "TRUEHD", channelCount = 8)),
+        )
+        assertEquals(
+            listOf("4K", "DV", "24 FPS", "TrueHD", "7.1"),
+            buildPlayerTechBadges(streamInfo = dvRows),
         )
     }
 
     @Test
-    fun playerHudPalette_derivesTranslucentSurfacesScrimsAndAccentFromActiveMonoTheme() {
+    fun playerHudPalette_derivesSubtleScrimsAndCalibratedHudControlSurface() {
         MonoThemeId.entries.forEach { themeId ->
             val theme = MonoPalettes.of(themeId)
             val palette = playerHudPalette(theme)
             assertEquals(theme.background, palette.scrimBase)
             assertEquals(theme.accent, palette.accent)
-            assertEquals(theme.surface.red, palette.panelSurface.red, 0.001f)
-            assertEquals(theme.surface.green, palette.panelSurface.green, 0.001f)
-            assertEquals(theme.surface.blue, palette.panelSurface.blue, 0.001f)
-            assertTrue("Panel surface must be translucent", palette.panelSurface.alpha in 0.72f..0.82f)
-            assertTrue("Card surface must be translucent", palette.cardSurface.alpha in 0.70f..0.80f)
-            assertTrue("Top scrim must stay soft", palette.topScrimStart.alpha in 0.60f..0.72f)
-            assertTrue("Bottom scrim must stay soft", palette.bottomScrimEnd.alpha in 0.70f..0.82f)
+            assertEquals(theme.surface.red, palette.hudControlSurface.red, 0.001f)
+            assertEquals(theme.surface.green, palette.hudControlSurface.green, 0.001f)
+            assertEquals(theme.surface.blue, palette.hudControlSurface.blue, 0.001f)
+            assertTrue("hudControlSurface must be calibrated in 0.48..0.62", palette.hudControlSurface.alpha in 0.48f..0.62f)
+            assertTrue("Top scrim start must be subtle", palette.topScrimStart.alpha in 0.30f..0.42f)
+            assertTrue("Top scrim mid must be subtle", palette.topScrimMid.alpha in 0.08f..0.16f)
+            assertTrue("Bottom scrim mid must be subtle", palette.bottomScrimMid.alpha in 0.10f..0.18f)
+            assertTrue("Bottom scrim end must be subtle", palette.bottomScrimEnd.alpha in 0.38f..0.50f)
+
+            val subStyleColors = subtitleStyleOverlayMonoColors(theme)
+            assertTrue("Subtitle style scrim must stay light", subStyleColors.scrim.alpha <= 0.28f)
+            assertEquals(Color.Transparent, subStyleColors.popupBorder)
+            assertEquals(palette.hudControlSurface, subStyleColors.popupSurface)
+            assertEquals(palette.onFocus, subStyleColors.onFocusMuted)
         }
     }
 
@@ -130,7 +181,7 @@ class PlayerHudThemeAndBadgesTest {
     }
 
     @Test
-    fun primeLiveTopHeader_cleansBeinRawTitleAndShowsStreamBadgesViaMonoTechBadge() {
+    fun primeLiveTopHeader_cleansBeinRawTitleAndShowsRedLiveBadgeAndTechBadges() {
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
                 MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.EMERALD) {
@@ -142,7 +193,7 @@ class PlayerHudThemeAndBadgesTest {
                             timeshiftOffsetSec = null,
                             watchingMs = null,
                             matchLine = null,
-                            specs = listOf("FHD", "50 FPS"),
+                            specs = listOf("1080p", "HEVC", "50 FPS"),
                         )
                     }
                 }
@@ -150,7 +201,121 @@ class PlayerHudThemeAndBadgesTest {
         }
         rule.onNodeWithText("beIN SPORTS 3").assertIsDisplayed()
         rule.onNodeWithText("F: beIN SPORTS 3 RAW").assertDoesNotExist()
-        rule.onNodeWithText("FHD", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("LIVE", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("ON NOW", ignoreCase = true).assertDoesNotExist()
+        rule.onNodeWithText("1080p", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("HEVC", substring = true).assertIsDisplayed()
         rule.onNodeWithText("50 FPS", substring = true).assertIsDisplayed()
     }
+
+    @Test
+    fun shouldShowLiveZapPeek_gatesTopOnlyZapHeaderCleanly() {
+        assertTrue(shouldShowLiveZapPeek(isLive = true, showFlash = true, hasTuned = false, controlsVisible = false, menuOrShelfOpen = false, hasError = false, hasLiveFailure = false))
+        assertTrue(shouldShowLiveZapPeek(isLive = true, showFlash = false, hasTuned = true, controlsVisible = false, menuOrShelfOpen = false, hasError = false, hasLiveFailure = false))
+        assertFalse(shouldShowLiveZapPeek(isLive = false, showFlash = true, hasTuned = false, controlsVisible = false, menuOrShelfOpen = false, hasError = false, hasLiveFailure = false))
+        assertFalse(shouldShowLiveZapPeek(isLive = true, showFlash = true, hasTuned = false, controlsVisible = true, menuOrShelfOpen = false, hasError = false, hasLiveFailure = false))
+        assertFalse(shouldShowLiveZapPeek(isLive = true, showFlash = true, hasTuned = false, controlsVisible = false, menuOrShelfOpen = true, hasError = false, hasLiveFailure = false))
+        assertFalse(shouldShowLiveZapPeek(isLive = true, showFlash = true, hasTuned = false, controlsVisible = false, menuOrShelfOpen = false, hasError = true, hasLiveFailure = false))
+        assertFalse(shouldShowLiveZapPeek(isLive = true, showFlash = true, hasTuned = false, controlsVisible = false, menuOrShelfOpen = false, hasError = false, hasLiveFailure = true))
+    }
+
+    @Test
+    fun hudLiveZapTopHeaderLayer_rendersTopHeaderOnlyWithoutBottomControls() {
+        val fakePlayer = FakeHudEngine(isLiveContent = true, title = "F: beIN SPORTS 1 RAW")
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.VIOLET) {
+                    ProvidePlayerCinemaTheme {
+                        Box(Modifier.fillMaxSize()) {
+                            HudLiveZapTopHeaderLayer(
+                                player = fakePlayer,
+                                zapInfo = DirectTuneChannelInfo(number = 1, name = "F: beIN SPORTS 1 RAW", logoUrl = null),
+                                specs = listOf("1080p", "HEVC", "50 FPS"),
+                                timeshiftOffsetSec = null,
+                                watchingWallMs = null,
+                                liveNowNextFlow = null,
+                                archiveNowNextFlow = null,
+                                matchLine = null,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        rule.onNodeWithText("beIN SPORTS 1").assertIsDisplayed()
+        rule.onNodeWithText("LIVE", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("HEVC", substring = true).assertIsDisplayed()
+        rule.onNodeWithContentDescription("Subtitles").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Audio").assertDoesNotExist()
+    }
+
+    @Test
+    fun audioBottomBar_omitsVolumeAndKeepsLanguagesAndAudioSync() {
+        val fakePlayer = FakeHudEngine(
+            isLiveContent = false,
+            title = "Dune",
+            audioTracksList = listOf(TrackOption(id = 1, label = "English", lang = "en", selected = true)),
+            audioDelaySupported = true,
+        )
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.VIOLET) {
+                    ProvidePlayerCinemaTheme {
+                        AudioBottomBar(
+                            player = fakePlayer,
+                            audioDelayMs = 0,
+                            tunneled = false,
+                            onOpenTimingSync = {},
+                            onDismiss = {},
+                        )
+                    }
+                }
+            }
+        }
+        rule.onNodeWithText("Audio languages").assertIsDisplayed()
+        rule.onNodeWithText("Audio sync").assertIsDisplayed()
+        rule.onNodeWithText("Volume").assertDoesNotExist()
+    }
+
+    @Test
+    fun vodSeekTimestampPill_rendersWesternDigitsCleanly() {
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.VIOLET) {
+                    ProvidePlayerCinemaTheme {
+                        VodSeekTimestampPill(timestamp = "34:55")
+                    }
+                }
+            }
+        }
+        rule.onNodeWithText("34:55", substring = true).assertIsDisplayed()
+    }
+}
+
+private class FakeHudEngine(
+    override val isLiveContent: Boolean,
+    title: String,
+    private val audioTracksList: List<TrackOption> = emptyList(),
+    private val audioDelaySupported: Boolean = false,
+) : PlaybackEngine {
+    override val isPlaying: StateFlow<Boolean> = MutableStateFlow(true)
+    override val buffering: StateFlow<Boolean> = MutableStateFlow(false)
+    override val error: StateFlow<PlaybackFailure?> = MutableStateFlow(null)
+    override val currentMeta: StateFlow<MediaMeta> = MutableStateFlow(MediaMeta(title = title))
+    override val videoRes: StateFlow<String?> = MutableStateFlow(null)
+    override val volume: StateFlow<Int> = MutableStateFlow(100)
+    override val zoomMode: StateFlow<ZoomMode> = MutableStateFlow(ZoomMode.FIT)
+    override val audioCount: StateFlow<Int> = MutableStateFlow(audioTracksList.size)
+    override val subCount: StateFlow<Int> = MutableStateFlow(0)
+    override fun togglePlayPause() {}
+    override fun retry() {}
+    override fun setZoomMode(mode: ZoomMode) {}
+    override fun adjustVolume(delta: Int) {}
+    override fun toggleMute() {}
+    override fun audioTracks(): List<TrackOption> = audioTracksList
+    override fun textTracks(): List<TrackOption> = emptyList()
+    override fun selectAudio(id: Int) {}
+    override fun selectSubtitle(id: Int) {}
+    override fun disableSubtitles() {}
+    override fun audioDelayAvailable(): Boolean = audioDelaySupported
 }

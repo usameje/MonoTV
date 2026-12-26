@@ -1,7 +1,9 @@
 package tv.own.owntv.ui.components.mono.player
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,8 +21,11 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
 import tv.own.owntv.features.settings.SUB_COLOR_PRESETS
 import tv.own.owntv.features.settings.SUB_SIZES
+import tv.own.owntv.player.subtitleStyleOverlayMonoColors
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.shared.theme.LocalMonoColors
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The three backgrounds the player offers, as Settings' transparency values: no box, a see-through box, a solid one. */
 internal val SUBTITLE_BACKGROUNDS = listOf(
@@ -95,29 +100,36 @@ internal fun SubtitleLook.valueLabel(setting: SubtitleSetting): Int =
  * master switch on (without it nothing would show).
  */
 @Composable
-internal fun SubtitleStylePanel(onBack: () -> Unit) {
+internal fun SubtitleStylePanel(
+    onBack: () -> Unit,
+    preview: (@Composable BoxScope.() -> Unit)? = null,
+) {
     val settings = koinInject<SettingsRepository>()
     val scope = rememberCoroutineScope()
     val look = rememberSubtitleLook(settings)
     var open by remember { mutableStateOf<SubtitleSetting?>(null) }
     var last by remember { mutableStateOf(SubtitleSetting.SIZE) }
     val setting = open
-    if (setting == null) {
-        SubtitleSettingsList(look, focusOn = last, onOpen = { last = it; open = it }, onBack = onBack)
-    } else {
-        SubtitleOptionsPanel(
-            setting, look.options(setting),
-            onPick = { option ->
-                scope.launch {
-                    option.write(settings)
-                    settings.setSubtitleStyleEnabled(true)
-                }
-            },
-            onBack = {
-                val step = playerBackStep(PlayerPanel.SUBTITLE_STYLE, styleSettingOpen = true, controlsVisible = true)
-                if (step == PlayerBackStep.ToStyleList) open = null
-            },
-        )
+    val overlayColors = subtitleStyleOverlayMonoColors(MonoThemeTokens.colors)
+    CompositionLocalProvider(LocalMonoColors provides overlayColors) {
+        if (setting == null) {
+            SubtitleSettingsList(look, focusOn = last, onOpen = { last = it; open = it }, onBack = onBack, preview = preview)
+        } else {
+            SubtitleOptionsPanel(
+                setting, look.options(setting),
+                onPick = { option ->
+                    scope.launch {
+                        option.write(settings)
+                        settings.setSubtitleStyleEnabled(true)
+                    }
+                },
+                onBack = {
+                    val step = playerBackStep(PlayerPanel.SUBTITLE_STYLE, styleSettingOpen = true, controlsVisible = true)
+                    if (step == PlayerBackStep.ToStyleList) open = null
+                },
+                preview = preview,
+            )
+        }
     }
 }
 
@@ -133,9 +145,20 @@ private fun rememberSubtitleLook(settings: SettingsRepository): SubtitleLook {
 
 /** The style panel: one row per setting, its value at the end; [focusOn] takes the focus. */
 @Composable
-private fun SubtitleSettingsList(look: SubtitleLook, focusOn: SubtitleSetting, onOpen: (SubtitleSetting) -> Unit, onBack: () -> Unit) {
+private fun SubtitleSettingsList(
+    look: SubtitleLook,
+    focusOn: SubtitleSetting,
+    onOpen: (SubtitleSetting) -> Unit,
+    onBack: () -> Unit,
+    preview: (@Composable BoxScope.() -> Unit)?,
+) {
     val first = remember { FocusRequester() }
-    MonoSidePanelHost(title = stringResource(R.string.player_subtitle_style), onBack = onBack, initialFocus = first) {
+    MonoSidePanelHost(
+        title = stringResource(R.string.player_subtitle_style),
+        onBack = onBack,
+        initialFocus = first,
+        overlay = preview,
+    ) {
         SubtitleSetting.entries.forEach { setting ->
             MonoSidePanelItem(
                 text = stringResource(setting.title),
@@ -149,10 +172,21 @@ private fun SubtitleSettingsList(look: SubtitleLook, focusOn: SubtitleSetting, o
 
 /** One setting's choices, the current one checked and focused first; a choice applies and the panel stays. */
 @Composable
-private fun SubtitleOptionsPanel(setting: SubtitleSetting, options: List<SubtitleOption>, onPick: (SubtitleOption) -> Unit, onBack: () -> Unit) {
+private fun SubtitleOptionsPanel(
+    setting: SubtitleSetting,
+    options: List<SubtitleOption>,
+    onPick: (SubtitleOption) -> Unit,
+    onBack: () -> Unit,
+    preview: (@Composable BoxScope.() -> Unit)?,
+) {
     val first = remember { FocusRequester() }
     val focusIndex = remember { options.indexOfFirst { it.checked }.coerceAtLeast(0) }
-    MonoSidePanelHost(title = stringResource(setting.title), onBack = onBack, initialFocus = first) {
+    MonoSidePanelHost(
+        title = stringResource(setting.title),
+        onBack = onBack,
+        initialFocus = first,
+        overlay = preview,
+    ) {
         options.forEachIndexed { i, option ->
             MonoSidePanelItem(
                 text = stringResource(option.label),

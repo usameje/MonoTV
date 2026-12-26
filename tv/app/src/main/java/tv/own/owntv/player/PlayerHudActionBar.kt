@@ -156,7 +156,7 @@ internal fun HudCircleIconAction(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (focused) palette.focusFill else palette.buttonFill)
+            .background(if (focused) palette.focusFill else palette.hudControlSurface)
             .semantics { contentDescription = caption }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,

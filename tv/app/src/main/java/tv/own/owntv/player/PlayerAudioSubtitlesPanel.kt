@@ -33,7 +33,6 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.displayLabel
 import tv.own.owntv.ui.components.longPressMenuGuard
-import tv.own.owntv.ui.components.mono.player.SubtitleSetting
 import tv.own.owntv.ui.components.mono.player.nearestSubtitleSize
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -185,7 +184,7 @@ private fun SubtitlesPillRow(
             onClick = onToggleLanguages,
         )
         BottomBarSelectorPill(
-            label = stringResource(SubtitleSetting.SIZE.title),
+            label = stringResource(R.string.player_subtitle_style),
             value = stringResource(sizeLabelRes),
             icon = OwnTVIcon.TEXT_SIZE,
             onClick = onOpenSubtitleStyle,
@@ -244,15 +243,13 @@ private fun SubtitleLanguagesPopover(
 
 /**
  * Prime-style horizontal Audio Bottom Bar.
- * Pills: Audio languages · Volume · Audio sync (when available).
+ * Pills: Audio languages · Audio sync (when available).
  */
 @Composable
 internal fun AudioBottomBar(
     player: PlaybackEngine,
-    volume: Int,
     audioDelayMs: Int,
     tunneled: Boolean,
-    onOpenVolume: () -> Unit,
     onOpenTimingSync: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -313,12 +310,10 @@ internal fun AudioBottomBar(
                 AudioPillRow(
                     activeTrack = activeTrack,
                     languagesOpen = languagesOpen,
-                    volume = volume,
                     showAudioSync = !tunneled && player.audioDelayAvailable(),
                     audioDelayMs = audioDelayMs,
                     initialFocus = initialFocus,
                     onToggleLanguages = { if (audioTracks.isNotEmpty()) languagesOpen = !languagesOpen },
-                    onOpenVolume = onOpenVolume,
                     onOpenTimingSync = onOpenTimingSync,
                 )
             }
@@ -330,12 +325,10 @@ internal fun AudioBottomBar(
 private fun AudioPillRow(
     activeTrack: TrackOption?,
     languagesOpen: Boolean,
-    volume: Int,
     showAudioSync: Boolean,
     audioDelayMs: Int,
     initialFocus: FocusRequester,
     onToggleLanguages: () -> Unit,
-    onOpenVolume: () -> Unit,
     onOpenTimingSync: () -> Unit,
 ) {
     Row(
@@ -351,12 +344,6 @@ private fun AudioPillRow(
             expanded = languagesOpen,
             modifier = Modifier.focusRequester(initialFocus),
             onClick = onToggleLanguages,
-        )
-        BottomBarSelectorPill(
-            label = stringResource(R.string.player_tool_volume),
-            value = stringResource(R.string.player_percent, volume).westernDigits(),
-            icon = volumeIcon(volume),
-            onClick = onOpenVolume,
         )
         if (showAudioSync) {
             BottomBarSelectorPill(

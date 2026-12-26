@@ -116,7 +116,8 @@ internal fun LiveSubtitlePreview(
 
 /**
  * Prime-style labeled selector pill inside the Subtitles / Audio bottom bars.
- * Uses active Mono theme translucent surface + hairline border unfocused; `focusFill` / `onFocus` on focus.
+ * Uses the shared borderless [PlayerHudPalette.hudControlSurface] unfocused; switches to
+ * `focusFill` with crisp dark `onFocus` ink on both label, value, and icon when focused.
  */
 @Composable
 internal fun BottomBarSelectorPill(
@@ -133,11 +134,10 @@ internal fun BottomBarSelectorPill(
     val shape = MonoThemeTokens.shapes.medium
     val bg = when {
         focused -> palette.focusFill
-        expanded -> palette.cardSurfaceActive
-        else -> palette.panelSurface
+        expanded -> palette.hudControlSurfaceActive
+        else -> palette.hudControlSurface
     }
-    val border = if (focused) palette.focusFill else palette.panelBorder
-    val titleInk = if (focused) palette.onFocusMuted else palette.inkMuted
+    val titleInk = if (focused) palette.onFocus else palette.inkMuted
     val valueInk = if (focused) palette.onFocus else palette.ink
 
     Row(
@@ -146,7 +146,6 @@ internal fun BottomBarSelectorPill(
             .widthIn(min = 132.dp, max = 230.dp)
             .clip(shape)
             .background(bg)
-            .border(1.dp, border, shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

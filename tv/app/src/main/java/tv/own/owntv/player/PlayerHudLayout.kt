@@ -233,39 +233,22 @@ private fun isEpisodeTitleSeparator(ch: Char): Boolean =
     ch == '-' || ch == '–' || ch == '—' || ch == ':' || ch == '|' || ch == '·' || ch == '•' || ch == '.' || ch == '/' || ch == ','
 
 /**
- * Deduplicated stream quality / frame-rate / tech badge items (e.g. "16:9", "FHD", "50 FPS",
- * "HDR10", "5.1") for rendering with [tv.own.owntv.ui.shared.components.MonoTechBadge], excluding
- * internal playback engine prefix tags.
+ * Deduplicated stream quality, dynamic range, codec, frame-rate, and audio badge items for
+ * rendering with [tv.own.owntv.ui.shared.components.MonoTechBadge], excluding aspect-ratio chips
+ * and internal playback engine prefix tags.
  */
 internal fun formatTechSpecs(
     chips: List<String>,
     videoRes: String?,
     fpsChip: String? = null,
     excludeBackend: String? = null,
-): List<String> {
-    val raw = chips.ifEmpty { listOfNotNull(videoRes) }
-    val seen = LinkedHashSet<String>()
-    raw.forEach { chip ->
-        val cleaned = chip.trim()
-        if (cleaned.isNotEmpty() && !cleaned.equals(excludeBackend, ignoreCase = true)) {
-            seen.add(cleaned)
-        }
-    }
-    val fps = fpsChip?.trim()?.takeIf { it.isNotEmpty() }
-    if (fps != null && seen.none(::containsFpsToken)) {
-        seen.add(fps)
-    }
-    return seen.toList()
-}
-
-private fun containsFpsToken(text: String): Boolean {
-    for (i in 0..(text.length - 3)) {
-        if (text[i].uppercaseChar() == 'F' &&
-            text[i + 1].uppercaseChar() == 'P' &&
-            text[i + 2].uppercaseChar() == 'S'
-        ) {
-            return true
-        }
-    }
-    return false
-}
+    streamInfo: List<StreamInfoRow> = emptyList(),
+    videoFps: Float? = null,
+): List<String> = buildPlayerTechBadges(
+    streamInfo = streamInfo,
+    chips = chips,
+    videoRes = videoRes,
+    videoFps = videoFps,
+    fpsChip = fpsChip,
+    excludeBackend = excludeBackend,
+)

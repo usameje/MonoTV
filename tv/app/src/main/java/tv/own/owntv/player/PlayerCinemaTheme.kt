@@ -27,16 +27,19 @@ private val LightThemeFallbackInk = Color(0xFFF2F2EE)
 private val LightThemeFallbackInkMuted = Color(0xFFA9AAAD)
 
 private const val LIGHT_THEME_LUMINANCE_THRESHOLD = 0.45f
+private const val HUD_CONTROL_SURFACE_ALPHA = 0.56f
+private const val HUD_CONTROL_SURFACE_ACTIVE_ALPHA = 0.72f
 private const val PANEL_SURFACE_ALPHA = 0.78f
 private const val CARD_SURFACE_ALPHA = 0.74f
 private const val CARD_SURFACE_ACTIVE_ALPHA = 0.80f
 private const val PANEL_BORDER_ALPHA = 0.35f
-private const val TOP_SCRIM_START_ALPHA = 0.68f
-private const val TOP_SCRIM_MID_ALPHA = 0.28f
-private const val BOTTOM_SCRIM_MID_ALPHA = 0.35f
-private const val BOTTOM_SCRIM_END_ALPHA = 0.78f
-private const val SHELF_SCRIM_MID_ALPHA = 0.54f
-private const val SHELF_SCRIM_END_ALPHA = 0.80f
+private const val TOP_SCRIM_START_ALPHA = 0.36f
+private const val TOP_SCRIM_MID_ALPHA = 0.12f
+private const val BOTTOM_SCRIM_MID_ALPHA = 0.14f
+private const val BOTTOM_SCRIM_END_ALPHA = 0.44f
+private const val SHELF_SCRIM_MID_ALPHA = 0.24f
+private const val SHELF_SCRIM_END_ALPHA = 0.54f
+private const val SUBTITLE_STYLE_SCRIM_ALPHA = 0.22f
 
 /**
  * Active user-selected Mono theme tokens adapted for video-overlaid player HUD chrome:
@@ -46,6 +49,10 @@ private const val SHELF_SCRIM_END_ALPHA = 0.80f
 @Immutable
 internal data class PlayerHudPalette(
     val scrimBase: Color,
+    /** Shared borderless unfocused surface calibrated for legibility over subtle HUD scrims. */
+    val hudControlSurface: Color,
+    /** Slightly stronger borderless surface for active/expanded unfocused pills and tabs. */
+    val hudControlSurfaceActive: Color,
     val panelSurface: Color,
     val cardSurface: Color,
     val cardSurfaceActive: Color,
@@ -86,6 +93,8 @@ internal fun playerHudPalette(colors: MonoColors): PlayerHudPalette {
 
     return PlayerHudPalette(
         scrimBase = scrimBase,
+        hudControlSurface = surfaceBase.copy(alpha = HUD_CONTROL_SURFACE_ALPHA),
+        hudControlSurfaceActive = surfaceVariantBase.copy(alpha = HUD_CONTROL_SURFACE_ACTIVE_ALPHA),
         panelSurface = surfaceBase.copy(alpha = PANEL_SURFACE_ALPHA),
         cardSurface = surfaceBase.copy(alpha = CARD_SURFACE_ALPHA),
         cardSurfaceActive = surfaceVariantBase.copy(alpha = CARD_SURFACE_ACTIVE_ALPHA),
@@ -174,4 +183,21 @@ internal fun playerOverlayMonoColors(colors: MonoColors): MonoColors {
 internal fun ProvidePlayerCinemaTheme(content: @Composable () -> Unit) {
     val adapted = playerOverlayMonoColors(MonoThemeTokens.colors)
     CompositionLocalProvider(LocalMonoColors provides adapted, content = content)
+}
+
+/**
+ * Lighter, borderless [MonoColors] overlay for `Subtitle style` so the playing video stays clearly
+ * visible behind the panel while focused rows keep crisp dark `onFocus` ink on both label and value.
+ */
+internal fun subtitleStyleOverlayMonoColors(colors: MonoColors): MonoColors {
+    val base = playerOverlayMonoColors(colors)
+    val palette = playerHudPalette(colors)
+    return base.copy(
+        scrim = palette.scrimBase.copy(alpha = SUBTITLE_STYLE_SCRIM_ALPHA),
+        popupSurface = palette.hudControlSurface,
+        popupSurfaceBare = palette.hudControlSurface,
+        popupBorder = Color.Transparent,
+        onFocus = palette.onFocus,
+        onFocusMuted = palette.onFocus,
+    )
 }

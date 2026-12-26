@@ -216,8 +216,7 @@ private fun LiveInfoUpNextCard(
     Column(
         modifier = modifier
             .clip(shape)
-            .background(palette.cardSurface)
-            .border(1.dp, palette.panelBorder, shape)
+            .background(palette.hudControlSurface)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -350,14 +349,13 @@ private fun LiveScheduleSlotCard(
     val isNow = phase == EpgProgrammePhase.NOW
     val isPastNoCatchup = phase == EpgProgrammePhase.PAST && !slot.canCatchup
     val timeRange = formatTimeRange(formatTime(slot.startMs), formatTime(slot.stopMs)).westernDigits()
-    val borderColor = if (focused) palette.focusFill else palette.panelBorder
 
     Box(
         modifier = modifier
             .size(SCHEDULE_CARD_WIDTH, SCHEDULE_CARD_HEIGHT)
             .clip(shape)
-            .background(if (isNow) palette.cardSurfaceActive else palette.cardSurface)
-            .border(if (focused) 2.5.dp else 1.dp, borderColor, shape)
+            .background(palette.hudControlSurface)
+            .then(if (focused) Modifier.border(2.5.dp, palette.focusFill, shape) else Modifier)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
     ) {
         Column(

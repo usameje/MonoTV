@@ -268,8 +268,8 @@ private fun LiveShelfTabPill(
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
         focused -> palette.focusFill
-        selected -> palette.buttonFillExpanded
-        else -> palette.buttonFill
+        selected -> palette.hudControlSurfaceActive
+        else -> palette.hudControlSurface
     }
     val ink = when {
         focused -> palette.onFocus
@@ -445,12 +445,11 @@ private fun LiveChannelCardArt(
 ) {
     val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.medium
-    val borderColor = if (focused) palette.focusFill else palette.panelBorder
     Box(
         modifier = modifier
             .clip(shape)
-            .background(palette.cardSurface)
-            .border(if (focused) 2.5.dp else 1.dp, borderColor, shape),
+            .background(palette.hudControlSurface)
+            .then(if (focused) Modifier.border(2.5.dp, palette.focusFill, shape) else Modifier),
     ) {
         if (!item.logoUrl.isNullOrBlank()) {
             AsyncImage(
