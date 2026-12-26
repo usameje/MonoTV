@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">A streamingelérhetőségi adatokat a JustWatch biztosítja.</string>
     <string name="player_audio_and_subtitles">Hang és felirat</string>
     <string name="player_up_next_label">Következik</string>
-    <string name="player_hud_layout">HUD elrendezés</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Egységes alsó</string>
     <string name="player_more_picture_sound">Kép és hang</string>
     <string name="player_more_playback">Lejátszási módok</string>
     <string name="player_more_diagnostics">Diagnosztika</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Csak hang mód</string>
     <string name="player_minutes_remaining">%1$d perc van hátra</string>
     <string name="player_minutes_left">%1$d p hátra</string>
+    <string name="player_subtitle_style">Felirat stílusa</string>
+    <string name="player_subtitle_style_size">Méret</string>
+    <string name="player_subtitle_style_background">Háttér</string>
+    <string name="player_subtitle_background_translucent">Áttetsző doboz</string>
+    <string name="player_subtitle_background_solid_box">Tömör doboz</string>
+    <string name="player_subtitle_position_top">Fent</string>
+    <string name="player_subtitle_position_bottom">Lent</string>
+    <string name="player_play">Lejátszás</string>
+    <string name="player_pause">Szünet</string>
+    <string name="player_languages_count">Nyelvek (%1$d)</string>
+    <string name="player_audio_languages">Hangnyelvek</string>
+    <string name="player_audio_sync">Hangszinkron</string>
+    <string name="player_now_playing_tag">Most játszott</string>
+    <string name="player_next_up_inline">Következő: %1$s</string>
+    <string name="player_subtitle_preview_sample">Mintafelirat szövege</string>
 </resources>

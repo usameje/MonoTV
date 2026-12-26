@@ -21,9 +21,6 @@
     <string name="about_justwatch_credit">زانیاری بەردەستبوونی ستریمینگ لەلایەن JustWatch.</string>
     <string name="player_audio_and_subtitles">دەنگ و ژێرنووس</string>
     <string name="player_up_next_label">دواتر</string>
-    <string name="player_hud_layout">شێوازی HUD</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · خوارەوەی یەکگرتوو</string>
     <string name="player_more_picture_sound">وێنە و دەنگ</string>
     <string name="player_more_playback">دۆخەکانی لێدان</string>
     <string name="player_more_diagnostics">پشکنین</string>
@@ -35,4 +32,19 @@
     <string name="player_audio_only_mode">دۆخی تەنها دەنگ</string>
     <string name="player_minutes_remaining">%1$d خولەک ماوە</string>
     <string name="player_minutes_left">%1$d خ ماوە</string>
+    <string name="player_subtitle_style">شێوازی ژێرنووس</string>
+    <string name="player_subtitle_style_size">قەبارە</string>
+    <string name="player_subtitle_style_background">پاشبنەما</string>
+    <string name="player_subtitle_background_translucent">سندووقی نیمچەڕوون</string>
+    <string name="player_subtitle_background_solid_box">سندووقی پڕ</string>
+    <string name="player_subtitle_position_top">سەرەوە</string>
+    <string name="player_subtitle_position_bottom">خوارەوە</string>
+    <string name="player_play">لێدان</string>
+    <string name="player_pause">وەستان</string>
+    <string name="player_languages_count">زمانەکان (%1$d)</string>
+    <string name="player_audio_languages">زمانەکانی دەنگ</string>
+    <string name="player_audio_sync">هاوکاتکردنی دەنگ</string>
+    <string name="player_now_playing_tag">ئێستا لێدەدرێت</string>
+    <string name="player_next_up_inline">داهاتوو: %1$s</string>
+    <string name="player_subtitle_preview_sample">نموونەی دەقی ژێرنووس</string>
 </resources>

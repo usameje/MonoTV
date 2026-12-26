@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Uppgifter om streamingtillgänglighet från JustWatch.</string>
     <string name="player_audio_and_subtitles">Ljud och undertexter</string>
     <string name="player_up_next_label">Nästa</string>
-    <string name="player_hud_layout">HUD-layout</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Enhetlig nederkant</string>
     <string name="player_more_picture_sound">Bild och ljud</string>
     <string name="player_more_playback">Uppspelningslägen</string>
     <string name="player_more_diagnostics">Diagnostik</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Endast ljud-läge</string>
     <string name="player_minutes_remaining">%1$d min kvar</string>
     <string name="player_minutes_left">%1$d m kvar</string>
+    <string name="player_subtitle_style">Undertextstil</string>
+    <string name="player_subtitle_style_size">Storlek</string>
+    <string name="player_subtitle_style_background">Bakgrund</string>
+    <string name="player_subtitle_background_translucent">Halvgenomskinlig ruta</string>
+    <string name="player_subtitle_background_solid_box">Heldragen ruta</string>
+    <string name="player_subtitle_position_top">Överst</string>
+    <string name="player_subtitle_position_bottom">Nederst</string>
+    <string name="player_play">Spela</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_languages_count">Språk (%1$d)</string>
+    <string name="player_audio_languages">Ljudspråk</string>
+    <string name="player_audio_sync">Ljudsynkronisering</string>
+    <string name="player_now_playing_tag">Spelas nu</string>
+    <string name="player_next_up_inline">Nästa: %1$s</string>
+    <string name="player_subtitle_preview_sample">Exempel på undertext</string>
 </resources>

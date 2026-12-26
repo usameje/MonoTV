@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Streaming bidezko eskuragarritasunaren datuak: JustWatch.</string>
     <string name="player_audio_and_subtitles">Audioa eta azpitituluak</string>
     <string name="player_up_next_label">Hurrengoa</string>
-    <string name="player_hud_layout">HUD diseinua</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Behealde bateratua</string>
     <string name="player_more_picture_sound">Irudia eta soinua</string>
     <string name="player_more_playback">Erreprodukzio moduak</string>
     <string name="player_more_diagnostics">Diagnostikoa</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Audioa soilik modua</string>
     <string name="player_minutes_remaining">%1$d min falta dira</string>
     <string name="player_minutes_left">%1$d m falta</string>
+    <string name="player_subtitle_style">Azpitituluen estiloa</string>
+    <string name="player_subtitle_style_size">Tamaina</string>
+    <string name="player_subtitle_style_background">Atzeko planoa</string>
+    <string name="player_subtitle_background_translucent">Kutxa zeharrargia</string>
+    <string name="player_subtitle_background_solid_box">Kutxa trinkoa</string>
+    <string name="player_subtitle_position_top">Goian</string>
+    <string name="player_subtitle_position_bottom">Behean</string>
+    <string name="player_play">Erreproduzitu</string>
+    <string name="player_pause">Pausatu</string>
+    <string name="player_languages_count">Hizkuntzak (%1$d)</string>
+    <string name="player_audio_languages">Audio-hizkuntzak</string>
+    <string name="player_audio_sync">Audio-sinkronizazioa</string>
+    <string name="player_now_playing_tag">Orain erreproduzitzen</string>
+    <string name="player_next_up_inline">Hurrengoa: %1$s</string>
+    <string name="player_subtitle_preview_sample">Azpitituluen testu-lagina</string>
 </resources>

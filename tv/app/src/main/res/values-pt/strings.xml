@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Dados de disponibilidade em streaming fornecidos pela JustWatch.</string>
     <string name="player_audio_and_subtitles">Áudio e legendas</string>
     <string name="player_up_next_label">A seguir</string>
-    <string name="player_hud_layout">Layout do HUD</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Inferior unificado</string>
     <string name="player_more_picture_sound">Imagem e som</string>
     <string name="player_more_playback">Modos de reprodução</string>
     <string name="player_more_diagnostics">Diagnóstico</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Modo somente áudio</string>
     <string name="player_minutes_remaining">%1$d min restantes</string>
     <string name="player_minutes_left">restam %1$d m</string>
+    <string name="player_subtitle_style">Estilo de legendas</string>
+    <string name="player_subtitle_style_size">Tamanho</string>
+    <string name="player_subtitle_style_background">Fundo</string>
+    <string name="player_subtitle_background_translucent">Caixa translúcida</string>
+    <string name="player_subtitle_background_solid_box">Caixa sólida</string>
+    <string name="player_subtitle_position_top">Superior</string>
+    <string name="player_subtitle_position_bottom">Inferior</string>
+    <string name="player_play">Reproduzir</string>
+    <string name="player_pause">Pausar</string>
+    <string name="player_languages_count">Idiomas (%1$d)</string>
+    <string name="player_audio_languages">Idiomas de áudio</string>
+    <string name="player_audio_sync">Sincronia de áudio</string>
+    <string name="player_now_playing_tag">Reproduzindo</string>
+    <string name="player_next_up_inline">A seguir: %1$s</string>
+    <string name="player_subtitle_preview_sample">Texto de exemplo de legenda</string>
 </resources>

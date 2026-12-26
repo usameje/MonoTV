@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Gegevens over streamingbeschikbaarheid van JustWatch.</string>
     <string name="player_audio_and_subtitles">Audio &amp; ondertiteling</string>
     <string name="player_up_next_label">Hierna</string>
-    <string name="player_hud_layout">HUD-indeling</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Gecombineerd onderaan</string>
     <string name="player_more_picture_sound">Beeld &amp; geluid</string>
     <string name="player_more_playback">Afspeelmodi</string>
     <string name="player_more_diagnostics">Diagnostiek</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Alleen audio-modus</string>
     <string name="player_minutes_remaining">nog %1$d min</string>
     <string name="player_minutes_left">nog %1$d m</string>
+    <string name="player_subtitle_style">Ondertitelstijl</string>
+    <string name="player_subtitle_style_size">Grootte</string>
+    <string name="player_subtitle_style_background">Achtergrond</string>
+    <string name="player_subtitle_background_translucent">Halftransparant kader</string>
+    <string name="player_subtitle_background_solid_box">Ondoorzichtig kader</string>
+    <string name="player_subtitle_position_top">Boven</string>
+    <string name="player_subtitle_position_bottom">Onder</string>
+    <string name="player_play">Afspelen</string>
+    <string name="player_pause">Pauzeren</string>
+    <string name="player_languages_count">Talen (%1$d)</string>
+    <string name="player_audio_languages">Audiotalen</string>
+    <string name="player_audio_sync">Audiosynchronisatie</string>
+    <string name="player_now_playing_tag">Nu aan het spelen</string>
+    <string name="player_next_up_inline">Hierna: %1$s</string>
+    <string name="player_subtitle_preview_sample">Voorbeeldtekst ondertiteling</string>
 </resources>

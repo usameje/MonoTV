@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Údaje o dostupnosti streamování poskytuje JustWatch.</string>
     <string name="player_audio_and_subtitles">Zvuk a titulky</string>
     <string name="player_up_next_label">Následuje</string>
-    <string name="player_hud_layout">Rozložení HUD</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Jednotný spodní</string>
     <string name="player_more_picture_sound">Obraz a zvuk</string>
     <string name="player_more_playback">Režimy přehrávání</string>
     <string name="player_more_diagnostics">Diagnostika</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Pouze zvuk</string>
     <string name="player_minutes_remaining">zbývá %1$d min</string>
     <string name="player_minutes_left">zbývá %1$d m</string>
+    <string name="player_subtitle_style">Styl titulků</string>
+    <string name="player_subtitle_style_size">Velikost</string>
+    <string name="player_subtitle_style_background">Pozadí</string>
+    <string name="player_subtitle_background_translucent">Poloprůhledný rámeček</string>
+    <string name="player_subtitle_background_solid_box">Plný rámeček</string>
+    <string name="player_subtitle_position_top">Nahoře</string>
+    <string name="player_subtitle_position_bottom">Dole</string>
+    <string name="player_play">Přehrát</string>
+    <string name="player_pause">Pozastavit</string>
+    <string name="player_languages_count">Jazyky (%1$d)</string>
+    <string name="player_audio_languages">Jazyky zvuku</string>
+    <string name="player_audio_sync">Synchronizace zvuku</string>
+    <string name="player_now_playing_tag">Právě hraje</string>
+    <string name="player_next_up_inline">Další: %1$s</string>
+    <string name="player_subtitle_preview_sample">Ukázkový text titulků</string>
 </resources>

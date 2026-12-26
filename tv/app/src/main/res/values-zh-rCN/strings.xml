@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">流媒体上线数据由 JustWatch 提供。</string>
     <string name="player_audio_and_subtitles">音频与字幕</string>
     <string name="player_up_next_label">接下来</string>
-    <string name="player_hud_layout">HUD 布局</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · 底部统一</string>
     <string name="player_more_picture_sound">画面与声音</string>
     <string name="player_more_playback">播放模式</string>
     <string name="player_more_diagnostics">诊断</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">仅音频模式</string>
     <string name="player_minutes_remaining">剩余 %1$d 分钟</string>
     <string name="player_minutes_left">余 %1$d 分</string>
+    <string name="player_subtitle_style">字幕样式</string>
+    <string name="player_subtitle_style_size">大小</string>
+    <string name="player_subtitle_style_background">背景</string>
+    <string name="player_subtitle_background_translucent">半透明背景</string>
+    <string name="player_subtitle_background_solid_box">不透明背景</string>
+    <string name="player_subtitle_position_top">顶部</string>
+    <string name="player_subtitle_position_bottom">底部</string>
+    <string name="player_play">播放</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_languages_count">语言 (%1$d)</string>
+    <string name="player_audio_languages">音频语言</string>
+    <string name="player_audio_sync">音频同步</string>
+    <string name="player_now_playing_tag">正在播放</string>
+    <string name="player_next_up_inline">接下来：%1$s</string>
+    <string name="player_subtitle_preview_sample">字幕预览示例文本</string>
 </resources>

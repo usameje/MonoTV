@@ -94,9 +94,6 @@
     <string name="player_tier_sd" translatable="false">SD</string>
     <string name="player_audio_and_subtitles">Audio &amp; Subtitles</string>
     <string name="player_up_next_label">Up Next</string>
-    <string name="player_hud_layout">HUD layout</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Unified Bottom</string>
     <string name="player_more_picture_sound">Picture &amp; Sound</string>
     <string name="player_more_playback">Playback Modes</string>
     <string name="player_more_diagnostics">Diagnostics</string>
@@ -108,4 +105,12 @@
     <string name="player_audio_only_mode">Audio-Only Mode</string>
     <string name="player_minutes_remaining">%1$dm remaining</string>
     <string name="player_minutes_left">%1$dm left</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_languages_count" tools:ignore="PluralsCandidate">Languages (%1$d)</string>
+    <string name="player_audio_languages">Audio languages</string>
+    <string name="player_audio_sync">Audio sync</string>
+    <string name="player_now_playing_tag">Now playing</string>
+    <string name="player_next_up_inline">Next: %1$s</string>
+    <string name="player_subtitle_preview_sample">Sample subtitle text</string>
 </resources>

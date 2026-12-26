@@ -89,9 +89,6 @@
     <string name="player_subtitle_position_bottom">أسفل</string>
     <string name="player_audio_and_subtitles">الصوت والترجمة</string>
     <string name="player_up_next_label">التالي</string>
-    <string name="player_hud_layout">تخطيط الواجهة</string>
-    <string name="player_hud_layout_a">A · أبل/نتفليكس</string>
-    <string name="player_hud_layout_b">B · شريط سفلي موحّد</string>
     <string name="player_more_picture_sound">الصورة والصوت</string>
     <string name="player_more_playback">أوضاع التشغيل</string>
     <string name="player_more_diagnostics">التشخيص</string>
@@ -103,4 +100,12 @@
     <string name="player_audio_only_mode">وضع الصوت فقط</string>
     <string name="player_minutes_remaining">متبقي %1$d د</string>
     <string name="player_minutes_left">%1$d د متبقية</string>
+    <string name="player_play">تشغيل</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_languages_count">اللغات (%1$d)</string>
+    <string name="player_audio_languages">لغات الصوت</string>
+    <string name="player_audio_sync">مزامنة الصوت</string>
+    <string name="player_now_playing_tag">يعمل الآن</string>
+    <string name="player_next_up_inline">التالي: %1$s</string>
+    <string name="player_subtitle_preview_sample">نموذج لنص الترجمة</string>
 </resources>

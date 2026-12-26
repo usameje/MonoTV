@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Дані про доступність у стримінгу надає JustWatch.</string>
     <string name="player_audio_and_subtitles">Аудіо та субтитри</string>
     <string name="player_up_next_label">Далі</string>
-    <string name="player_hud_layout">Макет HUD</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Єдина нижня</string>
     <string name="player_more_picture_sound">Зображення та звук</string>
     <string name="player_more_playback">Режими відтворення</string>
     <string name="player_more_diagnostics">Діагностика</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Режим лише аудіо</string>
     <string name="player_minutes_remaining">залишилось %1$d хв</string>
     <string name="player_minutes_left">зал. %1$d хв</string>
+    <string name="player_subtitle_style">Стиль субтитрів</string>
+    <string name="player_subtitle_style_size">Розмір</string>
+    <string name="player_subtitle_style_background">Фон</string>
+    <string name="player_subtitle_background_translucent">Напівпрозорий фон</string>
+    <string name="player_subtitle_background_solid_box">Суцільний фон</string>
+    <string name="player_subtitle_position_top">Зверху</string>
+    <string name="player_subtitle_position_bottom">Знизу</string>
+    <string name="player_play">Відтворити</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_languages_count">Мови (%1$d)</string>
+    <string name="player_audio_languages">Мови аудіо</string>
+    <string name="player_audio_sync">Синхронізація звуку</string>
+    <string name="player_now_playing_tag">Зараз грає</string>
+    <string name="player_next_up_inline">Далі: %1$s</string>
+    <string name="player_subtitle_preview_sample">Приклад тексту субтитрів</string>
 </resources>

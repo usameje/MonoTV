@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Yayın platformu verileri JustWatch tarafından sağlanır.</string>
     <string name="player_audio_and_subtitles">Ses ve Altyazı</string>
     <string name="player_up_next_label">Sıradaki</string>
-    <string name="player_hud_layout">HUD düzeni</string>
-    <string name="player_hud_layout_a">A · Apple/Netflix</string>
-    <string name="player_hud_layout_b">B · Birleşik Alt</string>
     <string name="player_more_picture_sound">Görüntü ve Ses</string>
     <string name="player_more_playback">Oynatma Modları</string>
     <string name="player_more_diagnostics">Tanılama</string>
@@ -34,4 +31,19 @@
     <string name="player_audio_only_mode">Yalnızca Ses Modu</string>
     <string name="player_minutes_remaining">%1$d dk kaldı</string>
     <string name="player_minutes_left">%1$d dk kaldı</string>
+    <string name="player_subtitle_style">Altyazı stili</string>
+    <string name="player_subtitle_style_size">Boyut</string>
+    <string name="player_subtitle_style_background">Arka plan</string>
+    <string name="player_subtitle_background_translucent">Yarı saydam kutu</string>
+    <string name="player_subtitle_background_solid_box">Opak kutu</string>
+    <string name="player_subtitle_position_top">Üst</string>
+    <string name="player_subtitle_position_bottom">Alt</string>
+    <string name="player_play">Oynat</string>
+    <string name="player_pause">Duraklat</string>
+    <string name="player_languages_count">Diller (%1$d)</string>
+    <string name="player_audio_languages">Ses dilleri</string>
+    <string name="player_audio_sync">Ses senkronizasyonu</string>
+    <string name="player_now_playing_tag">Şimdi oynatılıyor</string>
+    <string name="player_next_up_inline">Sıradaki: %1$s</string>
+    <string name="player_subtitle_preview_sample">Örnek altyazı metni</string>
 </resources>
