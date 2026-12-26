@@ -363,6 +363,7 @@ internal class OwnTVPlayerWiring(
         onPropertyDouble = { property, value -> eventRouter.onProperty(property, value) },
         onFileLoaded = { gen, opened -> eventRouter.onFileLoaded(gen, opened) },
         onEndFile = recoveryCoordinator::onEndFile,
+        onPlaybackRestart = { transportControls.onPreviewSeekRendered() },
     )
 
     val exoBridge: VodExoBridge = VodExoBridge(
@@ -452,6 +453,8 @@ internal class OwnTVPlayerWiring(
         stopWithStopClassification = { reason -> with(coreSession) { stopWithStopClassification(reason) } },
         setMpvHasSurface = { coreSession.mpvHasSurface = it },
         reattachMpvSurface = coreSession::reattachMpvSurface,
+        onPreviewSeekReady = { transportControls.onPreviewSeekRendered() },
+        onAbortSeekPreview = { transportControls.abortSeekPreview() },
     )
 
     val engineSwitch: VodEngineSwitch = VodEngineSwitch(

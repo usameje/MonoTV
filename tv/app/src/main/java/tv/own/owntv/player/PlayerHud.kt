@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -31,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
@@ -48,20 +50,8 @@ import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 internal enum class HudDialog {
-    NONE,
-    AUDIO,
-    SUBS,
-    SUBTITLE_STYLE,
-    TIMING_SYNC,
-    ADD_SUBS,
-    MORE,
-    SPEED,
-    ZOOM,
-    QUALITY,
-    VOLUME,
-    JUMP_BACK,
-    SLEEP_TIMER,
-    SOURCES,
+    NONE, AUDIO, SUBS, SUBTITLE_STYLE, TIMING_SYNC, ADD_SUBS, MORE,
+    SPEED, ZOOM, QUALITY, VOLUME, JUMP_BACK, SLEEP_TIMER, SOURCES,
 }
 
 /**
@@ -162,7 +152,8 @@ fun PlayerHud(
     val speed by player.speed.collectAsStateWithLifecycle()
     val currentMeta by player.currentMeta.collectAsStateWithLifecycle()
     val isLive = player.isLiveContent
-    val liveFailure = rememberLiveFailure(isLive || isLiveChannel, error, errorInfo?.reason)
+    val isLiveSession = isLive || isLiveChannel
+    val liveFailure = rememberLiveFailure(isLiveSession, error, errorInfo?.reason)
 
     val nextUp by player.nextUp.collectAsStateWithLifecycle()
     val stopsAtItemEnd by player.stopsAtItemEnd.collectAsStateWithLifecycle()
@@ -206,7 +197,10 @@ fun PlayerHud(
     val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
-    val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen
+    val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert) { keep ->
+        if (keep) wakeTick++ else controlsVisible = false
+    }
+    val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen || vodScrub.active
     LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) activeShelf = HudShelf.NONE }
     LaunchedEffect(controlsVisible, menuOrShelfOpen, error, inert) {
         if (controlsVisible || menuOrShelfOpen || error != null || inert) quickSeek = null
@@ -214,12 +208,15 @@ fun PlayerHud(
     LaunchedEffect(controlsVisible, activeShelf) {
         onHudVisibilityChange?.invoke(controlsVisible || activeShelf != HudShelf.NONE)
     }
+    BackHandler(enabled = vodScrub.active) { vodScrub.cancel() }
     BackHandler(enabled = controlsVisible && !forceShow && liveFailure == null) { controlsVisible = false }
 
     val canZap = onChannelUp != null && onChannelDown != null
     var channelFlash by remember { mutableIntStateOf(0) }
     var showFlash by remember { mutableStateOf(false) }
+    var streamInfoRows by remember(player) { mutableStateOf<List<StreamInfoRow>>(emptyList()) }
     LaunchedEffect(channelFlash) { if (channelFlash > 0) { showFlash = true; delay(3000); showFlash = false } }
+    LaunchedEffect(controlsVisible) { if (controlsVisible) showFlash = false }
 
     val toast = rememberInAppToast()
     val skipWindowOpen by remember(activeSkip, skipButtonShow) {
@@ -229,7 +226,7 @@ fun PlayerHud(
         }
     }
     val showSkipPill = activeSkip != null && !isLive && error == null && !showNextCard && !showNextNotice &&
-        (skipWindowOpen || controlsVisible)
+        !vodScrub.active && (skipWindowOpen || controlsVisible)
     val smoothnessHint by player.smoothnessHint.collectAsStateWithLifecycle()
     val smoothnessHintText = stringResource(R.string.player_smoothness_hint)
     LaunchedEffect(smoothnessHint) {
@@ -247,6 +244,7 @@ fun PlayerHud(
     )
     val zap: (Int) -> Unit = { d ->
         directTune.cancel()
+        if (!forceShow) controlsVisible = false
         (if (d < 0) onChannelUp else onChannelDown)?.invoke()
         channelFlash++
     }
@@ -255,7 +253,12 @@ fun PlayerHud(
     LaunchedEffect(forceShow, liveFailure != null) {
         if (forceShow) controlsVisible = true else if (liveFailure != null) controlsVisible = false
     }
-    LaunchedEffect(controlsVisible, player) { if (controlsVisible) player.refreshStreamChips() }
+    LaunchedEffect(controlsVisible, showFlash, streamChips, videoRes, videoFps, player) {
+        if (controlsVisible || showFlash) {
+            player.refreshStreamChips()
+            streamInfoRows = player.streamInfo()
+        }
+    }
     DisposableEffect(showInfo, player) {
         if (showInfo) player.refreshStreamChips()
         player.setBitrateTrackingEnabled(showInfo)
@@ -271,7 +274,7 @@ fun PlayerHud(
     val skipPillTakesFocus = showSkipPill && !controlsVisible
     var hudHasFocus by remember { mutableStateOf(false) }
     val focusLost = (liveFailure != null || error != null) && !hudHasFocus
-    LaunchedEffect(controlsVisible, error, dialog, activeShelf, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost) {
+    LaunchedEffect(controlsVisible, error, dialog, activeShelf, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost, vodScrub.active) {
         if (menuOrShelfOpen || inert) return@LaunchedEffect
         if (showNextCard) { runCatching { nextFocus.requestFocus() }; return@LaunchedEffect }
         if (liveFailure != null) {
@@ -284,7 +287,7 @@ fun PlayerHud(
             focusSeekOnShow = false
             when {
                 error != null -> runCatching { retryFocus.requestFocus() }
-                toSeek -> runCatching { seekFocus.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
+                vodScrub.active || toSeek -> runCatching { seekFocus.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
                 else -> runCatching { playFocus.requestFocus() }
             }
         } else if (skipPillTakesFocus) {
@@ -334,12 +337,20 @@ fun PlayerHud(
         { activeShelf = if (isLive) HudShelf.LIVE_ON_NOW else HudShelf.VOD_EPISODES }
     } else null
 
-    ProvidePlayerCinemaTheme {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .onFocusChanged { hudHasFocus = it.hasFocus }
-                .playerHudKeys(
+    val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
+    val zapPeekVisible = shouldShowLiveZapPeek(isLiveSession, showFlash, tuned != null, controlsVisible, menuOrShelfOpen, error != null, liveFailure != null)
+    val dismissZapPeek: () -> Unit = { showFlash = false; if (directTune.tuneOsd is TuneOsd.Tuned) directTune.tuneOsd = null }
+    BackHandler(enabled = zapPeekVisible && !directTune.digitsActive, onBack = dismissZapPeek)
+
+    // Strict LTR layout geometry across the entire player HUD, shelves, bars, and panels;
+    // Arabic/RTL text shapes naturally inside MonoText via TextDirection.Content.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        ProvidePlayerCinemaTheme {
+            Box(
+                modifier = modifier
+                    .fillMaxSize()
+                    .onFocusChanged { hudHasFocus = it.hasFocus }
+                    .playerHudKeys(
                     directTune = directTune,
                     remoteOptions = remoteOptions,
                     layoutDirection = layoutDirection,
@@ -351,7 +362,7 @@ fun PlayerHud(
                     showSkipPill = showSkipPill,
                     liveFailure = liveFailure,
                     hasError = error != null,
-                    isLive = isLive,
+                    isLive = isLiveSession,
                     duration = duration,
                     canZap = canZap,
                     hasDirectTune = onTuneToNumber != null,
@@ -377,6 +388,12 @@ fun PlayerHud(
                     onFocusSeekOnShow = { focusSeekOnShow = true },
                     onToastOk = onToastOk,
                     onWake = { wakeTick++ },
+                    isScrubbingVod = vodScrub.active,
+                    onStepVodScrub = { fwd, repeat -> vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration, controlsVisible) },
+                    onCommitVodScrub = { vodScrub.commit() },
+                    onCancelVodScrub = { vodScrub.cancel() },
+                    zapPeekVisible = zapPeekVisible,
+                    onDismissZapPeek = dismissZapPeek,
                 ),
         ) {
             if (!controlsVisible && !showNextCard && !menuOrShelfOpen) {
@@ -386,7 +403,7 @@ fun PlayerHud(
                         .focusRequester(catchFocus)
                         .focusable(enabled = !failureButton)
                         .onKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key != Key.Back) {
+                            if (e.type == KeyEventType.KeyDown && e.key != Key.Back && !zapPeekVisible) {
                                 controlsVisible = liveFailure == null
                                 true
                             } else false
@@ -406,7 +423,6 @@ fun PlayerHud(
                 )
             }
 
-            val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
             HudTopStartOsd(
                 player = player,
                 liveFailure = liveFailure,
@@ -419,10 +435,6 @@ fun PlayerHud(
                 retryFocus = retryFocus,
                 onRetry = onRetry,
                 onBack = onBack,
-                controlsVisible = controlsVisible || menuOrShelfOpen,
-                isLive = isLive,
-                showFlash = showFlash,
-                zapGuide = zapGuide,
                 tuneOsd = directTune.tuneOsd,
             )
 
@@ -430,17 +442,12 @@ fun PlayerHud(
                 RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
             }
 
+            val fpsChip = videoFps?.takeIf { it > 0f }?.let { stringResource(R.string.player_badge_fps, it.roundToInt()) }
+            val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, fpsChip, backendLabel, streamInfoRows, videoFps)
+
             if (menuOrShelfOpen && error == null) {
-                HudMinimalHeaderLayer(
-                    player = player,
-                    isLive = isLive,
-                    opening = (tuned ?: zapChannel).takeIf { openingChannel },
-                    liveNowNextFlow = liveNowNextFlow,
-                    archiveNowNextFlow = archiveNowNextFlow,
-                    watchingWallMs = watchingWallMs,
-                )
-                if (dialog == HudDialog.SUBTITLE_STYLE) {
-                    LiveSubtitlePreview(enabled = true, modifier = Modifier.align(Alignment.Center))
+                if (!isLive) {
+                    HudMinimalHeaderLayer(player, false, null, null, null, watchingWallMs)
                 }
                 if (activeShelf != HudShelf.NONE && dialog == HudDialog.NONE) {
                     HudExpandedShelfOverlay(
@@ -455,8 +462,6 @@ fun PlayerHud(
                     )
                 }
             } else if (controlsVisible && error == null) {
-                val fpsChip = videoFps?.takeIf { it > 0f }?.let { stringResource(R.string.player_badge_fps, it.roundToInt()) }
-                val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, fpsChip, excludeBackend = backendLabel)
                 HudControlsLayer(
                     HudControlsModel(
                         player = player,
@@ -489,8 +494,12 @@ fun PlayerHud(
                         onMultiview = onMultiview,
                         onOpenDialog = { dialog = it },
                         onOpenShelf = openShelf,
+                        scrubbingVod = vodScrub.active,
+                        scrubPositionMs = vodScrub.previewPositionMs,
                     ),
                 )
+            } else if (zapPeekVisible) {
+                HudLiveZapBottomPeekLayer(player, tuned ?: zapChannel, specs, timeshiftOffset(), watchingWallMs, liveNowNextFlow, archiveNowNextFlow, matchLine)
             }
 
             if (!menuOrShelfOpen) {
@@ -518,7 +527,7 @@ fun PlayerHud(
 
             HudBufferingOverlay(
                 hasError = error != null,
-                buffering = buffering,
+                buffering = buffering && !vodScrub.active,
                 stalledSinceMs = stalledSinceMs,
                 providerBackOff = providerBackOff,
             )
@@ -578,5 +587,6 @@ fun PlayerHud(
             onSwitchDialog = { dialog = it },
             onDismissDialog = { dialog = HudDialog.NONE },
         )
+        }
     }
 }

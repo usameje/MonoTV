@@ -1,7 +1,11 @@
 package tv.own.owntv.player
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -15,18 +19,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
@@ -90,6 +96,8 @@ internal data class HudControlsModel(
     val onMultiview: (() -> Unit)?,
     val onOpenDialog: (HudDialog) -> Unit,
     val onOpenShelf: (() -> Unit)?,
+    val scrubbingVod: Boolean = false,
+    val scrubPositionMs: Long? = null,
 )
 
 /**
@@ -109,44 +117,67 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     val channelName = cleanLiveChannelTitle(model.opening?.name ?: meta.title)
     val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
 
-    HudTopScrim()
-    if (model.isLive) {
-        PrimeLiveTopHeader(
-            channelName = channelName,
-            logoUrl = logoUrl,
-            epg = activeEpg,
-            specs = model.specs,
-            timeshiftOffsetSec = model.timeshiftOffset(),
-            watchingMs = watchingMs,
-            matchLine = model.matchLine,
+    if (!model.isLive) {
+        AnimatedVisibility(
+            visible = !model.scrubbingVod,
+            enter = fadeIn(tween(150)),
+            exit = fadeOut(tween(150)),
             modifier = Modifier.align(Alignment.TopStart),
-        )
-    } else {
-        PrimeVodTopHeader(
-            meta = meta,
-            specs = model.specs,
-            watchingMs = watchingMs,
-            modifier = Modifier.align(Alignment.TopStart),
-        )
+        ) {
+            Box(Modifier.fillMaxWidth()) {
+                HudTopScrim()
+                PrimeVodTopHeader(
+                    meta = meta,
+                    specs = model.specs,
+                    watchingMs = watchingMs,
+                    modifier = Modifier.align(Alignment.TopStart),
+                )
+            }
+        }
     }
 
-    HudBottomScrim()
-    // Media playback controls (timeline, transport/action bar, and shelf cue) remain strictly LTR
-    // in every locale (including RTL Arabic) so Play/Pause stays anchored on the physical left
-    // directly under elapsed time while Arabic labels keep natural RTL shaping via TextDirection.Content.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    val actionRowAlpha by animateFloatAsState(
+        targetValue = if (model.scrubbingVod) 0f else 1f,
+        animationSpec = tween(150),
+    )
+
+    HudBottomScrim(
+        subtle = model.scrubbingVod,
+        height = if (model.isLive) 316.dp else 230.dp,
+        isLiveFull = model.isLive,
+    )
+    Column(
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .fillMaxWidth()
+            .padding(
+                start = spacing.tvSafeHorizontal,
+                end = spacing.tvSafeHorizontal,
+                bottom = if (hasShelf) 22.dp else spacing.tvSafeVertical,
+            ),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (model.isLive) {
+            LiveBottomMetadataBlock(
+                channelName = channelName,
+                logoUrl = logoUrl,
+                epg = activeEpg,
+                specs = model.specs,
+                timeshiftOffsetSec = model.timeshiftOffset(),
+                watchingMs = watchingMs,
+                matchLine = model.matchLine,
+            )
+        }
+        HudTimelineBlock(model, activeEpg)
+        // Keep the action row + shelf cue layout space reserved during active VOD scrubbing so
+        // the timeline stays at the exact same vertical height (clear of burned-in subtitles).
         Column(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(
-                    start = spacing.tvSafeHorizontal,
-                    end = spacing.tvSafeHorizontal,
-                    bottom = if (hasShelf) 22.dp else spacing.tvSafeVertical,
-                ),
+                .graphicsLayer { alpha = actionRowAlpha }
+                .focusProperties { canFocus = !model.scrubbingVod }
+                .then(if (model.scrubbingVod) Modifier.clearAndSetSemantics {} else Modifier),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            HudTimelineBlock(model, meta, activeEpg)
             HudActionRowBlock(model)
             if (hasShelf && model.onOpenShelf != null) {
                 HudShelfAffordanceCue(
@@ -158,9 +189,69 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     }
 }
 
+/** True when Live TV channel zapping should show ONLY the bottom Live metadata + timeline peek. */
+internal fun shouldShowLiveZapPeek(
+    isLive: Boolean,
+    showFlash: Boolean,
+    hasTuned: Boolean,
+    controlsVisible: Boolean,
+    menuOrShelfOpen: Boolean,
+    hasError: Boolean,
+    hasLiveFailure: Boolean,
+): Boolean = isLive && !controlsVisible && !menuOrShelfOpen && !hasError && !hasLiveFailure && (showFlash || hasTuned)
+
 /**
- * Strict mutual-exclusion header rendered when ANY menu, bottom bar, side panel, or shelf is open.
- * Keeps only a quiet minimal top-start title (VOD) or single-line channel logo + programme (Live).
+ * Bottom-only Live TV zap peek shown during channel zapping: compact bottom gradient +
+ * [LiveBottomMetadataBlock] + thin non-focused progress bar directly underneath, with zero top
+ * header, zero top scrim, zero action buttons, and zero shelf cue.
+ */
+@Composable
+internal fun BoxScope.HudLiveZapBottomPeekLayer(
+    player: PlaybackEngine,
+    zapInfo: DirectTuneChannelInfo?,
+    specs: List<String>,
+    timeshiftOffsetSec: Int?,
+    watchingWallMs: (() -> Long?)?,
+    liveNowNextFlow: StateFlow<EpgNowNext?>?,
+    archiveNowNextFlow: StateFlow<EpgNowNext?>?,
+    matchLine: (@Composable () -> Unit)?,
+) {
+    val meta by player.currentMeta.collectAsStateWithLifecycle()
+    val liveEpg = liveNowNextFlow?.collectAsStateWithLifecycle()?.value
+    val archiveEpg = archiveNowNextFlow?.collectAsStateWithLifecycle()?.value
+    val watchingMs = watchingWallMs?.invoke()
+    val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
+    val channelName = cleanLiveChannelTitle(zapInfo?.shown?.name ?: zapInfo?.name ?: meta.title)
+    val logoUrl = zapInfo?.logoUrl ?: meta.logoUrl
+    val spacing = MonoThemeTokens.spacing
+
+    HudBottomScrim(height = 220.dp)
+    Column(
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .fillMaxWidth()
+            .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        LiveBottomMetadataBlock(
+            channelName = channelName,
+            logoUrl = logoUrl,
+            epg = activeEpg,
+            specs = specs,
+            timeshiftOffsetSec = timeshiftOffsetSec,
+            watchingMs = watchingMs,
+            matchLine = matchLine,
+        )
+        LiveZapProgressBar(
+            epg = activeEpg,
+            offsetSec = timeshiftOffsetSec,
+        )
+    }
+}
+
+/**
+ * Strict mutual-exclusion header rendered ONLY for VOD when a menu, bottom bar, side panel, or
+ * shelf is open (Live TV keeps a 100% empty top frame).
  */
 @Composable
 internal fun BoxScope.HudMinimalHeaderLayer(
@@ -171,20 +262,16 @@ internal fun BoxScope.HudMinimalHeaderLayer(
     archiveNowNextFlow: StateFlow<EpgNowNext?>?,
     watchingWallMs: (() -> Long?)?,
 ) {
+    if (isLive) return
     val meta by player.currentMeta.collectAsStateWithLifecycle()
-    val liveEpg = liveNowNextFlow?.collectAsStateWithLifecycle()?.value
-    val archiveEpg = archiveNowNextFlow?.collectAsStateWithLifecycle()?.value
-    val activeEpg = if (watchingWallMs?.invoke() != null) archiveEpg ?: liveEpg else liveEpg
-    val channelName = cleanLiveChannelTitle(opening?.name ?: meta.title)
-    val logoUrl = opening?.logoUrl ?: meta.logoUrl
 
     HudTopScrim(compact = true)
     MinimalQuietHeader(
-        isLive = isLive,
+        isLive = false,
         meta = meta,
-        channelName = channelName,
-        logoUrl = logoUrl,
-        epg = activeEpg,
+        channelName = meta.title.orEmpty(),
+        logoUrl = null,
+        epg = null,
         modifier = Modifier.align(Alignment.TopStart),
     )
 }
@@ -196,27 +283,36 @@ private fun BoxScope.HudTopScrim(compact: Boolean = false) {
         Modifier
             .align(Alignment.TopStart)
             .fillMaxWidth()
-            .height(if (compact) 124.dp else 190.dp)
+            .height(if (compact) 136.dp else 216.dp)
             .background(topHudScrimBrush(palette)),
     )
 }
 
 @Composable
-private fun BoxScope.HudBottomScrim() {
+private fun BoxScope.HudBottomScrim(
+    subtle: Boolean = false,
+    height: Dp = 230.dp,
+    isLiveFull: Boolean = false,
+) {
     val palette = PlayerHudTheme.palette
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (subtle) 0.78f else 1f,
+        animationSpec = tween(150),
+    )
+    val brush = if (isLiveFull) liveBottomHudScrimBrush(palette) else bottomHudScrimBrush(palette)
     Box(
         Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
-            .height(215.dp)
-            .background(bottomHudScrimBrush(palette)),
+            .height(height)
+            .graphicsLayer { alpha = scrimAlpha }
+            .background(brush),
     )
 }
 
 @Composable
 private fun HudTimelineBlock(
     model: HudControlsModel,
-    meta: MediaMeta,
     epg: EpgNowNext?,
 ) {
     when {
@@ -232,9 +328,10 @@ private fun HudTimelineBlock(
             player = model.player,
             position = model.position,
             duration = model.duration,
-            previewArtworkUrl = meta.pictureUrls.firstOrNull() ?: meta.logoUrl,
             seekFocus = model.seekFocus,
             upFocus = if (model.showSkipPill) model.skipFocus else null,
+            scrubbing = model.scrubbingVod,
+            scrubPositionMs = model.scrubPositionMs,
         )
     }
 }
@@ -295,8 +392,7 @@ internal fun SkipPill(
         modifier = modifier
             .focusRequester(focus)
             .clip(shape)
-            .background(if (focused) palette.focusFill else palette.panelSurface)
-            .border(1.dp, if (focused) palette.focusFill else palette.panelBorder, shape)
+            .background(if (focused) palette.focusFill else palette.hudControlSurface)
             .clickable(interactionSource = interaction, indication = null, onClick = onSkip)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -316,6 +412,7 @@ internal fun SkipPill(
             style = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold),
             color = ink,
             maxLines = 1,
+            textDirection = TextDirection.Content,
         )
     }
 }

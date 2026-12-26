@@ -288,12 +288,12 @@ class PlayerHudChromeTest {
     }
 
     @Test
-    fun primeLiveTopHeader_cleansProviderPrefixesOnChannelSubtitle() {
+    fun liveBottomMetadataBlock_cleansProviderPrefixesOnChannelAndProgramme() {
         val now = System.currentTimeMillis()
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
                 ProvidePlayerCinemaTheme {
-                    PrimeLiveTopHeader(
+                    LiveBottomMetadataBlock(
                         channelName = "UK: ITV 1 +1",
                         logoUrl = null,
                         epg = EpgNowNext(
@@ -353,15 +353,15 @@ class PlayerHudChromeTest {
 
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                ProvidePlayerCinemaTheme {
-                    input = LocalInputModeManager.current
-                    pauseLabel = stringResource(R.string.player_pause)
-                    nextLabel = stringResource(R.string.content_action_next_episode)
-                    subsLabel = stringResource(R.string.player_tool_subtitles)
-                    audioLabel = stringResource(R.string.player_tool_audio)
-                    moreLabel = stringResource(R.string.common_nav_more)
-                    episodesLabel = stringResource(R.string.content_episodes)
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    ProvidePlayerCinemaTheme {
+                        input = LocalInputModeManager.current
+                        pauseLabel = stringResource(R.string.player_pause)
+                        nextLabel = stringResource(R.string.content_action_next_episode)
+                        subsLabel = stringResource(R.string.player_tool_subtitles)
+                        audioLabel = stringResource(R.string.player_tool_audio)
+                        moreLabel = stringResource(R.string.common_nav_more)
+                        episodesLabel = stringResource(R.string.content_episodes)
                         Column(Modifier.fillMaxWidth()) {
                             VodActionRow(
                                 isPlaying = true,
@@ -449,16 +449,16 @@ class PlayerHudChromeTest {
 
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                ProvidePlayerCinemaTheme {
-                    input = LocalInputModeManager.current
-                    pauseLabel = stringResource(R.string.player_pause)
-                    subsLabel = stringResource(R.string.player_tool_subtitles)
-                    audioLabel = stringResource(R.string.player_tool_audio)
-                    guideLabel = stringResource(R.string.settings_seg_guide)
-                    recordLabel = stringResource(R.string.recording_record)
-                    moreLabel = stringResource(R.string.common_nav_more)
-                    onNowLabel = stringResource(R.string.home_row_on_now)
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    ProvidePlayerCinemaTheme {
+                        input = LocalInputModeManager.current
+                        pauseLabel = stringResource(R.string.player_pause)
+                        subsLabel = stringResource(R.string.player_tool_subtitles)
+                        audioLabel = stringResource(R.string.player_tool_audio)
+                        guideLabel = stringResource(R.string.settings_seg_guide)
+                        recordLabel = stringResource(R.string.recording_record)
+                        moreLabel = stringResource(R.string.common_nav_more)
+                        onNowLabel = stringResource(R.string.home_row_on_now)
                         Column(Modifier.fillMaxWidth()) {
                             LiveActionRow(
                                 isPlaying = true,

@@ -22,6 +22,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -58,10 +59,6 @@ internal fun BoxScope.HudTopStartOsd(
     retryFocus: FocusRequester,
     onRetry: () -> Unit,
     onBack: () -> Unit,
-    controlsVisible: Boolean,
-    isLive: Boolean,
-    showFlash: Boolean,
-    zapGuide: (@Composable () -> Unit)?,
     tuneOsd: TuneOsd?,
 ) {
     if (liveFailure != null) {
@@ -80,19 +77,6 @@ internal fun BoxScope.HudTopStartOsd(
             .padding(start = spacing.tvSafeHorizontal, top = spacing.tvSafeVertical),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (liveFailure == null && isLive && (tuned != null || (showFlash && !controlsVisible))) {
-            val named = tuned ?: zapChannel
-            if (named != null) {
-                ChannelOsdCard(
-                    title = named.shown?.name ?: named.name,
-                    subtitle = null,
-                    logoUrl = named.logoUrl,
-                    guide = zapGuide,
-                )
-            } else {
-                ChannelCard(player, guide = zapGuide)
-            }
-        }
         when (tuneOsd) {
             is TuneOsd.Entry -> ChannelNumberCard(tuneOsd.digits)
             is TuneOsd.Message -> ChannelNumberCard(tuneOsd.digits, error = tuneOsd.text)
@@ -183,6 +167,7 @@ internal fun BoxScope.HudBufferingOverlay(
                     style = MonoThemeTokens.typography.body,
                     color = VideoChrome.Ink.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center,
+                    textDirection = TextDirection.Content,
                     modifier = Modifier.fillMaxWidth(0.7f),
                 )
             }
@@ -199,6 +184,7 @@ internal fun BoxScope.HudBufferingOverlay(
                 style = MonoThemeTokens.typography.body,
                 color = VideoChrome.Ink.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center,
+                textDirection = TextDirection.Content,
                 modifier = Modifier.fillMaxWidth(0.7f),
             )
         }
@@ -238,14 +224,15 @@ internal fun HudDialogHost(
         )
         HudDialog.AUDIO -> AudioBottomBar(
             player = player,
-            volume = moreArgs.volume,
             audioDelayMs = audioDelayMs,
             tunneled = tunneled,
-            onOpenVolume = { onSwitchDialog(HudDialog.VOLUME) },
             onOpenTimingSync = { onSwitchDialog(HudDialog.TIMING_SYNC) },
             onDismiss = onDismissDialog,
         )
-        HudDialog.SUBTITLE_STYLE -> SubtitleStylePanel(onBack = { onSwitchDialog(HudDialog.SUBS) })
+        HudDialog.SUBTITLE_STYLE -> SubtitleStylePanel(
+            onBack = { onSwitchDialog(HudDialog.SUBS) },
+            preview = { LiveSubtitlePreview(enabled = true, modifier = Modifier.align(Alignment.Center)) },
+        )
         HudDialog.TIMING_SYNC -> MonoTimingSyncPanel(
             player = player,
             audioDelayMs = audioDelayMs,

@@ -29,6 +29,7 @@ internal class MpvCoreObservers(
     private val onPropertyDouble: (String, Double) -> Unit,
     private val onFileLoaded: (Int, OpenedFile) -> Unit,
     private val onEndFile: (Int) -> Unit,
+    private val onPlaybackRestart: () -> Unit = {},
 ) : MPVLib.EventObserver {
     // Captures mpv's own error output (msg-level=warn, set even in release) so the real failure reason is
     // available to show the user. Keeps error/fatal lines, plus warn lines that look like an actual failure
@@ -150,6 +151,9 @@ internal class MpvCoreObservers(
                     liveSizes = if (isLiveContent()) m?.let { trackManager.queryLiveSizes(it) } else null,
                 )
                 onMain { onFileLoaded(gen, opened) }
+            }
+            MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART -> {
+                if (!exoActive()) onMain { onPlaybackRestart() }
             }
             MPVLib.MpvEvent.MPV_EVENT_END_FILE -> {
                 val reason = endFileReason.also { endFileReason = -1 }

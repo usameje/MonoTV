@@ -105,8 +105,65 @@ internal class PlayerTransportControls(
         }
     }
 
+    private var mpvMuted = false
+
+    private val seekPreview = SeekPreviewController(
+        scope = scope,
+        backend = object : SeekPreviewBackend {
+            override fun engineName(): String = if (exoHandoff.exoActive) "exo" else "mpv"
+            override fun isSeekable(): Boolean =
+                !state.isLiveContent && state.hasActiveStream && state.duration.value > 0L
+
+            override fun durationMs(): Long = state.duration.value
+            override fun currentPositionMs(): Long = state.position.value
+            override fun isPlaying(): Boolean =
+                if (exoHandoff.exoActive) exoHandoff.exoEngine?.isPlayingOrWantPlaying() == true
+                else state.isPlaying.value
+
+            override fun isMuted(): Boolean =
+                if (exoHandoff.exoActive) exoHandoff.exoEngine?.isPreviewMuted() == true
+                else mpvMuted
+
+            override fun setPaused(paused: Boolean) {
+                if (exoHandoff.exoActive) {
+                    if (paused) exoHandoff.exoEngine?.pause() else exoHandoff.exoEngine?.play()
+                } else if (coreSession.initialized) {
+                    coreSession.mpvAsync { setPropertyBoolean("pause", paused) }
+                }
+            }
+
+            override fun setPreviewMuted(muted: Boolean) {
+                if (exoHandoff.exoActive) {
+                    exoHandoff.exoEngine?.setPreviewMuted(muted)
+                } else {
+                    setMuted(muted)
+                }
+            }
+
+            override fun setFastSeekMode(enabled: Boolean) {
+                if (enabled) exoHandoff.setFreezeFrame(null)
+                if (exoHandoff.exoActive) {
+                    exoHandoff.exoEngine?.setFastSeekMode(enabled)
+                } else if (coreSession.initialized) {
+                    coreSession.mpvAsync { setPropertyString("hr-seek", if (enabled) "no" else "default") }
+                }
+            }
+
+            override fun seekKeyframePreview(positionMs: Long) {
+                if (exoHandoff.exoActive) {
+                    exoHandoff.exoEngine?.previewSeekTo(positionMs)
+                } else if (coreSession.initialized) {
+                    coreSession.mpvAsync { command(MpvLoadCommand.seekKeyframePreview(positionMs)) }
+                }
+            }
+
+            override fun seekExact(positionMs: Long) = seekTo(positionMs)
+        },
+    )
+
     /** Mute/unmute without reloading — lets preview → fullscreen reuse the same stream connection. */
     fun setMuted(muted: Boolean) {
+        mpvMuted = muted
         if (coreSession.initialized) coreSession.mpvAsync { setPropertyBoolean("mute", muted) }
     }
 
@@ -148,6 +205,16 @@ internal class PlayerTransportControls(
         if (exoHandoff.exoActive) { exoHandoff.exoEngine?.seekTo(positionMs); return }
         if (coreSession.initialized) coreSession.mpvAsync { command(MpvLoadCommand.seekTo(positionMs.coerceAtLeast(0))) }
     }
+
+    fun beginSeekPreview() = seekPreview.begin()
+
+    fun previewSeekTo(positionMs: Long) = seekPreview.previewTo(positionMs)
+
+    fun endSeekPreview(commitPositionMs: Long?) = seekPreview.end(commitPositionMs)
+
+    fun abortSeekPreview() = seekPreview.abort()
+
+    fun onPreviewSeekRendered() = seekPreview.onFrameRendered()
 
     fun setSpeed(speed: Double) {
         if (exoHandoff.exoActive) exoHandoff.exoEngine?.setSpeed(speed) else if (coreSession.initialized) coreSession.mpvAsync { setPropertyDouble("speed", speed) }
@@ -233,6 +300,7 @@ internal class PlayerTransportControls(
     }
 
     fun stop() {
+        abortSeekPreview()
         localFiles.stop()
         clearToast()
         exoHandoff.deactivateExo() // give the surface back to mpv before tearing down
@@ -319,6 +387,7 @@ internal class PlayerTransportControls(
     fun discardBackgroundRestore() { state.backgroundRestore = null }
 
     fun release() {
+        abortSeekPreview()
         localFiles.release()
         clearToast()
         coreSession.holdPlaybackLocks(false)

@@ -66,6 +66,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
                 color = palette.ink,
                 maxLines = 1,
+                textDirection = TextDirection.Content,
             )
             backendLabel?.takeIf { it.isNotBlank() }?.let { engine ->
                 MonoText(
@@ -90,6 +91,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(0.32f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
                 )
                 MonoText(
                     text = row.value.displayText(res).westernDigits(),

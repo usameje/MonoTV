@@ -214,6 +214,7 @@ internal class MpvLoadPipeline(
         isArchive: Boolean = false,
         startPaused: Boolean = false,
     ) {
+        transport.abortSeekPreview()
         if (!localFiles.openRelayFor(url) { transport.toast(toastRenderer.text(R.string.sync_error_unreachable)) }) {
             transport.stop()
             state.error.value = PlaybackFailure.LostConnection

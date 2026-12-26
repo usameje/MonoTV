@@ -277,6 +277,7 @@ class PlayerHudKeyHandlerTest {
     fun hiddenVodPhysicalLeftRightSeeksSilentlyWithoutWakingHudInLtrAndRtl() {
         for (dir in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
             val seeks = mutableListOf<Boolean>()
+            val scrubSteps = mutableListOf<Boolean>()
             val hudWakeCalls = mutableListOf<Boolean>()
             var focusSeekCalls = 0
 
@@ -290,6 +291,7 @@ class PlayerHudKeyHandlerTest {
                     onControlsVisibleChange = { hudWakeCalls += it },
                     onSeekVod = { seeks += it },
                     onFocusSeekOnShow = { focusSeekCalls++ },
+                    onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
                 ),
             )
             assertTrue(
@@ -302,12 +304,69 @@ class PlayerHudKeyHandlerTest {
                     onControlsVisibleChange = { hudWakeCalls += it },
                     onSeekVod = { seeks += it },
                     onFocusSeekOnShow = { focusSeekCalls++ },
+                    onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
                 ),
             )
             assertEquals("Physical Left then Right should seek back then forward ($dir)", listOf(true, false), seeks)
+            assertTrue("Silent VOD quick seek must NOT enter VodScrubState ($dir)", scrubSteps.isEmpty())
             assertTrue("Silent VOD quick seek must NOT wake the main HUD ($dir)", hudWakeCalls.isEmpty())
             assertEquals("Silent VOD quick seek must NOT focus seek bar ($dir)", 0, focusSeekCalls)
         }
+    }
+
+    @Test
+    fun dedicatedSeekKeysEnterVodScrubFromHiddenAndVisibleHudWhileVisibleDpadStaysNavigation() {
+        val backKeys = listOf(Key.MediaRewind, Key.MediaSkipBackward, Key.MediaStepBackward)
+        val fwdKeys = listOf(Key.MediaFastForward, Key.MediaSkipForward, Key.MediaStepForward)
+
+        for (visible in listOf(false, true)) {
+            val steps = mutableListOf<Boolean>()
+            val quickSeeks = mutableListOf<Boolean>()
+            val hudWakeCalls = mutableListOf<Boolean>()
+
+            for (key in backKeys + fwdKeys) {
+                assertTrue(
+                    dispatchPreviewKey(
+                        input = PlayerHudKeyInput(key, KeyEventType.KeyDown),
+                        controlsVisible = visible,
+                        isLive = false,
+                        duration = 120_000L,
+                        onControlsVisibleChange = { hudWakeCalls += it },
+                        onSeekVod = { quickSeeks += it },
+                        onStepVodScrub = { fwd, _ -> steps += fwd },
+                    ),
+                )
+            }
+            assertEquals(listOf(false, false, false, true, true, true), steps)
+            assertTrue(quickSeeks.isEmpty())
+            assertEquals(List(6) { true }, hudWakeCalls)
+        }
+
+        // Visible-HUD D-pad Left/Right must pass through to normal D-pad navigation, never VodScrubState.
+        val scrubSteps = mutableListOf<Boolean>()
+        var wakeCount = 0
+        assertFalse(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionLeft, KeyEventType.KeyDown),
+                controlsVisible = true,
+                isLive = false,
+                duration = 120_000L,
+                onWake = { wakeCount++ },
+                onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
+            ),
+        )
+        assertFalse(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionRight, KeyEventType.KeyDown),
+                controlsVisible = true,
+                isLive = false,
+                duration = 120_000L,
+                onWake = { wakeCount++ },
+                onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
+            ),
+        )
+        assertTrue(scrubSteps.isEmpty())
+        assertEquals(2, wakeCount)
     }
 
     @Test
@@ -431,6 +490,40 @@ class PlayerHudKeyHandlerTest {
         assertEquals(listOf(true), controlsStates)
     }
 
+    @Test
+    fun liveUpDownZapsWhenHiddenOrZapPeekAndNavigatesWhenFullHudOpen() {
+        val zaps = mutableListOf<Int>()
+        val hudCalls = mutableListOf<Boolean>()
+        var wakes = 0
+        var dismissed = 0
+        val keyState = PlayerHudKeyState()
+
+        // Hidden HUD + zap peek: rapid Up/Down/CH+/CH- (including repeats & KeyUp) zap without opening full HUD.
+        for ((peek, input) in listOf(
+            false to PlayerHudKeyInput(Key.DirectionUp, KeyEventType.KeyDown),
+            true to PlayerHudKeyInput(Key.DirectionUp, KeyEventType.KeyUp),
+            true to PlayerHudKeyInput(Key.DirectionUp, KeyEventType.KeyDown, repeatCount = 1),
+            true to PlayerHudKeyInput(Key.ChannelUp, KeyEventType.KeyDown),
+            true to PlayerHudKeyInput(Key.DirectionDown, KeyEventType.KeyDown, repeatCount = 2),
+            true to PlayerHudKeyInput(Key.ChannelDown, KeyEventType.KeyDown),
+        )) {
+            assertTrue(dispatchPreviewKey(input = input, keyState = keyState, isLive = true, canZap = true, zapPeekVisible = peek, onZap = { zaps += it }, onControlsVisibleChange = { hudCalls += it }))
+        }
+        assertEquals(listOf(1, 1, 1, -1, -1), zaps)
+        assertTrue(hudCalls.isEmpty())
+
+        // Back dismisses zap peek; OK expands full HUD; once full HUD is open, Up/Down navigate controls.
+        assertTrue(dispatchPreviewKey(PlayerHudKeyInput(Key.Back, KeyEventType.KeyDown), keyState = keyState, isLive = true, canZap = true, zapPeekVisible = true, onDismissZapPeek = { dismissed++ }))
+        assertTrue(dispatchPreviewKey(PlayerHudKeyInput(Key.Back, KeyEventType.KeyUp), keyState = keyState, isLive = true, canZap = true, zapPeekVisible = false, onDismissZapPeek = { dismissed++ }))
+        assertEquals(1, dismissed)
+        assertTrue(dispatchPreviewKey(PlayerHudKeyInput(Key.DirectionCenter, KeyEventType.KeyDown), keyState = keyState, isLive = true, canZap = true, zapPeekVisible = true, onControlsVisibleChange = { hudCalls += it }))
+        assertEquals(listOf(true), hudCalls)
+        assertFalse(dispatchPreviewKey(PlayerHudKeyInput(Key.DirectionUp, KeyEventType.KeyDown), keyState = keyState, controlsVisible = true, isLive = true, canZap = true, onZap = { zaps += it }, onWake = { wakes++ }))
+        assertFalse(dispatchPreviewKey(PlayerHudKeyInput(Key.DirectionDown, KeyEventType.KeyDown), keyState = keyState, controlsVisible = true, isLive = true, canZap = true, onZap = { zaps += it }, onWake = { wakes++ }))
+        assertEquals(5, zaps.size)
+        assertEquals(2, wakes)
+    }
+
     private fun dispatchPreviewKey(
         input: PlayerHudKeyInput,
         keyState: PlayerHudKeyState = PlayerHudKeyState(),
@@ -464,38 +557,19 @@ class PlayerHudKeyHandlerTest {
         onFocusSeekOnShow: () -> Unit = {},
         onToastOk: (() -> Unit)? = null,
         onWake: () -> Unit = {},
+        isScrubbingVod: Boolean = false,
+        onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
+        onCommitVodScrub: () -> Unit = {},
+        onCancelVodScrub: () -> Unit = {},
+        zapPeekVisible: Boolean = false,
+        onDismissZapPeek: () -> Unit = {},
     ): Boolean = handlePlayerHudPreviewKey(
-        input = input,
-        keyState = keyState,
-        directTune = directTune,
-        remoteShortcuts = remoteShortcuts,
-        remoteOptions = remoteOptions,
-        layoutDirection = layoutDirection,
-        controlsVisible = controlsVisible,
-        inert = inert,
-        dialog = dialog,
-        showNextNotice = showNextNotice,
-        showNextCard = showNextCard,
-        showSkipPill = showSkipPill,
-        liveFailure = liveFailure,
-        hasError = hasError,
-        isLive = isLive,
-        duration = duration,
-        canZap = canZap,
-        hasDirectTune = hasDirectTune,
-        liveLeftRightRewinds = liveLeftRightRewinds,
-        onDismissNextNotice = onDismissNextNotice,
-        onZap = onZap,
-        onOpenDialog = onOpenDialog,
-        onToggleInfo = onToggleInfo,
-        onControlsVisibleChange = onControlsVisibleChange,
-        onChannelFlash = onChannelFlash,
-        onOpenChannelList = onOpenChannelList,
-        onOpenHistoryList = onOpenHistoryList,
-        onScrubLive = onScrubLive,
-        onSeekVod = onSeekVod,
-        onFocusSeekOnShow = onFocusSeekOnShow,
-        onToastOk = onToastOk,
-        onWake = onWake,
+        input, keyState, directTune, remoteShortcuts, remoteOptions, layoutDirection,
+        controlsVisible, inert, dialog, showNextNotice, showNextCard, showSkipPill,
+        liveFailure, hasError, isLive, duration, canZap, hasDirectTune, liveLeftRightRewinds,
+        onDismissNextNotice, onZap, onOpenDialog, onToggleInfo, onControlsVisibleChange,
+        onChannelFlash, onOpenChannelList, onOpenHistoryList, onScrubLive, onSeekVod,
+        onFocusSeekOnShow, onToastOk, onWake, isScrubbingVod, onStepVodScrub,
+        onCommitVodScrub, onCancelVodScrub, zapPeekVisible, onDismissZapPeek,
     )
 }

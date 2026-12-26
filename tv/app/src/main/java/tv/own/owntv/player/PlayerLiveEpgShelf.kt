@@ -53,6 +53,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
+import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.text.MonoText
@@ -90,6 +91,7 @@ data class HudLiveEpgShelfData(
 private val LIVE_CARD_WIDTH = 188.dp
 private val LIVE_CARD_HEIGHT = 104.dp
 private val LIVE_CARD_GAP = 14.dp
+private val LIVE_CARD_PROGRESS_BOTTOM_INSET = 10.dp
 private val SHELF_BODY_MIN_HEIGHT = 160.dp
 
 /**
@@ -268,8 +270,8 @@ private fun LiveShelfTabPill(
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
         focused -> palette.focusFill
-        selected -> palette.buttonFillExpanded
-        else -> palette.buttonFill
+        selected -> palette.hudControlSurfaceActive
+        else -> palette.hudControlSurface
     }
     val ink = when {
         focused -> palette.onFocus
@@ -445,12 +447,12 @@ private fun LiveChannelCardArt(
 ) {
     val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.medium
-    val borderColor = if (focused) palette.focusFill else palette.panelBorder
+    val progress = item.progressFraction?.takeIf { it > 0f }
     Box(
         modifier = modifier
             .clip(shape)
-            .background(palette.cardSurface)
-            .border(if (focused) 2.5.dp else 1.dp, borderColor, shape),
+            .background(palette.hudControlSurface)
+            .then(if (focused) Modifier.border(2.5.dp, palette.focusFill, shape) else Modifier),
     ) {
         if (!item.logoUrl.isNullOrBlank()) {
             AsyncImage(
@@ -459,7 +461,7 @@ private fun LiveChannelCardArt(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 18.dp),
+                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 22.dp),
             )
         } else {
             val initials = cleanLiveChannelTitle(item.name).take(4).uppercase()
@@ -468,15 +470,24 @@ private fun LiveChannelCardArt(
                 style = MonoThemeTokens.typography.title.copy(fontWeight = FontWeight.Bold),
                 color = palette.inkSubtle,
                 maxLines = 1,
-                modifier = Modifier.align(Alignment.Center),
+                textDirection = TextDirection.Content,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(bottom = 6.dp),
             )
         }
-        item.progressFraction?.takeIf { it > 0.01f }?.let { frac ->
+        if (progress != null) {
             MonoProgressBar(
-                progress = frac,
+                progress = progress,
                 height = 3.dp,
-                alwaysLtr = true,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(
+                        start = CardSizes.liveCardSidePadding,
+                        end = CardSizes.liveCardSidePadding,
+                        bottom = LIVE_CARD_PROGRESS_BOTTOM_INSET,
+                    ),
             )
         }
     }

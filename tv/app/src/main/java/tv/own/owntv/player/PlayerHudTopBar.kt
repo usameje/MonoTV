@@ -154,6 +154,7 @@ internal fun ChannelNumberCard(digits: String, modifier: Modifier = Modifier, er
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp),
                 color = accent,
                 maxLines = 1,
+                textDirection = TextDirection.Content,
             )
             Row(verticalAlignment = Alignment.Bottom) {
                 MonoText(
