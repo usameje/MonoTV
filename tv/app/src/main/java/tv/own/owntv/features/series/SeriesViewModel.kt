@@ -1123,10 +1123,8 @@ class SeriesViewModel(
     /** [onAllowed] opens the player: it runs only when the gate allows the show, before the stream is asked for. */
     fun playEpisode(episode: EpisodeEntity, startPositionMs: Long = 0, onAllowed: () -> Unit = {}) {
         val show = _openedSeries.value ?: return
-        val seasonEpisodes = episodes.value
-            .filter { it.seasonNumber == episode.seasonNumber }
-            .sortedBy { it.episodeNumber }
-        playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs, onAllowed = onAllowed)
+        val queue = buildCrossSeasonQueue(episodes.value)
+        playEpisodeQueue(show, queue, episode, startPositionMs, onAllowed = onAllowed)
     }
 
     /**
@@ -1629,3 +1627,11 @@ class SeriesViewModel(
         )
     }
 }
+
+/**
+ * Builds the playback queue across every season of a series in canonical watching order
+ * ([tv.own.owntv.core.content.EpisodeOrder.episodes]), so a season finale naturally queues
+ * Season N+1 Episode 1 as its next episode.
+ */
+internal fun buildCrossSeasonQueue(episodes: List<EpisodeEntity>): List<EpisodeEntity> =
+    episodes.sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)

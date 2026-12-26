@@ -45,4 +45,19 @@ class NextEpisodeContentTest {
         assertEquals(listOf("still", "backdrop"), content("Tabula Rasa", pictures = listOf("still", "backdrop")).pictures)
         assertEquals(emptyList<String>(), content("Tabula Rasa").pictures)
     }
+
+    @Test fun crossSeasonTransition_marksSeasonPremiere() {
+        val premiere = nextEpisodeContent(
+            MediaMeta(title = "Seven Thirty-Seven", subtitle = "Breaking Bad", seasonNumber = 2, episodeNumber = 1),
+            currentSeason = 1,
+        )
+        assertEquals(2, premiere.seasonPremiere)
+        assertEquals("Seven Thirty-Seven", premiere.title)
+
+        val sameSeason = nextEpisodeContent(
+            MediaMeta(title = "Grilled", subtitle = "Breaking Bad", seasonNumber = 2, episodeNumber = 2),
+            currentSeason = 2,
+        )
+        assertEquals(null, sameSeason.seasonPremiere)
+    }
 }
