@@ -6,6 +6,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import tv.own.owntv.ui.shared.theme.LocalMonoColors
 import tv.own.owntv.ui.shared.theme.MonoColors
@@ -27,18 +28,23 @@ private val LightThemeFallbackInk = Color(0xFFF2F2EE)
 private val LightThemeFallbackInkMuted = Color(0xFFA9AAAD)
 
 private const val LIGHT_THEME_LUMINANCE_THRESHOLD = 0.45f
-private const val HUD_CONTROL_SURFACE_ALPHA = 0.56f
-private const val HUD_CONTROL_SURFACE_ACTIVE_ALPHA = 0.72f
+private const val HUD_CONTROL_SURFACE_LIFT = 0.16f
+private const val HUD_CONTROL_SURFACE_ACTIVE_LIFT = 0.24f
+private const val HUD_CONTROL_SURFACE_ALPHA = 0.78f
+private const val HUD_CONTROL_SURFACE_ACTIVE_ALPHA = 0.84f
 private const val PANEL_SURFACE_ALPHA = 0.78f
 private const val CARD_SURFACE_ALPHA = 0.74f
 private const val CARD_SURFACE_ACTIVE_ALPHA = 0.80f
 private const val PANEL_BORDER_ALPHA = 0.35f
-private const val TOP_SCRIM_START_ALPHA = 0.36f
-private const val TOP_SCRIM_MID_ALPHA = 0.12f
-private const val BOTTOM_SCRIM_MID_ALPHA = 0.14f
-private const val BOTTOM_SCRIM_END_ALPHA = 0.44f
-private const val SHELF_SCRIM_MID_ALPHA = 0.24f
-private const val SHELF_SCRIM_END_ALPHA = 0.54f
+private const val TOP_SCRIM_START_ALPHA = 0.72f
+private const val TOP_SCRIM_MID_ALPHA = 0.38f
+private const val TOP_SCRIM_TAIL_ALPHA = 0.12f
+private const val BOTTOM_SCRIM_TAIL_ALPHA = 0.18f
+private const val BOTTOM_SCRIM_MID_ALPHA = 0.45f
+private const val BOTTOM_SCRIM_END_ALPHA = 0.68f
+private const val SHELF_SCRIM_TAIL_ALPHA = 0.22f
+private const val SHELF_SCRIM_MID_ALPHA = 0.50f
+private const val SHELF_SCRIM_END_ALPHA = 0.72f
 private const val SUBTITLE_STYLE_SCRIM_ALPHA = 0.22f
 
 /**
@@ -71,8 +77,11 @@ internal data class PlayerHudPalette(
     val spinnerTrack: Color,
     val topScrimStart: Color,
     val topScrimMid: Color,
+    val topScrimTail: Color,
+    val bottomScrimTail: Color,
     val bottomScrimMid: Color,
     val bottomScrimEnd: Color,
+    val shelfScrimTail: Color,
     val shelfScrimMid: Color,
     val shelfScrimEnd: Color,
 )
@@ -90,11 +99,13 @@ internal fun playerHudPalette(colors: MonoColors): PlayerHudPalette {
     val onFocusMuted = if (isDark) colors.onFocusMuted else LightThemeFallbackBackdrop.copy(alpha = 0.78f)
     val buttonFill = if (isDark) colors.buttonFill else LightThemeFallbackInk.copy(alpha = 0.20f)
     val progressTrack = if (isDark) colors.progressTrack else LightThemeFallbackInk.copy(alpha = 0.35f)
+    val hudControlBase = lerp(surfaceVariantBase, ink, HUD_CONTROL_SURFACE_LIFT)
+    val hudControlActiveBase = lerp(surfaceVariantBase, ink, HUD_CONTROL_SURFACE_ACTIVE_LIFT)
 
     return PlayerHudPalette(
         scrimBase = scrimBase,
-        hudControlSurface = surfaceBase.copy(alpha = HUD_CONTROL_SURFACE_ALPHA),
-        hudControlSurfaceActive = surfaceVariantBase.copy(alpha = HUD_CONTROL_SURFACE_ACTIVE_ALPHA),
+        hudControlSurface = hudControlBase.copy(alpha = HUD_CONTROL_SURFACE_ALPHA),
+        hudControlSurfaceActive = hudControlActiveBase.copy(alpha = HUD_CONTROL_SURFACE_ACTIVE_ALPHA),
         panelSurface = surfaceBase.copy(alpha = PANEL_SURFACE_ALPHA),
         cardSurface = surfaceBase.copy(alpha = CARD_SURFACE_ALPHA),
         cardSurfaceActive = surfaceVariantBase.copy(alpha = CARD_SURFACE_ACTIVE_ALPHA),
@@ -113,8 +124,11 @@ internal fun playerHudPalette(colors: MonoColors): PlayerHudPalette {
         spinnerTrack = ink.copy(alpha = 0.20f),
         topScrimStart = scrimBase.copy(alpha = TOP_SCRIM_START_ALPHA),
         topScrimMid = scrimBase.copy(alpha = TOP_SCRIM_MID_ALPHA),
+        topScrimTail = scrimBase.copy(alpha = TOP_SCRIM_TAIL_ALPHA),
+        bottomScrimTail = scrimBase.copy(alpha = BOTTOM_SCRIM_TAIL_ALPHA),
         bottomScrimMid = scrimBase.copy(alpha = BOTTOM_SCRIM_MID_ALPHA),
         bottomScrimEnd = scrimBase.copy(alpha = BOTTOM_SCRIM_END_ALPHA),
+        shelfScrimTail = scrimBase.copy(alpha = SHELF_SCRIM_TAIL_ALPHA),
         shelfScrimMid = scrimBase.copy(alpha = SHELF_SCRIM_MID_ALPHA),
         shelfScrimEnd = scrimBase.copy(alpha = SHELF_SCRIM_END_ALPHA),
     )
@@ -127,21 +141,24 @@ internal object PlayerHudTheme {
 }
 
 internal fun topHudScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
-    0.0f to palette.topScrimStart,
-    0.52f to palette.topScrimMid,
-    1.0f to Color.Transparent,
+    0.00f to palette.topScrimStart,
+    0.38f to palette.topScrimMid,
+    0.72f to palette.topScrimTail,
+    1.00f to Color.Transparent,
 )
 
 internal fun bottomHudScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
-    0.0f to Color.Transparent,
-    0.46f to palette.bottomScrimMid,
-    1.0f to palette.bottomScrimEnd,
+    0.00f to Color.Transparent,
+    0.28f to palette.bottomScrimTail,
+    0.62f to palette.bottomScrimMid,
+    1.00f to palette.bottomScrimEnd,
 )
 
 internal fun shelfBottomScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
-    0.0f to Color.Transparent,
-    0.35f to palette.shelfScrimMid,
-    1.0f to palette.shelfScrimEnd,
+    0.00f to Color.Transparent,
+    0.22f to palette.shelfScrimTail,
+    0.56f to palette.shelfScrimMid,
+    1.00f to palette.shelfScrimEnd,
 )
 
 /**

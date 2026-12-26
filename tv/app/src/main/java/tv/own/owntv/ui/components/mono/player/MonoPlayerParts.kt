@@ -24,9 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import tv.own.owntv.player.PlayerHudTheme
 import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -90,20 +93,23 @@ private fun PlayerSeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, 
     }
 }
 
-/** The target time in a small box above its point on the bar, kept inside the bar's ends; takes no room. */
+/** Borderless target-time pill above the seek thumb, using the shared HUD control surface. */
 @Composable
 private fun SeekTargetLabel(text: String, fraction: Float, modifier: Modifier) {
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     val gap = with(LocalDensity.current) { spacing.sm.roundToPx() }
     Layout(
         content = {
             MonoText(
-                text,
-                modifier = Modifier.background(VideoChrome.Scrim.copy(alpha = 0.85f), MonoThemeTokens.shapes.small)
-                    .padding(horizontal = spacing.sm, vertical = spacing.xs),
-                style = MonoThemeTokens.typography.label,
-                color = VideoChrome.Ink,
+                text = text.westernDigits(),
+                modifier = Modifier
+                    .background(palette.hudControlSurface, MonoThemeTokens.shapes.small)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                style = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.SemiBold),
+                color = palette.ink,
                 maxLines = 1,
+                textDirection = TextDirection.Ltr,
             )
         },
         modifier = modifier,

@@ -399,7 +399,7 @@ internal fun HudChannelLogoTile(
         modifier = modifier
             .size(size)
             .clip(MonoThemeTokens.shapes.small)
-            .background(palette.cardSurfaceActive),
+            .background(palette.hudControlSurface),
         contentAlignment = Alignment.Center,
     ) {
         if (!logoUrl.isNullOrBlank()) {

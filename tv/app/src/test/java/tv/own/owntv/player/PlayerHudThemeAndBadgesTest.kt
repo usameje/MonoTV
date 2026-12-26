@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasProgressBarRangeInfo
@@ -100,20 +101,36 @@ class PlayerHudThemeAndBadgesTest {
     }
 
     @Test
-    fun playerHudPalette_derivesSubtleScrimsAndCalibratedHudControlSurface() {
+    fun playerHudPalette_derivesCalibratedGradientsAndLighterContrastSafeHudControlSurface() {
         MonoThemeId.entries.forEach { themeId ->
             val theme = MonoPalettes.of(themeId)
             val palette = playerHudPalette(theme)
             assertEquals(theme.background, palette.scrimBase)
             assertEquals(theme.accent, palette.accent)
-            assertEquals(theme.surface.red, palette.hudControlSurface.red, 0.001f)
-            assertEquals(theme.surface.green, palette.hudControlSurface.green, 0.001f)
-            assertEquals(theme.surface.blue, palette.hudControlSurface.blue, 0.001f)
-            assertTrue("hudControlSurface must be calibrated in 0.48..0.62", palette.hudControlSurface.alpha in 0.48f..0.62f)
-            assertTrue("Top scrim start must be subtle", palette.topScrimStart.alpha in 0.30f..0.42f)
-            assertTrue("Top scrim mid must be subtle", palette.topScrimMid.alpha in 0.08f..0.16f)
-            assertTrue("Bottom scrim mid must be subtle", palette.bottomScrimMid.alpha in 0.10f..0.18f)
-            assertTrue("Bottom scrim end must be subtle", palette.bottomScrimEnd.alpha in 0.38f..0.50f)
+            assertTrue(
+                "hudControlSurface must be measurably lighter than scrimBase (${themeId.name})",
+                palette.hudControlSurface.luminance() > palette.scrimBase.luminance() + 0.04f,
+            )
+            assertTrue(
+                "hudControlSurface must be lighter than base surface (${themeId.name})",
+                palette.hudControlSurface.luminance() > theme.surface.luminance(),
+            )
+            assertTrue("hudControlSurface alpha must be in 0.72..0.82", palette.hudControlSurface.alpha in 0.72f..0.82f)
+            assertTrue(
+                "hudControlSurfaceActive must stay stronger than resting hudControlSurface",
+                palette.hudControlSurfaceActive.alpha > palette.hudControlSurface.alpha,
+            )
+            val contrast = wcagContrastRatio(palette.ink, palette.hudControlSurface.copy(alpha = 1f))
+            assertTrue("White ink on hudControlSurface must preserve >= 4.5:1 contrast (${themeId.name}: $contrast)", contrast >= 4.5f)
+            assertEquals(0.72f, palette.topScrimStart.alpha, 0.005f)
+            assertEquals(0.38f, palette.topScrimMid.alpha, 0.005f)
+            assertEquals(0.12f, palette.topScrimTail.alpha, 0.005f)
+            assertEquals(0.18f, palette.bottomScrimTail.alpha, 0.005f)
+            assertEquals(0.45f, palette.bottomScrimMid.alpha, 0.005f)
+            assertEquals(0.68f, palette.bottomScrimEnd.alpha, 0.005f)
+            assertEquals(0.22f, palette.shelfScrimTail.alpha, 0.005f)
+            assertEquals(0.50f, palette.shelfScrimMid.alpha, 0.005f)
+            assertEquals(0.72f, palette.shelfScrimEnd.alpha, 0.005f)
 
             val subStyleColors = subtitleStyleOverlayMonoColors(theme)
             assertTrue("Subtitle style scrim must stay light", subStyleColors.scrim.alpha <= 0.28f)
@@ -121,6 +138,14 @@ class PlayerHudThemeAndBadgesTest {
             assertEquals(palette.hudControlSurface, subStyleColors.popupSurface)
             assertEquals(palette.onFocus, subStyleColors.onFocusMuted)
         }
+    }
+
+    private fun wcagContrastRatio(a: Color, b: Color): Float {
+        val la = a.luminance()
+        val lb = b.luminance()
+        val hi = maxOf(la, lb)
+        val lo = minOf(la, lb)
+        return (hi + 0.05f) / (lo + 0.05f)
     }
 
     @Test

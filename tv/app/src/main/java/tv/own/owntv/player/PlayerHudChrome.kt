@@ -1,7 +1,6 @@
 package tv.own.owntv.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -244,7 +243,7 @@ private fun BoxScope.HudTopScrim(compact: Boolean = false) {
         Modifier
             .align(Alignment.TopStart)
             .fillMaxWidth()
-            .height(if (compact) 124.dp else 190.dp)
+            .height(if (compact) 136.dp else 216.dp)
             .background(topHudScrimBrush(palette)),
     )
 }
@@ -256,7 +255,7 @@ private fun BoxScope.HudBottomScrim() {
         Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
-            .height(215.dp)
+            .height(230.dp)
             .background(bottomHudScrimBrush(palette)),
     )
 }
@@ -343,8 +342,7 @@ internal fun SkipPill(
         modifier = modifier
             .focusRequester(focus)
             .clip(shape)
-            .background(if (focused) palette.focusFill else palette.panelSurface)
-            .border(1.dp, if (focused) palette.focusFill else palette.panelBorder, shape)
+            .background(if (focused) palette.focusFill else palette.hudControlSurface)
             .clickable(interactionSource = interaction, indication = null, onClick = onSkip)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -324,8 +324,8 @@ private fun SeasonSwitcherPill(
     val shape = MonoThemeTokens.shapes.medium
     val bg = when {
         focused -> palette.focusFill
-        expanded -> palette.buttonFillExpanded
-        else -> palette.buttonFill
+        expanded -> palette.hudControlSurfaceActive
+        else -> palette.hudControlSurface
     }
     val ink = if (focused) palette.onFocus else palette.ink
 
@@ -449,12 +449,11 @@ private fun EpisodeCardArt(
 ) {
     val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.medium
-    val borderColor = if (focused) palette.focusFill else palette.panelBorder
     Box(
         modifier = modifier
             .clip(shape)
-            .background(palette.cardSurface)
-            .border(if (focused) 2.5.dp else 1.dp, borderColor, shape),
+            .background(palette.hudControlSurface)
+            .then(if (focused) Modifier.border(2.5.dp, palette.focusFill, shape) else Modifier),
     ) {
         if (!item.artworkUrl.isNullOrBlank()) {
             AsyncImage(
