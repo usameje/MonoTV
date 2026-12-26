@@ -32,25 +32,33 @@ class PlayerHudChromeTest {
     }
 
     @Test
-    fun layoutHelpers_cleanPrefixesAndDeduplicateTechSpecs() {
+    fun cleanHudTitle_stripsProviderPrefixesAndPreservesLegitimateTitles() {
+        assertEquals("Klara and the Sun", cleanHudTitle("TOP: Klara and the Sun"))
         assertEquals("Breaking Bad", cleanHudTitle("4K-AR: Breaking Bad"))
-        assertEquals(listOf("4K", "HDR10", "5.1"), formatTechSpecs(listOf("MPV", "4K", "HDR10", "4K", "5.1"), "4K", excludeBackend = "MPV"))
-        PlayerHudSessionLayout.current = PlayerHudLayout.DIRECTION_A
-        PlayerHudSessionLayout.toggle()
-        assertEquals(PlayerHudLayout.DIRECTION_B, PlayerHudSessionLayout.current)
-        PlayerHudSessionLayout.toggle()
-        assertEquals(PlayerHudLayout.DIRECTION_A, PlayerHudSessionLayout.current)
+        assertEquals("Dune", cleanHudTitle("4K: Dune"))
+        assertEquals("Arrival", cleanHudTitle("UHD: Arrival"))
+        assertEquals("The Matrix", cleanHudTitle("FHD: The Matrix"))
+        assertEquals("الكثيب", cleanHudTitle("AR: الكثيب"))
+        assertEquals("Mission: Impossible", cleanHudTitle("Mission: Impossible"))
+        assertEquals("2001: A Space Odyssey", cleanHudTitle("2001: A Space Odyssey"))
+        assertEquals("TRON: LEGACY", cleanHudTitle("TRON: LEGACY"))
+        assertEquals(
+            listOf("4K", "HDR10", "5.1"),
+            formatTechSpecs(listOf("MPV", "4K", "HDR10", "4K", "5.1"), "4K", excludeBackend = "MPV"),
+        )
     }
 
     @Test
-    fun directionAVodHeader_rendersCleanedTitleAndPlainSpecs() {
+    fun primeVodTopHeader_rendersCleanedTitleAndPlainSpecs() {
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL) {
-                DirectionAVodTopHeader(
-                    meta = MediaMeta(title = "Grilled", subtitle = "Breaking Bad", seasonNumber = 2, episodeNumber = 2),
-                    specs = listOf("4K", "HDR10", "5.1"),
-                    watchingMs = null,
-                )
+                ProvidePlayerCinemaTheme {
+                    PrimeVodTopHeader(
+                        meta = MediaMeta(title = "TOP: Grilled", subtitle = "Breaking Bad", seasonNumber = 2, episodeNumber = 2),
+                        specs = listOf("4K", "HDR10", "5.1"),
+                        watchingMs = null,
+                    )
+                }
             }
         }
         rule.onNodeWithText("Grilled").assertIsDisplayed()
@@ -59,17 +67,21 @@ class PlayerHudChromeTest {
     }
 
     @Test
-    fun directionBVodHeader_rendersUnifiedBottomMetadata() {
+    fun minimalQuietHeader_rendersSingleLineTitleWithoutClock() {
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL) {
-                DirectionBVodBottomHeader(
-                    meta = MediaMeta(title = "Grilled", subtitle = "Breaking Bad", seasonNumber = 2, episodeNumber = 2),
-                    specs = listOf("4K", "HDR10", "5.1"),
-                    fadeForScrub = false,
-                )
+                ProvidePlayerCinemaTheme {
+                    MinimalQuietHeader(
+                        isLive = false,
+                        meta = MediaMeta(title = "TOP: Klara and the Sun"),
+                        channelName = "",
+                        logoUrl = null,
+                        epg = null,
+                    )
+                }
             }
         }
-        rule.onNodeWithText("Grilled").assertIsDisplayed()
+        rule.onNodeWithText("Klara and the Sun").assertIsDisplayed()
     }
 
     @Test

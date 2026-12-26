@@ -10,17 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,7 +35,6 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedDecimal
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.VideoChrome
 
 internal const val LIVE_SCRUB_STEP_SEC = 60
 
@@ -70,7 +65,6 @@ internal data class HudControlsModel(
     val position: () -> Long,
     val duration: Long,
     val nav: NavState,
-    val speed: Double,
     val specs: List<String>,
     val opening: DirectTuneChannelInfo?,
     val timeshiftOffset: () -> Int?,
@@ -86,136 +80,143 @@ internal data class HudControlsModel(
     val showSkipPill: Boolean,
     val recordingThis: Boolean,
     val catchupOpensArchive: Boolean,
-    val onOpenEpisodes: (() -> Unit)?,
-    val onOpenChannelList: (() -> Unit)?,
+    val episodes: List<HudEpisodeItem>,
+    val liveChannels: List<HudLiveChannelItem>,
     val onOpenGuideOrArchive: (() -> Unit)?,
     val onGoToLive: (() -> Unit)?,
     val onScrubLive: ((Int) -> Unit)?,
     val onRecordThis: (() -> Unit)?,
     val onMultiview: (() -> Unit)?,
     val onOpenDialog: (HudDialog) -> Unit,
+    val onOpenShelf: (() -> Unit)?,
 )
 
 /**
- * Draws the frameless Mono HUD for either [PlayerHudLayout.DIRECTION_A] or [PlayerHudLayout.DIRECTION_B].
- * Center of the video stays 100% unobstructed in both layouts.
+ * Draws the unified Prime Video Cinema HUD for both VOD and Live TV.
+ * Center of the video stays 100% unobstructed; bottom edge peeks `Episodes` or `On now` cards when available.
  */
 @Composable
 internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
-    val layout = PlayerHudSessionLayout.current
     val meta by model.player.currentMeta.collectAsStateWithLifecycle()
     val liveEpg = model.liveNowNextFlow?.collectAsStateWithLifecycle()?.value
     val archiveEpg = model.archiveNowNextFlow?.collectAsStateWithLifecycle()?.value
     val watchingMs = model.watchingWallMs?.invoke()
     val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
     val spacing = MonoThemeTokens.spacing
-    val scrim = VideoChrome.Scrim
+    val hasPeek = if (model.isLive) model.liveChannels.size > 1 else model.episodes.isNotEmpty()
+    val channelName = cleanHudTitle(model.opening?.name ?: meta.title)
+    val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
 
-    var scrubFocused by remember { mutableStateOf(false) }
-    var scrubFraction by remember { mutableFloatStateOf(0f) }
-
-    if (layout == PlayerHudLayout.DIRECTION_A) {
-        HudTopScrim(scrim, compact = model.isLive)
-        if (model.isLive) {
-            Box(
-                Modifier.align(Alignment.TopEnd)
-                    .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
-            ) { HudBorderlessClock(watchingMs = watchingMs) }
-        } else {
-            DirectionAVodTopHeader(meta = meta, specs = model.specs, watchingMs = watchingMs, modifier = Modifier.align(Alignment.TopStart))
-        }
+    HudTopScrim()
+    if (model.isLive) {
+        PrimeLiveTopHeader(
+            channelName = channelName,
+            logoUrl = logoUrl,
+            epg = activeEpg,
+            timeshiftOffsetSec = model.timeshiftOffset(),
+            watchingMs = watchingMs,
+            matchLine = model.matchLine,
+            modifier = Modifier.align(Alignment.TopStart),
+        )
+    } else {
+        PrimeVodTopHeader(
+            meta = meta,
+            specs = model.specs,
+            watchingMs = watchingMs,
+            modifier = Modifier.align(Alignment.TopStart),
+        )
     }
 
-    HudBottomScrim(scrim)
+    HudBottomScrim(tall = hasPeek)
     Column(
-        modifier = Modifier
-            .align(Alignment.BottomStart)
-            .fillMaxWidth()
-            .padding(
-                start = spacing.tvSafeHorizontal,
-                end = spacing.tvSafeHorizontal,
-                bottom = spacing.tvSafeVertical,
-            ),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        HudBottomHeaderBlock(
-            layout = layout,
-            model = model,
-            meta = meta,
-            epg = activeEpg,
-            fadeForScrub = scrubFocused && scrubFraction < 0.25f,
-        )
-        HudTimelineBlock(model, meta, activeEpg) { focused, frac ->
-            scrubFocused = focused
-            scrubFraction = frac
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = spacing.tvSafeHorizontal,
+                    end = spacing.tvSafeHorizontal,
+                    bottom = if (hasPeek) 2.dp else spacing.tvSafeVertical,
+                ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            HudTimelineBlock(model, meta, activeEpg)
+            HudActionRowBlock(model)
         }
-        HudActionRowBlock(layout, model, meta)
+        if (hasPeek) {
+            HudBottomPeekStrip(
+                isLive = model.isLive,
+                episodes = model.episodes,
+                liveChannels = model.liveChannels,
+            )
+        }
     }
 }
 
+/**
+ * Strict mutual-exclusion header rendered when ANY menu, bottom bar, side panel, or shelf is open.
+ * Keeps only a quiet minimal top-start title (VOD) or single-line channel logo + programme (Live).
+ */
 @Composable
-private fun BoxScope.HudTopScrim(scrim: Color, compact: Boolean) {
-    val height = if (compact) 110.dp else 190.dp
-    Box(
-        Modifier
-            .align(Alignment.TopStart)
-            .fillMaxWidth()
-            .height(height)
-            .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0.78f), Color.Transparent))),
+internal fun BoxScope.HudMinimalHeaderLayer(
+    player: PlaybackEngine,
+    isLive: Boolean,
+    opening: DirectTuneChannelInfo?,
+    liveNowNextFlow: StateFlow<EpgNowNext?>?,
+    archiveNowNextFlow: StateFlow<EpgNowNext?>?,
+    watchingWallMs: (() -> Long?)?,
+) {
+    val meta by player.currentMeta.collectAsStateWithLifecycle()
+    val liveEpg = liveNowNextFlow?.collectAsStateWithLifecycle()?.value
+    val archiveEpg = archiveNowNextFlow?.collectAsStateWithLifecycle()?.value
+    val activeEpg = if (watchingWallMs?.invoke() != null) archiveEpg ?: liveEpg else liveEpg
+    val channelName = cleanHudTitle(opening?.name ?: meta.title)
+    val logoUrl = opening?.logoUrl ?: meta.logoUrl
+
+    HudTopScrim(compact = true)
+    MinimalQuietHeader(
+        isLive = isLive,
+        meta = meta,
+        channelName = channelName,
+        logoUrl = logoUrl,
+        epg = activeEpg,
+        modifier = Modifier.align(Alignment.TopStart),
     )
 }
 
 @Composable
-private fun BoxScope.HudBottomScrim(scrim: Color) {
+private fun BoxScope.HudTopScrim(compact: Boolean = false) {
     Box(
         Modifier
-            .align(Alignment.BottomStart)
+            .align(Alignment.TopStart)
             .fillMaxWidth()
-            .height(270.dp)
+            .height(if (compact) 124.dp else 190.dp)
             .background(
                 Brush.verticalGradient(
-                    0.0f to Color.Transparent,
-                    0.35f to scrim.copy(alpha = 0.55f),
-                    1.0f to scrim.copy(alpha = 0.88f),
+                    0.0f to PlayerCinemaColors.ScrimMid,
+                    1.0f to Color.Transparent,
                 ),
             ),
     )
 }
 
 @Composable
-private fun HudBottomHeaderBlock(
-    layout: PlayerHudLayout,
-    model: HudControlsModel,
-    meta: MediaMeta,
-    epg: EpgNowNext?,
-    fadeForScrub: Boolean,
-) {
-    val channelName = cleanHudTitle(model.opening?.name ?: meta.title)
-    val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
-    val offsetSec = model.timeshiftOffset()
-    when {
-        model.isLive && layout == PlayerHudLayout.DIRECTION_A -> DirectionALiveBottomHeader(
-            channelName = channelName,
-            logoUrl = logoUrl,
-            specs = model.specs,
-            epg = epg,
-            timeshiftOffsetSec = offsetSec,
-            matchLine = model.matchLine,
-        )
-        model.isLive && layout == PlayerHudLayout.DIRECTION_B -> DirectionBLiveBottomHeader(
-            channelName = channelName,
-            logoUrl = logoUrl,
-            specs = model.specs,
-            epg = epg,
-            timeshiftOffsetSec = offsetSec,
-            matchLine = model.matchLine,
-        )
-        !model.isLive && layout == PlayerHudLayout.DIRECTION_B -> DirectionBVodBottomHeader(
-            meta = meta,
-            specs = model.specs,
-            fadeForScrub = fadeForScrub,
-        )
-    }
+private fun BoxScope.HudBottomScrim(tall: Boolean) {
+    Box(
+        Modifier
+            .align(Alignment.BottomStart)
+            .fillMaxWidth()
+            .height(if (tall) 290.dp else 240.dp)
+            .background(
+                Brush.verticalGradient(
+                    0.0f to Color.Transparent,
+                    0.35f to PlayerCinemaColors.ScrimSoft,
+                    1.0f to PlayerCinemaColors.ScrimDeep,
+                ),
+            ),
+    )
 }
 
 @Composable
@@ -223,7 +224,6 @@ private fun HudTimelineBlock(
     model: HudControlsModel,
     meta: MediaMeta,
     epg: EpgNowNext?,
-    onScrubChange: (Boolean, Float) -> Unit,
 ) {
     when {
         model.isLive || model.onScrubLive != null -> LiveMonoTimeline(
@@ -241,53 +241,45 @@ private fun HudTimelineBlock(
             previewArtworkUrl = meta.pictureUrls.firstOrNull() ?: meta.logoUrl,
             seekFocus = model.seekFocus,
             upFocus = if (model.showSkipPill) model.skipFocus else null,
-            onScrubStateChange = onScrubChange,
         )
     }
 }
 
 @Composable
-private fun HudActionRowBlock(layout: PlayerHudLayout, model: HudControlsModel, meta: MediaMeta) {
+private fun HudActionRowBlock(model: HudControlsModel) {
     if (model.isLive) {
-        val behind = (model.timeshiftOffset() ?: 0) > 1
+        val offset = model.timeshiftOffset()
+        val behind = (offset ?: 0) > 1
         LiveActionRow(
             isPlaying = model.isPlaying,
+            showPlayPause = model.onScrubLive != null || offset != null,
             playFocus = model.playFocus,
             behindLive = behind,
             onTogglePlay = { model.player.togglePlayPause() },
             onGoToLive = model.onGoToLive,
-            onChannels = model.onOpenChannelList,
+            onSubtitles = { model.onOpenDialog(HudDialog.SUBS) },
+            onAudio = { model.onOpenDialog(HudDialog.AUDIO) },
             onGuideOrArchive = model.onOpenGuideOrArchive,
             archiveLabel = model.catchupOpensArchive,
-            onAudioSubtitles = { model.onOpenDialog(HudDialog.AUDIO) },
             onRecordThis = model.onRecordThis,
             recordingThis = model.recordingThis,
             onMultiview = model.onMultiview,
             onMore = { model.onOpenDialog(HudDialog.MORE) },
+            onOpenShelf = model.onOpenShelf,
         )
     } else {
-        val isSeries = meta.seasonNumber != null || meta.episodeNumber != null || model.onOpenEpisodes != null
-        val speedLabel = formatSpeed(model.speed)
         VodActionRow(
             isPlaying = model.isPlaying,
             playFocus = model.playFocus,
-            isSeries = isSeries,
             hasNextEpisode = model.nav.hasNext,
-            speedLabel = speedLabel,
-            speedActive = speedLabel != stringResource(R.string.player_speed_normal_short),
-            showBottomClock = layout == PlayerHudLayout.DIRECTION_B,
             onTogglePlay = { model.player.togglePlayPause() },
-            onEpisodesOrRestart = {
-                if (isSeries && model.onOpenEpisodes != null) {
-                    model.onOpenEpisodes.invoke()
-                } else {
-                    model.player.seekTo(0L)
-                }
+            onNextOrRestart = {
+                if (model.nav.hasNext) model.player.next() else model.player.seekTo(0L)
             },
-            onAudioSubtitles = { model.onOpenDialog(HudDialog.AUDIO) },
-            onSpeed = { model.onOpenDialog(HudDialog.SPEED) },
-            onNextEpisode = { model.player.next() },
+            onSubtitles = { model.onOpenDialog(HudDialog.SUBS) },
+            onAudio = { model.onOpenDialog(HudDialog.AUDIO) },
             onMore = { model.onOpenDialog(HudDialog.MORE) },
+            onOpenShelf = model.onOpenShelf,
         )
     }
 }
@@ -300,17 +292,16 @@ internal fun SkipPill(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
-    val ink = if (focused) colors.onFocus else VideoChrome.Ink
+    val ink = if (focused) PlayerCinemaColors.OnFocus else PlayerCinemaColors.Ink
     Row(
         modifier = modifier
             .focusRequester(focus)
             .clip(shape)
-            .background(if (focused) colors.focusFill else colors.popupSurfaceBare.copy(alpha = 0.85f))
-            .border(1.dp, if (focused) colors.focusFill else colors.popupBorder, shape)
+            .background(if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelSurface)
+            .border(1.dp, if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelBorder, shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onSkip)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

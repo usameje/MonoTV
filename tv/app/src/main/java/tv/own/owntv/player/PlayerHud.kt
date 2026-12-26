@@ -130,6 +130,11 @@ fun PlayerHud(
     otherChannelsCount: Int = 0,
     onToastOk: (() -> Unit)? = null,
     sources: HudSources? = null,
+    episodes: List<HudEpisodeItem> = emptyList(),
+    onPickEpisode: ((Long) -> Unit)? = null,
+    liveChannels: List<HudLiveChannelItem> = emptyList(),
+    onPickLiveChannel: ((Long) -> Unit)? = null,
+    onHudVisibilityChange: ((Boolean) -> Unit)? = null,
 ) {
     val timeshiftOffset: () -> Int? = { timeshiftOffsetSec?.invoke() }
     val layoutDirection = LocalLayoutDirection.current
@@ -160,6 +165,7 @@ fun PlayerHud(
     val stopsAtItemEnd by player.stopsAtItemEnd.collectAsStateWithLifecycle()
 
     var dialog by remember { mutableStateOf(HudDialog.NONE) }
+    var activeShelf by remember { mutableStateOf(HudShelf.NONE) }
     val playFocus = remember { FocusRequester() }
     val retryFocus = remember { FocusRequester() }
     val catchFocus = remember { FocusRequester() }
@@ -194,7 +200,12 @@ fun PlayerHud(
     val reportContext = LocalContext.current
     val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
-    val forceShow = (error != null && liveFailure == null) || dialog != HudDialog.NONE
+    val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
+    val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen
+    LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) activeShelf = HudShelf.NONE }
+    LaunchedEffect(controlsVisible, activeShelf) {
+        onHudVisibilityChange?.invoke(controlsVisible || activeShelf != HudShelf.NONE)
+    }
     BackHandler(enabled = controlsVisible && !forceShow && liveFailure == null) { controlsVisible = false }
 
     val canZap = onChannelUp != null && onChannelDown != null
@@ -252,8 +263,8 @@ fun PlayerHud(
     val skipPillTakesFocus = showSkipPill && !controlsVisible
     var hudHasFocus by remember { mutableStateOf(false) }
     val focusLost = (liveFailure != null || error != null) && !hudHasFocus
-    LaunchedEffect(controlsVisible, error, dialog, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost) {
-        if (dialog != HudDialog.NONE || inert) return@LaunchedEffect
+    LaunchedEffect(controlsVisible, error, dialog, activeShelf, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost) {
+        if (menuOrShelfOpen || inert) return@LaunchedEffect
         if (showNextCard) { runCatching { nextFocus.requestFocus() }; return@LaunchedEffect }
         if (liveFailure != null) {
             val target = if (liveFailure.button == FailureButton.NONE) catchFocus else retryFocus
@@ -306,209 +317,240 @@ fun PlayerHud(
 
     val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
     val spacing = MonoThemeTokens.spacing
-    val layout = PlayerHudSessionLayout.current
+    val hasShelf = if (isLive) liveChannels.size > 1 && onPickLiveChannel != null else episodes.isNotEmpty() && onPickEpisode != null
+    val openShelf: (() -> Unit)? = if (hasShelf) {
+        { activeShelf = if (isLive) HudShelf.LIVE_ON_NOW else HudShelf.VOD_EPISODES }
+    } else null
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .onFocusChanged { hudHasFocus = it.hasFocus }
-            .playerHudKeys(
-                directTune = directTune,
-                remoteOptions = remoteOptions,
-                layoutDirection = layoutDirection,
-                controlsVisible = controlsVisible,
-                inert = inert,
-                dialog = dialog,
-                showNextNotice = showNextNotice,
-                showNextCard = showNextCard,
-                showSkipPill = showSkipPill,
-                liveFailure = liveFailure,
-                hasError = error != null,
-                isLive = isLive,
-                duration = duration,
-                canZap = canZap,
-                hasDirectTune = onTuneToNumber != null,
-                liveLeftRightRewinds = liveLeftRightRewinds,
-                onDismissNextNotice = { autoNextDismissed = true; player.cancelAutoNext() },
-                onZap = zap,
-                onOpenDialog = { dialog = it },
-                onToggleInfo = { showInfo = !showInfo },
-                onControlsVisibleChange = { controlsVisible = it },
-                onChannelFlash = { channelFlash++ },
-                onOpenChannelList = onOpenChannelList,
-                onOpenHistoryList = onOpenHistoryList,
-                onScrubLive = onScrubLive,
-                onSeekVod = { back ->
-                    val step = player.seekStepMs.value
-                    player.seekBy(if (back) -step else step)
-                },
-                onFocusSeekOnShow = { focusSeekOnShow = true },
-                onToastOk = onToastOk,
-                onWake = { wakeTick++ },
-            ),
-    ) {
-        if (!controlsVisible && !showNextCard) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .focusRequester(catchFocus)
-                    .focusable(enabled = !failureButton)
-                    .onKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown && e.key != Key.Back) {
-                            controlsVisible = liveFailure == null
-                            true
-                        } else false
+    ProvidePlayerCinemaTheme {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .onFocusChanged { hudHasFocus = it.hasFocus }
+                .playerHudKeys(
+                    directTune = directTune,
+                    remoteOptions = remoteOptions,
+                    layoutDirection = layoutDirection,
+                    controlsVisible = controlsVisible,
+                    inert = inert || activeShelf != HudShelf.NONE,
+                    dialog = dialog,
+                    showNextNotice = showNextNotice,
+                    showNextCard = showNextCard,
+                    showSkipPill = showSkipPill,
+                    liveFailure = liveFailure,
+                    hasError = error != null,
+                    isLive = isLive,
+                    duration = duration,
+                    canZap = canZap,
+                    hasDirectTune = onTuneToNumber != null,
+                    liveLeftRightRewinds = liveLeftRightRewinds,
+                    onDismissNextNotice = { autoNextDismissed = true; player.cancelAutoNext() },
+                    onZap = zap,
+                    onOpenDialog = { dialog = it },
+                    onToggleInfo = { showInfo = !showInfo },
+                    onControlsVisibleChange = { controlsVisible = it },
+                    onChannelFlash = { channelFlash++ },
+                    onOpenChannelList = onOpenChannelList,
+                    onOpenHistoryList = onOpenHistoryList,
+                    onScrubLive = onScrubLive,
+                    onSeekVod = { back ->
+                        val step = player.seekStepMs.value
+                        player.seekBy(if (back) -step else step)
                     },
-            )
-        }
+                    onFocusSeekOnShow = { focusSeekOnShow = true },
+                    onToastOk = onToastOk,
+                    onWake = { wakeTick++ },
+                ),
+        ) {
+            if (!controlsVisible && !showNextCard && !menuOrShelfOpen) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .focusRequester(catchFocus)
+                        .focusable(enabled = !failureButton)
+                        .onKeyEvent { e ->
+                            if (e.type == KeyEventType.KeyDown && e.key != Key.Back) {
+                                controlsVisible = liveFailure == null
+                                true
+                            } else false
+                        },
+                )
+            }
 
-        if (showInfo) {
-            val dirAVodTopBusy = controlsVisible && !isLive && layout == PlayerHudLayout.DIRECTION_A && dialog == HudDialog.NONE
-            StreamInfoOverlay(
+            if (showInfo && !menuOrShelfOpen) {
+                StreamInfoOverlay(
+                    player = player,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(
+                            start = spacing.tvSafeHorizontal,
+                            top = if (controlsVisible) 136.dp else spacing.tvSafeVertical,
+                        ),
+                )
+            }
+
+            val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
+            HudTopStartOsd(
                 player = player,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(
-                        start = spacing.tvSafeHorizontal,
-                        top = if (dirAVodTopBusy) 136.dp else spacing.tvSafeVertical,
-                    ),
+                liveFailure = liveFailure,
+                error = error,
+                errorReason = errorInfo?.reason,
+                tuned = tuned,
+                zapChannel = zapChannel,
+                remoteOptions = remoteOptions,
+                canZap = canZap,
+                retryFocus = retryFocus,
+                onRetry = onRetry,
+                onBack = onBack,
+                controlsVisible = controlsVisible || menuOrShelfOpen,
+                isLive = isLive,
+                showFlash = showFlash,
+                zapGuide = zapGuide,
+                tuneOsd = directTune.tuneOsd,
             )
-        }
 
-        val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
-        HudTopStartOsd(
-            player = player,
-            liveFailure = liveFailure,
-            error = error,
-            errorReason = errorInfo?.reason,
-            tuned = tuned,
-            zapChannel = zapChannel,
-            remoteOptions = remoteOptions,
-            canZap = canZap,
-            retryFocus = retryFocus,
-            onRetry = onRetry,
-            onBack = onBack,
-            controlsVisible = controlsVisible,
-            isLive = isLive,
-            showFlash = showFlash,
-            zapGuide = zapGuide,
-            tuneOsd = directTune.tuneOsd,
-        )
+            if (!menuOrShelfOpen) {
+                RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
+            }
 
-        RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
-
-        if (controlsVisible && error == null) {
-            val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, excludeBackend = backendLabel)
-            HudControlsLayer(
-                HudControlsModel(
+            if (menuOrShelfOpen && error == null) {
+                HudMinimalHeaderLayer(
                     player = player,
                     isLive = isLive,
-                    isPlaying = isPlaying,
-                    position = { position.value },
-                    duration = duration,
-                    nav = nav,
-                    speed = speed,
-                    specs = specs,
                     opening = (tuned ?: zapChannel).takeIf { openingChannel },
-                    timeshiftOffset = timeshiftOffset,
-                    watchingWallMs = watchingWallMs,
-                    liveProgrammes = liveProgrammes,
-                    liveGaps = liveGaps,
                     liveNowNextFlow = liveNowNextFlow,
                     archiveNowNextFlow = archiveNowNextFlow,
-                    matchLine = matchLine,
-                    playFocus = playFocus,
-                    seekFocus = seekFocus,
-                    skipFocus = skipFocus,
+                    watchingWallMs = watchingWallMs,
+                )
+                if (dialog == HudDialog.SUBTITLE_STYLE) {
+                    LiveSubtitlePreview(enabled = true, modifier = Modifier.align(Alignment.Center))
+                }
+                if (activeShelf != HudShelf.NONE && dialog == HudDialog.NONE) {
+                    HudExpandedShelfOverlay(
+                        shelf = activeShelf,
+                        episodes = episodes,
+                        liveChannels = liveChannels,
+                        onPickEpisode = { id -> onPickEpisode?.invoke(id) },
+                        onPickChannel = { id -> onPickLiveChannel?.invoke(id) },
+                        onClose = { activeShelf = HudShelf.NONE },
+                        modifier = Modifier.align(Alignment.BottomStart),
+                    )
+                }
+            } else if (controlsVisible && error == null) {
+                val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, excludeBackend = backendLabel)
+                HudControlsLayer(
+                    HudControlsModel(
+                        player = player,
+                        isLive = isLive,
+                        isPlaying = isPlaying,
+                        position = { position.value },
+                        duration = duration,
+                        nav = nav,
+                        specs = specs,
+                        opening = (tuned ?: zapChannel).takeIf { openingChannel },
+                        timeshiftOffset = timeshiftOffset,
+                        watchingWallMs = watchingWallMs,
+                        liveProgrammes = liveProgrammes,
+                        liveGaps = liveGaps,
+                        liveNowNextFlow = liveNowNextFlow,
+                        archiveNowNextFlow = archiveNowNextFlow,
+                        matchLine = matchLine,
+                        playFocus = playFocus,
+                        seekFocus = seekFocus,
+                        skipFocus = skipFocus,
+                        showSkipPill = showSkipPill,
+                        recordingThis = recordingThis,
+                        catchupOpensArchive = catchupOpensArchive,
+                        episodes = episodes,
+                        liveChannels = liveChannels,
+                        onOpenGuideOrArchive = onGuideOrArchive,
+                        onGoToLive = onGoToLive,
+                        onScrubLive = onScrubLive,
+                        onRecordThis = onRecordThis,
+                        onMultiview = onMultiview,
+                        onOpenDialog = { dialog = it },
+                        onOpenShelf = openShelf,
+                    ),
+                )
+            }
+
+            if (!menuOrShelfOpen) {
+                HudNextEpisodeOverlays(
+                    currentSeason = currentMeta.seasonNumber,
+                    nextUp = nextUp,
+                    controlsVisible = controlsVisible,
+                    showNextCard = showNextCard,
+                    showNextNotice = showNextNotice,
+                    dialog = dialog,
+                    inert = inert,
+                    autoPlayNext = autoPlayNext,
+                    msToAdvance = msToAdvance,
+                    nextFocus = nextFocus,
+                    upNext = upNext,
+                    activeSkip = activeSkip,
                     showSkipPill = showSkipPill,
-                    recordingThis = recordingThis,
-                    catchupOpensArchive = catchupOpensArchive,
-                    onOpenEpisodes = onOpenEpisodes,
-                    onOpenChannelList = onOpenChannelList,
-                    onOpenGuideOrArchive = onGuideOrArchive,
-                    onGoToLive = onGoToLive,
-                    onScrubLive = onScrubLive,
-                    onRecordThis = onRecordThis,
-                    onMultiview = onMultiview,
-                    onOpenDialog = { dialog = it },
-                ),
+                    skipFocus = skipFocus,
+                    onPlayNow = { autoNextDismissed = true; player.next() },
+                    onStay = { autoNextDismissed = true; player.cancelAutoNext() },
+                    onSkip = { skip.skip() },
+                    onShowControls = { controlsVisible = true },
+                )
+            }
+
+            HudBufferingOverlay(
+                hasError = error != null,
+                buffering = buffering,
+                stalledSinceMs = stalledSinceMs,
+                providerBackOff = providerBackOff,
             )
         }
 
-        HudNextEpisodeOverlays(
-            currentSeason = currentMeta.seasonNumber,
-            nextUp = nextUp,
-            controlsVisible = controlsVisible,
-            showNextCard = showNextCard,
-            showNextNotice = showNextNotice,
-            dialog = dialog,
-            inert = inert,
-            autoPlayNext = autoPlayNext,
-            msToAdvance = msToAdvance,
-            nextFocus = nextFocus,
-            upNext = upNext,
-            activeSkip = activeSkip,
-            showSkipPill = showSkipPill,
-            skipFocus = skipFocus,
-            onPlayNow = { autoNextDismissed = true; player.next() },
-            onStay = { autoNextDismissed = true; player.cancelAutoNext() },
-            onSkip = { skip.skip() },
-            onShowControls = { controlsVisible = true },
+        val moreArgs = MorePanelArgs(
+            player = player,
+            zoomMode = zoomMode,
+            speed = speed,
+            volume = volume,
+            hasSources = sources != null,
+            backendToggleLabel = backendToggleLabel,
+            backendToggleActive = backendToggleActive,
+            infoOn = showInfo,
+            favorite = favorite,
+            recordingThis = recordingThis,
+            otherChannelsCount = otherChannelsCount,
+            onToggleBackend = onToggleBackend,
+            onOpenDialog = { dialog = it },
+            onPip = onPip,
+            onAudioMode = onAudioMode,
+            onMultiview = onMultiview,
+            onRecordThis = onRecordThis,
+            onToggleFavorite = onToggleFavorite,
+            onPreviousChannel = onPreviousChannel,
+            onOtherChannels = onOtherChannels,
+            onToggleInfo = { showInfo = !showInfo },
+            onReport = onReport,
+            onDismiss = { dialog = HudDialog.NONE },
         )
 
-        HudBufferingOverlay(
-            hasError = error != null,
-            buffering = buffering,
-            stalledSinceMs = stalledSinceMs,
-            providerBackOff = providerBackOff,
+        HudDialogHost(
+            dialog = dialog,
+            player = player,
+            moreArgs = moreArgs,
+            audioDelayMs = audioDelayMs,
+            tunneled = tunneled,
+            audioDelayRemembered = audioDelayRemembered,
+            speed = speed,
+            zoomMode = zoomMode,
+            sources = sources,
+            sleepProgrammeEndMs = sleepProgrammeEndMs,
+            jumpBackOptions = jumpBackOptions,
+            jumpBackWindowSec = jumpBackWindowSec,
+            jumpBackProgrammeStart = jumpBackProgrammeStart,
+            onJumpBack = onJumpBack,
+            onSearchSubtitles = onSearchSubtitles,
+            onSelectLocalSubtitle = onSelectLocalSubtitle,
+            onFindSubtitleInFolder = onFindSubtitleInFolder,
+            onSwitchDialog = { dialog = it },
+            onDismissDialog = { dialog = HudDialog.NONE },
         )
     }
-
-    val moreArgs = MorePanelArgs(
-        player = player,
-        zoomMode = zoomMode,
-        speed = speed,
-        volume = volume,
-        hasSources = sources != null,
-        backendToggleLabel = backendToggleLabel,
-        backendToggleActive = backendToggleActive,
-        infoOn = showInfo,
-        favorite = favorite,
-        recordingThis = recordingThis,
-        otherChannelsCount = otherChannelsCount,
-        onToggleBackend = onToggleBackend,
-        onOpenDialog = { dialog = it },
-        onPip = onPip,
-        onAudioMode = onAudioMode,
-        onMultiview = onMultiview,
-        onRecordThis = onRecordThis,
-        onToggleFavorite = onToggleFavorite,
-        onPreviousChannel = onPreviousChannel,
-        onOtherChannels = onOtherChannels,
-        onToggleInfo = { showInfo = !showInfo },
-        onReport = onReport,
-        onDismiss = { dialog = HudDialog.NONE },
-    )
-
-    HudDialogHost(
-        dialog = dialog,
-        player = player,
-        moreArgs = moreArgs,
-        audioDelayMs = audioDelayMs,
-        tunneled = tunneled,
-        audioDelayRemembered = audioDelayRemembered,
-        speed = speed,
-        zoomMode = zoomMode,
-        sources = sources,
-        sleepProgrammeEndMs = sleepProgrammeEndMs,
-        jumpBackOptions = jumpBackOptions,
-        jumpBackWindowSec = jumpBackWindowSec,
-        jumpBackProgrammeStart = jumpBackProgrammeStart,
-        onJumpBack = onJumpBack,
-        onSearchSubtitles = onSearchSubtitles,
-        onSelectLocalSubtitle = onSelectLocalSubtitle,
-        onFindSubtitleInFolder = onFindSubtitleInFolder,
-        onSwitchDialog = { dialog = it },
-        onDismissDialog = { dialog = HudDialog.NONE },
-    )
 }

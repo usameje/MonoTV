@@ -15,14 +15,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -30,20 +38,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.VideoChrome
 
-private val ACTION_HEIGHT = 44.dp
-private val PLAY_BUTTON_SIZE = 46.dp
-private val ACTION_ICON_SIZE = 20.dp
-private val LIVE_RED = Color(0xFFEF4444)
+private val ACTION_CIRCLE_SIZE = 44.dp
+private val ACTION_ICON_SIZE = 21.dp
+private val AUDIO_HUD_ACTION_HEIGHT = 44.dp
+private val AUDIO_HUD_PLAY_SIZE = 46.dp
 
-/**
- * Frameless icon-only action (Play/Pause): completely borderless and transparent when unfocused;
- * lights up as a crisp circular [MonoThemeTokens.colors.focusFill] pill on D-pad focus.
- */
+/** Frameless icon-only action used by [AudioPlayerHud]. */
 @Composable
 internal fun HudIconAction(
     icon: OwnTVIcon,
@@ -51,27 +54,22 @@ internal fun HudIconAction(
     modifier: Modifier = Modifier,
     filled: Boolean = true,
 ) {
-    val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Box(
         modifier = modifier
-            .size(PLAY_BUTTON_SIZE)
+            .size(AUDIO_HUD_PLAY_SIZE)
             .clip(CircleShape)
-            .background(if (focused) colors.focusFill else Color.Transparent)
+            .background(if (focused) PlayerCinemaColors.FocusFill else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        val ink = if (focused) colors.onFocus else VideoChrome.Ink
+        val ink = if (focused) PlayerCinemaColors.OnFocus else PlayerCinemaColors.Ink
         OwnTVIcon(icon, tint = ink, filled = filled, modifier = Modifier.size(22.dp))
     }
 }
 
-/**
- * Frameless text+icon HUD action: zero background, box, or border when unfocused; ONLY the focused
- * item lights up with crisp high-contrast [MonoThemeTokens.colors.focusFill] / `onFocus`.
- * Zero animated width/padding/layout on focus.
- */
+/** Frameless text+icon action used by [AudioPlayerHud]. */
 @Composable
 internal fun HudTextAction(
     label: String,
@@ -81,27 +79,26 @@ internal fun HudTextAction(
     activeTint: Color? = null,
     filledIcon: Boolean = false,
 ) {
-    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val ink = when {
-        focused -> colors.onFocus
+        focused -> PlayerCinemaColors.OnFocus
         activeTint != null -> activeTint
-        else -> VideoChrome.Ink.copy(alpha = 0.88f)
+        else -> PlayerCinemaColors.Ink.copy(alpha = 0.88f)
     }
     Row(
         modifier = modifier
-            .height(ACTION_HEIGHT)
+            .height(AUDIO_HUD_ACTION_HEIGHT)
             .clip(MonoThemeTokens.shapes.medium)
-            .background(if (focused) colors.focusFill else Color.Transparent)
+            .background(if (focused) PlayerCinemaColors.FocusFill else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         if (icon != null) {
-            OwnTVIcon(icon, tint = ink, filled = filledIcon, modifier = Modifier.size(ACTION_ICON_SIZE))
+            OwnTVIcon(icon, tint = ink, filled = filledIcon, modifier = Modifier.size(20.dp))
         }
         MonoText(
             text = label,
@@ -116,186 +113,237 @@ internal fun HudTextAction(
     }
 }
 
-/** Non-focusable quiet cue on the right side of the action row (e.g. "⌄ On Now" or Direction B clock). */
+/**
+ * Minimal frameless icon-only HUD button: completely borderless and transparent when unfocused;
+ * lights up as a crisp white circle (`#F5F5F7`) with bold dark ink (`#0E1015`) on D-pad focus.
+ * Zero layout shift on focus; reports its [caption] while focused for the subtle shared caption slot.
+ */
 @Composable
-internal fun HudQuietCue(
-    text: String,
-    icon: OwnTVIcon? = null,
+internal fun HudCircleIconAction(
+    icon: OwnTVIcon,
+    caption: String,
+    onFocusedCaption: (String) -> Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    filled: Boolean = false,
+    activeTint: Color? = null,
 ) {
-    Row(
-        modifier = modifier.padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    LaunchedEffect(focused, caption) {
+        if (focused) onFocusedCaption(caption)
+    }
+    val ink = when {
+        focused -> PlayerCinemaColors.OnFocus
+        activeTint != null -> activeTint
+        else -> PlayerCinemaColors.Ink.copy(alpha = 0.90f)
+    }
+    Box(
+        modifier = modifier
+            .size(ACTION_CIRCLE_SIZE)
+            .clip(CircleShape)
+            .background(if (focused) PlayerCinemaColors.FocusFill else Color.Transparent)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) {
-            OwnTVIcon(icon, tint = VideoChrome.InkMuted, modifier = Modifier.size(16.dp))
-        }
-        MonoText(
-            text = text,
-            style = MonoThemeTokens.typography.label,
-            color = VideoChrome.InkMuted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
-        )
+        OwnTVIcon(icon, tint = ink, filled = filled, modifier = Modifier.size(ACTION_ICON_SIZE))
     }
 }
 
 /**
- * VOD primary action row (5–6 D-pad stops):
- * Play/Pause · Episodes (or Start over) · Audio & Subtitles · Speed · [Next Episode] ··· More
+ * Prime Video minimal frameless VOD icon row directly below the timeline:
+ * `Play/Pause` · `Next Ep` (or `Restart`) · `Subtitles (CC)` · `Audio` · `More ⋯`
+ * Pressing Down when a bottom peek shelf is available hides the HUD and expands the shelf.
  */
 @Composable
 internal fun VodActionRow(
     isPlaying: Boolean,
     playFocus: FocusRequester,
-    isSeries: Boolean,
     hasNextEpisode: Boolean,
-    speedLabel: String,
-    speedActive: Boolean,
-    showBottomClock: Boolean,
     onTogglePlay: () -> Unit,
-    onEpisodesOrRestart: () -> Unit,
-    onAudioSubtitles: () -> Unit,
-    onSpeed: () -> Unit,
-    onNextEpisode: () -> Unit,
+    onNextOrRestart: () -> Unit,
+    onSubtitles: () -> Unit,
+    onAudio: () -> Unit,
     onMore: () -> Unit,
+    onOpenShelf: (() -> Unit)?,
 ) {
-    val colors = MonoThemeTokens.colors
+    var focusedCaption by remember { mutableStateOf<String?>(null) }
     Row(
-        modifier = Modifier.fillMaxWidth().focusGroup(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .onShelfDownKey(onOpenShelf)
+            .focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        HudIconAction(
+        HudCircleIconAction(
             icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
+            caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+            onFocusedCaption = { focusedCaption = it },
             onClick = onTogglePlay,
+            filled = true,
             modifier = Modifier.focusRequester(playFocus),
         )
-        HudTextAction(
-            label = stringResource(if (isSeries) R.string.content_episodes else R.string.common_start_over),
-            icon = if (isSeries) OwnTVIcon.SERIES else OwnTVIcon.REFRESH,
-            onClick = onEpisodesOrRestart,
+        HudCircleIconAction(
+            icon = if (hasNextEpisode) OwnTVIcon.SKIP_NEXT else OwnTVIcon.REFRESH,
+            caption = stringResource(if (hasNextEpisode) R.string.content_action_next_episode else R.string.common_start_over),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onNextOrRestart,
         )
-        HudTextAction(
-            label = stringResource(R.string.player_audio_and_subtitles),
+        HudCircleIconAction(
             icon = OwnTVIcon.SUBTITLE,
-            onClick = onAudioSubtitles,
+            caption = stringResource(R.string.player_tool_subtitles),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onSubtitles,
         )
-        HudTextAction(
-            label = speedLabel.westernDigits(),
-            icon = OwnTVIcon.CLOCK,
-            activeTint = colors.accent.takeIf { speedActive },
-            onClick = onSpeed,
+        HudCircleIconAction(
+            icon = OwnTVIcon.AUDIO,
+            caption = stringResource(R.string.player_tool_audio),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onAudio,
         )
-        if (hasNextEpisode) {
-            HudTextAction(
-                label = stringResource(R.string.content_action_next_episode),
-                icon = OwnTVIcon.SKIP_NEXT,
-                onClick = onNextEpisode,
-            )
-        }
-        Spacer(Modifier.weight(1f))
-        if (showBottomClock) {
-            HudInlineClock()
-        }
-        HudTextAction(
-            label = stringResource(R.string.common_nav_more),
+        HudCircleIconAction(
             icon = OwnTVIcon.MORE,
+            caption = stringResource(R.string.common_nav_more),
+            onFocusedCaption = { focusedCaption = it },
             onClick = onMore,
         )
+        Spacer(Modifier.weight(1f))
+        FocusedActionCaption(focusedCaption)
     }
 }
 
 /**
- * Live TV primary action row (5–6 D-pad stops):
- * Play/Pause · [Go Live] · Channels · Guide/Archive · Audio & Subtitles · Record/Multiview · [⌄ On Now] · More
+ * Prime Video minimal frameless Live TV icon row directly below the red timeline:
+ * `[Play/Pause (catch-up/timeshift only)]` · `[Go Live]` · `Subtitles (CC)` · `Audio` ·
+ * `Guide / Archive` · `[Record / Multiview]` · `More ⋯`
  */
 @Composable
 internal fun LiveActionRow(
     isPlaying: Boolean,
+    showPlayPause: Boolean,
     playFocus: FocusRequester,
     behindLive: Boolean,
     onTogglePlay: () -> Unit,
     onGoToLive: (() -> Unit)?,
-    onChannels: (() -> Unit)?,
+    onSubtitles: () -> Unit,
+    onAudio: () -> Unit,
     onGuideOrArchive: (() -> Unit)?,
     archiveLabel: Boolean,
-    onAudioSubtitles: () -> Unit,
     onRecordThis: (() -> Unit)?,
     recordingThis: Boolean,
     onMultiview: (() -> Unit)?,
     onMore: () -> Unit,
+    onOpenShelf: (() -> Unit)?,
 ) {
+    var focusedCaption by remember { mutableStateOf<String?>(null) }
+    var assignedFirst = false
+    fun firstMod(): Modifier = if (!assignedFirst) { assignedFirst = true; Modifier.focusRequester(playFocus) } else Modifier
+
     Row(
-        modifier = Modifier.fillMaxWidth().focusGroup(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .onShelfDownKey(onOpenShelf)
+            .focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        HudIconAction(
-            icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
-            onClick = onTogglePlay,
-            modifier = Modifier.focusRequester(playFocus),
-        )
+        if (showPlayPause) {
+            HudCircleIconAction(
+                icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
+                caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+                onFocusedCaption = { focusedCaption = it },
+                onClick = onTogglePlay,
+                filled = true,
+                modifier = firstMod(),
+            )
+        }
         if (behindLive && onGoToLive != null) {
-            HudTextAction(
-                label = stringResource(R.string.player_go_live),
+            HudCircleIconAction(
                 icon = OwnTVIcon.LIVE_DOT,
-                activeTint = LIVE_RED,
-                filledIcon = true,
+                caption = stringResource(R.string.player_go_live),
+                onFocusedCaption = { focusedCaption = it },
                 onClick = onGoToLive,
+                filled = true,
+                activeTint = PlayerCinemaColors.LiveTimelineRed,
+                modifier = firstMod(),
             )
         }
-        if (onChannels != null) {
-            HudTextAction(
-                label = stringResource(R.string.content_channel_overlay_title),
-                icon = OwnTVIcon.LIST,
-                onClick = onChannels,
-            )
-        }
+        HudCircleIconAction(
+            icon = OwnTVIcon.SUBTITLE,
+            caption = stringResource(R.string.player_tool_subtitles),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onSubtitles,
+            modifier = firstMod(),
+        )
+        HudCircleIconAction(
+            icon = OwnTVIcon.AUDIO,
+            caption = stringResource(R.string.player_tool_audio),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onAudio,
+        )
         if (onGuideOrArchive != null) {
-            HudTextAction(
-                label = stringResource(if (archiveLabel) R.string.content_channel_archive else R.string.settings_seg_guide),
+            HudCircleIconAction(
                 icon = if (archiveLabel) OwnTVIcon.CATCHUP else OwnTVIcon.EPG,
+                caption = stringResource(if (archiveLabel) R.string.content_channel_archive else R.string.settings_seg_guide),
+                onFocusedCaption = { focusedCaption = it },
                 onClick = onGuideOrArchive,
             )
         }
-        HudTextAction(
-            label = stringResource(R.string.player_audio_and_subtitles),
-            icon = OwnTVIcon.SUBTITLE,
-            onClick = onAudioSubtitles,
-        )
-        LiveSecondaryAction(onRecordThis, recordingThis, onMultiview)
-        Spacer(Modifier.weight(1f))
-        if (onChannels != null) {
-            HudQuietCue(text = stringResource(R.string.home_row_on_now), icon = OwnTVIcon.CHEVRON_DOWN)
-        }
-        HudTextAction(
-            label = stringResource(R.string.common_nav_more),
+        LiveSecondaryIconAction(onRecordThis, recordingThis, onMultiview) { focusedCaption = it }
+        HudCircleIconAction(
             icon = OwnTVIcon.MORE,
+            caption = stringResource(R.string.common_nav_more),
+            onFocusedCaption = { focusedCaption = it },
             onClick = onMore,
+        )
+        Spacer(Modifier.weight(1f))
+        FocusedActionCaption(focusedCaption)
+    }
+}
+
+@Composable
+private fun LiveSecondaryIconAction(
+    onRecordThis: (() -> Unit)?,
+    recordingThis: Boolean,
+    onMultiview: (() -> Unit)?,
+    onFocusedCaption: (String) -> Unit,
+) {
+    when {
+        onRecordThis != null -> HudCircleIconAction(
+            icon = if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
+            caption = stringResource(if (recordingThis) R.string.recording_stop else R.string.recording_record),
+            onFocusedCaption = onFocusedCaption,
+            activeTint = PlayerCinemaColors.LiveTimelineRed.takeIf { recordingThis },
+            onClick = onRecordThis,
+        )
+        onMultiview != null -> HudCircleIconAction(
+            icon = OwnTVIcon.MULTIVIEW,
+            caption = stringResource(R.string.multiview_button),
+            onFocusedCaption = onFocusedCaption,
+            onClick = onMultiview,
         )
     }
 }
 
 @Composable
-private fun LiveSecondaryAction(
-    onRecordThis: (() -> Unit)?,
-    recordingThis: Boolean,
-    onMultiview: (() -> Unit)?,
-) {
-    when {
-        onRecordThis != null -> HudTextAction(
-            label = stringResource(if (recordingThis) R.string.recording_stop else R.string.recording_record),
-            icon = if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
-            activeTint = LIVE_RED.takeIf { recordingThis },
-            onClick = onRecordThis,
-        )
-        onMultiview != null -> HudTextAction(
-            label = stringResource(R.string.multiview_button),
-            icon = OwnTVIcon.MULTIVIEW,
-            onClick = onMultiview,
-        )
-    }
+private fun FocusedActionCaption(caption: String?) {
+    if (caption.isNullOrBlank()) return
+    MonoText(
+        text = caption,
+        style = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.Medium),
+        color = PlayerCinemaColors.InkSubtle,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textDirection = TextDirection.Content,
+        modifier = Modifier.padding(horizontal = 6.dp),
+    )
 }
+
+private fun Modifier.onShelfDownKey(onOpenShelf: (() -> Unit)?): Modifier =
+    if (onOpenShelf == null) this else onPreviewKeyEvent { e ->
+        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown) {
+            onOpenShelf()
+            true
+        } else false
+    }

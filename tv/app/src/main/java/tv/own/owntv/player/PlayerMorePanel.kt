@@ -45,7 +45,7 @@ internal data class MorePanelArgs(
 
 /**
  * End-anchored `More Options` MonoSidePanel cleanly grouped into Picture & Sound, Playback Modes,
- * and Diagnostics — including the temporary live A/B `HUD layout` switcher.
+ * and Diagnostics.
  */
 @Composable
 internal fun PlayerMorePanel(args: MorePanelArgs) {
@@ -54,7 +54,6 @@ internal fun PlayerMorePanel(args: MorePanelArgs) {
     val qualityPick by args.player.videoQualityPick.collectAsStateWithLifecycle()
     val sleepTimer = koinInject<SleepTimer>()
     val sleepLeft by sleepTimer.remainingMs.collectAsStateWithLifecycle()
-    val layout = PlayerHudSessionLayout.current
 
     MonoSidePanelHost(
         title = stringResource(R.string.browse_more_options),
@@ -110,7 +109,7 @@ internal fun PlayerMorePanel(args: MorePanelArgs) {
         )
 
         MorePlaybackModesSection(args, sleepLeft)
-        MoreDiagnosticsSection(args, layout)
+        MoreDiagnosticsSection(args)
     }
 }
 
@@ -189,7 +188,7 @@ private fun MorePlaybackModesSection(args: MorePanelArgs, sleepLeftMs: Long?) {
 }
 
 @Composable
-private fun MoreDiagnosticsSection(args: MorePanelArgs, layout: PlayerHudLayout) {
+private fun MoreDiagnosticsSection(args: MorePanelArgs) {
     MonoSidePanelSection(stringResource(R.string.player_more_diagnostics).uppercase())
     MonoSidePanelItem(
         text = stringResource(R.string.player_stream_info),
@@ -202,14 +201,5 @@ private fun MoreDiagnosticsSection(args: MorePanelArgs, layout: PlayerHudLayout)
         text = stringResource(R.string.player_tool_report),
         icon = OwnTVIcon.SHARE,
         onClick = { args.onReport(); args.onDismiss() },
-    )
-    val layoutLabel = stringResource(
-        if (layout == PlayerHudLayout.DIRECTION_A) R.string.player_hud_layout_a else R.string.player_hud_layout_b,
-    )
-    MonoSidePanelItem(
-        text = stringResource(R.string.player_hud_layout),
-        icon = OwnTVIcon.LAYERS,
-        value = layoutLabel,
-        onClick = { PlayerHudSessionLayout.toggle() },
     )
 }

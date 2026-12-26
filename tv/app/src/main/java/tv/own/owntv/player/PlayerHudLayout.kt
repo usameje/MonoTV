@@ -1,41 +1,46 @@
 package tv.own.owntv.player
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import tv.own.owntv.core.metadata.TitleNormalizer
 
 /**
- * Temporary A/B layout switcher for live TV testing of the Mono Player HUD.
- * - [DIRECTION_A]: Apple TV+ × Netflix — quiet top-start VOD title + top-end clock; Live bottom-left editorial stack.
- * - [DIRECTION_B]: Prime × Netflix Unified Bottom — 100% empty top frame on both VOD and Live TV.
+ * Strips raw IPTV provider prefixes (e.g. `TOP:`, `4K:`, `AR:`, `FHD:`, `UHD:`, `4K-AR:`, `RAW`)
+ * using [TitleNormalizer.cleanTitle] plus an algorithmic guard for remaining uppercase provider
+ * colon prefixes, without breaking legitimate movie/series titles (`Mission: Impossible`,
+ * `2001: A Space Odyssey`, `TRON: LEGACY`).
  */
-enum class PlayerHudLayout {
-    DIRECTION_A,
-    DIRECTION_B,
-}
-
-/**
- * Session-scoped in-memory HUD layout choice shared across VOD and Live playback.
- * Flipping inside More switches the live HUD immediately without interrupting playback.
- */
-object PlayerHudSessionLayout {
-    var current by mutableStateOf(PlayerHudLayout.DIRECTION_A)
-
-    fun toggle() {
-        current = if (current == PlayerHudLayout.DIRECTION_A) {
-            PlayerHudLayout.DIRECTION_B
-        } else {
-            PlayerHudLayout.DIRECTION_A
-        }
-    }
-}
-
-/** Strips raw IPTV provider prefixes (e.g. "4K-AR:", "AR:", "RAW") using the shared title normalizer. */
 internal fun cleanHudTitle(raw: String?): String {
     val trimmed = raw?.trim().orEmpty()
     if (trimmed.isEmpty()) return trimmed
-    return TitleNormalizer.cleanTitle(null, trimmed).ifBlank { trimmed }
+    var cleaned = TitleNormalizer.cleanTitle(null, trimmed).ifBlank { trimmed }
+    cleaned = stripProviderColonPrefixes(cleaned)
+    return cleaned.ifBlank { trimmed }
+}
+
+private fun stripProviderColonPrefixes(input: String): String {
+    var current = input.trim()
+    while (true) {
+        val colonIdx = current.indexOf(':')
+        if (colonIdx <= 0) break
+        val prefix = current.substring(0, colonIdx).trim()
+        val remainder = current.substring(colonIdx + 1).trim()
+        if (!shouldStripColonPrefix(prefix, remainder)) break
+        val stripped = TitleNormalizer.stripLeadingColonPrefixForRetry(current) ?: break
+        if (stripped == current) break
+        current = stripped
+    }
+    return current
+}
+
+private fun shouldStripColonPrefix(prefix: String, remainder: String): Boolean {
+    if (prefix.length !in 2..16) return false
+    if (remainder.count { it.isLetterOrDigit() } < 2) return false
+    if (!prefix.all { it in 'A'..'Z' || it in '0'..'9' || it == '+' || it == '-' }) return false
+    if (!prefix.any { it in 'A'..'Z' }) return false
+    val hasProviderSymbol = prefix.any { it.isDigit() || it == '+' || it == '-' }
+    if (hasProviderSymbol) return true
+    val remainderHasLatin = remainder.any { it in 'A'..'Z' || it in 'a'..'z' }
+    val remainderAllCapsLatin = remainderHasLatin && remainder.none { it in 'a'..'z' }
+    return !remainderAllCapsLatin
 }
 
 /**

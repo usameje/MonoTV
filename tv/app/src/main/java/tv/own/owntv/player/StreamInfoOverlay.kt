@@ -45,15 +45,14 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
     }
     if (rows.isEmpty()) return
     val res = LocalResources.current
-    val colors = MonoThemeTokens.colors
     val shape = MonoThemeTokens.shapes.large
 
     Column(
         modifier = modifier
             .widthIn(min = 300.dp, max = 420.dp)
             .clip(shape)
-            .background(colors.popupSurfaceBare)
-            .border(1.dp, colors.popupBorder, shape)
+            .background(PlayerCinemaColors.PanelSurface)
+            .border(1.dp, PlayerCinemaColors.PanelBorder, shape)
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         Row(
@@ -64,14 +63,14 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
             MonoText(
                 text = stringResource(R.string.player_stream_info).uppercase(),
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.accent,
+                color = PlayerCinemaColors.Ink,
                 maxLines = 1,
             )
             backendLabel?.takeIf { it.isNotBlank() }?.let { engine ->
                 MonoText(
                     text = engine.uppercase(),
                     style = MonoThemeTokens.typography.meta,
-                    color = colors.onSurfaceMuted,
+                    color = PlayerCinemaColors.InkMuted,
                     maxLines = 1,
                     textDirection = TextDirection.Ltr,
                 )
@@ -86,7 +85,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
                 MonoText(
                     text = stringResource(row.label.titleRes),
                     style = MonoThemeTokens.typography.meta,
-                    color = colors.onSurfaceMuted,
+                    color = PlayerCinemaColors.InkMuted,
                     modifier = Modifier.weight(0.32f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -94,7 +93,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
                 MonoText(
                     text = row.value.displayText(res).westernDigits(),
                     style = MonoThemeTokens.typography.meta.copy(fontFamily = FontFamily.Monospace),
-                    color = colors.onBackground,
+                    color = PlayerCinemaColors.Ink,
                     modifier = Modifier.weight(0.68f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

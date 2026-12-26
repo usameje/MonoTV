@@ -39,8 +39,8 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.VideoChrome
 
-/** Clearance above the frameless bottom timeline + action row so Skip Pill never touches controls. */
-private val SKIP_PILL_BOTTOM = 136.dp
+/** Clearance above the frameless bottom timeline + action row + peek strip so Skip Pill never touches controls. */
+private val SKIP_PILL_BOTTOM = 168.dp
 
 /** Stall threshold before showing the "Reconnecting…" message under the spinner. */
 private const val RECONNECT_NOTICE_AFTER_MS = 10_000L
@@ -232,12 +232,20 @@ internal fun HudDialogHost(
 ) {
     val hasAddSubs = onSearchSubtitles != null || onSelectLocalSubtitle != null || onFindSubtitleInFolder != null
     when (dialog) {
-        HudDialog.AUDIO, HudDialog.SUBS -> AudioSubtitlesPanel(
+        HudDialog.SUBS -> SubtitlesBottomBar(
             player = player,
-            focusSubtitles = dialog == HudDialog.SUBS,
             onOpenSubtitleStyle = { onSwitchDialog(HudDialog.SUBTITLE_STYLE) },
             onOpenTimingSync = { onSwitchDialog(HudDialog.TIMING_SYNC) },
             onOpenAddSubtitles = if (hasAddSubs) ({ onSwitchDialog(HudDialog.ADD_SUBS) }) else null,
+            onDismiss = onDismissDialog,
+        )
+        HudDialog.AUDIO -> AudioBottomBar(
+            player = player,
+            volume = moreArgs.volume,
+            audioDelayMs = audioDelayMs,
+            tunneled = tunneled,
+            onOpenVolume = { onSwitchDialog(HudDialog.VOLUME) },
+            onOpenTimingSync = { onSwitchDialog(HudDialog.TIMING_SYNC) },
             onDismiss = onDismissDialog,
         )
         HudDialog.SUBTITLE_STYLE -> SubtitleStylePanel(onBack = { onSwitchDialog(HudDialog.SUBS) })
