@@ -49,6 +49,131 @@ class PlayerHudChromeTest {
     }
 
     @Test
+    fun cleanEpisodeDisplayTitle_stripsRedundantSeriesAndEpisodePrefixesWithSafeFallback() {
+        assertEquals(
+            "Winter Is Coming",
+            cleanEpisodeDisplayTitle("Game of Thrones - S01E01 - Winter Is Coming", "Game of Thrones", 1, 1),
+        )
+        assertEquals(
+            "Back in the Saddle",
+            cleanEpisodeDisplayTitle("Tulsa King - S02E01 - Back in the Saddle", "Tulsa King", 2, 1),
+        )
+        assertEquals(
+            "The Kingsroad",
+            cleanEpisodeDisplayTitle("TOP: Game of Thrones - S01E02 - The Kingsroad", "TOP: Game of Thrones", 1, 2),
+        )
+        assertEquals(
+            "Baelor",
+            cleanEpisodeDisplayTitle("Game of Thrones - 1x09 - Baelor", "Game of Thrones", 1, 9),
+        )
+        assertEquals(
+            "Fire and Blood",
+            cleanEpisodeDisplayTitle("S01E10 - Fire and Blood", "Game of Thrones", 1, 10),
+        )
+        assertEquals(
+            "The Wolf and the Lion",
+            cleanEpisodeDisplayTitle("E05 - The Wolf and the Lion", "Game of Thrones", 1, 5),
+        )
+        // Safe fallback when raw title contains only episode code (no real title remains).
+        assertEquals(
+            "S01E01",
+            cleanEpisodeDisplayTitle("S01E01", "Game of Thrones", 1, 1),
+        )
+        assertEquals(
+            "Game of Thrones",
+            cleanEpisodeDisplayTitle("Game of Thrones - S01E01", "Game of Thrones", 1, 1),
+        )
+        // Must NOT chop legitimate episode title starting with the series name as a word prefix.
+        assertEquals(
+            "Darkness Falls",
+            cleanEpisodeDisplayTitle("Darkness Falls", "Dark", 1, 1),
+        )
+        // Arabic episode titles with and without redundant prefix.
+        assertEquals(
+            "الشتاء قادم",
+            cleanEpisodeDisplayTitle("لعبة العروش - S01E01 - الشتاء قادم", "لعبة العروش", 1, 1),
+        )
+        assertEquals(
+            "الشتاء قادم",
+            cleanEpisodeDisplayTitle("الشتاء قادم", "لعبة العروش", 1, 1),
+        )
+    }
+
+    @Test
+    fun primeVodTopHeader_stripsRedundantSeriesPrefixFromEpisodeLine() {
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL) {
+                ProvidePlayerCinemaTheme {
+                    PrimeVodTopHeader(
+                        meta = MediaMeta(
+                            title = "Game of Thrones - S01E01 - Winter Is Coming",
+                            subtitle = "Game of Thrones",
+                            seasonNumber = 1,
+                            episodeNumber = 1,
+                        ),
+                        specs = listOf("4K", "HDR10"),
+                        watchingMs = null,
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("Winter Is Coming").assertIsDisplayed()
+        rule.onNodeWithText("Game of Thrones · Season 1 · Episode 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun expandedEpisodesShelf_filtersActiveSeasonAndRendersCleanTitlesWithoutOverlayPills() {
+        val episodes = listOf(
+            HudEpisodeItem(
+                id = 1L,
+                seasonNumber = 1,
+                episodeNumber = 1,
+                title = cleanEpisodeDisplayTitle("Game of Thrones - S01E01 - Winter Is Coming", "Game of Thrones", 1, 1),
+                artworkUrl = null,
+                progressFraction = 0.4f,
+                playing = true,
+            ),
+            HudEpisodeItem(
+                id = 2L,
+                seasonNumber = 1,
+                episodeNumber = 2,
+                title = cleanEpisodeDisplayTitle("Game of Thrones - S01E02 - The Kingsroad", "Game of Thrones", 1, 2),
+                artworkUrl = null,
+                progressFraction = null,
+                playing = false,
+            ),
+            HudEpisodeItem(
+                id = 3L,
+                seasonNumber = 2,
+                episodeNumber = 1,
+                title = cleanEpisodeDisplayTitle("Game of Thrones - S02E01 - The North Remembers", "Game of Thrones", 2, 1),
+                artworkUrl = null,
+                progressFraction = null,
+                playing = false,
+            ),
+        )
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL) {
+                ProvidePlayerCinemaTheme {
+                    HudExpandedShelfOverlay(
+                        shelf = HudShelf.VOD_EPISODES,
+                        episodes = episodes,
+                        liveChannels = emptyList(),
+                        onPickEpisode = {},
+                        onPickChannel = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("Winter Is Coming").assertIsDisplayed()
+        rule.onNodeWithText("The Kingsroad").assertIsDisplayed()
+        rule.onNodeWithText("Season 1").assertIsDisplayed()
+        rule.onNodeWithText("The North Remembers").assertDoesNotExist()
+        rule.onNodeWithText("Now playing").assertDoesNotExist()
+    }
+
+    @Test
     fun primeVodTopHeader_rendersCleanedTitleAndPlainSpecs() {
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL) {
@@ -115,5 +240,18 @@ class PlayerHudChromeTest {
         }
         rule.onNodeWithText("108", substring = true).assertIsDisplayed()
         rule.onNodeWithText("No channel").assertIsDisplayed()
+    }
+
+    @Test
+    fun cinemaSpinnerAndLivePulseDot_composeSafelyWithAnimationsOff() {
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    CinemaLoadingSpinner()
+                    LivePulseDot()
+                }
+            }
+        }
+        rule.waitForIdle()
     }
 }

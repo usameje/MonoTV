@@ -314,8 +314,9 @@ internal fun BoxScope.ShellPlayerOverlay(
                     else -> null
                 }
                 val currentMeta by activeEngine.currentMeta.collectAsStateWithLifecycle()
+                val playingSeries by seriesVm.playingSeries.collectAsStateWithLifecycle()
                 val (hudEpisodes, hudEpisodesById) = rememberHudEpisodes(
-                    isSeries = zapSource == MainSection.SERIES && !isLiveChannel,
+                    isSeries = (zapSource == MainSection.SERIES || (currentMeta.seasonNumber != null && playingSeries != null)) && !isLiveChannel,
                     seriesVm = seriesVm,
                     currentMeta = currentMeta,
                 )
@@ -324,6 +325,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     zapChannels = zapChannels,
                     playingChannelId = previewChannel?.id,
                     nowPlaying = overlayNowPlaying,
+                    nowProgrammes = overlayProgrammes,
                 )
                 PlayerHud(
                     player = activeEngine, // HUD drives the active engine
@@ -472,7 +474,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     },
                     episodes = hudEpisodes,
                     onPickEpisode = if (hudEpisodes.isNotEmpty()) {
-                        { epId -> hudEpisodesById[epId]?.let { seriesVm.playEpisode(it) } }
+                        { epId -> hudEpisodesById[epId]?.let { seriesVm.playEpisodeFromPlayer(it) } }
                     } else null,
                     liveChannels = hudLiveChannels,
                     onPickLiveChannel = if (hudLiveChannels.size > 1) {

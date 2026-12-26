@@ -1,6 +1,7 @@
 package tv.own.owntv.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -35,13 +36,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val ACTION_CIRCLE_SIZE = 44.dp
+private val PLAY_CIRCLE_SIZE = 52.dp
+private val ACTION_CIRCLE_SIZE = 46.dp
+private val PLAY_ICON_SIZE = 24.dp
 private val ACTION_ICON_SIZE = 21.dp
 private val AUDIO_HUD_ACTION_HEIGHT = 44.dp
 private val AUDIO_HUD_PLAY_SIZE = 46.dp
@@ -114,9 +118,10 @@ internal fun HudTextAction(
 }
 
 /**
- * Minimal frameless icon-only HUD button: completely borderless and transparent when unfocused;
- * lights up as a crisp white circle (`#F5F5F7`) with bold dark ink (`#0E1015`) on D-pad focus.
- * Zero layout shift on focus; reports its [caption] while focused for the subtle shared caption slot.
+ * Circular HUD button matching `MonoTrailerScreen` / `MonoPlayerControls`: subtle dark translucent
+ * circle fill + crisp 1dp hairline border (`CircleShape`) when unfocused so icons stay legible over
+ * bright scenes, switching to solid bright [PlayerCinemaColors.FocusFill] with dark ink on focus.
+ * Zero layout shift on focus; reports its [caption] while focused for the shared caption slot.
  */
 @Composable
 internal fun HudCircleIconAction(
@@ -125,6 +130,8 @@ internal fun HudCircleIconAction(
     onFocusedCaption: (String) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    size: Dp = ACTION_CIRCLE_SIZE,
+    iconSize: Dp = ACTION_ICON_SIZE,
     filled: Boolean = false,
     activeTint: Color? = null,
 ) {
@@ -136,24 +143,27 @@ internal fun HudCircleIconAction(
     val ink = when {
         focused -> PlayerCinemaColors.OnFocus
         activeTint != null -> activeTint
-        else -> PlayerCinemaColors.Ink.copy(alpha = 0.90f)
+        else -> PlayerCinemaColors.Ink
     }
+    val fill = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.ActionCircleFill
+    val borderColor = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.ActionCircleBorder
     Box(
         modifier = modifier
-            .size(ACTION_CIRCLE_SIZE)
+            .size(size)
             .clip(CircleShape)
-            .background(if (focused) PlayerCinemaColors.FocusFill else Color.Transparent)
+            .background(fill)
+            .border(1.dp, borderColor, CircleShape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        OwnTVIcon(icon, tint = ink, filled = filled, modifier = Modifier.size(ACTION_ICON_SIZE))
+        OwnTVIcon(icon, tint = ink, filled = filled, modifier = Modifier.size(iconSize))
     }
 }
 
 /**
- * Prime Video minimal frameless VOD icon row directly below the timeline:
+ * Circular VOD action row directly below the slim white timeline:
  * `Play/Pause` · `Next Ep` (or `Restart`) · `Subtitles (CC)` · `Audio` · `More ⋯`
- * Pressing Down when a bottom peek shelf is available hides the HUD and expands the shelf.
+ * Pressing Down when a shelf is available hides the HUD and expands the shelf.
  */
 @Composable
 internal fun VodActionRow(
@@ -174,13 +184,15 @@ internal fun VodActionRow(
             .onShelfDownKey(onOpenShelf)
             .focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         HudCircleIconAction(
             icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
             caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
             onFocusedCaption = { focusedCaption = it },
             onClick = onTogglePlay,
+            size = PLAY_CIRCLE_SIZE,
+            iconSize = PLAY_ICON_SIZE,
             filled = true,
             modifier = Modifier.focusRequester(playFocus),
         )
@@ -214,7 +226,7 @@ internal fun VodActionRow(
 }
 
 /**
- * Prime Video minimal frameless Live TV icon row directly below the red timeline:
+ * Circular Live TV action row directly below the slim white timeline:
  * `[Play/Pause (catch-up/timeshift only)]` · `[Go Live]` · `Subtitles (CC)` · `Audio` ·
  * `Guide / Archive` · `[Record / Multiview]` · `More ⋯`
  */
@@ -246,7 +258,7 @@ internal fun LiveActionRow(
             .onShelfDownKey(onOpenShelf)
             .focusGroup(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (showPlayPause) {
             HudCircleIconAction(
@@ -254,6 +266,8 @@ internal fun LiveActionRow(
                 caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
                 onFocusedCaption = { focusedCaption = it },
                 onClick = onTogglePlay,
+                size = PLAY_CIRCLE_SIZE,
+                iconSize = PLAY_ICON_SIZE,
                 filled = true,
                 modifier = firstMod(),
             )
@@ -265,7 +279,7 @@ internal fun LiveActionRow(
                 onFocusedCaption = { focusedCaption = it },
                 onClick = onGoToLive,
                 filled = true,
-                activeTint = PlayerCinemaColors.LiveTimelineRed,
+                activeTint = PlayerCinemaColors.LivePulseRed,
                 modifier = firstMod(),
             )
         }
@@ -314,7 +328,7 @@ private fun LiveSecondaryIconAction(
             icon = if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
             caption = stringResource(if (recordingThis) R.string.recording_stop else R.string.recording_record),
             onFocusedCaption = onFocusedCaption,
-            activeTint = PlayerCinemaColors.LiveTimelineRed.takeIf { recordingThis },
+            activeTint = PlayerCinemaColors.LivePulseRed.takeIf { recordingThis },
             onClick = onRecordThis,
         )
         onMultiview != null -> HudCircleIconAction(

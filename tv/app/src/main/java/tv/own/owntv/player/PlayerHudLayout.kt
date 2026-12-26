@@ -44,6 +44,120 @@ private fun shouldStripColonPrefix(prefix: String, remainder: String): Boolean {
 }
 
 /**
+ * Strips redundant leading `<SeriesName>` and `SxxExx` / `SxEx` / `NxNN` / `Exx` / `EPxx` and
+ * separator prefixes from an episode display title ONLY when a real non-empty episode title
+ * remains; otherwise falls back safely to [cleanHudTitle].
+ */
+internal fun cleanEpisodeDisplayTitle(
+    rawTitle: String?,
+    seriesName: String?,
+    season: Int?,
+    episode: Int?,
+): String {
+    val base = cleanHudTitle(rawTitle)
+    if (base.isEmpty()) return base
+    if (season == null && episode == null && seriesName.isNullOrBlank()) return base
+
+    val cleanSeries = cleanHudTitle(seriesName)
+    var candidate = base
+    repeat(3) {
+        val afterSeries = stripLeadingSeriesName(candidate, cleanSeries)
+        val afterCode = stripLeadingEpisodeCode(afterSeries)
+        if (afterCode == candidate) return@repeat
+        candidate = afterCode
+    }
+    candidate = candidate.trim()
+    return if (candidate.any { it.isLetterOrDigit() }) candidate else base
+}
+
+private fun stripLeadingSeriesName(text: String, seriesName: String): String {
+    if (seriesName.isEmpty() || text.length <= seriesName.length) return text
+    if (!text.startsWith(seriesName, ignoreCase = true)) return text
+    val boundary = text[seriesName.length]
+    if (!boundary.isWhitespace() && !isEpisodeTitleSeparator(boundary)) return text
+    return skipLeadingSeparators(text, seriesName.length)
+}
+
+private fun stripLeadingEpisodeCode(text: String): String {
+    val n = text.length
+    if (n < 2) return text
+    var pos = matchSeasonEpisodeToken(text) ?: matchStandaloneEpisodeToken(text) ?: return text
+    // Handle multi-episode ranges like S01E01-E02 or S01E01E02.
+    while (pos < n) {
+        val next = skipRangeConnector(text, pos)
+        if (next < n && (text[next] == 'E' || text[next] == 'e')) {
+            val digitsEnd = skipDigits(text, next + 1)
+            if (digitsEnd > next + 1) {
+                pos = digitsEnd
+                continue
+            }
+        }
+        break
+    }
+    if (pos >= n) return text.substring(n)
+    val boundary = text[pos]
+    if (!boundary.isWhitespace() && !isEpisodeTitleSeparator(boundary)) return text
+    return skipLeadingSeparators(text, pos)
+}
+
+/** Matches `S01E01`, `S1 E9`, `S01.E03`, `S01-E02`, or `1x09` at index 0; returns end index. */
+private fun matchSeasonEpisodeToken(text: String): Int? {
+    val n = text.length
+    val c0 = text[0]
+    if (c0 == 'S' || c0 == 's') {
+        val sEnd = skipDigits(text, 1)
+        if (sEnd == 1 || sEnd >= n) return null
+        var pos = sEnd
+        while (pos < n && (text[pos].isWhitespace() || text[pos] == '.' || text[pos] == '-' || text[pos] == '_')) pos++
+        if (pos >= n || (text[pos] != 'E' && text[pos] != 'e')) return null
+        val eEnd = skipDigits(text, pos + 1)
+        return if (eEnd > pos + 1) eEnd else null
+    }
+    if (c0.isDigit()) {
+        val sEnd = skipDigits(text, 0)
+        if (sEnd in 1..2 && sEnd < n && (text[sEnd] == 'x' || text[sEnd] == 'X')) {
+            val eEnd = skipDigits(text, sEnd + 1)
+            return if (eEnd > sEnd + 1) eEnd else null
+        }
+    }
+    return null
+}
+
+/** Matches `E05`, `EP05`, `EP.05`, or `EP 05` at index 0; returns end index. */
+private fun matchStandaloneEpisodeToken(text: String): Int? {
+    val n = text.length
+    if (text[0] != 'E' && text[0] != 'e') return null
+    var pos = 1
+    if (pos < n && (text[pos] == 'P' || text[pos] == 'p')) {
+        pos++
+        if (pos < n && (text[pos] == '.' || text[pos].isWhitespace())) pos++
+    }
+    val digitsEnd = skipDigits(text, pos)
+    return if (digitsEnd > pos) digitsEnd else null
+}
+
+private fun skipRangeConnector(text: String, start: Int): Int {
+    var pos = start
+    while (pos < text.length && (text[pos] == '-' || text[pos] == '–' || text[pos] == '/' || text[pos] == '&')) pos++
+    return pos
+}
+
+private fun skipDigits(text: String, start: Int): Int {
+    var pos = start
+    while (pos < text.length && text[pos].isDigit()) pos++
+    return pos
+}
+
+private fun skipLeadingSeparators(text: String, start: Int): String {
+    var pos = start
+    while (pos < text.length && (text[pos].isWhitespace() || isEpisodeTitleSeparator(text[pos]))) pos++
+    return text.substring(pos)
+}
+
+private fun isEpisodeTitleSeparator(ch: Char): Boolean =
+    ch == '-' || ch == '–' || ch == '—' || ch == ':' || ch == '|' || ch == '·' || ch == '•' || ch == '.' || ch == '/' || ch == ','
+
+/**
  * Plain monochrome technical spec items (e.g. "4K", "HDR10", "5.1"), deduplicated and without
  * engine prefix tags or legacy gold badge wrappers.
  */

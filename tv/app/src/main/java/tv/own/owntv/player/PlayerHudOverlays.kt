@@ -29,7 +29,6 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
-import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
 import tv.own.owntv.ui.components.mono.player.SubtitleStylePanel
@@ -39,8 +38,8 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.VideoChrome
 
-/** Clearance above the frameless bottom timeline + action row + peek strip so Skip Pill never touches controls. */
-private val SKIP_PILL_BOTTOM = 168.dp
+/** Clearance above the bottom timeline + circular action row + shelf cue so Skip Pill never touches controls. */
+private val SKIP_PILL_BOTTOM = 152.dp
 
 /** Stall threshold before showing the "Reconnecting…" message under the spinner. */
 private const val RECONNECT_NOTICE_AFTER_MS = 10_000L
@@ -173,7 +172,7 @@ internal fun BoxScope.HudBufferingOverlay(
 ) {
     if (hasError || !buffering) return
     Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-        OwnTVSpinner(sizeDp = 56)
+        CinemaLoadingSpinner()
         if (providerBackOff == null && stalledSinceMs != null) {
             val showNotice by produceState(false, stalledSinceMs) {
                 delay(RECONNECT_NOTICE_AFTER_MS - (android.os.SystemClock.elapsedRealtime() - stalledSinceMs))

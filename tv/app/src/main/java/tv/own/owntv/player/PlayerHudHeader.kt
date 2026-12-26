@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
@@ -82,7 +83,12 @@ internal fun PrimeVodTopHeader(
     val spacing = MonoThemeTokens.spacing
     val sep = stringResource(R.string.player_metadata_separator)
     val overline = vodOverline(meta, sep)
-    val title = cleanHudTitle(meta.title).ifBlank {
+    val rawTitle = if (meta.seasonNumber != null || meta.episodeNumber != null) {
+        cleanEpisodeDisplayTitle(meta.title, meta.subtitle, meta.seasonNumber, meta.episodeNumber)
+    } else {
+        cleanHudTitle(meta.title)
+    }
+    val title = rawTitle.ifBlank {
         meta.episodeNumber?.let { stringResource(R.string.player_episode_number, it).westernDigits() }.orEmpty()
     }
     Row(
@@ -131,9 +137,9 @@ internal fun PrimeVodTopHeader(
 }
 
 /**
- * Prime Video Cinema Live TV top header: neutral channel logo tile + bold programme title +
- * subtitle (if distinct) + crisp white `ON NOW` pill + LTR-isolated time range, and a quiet
- * borderless top-end clock.
+ * Cinema Live TV top header: neutral channel logo tile + bold programme title + subtitle (if
+ * distinct) + sleek inline pulsing red `LivePulseDot` + uppercase live label + LTR-isolated time
+ * range, and a quiet borderless top-end clock.
  */
 @Composable
 internal fun PrimeLiveTopHeader(
@@ -205,23 +211,30 @@ private fun LiveOnNowMetaRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .clip(MonoThemeTokens.shapes.small)
-                .background(if (behind) PlayerCinemaColors.BehindAmber else PlayerCinemaColors.OnNowPillBg)
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-        ) {
-            val badgeText = if (behind && timeshiftOffsetSec != null) {
-                stringResource(R.string.player_live_offset, mmss(timeshiftOffsetSec)).westernDigits()
-            } else {
-                stringResource(R.string.home_row_on_now).uppercase()
-            }
+        if (behind && timeshiftOffsetSec != null) {
             MonoText(
-                text = badgeText,
-                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Bold),
-                color = PlayerCinemaColors.OnNowPillInk,
+                text = stringResource(R.string.player_live_offset, mmss(timeshiftOffsetSec)).westernDigits(),
+                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
+                color = PlayerCinemaColors.BehindAmber,
                 maxLines = 1,
+                textDirection = TextDirection.Ltr,
             )
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                LivePulseDot(size = 11.dp)
+                MonoText(
+                    text = stringResource(R.string.home_row_on_now).uppercase(),
+                    style = MonoThemeTokens.typography.meta.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                    ),
+                    color = PlayerCinemaColors.Ink,
+                    maxLines = 1,
+                )
+            }
         }
         if (!timeRange.isNullOrBlank()) {
             MonoText(
@@ -272,7 +285,11 @@ internal fun MinimalQuietHeader(
                 )
             }
         } else {
-            val title = cleanHudTitle(meta.title)
+            val title = if (meta.seasonNumber != null || meta.episodeNumber != null) {
+                cleanEpisodeDisplayTitle(meta.title, meta.subtitle, meta.seasonNumber, meta.episodeNumber)
+            } else {
+                cleanHudTitle(meta.title)
+            }
             val overline = vodOverline(meta, sep)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (overline.isNotBlank()) {

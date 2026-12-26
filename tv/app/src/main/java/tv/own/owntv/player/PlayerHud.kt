@@ -197,12 +197,17 @@ fun PlayerHud(
 
     var controlsVisible by remember { mutableStateOf(true) }
     var showInfo by remember { mutableStateOf(false) }
+    var quickSeek by remember { mutableStateOf<QuickSeekCue?>(null) }
+    var quickSeekTick by remember { mutableIntStateOf(0) }
     val reportContext = LocalContext.current
     val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
     val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen
     LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) activeShelf = HudShelf.NONE }
+    LaunchedEffect(controlsVisible, menuOrShelfOpen, error, inert) {
+        if (controlsVisible || menuOrShelfOpen || error != null || inert) quickSeek = null
+    }
     LaunchedEffect(controlsVisible, activeShelf) {
         onHudVisibilityChange?.invoke(controlsVisible || activeShelf != HudShelf.NONE)
     }
@@ -352,10 +357,15 @@ fun PlayerHud(
                     onChannelFlash = { channelFlash++ },
                     onOpenChannelList = onOpenChannelList,
                     onOpenHistoryList = onOpenHistoryList,
-                    onScrubLive = onScrubLive,
+                    onScrubLive = onScrubLive?.let { scrub ->
+                        { deltaSec ->
+                            scrub(deltaSec)
+                            quickSeek = QuickSeekCue(forward = deltaSec < 0, tick = ++quickSeekTick)
+                        }
+                    },
                     onSeekVod = { back ->
-                        val step = player.seekStepMs.value
-                        player.seekBy(if (back) -step else step)
+                        player.seekBy(if (back) -QUICK_SEEK_STEP_MS else QUICK_SEEK_STEP_MS)
+                        quickSeek = QuickSeekCue(forward = !back, tick = ++quickSeekTick)
                     },
                     onFocusSeekOnShow = { focusSeekOnShow = true },
                     onToastOk = onToastOk,
@@ -503,6 +513,13 @@ fun PlayerHud(
                 stalledSinceMs = stalledSinceMs,
                 providerBackOff = providerBackOff,
             )
+
+            if (!controlsVisible && !menuOrShelfOpen && error == null) {
+                CinemaQuickSeekOverlay(
+                    cue = quickSeek,
+                    onExpired = { quickSeek = null },
+                )
+            }
         }
 
         val moreArgs = MorePanelArgs(

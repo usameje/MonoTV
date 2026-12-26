@@ -55,13 +55,15 @@ import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.epg.programmeProgress
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.theme.LocalMonoColors
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val PREVIEW_WIDTH = 196.dp
 private val PREVIEW_HEIGHT = 110.dp
-private val THUMB_DOT_SIZE = 14.dp
-private val LIVE_RED_MONO_COLORS = PlayerCinemaColors.monoColors.copy(accent = PlayerCinemaColors.LiveTimelineRed)
+private val THUMB_FOCUSED_SIZE = 12.dp
+private val THUMB_RESTING_SIZE = 9.dp
+private val THUMB_OUTLINE = Color(0x55000000)
+private val BAR_HEIGHT_RESTING = 3.dp
+private val BAR_HEIGHT_FOCUSED = 6.dp
 
 /**
  * Razor-thin VOD timeline in a strictly LTR row (even in Arabic/RTL locales) with Western digits
@@ -111,11 +113,11 @@ internal fun VodMonoTimeline(
                 MonoProgressBar(
                     progress = played,
                     modifier = Modifier.fillMaxWidth(),
-                    height = if (focused) 6.dp else 3.dp,
+                    height = if (focused) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
                     alwaysLtr = true,
                     buffered = bufferedFrac,
                 )
-                VodWhiteThumb(played, focused)
+                CinemaTimelineThumb(played, focused)
                 if (focused) {
                     VodSeekPreview(
                         fraction = played,
@@ -169,9 +171,10 @@ private fun VodSeekPreview(fraction: Float, timestamp: String, artworkUrl: Strin
 }
 
 /**
- * Razor-thin strictly LTR cinema-red (`#E50914`) Live TV timeline:
- * - Elapsed time on left (`06:53`), red progress fill with white-ring thumb, and `Next: <programme>` at right.
- * - Catch-up/timeshift channels get a focusable red scrub bar with ticks, gaps, and scrub bubble.
+ * Slim strictly LTR cinema-white (`#F5F5F7`) Live TV timeline matching VOD & `MonoTrailerScreen`:
+ * - Elapsed time on left (`06:53`), crisp white progress fill with white thumb, and `Next: <programme>` at right.
+ * - Catch-up/timeshift channels get a focusable scrub bar with ticks, gaps, and scrub bubble.
+ * - The animated pulsing red live dot in the header remains the sole "on-air" color accent.
  */
 @Composable
 internal fun LiveMonoTimeline(
@@ -189,38 +192,36 @@ internal fun LiveMonoTimeline(
     val endCap = nextProg?.let { stringResource(R.string.player_next_up_inline, it.title) }
         ?: stringResource(R.string.player_live)
 
-    CompositionLocalProvider(LocalMonoColors provides LIVE_RED_MONO_COLORS) {
-        if (onScrubLive != null) {
-            LiveCatchupTimeline(
-                offsetSec = offsetSec ?: 0,
-                programmes = programmes,
-                liveEdgeMs = nowMs,
-                gaps = gaps,
-                onScrub = onScrubLive,
-                seekFocus = seekFocus,
-                startCap = elapsedCap,
-                endCap = endCap,
-            )
-        } else if (currentProg != null) {
-            val progress = programmeProgress(currentProg.startMs, currentProg.stopMs, nowMs)
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    TimelineCap(elapsedCap.orEmpty())
-                    Box(Modifier.weight(1f).height(20.dp), contentAlignment = Alignment.CenterStart) {
-                        MonoProgressBar(
-                            progress = progress,
-                            modifier = Modifier.fillMaxWidth(),
-                            height = 4.dp,
-                            alwaysLtr = true,
-                        )
-                        LiveWhiteRingThumb(progress, focused = false)
-                    }
-                    LiveNextCap(endCap)
+    if (onScrubLive != null) {
+        LiveCatchupTimeline(
+            offsetSec = offsetSec ?: 0,
+            programmes = programmes,
+            liveEdgeMs = nowMs,
+            gaps = gaps,
+            onScrub = onScrubLive,
+            seekFocus = seekFocus,
+            startCap = elapsedCap,
+            endCap = endCap,
+        )
+    } else if (currentProg != null) {
+        val progress = programmeProgress(currentProg.startMs, currentProg.stopMs, nowMs)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                TimelineCap(elapsedCap.orEmpty())
+                Box(Modifier.weight(1f).height(20.dp), contentAlignment = Alignment.CenterStart) {
+                    MonoProgressBar(
+                        progress = progress,
+                        modifier = Modifier.fillMaxWidth(),
+                        height = BAR_HEIGHT_RESTING,
+                        alwaysLtr = true,
+                    )
+                    CinemaTimelineThumb(progress, focused = false)
                 }
+                LiveNextCap(endCap)
             }
         }
     }
@@ -269,11 +270,11 @@ private fun LiveCatchupTimeline(
                 MonoProgressBar(
                     progress = frac,
                     modifier = Modifier.fillMaxWidth(),
-                    height = if (focused) 6.dp else 4.dp,
+                    height = if (focused) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
                     alwaysLtr = true,
                 )
                 LiveTimelineTicksAndGaps(ticks, gaps(), liveEdgeMs, focused)
-                LiveWhiteRingThumb(frac, focused)
+                CinemaTimelineThumb(frac, focused)
                 if (focused) {
                     LiveScrubBubble(frac, clock, liveEdgeMs, offsetSec, here)
                 }
@@ -295,7 +296,7 @@ private fun LiveTimelineTicksAndGaps(
             Box(
                 Modifier
                     .fillMaxWidth(((span.endFrac - span.startFrac) / span.endFrac).coerceIn(0f, 1f))
-                    .height(if (focused) 6.dp else 4.dp)
+                    .height(if (focused) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING)
                     .background(Color.Black.copy(alpha = 0.8f)),
             )
         }
@@ -346,30 +347,16 @@ private fun LiveScrubBubble(
 }
 
 @Composable
-private fun VodWhiteThumb(fraction: Float, focused: Boolean) {
-    val size = if (focused) THUMB_DOT_SIZE else 10.dp
+private fun CinemaTimelineThumb(fraction: Float, focused: Boolean) {
+    val size = if (focused) THUMB_FOCUSED_SIZE else THUMB_RESTING_SIZE
     Box(Modifier.fillMaxWidth()) {
         Box(
             Modifier
                 .placeAtFraction(fraction)
                 .size(size)
                 .clip(CircleShape)
-                .background(PlayerCinemaColors.VodTimelineFill),
-        )
-    }
-}
-
-@Composable
-private fun LiveWhiteRingThumb(fraction: Float, focused: Boolean) {
-    val size = if (focused) 15.dp else 12.dp
-    Box(Modifier.fillMaxWidth()) {
-        Box(
-            Modifier
-                .placeAtFraction(fraction)
-                .size(size)
-                .clip(CircleShape)
-                .background(PlayerCinemaColors.LiveTimelineRed)
-                .border(2.dp, PlayerCinemaColors.Ink, CircleShape),
+                .background(PlayerCinemaColors.VodTimelineFill)
+                .border(1.dp, THUMB_OUTLINE, CircleShape),
         )
     }
 }

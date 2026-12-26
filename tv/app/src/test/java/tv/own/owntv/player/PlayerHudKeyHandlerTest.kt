@@ -274,6 +274,107 @@ class PlayerHudKeyHandlerTest {
     }
 
     @Test
+    fun hiddenVodPhysicalLeftRightSeeksSilentlyWithoutWakingHudInLtrAndRtl() {
+        for (dir in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
+            val seeks = mutableListOf<Boolean>()
+            val hudWakeCalls = mutableListOf<Boolean>()
+            var focusSeekCalls = 0
+
+            assertTrue(
+                dispatchPreviewKey(
+                    input = PlayerHudKeyInput(Key.DirectionLeft, KeyEventType.KeyDown),
+                    layoutDirection = dir,
+                    controlsVisible = false,
+                    isLive = false,
+                    duration = 120_000L,
+                    onControlsVisibleChange = { hudWakeCalls += it },
+                    onSeekVod = { seeks += it },
+                    onFocusSeekOnShow = { focusSeekCalls++ },
+                ),
+            )
+            assertTrue(
+                dispatchPreviewKey(
+                    input = PlayerHudKeyInput(Key.DirectionRight, KeyEventType.KeyDown),
+                    layoutDirection = dir,
+                    controlsVisible = false,
+                    isLive = false,
+                    duration = 120_000L,
+                    onControlsVisibleChange = { hudWakeCalls += it },
+                    onSeekVod = { seeks += it },
+                    onFocusSeekOnShow = { focusSeekCalls++ },
+                ),
+            )
+            assertEquals("Physical Left then Right should seek back then forward ($dir)", listOf(true, false), seeks)
+            assertTrue("Silent VOD quick seek must NOT wake the main HUD ($dir)", hudWakeCalls.isEmpty())
+            assertEquals("Silent VOD quick seek must NOT focus seek bar ($dir)", 0, focusSeekCalls)
+        }
+    }
+
+    @Test
+    fun hiddenLiveCatchupLeftRightSeeksSilentlyWhileStandardLiveKeepsListShortcuts() {
+        val scrubs = mutableListOf<Int>()
+        val hudWakeCalls = mutableListOf<Boolean>()
+        var channelListOpens = 0
+        var historyOpens = 0
+
+        // Live TV with catch-up seek enabled: physical Left/Right seek ±10s silently without waking HUD.
+        assertTrue(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionLeft, KeyEventType.KeyDown),
+                controlsVisible = false,
+                isLive = true,
+                liveLeftRightRewinds = true,
+                onScrubLive = { scrubs += it },
+                onControlsVisibleChange = { hudWakeCalls += it },
+                onOpenChannelList = { channelListOpens++ },
+                onOpenHistoryList = { historyOpens++ },
+            ),
+        )
+        assertTrue(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionRight, KeyEventType.KeyDown),
+                controlsVisible = false,
+                isLive = true,
+                liveLeftRightRewinds = true,
+                onScrubLive = { scrubs += it },
+                onControlsVisibleChange = { hudWakeCalls += it },
+                onOpenChannelList = { channelListOpens++ },
+                onOpenHistoryList = { historyOpens++ },
+            ),
+        )
+        assertEquals(listOf(QUICK_SEEK_SECONDS, -QUICK_SEEK_SECONDS), scrubs)
+        assertTrue(hudWakeCalls.isEmpty())
+        assertEquals(0, channelListOpens)
+        assertEquals(0, historyOpens)
+
+        // Standard Live TV (liveLeftRightRewinds = false): keeps Channel List / History shortcuts intact (incl. RTL).
+        assertTrue(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionRight, KeyEventType.KeyDown),
+                layoutDirection = LayoutDirection.Rtl,
+                controlsVisible = false,
+                isLive = true,
+                liveLeftRightRewinds = false,
+                onOpenChannelList = { channelListOpens++ },
+                onOpenHistoryList = { historyOpens++ },
+            ),
+        )
+        assertTrue(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionLeft, KeyEventType.KeyDown),
+                layoutDirection = LayoutDirection.Rtl,
+                controlsVisible = false,
+                isLive = true,
+                liveLeftRightRewinds = false,
+                onOpenChannelList = { channelListOpens++ },
+                onOpenHistoryList = { historyOpens++ },
+            ),
+        )
+        assertEquals(1, channelListOpens)
+        assertEquals(1, historyOpens)
+    }
+
+    @Test
     fun nextNoticeDismissesOnAnyKeyDownBeforeDigitsOrChannelKeys() {
         var dismissed = 0
         var zapped = 0

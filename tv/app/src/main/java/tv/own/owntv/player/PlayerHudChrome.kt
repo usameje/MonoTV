@@ -92,8 +92,9 @@ internal data class HudControlsModel(
 )
 
 /**
- * Draws the unified Prime Video Cinema HUD for both VOD and Live TV.
- * Center of the video stays 100% unobstructed; bottom edge peeks `Episodes` or `On now` cards when available.
+ * Draws the unified Cinema HUD for both VOD and Live TV.
+ * Center of the video stays 100% unobstructed; bottom shows a slim white timeline, circular action
+ * buttons, and a subtle low-profile shelf affordance cue (`⌄ Episodes` / `⌄ On now`) when available.
  */
 @Composable
 internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
@@ -103,7 +104,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     val watchingMs = model.watchingWallMs?.invoke()
     val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
     val spacing = MonoThemeTokens.spacing
-    val hasPeek = if (model.isLive) model.liveChannels.size > 1 else model.episodes.isNotEmpty()
+    val hasShelf = if (model.isLive) model.liveChannels.size > 1 else model.episodes.isNotEmpty()
     val channelName = cleanHudTitle(model.opening?.name ?: meta.title)
     val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
 
@@ -127,29 +128,24 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
         )
     }
 
-    HudBottomScrim(tall = hasPeek)
+    HudBottomScrim()
     Column(
-        modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(),
+        modifier = Modifier
+            .align(Alignment.BottomStart)
+            .fillMaxWidth()
+            .padding(
+                start = spacing.tvSafeHorizontal,
+                end = spacing.tvSafeHorizontal,
+                bottom = if (hasShelf) 22.dp else spacing.tvSafeVertical,
+            ),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = spacing.tvSafeHorizontal,
-                    end = spacing.tvSafeHorizontal,
-                    bottom = if (hasPeek) 2.dp else spacing.tvSafeVertical,
-                ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            HudTimelineBlock(model, meta, activeEpg)
-            HudActionRowBlock(model)
-        }
-        if (hasPeek) {
-            HudBottomPeekStrip(
+        HudTimelineBlock(model, meta, activeEpg)
+        HudActionRowBlock(model)
+        if (hasShelf && model.onOpenShelf != null) {
+            HudShelfAffordanceCue(
                 isLive = model.isLive,
-                episodes = model.episodes,
-                liveChannels = model.liveChannels,
+                onClick = model.onOpenShelf,
             )
         }
     }
@@ -203,16 +199,16 @@ private fun BoxScope.HudTopScrim(compact: Boolean = false) {
 }
 
 @Composable
-private fun BoxScope.HudBottomScrim(tall: Boolean) {
+private fun BoxScope.HudBottomScrim() {
     Box(
         Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
-            .height(if (tall) 290.dp else 240.dp)
+            .height(215.dp)
             .background(
                 Brush.verticalGradient(
                     0.0f to Color.Transparent,
-                    0.35f to PlayerCinemaColors.ScrimSoft,
+                    0.40f to PlayerCinemaColors.ScrimSoft,
                     1.0f to PlayerCinemaColors.ScrimDeep,
                 ),
             ),

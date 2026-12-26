@@ -37,14 +37,18 @@ internal object PlayerCinemaColors {
     val ScrimMid = Color(0xCC000000)
     val ScrimDeep = Color(0xEB000000)
 
-    /** Timeline accents: crisp white on VOD, cinema red on Live TV. */
+    /** Subtle dark translucent circular button fill + 1dp hairline border matching trailer chrome. */
+    val ActionCircleFill = Color(0x8A14171F)
+    val ActionCircleBorder = Color(0x38FFFFFF)
+
+    /** Unified slim cinema white timeline fill + whisper-subtle spinner track. */
     val VodTimelineFill = Color(0xFFF5F5F7)
-    val LiveTimelineRed = Color(0xFFE50914)
     val TimelineTrack = Color(0x4DFFFFFF)
     val TimelineBuffered = Color(0x80FFFFFF)
+    val SpinnerTrack = Color(0x26FFFFFF)
 
-    val OnNowPillBg = Color(0xFFF5F5F7)
-    val OnNowPillInk = Color(0xFF0E1015)
+    /** Sole live "on-air" accent used by the pulsing live dot and active live/record indicators. */
+    val LivePulseRed = Color(0xFFE50914)
     val BehindAmber = Color(0xFFE8A33D)
     val Error = Color(0xFFFF8A7A)
 
