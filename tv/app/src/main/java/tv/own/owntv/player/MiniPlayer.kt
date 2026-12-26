@@ -211,7 +211,7 @@ private fun MiniBtn(
         focusStyle = if (lead) StageFocus.FILLED else StageFocus.FX,
         // Play is the one accent circle; everything else is a small dark tile.
         idle = Modifier.background(if (lead) accent else hudInk.copy(alpha = 0.10f), CircleShape),
-        accent = hudFocus(ring = if (lead) hudInk else accent),
+        accent = tv.own.owntv.ui.theme.StageAccent(hudAccent, hudOnAccent, if (lead) hudInk else accent),
         contentAlignment = Alignment.Center,
     ) { focusedTile ->
         OwnTVIcon(
