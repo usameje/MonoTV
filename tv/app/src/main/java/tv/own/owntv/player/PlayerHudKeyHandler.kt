@@ -36,6 +36,7 @@ internal data class PlayerHudKeyInput(
 internal class PlayerHudKeyState {
     var shortcutKeyCode: Int = android.view.KeyEvent.KEYCODE_UNKNOWN
     var shortcutPressedAt: Long = 0L
+    var consumeZapPeekBackUp: Boolean = false
     val okPress = PlayerOkPressTracker()
 }
 
@@ -181,6 +182,7 @@ internal fun handlePlayerHudPreviewKey(
     onCommitVodScrub: () -> Unit = {},
     onCancelVodScrub: () -> Unit = {},
     zapPeekVisible: Boolean = false,
+    onDismissZapPeek: () -> Unit = {},
 ): Boolean {
     val digitsActive = directTune.digitsActive
     val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
@@ -224,9 +226,38 @@ internal fun handlePlayerHudPreviewKey(
         }
         return true
     }
-    // During a bottom-only Live TV zap peek, OK / Up / Down smoothly expand the full bottom Live HUD.
+    // Live TV D-pad Up/Down zap directly whenever the full HUD is not open (hidden OR zap peek),
+    // matching CH+/CH- (including key repeats and KeyUp swallow) with zero full-HUD expansion.
+    if ((isLive || zapPeekVisible) && !controlsVisible && !inert && dialog == HudDialog.NONE &&
+        !digitsActive && liveFailure == null &&
+        (input.key == Key.DirectionUp || input.key == Key.DirectionDown)
+    ) {
+        if (canZap && input.type == KeyEventType.KeyDown) {
+            onZap(zapDirection(up = input.key == Key.DirectionUp, remoteOptions))
+        }
+        return canZap || zapPeekVisible
+    }
+    // During a bottom-only Live TV zap peek, Back dismisses immediately without exiting the player,
+    // and only OK expands the full bottom Live HUD.
+    if (input.key == Key.Back || input.key == Key.Escape) {
+        if (keyState.consumeZapPeekBackUp) {
+            if (input.type == KeyEventType.KeyUp) {
+                keyState.consumeZapPeekBackUp = false
+                return true
+            }
+            if (input.type == KeyEventType.KeyDown && input.repeatCount > 0) return true
+        }
+        if (input.type == KeyEventType.KeyDown) {
+            keyState.consumeZapPeekBackUp = false
+            if (zapPeekVisible && !inert && dialog == HudDialog.NONE && !digitsActive && liveFailure == null) {
+                keyState.consumeZapPeekBackUp = true
+                onDismissZapPeek()
+                return true
+            }
+        }
+    }
     if (zapPeekVisible && !inert && dialog == HudDialog.NONE && !digitsActive && liveFailure == null &&
-        (isPlayerOkKey(input.key) || input.key == Key.DirectionUp || input.key == Key.DirectionDown)
+        isPlayerOkKey(input.key)
     ) {
         if (input.type == KeyEventType.KeyDown) onControlsVisibleChange(true)
         return true
@@ -397,6 +428,7 @@ internal fun Modifier.playerHudKeys(
     onCommitVodScrub: () -> Unit = {},
     onCancelVodScrub: () -> Unit = {},
     zapPeekVisible: Boolean = false,
+    onDismissZapPeek: () -> Unit = {},
 ): Modifier {
     val remoteShortcuts = LocalRemoteShortcuts.current
     val keyState = remember { PlayerHudKeyState() }
@@ -445,6 +477,7 @@ internal fun Modifier.playerHudKeys(
             onCommitVodScrub = onCommitVodScrub,
             onCancelVodScrub = onCancelVodScrub,
             zapPeekVisible = zapPeekVisible,
+            onDismissZapPeek = onDismissZapPeek,
         )
     }
 }

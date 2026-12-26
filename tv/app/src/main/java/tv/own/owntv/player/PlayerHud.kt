@@ -50,20 +50,8 @@ import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 internal enum class HudDialog {
-    NONE,
-    AUDIO,
-    SUBS,
-    SUBTITLE_STYLE,
-    TIMING_SYNC,
-    ADD_SUBS,
-    MORE,
-    SPEED,
-    ZOOM,
-    QUALITY,
-    VOLUME,
-    JUMP_BACK,
-    SLEEP_TIMER,
-    SOURCES,
+    NONE, AUDIO, SUBS, SUBTITLE_STYLE, TIMING_SYNC, ADD_SUBS, MORE,
+    SPEED, ZOOM, QUALITY, VOLUME, JUMP_BACK, SLEEP_TIMER, SOURCES,
 }
 
 /**
@@ -164,7 +152,8 @@ fun PlayerHud(
     val speed by player.speed.collectAsStateWithLifecycle()
     val currentMeta by player.currentMeta.collectAsStateWithLifecycle()
     val isLive = player.isLiveContent
-    val liveFailure = rememberLiveFailure(isLive || isLiveChannel, error, errorInfo?.reason)
+    val isLiveSession = isLive || isLiveChannel
+    val liveFailure = rememberLiveFailure(isLiveSession, error, errorInfo?.reason)
 
     val nextUp by player.nextUp.collectAsStateWithLifecycle()
     val stopsAtItemEnd by player.stopsAtItemEnd.collectAsStateWithLifecycle()
@@ -255,6 +244,7 @@ fun PlayerHud(
     )
     val zap: (Int) -> Unit = { d ->
         directTune.cancel()
+        if (!forceShow) controlsVisible = false
         (if (d < 0) onChannelUp else onChannelDown)?.invoke()
         channelFlash++
     }
@@ -348,7 +338,9 @@ fun PlayerHud(
     } else null
 
     val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
-    val zapPeekVisible = shouldShowLiveZapPeek(isLive, showFlash, tuned != null, controlsVisible, menuOrShelfOpen, error != null, liveFailure != null)
+    val zapPeekVisible = shouldShowLiveZapPeek(isLiveSession, showFlash, tuned != null, controlsVisible, menuOrShelfOpen, error != null, liveFailure != null)
+    val dismissZapPeek: () -> Unit = { showFlash = false; if (directTune.tuneOsd is TuneOsd.Tuned) directTune.tuneOsd = null }
+    BackHandler(enabled = zapPeekVisible && !directTune.digitsActive, onBack = dismissZapPeek)
 
     // Strict LTR layout geometry across the entire player HUD, shelves, bars, and panels;
     // Arabic/RTL text shapes naturally inside MonoText via TextDirection.Content.
@@ -370,7 +362,7 @@ fun PlayerHud(
                     showSkipPill = showSkipPill,
                     liveFailure = liveFailure,
                     hasError = error != null,
-                    isLive = isLive,
+                    isLive = isLiveSession,
                     duration = duration,
                     canZap = canZap,
                     hasDirectTune = onTuneToNumber != null,
@@ -401,6 +393,7 @@ fun PlayerHud(
                     onCommitVodScrub = { vodScrub.commit() },
                     onCancelVodScrub = { vodScrub.cancel() },
                     zapPeekVisible = zapPeekVisible,
+                    onDismissZapPeek = dismissZapPeek,
                 ),
         ) {
             if (!controlsVisible && !showNextCard && !menuOrShelfOpen) {
@@ -410,7 +403,7 @@ fun PlayerHud(
                         .focusRequester(catchFocus)
                         .focusable(enabled = !failureButton)
                         .onKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key != Key.Back) {
+                            if (e.type == KeyEventType.KeyDown && e.key != Key.Back && !zapPeekVisible) {
                                 controlsVisible = liveFailure == null
                                 true
                             } else false

@@ -431,57 +431,61 @@ class PlayerHudLiveBottomAndLtrTest {
     }
 
     @Test
-    fun zapPeek_okUpDownExpandFullHudWhileChannelKeysContinueZapping() {
-        for (key in listOf(Key.DirectionCenter, Key.DirectionUp, Key.DirectionDown)) {
-            val hudCalls = mutableListOf<Boolean>()
-            val zaps = mutableListOf<Int>()
-            assertTrue(dispatchZapPeekKey(key, onZap = { zaps += it }, onHud = { hudCalls += it }))
-            assertEquals("Pressing $key during zap peek must expand full HUD", listOf(true), hudCalls)
-            assertTrue("Pressing $key during zap peek must not zap again", zaps.isEmpty())
-        }
-        val chZaps = mutableListOf<Int>()
+    fun zapPeek_upDownAndRapidZapStayInPeekWhileOnlyOkExpandsAndBackDismisses() {
+        val keyState = PlayerHudKeyState()
+        val zaps = mutableListOf<Int>()
         val hudCalls = mutableListOf<Boolean>()
-        assertTrue(dispatchZapPeekKey(Key.ChannelUp, onZap = { chZaps += it }, onHud = { hudCalls += it }))
-        assertEquals(listOf(1), chZaps)
+        var dismissed = 0
+
+        // Up / Down during zap peek zap channels and never expand the full HUD (KeyUp swallowed).
+        assertTrue(dispatchZapPeekKey(Key.DirectionUp, keyState = keyState, onZap = { zaps += it }, onHud = { hudCalls += it }))
+        assertTrue(dispatchZapPeekKey(Key.DirectionUp, type = KeyEventType.KeyUp, keyState = keyState, onZap = { zaps += it }, onHud = { hudCalls += it }))
+        assertTrue(dispatchZapPeekKey(Key.DirectionDown, keyState = keyState, onZap = { zaps += it }, onHud = { hudCalls += it }))
+        assertEquals(listOf(1, -1), zaps)
+        assertTrue("Up/Down during zap peek must never expand full HUD", hudCalls.isEmpty())
+
+        // Rapid consecutive Up / Down / CH+ / CH- (including repeats) stay strictly in zap peek.
+        val burst = listOf(Key.DirectionUp to 0, Key.DirectionUp to 1, Key.ChannelUp to 0, Key.DirectionDown to 0, Key.DirectionDown to 2, Key.ChannelDown to 0)
+        for ((k, rep) in burst) {
+            assertTrue(dispatchZapPeekKey(k, repeatCount = rep, keyState = keyState, onZap = { zaps += it }, onHud = { hudCalls += it }))
+        }
+        assertEquals(listOf(1, -1, 1, 1, 1, -1, -1, -1), zaps)
+        assertTrue("Rapid zap burst must never catch or open full HUD", hudCalls.isEmpty())
+
+        // Back dismisses zap peek immediately (swallowing matching KeyUp) without expanding full HUD.
+        assertTrue(dispatchZapPeekKey(Key.Back, keyState = keyState, onHud = { hudCalls += it }, onDismiss = { dismissed++ }))
+        assertTrue(dispatchZapPeekKey(Key.Back, type = KeyEventType.KeyUp, zapPeek = false, keyState = keyState, onHud = { hudCalls += it }, onDismiss = { dismissed++ }))
+        assertEquals(1, dismissed)
         assertTrue(hudCalls.isEmpty())
+
+        // Only OK expands the full bottom HUD from zap peek.
+        assertTrue(dispatchZapPeekKey(Key.DirectionCenter, keyState = keyState, onZap = { zaps += it }, onHud = { hudCalls += it }))
+        assertEquals(listOf(true), hudCalls)
+        assertEquals(8, zaps.size)
     }
 
-    private fun dispatchZapPeekKey(key: Key, onZap: (Int) -> Unit, onHud: (Boolean) -> Unit): Boolean =
-        handlePlayerHudPreviewKey(
-            input = PlayerHudKeyInput(key, KeyEventType.KeyDown),
-            keyState = PlayerHudKeyState(),
-            directTune = DirectTuneState(),
-            remoteShortcuts = RemoteShortcutEnvironment(),
-            remoteOptions = PlayerRemoteOptions(),
-            layoutDirection = LayoutDirection.Ltr,
-            controlsVisible = false,
-            inert = false,
-            dialog = HudDialog.NONE,
-            showNextNotice = false,
-            showNextCard = false,
-            showSkipPill = false,
-            liveFailure = null,
-            hasError = false,
-            isLive = true,
-            duration = 0L,
-            canZap = true,
-            hasDirectTune = false,
-            liveLeftRightRewinds = false,
-            onDismissNextNotice = {},
-            onZap = onZap,
-            onOpenDialog = {},
-            onToggleInfo = {},
-            onControlsVisibleChange = onHud,
-            onChannelFlash = {},
-            onOpenChannelList = null,
-            onOpenHistoryList = null,
-            onScrubLive = null,
-            onSeekVod = {},
-            onFocusSeekOnShow = {},
-            onToastOk = null,
-            onWake = {},
-            zapPeekVisible = true,
-        )
+    private fun dispatchZapPeekKey(
+        key: Key,
+        type: KeyEventType = KeyEventType.KeyDown,
+        repeatCount: Int = 0,
+        zapPeek: Boolean = true,
+        keyState: PlayerHudKeyState = PlayerHudKeyState(),
+        onZap: (Int) -> Unit = {},
+        onHud: (Boolean) -> Unit = {},
+        onDismiss: () -> Unit = {},
+    ): Boolean = handlePlayerHudPreviewKey(
+        input = PlayerHudKeyInput(key, type, repeatCount = repeatCount),
+        keyState = keyState, directTune = DirectTuneState(),
+        remoteShortcuts = RemoteShortcutEnvironment(), remoteOptions = PlayerRemoteOptions(),
+        layoutDirection = LayoutDirection.Ltr, controlsVisible = false, inert = false,
+        dialog = HudDialog.NONE, showNextNotice = false, showNextCard = false, showSkipPill = false,
+        liveFailure = null, hasError = false, isLive = true, duration = 0L, canZap = true,
+        hasDirectTune = false, liveLeftRightRewinds = false, onDismissNextNotice = {},
+        onZap = onZap, onOpenDialog = {}, onToggleInfo = {}, onControlsVisibleChange = onHud,
+        onChannelFlash = {}, onOpenChannelList = null, onOpenHistoryList = null,
+        onScrubLive = null, onSeekVod = {}, onFocusSeekOnShow = {}, onToastOk = null,
+        onWake = {}, zapPeekVisible = zapPeek, onDismissZapPeek = onDismiss,
+    )
 
     private fun liveModel(engine: PlaybackEngine, epgFlow: StateFlow<EpgNowNext?>): HudControlsModel = HudControlsModel(
         player = engine,
