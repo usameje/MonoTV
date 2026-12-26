@@ -35,6 +35,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -55,6 +57,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -91,6 +94,7 @@ data class HudLiveChannelItem(
 private val EPISODE_CARD_WIDTH = 216.dp
 private val EPISODE_CARD_HEIGHT = 122.dp
 private val EPISODE_PLAY_BADGE_SIZE = 32.dp
+private val EPISODE_PROGRESS_BOTTOM_INSET = 10.dp
 private val CARD_GAP = 14.dp
 
 /**
@@ -449,6 +453,7 @@ private fun EpisodeCardArt(
 ) {
     val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.medium
+    val progress = item.progressFraction?.takeIf { it > 0f }
     Box(
         modifier = modifier
             .clip(shape)
@@ -469,31 +474,58 @@ private fun EpisodeCardArt(
                 modifier = Modifier.align(Alignment.Center).size(28.dp),
             )
         }
-        if (item.playing) {
+        if (progress != null) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 10.dp, bottom = 10.dp)
-                    .size(EPISODE_PLAY_BADGE_SIZE)
-                    .clip(CircleShape)
-                    .background(palette.thumbnailPlayBadgeFill),
-                contentAlignment = Alignment.Center,
-            ) {
-                OwnTVIcon(
-                    OwnTVIcon.PLAY,
-                    tint = palette.ink,
-                    filled = true,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
-        item.progressFraction?.takeIf { it > 0.01f }?.let { frac ->
-            MonoProgressBar(
-                progress = frac,
-                height = 3.dp,
-                alwaysLtr = true,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.62f to Color.Transparent,
+                            0.88f to palette.scrimBase.copy(alpha = 0.55f),
+                            1.00f to palette.scrimBase.copy(alpha = 0.72f),
+                        ),
+                    ),
             )
         }
+        if (item.playing) {
+            EpisodePlayBadge(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 10.dp, bottom = if (progress != null) 20.dp else 10.dp),
+            )
+        }
+        if (progress != null) {
+            MonoProgressBar(
+                progress = progress,
+                height = 3.dp,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(
+                        start = CardSizes.liveCardSidePadding,
+                        end = CardSizes.liveCardSidePadding,
+                        bottom = EPISODE_PROGRESS_BOTTOM_INSET,
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EpisodePlayBadge(modifier: Modifier = Modifier) {
+    val palette = PlayerHudTheme.palette
+    Box(
+        modifier = modifier
+            .size(EPISODE_PLAY_BADGE_SIZE)
+            .clip(CircleShape)
+            .background(palette.thumbnailPlayBadgeFill),
+        contentAlignment = Alignment.Center,
+    ) {
+        OwnTVIcon(
+            OwnTVIcon.PLAY,
+            tint = palette.ink,
+            filled = true,
+            modifier = Modifier.size(16.dp),
+        )
     }
 }

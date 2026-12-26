@@ -78,9 +78,16 @@ internal fun rememberHudEpisodes(
     }
 }
 
-private fun episodeProgressFraction(p: PlaybackProgressEntity?): Float? {
-    if (p == null || p.durationMs <= 0L) return null
+internal fun episodeProgressFraction(p: PlaybackProgressEntity?): Float? {
+    if (p == null || p.durationMs <= 0L || p.positionMs <= 0L) return null
     return (p.positionMs.toFloat() / p.durationMs).coerceIn(0f, 1f)
+}
+
+/** Progress fraction in `[0f, 1f)` while [entry] is actively airing at [nowMs], else `null`. */
+internal fun activeLiveProgrammeProgress(entry: XtEpgEntry?, nowMs: Long): Float? {
+    if (entry == null || entry.stopMs <= entry.startMs) return null
+    if (nowMs !in entry.startMs until entry.stopMs) return null
+    return programmeProgress(entry.startMs, entry.stopMs, nowMs)
 }
 
 /**
@@ -108,11 +115,13 @@ internal fun rememberHudLiveChannels(
     return remember(channels, playingId, nowPlaying, nowProgrammes, playingNowNext, names, nowMs) {
         val byId = channels.associateBy { it.id }
         val items = channels.map { ch ->
-            val entry = nowProgrammes[ch.id]
-                ?: playingNowNext?.now?.takeIf { ch.id == playingId }
-            val rawTitle = nowPlaying[ch.id] ?: entry?.title
+            val liveNow = playingNowNext?.now?.takeIf { ch.id == playingId }
+            val entry = liveNow?.takeIf { activeLiveProgrammeProgress(it, nowMs) != null }
+                ?: nowProgrammes[ch.id]
+                ?: liveNow
+            val rawTitle = entry?.title ?: nowPlaying[ch.id]
             val progTitle = rawTitle?.let(::cleanEpgProgrammeTitle)?.takeIf { it.isNotBlank() }
-            val progFrac = entry?.takeIf { it.stopMs > it.startMs }?.let { programmeProgress(it.startMs, it.stopMs, nowMs) }
+            val progFrac = activeLiveProgrammeProgress(entry, nowMs)
             HudLiveChannelItem(
                 id = ch.id,
                 name = names.of(ch).name,
