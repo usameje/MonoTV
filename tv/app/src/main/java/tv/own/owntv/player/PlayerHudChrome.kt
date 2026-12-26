@@ -1,6 +1,7 @@
 package tv.own.owntv.player
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,9 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -145,7 +149,12 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
         }
     }
 
-    HudBottomScrim(compact = model.scrubbingVod)
+    val actionRowAlpha by animateFloatAsState(
+        targetValue = if (model.scrubbingVod) 0f else 1f,
+        animationSpec = tween(150),
+    )
+
+    HudBottomScrim(subtle = model.scrubbingVod)
     // Media playback controls (timeline, transport/action bar, and shelf cue) remain strictly LTR
     // in every locale (including RTL Arabic) so Play/Pause stays anchored on the physical left
     // directly under elapsed time while Arabic labels keep natural RTL shaping via TextDirection.Content.
@@ -157,24 +166,26 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
                 .padding(
                     start = spacing.tvSafeHorizontal,
                     end = spacing.tvSafeHorizontal,
-                    bottom = if (hasShelf && !model.scrubbingVod) 22.dp else spacing.tvSafeVertical,
+                    bottom = if (hasShelf) 22.dp else spacing.tvSafeVertical,
                 ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HudTimelineBlock(model, activeEpg)
-            AnimatedVisibility(
-                visible = !model.scrubbingVod,
-                enter = fadeIn(tween(150)),
-                exit = fadeOut(tween(150)),
+            // Keep the action row + shelf cue layout space reserved during active VOD scrubbing so
+            // the timeline stays at the exact same vertical height (clear of burned-in subtitles).
+            Column(
+                modifier = Modifier
+                    .graphicsLayer { alpha = actionRowAlpha }
+                    .focusProperties { canFocus = !model.scrubbingVod }
+                    .then(if (model.scrubbingVod) Modifier.clearAndSetSemantics {} else Modifier),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HudActionRowBlock(model)
-                    if (hasShelf && model.onOpenShelf != null) {
-                        HudShelfAffordanceCue(
-                            isLive = model.isLive,
-                            onClick = model.onOpenShelf,
-                        )
-                    }
+                HudActionRowBlock(model)
+                if (hasShelf && model.onOpenShelf != null) {
+                    HudShelfAffordanceCue(
+                        isLive = model.isLive,
+                        onClick = model.onOpenShelf,
+                    )
                 }
             }
         }
@@ -225,13 +236,18 @@ private fun BoxScope.HudTopScrim(compact: Boolean = false) {
 }
 
 @Composable
-private fun BoxScope.HudBottomScrim(compact: Boolean = false) {
+private fun BoxScope.HudBottomScrim(subtle: Boolean = false) {
     val palette = PlayerHudTheme.palette
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (subtle) 0.78f else 1f,
+        animationSpec = tween(150),
+    )
     Box(
         Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
-            .height(if (compact) 124.dp else 215.dp)
+            .height(215.dp)
+            .graphicsLayer { alpha = scrimAlpha }
             .background(bottomHudScrimBrush(palette)),
     )
 }

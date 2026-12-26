@@ -11,8 +11,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -211,16 +214,191 @@ class VodScrubUiTest {
         // Resting HUD shows top header and Play/Pause button.
         rule.onNodeWithText("Interstellar").assertIsDisplayed()
         rule.onNodeWithContentDescription(pauseDesc).assertIsDisplayed()
+        val timelineMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
+        val fullHudTimelineBounds = rule.onNode(timelineMatcher).getUnclippedBoundsInRoot()
 
-        // Actively scrubbing clears top header & action buttons, leaving timeline + 55:22 timestamp pill.
+        // Actively scrubbing clears top header & action buttons, leaving timeline + 55:22 timestamp pill
+        // at the EXACT same vertical height (zero downward drop onto burned-in subtitles).
         scrubbing = true
         rule.waitForIdle()
         rule.onNodeWithText("Interstellar").assertDoesNotExist()
         rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
+        val scrubTimelineBounds = rule.onNode(timelineMatcher).getUnclippedBoundsInRoot()
+        assertEquals(fullHudTimelineBounds.top, scrubTimelineBounds.top)
+        assertEquals(fullHudTimelineBounds.bottom, scrubTimelineBounds.bottom)
         val timeNodes = rule.onAllNodes(hasText("55:22", substring = true))
         timeNodes.assertCountEquals(2) // left cap + floating timestamp pill above thumb
         timeNodes[0].assertIsDisplayed()
         timeNodes[1].assertIsDisplayed()
+    }
+
+    @Test
+    fun hiddenHudScrubCommitAndCancelReturnStraightToHiddenHudWithoutFlashingChrome() {
+        val engine = RecordingEngine(isLiveContent = false)
+        var controlsVisible by mutableStateOf(false)
+        var wakeTicks = 0
+        val scrub = VodScrubState(
+            player = engine,
+            onFinished = { keepHud ->
+                if (keepHud) wakeTicks++ else controlsVisible = false
+            },
+        )
+        var pauseDesc = ""
+        val playFocus = FocusRequester()
+        val seekFocus = FocusRequester()
+        val skipFocus = FocusRequester()
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    pauseDesc = stringResource(R.string.player_pause)
+                    Box(Modifier.fillMaxSize()) {
+                        if (controlsVisible) {
+                            HudControlsLayer(
+                                HudControlsModel(
+                                    player = engine,
+                                    isLive = false,
+                                    isPlaying = true,
+                                    position = { 600_000L },
+                                    duration = 5_400_000L,
+                                    nav = NavState(hasPrev = false, hasNext = false),
+                                    specs = listOf("4K"),
+                                    opening = null,
+                                    timeshiftOffset = { null },
+                                    watchingWallMs = null,
+                                    liveProgrammes = emptyList(),
+                                    liveGaps = { emptyList() },
+                                    liveNowNextFlow = null,
+                                    archiveNowNextFlow = null,
+                                    matchLine = null,
+                                    playFocus = playFocus,
+                                    seekFocus = seekFocus,
+                                    skipFocus = skipFocus,
+                                    showSkipPill = false,
+                                    recordingThis = false,
+                                    catchupOpensArchive = false,
+                                    episodes = listOf(
+                                        HudEpisodeItem(
+                                            id = 1L,
+                                            seasonNumber = 1,
+                                            episodeNumber = 1,
+                                            title = "Pilot",
+                                            artworkUrl = null,
+                                            progressFraction = 0.2f,
+                                            playing = true,
+                                        ),
+                                    ),
+                                    liveChannels = emptyList(),
+                                    onOpenGuideOrArchive = null,
+                                    onGoToLive = null,
+                                    onScrubLive = null,
+                                    onRecordThis = null,
+                                    onMultiview = null,
+                                    onOpenDialog = {},
+                                    onOpenShelf = {},
+                                    scrubbingVod = scrub.active,
+                                    scrubPositionMs = scrub.previewPositionMs,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        fun dispatch(key: Key) = handlePlayerHudPreviewKey(
+            input = PlayerHudKeyInput(key, KeyEventType.KeyDown),
+            keyState = PlayerHudKeyState(),
+            directTune = DirectTuneState(),
+            remoteShortcuts = RemoteShortcutEnvironment(),
+            remoteOptions = PlayerRemoteOptions(),
+            layoutDirection = LayoutDirection.Ltr,
+            controlsVisible = controlsVisible,
+            inert = false,
+            dialog = HudDialog.NONE,
+            showNextNotice = false,
+            showNextCard = false,
+            showSkipPill = false,
+            liveFailure = null,
+            hasError = false,
+            isLive = false,
+            duration = 5_400_000L,
+            canZap = false,
+            hasDirectTune = false,
+            liveLeftRightRewinds = false,
+            onDismissNextNotice = {},
+            onZap = {},
+            onOpenDialog = {},
+            onToggleInfo = {},
+            onControlsVisibleChange = { controlsVisible = it },
+            onChannelFlash = {},
+            onOpenChannelList = null,
+            onOpenHistoryList = null,
+            onScrubLive = null,
+            onSeekVod = {},
+            onFocusSeekOnShow = {},
+            onToastOk = null,
+            onWake = { wakeTicks++ },
+            isScrubbingVod = scrub.active,
+            onStepVodScrub = { fwd, rep ->
+                scrub.stepFromKey(fwd, rep, 10_000L, 600_000L, 5_400_000L, controlsVisible)
+            },
+            onCommitVodScrub = { scrub.commit() },
+            onCancelVodScrub = { scrub.cancel() },
+        )
+
+        // 1. Start scrub from hidden HUD -> timeline appears, header/action bar stay hidden.
+        assertTrue(dispatch(Key.MediaFastForward))
+        assertTrue(scrub.active)
+        assertFalse(scrub.startedWithHudVisible)
+        assertTrue(controlsVisible)
+        rule.waitForIdle()
+        rule.onNodeWithText("Interstellar").assertDoesNotExist()
+        rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
+
+        // Commit via OK -> returns straight to hidden HUD without flashing header/action bar.
+        assertTrue(dispatch(Key.DirectionCenter))
+        assertFalse(scrub.active)
+        assertFalse(controlsVisible)
+        assertEquals(0, wakeTicks)
+        rule.waitForIdle()
+        rule.onNodeWithText("Interstellar").assertDoesNotExist()
+        rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
+
+        // 2. Start scrub from hidden HUD and cancel via Back -> also returns straight to hidden HUD.
+        assertTrue(dispatch(Key.MediaRewind))
+        assertTrue(scrub.active)
+        assertFalse(scrub.startedWithHudVisible)
+        assertTrue(dispatch(Key.Back))
+        assertFalse(scrub.active)
+        assertFalse(controlsVisible)
+        assertEquals(0, wakeTicks)
+        rule.waitForIdle()
+        rule.onNodeWithText("Interstellar").assertDoesNotExist()
+        rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
+
+        // 3. Start scrub while HUD is visible -> timeline keeps exact y bounds with shelf cue,
+        // and committing returns to visible HUD + resets auto-hide timer.
+        controlsVisible = true
+        rule.waitForIdle()
+        val timelineMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
+        val visibleBoundsWithShelf = rule.onNode(timelineMatcher).getUnclippedBoundsInRoot()
+
+        assertTrue(dispatch(Key.MediaFastForward))
+        assertTrue(scrub.active)
+        assertTrue(scrub.startedWithHudVisible)
+        rule.waitForIdle()
+        val scrubBoundsWithShelf = rule.onNode(timelineMatcher).getUnclippedBoundsInRoot()
+        assertEquals(visibleBoundsWithShelf.top, scrubBoundsWithShelf.top)
+        assertEquals(visibleBoundsWithShelf.bottom, scrubBoundsWithShelf.bottom)
+
+        assertTrue(dispatch(Key.DirectionCenter))
+        assertFalse(scrub.active)
+        assertTrue(controlsVisible)
+        assertEquals(1, wakeTicks)
+        rule.waitForIdle()
+        rule.onNodeWithText("Interstellar").assertIsDisplayed()
+        rule.onNodeWithContentDescription(pauseDesc).assertIsDisplayed()
     }
 
     @Test

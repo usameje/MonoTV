@@ -277,8 +277,8 @@ internal fun handlePlayerHudPreviewKey(
         canZap && input.key == Key.MediaPrevious -> { onZap(-1); true }
         !inert && dialog == HudDialog.NONE && !hasError && !isLive && duration > 0L &&
             (isVodScrubBackwardKey(input.key) || isVodScrubForwardKey(input.key)) -> {
-            onControlsVisibleChange(true)
             onStepVodScrub(isVodScrubForwardKey(input.key), input.repeatCount)
+            onControlsVisibleChange(true)
             true
         }
         //

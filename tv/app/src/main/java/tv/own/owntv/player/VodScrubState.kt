@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 
@@ -35,6 +36,7 @@ internal fun vodScrubStepMs(consecutiveSteps: Int, baseStepMs: Long): Long {
 @Stable
 internal class VodScrubState(
     private val player: PlaybackEngine,
+    private val onFinished: (startedWithHudVisible: Boolean) -> Unit = {},
     private val clock: () -> Long = { runCatching { SystemClock.elapsedRealtime() }.getOrDefault(0L) },
 ) {
     var active: Boolean by mutableStateOf(false)
@@ -42,6 +44,8 @@ internal class VodScrubState(
     var previewPositionMs: Long by mutableLongStateOf(0L)
         private set
     var stepTick: Int by mutableIntStateOf(0)
+        private set
+    var startedWithHudVisible: Boolean by mutableStateOf(true)
         private set
 
     private var consecutiveSteps: Int = 0
@@ -54,6 +58,7 @@ internal class VodScrubState(
         baseStepMs: Long,
         currentPositionMs: Long,
         durationMs: Long,
+        hudVisible: Boolean = true,
     ) {
         if (durationMs <= 0L || player.isLiveContent) return
         val now = clock()
@@ -67,14 +72,20 @@ internal class VodScrubState(
         lastForward = forward
         lastStepAtMs = now
         consecutiveSteps++
-        step(if (forward) stepSize else -stepSize, currentPositionMs, durationMs)
+        step(if (forward) stepSize else -stepSize, currentPositionMs, durationMs, hudVisible)
     }
 
-    fun step(deltaMs: Long, currentPositionMs: Long, durationMs: Long) {
+    fun step(
+        deltaMs: Long,
+        currentPositionMs: Long,
+        durationMs: Long,
+        hudVisible: Boolean = true,
+    ) {
         if (durationMs <= 0L || player.isLiveContent) return
         val base = if (active) {
             previewPositionMs
         } else {
+            startedWithHudVisible = hudVisible
             player.beginSeekPreview()
             active = true
             currentPositionMs.coerceIn(0L, durationMs)
@@ -85,19 +96,25 @@ internal class VodScrubState(
         player.previewSeekTo(next)
     }
 
-    fun commit() {
-        if (!active) return
+    fun commit(): Boolean {
+        if (!active) return startedWithHudVisible
         val target = previewPositionMs
+        val keepHud = startedWithHudVisible
         resetStepRamp()
         active = false
         player.endSeekPreview(target)
+        onFinished(keepHud)
+        return keepHud
     }
 
-    fun cancel() {
-        if (!active) return
+    fun cancel(notify: Boolean = true): Boolean {
+        if (!active) return startedWithHudVisible
+        val keepHud = startedWithHudVisible
         resetStepRamp()
         active = false
         player.endSeekPreview(null)
+        if (notify) onFinished(keepHud)
+        return keepHud
     }
 
     private fun resetStepRamp() {
@@ -111,8 +128,12 @@ internal class VodScrubState(
 internal fun rememberVodScrubState(
     player: PlaybackEngine,
     cancelNow: Boolean,
+    onFinished: (startedWithHudVisible: Boolean) -> Unit = {},
 ): VodScrubState {
-    val state = remember(player) { VodScrubState(player) }
+    val currentOnFinished by rememberUpdatedState(onFinished)
+    val state = remember(player) {
+        VodScrubState(player = player, onFinished = { currentOnFinished(it) })
+    }
     LaunchedEffect(cancelNow) {
         if (cancelNow && state.active) state.cancel()
     }
@@ -123,7 +144,7 @@ internal fun rememberVodScrubState(
         }
     }
     DisposableEffect(player) {
-        onDispose { state.cancel() }
+        onDispose { state.cancel(notify = false) }
     }
     return state
 }

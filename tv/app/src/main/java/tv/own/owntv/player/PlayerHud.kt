@@ -206,7 +206,9 @@ fun PlayerHud(
     val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
-    val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert)
+    val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert) { keep ->
+        if (keep) wakeTick++ else controlsVisible = false
+    }
     val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen || vodScrub.active
     LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) activeShelf = HudShelf.NONE }
     LaunchedEffect(controlsVisible, menuOrShelfOpen, error, inert) {
@@ -273,7 +275,7 @@ fun PlayerHud(
     val skipPillTakesFocus = showSkipPill && !controlsVisible
     var hudHasFocus by remember { mutableStateOf(false) }
     val focusLost = (liveFailure != null || error != null) && !hudHasFocus
-    LaunchedEffect(controlsVisible, error, dialog, activeShelf, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost) {
+    LaunchedEffect(controlsVisible, error, dialog, activeShelf, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost, vodScrub.active) {
         if (menuOrShelfOpen || inert) return@LaunchedEffect
         if (showNextCard) { runCatching { nextFocus.requestFocus() }; return@LaunchedEffect }
         if (liveFailure != null) {
@@ -286,7 +288,7 @@ fun PlayerHud(
             focusSeekOnShow = false
             when {
                 error != null -> runCatching { retryFocus.requestFocus() }
-                toSeek -> runCatching { seekFocus.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
+                vodScrub.active || toSeek -> runCatching { seekFocus.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
                 else -> runCatching { playFocus.requestFocus() }
             }
         } else if (skipPillTakesFocus) {
@@ -380,12 +382,9 @@ fun PlayerHud(
                     onToastOk = onToastOk,
                     onWake = { wakeTick++ },
                     isScrubbingVod = vodScrub.active,
-                    onStepVodScrub = { fwd, repeat ->
-                        controlsVisible = true
-                        vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration)
-                    },
-                    onCommitVodScrub = { vodScrub.commit(); wakeTick++ },
-                    onCancelVodScrub = { vodScrub.cancel(); wakeTick++ },
+                    onStepVodScrub = { fwd, repeat -> vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration, controlsVisible) },
+                    onCommitVodScrub = { vodScrub.commit() },
+                    onCancelVodScrub = { vodScrub.cancel() },
                 ),
         ) {
             if (!controlsVisible && !showNextCard && !menuOrShelfOpen) {
