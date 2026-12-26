@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -31,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
@@ -345,12 +347,18 @@ fun PlayerHud(
         { activeShelf = if (isLive) HudShelf.LIVE_ON_NOW else HudShelf.VOD_EPISODES }
     } else null
 
-    ProvidePlayerCinemaTheme {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .onFocusChanged { hudHasFocus = it.hasFocus }
-                .playerHudKeys(
+    val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
+    val zapPeekVisible = shouldShowLiveZapPeek(isLive, showFlash, tuned != null, controlsVisible, menuOrShelfOpen, error != null, liveFailure != null)
+
+    // Strict LTR layout geometry across the entire player HUD, shelves, bars, and panels;
+    // Arabic/RTL text shapes naturally inside MonoText via TextDirection.Content.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        ProvidePlayerCinemaTheme {
+            Box(
+                modifier = modifier
+                    .fillMaxSize()
+                    .onFocusChanged { hudHasFocus = it.hasFocus }
+                    .playerHudKeys(
                     directTune = directTune,
                     remoteOptions = remoteOptions,
                     layoutDirection = layoutDirection,
@@ -392,6 +400,7 @@ fun PlayerHud(
                     onStepVodScrub = { fwd, repeat -> vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration, controlsVisible) },
                     onCommitVodScrub = { vodScrub.commit() },
                     onCancelVodScrub = { vodScrub.cancel() },
+                    zapPeekVisible = zapPeekVisible,
                 ),
         ) {
             if (!controlsVisible && !showNextCard && !menuOrShelfOpen) {
@@ -421,7 +430,6 @@ fun PlayerHud(
                 )
             }
 
-            val tuned = (directTune.tuneOsd as? TuneOsd.Tuned)?.info
             HudTopStartOsd(
                 player = player,
                 liveFailure = liveFailure,
@@ -445,14 +453,9 @@ fun PlayerHud(
             val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, fpsChip, backendLabel, streamInfoRows, videoFps)
 
             if (menuOrShelfOpen && error == null) {
-                HudMinimalHeaderLayer(
-                    player = player,
-                    isLive = isLive,
-                    opening = (tuned ?: zapChannel).takeIf { openingChannel },
-                    liveNowNextFlow = liveNowNextFlow,
-                    archiveNowNextFlow = archiveNowNextFlow,
-                    watchingWallMs = watchingWallMs,
-                )
+                if (!isLive) {
+                    HudMinimalHeaderLayer(player, false, null, null, null, watchingWallMs)
+                }
                 if (activeShelf != HudShelf.NONE && dialog == HudDialog.NONE) {
                     HudExpandedShelfOverlay(
                         shelf = activeShelf,
@@ -502,8 +505,8 @@ fun PlayerHud(
                         scrubPositionMs = vodScrub.previewPositionMs,
                     ),
                 )
-            } else if (shouldShowLiveZapPeek(isLive, showFlash, tuned != null, controlsVisible, menuOrShelfOpen, error != null, liveFailure != null)) {
-                HudLiveZapTopHeaderLayer(player, tuned ?: zapChannel, specs, timeshiftOffset(), watchingWallMs, liveNowNextFlow, archiveNowNextFlow, matchLine)
+            } else if (zapPeekVisible) {
+                HudLiveZapBottomPeekLayer(player, tuned ?: zapChannel, specs, timeshiftOffset(), watchingWallMs, liveNowNextFlow, archiveNowNextFlow, matchLine)
             }
 
             if (!menuOrShelfOpen) {
@@ -591,5 +594,6 @@ fun PlayerHud(
             onSwitchDialog = { dialog = it },
             onDismissDialog = { dialog = HudDialog.NONE },
         )
+        }
     }
 }

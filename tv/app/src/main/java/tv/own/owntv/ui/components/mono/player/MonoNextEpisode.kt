@@ -135,9 +135,9 @@ internal fun MonoNextEpisodeCard(
 internal fun MonoNextEpisodeNotice(next: NextEpisodeContent, bottom: Dp, modifier: Modifier = Modifier) = NextEpisodeCorner(bottom, modifier) {
     val type = MonoThemeTokens.typography
     val colors = MonoThemeTokens.colors
-    MonoText(stringResource(R.string.content_action_next_episode), style = type.label, color = colors.accent, maxLines = 1)
+    MonoText(stringResource(R.string.content_action_next_episode), style = type.label, color = colors.accent, maxLines = 1, textDirection = TextDirection.Content)
     NextEpisodeInfo(next)
-    MonoText(stringResource(R.string.player_keep_credits), style = type.label, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    MonoText(stringResource(R.string.player_keep_credits), style = type.label, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content)
 }
 
 @Composable
@@ -179,6 +179,7 @@ private fun NextEpisodeInfo(next: NextEpisodeContent) {
                     style = type.meta.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp),
                     color = colors.accent,
                     maxLines = 1,
+                    textDirection = TextDirection.Content,
                 )
             }
             headline?.let {
@@ -264,6 +265,7 @@ private fun NextActionButton(text: String, progressFrac: Float?, onClick: () -> 
             style = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold),
             color = ink,
             maxLines = 1,
+            textDirection = TextDirection.Content,
         )
     }
 }
@@ -290,6 +292,7 @@ private fun QuietStayButton(text: String, onClick: () -> Unit) {
             ),
             color = ink,
             maxLines = 1,
+            textDirection = TextDirection.Content,
         )
     }
 }

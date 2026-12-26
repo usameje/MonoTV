@@ -215,6 +215,7 @@ internal fun UpwardTrackPopover(
             style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
             color = palette.inkMuted,
             maxLines = 1,
+            textDirection = TextDirection.Content,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
         Column(

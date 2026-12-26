@@ -17,6 +17,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.abs
 import org.koin.compose.koinInject
@@ -254,6 +255,7 @@ internal fun MonoTimingSyncPanel(
                 text = stringResource(R.string.player_av_sync_tunneled, formatMonoAudioDelay(audioDelayMs)).westernDigits(),
                 style = MonoThemeTokens.typography.meta,
                 color = MonoThemeTokens.colors.onSurfaceMuted,
+                textDirection = TextDirection.Content,
             )
         } else if (hasAudioTiming) {
             MonoSidePanelSection(stringResource(R.string.player_av_sync).uppercase())

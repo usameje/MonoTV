@@ -470,6 +470,7 @@ private fun LiveChannelCardArt(
                 style = MonoThemeTokens.typography.title.copy(fontWeight = FontWeight.Bold),
                 color = palette.inkSubtle,
                 maxLines = 1,
+                textDirection = TextDirection.Content,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(bottom = 6.dp),

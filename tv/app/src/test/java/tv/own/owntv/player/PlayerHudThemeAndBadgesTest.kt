@@ -8,10 +8,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
@@ -206,12 +208,12 @@ class PlayerHudThemeAndBadgesTest {
     }
 
     @Test
-    fun primeLiveTopHeader_cleansBeinRawTitleAndShowsRedLiveBadgeAndTechBadges() {
+    fun liveBottomMetadataBlock_cleansBeinRawTitleAndShowsRedLiveBadgeAndTechBadges() {
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
                 MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.EMERALD) {
                     ProvidePlayerCinemaTheme {
-                        PrimeLiveTopHeader(
+                        LiveBottomMetadataBlock(
                             channelName = "F: beIN SPORTS 3 RAW",
                             logoUrl = null,
                             epg = null,
@@ -234,7 +236,7 @@ class PlayerHudThemeAndBadgesTest {
     }
 
     @Test
-    fun shouldShowLiveZapPeek_gatesTopOnlyZapHeaderCleanly() {
+    fun shouldShowLiveZapPeek_gatesBottomOnlyZapPeekCleanly() {
         assertTrue(shouldShowLiveZapPeek(isLive = true, showFlash = true, hasTuned = false, controlsVisible = false, menuOrShelfOpen = false, hasError = false, hasLiveFailure = false))
         assertTrue(shouldShowLiveZapPeek(isLive = true, showFlash = false, hasTuned = true, controlsVisible = false, menuOrShelfOpen = false, hasError = false, hasLiveFailure = false))
         assertFalse(shouldShowLiveZapPeek(isLive = false, showFlash = true, hasTuned = false, controlsVisible = false, menuOrShelfOpen = false, hasError = false, hasLiveFailure = false))
@@ -245,14 +247,14 @@ class PlayerHudThemeAndBadgesTest {
     }
 
     @Test
-    fun hudLiveZapTopHeaderLayer_rendersTopHeaderOnlyWithoutBottomControls() {
+    fun hudLiveZapBottomPeekLayer_rendersBottomMetadataAndTimelineOnlyWithoutTopHeaderOrActions() {
         val fakePlayer = FakeHudEngine(isLiveContent = true, title = "F: beIN SPORTS 1 RAW")
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
                 MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.VIOLET) {
                     ProvidePlayerCinemaTheme {
                         Box(Modifier.fillMaxSize()) {
-                            HudLiveZapTopHeaderLayer(
+                            HudLiveZapBottomPeekLayer(
                                 player = fakePlayer,
                                 zapInfo = DirectTuneChannelInfo(number = 1, name = "F: beIN SPORTS 1 RAW", logoUrl = null),
                                 specs = listOf("1080p", "HEVC", "50 FPS"),
@@ -267,11 +269,17 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        rule.onNodeWithText("beIN SPORTS 1").assertIsDisplayed()
+        val channelBounds = rule.onNodeWithText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val barBounds = rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(1f, 0f..1f)))
+            .assertIsDisplayed()
+            .getUnclippedBoundsInRoot()
+        assertTrue("Zap peek channel metadata must sit at bottom of frame", channelBounds.top > 300.dp)
+        assertTrue("Zap peek progress bar must sit directly below metadata", barBounds.top >= channelBounds.bottom)
         rule.onNodeWithText("LIVE", substring = true).assertIsDisplayed()
         rule.onNodeWithText("HEVC", substring = true).assertIsDisplayed()
         rule.onNodeWithContentDescription("Subtitles").assertDoesNotExist()
         rule.onNodeWithContentDescription("Audio").assertDoesNotExist()
+        rule.onNodeWithText("On now").assertDoesNotExist()
     }
 
     @Test

@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import tv.own.owntv.ui.shared.theme.LocalMonoColors
 import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -154,6 +156,15 @@ internal fun bottomHudScrimBrush(palette: PlayerHudPalette): Brush = Brush.verti
     1.00f to palette.bottomScrimEnd,
 )
 
+/** Smooth multi-stop bottom scrim for full bottom-only Live TV HUD (zero hard cut line). */
+internal fun liveBottomHudScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
+    0.00f to Color.Transparent,
+    0.22f to palette.bottomScrimTail,
+    0.54f to palette.bottomScrimMid,
+    0.82f to palette.bottomScrimEnd,
+    1.00f to palette.shelfScrimEnd,
+)
+
 internal fun shelfBottomScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
     0.00f to Color.Transparent,
     0.22f to palette.shelfScrimTail,
@@ -195,11 +206,15 @@ internal fun playerOverlayMonoColors(colors: MonoColors): MonoColors {
     }
 }
 
-/** Provides theme-preserving translucent [MonoColors] to all player HUD surfaces and dialogs. */
+/** Provides theme-preserving translucent [MonoColors] and strict LTR layout to all player HUD surfaces and dialogs. */
 @Composable
 internal fun ProvidePlayerCinemaTheme(content: @Composable () -> Unit) {
     val adapted = playerOverlayMonoColors(MonoThemeTokens.colors)
-    CompositionLocalProvider(LocalMonoColors provides adapted, content = content)
+    CompositionLocalProvider(
+        LocalMonoColors provides adapted,
+        LocalLayoutDirection provides LayoutDirection.Ltr,
+        content = content,
+    )
 }
 
 /**

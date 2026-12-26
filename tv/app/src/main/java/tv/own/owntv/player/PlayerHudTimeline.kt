@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,7 +31,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -41,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
@@ -83,48 +80,46 @@ internal fun VodMonoTimeline(
     val focused by interaction.collectIsFocusedAsState()
     val active = focused || scrubbing
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            TimelineCap(formatTime(pos).westernDigits())
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(24.dp)
-                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(played, 0f..1f) }
-                    .then(if (seekFocus != null) Modifier.focusRequester(seekFocus) else Modifier)
-                    .then(if (upFocus != null && !scrubbing) Modifier.focusProperties { up = upFocus } else Modifier)
-                    .onKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown) when (e.key) {
-                            Key.DirectionLeft -> { player.seekBy(-seekStep); true }
-                            Key.DirectionRight -> { player.seekBy(seekStep); true }
-                            else -> false
-                        } else false
-                    }
-                    .focusable(interactionSource = interaction),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                MonoProgressBar(
-                    progress = played,
-                    modifier = Modifier.fillMaxWidth(),
-                    height = if (active) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
-                    alwaysLtr = true,
-                    buffered = bufferedFrac,
-                )
-                CinemaTimelineThumb(played, active)
-                if (active) {
-                    VodScrubTimestampPill(
-                        fraction = played,
-                        timestamp = formatTime(pos).westernDigits(),
-                    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        TimelineCap(formatTime(pos).westernDigits())
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(24.dp)
+                .semantics { progressBarRangeInfo = ProgressBarRangeInfo(played, 0f..1f) }
+                .then(if (seekFocus != null) Modifier.focusRequester(seekFocus) else Modifier)
+                .then(if (upFocus != null && !scrubbing) Modifier.focusProperties { up = upFocus } else Modifier)
+                .onKeyEvent { e ->
+                    if (e.type == KeyEventType.KeyDown) when (e.key) {
+                        Key.DirectionLeft -> { player.seekBy(-seekStep); true }
+                        Key.DirectionRight -> { player.seekBy(seekStep); true }
+                        else -> false
+                    } else false
                 }
+                .focusable(interactionSource = interaction),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            MonoProgressBar(
+                progress = played,
+                modifier = Modifier.fillMaxWidth(),
+                height = if (active) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
+                alwaysLtr = true,
+                buffered = bufferedFrac,
+            )
+            CinemaTimelineThumb(played, active)
+            if (active) {
+                VodScrubTimestampPill(
+                    fraction = played,
+                    timestamp = formatTime(pos).westernDigits(),
+                )
             }
-            val remaining = stringResource(R.string.player_time_remaining, formatTime((duration - pos).coerceAtLeast(0L)))
-            TimelineCap(remaining.westernDigits())
         }
+        val remaining = stringResource(R.string.player_time_remaining, formatTime((duration - pos).coerceAtLeast(0L)))
+        TimelineCap(remaining.westernDigits())
     }
 }
 
@@ -165,7 +160,8 @@ internal fun VodSeekTimestampPill(timestamp: String, modifier: Modifier = Modifi
 /**
  * Slim strictly LTR theme-colored Live TV timeline (always rendered, including when EPG is absent):
  * - Catch-up/timeshift channels get a focusable scrub bar with ticks, gaps, and scrub bubble.
- * - Live TV with EPG shows elapsed time, theme-accent programme progress, and `Next: <programme>`.
+ * - Live TV with EPG shows elapsed time on the left, programme progress bar, and remaining duration
+ *   on the right (while `Up Next` sits cleanly above the right edge in [LiveBottomMetadataBlock]).
  * - Live TV without EPG still renders the theme-colored progress track filled to the live edge
  *   (or timeshift position if active) so the HUD layout stays consistent above the action row.
  */
@@ -180,10 +176,11 @@ internal fun LiveMonoTimeline(
 ) {
     val nowMs = System.currentTimeMillis()
     val currentProg = epg?.now
-    val nextProg = epg?.next
     val elapsedCap = currentProg?.let { formatTime((nowMs - it.startMs).coerceAtLeast(0L)).westernDigits() }
-    val endCap = nextProg?.let { stringResource(R.string.player_next_up_inline, cleanEpgProgrammeTitle(it.title)) }
-        ?: stringResource(R.string.player_live)
+    val endCapIsTimer = currentProg != null
+    val endCap = currentProg?.let {
+        stringResource(R.string.player_time_remaining, formatTime((it.stopMs - nowMs).coerceAtLeast(0L))).westernDigits()
+    } ?: stringResource(R.string.player_live)
 
     if (onScrubLive != null) {
         LiveCatchupTimeline(
@@ -195,6 +192,7 @@ internal fun LiveMonoTimeline(
             seekFocus = seekFocus,
             startCap = elapsedCap,
             endCap = endCap,
+            endCapIsTimer = endCapIsTimer,
         )
     } else {
         val progress = when {
@@ -202,7 +200,36 @@ internal fun LiveMonoTimeline(
             offsetSec != null && offsetSec > 1 -> offsetFrac(offsetSec)
             else -> 1f
         }
-        LiveStaticTimelineRow(startCap = elapsedCap, progress = progress, endCap = endCap)
+        LiveStaticTimelineRow(startCap = elapsedCap, progress = progress, endCap = endCap, endCapIsTimer = endCapIsTimer)
+    }
+}
+
+/** Thin non-focused Live TV progress bar rendered directly under [LiveBottomMetadataBlock] during zap peek. */
+@Composable
+internal fun LiveZapProgressBar(
+    epg: EpgNowNext?,
+    offsetSec: Int?,
+    modifier: Modifier = Modifier,
+) {
+    val nowMs = System.currentTimeMillis()
+    val currentProg = epg?.now
+    val progress = when {
+        currentProg != null -> programmeProgress(currentProg.startMs, currentProg.stopMs, nowMs)
+        offsetSec != null && offsetSec > 1 -> offsetFrac(offsetSec)
+        else -> 1f
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        MonoProgressBar(
+            progress = progress,
+            modifier = Modifier.fillMaxWidth(),
+            height = BAR_HEIGHT_RESTING,
+            alwaysLtr = true,
+        )
     }
 }
 
@@ -211,31 +238,30 @@ private fun LiveStaticTimelineRow(
     startCap: String?,
     progress: Float,
     endCap: String,
+    endCapIsTimer: Boolean,
 ) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (!startCap.isNullOrBlank()) TimelineCap(startCap)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(20.dp)
+                .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
+            contentAlignment = Alignment.CenterStart,
         ) {
-            if (!startCap.isNullOrBlank()) TimelineCap(startCap)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(20.dp)
-                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                MonoProgressBar(
-                    progress = progress,
-                    modifier = Modifier.fillMaxWidth(),
-                    height = BAR_HEIGHT_RESTING,
-                    alwaysLtr = true,
-                )
-                CinemaTimelineThumb(progress, focused = false)
-            }
-            LiveNextCap(endCap)
+            MonoProgressBar(
+                progress = progress,
+                modifier = Modifier.fillMaxWidth(),
+                height = BAR_HEIGHT_RESTING,
+                alwaysLtr = true,
+            )
+            CinemaTimelineThumb(progress, focused = false)
         }
+        if (endCapIsTimer) TimelineCap(endCap) else LiveNextCap(endCap)
     }
 }
 
@@ -249,6 +275,7 @@ private fun LiveCatchupTimeline(
     seekFocus: FocusRequester?,
     startCap: String?,
     endCap: String,
+    endCapIsTimer: Boolean,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -257,43 +284,41 @@ private fun LiveCatchupTimeline(
     val here = remember(programmes, liveEdgeMs / 60_000L, offsetSec) { programmeAt(programmes, liveEdgeMs, offsetSec) }
     val ticks = remember(programmes, liveEdgeMs / 60_000L) { liveTicks(programmes, liveEdgeMs) }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            if (!startCap.isNullOrBlank()) TimelineCap(startCap)
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(24.dp)
-                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo(frac, 0f..1f) }
-                    .then(if (seekFocus != null) Modifier.focusRequester(seekFocus) else Modifier)
-                    .onKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown) when (e.key) {
-                            Key.DirectionLeft -> { onScrub(LIVE_SCRUB_STEP_SEC); true }
-                            Key.DirectionRight -> { onScrub(-LIVE_SCRUB_STEP_SEC); true }
-                            else -> false
-                        } else false
-                    }
-                    .focusable(interactionSource = interaction),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                MonoProgressBar(
-                    progress = frac,
-                    modifier = Modifier.fillMaxWidth(),
-                    height = if (focused) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
-                    alwaysLtr = true,
-                )
-                LiveTimelineTicksAndGaps(ticks, gaps(), liveEdgeMs, focused)
-                CinemaTimelineThumb(frac, focused)
-                if (focused) {
-                    LiveScrubBubble(frac, clock, liveEdgeMs, offsetSec, here)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (!startCap.isNullOrBlank()) TimelineCap(startCap)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(24.dp)
+                .semantics { progressBarRangeInfo = ProgressBarRangeInfo(frac, 0f..1f) }
+                .then(if (seekFocus != null) Modifier.focusRequester(seekFocus) else Modifier)
+                .onKeyEvent { e ->
+                    if (e.type == KeyEventType.KeyDown) when (e.key) {
+                        Key.DirectionLeft -> { onScrub(LIVE_SCRUB_STEP_SEC); true }
+                        Key.DirectionRight -> { onScrub(-LIVE_SCRUB_STEP_SEC); true }
+                        else -> false
+                    } else false
                 }
+                .focusable(interactionSource = interaction),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            MonoProgressBar(
+                progress = frac,
+                modifier = Modifier.fillMaxWidth(),
+                height = if (focused) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
+                alwaysLtr = true,
+            )
+            LiveTimelineTicksAndGaps(ticks, gaps(), liveEdgeMs, focused)
+            CinemaTimelineThumb(frac, focused)
+            if (focused) {
+                LiveScrubBubble(frac, clock, liveEdgeMs, offsetSec, here)
             }
-            LiveNextCap(endCap)
         }
+        if (endCapIsTimer) TimelineCap(endCap) else LiveNextCap(endCap)
     }
 }
 
@@ -390,7 +415,7 @@ private fun TimelineCap(text: String) {
 @Composable
 private fun LiveNextCap(text: String) {
     MonoText(
-        text = text,
+        text = text.westernDigits(),
         style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Medium),
         color = PlayerHudTheme.palette.inkSubtle,
         maxLines = 1,

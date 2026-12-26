@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +31,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,7 +38,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -183,52 +180,50 @@ internal fun VodActionRow(
     onOpenShelf: (() -> Unit)?,
 ) {
     var focusedCaption by remember { mutableStateOf<String?>(null) }
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onShelfDownKey(onOpenShelf)
-                .focusGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            HudCircleIconAction(
-                icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
-                caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
-                onFocusedCaption = { focusedCaption = it },
-                onClick = onTogglePlay,
-                size = PLAY_CIRCLE_SIZE,
-                iconSize = PLAY_ICON_SIZE,
-                filled = true,
-                modifier = Modifier.focusRequester(playFocus),
-            )
-            HudCircleIconAction(
-                icon = if (hasNextEpisode) OwnTVIcon.SKIP_NEXT else OwnTVIcon.REFRESH,
-                caption = stringResource(if (hasNextEpisode) R.string.content_action_next_episode else R.string.common_start_over),
-                onFocusedCaption = { focusedCaption = it },
-                onClick = onNextOrRestart,
-            )
-            HudCircleIconAction(
-                icon = OwnTVIcon.SUBTITLE,
-                caption = stringResource(R.string.player_tool_subtitles),
-                onFocusedCaption = { focusedCaption = it },
-                onClick = onSubtitles,
-            )
-            HudCircleIconAction(
-                icon = OwnTVIcon.AUDIO,
-                caption = stringResource(R.string.player_tool_audio),
-                onFocusedCaption = { focusedCaption = it },
-                onClick = onAudio,
-            )
-            HudCircleIconAction(
-                icon = OwnTVIcon.MORE,
-                caption = stringResource(R.string.common_nav_more),
-                onFocusedCaption = { focusedCaption = it },
-                onClick = onMore,
-            )
-            Spacer(Modifier.weight(1f))
-            FocusedActionCaption(focusedCaption)
-        }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onShelfDownKey(onOpenShelf)
+            .focusGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        HudCircleIconAction(
+            icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
+            caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onTogglePlay,
+            size = PLAY_CIRCLE_SIZE,
+            iconSize = PLAY_ICON_SIZE,
+            filled = true,
+            modifier = Modifier.focusRequester(playFocus),
+        )
+        HudCircleIconAction(
+            icon = if (hasNextEpisode) OwnTVIcon.SKIP_NEXT else OwnTVIcon.REFRESH,
+            caption = stringResource(if (hasNextEpisode) R.string.content_action_next_episode else R.string.common_start_over),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onNextOrRestart,
+        )
+        HudCircleIconAction(
+            icon = OwnTVIcon.SUBTITLE,
+            caption = stringResource(R.string.player_tool_subtitles),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onSubtitles,
+        )
+        HudCircleIconAction(
+            icon = OwnTVIcon.AUDIO,
+            caption = stringResource(R.string.player_tool_audio),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onAudio,
+        )
+        HudCircleIconAction(
+            icon = OwnTVIcon.MORE,
+            caption = stringResource(R.string.common_nav_more),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onMore,
+        )
+        Spacer(Modifier.weight(1f))
+        FocusedActionCaption(focusedCaption)
     }
 }
 
@@ -259,69 +254,67 @@ internal fun LiveActionRow(
     var assignedFirst = false
     fun firstMod(): Modifier = if (!assignedFirst) { assignedFirst = true; Modifier.focusRequester(playFocus) } else Modifier
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .onShelfDownKey(onOpenShelf)
-                .focusGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (showPlayPause) {
-                HudCircleIconAction(
-                    icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
-                    caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
-                    onFocusedCaption = { focusedCaption = it },
-                    onClick = onTogglePlay,
-                    size = PLAY_CIRCLE_SIZE,
-                    iconSize = PLAY_ICON_SIZE,
-                    filled = true,
-                    modifier = firstMod(),
-                )
-            }
-            if (behindLive && onGoToLive != null) {
-                HudCircleIconAction(
-                    icon = OwnTVIcon.LIVE_DOT,
-                    caption = stringResource(R.string.player_go_live),
-                    onFocusedCaption = { focusedCaption = it },
-                    onClick = onGoToLive,
-                    filled = true,
-                    activeTint = PlayerHudAccents.LivePulseRed,
-                    modifier = firstMod(),
-                )
-            }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onShelfDownKey(onOpenShelf)
+            .focusGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (showPlayPause) {
             HudCircleIconAction(
-                icon = OwnTVIcon.SUBTITLE,
-                caption = stringResource(R.string.player_tool_subtitles),
+                icon = if (isPlaying) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
+                caption = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
                 onFocusedCaption = { focusedCaption = it },
-                onClick = onSubtitles,
+                onClick = onTogglePlay,
+                size = PLAY_CIRCLE_SIZE,
+                iconSize = PLAY_ICON_SIZE,
+                filled = true,
                 modifier = firstMod(),
             )
-            HudCircleIconAction(
-                icon = OwnTVIcon.AUDIO,
-                caption = stringResource(R.string.player_tool_audio),
-                onFocusedCaption = { focusedCaption = it },
-                onClick = onAudio,
-            )
-            if (onGuideOrArchive != null) {
-                HudCircleIconAction(
-                    icon = if (archiveLabel) OwnTVIcon.CATCHUP else OwnTVIcon.EPG,
-                    caption = stringResource(if (archiveLabel) R.string.content_channel_archive else R.string.settings_seg_guide),
-                    onFocusedCaption = { focusedCaption = it },
-                    onClick = onGuideOrArchive,
-                )
-            }
-            LiveSecondaryIconAction(onRecordThis, recordingThis, onMultiview) { focusedCaption = it }
-            HudCircleIconAction(
-                icon = OwnTVIcon.MORE,
-                caption = stringResource(R.string.common_nav_more),
-                onFocusedCaption = { focusedCaption = it },
-                onClick = onMore,
-            )
-            Spacer(Modifier.weight(1f))
-            FocusedActionCaption(focusedCaption)
         }
+        if (behindLive && onGoToLive != null) {
+            HudCircleIconAction(
+                icon = OwnTVIcon.LIVE_DOT,
+                caption = stringResource(R.string.player_go_live),
+                onFocusedCaption = { focusedCaption = it },
+                onClick = onGoToLive,
+                filled = true,
+                activeTint = PlayerHudAccents.LivePulseRed,
+                modifier = firstMod(),
+            )
+        }
+        HudCircleIconAction(
+            icon = OwnTVIcon.SUBTITLE,
+            caption = stringResource(R.string.player_tool_subtitles),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onSubtitles,
+            modifier = firstMod(),
+        )
+        HudCircleIconAction(
+            icon = OwnTVIcon.AUDIO,
+            caption = stringResource(R.string.player_tool_audio),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onAudio,
+        )
+        if (onGuideOrArchive != null) {
+            HudCircleIconAction(
+                icon = if (archiveLabel) OwnTVIcon.CATCHUP else OwnTVIcon.EPG,
+                caption = stringResource(if (archiveLabel) R.string.content_channel_archive else R.string.settings_seg_guide),
+                onFocusedCaption = { focusedCaption = it },
+                onClick = onGuideOrArchive,
+            )
+        }
+        LiveSecondaryIconAction(onRecordThis, recordingThis, onMultiview) { focusedCaption = it }
+        HudCircleIconAction(
+            icon = OwnTVIcon.MORE,
+            caption = stringResource(R.string.common_nav_more),
+            onFocusedCaption = { focusedCaption = it },
+            onClick = onMore,
+        )
+        Spacer(Modifier.weight(1f))
+        FocusedActionCaption(focusedCaption)
     }
 }
 

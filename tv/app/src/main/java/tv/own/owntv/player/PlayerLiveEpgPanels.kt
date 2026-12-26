@@ -143,14 +143,12 @@ private fun LiveInfoCurrentBlock(
 ) {
     val palette = PlayerHudTheme.palette
     val typography = MonoThemeTokens.typography
-    val range = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs))
+    val range = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)).westernDigits()
     val remaining = programmeMinutesRemaining(entry.stopMs, nowMs).toInt()
-    val timeMeta = if (remaining in 1..600) {
-        stringResource(R.string.content_live_time_remaining, range, remaining).westernDigits()
-    } else {
-        range.westernDigits()
-    }
-    LiveInfoCurrentHeader(timeMeta = timeMeta)
+    val remainingText = if (remaining in 1..600) {
+        stringResource(R.string.player_minutes_left, remaining).westernDigits()
+    } else null
+    LiveInfoCurrentHeader(timeRange = range, remainingText = remainingText)
     MonoText(
         text = cleanEpgProgrammeTitle(entry.title),
         style = typography.heading.copy(fontWeight = FontWeight.Bold),
@@ -182,9 +180,10 @@ private fun LiveInfoCurrentBlock(
 }
 
 @Composable
-private fun LiveInfoCurrentHeader(timeMeta: String) {
+private fun LiveInfoCurrentHeader(timeRange: String, remainingText: String?) {
     val palette = PlayerHudTheme.palette
     val typography = MonoThemeTokens.typography
+    val sep = stringResource(R.string.player_metadata_separator).trim()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -199,15 +198,31 @@ private fun LiveInfoCurrentHeader(timeMeta: String) {
                 style = typography.meta.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),
                 color = palette.ink,
                 maxLines = 1,
+                textDirection = TextDirection.Content,
             )
         }
         MonoText(
-            text = timeMeta,
+            text = timeRange,
             style = typography.meta,
             color = palette.inkMuted,
             maxLines = 1,
             textDirection = TextDirection.Ltr,
         )
+        if (!remainingText.isNullOrBlank()) {
+            MonoText(
+                text = sep,
+                style = typography.meta,
+                color = palette.inkMuted,
+                maxLines = 1,
+            )
+            MonoText(
+                text = remainingText,
+                style = typography.meta,
+                color = palette.inkMuted,
+                maxLines = 1,
+                textDirection = TextDirection.Content,
+            )
+        }
     }
 }
 
@@ -232,6 +247,7 @@ private fun LiveInfoUpNextCard(
             style = typography.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
             color = palette.inkMuted,
             maxLines = 1,
+            textDirection = TextDirection.Content,
         )
         MonoText(
             text = cleanEpgProgrammeTitle(entry.title),

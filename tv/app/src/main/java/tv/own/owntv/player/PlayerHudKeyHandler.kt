@@ -180,6 +180,7 @@ internal fun handlePlayerHudPreviewKey(
     onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
     onCommitVodScrub: () -> Unit = {},
     onCancelVodScrub: () -> Unit = {},
+    zapPeekVisible: Boolean = false,
 ): Boolean {
     val digitsActive = directTune.digitsActive
     val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
@@ -221,6 +222,13 @@ internal fun handlePlayerHudPreviewKey(
         if (input.type == KeyEventType.KeyDown) {
             onZap(zapDirection(up = input.key == Key.ChannelUp, remoteOptions))
         }
+        return true
+    }
+    // During a bottom-only Live TV zap peek, OK / Up / Down smoothly expand the full bottom Live HUD.
+    if (zapPeekVisible && !inert && dialog == HudDialog.NONE && !digitsActive && liveFailure == null &&
+        (isPlayerOkKey(input.key) || input.key == Key.DirectionUp || input.key == Key.DirectionDown)
+    ) {
+        if (input.type == KeyEventType.KeyDown) onControlsVisibleChange(true)
         return true
     }
     // Configured player shortcuts run inside this original, stable preview handler. Direct
@@ -388,6 +396,7 @@ internal fun Modifier.playerHudKeys(
     onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
     onCommitVodScrub: () -> Unit = {},
     onCancelVodScrub: () -> Unit = {},
+    zapPeekVisible: Boolean = false,
 ): Modifier {
     val remoteShortcuts = LocalRemoteShortcuts.current
     val keyState = remember { PlayerHudKeyState() }
@@ -435,6 +444,7 @@ internal fun Modifier.playerHudKeys(
             onStepVodScrub = onStepVodScrub,
             onCommitVodScrub = onCommitVodScrub,
             onCancelVodScrub = onCancelVodScrub,
+            zapPeekVisible = zapPeekVisible,
         )
     }
 }

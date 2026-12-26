@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,12 +45,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
@@ -109,32 +106,30 @@ internal fun HudShelfAffordanceCue(
     modifier: Modifier = Modifier,
 ) {
     val palette = PlayerHudTheme.palette
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(
-            modifier = modifier.fillMaxWidth(),
-            contentAlignment = Alignment.CenterStart,
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Row(
+            modifier = Modifier
+                .focusProperties { canFocus = false }
+                .clickable(onClick = onClick)
+                .padding(top = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .focusProperties { canFocus = false }
-                    .clickable(onClick = onClick)
-                    .padding(top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                OwnTVIcon(
-                    OwnTVIcon.CHEVRON_DOWN,
-                    tint = palette.inkMuted,
-                    modifier = Modifier.size(15.dp),
-                )
-                MonoText(
-                    text = stringResource(if (isLive) R.string.home_row_on_now else R.string.content_episodes),
-                    style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Medium),
-                    color = palette.inkMuted,
-                    maxLines = 1,
-                    textDirection = TextDirection.Content,
-                )
-            }
+            OwnTVIcon(
+                OwnTVIcon.CHEVRON_DOWN,
+                tint = palette.inkMuted,
+                modifier = Modifier.size(15.dp),
+            )
+            MonoText(
+                text = stringResource(if (isLive) R.string.home_row_on_now else R.string.content_episodes),
+                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Medium),
+                color = palette.inkMuted,
+                maxLines = 1,
+                textDirection = TextDirection.Content,
+            )
         }
     }
 }

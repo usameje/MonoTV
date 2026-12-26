@@ -22,6 +22,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -166,6 +167,7 @@ internal fun BoxScope.HudBufferingOverlay(
                     style = MonoThemeTokens.typography.body,
                     color = VideoChrome.Ink.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center,
+                    textDirection = TextDirection.Content,
                     modifier = Modifier.fillMaxWidth(0.7f),
                 )
             }
@@ -182,6 +184,7 @@ internal fun BoxScope.HudBufferingOverlay(
                 style = MonoThemeTokens.typography.body,
                 color = VideoChrome.Ink.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center,
+                textDirection = TextDirection.Content,
                 modifier = Modifier.fillMaxWidth(0.7f),
             )
         }

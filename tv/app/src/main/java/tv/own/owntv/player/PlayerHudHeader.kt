@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,8 +26,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -37,12 +40,12 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
+import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.ui.components.keepsToastBelow
+import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.components.MonoTechBadge
-import tv.own.owntv.ui.shared.components.centeredInLine
-import tv.own.owntv.ui.shared.components.ratingLineHeight
-import tv.own.owntv.ui.shared.epg.formatTimeRange
+import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -74,6 +77,7 @@ internal fun HudBorderlessClock(watchingMs: Long? = null, modifier: Modifier = M
                 style = MonoThemeTokens.typography.clock.copy(shadow = HudHeaderTextShadow),
                 color = PlayerHudAccents.BehindAmber,
                 maxLines = 1,
+                textDirection = TextDirection.Ltr,
             )
         }
         MonoText(
@@ -81,6 +85,7 @@ internal fun HudBorderlessClock(watchingMs: Long? = null, modifier: Modifier = M
             style = MonoThemeTokens.typography.clock.copy(shadow = HudHeaderTextShadow),
             color = palette.ink.copy(alpha = 0.92f),
             maxLines = 1,
+            textDirection = TextDirection.Ltr,
         )
     }
 }
@@ -145,12 +150,14 @@ internal fun PrimeVodTopHeader(
 }
 
 /**
- * Live TV top header: translucent theme channel logo tile + bold programme/channel title +
- * channel subtitle (if distinct) + pulsing red [LivePulseDot] + live status + LTR time range +
- * Design System [MonoTechBadge] stream chips, and a quiet borderless top-end clock.
+ * Bottom-anchored Live TV metadata block positioned directly above the Live timeline (strict LTR):
+ * - Physical Left: logo tile + cleaned channel name + red `LIVE` badge (or amber behind-live offset)
+ *   + monochrome [MonoTechBadge] chips, with the current EPG programme title directly below.
+ * - Physical Right (right-aligned, bottom-aligned): quiet `Up Next · <startTime> — <title>` above
+ *   remaining minutes + `·` + current clock (or just the clock when EPG is absent).
  */
 @Composable
-internal fun PrimeLiveTopHeader(
+internal fun LiveBottomMetadataBlock(
     channelName: String,
     logoUrl: String?,
     epg: EpgNowNext?,
@@ -160,97 +167,111 @@ internal fun PrimeLiveTopHeader(
     modifier: Modifier = Modifier,
     specs: List<String> = emptyList(),
 ) {
-    val spacing = MonoThemeTokens.spacing
-    val formatTime = rememberSystemTimeFormatter()
     val cleanChannel = cleanLiveChannelTitle(channelName)
     val nowProg = epg?.now
-    val headline = nowProg?.title?.takeIf { it.isNotBlank() }?.let(::cleanEpgProgrammeTitle) ?: cleanChannel
-    val subtitle = cleanChannel.takeIf { it.isNotBlank() && !it.equals(headline, ignoreCase = true) }
+    val nextProg = epg?.next
+    val programmeTitle = nowProg?.title
+        ?.takeIf { it.isNotBlank() }
+        ?.let(::cleanEpgProgrammeTitle)
+        ?.takeIf { !it.equals(cleanChannel, ignoreCase = true) }
     val behind = timeshiftOffsetSec != null && timeshiftOffsetSec > 1
-    val timeRange = nowProg?.let { formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs)).westernDigits() }
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .keepsToastBelow()
-            .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalAlignment = Alignment.Bottom,
     ) {
-        LiveHeaderLead(
+        LiveBottomLeadColumn(
             logoUrl = logoUrl,
             channelName = cleanChannel,
-            headline = headline,
-            subtitle = subtitle,
+            programmeTitle = programmeTitle,
             behind = behind,
             timeshiftOffsetSec = timeshiftOffsetSec,
-            timeRange = timeRange,
             specs = specs,
             matchLine = matchLine,
             modifier = Modifier.weight(1f),
         )
-        Spacer(Modifier.width(spacing.lg))
-        HudBorderlessClock(watchingMs = watchingMs)
+        LiveBottomMetaRightColumn(
+            nowProg = nowProg,
+            nextProg = nextProg,
+            watchingMs = watchingMs,
+            modifier = Modifier.widthIn(max = 380.dp),
+        )
     }
 }
 
 @Composable
-private fun LiveHeaderLead(
+private fun LiveBottomLeadColumn(
     logoUrl: String?,
     channelName: String,
-    headline: String,
-    subtitle: String?,
+    programmeTitle: String?,
     behind: Boolean,
     timeshiftOffsetSec: Int?,
-    timeRange: String?,
     specs: List<String>,
     matchLine: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val palette = PlayerHudTheme.palette
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        HudChannelLogoTile(logoUrl = logoUrl, name = channelName, size = 48.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    val hasProgramme = !programmeTitle.isNullOrBlank()
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LiveBottomChannelRow(
+            logoUrl = logoUrl,
+            channelName = channelName,
+            hasProgramme = hasProgramme,
+            behind = behind,
+            timeshiftOffsetSec = timeshiftOffsetSec,
+            specs = specs,
+        )
+        if (hasProgramme) {
             MonoText(
-                text = headline,
-                style = MonoThemeTokens.typography.title.copy(shadow = HudHeaderTextShadow),
+                text = programmeTitle,
+                style = MonoThemeTokens.typography.title.copy(
+                    fontWeight = FontWeight.Bold,
+                    shadow = HudHeaderTextShadow,
+                ),
                 color = palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textDirection = TextDirection.Content,
             )
-            if (!subtitle.isNullOrBlank()) {
-                MonoText(
-                    text = subtitle,
-                    style = MonoThemeTokens.typography.label.copy(shadow = HudHeaderTextShadow),
-                    color = palette.inkMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
-                )
-            }
-            LiveOnNowMetaRow(behind, timeshiftOffsetSec, timeRange, specs)
-            matchLine?.invoke()
         }
+        matchLine?.invoke()
     }
 }
 
 @Composable
-private fun LiveOnNowMetaRow(
+private fun LiveBottomChannelRow(
+    logoUrl: String?,
+    channelName: String,
+    hasProgramme: Boolean,
     behind: Boolean,
     timeshiftOffsetSec: Int?,
-    timeRange: String?,
     specs: List<String>,
 ) {
     val palette = PlayerHudTheme.palette
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        HudChannelLogoTile(
+            logoUrl = logoUrl,
+            name = channelName,
+            size = if (hasProgramme) 34.dp else 40.dp,
+        )
+        if (channelName.isNotBlank()) {
+            MonoText(
+                text = channelName,
+                style = (if (hasProgramme) MonoThemeTokens.typography.heading else MonoThemeTokens.typography.title).copy(
+                    fontWeight = if (hasProgramme) FontWeight.SemiBold else FontWeight.Bold,
+                    shadow = HudHeaderTextShadow,
+                ),
+                color = if (hasProgramme) palette.ink.copy(alpha = 0.94f) else palette.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
         if (behind && timeshiftOffsetSec != null) {
             MonoText(
                 text = stringResource(R.string.player_live_offset, mmss(timeshiftOffsetSec)).westernDigits(),
@@ -265,36 +286,104 @@ private fun LiveOnNowMetaRow(
         } else {
             LiveHeaderBadge()
         }
-        if (!timeRange.isNullOrBlank()) {
-            MonoText(
-                text = timeRange,
-                style = MonoThemeTokens.typography.meta.copy(shadow = HudHeaderTextShadow),
-                color = palette.inkMuted,
-                maxLines = 1,
-                textDirection = TextDirection.Ltr,
-            )
-        }
         StreamSpecBadgesRow(specs = specs)
     }
 }
 
-/** Solid red-fill localized `LIVE` badge matching [MonoTechBadge] height and corner radius, zero border. */
 @Composable
-private fun LiveHeaderBadge() {
+private fun LiveBottomMetaRightColumn(
+    nowProg: XtEpgEntry?,
+    nextProg: XtEpgEntry?,
+    watchingMs: Long?,
+    modifier: Modifier = Modifier,
+) {
+    val palette = PlayerHudTheme.palette
+    val formatTime = rememberSystemTimeFormatter()
+    val nowMs = rememberMinuteClock()
+    val sep = stringResource(R.string.player_metadata_separator)
+    val nextTitle = nextProg?.title?.takeIf { it.isNotBlank() }?.let(::cleanEpgProgrammeTitle)
+    val upNextLine = if (nextProg != null && !nextTitle.isNullOrBlank()) {
+        val upNextLabel = stringResource(R.string.player_up_next_label)
+        val startFormatted = formatTime(nextProg.startMs).westernDigits()
+        buildString {
+            append(upNextLabel)
+            append(sep)
+            append('\u2066')
+            append(startFormatted)
+            append('\u2069')
+            append(' ')
+            append('\u2014')
+            append(' ')
+            append(nextTitle)
+        }
+    } else null
+    val remainingMin = nowProg?.let { programmeMinutesRemaining(it.stopMs, nowMs).toInt() }?.takeIf { it in 1..600 }
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (!upNextLine.isNullOrBlank()) {
+            MonoText(
+                text = upNextLine,
+                style = MonoThemeTokens.typography.meta.copy(shadow = HudHeaderTextShadow),
+                color = palette.inkSubtle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (remainingMin != null) {
+                MonoText(
+                    text = stringResource(R.string.player_minutes_remaining, remainingMin).westernDigits(),
+                    style = MonoThemeTokens.typography.meta.copy(shadow = HudHeaderTextShadow),
+                    color = palette.inkMuted,
+                    maxLines = 1,
+                    textDirection = TextDirection.Content,
+                )
+                MonoText(
+                    text = sep.trim(),
+                    style = MonoThemeTokens.typography.meta.copy(shadow = HudHeaderTextShadow),
+                    color = palette.inkMuted,
+                    maxLines = 1,
+                )
+            }
+            HudBorderlessClock(watchingMs = watchingMs)
+        }
+    }
+}
+
+/** Solid red-fill localized `LIVE` badge with optical vertical centering for both Arabic and Latin. */
+@Composable
+internal fun LiveHeaderBadge(modifier: Modifier = Modifier) {
+    val meta = MonoThemeTokens.typography.meta
     Box(
-        modifier = Modifier
-            .height(ratingLineHeight())
-            .background(PlayerHudAccents.LivePulseRed, MonoThemeTokens.shapes.small)
-            .padding(horizontal = 6.dp),
+        modifier = modifier
+            .clip(MonoThemeTokens.shapes.small)
+            .background(PlayerHudAccents.LivePulseRed)
+            .padding(horizontal = 9.dp, vertical = 3.5.dp),
         contentAlignment = Alignment.Center,
     ) {
         MonoText(
             text = stringResource(R.string.player_live).uppercase(Locale.current.platformLocale),
-            style = MonoThemeTokens.typography.meta.centeredInLine().copy(
+            style = meta.copy(
+                lineHeight = meta.fontSize,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.5.sp,
+                platformStyle = PlatformTextStyle(includeFontPadding = false),
+                lineHeightStyle = LineHeightStyle(
+                    alignment = LineHeightStyle.Alignment.Center,
+                    trim = LineHeightStyle.Trim.Both,
+                ),
             ),
             color = Color.White,
+            textAlign = TextAlign.Center,
+            textDirection = TextDirection.Content,
             maxLines = 1,
         )
     }
@@ -316,8 +405,8 @@ private fun StreamSpecBadgesRow(specs: List<String>, modifier: Modifier = Modifi
 }
 
 /**
- * Quiet minimal top-start header shown ONLY while a player menu, bottom bar, side panel, or
- * bottom shelf is open (strict mutual exclusion: zero clock, zero timeline, zero icons).
+ * Quiet minimal top-start header shown ONLY for VOD while a player menu, bottom bar, side panel,
+ * or bottom shelf is open (Live TV keeps a 100% empty top frame).
  */
 @Composable
 internal fun MinimalQuietHeader(
@@ -328,59 +417,41 @@ internal fun MinimalQuietHeader(
     epg: EpgNowNext?,
     modifier: Modifier = Modifier,
 ) {
+    if (isLive) return
     val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     val sep = stringResource(R.string.player_metadata_separator)
+    val title = if (meta.seasonNumber != null || meta.episodeNumber != null) {
+        cleanEpisodeDisplayTitle(meta.title, meta.subtitle, meta.seasonNumber, meta.episodeNumber)
+    } else {
+        cleanHudTitle(meta.title)
+    }
+    val overline = vodOverline(meta, sep)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
     ) {
-        if (isLive) {
-            val cleanChannel = cleanLiveChannelTitle(channelName)
-            val programme = epg?.now?.title?.takeIf { it.isNotBlank() }?.let(::cleanEpgProgrammeTitle) ?: cleanChannel
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                HudChannelLogoTile(logoUrl = logoUrl, name = cleanChannel, size = 32.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (overline.isNotBlank()) {
                 MonoText(
-                    text = programme,
+                    text = overline,
+                    style = MonoThemeTokens.typography.meta,
+                    color = palette.inkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
+                )
+            }
+            if (title.isNotBlank()) {
+                MonoText(
+                    text = title,
                     style = MonoThemeTokens.typography.title,
                     color = palette.ink.copy(alpha = 0.92f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
                 )
-            }
-        } else {
-            val title = if (meta.seasonNumber != null || meta.episodeNumber != null) {
-                cleanEpisodeDisplayTitle(meta.title, meta.subtitle, meta.seasonNumber, meta.episodeNumber)
-            } else {
-                cleanHudTitle(meta.title)
-            }
-            val overline = vodOverline(meta, sep)
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (overline.isNotBlank()) {
-                    MonoText(
-                        text = overline,
-                        style = MonoThemeTokens.typography.meta,
-                        color = palette.inkMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
-                    )
-                }
-                if (title.isNotBlank()) {
-                    MonoText(
-                        text = title,
-                        style = MonoThemeTokens.typography.title,
-                        color = palette.ink.copy(alpha = 0.92f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
-                    )
-                }
             }
         }
     }
@@ -416,6 +487,7 @@ internal fun HudChannelLogoTile(
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Bold),
                 color = palette.ink,
                 maxLines = 1,
+                textDirection = TextDirection.Content,
             )
         }
     }
