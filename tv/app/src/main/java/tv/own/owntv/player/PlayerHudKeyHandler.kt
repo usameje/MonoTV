@@ -111,7 +111,7 @@ internal fun resolveHiddenSideKey(
 
 internal fun handleActiveVodScrubKey(
     input: PlayerHudKeyInput,
-    onStepVodScrub: (forward: Boolean) -> Unit,
+    onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit,
     onCommitVodScrub: () -> Unit,
     onCancelVodScrub: () -> Unit,
 ): Boolean = when (input.key) {
@@ -119,12 +119,12 @@ internal fun handleActiveVodScrubKey(
         if (input.type == KeyEventType.KeyDown) onCancelVodScrub()
         true
     }
-    Key.DirectionLeft -> {
-        if (input.type == KeyEventType.KeyDown) onStepVodScrub(false)
+    Key.DirectionLeft, Key.MediaRewind -> {
+        if (input.type == KeyEventType.KeyDown) onStepVodScrub(false, input.repeatCount)
         true
     }
-    Key.DirectionRight -> {
-        if (input.type == KeyEventType.KeyDown) onStepVodScrub(true)
+    Key.DirectionRight, Key.MediaFastForward -> {
+        if (input.type == KeyEventType.KeyDown) onStepVodScrub(true, input.repeatCount)
         true
     }
     Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.MediaPlayPause, Key.MediaPlay,
@@ -169,7 +169,7 @@ internal fun handlePlayerHudPreviewKey(
     onToastOk: (() -> Unit)?,
     onWake: () -> Unit,
     isScrubbingVod: Boolean = false,
-    onStepVodScrub: (forward: Boolean) -> Unit = {},
+    onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
     onCommitVodScrub: () -> Unit = {},
     onCancelVodScrub: () -> Unit = {},
 ): Boolean {
@@ -266,6 +266,11 @@ internal fun handlePlayerHudPreviewKey(
         // intended: CH-/Down from the first channel lands on the last, and vice versa.
         canZap && input.key == Key.MediaNext -> { onZap(1); true }
         canZap && input.key == Key.MediaPrevious -> { onZap(-1); true }
+        !inert && dialog == HudDialog.NONE && !hasError && !isLive && duration > 0L &&
+            (input.key == Key.MediaRewind || input.key == Key.MediaFastForward) -> {
+            onSeekVod(input.key == Key.MediaRewind)
+            true
+        }
         //
         // Player buttons can give D-pad Up/Down another job instead: Down shows the controls and
         // Up opens the recently watched channels (the controls when there is no such list), or
@@ -370,7 +375,7 @@ internal fun Modifier.playerHudKeys(
     onToastOk: (() -> Unit)?,
     onWake: () -> Unit,
     isScrubbingVod: Boolean = false,
-    onStepVodScrub: (forward: Boolean) -> Unit = {},
+    onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
     onCommitVodScrub: () -> Unit = {},
     onCancelVodScrub: () -> Unit = {},
 ): Modifier {

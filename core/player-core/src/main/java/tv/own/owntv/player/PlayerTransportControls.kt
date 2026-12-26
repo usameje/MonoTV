@@ -110,6 +110,7 @@ internal class PlayerTransportControls(
     private val seekPreview = SeekPreviewController(
         scope = scope,
         backend = object : SeekPreviewBackend {
+            override fun engineName(): String = if (exoHandoff.exoActive) "exo" else "mpv"
             override fun isSeekable(): Boolean =
                 !state.isLiveContent && state.hasActiveStream && state.duration.value > 0L
 
@@ -140,7 +141,12 @@ internal class PlayerTransportControls(
             }
 
             override fun setFastSeekMode(enabled: Boolean) {
-                if (exoHandoff.exoActive) exoHandoff.exoEngine?.setFastSeekMode(enabled)
+                if (enabled) exoHandoff.setFreezeFrame(null)
+                if (exoHandoff.exoActive) {
+                    exoHandoff.exoEngine?.setFastSeekMode(enabled)
+                } else if (coreSession.initialized) {
+                    coreSession.mpvAsync { setPropertyString("hr-seek", if (enabled) "no" else "default") }
+                }
             }
 
             override fun seekKeyframePreview(positionMs: Long) {

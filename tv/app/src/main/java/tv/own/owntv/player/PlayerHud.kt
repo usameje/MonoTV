@@ -206,7 +206,7 @@ fun PlayerHud(
     val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
-    val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert || !controlsVisible)
+    val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert)
     val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen || vodScrub.active
     LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) activeShelf = HudShelf.NONE }
     LaunchedEffect(controlsVisible, menuOrShelfOpen, error, inert) {
@@ -373,16 +373,15 @@ fun PlayerHud(
                         }
                     },
                     onSeekVod = { back ->
-                        player.seekBy(if (back) -QUICK_SEEK_STEP_MS else QUICK_SEEK_STEP_MS)
-                        quickSeek = QuickSeekCue(forward = !back, tick = ++quickSeekTick)
+                        controlsVisible = true
+                        vodScrub.stepFromKey(!back, 0, player.seekStepMs.value, position.value, duration)
                     },
                     onFocusSeekOnShow = { focusSeekOnShow = true },
                     onToastOk = onToastOk,
                     onWake = { wakeTick++ },
                     isScrubbingVod = vodScrub.active,
-                    onStepVodScrub = { fwd ->
-                        val step = player.seekStepMs.value
-                        vodScrub.step(if (fwd) step else -step, position.value, duration)
+                    onStepVodScrub = { fwd, repeat ->
+                        vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration)
                     },
                     onCommitVodScrub = { vodScrub.commit(); wakeTick++ },
                     onCancelVodScrub = { vodScrub.cancel(); wakeTick++ },
@@ -500,7 +499,9 @@ fun PlayerHud(
                         onOpenShelf = openShelf,
                         scrubbingVod = vodScrub.active,
                         scrubPositionMs = vodScrub.previewPositionMs,
-                        onVodScrubStep = { delta -> vodScrub.step(delta, position.value, duration) },
+                        onVodScrubStep = { fwd, repeat ->
+                            vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration)
+                        },
                     ),
                 )
             }

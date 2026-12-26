@@ -507,7 +507,6 @@ internal class OwnTVPlayerWiring(
         exoActive = { exoHandoff.exoActive },
         reloadCurrentInPlace = { loadPipeline.reloadCurrentInPlace() },
         setZoomMode = { transportControls.setZoomMode(it) },
-        onPreviewSeekRendered = { transportControls.onPreviewSeekRendered() },
     )
 
     val transportControls: PlayerTransportControls = PlayerTransportControls(

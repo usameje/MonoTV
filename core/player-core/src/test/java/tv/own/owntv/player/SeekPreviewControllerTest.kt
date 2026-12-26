@@ -130,45 +130,71 @@ class SeekPreviewControllerTest {
     }
 
     @Test
-    fun slowServerTriggersAdaptiveBackoffAndRecoversWhenFast() {
+    fun inFlightIptvSeekNotCancelledAt1200ms_dispatchesCoalescedTargetImmediatelyOnFrameReady() {
+        val dispatcher = StandardTestDispatcher()
+        val scope = TestScope(dispatcher)
+        val backend = FakeBackend(position = 100_000L)
+        val logs = mutableListOf<String>()
+        val controller = SeekPreviewController(scope, backend, log = { logs += it }) { scope.testScheduler.currentTime }
+
+        controller.begin()
+        controller.previewTo(200_000L)
+        controller.previewTo(300_000L)
+        controller.previewTo(350_000L)
+        assertEquals(listOf(200_000L), backend.previewSeeks)
+
+        // Must NOT cancel/replace in-flight seek at 1200ms or 2500ms while IPTV keyframe is decoding.
+        scope.advanceTimeBy(1_200L)
+        scope.runCurrent()
+        assertEquals(listOf(200_000L), backend.previewSeeks)
+
+        scope.advanceTimeBy(1_300L) // t = 2500ms
+        scope.runCurrent()
+        assertEquals(listOf(200_000L), backend.previewSeeks)
+
+        // The instant onFrameRendered() fires at 2500ms, the coalesced target (350_000L) dispatches immediately.
+        controller.onFrameRendered()
+        assertEquals(listOf(200_000L, 350_000L), backend.previewSeeks)
+        assertTrue(logs.any { it.startsWith("begin(") })
+        assertTrue(logs.any { it.startsWith("dispatch(") })
+        assertTrue(logs.any { it.startsWith("frameReady(") && it.contains("elapsedMs=2500") })
+
+        // Deadlock guard still releases at IN_FLIGHT_DEADLOCK_MS (4000ms) if a frame never arrives.
+        controller.previewTo(450_000L)
+        scope.advanceTimeBy(SeekPreviewController.IN_FLIGHT_DEADLOCK_MS - 1L)
+        scope.runCurrent()
+        assertEquals(listOf(200_000L, 350_000L), backend.previewSeeks)
+
+        scope.advanceTimeBy(1L)
+        scope.runCurrent()
+        assertEquals(listOf(200_000L, 350_000L, 450_000L), backend.previewSeeks)
+    }
+
+    @Test
+    fun cachedFastSeekFrameReadyRespectsMinPreviewInterval() {
         val dispatcher = StandardTestDispatcher()
         val scope = TestScope(dispatcher)
         val backend = FakeBackend(position = 100_000L)
         val controller = SeekPreviewController(scope, backend) { scope.testScheduler.currentTime }
 
         controller.begin()
-        controller.previewTo(200_000L)
-        controller.previewTo(300_000L)
-        assertEquals(listOf(200_000L), backend.previewSeeks)
+        controller.previewTo(110_000L)
+        controller.previewTo(120_000L)
+        assertEquals(listOf(110_000L), backend.previewSeeks)
 
-        // Simulate slow server: frame never arrives before IN_FLIGHT_TIMEOUT_MS (1200ms).
-        scope.advanceTimeBy(SeekPreviewController.IN_FLIGHT_TIMEOUT_MS - 1L)
+        // Cached in-buffer seek renders in 35ms -> waits until MIN_PREVIEW_INTERVAL_MS (280ms).
+        scope.advanceTimeBy(35L)
         scope.runCurrent()
-        assertEquals(listOf(200_000L), backend.previewSeeks)
+        controller.onFrameRendered()
+        assertEquals(listOf(110_000L), backend.previewSeeks)
+
+        scope.advanceTimeBy(SeekPreviewController.MIN_PREVIEW_INTERVAL_MS - 36L)
+        scope.runCurrent()
+        assertEquals(listOf(110_000L), backend.previewSeeks)
 
         scope.advanceTimeBy(1L)
         scope.runCurrent()
-        assertEquals(listOf(200_000L, 300_000L), backend.previewSeeks)
-
-        // Next target waits for SLOW_BACKOFF_INTERVAL_MS (1200ms) even if frame renders at 700ms.
-        controller.previewTo(400_000L)
-        scope.advanceTimeBy(700L)
-        scope.runCurrent()
-        controller.onFrameRendered()
-        assertEquals(listOf(200_000L, 300_000L), backend.previewSeeks)
-
-        scope.advanceTimeBy(SeekPreviewController.SLOW_BACKOFF_INTERVAL_MS - 700L)
-        scope.runCurrent()
-        assertEquals(listOf(200_000L, 300_000L, 400_000L), backend.previewSeeks)
-
-        // Fast render (100ms) recovers throttle back to MIN_PREVIEW_INTERVAL_MS (280ms).
-        controller.previewTo(500_000L)
-        scope.advanceTimeBy(100L)
-        scope.runCurrent()
-        controller.onFrameRendered()
-        scope.advanceTimeBy(SeekPreviewController.MIN_PREVIEW_INTERVAL_MS - 100L)
-        scope.runCurrent()
-        assertEquals(listOf(200_000L, 300_000L, 400_000L, 500_000L), backend.previewSeeks)
+        assertEquals(listOf(110_000L, 120_000L), backend.previewSeeks)
     }
 
     @Test

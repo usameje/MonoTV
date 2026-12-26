@@ -96,7 +96,7 @@ internal data class HudControlsModel(
     val onOpenShelf: (() -> Unit)?,
     val scrubbingVod: Boolean = false,
     val scrubPositionMs: Long? = null,
-    val onVodScrubStep: ((Long) -> Unit)? = null,
+    val onVodScrubStep: ((forward: Boolean, repeatCount: Int) -> Unit)? = null,
 )
 
 /**

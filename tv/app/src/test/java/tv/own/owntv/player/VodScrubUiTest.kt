@@ -134,7 +134,7 @@ class VodScrubUiTest {
                     onToastOk = null,
                     onWake = {},
                     isScrubbingVod = true,
-                    onStepVodScrub = { steps += it },
+                    onStepVodScrub = { fwd, _ -> steps += fwd },
                     onCommitVodScrub = { commits++ },
                     onCancelVodScrub = { cancels++ },
                 ),
@@ -177,7 +177,7 @@ class VodScrubUiTest {
                 onToastOk = null,
                 onWake = {},
                 isScrubbingVod = true,
-                onStepVodScrub = { steps += it },
+                onStepVodScrub = { fwd, _ -> steps += fwd },
                 onCommitVodScrub = { commits++ },
                 onCancelVodScrub = { cancels++ },
             ),
@@ -234,7 +234,7 @@ class VodScrubUiTest {
                                 onOpenShelf = null,
                                 scrubbingVod = scrubbing,
                                 scrubPositionMs = 3_322_000L, // 55:22
-                                onVodScrubStep = {},
+                                onVodScrubStep = { _, _ -> },
                             ),
                         )
                     }
@@ -255,5 +255,80 @@ class VodScrubUiTest {
         timeNodes.assertCountEquals(2) // left cap + floating timestamp pill above thumb
         timeNodes[0].assertIsDisplayed()
         timeNodes[1].assertIsDisplayed()
+    }
+
+    @Test
+    fun hiddenHudLeftRightAndMediaKeysEnterLiveVodScrubWithComfortableHoldRamp() {
+        val engine = RecordingEngine(isLiveContent = false)
+        var nowMs = 1_000L
+        val scrub = VodScrubState(engine) { nowMs }
+        var controlsVisible = false
+
+        fun dispatch(key: Key, repeat: Int = 0) = handlePlayerHudPreviewKey(
+            input = PlayerHudKeyInput(key, KeyEventType.KeyDown, repeatCount = repeat),
+            keyState = PlayerHudKeyState(),
+            directTune = DirectTuneState(),
+            remoteShortcuts = RemoteShortcutEnvironment(),
+            remoteOptions = PlayerRemoteOptions(),
+            layoutDirection = LayoutDirection.Ltr,
+            controlsVisible = controlsVisible,
+            inert = false,
+            dialog = HudDialog.NONE,
+            showNextNotice = false,
+            showNextCard = false,
+            showSkipPill = false,
+            liveFailure = null,
+            hasError = false,
+            isLive = false,
+            duration = 7_200_000L,
+            canZap = false,
+            hasDirectTune = false,
+            liveLeftRightRewinds = false,
+            onDismissNextNotice = {},
+            onZap = {},
+            onOpenDialog = {},
+            onToggleInfo = {},
+            onControlsVisibleChange = { controlsVisible = it },
+            onChannelFlash = {},
+            onOpenChannelList = null,
+            onOpenHistoryList = null,
+            onScrubLive = null,
+            onSeekVod = { back ->
+                controlsVisible = true
+                scrub.stepFromKey(!back, 0, 10_000L, 600_000L, 7_200_000L)
+            },
+            onFocusSeekOnShow = {},
+            onToastOk = null,
+            onWake = {},
+            isScrubbingVod = scrub.active,
+            onStepVodScrub = { fwd, rep ->
+                scrub.stepFromKey(fwd, rep, 10_000L, 600_000L, 7_200_000L)
+            },
+            onCommitVodScrub = { scrub.commit() },
+            onCancelVodScrub = { scrub.cancel() },
+        )
+
+        // Pressing Right from hidden HUD enters live scrub and reveals timeline.
+        assertTrue(dispatch(Key.DirectionRight, repeat = 0))
+        assertTrue(scrub.active)
+        assertTrue(controlsVisible)
+        assertEquals(1, engine.beginCount)
+        assertEquals(610_000L, scrub.previewPositionMs)
+
+        // Holding Right for 4 seconds at 50ms hardware repeat cadence stays comfortable (~6m, never 15m+).
+        for (i in 1..80) {
+            nowMs += 50L
+            assertTrue(dispatch(Key.DirectionRight, repeat = i))
+        }
+        val deltaAfter4s = scrub.previewPositionMs - 600_000L
+        assertTrue("Expected comfortable scrub delta (<= 8 min), got ${deltaAfter4s / 1000}s", deltaAfter4s in 240_000L..480_000L)
+
+        // MediaFastForward / MediaRewind also enter live scrub from hidden HUD.
+        scrub.cancel()
+        controlsVisible = false
+        nowMs += 1_000L
+        assertTrue(dispatch(Key.MediaFastForward, repeat = 0))
+        assertTrue(scrub.active)
+        assertEquals(2, engine.beginCount)
     }
 }

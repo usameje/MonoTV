@@ -20,7 +20,6 @@ internal class MpvEventRouter(
     private val exoActive: () -> Boolean,
     private val reloadCurrentInPlace: () -> Unit,
     private val setZoomMode: (ZoomMode) -> Unit,
-    private val onPreviewSeekRendered: () -> Unit = {},
 ) {
     // --- mpv property callbacks (delivered on main thread via MpvCoreObservers) ---
     fun onProperty(property: String, value: Long) {
@@ -29,7 +28,6 @@ internal class MpvEventRouter(
         when (property) {
             "time-pos" -> {
                 state.position.value = value * 1000
-                onPreviewSeekRendered()
                 if (value > 0) state.load.expectingPlayback = false // playback actually started
                 // Not before this load's FILE_LOADED: a time-pos still in flight is the previous file's.
                 if (value > 0 && state.load.fileLoaded) state.playbackStarted.value = true

@@ -271,9 +271,13 @@ class ExoSubtitleEngine(
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             callbacks.onBuffering(playbackState == Player.STATE_BUFFERING)
+            if (playbackState == Player.STATE_BUFFERING && previewSeekActive) {
+                sawBufferingSincePreviewSeek = true
+                mainHandler.removeCallbacks(cachedPreviewReadyCheck)
+            }
             if (playbackState == Player.STATE_READY) {
                 emitPositionDuration()
-                if (previewSeekActive) onPreviewSeekReady?.invoke()
+                if (previewSeekActive) notifyPreviewFrameReady()
             }
             if (playbackState == Player.STATE_ENDED) callbacks.onEnded()
         }
@@ -292,13 +296,20 @@ class ExoSubtitleEngine(
             reason: Int,
         ) {
             // A seek discards the buffer; bytes from before it describe media no longer counted.
-            if (reason == Player.DISCONTINUITY_REASON_SEEK) fileBitrate.restart()
+            if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                fileBitrate.restart()
+                if (previewSeekActive && !sawBufferingSincePreviewSeek && player?.playbackState == Player.STATE_READY) {
+                    mainHandler.removeCallbacks(cachedPreviewReadyCheck)
+                    mainHandler.postDelayed(cachedPreviewReadyCheck, CACHED_SEEK_READY_DELAY_MS)
+                }
+            }
         }
 
         override fun onRenderedFirstFrame() {
             firstFrameSeen = true
             noVideoWatchdog.disarm()
             callbacks.onFirstFrame()
+            if (previewSeekActive) notifyPreviewFrameReady()
         }
 
         override fun onCues(cueGroup: CueGroup) {
@@ -845,11 +856,22 @@ class ExoSubtitleEngine(
     fun togglePlayPause() { player?.let { if (it.isPlaying) it.pause() else it.play() } }
     fun isPlayingOrWantPlaying(): Boolean = player?.playWhenReady == true
 
-    /** Invoked on the main thread when a live keyframe preview seek finishes decoding to STATE_READY. */
+    /** Invoked on the main thread when a live keyframe preview seek finishes decoding/rendering. */
     var onPreviewSeekReady: (() -> Unit)? = null
     private var previewSeekActive = false
     private var previewMuted = false
+    private var sawBufferingSincePreviewSeek = false
     private var lastVolumePercent = 100
+    private val cachedPreviewReadyCheck = Runnable {
+        if (previewSeekActive && !sawBufferingSincePreviewSeek && player?.playbackState == Player.STATE_READY) {
+            notifyPreviewFrameReady()
+        }
+    }
+
+    private fun notifyPreviewFrameReady() {
+        mainHandler.removeCallbacks(cachedPreviewReadyCheck)
+        onPreviewSeekReady?.invoke()
+    }
 
     fun isPreviewMuted(): Boolean = previewMuted
 
@@ -866,13 +888,20 @@ class ExoSubtitleEngine(
 
     fun setFastSeekMode(enabled: Boolean) {
         previewSeekActive = enabled
+        sawBufferingSincePreviewSeek = false
+        mainHandler.removeCallbacks(cachedPreviewReadyCheck)
         player?.setSeekParameters(if (enabled) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
     }
 
     fun previewSeekTo(positionMs: Long) {
         val p = player ?: return
         seekedThisItem = true
-        p.seekTo(positionMs.coerceAtLeast(0))
+        sawBufferingSincePreviewSeek = false
+        mainHandler.removeCallbacks(cachedPreviewReadyCheck)
+        p.setSeekParameters(SeekParameters.CLOSEST_SYNC)
+        val dur = p.duration
+        val clamped = if (dur > 0L && dur != C.TIME_UNSET) positionMs.coerceIn(0L, dur) else positionMs.coerceAtLeast(0L)
+        p.seekTo(clamped)
     }
 
     fun seekTo(positionMs: Long) {
@@ -1302,6 +1331,8 @@ class ExoSubtitleEngine(
         rememberFilmBitrate() // before the release below takes the formats with it
         previewSeekActive = false
         previewMuted = false
+        sawBufferingSincePreviewSeek = false
+        mainHandler.removeCallbacks(cachedPreviewReadyCheck)
         player?.setSeekParameters(SeekParameters.EXACT)
         surface = null
         noVideoWatchdog.disarm()
@@ -1332,6 +1363,8 @@ class ExoSubtitleEngine(
     fun release() = stop()
 
     private companion object {
+        /** Fallback delay for in-buffer seeks that stay in STATE_READY without emitting a new frame. */
+        const val CACHED_SEEK_READY_DELAY_MS = 180L
         /** About half a second of video at 50–60 fps. */
         const val FPS_CHECK_EVERY_FRAMES = 30
         const val TAG = "ExoSubtitleEngine"

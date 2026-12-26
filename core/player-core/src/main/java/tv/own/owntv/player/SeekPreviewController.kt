@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
  * slow-server adaptive backoff, and state restoration cleanly unit-testable.
  */
 internal interface SeekPreviewBackend {
+    fun engineName(): String = "unknown"
     fun isSeekable(): Boolean
     fun durationMs(): Long
     fun currentPositionMs(): Long
@@ -28,15 +29,16 @@ internal interface SeekPreviewBackend {
  * (single HTTP connection, zero secondary decoders).
  *
  * - Coalesces rapid D-pad steps by keeping only the latest target position.
- * - Throttles dispatches to [MIN_PREVIEW_INTERVAL_MS] (280 ms) and waits for the previous
- *   preview frame to render before dispatching the next, bounded by [IN_FLIGHT_TIMEOUT_MS]
- *   (1200 ms) so slow servers never stall D-pad responsiveness.
- * - Adaptively backs off to [SLOW_BACKOFF_INTERVAL_MS] (1200 ms) when seeks take >=
- *   [SLOW_SEEK_THRESHOLD_MS] (600 ms) or time out, and recovers once seeks return fast.
+ * - Never interrupts an in-flight keyframe decode prematurely: keeps `seekInFlight = true` until
+ *   [onFrameRendered] fires, guarded only by a generous [IN_FLIGHT_DEADLOCK_MS] (4000 ms) deadlock
+ *   timer so slow IPTV HTTP range seeks finish decoding and visibly update the screen.
+ * - Once [onFrameRendered] fires, dispatches the latest coalesced target immediately while
+ *   respecting [MIN_PREVIEW_INTERVAL_MS] (280 ms) for fast cached seeks.
  */
 internal class SeekPreviewController(
     private val scope: CoroutineScope,
     private val backend: SeekPreviewBackend,
+    private val log: (String) -> Unit = { msg -> runCatching { android.util.Log.d(LOG_TAG, msg) } },
     private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
     var active: Boolean = false
@@ -49,7 +51,6 @@ internal class SeekPreviewController(
     private var lastDispatchedMs: Long? = null
     private var lastDispatchAtMs = -1L
     private var seekInFlight = false
-    private var currentIntervalMs = MIN_PREVIEW_INTERVAL_MS
     private var dispatchJob: Job? = null
 
     fun begin() {
@@ -62,8 +63,8 @@ internal class SeekPreviewController(
         lastDispatchedMs = null
         lastDispatchAtMs = -1L
         seekInFlight = false
-        currentIntervalMs = MIN_PREVIEW_INTERVAL_MS
         cancelTimer()
+        log("begin(engine=${backend.engineName()}, originMs=$originPositionMs)")
         backend.setFastSeekMode(true)
         backend.setPreviewMuted(true)
         if (wasPlaying) backend.setPaused(true)
@@ -77,14 +78,10 @@ internal class SeekPreviewController(
 
     fun onFrameRendered() {
         if (!active || !seekInFlight) return
-        val rtt = (clock() - lastDispatchAtMs).coerceAtLeast(0L)
+        val elapsed = (clock() - lastDispatchAtMs).coerceAtLeast(0L)
         seekInFlight = false
-        currentIntervalMs = if (rtt >= SLOW_SEEK_THRESHOLD_MS) {
-            SLOW_BACKOFF_INTERVAL_MS
-        } else {
-            MIN_PREVIEW_INTERVAL_MS
-        }
         cancelTimer()
+        log("frameReady(engine=${backend.engineName()}, elapsedMs=$elapsed)")
         if (pendingTargetMs != null) maybeDispatch()
     }
 
@@ -93,6 +90,12 @@ internal class SeekPreviewController(
         val restorePlaying = wasPlaying
         val restoreMuted = wasMuted
         val target = clampPosition(commitPositionMs ?: originPositionMs)
+        val engine = backend.engineName()
+        if (commitPositionMs != null) {
+            log("commit(engine=$engine, targetMs=$target)")
+        } else {
+            log("cancel(engine=$engine, originMs=$target)")
+        }
         clearState()
         backend.setFastSeekMode(false)
         backend.seekExact(target)
@@ -104,6 +107,7 @@ internal class SeekPreviewController(
     fun abort() {
         if (!active) return
         val restoreMuted = wasMuted
+        log("cancel(engine=${backend.engineName()}, abort=true)")
         clearState()
         backend.setFastSeekMode(false)
         backend.setPreviewMuted(restoreMuted)
@@ -114,15 +118,15 @@ internal class SeekPreviewController(
         val now = clock()
         val elapsed = if (lastDispatchAtMs >= 0L) (now - lastDispatchAtMs).coerceAtLeast(0L) else Long.MAX_VALUE
         if (seekInFlight) {
-            if (elapsed < IN_FLIGHT_TIMEOUT_MS) {
-                scheduleWake(IN_FLIGHT_TIMEOUT_MS - elapsed)
+            if (elapsed < IN_FLIGHT_DEADLOCK_MS) {
+                scheduleWake(IN_FLIGHT_DEADLOCK_MS - elapsed)
                 return
             }
             seekInFlight = false
-            currentIntervalMs = SLOW_BACKOFF_INTERVAL_MS
+            log("deadlockTimeout(engine=${backend.engineName()}, elapsedMs=$elapsed)")
         }
-        if (lastDispatchAtMs >= 0L && elapsed < currentIntervalMs) {
-            scheduleWake(currentIntervalMs - elapsed)
+        if (lastDispatchAtMs >= 0L && elapsed < MIN_PREVIEW_INTERVAL_MS) {
+            scheduleWake(MIN_PREVIEW_INTERVAL_MS - elapsed)
             return
         }
         val target = pendingTargetMs ?: return
@@ -132,8 +136,9 @@ internal class SeekPreviewController(
         lastDispatchedMs = target
         lastDispatchAtMs = now
         seekInFlight = true
+        log("dispatch(engine=${backend.engineName()}, targetMs=$target)")
         backend.seekKeyframePreview(target)
-        scheduleWake(IN_FLIGHT_TIMEOUT_MS)
+        scheduleWake(IN_FLIGHT_DEADLOCK_MS)
     }
 
     private fun scheduleWake(delayMs: Long) {
@@ -142,9 +147,12 @@ internal class SeekPreviewController(
             delay(delayMs.coerceAtLeast(1L))
             dispatchJob = null
             if (!active) return@launch
-            if (seekInFlight && (clock() - lastDispatchAtMs) >= IN_FLIGHT_TIMEOUT_MS) {
-                seekInFlight = false
-                currentIntervalMs = SLOW_BACKOFF_INTERVAL_MS
+            if (seekInFlight) {
+                val elapsed = (clock() - lastDispatchAtMs).coerceAtLeast(0L)
+                if (elapsed >= IN_FLIGHT_DEADLOCK_MS) {
+                    seekInFlight = false
+                    log("deadlockTimeout(engine=${backend.engineName()}, elapsedMs=$elapsed)")
+                }
             }
             if (pendingTargetMs != null) maybeDispatch()
         }
@@ -161,7 +169,6 @@ internal class SeekPreviewController(
         lastDispatchedMs = null
         lastDispatchAtMs = -1L
         seekInFlight = false
-        currentIntervalMs = MIN_PREVIEW_INTERVAL_MS
         cancelTimer()
     }
 
@@ -171,9 +178,8 @@ internal class SeekPreviewController(
     }
 
     companion object {
+        const val LOG_TAG = "SeekPreview"
         const val MIN_PREVIEW_INTERVAL_MS = 280L
-        const val SLOW_SEEK_THRESHOLD_MS = 600L
-        const val SLOW_BACKOFF_INTERVAL_MS = 1_200L
-        const val IN_FLIGHT_TIMEOUT_MS = 1_200L
+        const val IN_FLIGHT_DEADLOCK_MS = 4_000L
     }
 }

@@ -73,7 +73,7 @@ internal fun VodMonoTimeline(
     upFocus: FocusRequester?,
     scrubbing: Boolean = false,
     scrubPositionMs: Long? = null,
-    onScrubStep: ((deltaMs: Long) -> Unit)? = null,
+    onScrubStep: ((forward: Boolean, repeatCount: Int) -> Unit)? = null,
 ) {
     val seekStep by player.seekStepMs.collectAsStateWithLifecycle()
     val buffered by player.bufferedMs.collectAsStateWithLifecycle()
@@ -101,11 +101,11 @@ internal fun VodMonoTimeline(
                     .onKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown) when (e.key) {
                             Key.DirectionLeft -> {
-                                onScrubStep?.invoke(-seekStep) ?: player.seekBy(-seekStep)
+                                onScrubStep?.invoke(false, e.nativeKeyEvent.repeatCount) ?: player.seekBy(-seekStep)
                                 true
                             }
                             Key.DirectionRight -> {
-                                onScrubStep?.invoke(seekStep) ?: player.seekBy(seekStep)
+                                onScrubStep?.invoke(true, e.nativeKeyEvent.repeatCount) ?: player.seekBy(seekStep)
                                 true
                             }
                             else -> false
