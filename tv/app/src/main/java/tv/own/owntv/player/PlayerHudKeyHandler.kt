@@ -109,26 +109,34 @@ internal fun resolveHiddenSideKey(
     return HiddenSideKeyAction.NONE
 }
 
+internal fun isVodScrubBackwardKey(key: Key): Boolean =
+    key == Key.MediaRewind || key == Key.MediaSkipBackward || key == Key.MediaStepBackward
+
+internal fun isVodScrubForwardKey(key: Key): Boolean =
+    key == Key.MediaFastForward || key == Key.MediaSkipForward || key == Key.MediaStepForward
+
 internal fun handleActiveVodScrubKey(
     input: PlayerHudKeyInput,
     onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit,
     onCommitVodScrub: () -> Unit,
     onCancelVodScrub: () -> Unit,
-): Boolean = when (input.key) {
-    Key.Back, Key.Escape -> {
+): Boolean = when {
+    input.key == Key.Back || input.key == Key.Escape -> {
         if (input.type == KeyEventType.KeyDown) onCancelVodScrub()
         true
     }
-    Key.DirectionLeft, Key.MediaRewind -> {
+    isVodScrubBackwardKey(input.key) -> {
         if (input.type == KeyEventType.KeyDown) onStepVodScrub(false, input.repeatCount)
         true
     }
-    Key.DirectionRight, Key.MediaFastForward -> {
+    isVodScrubForwardKey(input.key) -> {
         if (input.type == KeyEventType.KeyDown) onStepVodScrub(true, input.repeatCount)
         true
     }
-    Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.MediaPlayPause, Key.MediaPlay,
-    Key.DirectionUp, Key.DirectionDown -> {
+    input.key == Key.DirectionCenter || input.key == Key.Enter || input.key == Key.NumPadEnter ||
+        input.key == Key.MediaPlayPause || input.key == Key.MediaPlay ||
+        input.key == Key.DirectionUp || input.key == Key.DirectionDown ||
+        input.key == Key.DirectionLeft || input.key == Key.DirectionRight -> {
         if (input.type == KeyEventType.KeyDown) onCommitVodScrub()
         true
     }
@@ -185,8 +193,9 @@ internal fun handlePlayerHudPreviewKey(
         }
     }
 
-    // Active live-keyframe VOD scrubbing: Left/Right step continuously (physical LTR), OK/Enter
-    // commits, and Back cancels cleanly back to the pre-scrub position without exiting the player.
+    // Active live-keyframe VOD scrubbing (entered via dedicated remote seek keys): dedicated seek
+    // keys step continuously, OK/Enter/Play commits, and Back cancels cleanly back to the pre-scrub
+    // position without exiting the player.
     if (isScrubbingVod && !inert && dialog == HudDialog.NONE) {
         if (handleActiveVodScrubKey(input, onStepVodScrub, onCommitVodScrub, onCancelVodScrub)) {
             return true
@@ -267,8 +276,9 @@ internal fun handlePlayerHudPreviewKey(
         canZap && input.key == Key.MediaNext -> { onZap(1); true }
         canZap && input.key == Key.MediaPrevious -> { onZap(-1); true }
         !inert && dialog == HudDialog.NONE && !hasError && !isLive && duration > 0L &&
-            (input.key == Key.MediaRewind || input.key == Key.MediaFastForward) -> {
-            onSeekVod(input.key == Key.MediaRewind)
+            (isVodScrubBackwardKey(input.key) || isVodScrubForwardKey(input.key)) -> {
+            onControlsVisibleChange(true)
+            onStepVodScrub(isVodScrubForwardKey(input.key), input.repeatCount)
             true
         }
         //

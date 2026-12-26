@@ -277,6 +277,7 @@ class PlayerHudKeyHandlerTest {
     fun hiddenVodPhysicalLeftRightSeeksSilentlyWithoutWakingHudInLtrAndRtl() {
         for (dir in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
             val seeks = mutableListOf<Boolean>()
+            val scrubSteps = mutableListOf<Boolean>()
             val hudWakeCalls = mutableListOf<Boolean>()
             var focusSeekCalls = 0
 
@@ -290,6 +291,7 @@ class PlayerHudKeyHandlerTest {
                     onControlsVisibleChange = { hudWakeCalls += it },
                     onSeekVod = { seeks += it },
                     onFocusSeekOnShow = { focusSeekCalls++ },
+                    onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
                 ),
             )
             assertTrue(
@@ -302,12 +304,69 @@ class PlayerHudKeyHandlerTest {
                     onControlsVisibleChange = { hudWakeCalls += it },
                     onSeekVod = { seeks += it },
                     onFocusSeekOnShow = { focusSeekCalls++ },
+                    onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
                 ),
             )
             assertEquals("Physical Left then Right should seek back then forward ($dir)", listOf(true, false), seeks)
+            assertTrue("Silent VOD quick seek must NOT enter VodScrubState ($dir)", scrubSteps.isEmpty())
             assertTrue("Silent VOD quick seek must NOT wake the main HUD ($dir)", hudWakeCalls.isEmpty())
             assertEquals("Silent VOD quick seek must NOT focus seek bar ($dir)", 0, focusSeekCalls)
         }
+    }
+
+    @Test
+    fun dedicatedSeekKeysEnterVodScrubFromHiddenAndVisibleHudWhileVisibleDpadStaysNavigation() {
+        val backKeys = listOf(Key.MediaRewind, Key.MediaSkipBackward, Key.MediaStepBackward)
+        val fwdKeys = listOf(Key.MediaFastForward, Key.MediaSkipForward, Key.MediaStepForward)
+
+        for (visible in listOf(false, true)) {
+            val steps = mutableListOf<Boolean>()
+            val quickSeeks = mutableListOf<Boolean>()
+            val hudWakeCalls = mutableListOf<Boolean>()
+
+            for (key in backKeys + fwdKeys) {
+                assertTrue(
+                    dispatchPreviewKey(
+                        input = PlayerHudKeyInput(key, KeyEventType.KeyDown),
+                        controlsVisible = visible,
+                        isLive = false,
+                        duration = 120_000L,
+                        onControlsVisibleChange = { hudWakeCalls += it },
+                        onSeekVod = { quickSeeks += it },
+                        onStepVodScrub = { fwd, _ -> steps += fwd },
+                    ),
+                )
+            }
+            assertEquals(listOf(false, false, false, true, true, true), steps)
+            assertTrue(quickSeeks.isEmpty())
+            assertEquals(List(6) { true }, hudWakeCalls)
+        }
+
+        // Visible-HUD D-pad Left/Right must pass through to normal D-pad navigation, never VodScrubState.
+        val scrubSteps = mutableListOf<Boolean>()
+        var wakeCount = 0
+        assertFalse(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionLeft, KeyEventType.KeyDown),
+                controlsVisible = true,
+                isLive = false,
+                duration = 120_000L,
+                onWake = { wakeCount++ },
+                onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
+            ),
+        )
+        assertFalse(
+            dispatchPreviewKey(
+                input = PlayerHudKeyInput(Key.DirectionRight, KeyEventType.KeyDown),
+                controlsVisible = true,
+                isLive = false,
+                duration = 120_000L,
+                onWake = { wakeCount++ },
+                onStepVodScrub = { fwd, _ -> scrubSteps += fwd },
+            ),
+        )
+        assertTrue(scrubSteps.isEmpty())
+        assertEquals(2, wakeCount)
     }
 
     @Test
@@ -464,6 +523,10 @@ class PlayerHudKeyHandlerTest {
         onFocusSeekOnShow: () -> Unit = {},
         onToastOk: (() -> Unit)? = null,
         onWake: () -> Unit = {},
+        isScrubbingVod: Boolean = false,
+        onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
+        onCommitVodScrub: () -> Unit = {},
+        onCancelVodScrub: () -> Unit = {},
     ): Boolean = handlePlayerHudPreviewKey(
         input = input,
         keyState = keyState,
@@ -497,5 +560,9 @@ class PlayerHudKeyHandlerTest {
         onFocusSeekOnShow = onFocusSeekOnShow,
         onToastOk = onToastOk,
         onWake = onWake,
+        isScrubbingVod = isScrubbingVod,
+        onStepVodScrub = onStepVodScrub,
+        onCommitVodScrub = onCommitVodScrub,
+        onCancelVodScrub = onCancelVodScrub,
     )
 }

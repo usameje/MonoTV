@@ -96,7 +96,6 @@ internal data class HudControlsModel(
     val onOpenShelf: (() -> Unit)?,
     val scrubbingVod: Boolean = false,
     val scrubPositionMs: Long? = null,
-    val onVodScrubStep: ((forward: Boolean, repeatCount: Int) -> Unit)? = null,
 )
 
 /**
@@ -259,7 +258,6 @@ private fun HudTimelineBlock(
             upFocus = if (model.showSkipPill) model.skipFocus else null,
             scrubbing = model.scrubbingVod,
             scrubPositionMs = model.scrubPositionMs,
-            onScrubStep = model.onVodScrubStep,
         )
     }
 }

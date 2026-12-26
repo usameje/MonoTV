@@ -373,14 +373,15 @@ fun PlayerHud(
                         }
                     },
                     onSeekVod = { back ->
-                        controlsVisible = true
-                        vodScrub.stepFromKey(!back, 0, player.seekStepMs.value, position.value, duration)
+                        player.seekBy(if (back) -QUICK_SEEK_STEP_MS else QUICK_SEEK_STEP_MS)
+                        quickSeek = QuickSeekCue(forward = !back, tick = ++quickSeekTick)
                     },
                     onFocusSeekOnShow = { focusSeekOnShow = true },
                     onToastOk = onToastOk,
                     onWake = { wakeTick++ },
                     isScrubbingVod = vodScrub.active,
                     onStepVodScrub = { fwd, repeat ->
+                        controlsVisible = true
                         vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration)
                     },
                     onCommitVodScrub = { vodScrub.commit(); wakeTick++ },
@@ -499,9 +500,6 @@ fun PlayerHud(
                         onOpenShelf = openShelf,
                         scrubbingVod = vodScrub.active,
                         scrubPositionMs = vodScrub.previewPositionMs,
-                        onVodScrubStep = { fwd, repeat ->
-                            vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration)
-                        },
                     ),
                 )
             }

@@ -53,10 +53,12 @@ class VodScrubUiTest {
         var beginCount = 0
         val previews = mutableListOf<Long>()
         val ends = mutableListOf<Long?>()
+        val quickSeeks = mutableListOf<Long>()
 
         override fun beginSeekPreview() { beginCount++ }
         override fun previewSeekTo(positionMs: Long) { previews += positionMs }
         override fun endSeekPreview(commitPositionMs: Long?) { ends += commitPositionMs }
+        override fun seekBy(deltaMs: Long) { quickSeeks += deltaMs }
         override fun togglePlayPause() {}
         override fun retry() {}
         override fun setZoomMode(mode: ZoomMode) {}
@@ -93,97 +95,62 @@ class VodScrubUiTest {
     }
 
     @Test
-    fun backDuringActiveVodScrubCancelsWithoutExitingAndLeftRightStepPhysically() {
+    fun activeVodScrubStepsOnDedicatedSeekKeysCommitsOnOkOrPlayAndCancelsOnBack() {
         val steps = mutableListOf<Boolean>()
         var commits = 0
         var cancels = 0
 
-        for (dir in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
-            assertTrue(
-                handlePlayerHudPreviewKey(
-                    input = PlayerHudKeyInput(Key.DirectionLeft, KeyEventType.KeyDown),
-                    keyState = PlayerHudKeyState(),
-                    directTune = DirectTuneState(),
-                    remoteShortcuts = RemoteShortcutEnvironment(),
-                    remoteOptions = PlayerRemoteOptions(),
-                    layoutDirection = dir,
-                    controlsVisible = true,
-                    inert = false,
-                    dialog = HudDialog.NONE,
-                    showNextNotice = false,
-                    showNextCard = false,
-                    showSkipPill = false,
-                    liveFailure = null,
-                    hasError = false,
-                    isLive = false,
-                    duration = 3_600_000L,
-                    canZap = false,
-                    hasDirectTune = false,
-                    liveLeftRightRewinds = false,
-                    onDismissNextNotice = {},
-                    onZap = {},
-                    onOpenDialog = {},
-                    onToggleInfo = {},
-                    onControlsVisibleChange = {},
-                    onChannelFlash = {},
-                    onOpenChannelList = null,
-                    onOpenHistoryList = null,
-                    onScrubLive = null,
-                    onSeekVod = {},
-                    onFocusSeekOnShow = {},
-                    onToastOk = null,
-                    onWake = {},
-                    isScrubbingVod = true,
-                    onStepVodScrub = { fwd, _ -> steps += fwd },
-                    onCommitVodScrub = { commits++ },
-                    onCancelVodScrub = { cancels++ },
-                ),
-            )
-        }
-        assertEquals(listOf(false, false), steps)
-
-        assertTrue(
-            handlePlayerHudPreviewKey(
-                input = PlayerHudKeyInput(Key.Back, KeyEventType.KeyDown),
-                keyState = PlayerHudKeyState(),
-                directTune = DirectTuneState(),
-                remoteShortcuts = RemoteShortcutEnvironment(),
-                remoteOptions = PlayerRemoteOptions(),
-                layoutDirection = LayoutDirection.Ltr,
-                controlsVisible = true,
-                inert = false,
-                dialog = HudDialog.NONE,
-                showNextNotice = false,
-                showNextCard = false,
-                showSkipPill = false,
-                liveFailure = null,
-                hasError = false,
-                isLive = false,
-                duration = 3_600_000L,
-                canZap = false,
-                hasDirectTune = false,
-                liveLeftRightRewinds = false,
-                onDismissNextNotice = {},
-                onZap = {},
-                onOpenDialog = {},
-                onToggleInfo = {},
-                onControlsVisibleChange = {},
-                onChannelFlash = {},
-                onOpenChannelList = null,
-                onOpenHistoryList = null,
-                onScrubLive = null,
-                onSeekVod = {},
-                onFocusSeekOnShow = {},
-                onToastOk = null,
-                onWake = {},
-                isScrubbingVod = true,
-                onStepVodScrub = { fwd, _ -> steps += fwd },
-                onCommitVodScrub = { commits++ },
-                onCancelVodScrub = { cancels++ },
-            ),
+        fun dispatchActive(key: Key, dir: LayoutDirection = LayoutDirection.Ltr) = handlePlayerHudPreviewKey(
+            input = PlayerHudKeyInput(key, KeyEventType.KeyDown),
+            keyState = PlayerHudKeyState(),
+            directTune = DirectTuneState(),
+            remoteShortcuts = RemoteShortcutEnvironment(),
+            remoteOptions = PlayerRemoteOptions(),
+            layoutDirection = dir,
+            controlsVisible = true,
+            inert = false,
+            dialog = HudDialog.NONE,
+            showNextNotice = false,
+            showNextCard = false,
+            showSkipPill = false,
+            liveFailure = null,
+            hasError = false,
+            isLive = false,
+            duration = 3_600_000L,
+            canZap = false,
+            hasDirectTune = false,
+            liveLeftRightRewinds = false,
+            onDismissNextNotice = {},
+            onZap = {},
+            onOpenDialog = {},
+            onToggleInfo = {},
+            onControlsVisibleChange = {},
+            onChannelFlash = {},
+            onOpenChannelList = null,
+            onOpenHistoryList = null,
+            onScrubLive = null,
+            onSeekVod = {},
+            onFocusSeekOnShow = {},
+            onToastOk = null,
+            onWake = {},
+            isScrubbingVod = true,
+            onStepVodScrub = { fwd, _ -> steps += fwd },
+            onCommitVodScrub = { commits++ },
+            onCancelVodScrub = { cancels++ },
         )
+
+        for (dir in listOf(LayoutDirection.Ltr, LayoutDirection.Rtl)) {
+            assertTrue(dispatchActive(Key.MediaRewind, dir))
+            assertTrue(dispatchActive(Key.MediaFastForward, dir))
+        }
+        assertEquals(listOf(false, true, false, true), steps)
+
+        assertTrue(dispatchActive(Key.DirectionCenter))
+        assertTrue(dispatchActive(Key.MediaPlayPause))
+        assertEquals(2, commits)
+
+        assertTrue(dispatchActive(Key.Back))
         assertEquals(1, cancels)
-        assertEquals(0, commits)
     }
 
     @Test
@@ -234,7 +201,6 @@ class VodScrubUiTest {
                                 onOpenShelf = null,
                                 scrubbingVod = scrubbing,
                                 scrubPositionMs = 3_322_000L, // 55:22
-                                onVodScrubStep = { _, _ -> },
                             ),
                         )
                     }
@@ -258,11 +224,12 @@ class VodScrubUiTest {
     }
 
     @Test
-    fun hiddenHudLeftRightAndMediaKeysEnterLiveVodScrubWithComfortableHoldRamp() {
+    fun hiddenHudDpadLeftRightDoesHudlessQuickSeekWhileDedicatedSeekKeysEnterLiveVodScrub() {
         val engine = RecordingEngine(isLiveContent = false)
         var nowMs = 1_000L
         val scrub = VodScrubState(engine) { nowMs }
         var controlsVisible = false
+        val quickSeekCues = mutableListOf<Boolean>()
 
         fun dispatch(key: Key, repeat: Int = 0) = handlePlayerHudPreviewKey(
             input = PlayerHudKeyInput(key, KeyEventType.KeyDown, repeatCount = repeat),
@@ -294,41 +261,53 @@ class VodScrubUiTest {
             onOpenHistoryList = null,
             onScrubLive = null,
             onSeekVod = { back ->
-                controlsVisible = true
-                scrub.stepFromKey(!back, 0, 10_000L, 600_000L, 7_200_000L)
+                engine.seekBy(if (back) -QUICK_SEEK_STEP_MS else QUICK_SEEK_STEP_MS)
+                quickSeekCues += !back
             },
             onFocusSeekOnShow = {},
             onToastOk = null,
             onWake = {},
             isScrubbingVod = scrub.active,
             onStepVodScrub = { fwd, rep ->
+                controlsVisible = true
                 scrub.stepFromKey(fwd, rep, 10_000L, 600_000L, 7_200_000L)
             },
             onCommitVodScrub = { scrub.commit() },
             onCancelVodScrub = { scrub.cancel() },
         )
 
-        // Pressing Right from hidden HUD enters live scrub and reveals timeline.
+        // Hidden-HUD D-pad Left/Right perform HUD-less ±10s seek without waking HUD or entering VodScrubState.
         assertTrue(dispatch(Key.DirectionRight, repeat = 0))
+        assertTrue(dispatch(Key.DirectionLeft, repeat = 0))
+        assertFalse(scrub.active)
+        assertFalse(controlsVisible)
+        assertEquals(0, engine.beginCount)
+        assertTrue(engine.previews.isEmpty())
+        assertEquals(listOf(QUICK_SEEK_STEP_MS, -QUICK_SEEK_STEP_MS), engine.quickSeeks)
+        assertEquals(listOf(true, false), quickSeekCues)
+
+        // MediaFastForward from hidden HUD enters live scrub and reveals timeline.
+        assertTrue(dispatch(Key.MediaFastForward, repeat = 0))
         assertTrue(scrub.active)
         assertTrue(controlsVisible)
         assertEquals(1, engine.beginCount)
         assertEquals(610_000L, scrub.previewPositionMs)
 
-        // Holding Right for 4 seconds at 50ms hardware repeat cadence stays comfortable (~6m, never 15m+).
+        // Holding MediaFastForward for 4 seconds at 50ms hardware repeat cadence stays comfortable (~6m).
         for (i in 1..80) {
             nowMs += 50L
-            assertTrue(dispatch(Key.DirectionRight, repeat = i))
+            assertTrue(dispatch(Key.MediaFastForward, repeat = i))
         }
         val deltaAfter4s = scrub.previewPositionMs - 600_000L
         assertTrue("Expected comfortable scrub delta (<= 8 min), got ${deltaAfter4s / 1000}s", deltaAfter4s in 240_000L..480_000L)
 
-        // MediaFastForward / MediaRewind also enter live scrub from hidden HUD.
+        // MediaRewind from visible HUD also enters live scrub cleanly.
         scrub.cancel()
-        controlsVisible = false
+        controlsVisible = true
         nowMs += 1_000L
-        assertTrue(dispatch(Key.MediaFastForward, repeat = 0))
+        assertTrue(dispatch(Key.MediaRewind, repeat = 0))
         assertTrue(scrub.active)
         assertEquals(2, engine.beginCount)
+        assertEquals(590_000L, scrub.previewPositionMs)
     }
 }
