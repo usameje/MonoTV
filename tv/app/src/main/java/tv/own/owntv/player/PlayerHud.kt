@@ -206,7 +206,10 @@ fun PlayerHud(
     val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
-    val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen
+    val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert) { keep ->
+        if (keep) wakeTick++ else controlsVisible = false
+    }
+    val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen || vodScrub.active
     LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) activeShelf = HudShelf.NONE }
     LaunchedEffect(controlsVisible, menuOrShelfOpen, error, inert) {
         if (controlsVisible || menuOrShelfOpen || error != null || inert) quickSeek = null
@@ -214,6 +217,7 @@ fun PlayerHud(
     LaunchedEffect(controlsVisible, activeShelf) {
         onHudVisibilityChange?.invoke(controlsVisible || activeShelf != HudShelf.NONE)
     }
+    BackHandler(enabled = vodScrub.active) { vodScrub.cancel() }
     BackHandler(enabled = controlsVisible && !forceShow && liveFailure == null) { controlsVisible = false }
 
     val canZap = onChannelUp != null && onChannelDown != null
@@ -231,7 +235,7 @@ fun PlayerHud(
         }
     }
     val showSkipPill = activeSkip != null && !isLive && error == null && !showNextCard && !showNextNotice &&
-        (skipWindowOpen || controlsVisible)
+        !vodScrub.active && (skipWindowOpen || controlsVisible)
     val smoothnessHint by player.smoothnessHint.collectAsStateWithLifecycle()
     val smoothnessHintText = stringResource(R.string.player_smoothness_hint)
     LaunchedEffect(smoothnessHint) {
@@ -278,7 +282,7 @@ fun PlayerHud(
     val skipPillTakesFocus = showSkipPill && !controlsVisible
     var hudHasFocus by remember { mutableStateOf(false) }
     val focusLost = (liveFailure != null || error != null) && !hudHasFocus
-    LaunchedEffect(controlsVisible, error, dialog, activeShelf, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost) {
+    LaunchedEffect(controlsVisible, error, dialog, activeShelf, inert, showNextCard, skipPillTakesFocus, liveFailure?.button, focusLost, vodScrub.active) {
         if (menuOrShelfOpen || inert) return@LaunchedEffect
         if (showNextCard) { runCatching { nextFocus.requestFocus() }; return@LaunchedEffect }
         if (liveFailure != null) {
@@ -291,7 +295,7 @@ fun PlayerHud(
             focusSeekOnShow = false
             when {
                 error != null -> runCatching { retryFocus.requestFocus() }
-                toSeek -> runCatching { seekFocus.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
+                vodScrub.active || toSeek -> runCatching { seekFocus.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
                 else -> runCatching { playFocus.requestFocus() }
             }
         } else if (skipPillTakesFocus) {
@@ -384,6 +388,10 @@ fun PlayerHud(
                     onFocusSeekOnShow = { focusSeekOnShow = true },
                     onToastOk = onToastOk,
                     onWake = { wakeTick++ },
+                    isScrubbingVod = vodScrub.active,
+                    onStepVodScrub = { fwd, repeat -> vodScrub.stepFromKey(fwd, repeat, player.seekStepMs.value, position.value, duration, controlsVisible) },
+                    onCommitVodScrub = { vodScrub.commit() },
+                    onCancelVodScrub = { vodScrub.cancel() },
                 ),
         ) {
             if (!controlsVisible && !showNextCard && !menuOrShelfOpen) {
@@ -490,6 +498,8 @@ fun PlayerHud(
                         onMultiview = onMultiview,
                         onOpenDialog = { dialog = it },
                         onOpenShelf = openShelf,
+                        scrubbingVod = vodScrub.active,
+                        scrubPositionMs = vodScrub.previewPositionMs,
                     ),
                 )
             } else if (shouldShowLiveZapPeek(isLive, showFlash, tuned != null, controlsVisible, menuOrShelfOpen, error != null, liveFailure != null)) {
@@ -521,7 +531,7 @@ fun PlayerHud(
 
             HudBufferingOverlay(
                 hasError = error != null,
-                buffering = buffering,
+                buffering = buffering && !vodScrub.active,
                 stalledSinceMs = stalledSinceMs,
                 providerBackOff = providerBackOff,
             )

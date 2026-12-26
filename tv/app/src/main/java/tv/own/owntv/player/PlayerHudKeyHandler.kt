@@ -109,6 +109,40 @@ internal fun resolveHiddenSideKey(
     return HiddenSideKeyAction.NONE
 }
 
+internal fun isVodScrubBackwardKey(key: Key): Boolean =
+    key == Key.MediaRewind || key == Key.MediaSkipBackward || key == Key.MediaStepBackward
+
+internal fun isVodScrubForwardKey(key: Key): Boolean =
+    key == Key.MediaFastForward || key == Key.MediaSkipForward || key == Key.MediaStepForward
+
+internal fun handleActiveVodScrubKey(
+    input: PlayerHudKeyInput,
+    onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit,
+    onCommitVodScrub: () -> Unit,
+    onCancelVodScrub: () -> Unit,
+): Boolean = when {
+    input.key == Key.Back || input.key == Key.Escape -> {
+        if (input.type == KeyEventType.KeyDown) onCancelVodScrub()
+        true
+    }
+    isVodScrubBackwardKey(input.key) -> {
+        if (input.type == KeyEventType.KeyDown) onStepVodScrub(false, input.repeatCount)
+        true
+    }
+    isVodScrubForwardKey(input.key) -> {
+        if (input.type == KeyEventType.KeyDown) onStepVodScrub(true, input.repeatCount)
+        true
+    }
+    input.key == Key.DirectionCenter || input.key == Key.Enter || input.key == Key.NumPadEnter ||
+        input.key == Key.MediaPlayPause || input.key == Key.MediaPlay ||
+        input.key == Key.DirectionUp || input.key == Key.DirectionDown ||
+        input.key == Key.DirectionLeft || input.key == Key.DirectionRight -> {
+        if (input.type == KeyEventType.KeyDown) onCommitVodScrub()
+        true
+    }
+    else -> false
+}
+
 internal fun handlePlayerHudPreviewKey(
     input: PlayerHudKeyInput,
     keyState: PlayerHudKeyState,
@@ -142,6 +176,10 @@ internal fun handlePlayerHudPreviewKey(
     onFocusSeekOnShow: () -> Unit,
     onToastOk: (() -> Unit)?,
     onWake: () -> Unit,
+    isScrubbingVod: Boolean = false,
+    onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
+    onCommitVodScrub: () -> Unit = {},
+    onCancelVodScrub: () -> Unit = {},
 ): Boolean {
     val digitsActive = directTune.digitsActive
     val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
@@ -155,6 +193,14 @@ internal fun handlePlayerHudPreviewKey(
         }
     }
 
+    // Active live-keyframe VOD scrubbing (entered via dedicated remote seek keys): dedicated seek
+    // keys step continuously, OK/Enter/Play commits, and Back cancels cleanly back to the pre-scrub
+    // position without exiting the player.
+    if (isScrubbingVod && !inert && dialog == HudDialog.NONE) {
+        if (handleActiveVodScrubKey(input, onStepVodScrub, onCommitVodScrub, onCancelVodScrub)) {
+            return true
+        }
+    }
     // The 3-second "Next episode" notice at the end credits: any key stays on the credits.
     if (showNextNotice && !inert && dialog == HudDialog.NONE) {
         if (input.type == KeyEventType.KeyDown) onDismissNextNotice()
@@ -229,6 +275,12 @@ internal fun handlePlayerHudPreviewKey(
         // intended: CH-/Down from the first channel lands on the last, and vice versa.
         canZap && input.key == Key.MediaNext -> { onZap(1); true }
         canZap && input.key == Key.MediaPrevious -> { onZap(-1); true }
+        !inert && dialog == HudDialog.NONE && !hasError && !isLive && duration > 0L &&
+            (isVodScrubBackwardKey(input.key) || isVodScrubForwardKey(input.key)) -> {
+            onStepVodScrub(isVodScrubForwardKey(input.key), input.repeatCount)
+            onControlsVisibleChange(true)
+            true
+        }
         //
         // Player buttons can give D-pad Up/Down another job instead: Down shows the controls and
         // Up opens the recently watched channels (the controls when there is no such list), or
@@ -332,6 +384,10 @@ internal fun Modifier.playerHudKeys(
     onFocusSeekOnShow: () -> Unit,
     onToastOk: (() -> Unit)?,
     onWake: () -> Unit,
+    isScrubbingVod: Boolean = false,
+    onStepVodScrub: (forward: Boolean, repeatCount: Int) -> Unit = { _, _ -> },
+    onCommitVodScrub: () -> Unit = {},
+    onCancelVodScrub: () -> Unit = {},
 ): Modifier {
     val remoteShortcuts = LocalRemoteShortcuts.current
     val keyState = remember { PlayerHudKeyState() }
@@ -375,6 +431,10 @@ internal fun Modifier.playerHudKeys(
             onFocusSeekOnShow = onFocusSeekOnShow,
             onToastOk = onToastOk,
             onWake = onWake,
+            isScrubbingVod = isScrubbingVod,
+            onStepVodScrub = onStepVodScrub,
+            onCommitVodScrub = onCommitVodScrub,
+            onCancelVodScrub = onCancelVodScrub,
         )
     }
 }

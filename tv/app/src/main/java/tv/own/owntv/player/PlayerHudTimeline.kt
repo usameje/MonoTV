@@ -7,9 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -33,7 +31,6 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -47,11 +44,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import kotlin.math.roundToInt
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
-import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.epg.programmeProgress
@@ -59,8 +54,6 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val PREVIEW_WIDTH = 196.dp
-private val PREVIEW_HEIGHT = 110.dp
 private val THUMB_FOCUSED_SIZE = 12.dp
 private val THUMB_RESTING_SIZE = 9.dp
 private val BAR_HEIGHT_RESTING = 3.dp
@@ -68,25 +61,27 @@ private val BAR_HEIGHT_FOCUSED = 6.dp
 
 /**
  * Razor-thin VOD timeline in a strictly LTR row (even in Arabic/RTL locales) with Western digits
- * (`14:32` left, `-32:44` right), crisp white fill + white circular thumb, and floating 16:9
- * seek preview thumbnail + timestamp when focused/scrubbing.
+ * (`14:32` left, `-32:44` right), crisp white fill + circular thumb, and a floating timestamp pill
+ * anchored above the thumb during focus / live keyframe scrubbing so the video stays unobstructed.
  */
 @Composable
 internal fun VodMonoTimeline(
     player: PlaybackEngine,
     position: () -> Long,
     duration: Long,
-    previewArtworkUrl: String?,
     seekFocus: FocusRequester?,
     upFocus: FocusRequester?,
+    scrubbing: Boolean = false,
+    scrubPositionMs: Long? = null,
 ) {
     val seekStep by player.seekStepMs.collectAsStateWithLifecycle()
     val buffered by player.bufferedMs.collectAsStateWithLifecycle()
-    val pos = position()
+    val pos = if (scrubbing && scrubPositionMs != null) scrubPositionMs else position()
     val played = if (duration > 0L) (pos.toFloat() / duration).coerceIn(0f, 1f) else 0f
     val bufferedFrac = if (duration > 0L) (buffered.toFloat() / duration).coerceIn(played, 1f) else played
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val active = focused || scrubbing
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
@@ -101,7 +96,7 @@ internal fun VodMonoTimeline(
                     .height(24.dp)
                     .semantics { progressBarRangeInfo = ProgressBarRangeInfo(played, 0f..1f) }
                     .then(if (seekFocus != null) Modifier.focusRequester(seekFocus) else Modifier)
-                    .then(if (upFocus != null) Modifier.focusProperties { up = upFocus } else Modifier)
+                    .then(if (upFocus != null && !scrubbing) Modifier.focusProperties { up = upFocus } else Modifier)
                     .onKeyEvent { e ->
                         if (e.type == KeyEventType.KeyDown) when (e.key) {
                             Key.DirectionLeft -> { player.seekBy(-seekStep); true }
@@ -115,16 +110,15 @@ internal fun VodMonoTimeline(
                 MonoProgressBar(
                     progress = played,
                     modifier = Modifier.fillMaxWidth(),
-                    height = if (focused) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
+                    height = if (active) BAR_HEIGHT_FOCUSED else BAR_HEIGHT_RESTING,
                     alwaysLtr = true,
                     buffered = bufferedFrac,
                 )
-                CinemaTimelineThumb(played, focused)
-                if (focused) {
-                    VodSeekPreview(
+                CinemaTimelineThumb(played, active)
+                if (active) {
+                    VodScrubTimestampPill(
                         fraction = played,
                         timestamp = formatTime(pos).westernDigits(),
-                        artworkUrl = previewArtworkUrl,
                     )
                 }
             }
@@ -134,36 +128,16 @@ internal fun VodMonoTimeline(
     }
 }
 
-/** Floating 16:9 seek preview thumbnail + borderless timestamp pill above the thumb, clamped inside bar bounds. */
+/** Crisp borderless floating timestamp pill (Western digits `0-9`, e.g. `55:22`) anchored above the thumb. */
 @Composable
-private fun VodSeekPreview(fraction: Float, timestamp: String, artworkUrl: String?) {
-    val palette = PlayerHudTheme.palette
+private fun VodScrubTimestampPill(fraction: Float, timestamp: String) {
     Box(Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.placeAtFraction(fraction).offset(y = (-144).dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(PREVIEW_WIDTH, PREVIEW_HEIGHT)
-                    .clip(MonoThemeTokens.shapes.medium)
-                    .background(palette.hudControlSurface),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (!artworkUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = artworkUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    OwnTVIcon(OwnTVIcon.VIDEO, tint = palette.inkMuted, modifier = Modifier.size(28.dp))
-                }
-            }
-            VodSeekTimestampPill(timestamp = timestamp)
-        }
+        VodSeekTimestampPill(
+            timestamp = timestamp,
+            modifier = Modifier
+                .placeAtFraction(fraction)
+                .offset(y = (-38).dp),
+        )
     }
 }
 

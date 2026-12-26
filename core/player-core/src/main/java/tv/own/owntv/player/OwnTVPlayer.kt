@@ -370,6 +370,12 @@ class OwnTVPlayer(
 
     override fun seekTo(positionMs: Long) = wiring.transportControls.seekTo(positionMs)
 
+    override fun beginSeekPreview() = wiring.transportControls.beginSeekPreview()
+
+    override fun previewSeekTo(positionMs: Long) = wiring.transportControls.previewSeekTo(positionMs)
+
+    override fun endSeekPreview(commitPositionMs: Long?) = wiring.transportControls.endSeekPreview(commitPositionMs)
+
     override fun setSpeed(speed: Double) = wiring.transportControls.setSpeed(speed)
 
     override fun adjustAudioDelay(deltaMs: Int) = wiring.transportControls.adjustAudioDelay(deltaMs)

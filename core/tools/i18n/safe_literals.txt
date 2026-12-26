@@ -8069,8 +8069,9 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/MpvLiveProbes.kt	prefer SDR: ${ids.size} of ${bitrates.size} variants are SDR
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadCommand.kt	%.3f
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadCommand.kt	absolute
+1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadCommand.kt	absolute+keyframes
 1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadCommand.kt	none
-1	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadCommand.kt	seek
+2	technical	player-core/src/main/java/tv/own/owntv/player/MpvLoadCommand.kt	seek
 2	empty	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	\0
 1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	.m3u8
 1	protocol	player-core/src/main/java/tv/own/owntv/player/MpvLoadOptions.kt	/timeshift/
@@ -8567,13 +8568,17 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	attachSurface
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	auto
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	cycle
+1	protocol	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	default
 2	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	detachSurface
+1	log	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	exo
+1	protocol	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	hr-seek
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	keepaspect
+1	log	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	mpv
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	mpv play after ${(now - pausedAt) / 1000}s paused — back to the live edge
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	mute
-4	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	no
+5	protocol	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	no
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	panscan
-1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	pause
+2	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	pause
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	relative
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	seek
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlayerTransportControls.kt	setSurfaceSize
@@ -8603,6 +8608,15 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SdrVariants.kt	HLG
 1	technical	player-core/src/main/java/tv/own/owntv/player/SdrVariants.kt	PQ
 1	technical	player-core/src/main/java/tv/own/owntv/player/SdrVariants.kt	VIDEO-RANGE="?([A-Za-z]+)
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	SeekPreview
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	begin(engine=${backend.engineName()}, originMs=$originPositionMs)
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	cancel(engine=$engine, originMs=$target)
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	cancel(engine=${backend.engineName()}, abort=true)
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	commit(engine=$engine, targetMs=$target)
+2	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	deadlockTimeout(engine=${backend.engineName()}, elapsedMs=$elapsed)
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	dispatch(engine=${backend.engineName()}, targetMs=$target)
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	frameReady(engine=${backend.engineName()}, elapsedMs=$elapsed)
+1	log	player-core/src/main/java/tv/own/owntv/player/SeekPreviewController.kt	unknown
 1	log	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	${it.kind} ${it.startMs / 1000}-${it.endMs / 1000}s
 1	log	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	OwnTV-Skip
 1	log	player-core/src/main/java/tv/own/owntv/player/SkipSegmentController.kt	none

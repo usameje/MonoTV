@@ -20,6 +20,10 @@ object MpvLoadCommand {
     /** The fallback when mpv did not take [startOption]. */
     fun seekTo(positionMs: Long): Array<String> = arrayOf("seek", seconds(positionMs), "absolute")
 
+    /** Fast keyframe-only seek for live scrub preview (single connection, no inter-frame decode). */
+    fun seekKeyframePreview(positionMs: Long): Array<String> =
+        arrayOf("seek", seconds(positionMs), "absolute+keyframes")
+
     // ROOT: mpv parses a decimal point; a German device would otherwise write "1,500".
     private fun seconds(ms: Long) = String.format(Locale.ROOT, "%.3f", ms / 1000.0)
 }
