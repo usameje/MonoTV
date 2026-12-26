@@ -82,6 +82,7 @@ internal fun CinemaLoadingSpinner(
     ringSize: Dp = SPINNER_RING_SIZE,
     strokeWidth: Dp = SPINNER_STROKE,
 ) {
+    val palette = PlayerHudTheme.palette
     val angle = if (animationsOn) {
         val rotation by rememberInfiniteTransition().animateFloat(
             initialValue = 0f,
@@ -101,8 +102,8 @@ internal fun CinemaLoadingSpinner(
             drawCircle(
                 brush = Brush.radialGradient(
                     colorStops = arrayOf(
-                        0.0f to Color(0x7A000000),
-                        0.55f to Color(0x2E000000),
+                        0.0f to palette.scrimBase.copy(alpha = 0.48f),
+                        0.55f to palette.scrimBase.copy(alpha = 0.18f),
                         1.0f to Color.Transparent,
                     ),
                 ),
@@ -118,7 +119,7 @@ internal fun CinemaLoadingSpinner(
             val arcSize = Size(size.width - strokePx, size.height - strokePx)
             val topLeft = Offset(inset, inset)
             drawArc(
-                color = PlayerCinemaColors.SpinnerTrack,
+                color = palette.spinnerTrack,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -127,7 +128,7 @@ internal fun CinemaLoadingSpinner(
                 style = Stroke(width = strokePx),
             )
             drawArc(
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 startAngle = -90f,
                 sweepAngle = 100f,
                 useCenter = false,
@@ -173,14 +174,14 @@ internal fun LivePulseDot(
             val haloAlpha = (1f - pulse) * 0.60f
             if (haloAlpha > 0.01f) {
                 drawCircle(
-                    color = PlayerCinemaColors.LivePulseRed.copy(alpha = haloAlpha),
+                    color = PlayerHudAccents.LivePulseRed.copy(alpha = haloAlpha),
                     radius = haloRadius,
                     center = center,
                 )
             }
         }
         drawCircle(
-            color = PlayerCinemaColors.LivePulseRed,
+            color = PlayerHudAccents.LivePulseRed,
             radius = coreRadius,
             center = center,
         )
@@ -259,14 +260,15 @@ private fun QuickSeekGlyph(
     forward: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val label = remember { QUICK_SEEK_SECONDS.toString().westernDigits() }
     Box(modifier = modifier.size(QUICK_SEEK_VIGNETTE_SIZE), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colorStops = arrayOf(
-                        0.0f to Color(0x8A000000),
-                        0.55f to Color(0x36000000),
+                        0.0f to palette.scrimBase.copy(alpha = 0.54f),
+                        0.55f to palette.scrimBase.copy(alpha = 0.22f),
                         1.0f to Color.Transparent,
                     ),
                 ),
@@ -287,7 +289,7 @@ private fun QuickSeekGlyph(
             val startDeg = if (forward) -20f else 200f
             val sweepDeg = if (forward) 295f else -295f
             drawArc(
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 startAngle = startDeg,
                 sweepAngle = sweepDeg,
                 useCenter = false,
@@ -312,7 +314,7 @@ private fun QuickSeekGlyph(
             }
             drawPath(
                 path = arrowPath,
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 style = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
@@ -323,7 +325,7 @@ private fun QuickSeekGlyph(
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.Bold,
             ),
-            color = PlayerCinemaColors.Ink,
+            color = palette.ink,
             maxLines = 1,
             textDirection = TextDirection.Ltr,
             modifier = Modifier.padding(top = 2.dp),

@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -151,6 +152,7 @@ fun PlayerHud(
     val nav by player.nav.collectAsStateWithLifecycle()
     val volume by player.volume.collectAsStateWithLifecycle()
     val videoRes by player.videoRes.collectAsStateWithLifecycle()
+    val videoFps by player.videoFps.collectAsStateWithLifecycle()
     val streamChips by player.streamChips.collectAsStateWithLifecycle()
     val backendLabel by player.backendLabel.collectAsStateWithLifecycle()
     val audioDelayMs by player.audioDelayMs.collectAsStateWithLifecycle()
@@ -453,7 +455,8 @@ fun PlayerHud(
                     )
                 }
             } else if (controlsVisible && error == null) {
-                val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, excludeBackend = backendLabel)
+                val fpsChip = videoFps?.takeIf { it > 0f }?.let { stringResource(R.string.player_badge_fps, it.roundToInt()) }
+                val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, fpsChip, excludeBackend = backendLabel)
                 HudControlsLayer(
                     HudControlsModel(
                         player = player,

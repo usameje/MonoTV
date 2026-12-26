@@ -104,6 +104,7 @@ internal fun HudShelfAffordanceCue(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             modifier = modifier.fillMaxWidth(),
@@ -119,13 +120,13 @@ internal fun HudShelfAffordanceCue(
             ) {
                 OwnTVIcon(
                     OwnTVIcon.CHEVRON_DOWN,
-                    tint = PlayerCinemaColors.InkMuted,
+                    tint = palette.inkMuted,
                     modifier = Modifier.size(15.dp),
                 )
                 MonoText(
                     text = stringResource(if (isLive) R.string.home_row_on_now else R.string.content_episodes),
                     style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Medium),
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     textDirection = TextDirection.Content,
                 )
@@ -229,11 +230,12 @@ private fun VodEpisodesExpandedShelf(
         }
     }
 
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(BOTTOM_BAR_SCRIM)
+            .background(shelfBottomScrimBrush(palette))
             .padding(top = 44.dp, bottom = spacing.tvSafeVertical)
             .focusGroup(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -264,7 +266,7 @@ private fun VodEpisodesExpandedShelf(
             MonoText(
                 text = stringResource(R.string.content_episodes),
                 style = MonoThemeTokens.typography.title,
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 maxLines = 1,
                 textDirection = TextDirection.Content,
             )
@@ -316,16 +318,16 @@ private fun SeasonSwitcherPill(
     onDownToRow: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MonoThemeTokens.colors
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
     val bg = when {
-        focused -> colors.focusFill
-        expanded -> PlayerCinemaColors.ButtonFillExpanded
-        else -> colors.buttonFill
+        focused -> palette.focusFill
+        expanded -> palette.buttonFillExpanded
+        else -> palette.buttonFill
     }
-    val ink = if (focused) colors.onFocus else PlayerCinemaColors.Ink
+    val ink = if (focused) palette.onFocus else palette.ink
 
     Row(
         modifier = modifier
@@ -400,6 +402,7 @@ private fun EpisodeShelfCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val epBadge = formatSeasonEpisodeBadge(item.seasonNumber, item.episodeNumber).westernDigits()
@@ -421,7 +424,7 @@ private fun EpisodeShelfCard(
             style = MonoThemeTokens.typography.label.copy(
                 fontWeight = if (focused || item.playing) FontWeight.Bold else FontWeight.Medium,
             ),
-            color = if (focused || item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkSubtle,
+            color = if (focused || item.playing) palette.ink else palette.inkSubtle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
@@ -431,7 +434,7 @@ private fun EpisodeShelfCard(
             style = MonoThemeTokens.typography.meta.copy(
                 fontWeight = if (item.playing) FontWeight.SemiBold else FontWeight.Normal,
             ),
-            color = if (item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkMuted,
+            color = if (item.playing) palette.ink else palette.inkMuted,
             maxLines = 1,
             textDirection = TextDirection.Ltr,
         )
@@ -444,12 +447,13 @@ private fun EpisodeCardArt(
     focused: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.medium
-    val borderColor = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelBorder
+    val borderColor = if (focused) palette.focusFill else palette.panelBorder
     Box(
         modifier = modifier
             .clip(shape)
-            .background(PlayerCinemaColors.CardSurface)
+            .background(palette.cardSurface)
             .border(if (focused) 2.5.dp else 1.dp, borderColor, shape),
     ) {
         if (!item.artworkUrl.isNullOrBlank()) {
@@ -462,7 +466,7 @@ private fun EpisodeCardArt(
         } else {
             OwnTVIcon(
                 OwnTVIcon.VIDEO,
-                tint = PlayerCinemaColors.InkMuted,
+                tint = palette.inkMuted,
                 modifier = Modifier.align(Alignment.Center).size(28.dp),
             )
         }
@@ -473,12 +477,12 @@ private fun EpisodeCardArt(
                     .padding(start = 10.dp, bottom = 10.dp)
                     .size(EPISODE_PLAY_BADGE_SIZE)
                     .clip(CircleShape)
-                    .background(PlayerCinemaColors.ThumbnailPlayBadgeFill),
+                    .background(palette.thumbnailPlayBadgeFill),
                 contentAlignment = Alignment.Center,
             ) {
                 OwnTVIcon(
                     OwnTVIcon.PLAY,
-                    tint = PlayerCinemaColors.Ink,
+                    tint = palette.ink,
                     filled = true,
                     modifier = Modifier.size(16.dp),
                 )

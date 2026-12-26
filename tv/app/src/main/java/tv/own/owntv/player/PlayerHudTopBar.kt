@@ -42,8 +42,8 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.animationsOn
 
 /**
- * The player's zap OSD and direct-tune channel-number entry cards, styled in Mono
- * (`popupSurfaceBare` 0.97f + hairline `popupBorder`, `MonoText`, neutral channel logo tile).
+ * The player's zap OSD and direct-tune channel-number entry cards, styled in the active Mono theme
+ * with genuine translucent overlay surfaces and hairline borders.
  */
 @Composable
 internal fun ChannelOsdCard(
@@ -53,14 +53,15 @@ internal fun ChannelOsdCard(
     modifier: Modifier = Modifier,
     guide: (@Composable () -> Unit)? = null,
 ) {
+    val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.large
-    val cleanedTitle = cleanHudTitle(title)
+    val cleanedTitle = cleanLiveChannelTitle(title)
     Row(
         modifier = modifier
             .widthIn(min = 240.dp, max = if (guide != null) 440.dp else 360.dp)
             .clip(shape)
-            .background(PlayerCinemaColors.PanelSurface)
-            .border(1.dp, PlayerCinemaColors.PanelBorder, shape)
+            .background(palette.panelSurface)
+            .border(1.dp, palette.panelBorder, shape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -70,7 +71,7 @@ internal fun ChannelOsdCard(
             MonoText(
                 text = cleanedTitle,
                 style = MonoThemeTokens.typography.heading,
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textDirection = TextDirection.Content,
@@ -79,7 +80,7 @@ internal fun ChannelOsdCard(
                 MonoText(
                     text = it.westernDigits(),
                     style = MonoThemeTokens.typography.meta,
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
@@ -109,6 +110,7 @@ internal fun ChannelCard(player: PlaybackEngine, modifier: Modifier = Modifier, 
 @Composable
 internal fun ChannelNumberCard(digits: String, modifier: Modifier = Modifier, error: String? = null) {
     val colors = MonoThemeTokens.colors
+    val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.large
     val caretAlpha = if (!animationsOn) 1f else {
         val caret = rememberInfiniteTransition(label = "tuneCaret")
@@ -135,8 +137,8 @@ internal fun ChannelNumberCard(digits: String, modifier: Modifier = Modifier, er
         modifier
             .widthIn(min = 148.dp, max = 340.dp)
             .clip(shape)
-            .background(colors.popupSurfaceBare)
-            .border(1.dp, colors.popupBorder, shape)
+            .background(palette.panelSurface)
+            .border(1.dp, palette.panelBorder, shape)
             .drawWithContent {
                 drawContent()
                 val barHeight = 3.dp.toPx()

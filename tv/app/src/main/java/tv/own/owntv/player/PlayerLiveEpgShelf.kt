@@ -160,11 +160,12 @@ internal fun LiveEpgExpandedShelf(
         }
     }
 
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(BOTTOM_BAR_SCRIM)
+            .background(shelfBottomScrimBrush(palette))
             .padding(top = 40.dp, bottom = spacing.tvSafeVertical)
             .focusGroup(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -262,18 +263,18 @@ private fun LiveShelfTabPill(
     onDown: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MonoThemeTokens.colors
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
-        focused -> colors.focusFill
-        selected -> PlayerCinemaColors.ButtonFillExpanded
-        else -> colors.buttonFill
+        focused -> palette.focusFill
+        selected -> palette.buttonFillExpanded
+        else -> palette.buttonFill
     }
     val ink = when {
-        focused -> colors.onFocus
-        selected -> PlayerCinemaColors.Ink
-        else -> PlayerCinemaColors.InkSubtle
+        focused -> palette.onFocus
+        selected -> palette.ink
+        else -> palette.inkSubtle
     }
     Box(
         modifier = modifier
@@ -320,6 +321,7 @@ private fun LiveOnNowTabContent(
     onPickChannel: (Long) -> Unit,
     onUpToTabs: () -> Unit,
 ) {
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     if (liveChannels.isEmpty()) {
         Box(
@@ -330,7 +332,7 @@ private fun LiveOnNowTabContent(
             MonoText(
                 text = stringResource(R.string.content_epg_no_guide),
                 style = MonoThemeTokens.typography.body,
-                color = PlayerCinemaColors.InkMuted,
+                color = palette.inkMuted,
                 maxLines = 1,
                 textDirection = TextDirection.Content,
             )
@@ -369,9 +371,10 @@ private fun LiveChannelShelfCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val channelName = cleanHudTitle(item.name)
+    val channelName = cleanLiveChannelTitle(item.name)
     val programme = item.programmeTitle
         ?.let(::cleanEpgProgrammeTitle)
         ?.takeIf { it.isNotBlank() && !it.equals(channelName, ignoreCase = true) }
@@ -414,7 +417,7 @@ private fun LiveChannelShelfCard(
                     style = typography.label.copy(
                         fontWeight = if (focused || item.playing) FontWeight.Bold else FontWeight.Medium,
                     ),
-                    color = if (focused || item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkSubtle,
+                    color = if (focused || item.playing) palette.ink else palette.inkSubtle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
@@ -424,7 +427,7 @@ private fun LiveChannelShelfCard(
                 MonoText(
                     text = programme,
                     style = typography.meta,
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
@@ -440,12 +443,14 @@ private fun LiveChannelCardArt(
     focused: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.medium
+    val borderColor = if (focused) palette.focusFill else palette.panelBorder
     Box(
         modifier = modifier
             .clip(shape)
-            .background(PlayerCinemaColors.CardSurface)
-            .then(if (focused) Modifier.border(2.5.dp, PlayerCinemaColors.FocusFill, shape) else Modifier),
+            .background(palette.cardSurface)
+            .border(if (focused) 2.5.dp else 1.dp, borderColor, shape),
     ) {
         if (!item.logoUrl.isNullOrBlank()) {
             AsyncImage(
@@ -457,11 +462,11 @@ private fun LiveChannelCardArt(
                     .padding(horizontal = 24.dp, vertical = 18.dp),
             )
         } else {
-            val initials = cleanHudTitle(item.name).take(4).uppercase()
+            val initials = cleanLiveChannelTitle(item.name).take(4).uppercase()
             MonoText(
                 text = initials,
                 style = MonoThemeTokens.typography.title.copy(fontWeight = FontWeight.Bold),
-                color = PlayerCinemaColors.InkSubtle,
+                color = palette.inkSubtle,
                 maxLines = 1,
                 modifier = Modifier.align(Alignment.Center),
             )

@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.stringResource
@@ -58,12 +57,6 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.LocalUiFontScaleFactor
 import tv.own.owntv.ui.theme.asComposeFamily
-
-internal val BOTTOM_BAR_SCRIM = Brush.verticalGradient(
-    0.0f to Color.Transparent,
-    0.35f to PlayerCinemaColors.ScrimMid,
-    1.0f to PlayerCinemaColors.ScrimDeep,
-)
 
 /**
  * Centered live subtitle preview rendered over the video using the user's active subtitle
@@ -123,7 +116,7 @@ internal fun LiveSubtitlePreview(
 
 /**
  * Prime-style labeled selector pill inside the Subtitles / Audio bottom bars.
- * Crisp white fill + dark ink (`#0E1015`) on focus; neutral dark charcoal + hairline border unfocused.
+ * Uses active Mono theme translucent surface + hairline border unfocused; `focusFill` / `onFocus` on focus.
  */
 @Composable
 internal fun BottomBarSelectorPill(
@@ -134,17 +127,18 @@ internal fun BottomBarSelectorPill(
     icon: OwnTVIcon? = null,
     expanded: Boolean = false,
 ) {
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
     val bg = when {
-        focused -> PlayerCinemaColors.FocusFill
-        expanded -> PlayerCinemaColors.SurfaceVariant
-        else -> PlayerCinemaColors.PanelSurface
+        focused -> palette.focusFill
+        expanded -> palette.cardSurfaceActive
+        else -> palette.panelSurface
     }
-    val border = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelBorder
-    val titleInk = if (focused) PlayerCinemaColors.OnFocusMuted else PlayerCinemaColors.InkMuted
-    val valueInk = if (focused) PlayerCinemaColors.OnFocus else PlayerCinemaColors.Ink
+    val border = if (focused) palette.focusFill else palette.panelBorder
+    val titleInk = if (focused) palette.onFocusMuted else palette.inkMuted
+    val valueInk = if (focused) palette.onFocus else palette.ink
 
     Row(
         modifier = modifier
@@ -185,7 +179,7 @@ internal fun BottomBarSelectorPill(
 }
 
 /**
- * Compact near-opaque charcoal upward popover anchored above a bottom-bar selector pill.
+ * Compact translucent theme-tinted upward popover anchored above a bottom-bar selector pill.
  */
 @Composable
 internal fun UpwardTrackPopover(
@@ -203,14 +197,15 @@ internal fun UpwardTrackPopover(
             delay(30)
         }
     }
+    val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.large
     Column(
         modifier = modifier
             .widthIn(min = 280.dp, max = 380.dp)
             .heightIn(max = 310.dp)
             .clip(shape)
-            .background(PlayerCinemaColors.PanelSurface)
-            .border(1.dp, PlayerCinemaColors.PanelBorder, shape)
+            .background(palette.panelSurface)
+            .border(1.dp, palette.panelBorder, shape)
             .padding(14.dp)
             .trapAllFocusExit()
             .focusGroup(),
@@ -219,7 +214,7 @@ internal fun UpwardTrackPopover(
         MonoText(
             text = title,
             style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-            color = PlayerCinemaColors.InkMuted,
+            color = palette.inkMuted,
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
@@ -231,7 +226,7 @@ internal fun UpwardTrackPopover(
     }
 }
 
-/** Single selectable row inside [UpwardTrackPopover] with crisp white focus fill + dark ink. */
+/** Single selectable row inside [UpwardTrackPopover] with active theme focus fill + ink. */
 @Composable
 internal fun PopoverOptionRow(
     text: String,
@@ -239,15 +234,16 @@ internal fun PopoverOptionRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = if (focused) PlayerCinemaColors.OnFocus else PlayerCinemaColors.Ink
+    val ink = if (focused) palette.onFocus else palette.ink
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 42.dp)
             .clip(MonoThemeTokens.shapes.medium)
-            .background(if (focused) PlayerCinemaColors.FocusFill else Color.Transparent)
+            .background(if (focused) palette.focusFill else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

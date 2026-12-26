@@ -23,8 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -108,7 +106,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
     val spacing = MonoThemeTokens.spacing
     val hasShelf = if (model.isLive) model.onOpenShelf != null else model.episodes.isNotEmpty()
-    val channelName = cleanHudTitle(model.opening?.name ?: meta.title)
+    val channelName = cleanLiveChannelTitle(model.opening?.name ?: meta.title)
     val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
 
     HudTopScrim()
@@ -117,6 +115,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
             channelName = channelName,
             logoUrl = logoUrl,
             epg = activeEpg,
+            specs = model.specs,
             timeshiftOffsetSec = model.timeshiftOffset(),
             watchingMs = watchingMs,
             matchLine = model.matchLine,
@@ -176,7 +175,7 @@ internal fun BoxScope.HudMinimalHeaderLayer(
     val liveEpg = liveNowNextFlow?.collectAsStateWithLifecycle()?.value
     val archiveEpg = archiveNowNextFlow?.collectAsStateWithLifecycle()?.value
     val activeEpg = if (watchingWallMs?.invoke() != null) archiveEpg ?: liveEpg else liveEpg
-    val channelName = cleanHudTitle(opening?.name ?: meta.title)
+    val channelName = cleanLiveChannelTitle(opening?.name ?: meta.title)
     val logoUrl = opening?.logoUrl ?: meta.logoUrl
 
     HudTopScrim(compact = true)
@@ -192,34 +191,25 @@ internal fun BoxScope.HudMinimalHeaderLayer(
 
 @Composable
 private fun BoxScope.HudTopScrim(compact: Boolean = false) {
+    val palette = PlayerHudTheme.palette
     Box(
         Modifier
             .align(Alignment.TopStart)
             .fillMaxWidth()
             .height(if (compact) 124.dp else 190.dp)
-            .background(
-                Brush.verticalGradient(
-                    0.0f to PlayerCinemaColors.ScrimMid,
-                    1.0f to Color.Transparent,
-                ),
-            ),
+            .background(topHudScrimBrush(palette)),
     )
 }
 
 @Composable
 private fun BoxScope.HudBottomScrim() {
+    val palette = PlayerHudTheme.palette
     Box(
         Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
             .height(215.dp)
-            .background(
-                Brush.verticalGradient(
-                    0.0f to Color.Transparent,
-                    0.40f to PlayerCinemaColors.ScrimSoft,
-                    1.0f to PlayerCinemaColors.ScrimDeep,
-                ),
-            ),
+            .background(bottomHudScrimBrush(palette)),
     )
 }
 
@@ -296,16 +286,17 @@ internal fun SkipPill(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
-    val ink = if (focused) PlayerCinemaColors.OnFocus else PlayerCinemaColors.Ink
+    val ink = if (focused) palette.onFocus else palette.ink
     Row(
         modifier = modifier
             .focusRequester(focus)
             .clip(shape)
-            .background(if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelSurface)
-            .border(1.dp, if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelBorder, shape)
+            .background(if (focused) palette.focusFill else palette.panelSurface)
+            .border(1.dp, if (focused) palette.focusFill else palette.panelBorder, shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onSkip)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

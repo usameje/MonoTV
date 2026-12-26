@@ -1,12 +1,13 @@
 package tv.own.owntv.player
 
+import tv.own.owntv.core.live.LiveNames
 import tv.own.owntv.core.metadata.TitleNormalizer
 
 /**
- * Strips raw IPTV provider prefixes and trailing stream tags (e.g. `TOP:`, `UK:`, `4K:`, `AR:`,
- * `FHD:`, `UHD:`, `4K-AR:`, `RAW`) using [TitleNormalizer.cleanTitle] plus guards for remaining
- * uppercase provider colon prefixes and trailing `RAW` markers, without breaking legitimate
- * movie/series titles (`Mission: Impossible`, `2001: A Space Odyssey`, `TRON: LEGACY`).
+ * Strips raw IPTV provider prefixes and trailing stream tags (e.g. `F:`, `TOP:`, `UK:`, `4K:`,
+ * `AR:`, `FHD:`, `UHD:`, `4K-AR:`, `RAW`) using [TitleNormalizer.cleanTitle] plus guards for
+ * remaining uppercase provider colon prefixes and trailing `RAW` markers, without breaking
+ * legitimate movie/series titles (`Mission: Impossible`, `2001: A Space Odyssey`, `TRON: LEGACY`).
  */
 internal fun cleanHudTitle(raw: String?): String {
     val trimmed = raw?.trim().orEmpty()
@@ -18,7 +19,21 @@ internal fun cleanHudTitle(raw: String?): String {
 }
 
 /**
- * Cleans EPG programme titles by stripping IPTV provider prefixes (`UK:`, `AR:`, `RAW:`) and
+ * Cleans Live TV channel display titles by combining [LiveNames.read] (raised/superscript tags,
+ * pictographs, country pipes, quality suffixes) with provider colon-prefix (`F:`, `UK:`, `AR:`)
+ * and trailing `RAW` stripping, while preserving real channel names and years.
+ */
+internal fun cleanLiveChannelTitle(raw: String?): String {
+    val trimmed = raw?.trim().orEmpty()
+    if (trimmed.isEmpty()) return trimmed
+    var cleaned = LiveNames.read(trimmed).name.ifBlank { trimmed }
+    cleaned = stripProviderColonPrefixes(cleaned)
+    cleaned = stripTrailingRawTag(cleaned)
+    return cleaned.ifBlank { trimmed }
+}
+
+/**
+ * Cleans EPG programme titles by stripping IPTV provider prefixes (`F:`, `UK:`, `AR:`, `RAW:`) and
  * trailing `RAW` markers while preserving legitimate programme years (e.g. `The Royal Variety Performance 2026`).
  */
 internal fun cleanEpgProgrammeTitle(raw: String?): String {
@@ -45,24 +60,44 @@ private fun stripProviderColonPrefixes(input: String): String {
 }
 
 private fun stripTrailingRawTag(input: String): String {
-    val trimmed = input.trimEnd()
-    if (trimmed.length < 5) return input
-    val tokenStart = trimmed.length - 3
-    if (!isRawToken(trimmed, tokenStart)) return input
+    var current = input.trimEnd()
+    while (true) {
+        val next = stripOneTrailingRawTag(current)
+        if (next == current) break
+        current = next
+    }
+    return current.ifBlank { input }
+}
+
+private fun stripOneTrailingRawTag(trimmed: String): String {
+    val lastChar = trimmed.lastOrNull() ?: return trimmed
+    val bracketed = lastChar == ']' || lastChar == ')'
+    val tokenEnd = if (bracketed) trimmed.length - 1 else trimmed.length
+    val tokenStart = tokenEnd - 3
+    if (tokenStart < 2 || !isRawToken(trimmed, tokenStart, tokenEnd)) return trimmed
     var cut = tokenStart
+    if (bracketed) {
+        val open = if (lastChar == ']') '[' else '('
+        if (cut == 0 || trimmed[cut - 1] != open) return trimmed
+        cut--
+    }
+    val beforeToken = cut
     while (cut > 0 && (trimmed[cut - 1].isWhitespace() || isEpisodeTitleSeparator(trimmed[cut - 1]))) {
         cut--
     }
-    if (cut == tokenStart) return input
+    if (!bracketed && cut == beforeToken) return trimmed
     val candidate = trimmed.substring(0, cut).trim()
-    return if (candidate.count { it.isLetterOrDigit() } >= 2) candidate else input
+    return if (candidate.count { it.isLetterOrDigit() } >= 2) candidate else trimmed
 }
 
-private fun isRawToken(text: String, start: Int): Boolean =
-    text.length - start == 3 &&
-        text[start] == 'R' &&
-        text[start + 1] == 'A' &&
-        text[start + 2] == 'W'
+private fun isRawToken(text: String, start: Int, end: Int = text.length): Boolean =
+    end - start == 3 &&
+        text[start].uppercaseChar() == 'R' &&
+        text[start + 1].uppercaseChar() == 'A' &&
+        text[start + 2].uppercaseChar() == 'W'
+
+private fun isSingleLetterProviderTag(prefix: String): Boolean =
+    prefix.length == 1 && prefix[0] in 'A'..'Z'
 
 private fun isTwoLetterProviderTag(prefix: String): Boolean =
     prefix.length == 2 &&
@@ -71,11 +106,11 @@ private fun isTwoLetterProviderTag(prefix: String): Boolean =
         !(prefix[0] == 'T' && prefix[1] == 'V')
 
 private fun shouldStripColonPrefix(prefix: String, remainder: String): Boolean {
-    if (prefix.length !in 2..16) return false
+    if (prefix.length !in 1..16) return false
     if (remainder.count { it.isLetterOrDigit() } < 2) return false
     if (!prefix.all { it in 'A'..'Z' || it in '0'..'9' || it == '+' || it == '-' }) return false
     if (!prefix.any { it in 'A'..'Z' }) return false
-    if (isTwoLetterProviderTag(prefix) || isRawToken(prefix, 0)) return true
+    if (isSingleLetterProviderTag(prefix) || isTwoLetterProviderTag(prefix) || isRawToken(prefix, 0)) return true
     val hasProviderSymbol = prefix.any { it.isDigit() || it == '+' || it == '-' }
     if (hasProviderSymbol) return true
     val remainderHasLatin = remainder.any { it in 'A'..'Z' || it in 'a'..'z' }
@@ -198,10 +233,16 @@ private fun isEpisodeTitleSeparator(ch: Char): Boolean =
     ch == '-' || ch == '–' || ch == '—' || ch == ':' || ch == '|' || ch == '·' || ch == '•' || ch == '.' || ch == '/' || ch == ','
 
 /**
- * Plain monochrome technical spec items (e.g. "4K", "HDR10", "5.1"), deduplicated and without
- * engine prefix tags or legacy gold badge wrappers.
+ * Deduplicated stream quality / frame-rate / tech badge items (e.g. "16:9", "FHD", "50 FPS",
+ * "HDR10", "5.1") for rendering with [tv.own.owntv.ui.shared.components.MonoTechBadge], excluding
+ * internal playback engine prefix tags.
  */
-internal fun formatTechSpecs(chips: List<String>, videoRes: String?, excludeBackend: String? = null): List<String> {
+internal fun formatTechSpecs(
+    chips: List<String>,
+    videoRes: String?,
+    fpsChip: String? = null,
+    excludeBackend: String? = null,
+): List<String> {
     val raw = chips.ifEmpty { listOfNotNull(videoRes) }
     val seen = LinkedHashSet<String>()
     raw.forEach { chip ->
@@ -210,5 +251,21 @@ internal fun formatTechSpecs(chips: List<String>, videoRes: String?, excludeBack
             seen.add(cleaned)
         }
     }
+    val fps = fpsChip?.trim()?.takeIf { it.isNotEmpty() }
+    if (fps != null && seen.none(::containsFpsToken)) {
+        seen.add(fps)
+    }
     return seen.toList()
+}
+
+private fun containsFpsToken(text: String): Boolean {
+    for (i in 0..(text.length - 3)) {
+        if (text[i].uppercaseChar() == 'F' &&
+            text[i + 1].uppercaseChar() == 'P' &&
+            text[i + 2].uppercaseChar() == 'S'
+        ) {
+            return true
+        }
+    }
+    return false
 }

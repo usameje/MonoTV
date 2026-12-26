@@ -33,8 +33,8 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * Compact technical stream readout (`popupSurfaceBare` 0.97f + hairline `popupBorder`, crisp
- * monospace stats, zero overlap with any HUD element). Polled on [PlayerHeartbeat.beat].
+ * Compact technical stream readout styled with the active Mono theme's translucent overlay surface
+ * and hairline border. Polled on [PlayerHeartbeat.beat].
  */
 @Composable
 fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
@@ -45,14 +45,15 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
     }
     if (rows.isEmpty()) return
     val res = LocalResources.current
+    val palette = PlayerHudTheme.palette
     val shape = MonoThemeTokens.shapes.large
 
     Column(
         modifier = modifier
             .widthIn(min = 300.dp, max = 420.dp)
             .clip(shape)
-            .background(PlayerCinemaColors.PanelSurface)
-            .border(1.dp, PlayerCinemaColors.PanelBorder, shape)
+            .background(palette.panelSurface)
+            .border(1.dp, palette.panelBorder, shape)
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         Row(
@@ -63,14 +64,14 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
             MonoText(
                 text = stringResource(R.string.player_stream_info).uppercase(),
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 maxLines = 1,
             )
             backendLabel?.takeIf { it.isNotBlank() }?.let { engine ->
                 MonoText(
                     text = engine.uppercase(),
                     style = MonoThemeTokens.typography.meta,
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     textDirection = TextDirection.Ltr,
                 )
@@ -85,7 +86,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
                 MonoText(
                     text = stringResource(row.label.titleRes),
                     style = MonoThemeTokens.typography.meta,
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     modifier = Modifier.weight(0.32f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -93,7 +94,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
                 MonoText(
                     text = row.value.displayText(res).westernDigits(),
                     style = MonoThemeTokens.typography.meta.copy(fontFamily = FontFamily.Monospace),
-                    color = PlayerCinemaColors.Ink,
+                    color = palette.ink,
                     modifier = Modifier.weight(0.68f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

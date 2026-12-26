@@ -86,6 +86,7 @@ internal fun SubtitlesBottomBar(
     }
 
     BackHandler { if (languagesOpen) languagesOpen = false else onDismiss() }
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     val sizeLabelRes = remember(styleOn, scale) { subtitleSizeLabelRes(styleOn, scale) }
 
@@ -96,7 +97,7 @@ internal fun SubtitlesBottomBar(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .background(BOTTOM_BAR_SCRIM)
+                    .background(shelfBottomScrimBrush(palette))
                     .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = 40.dp, bottom = spacing.tvSafeVertical),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -279,6 +280,7 @@ internal fun AudioBottomBar(
     }
 
     BackHandler { if (languagesOpen) languagesOpen = false else onDismiss() }
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
 
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true, stageScaled = false) {
@@ -287,7 +289,7 @@ internal fun AudioBottomBar(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .background(BOTTOM_BAR_SCRIM)
+                    .background(shelfBottomScrimBrush(palette))
                     .padding(
                         start = spacing.tvSafeHorizontal,
                         end = spacing.tvSafeHorizontal,

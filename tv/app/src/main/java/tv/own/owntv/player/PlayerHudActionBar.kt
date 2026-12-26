@@ -62,17 +62,18 @@ internal fun HudIconAction(
     modifier: Modifier = Modifier,
     filled: Boolean = true,
 ) {
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Box(
         modifier = modifier
             .size(AUDIO_HUD_PLAY_SIZE)
             .clip(CircleShape)
-            .background(if (focused) PlayerCinemaColors.FocusFill else Color.Transparent)
+            .background(if (focused) palette.focusFill else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        val ink = if (focused) PlayerCinemaColors.OnFocus else PlayerCinemaColors.Ink
+        val ink = if (focused) palette.onFocus else palette.ink
         OwnTVIcon(icon, tint = ink, filled = filled, modifier = Modifier.size(22.dp))
     }
 }
@@ -87,19 +88,20 @@ internal fun HudTextAction(
     activeTint: Color? = null,
     filledIcon: Boolean = false,
 ) {
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val ink = when {
-        focused -> PlayerCinemaColors.OnFocus
+        focused -> palette.onFocus
         activeTint != null -> activeTint
-        else -> PlayerCinemaColors.Ink.copy(alpha = 0.88f)
+        else -> palette.ink.copy(alpha = 0.88f)
     }
     Row(
         modifier = modifier
             .height(AUDIO_HUD_ACTION_HEIGHT)
             .clip(MonoThemeTokens.shapes.medium)
-            .background(if (focused) PlayerCinemaColors.FocusFill else Color.Transparent)
+            .background(if (focused) palette.focusFill else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -139,22 +141,22 @@ internal fun HudCircleIconAction(
     filled: Boolean = false,
     activeTint: Color? = null,
 ) {
-    val colors = MonoThemeTokens.colors
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     LaunchedEffect(focused, caption) {
         if (focused) onFocusedCaption(caption)
     }
     val ink = when {
-        focused -> colors.onFocus
+        focused -> palette.onFocus
         activeTint != null -> activeTint
-        else -> PlayerCinemaColors.Ink
+        else -> palette.ink
     }
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(if (focused) colors.focusFill else colors.buttonFill)
+            .background(if (focused) palette.focusFill else palette.buttonFill)
             .semantics { contentDescription = caption }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -285,7 +287,7 @@ internal fun LiveActionRow(
                     onFocusedCaption = { focusedCaption = it },
                     onClick = onGoToLive,
                     filled = true,
-                    activeTint = PlayerCinemaColors.LivePulseRed,
+                    activeTint = PlayerHudAccents.LivePulseRed,
                     modifier = firstMod(),
                 )
             }
@@ -335,7 +337,7 @@ private fun LiveSecondaryIconAction(
             icon = if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
             caption = stringResource(if (recordingThis) R.string.recording_stop else R.string.recording_record),
             onFocusedCaption = onFocusedCaption,
-            activeTint = PlayerCinemaColors.LivePulseRed.takeIf { recordingThis },
+            activeTint = PlayerHudAccents.LivePulseRed.takeIf { recordingThis },
             onClick = onRecordThis,
         )
         onMultiview != null -> HudCircleIconAction(
@@ -353,7 +355,7 @@ private fun FocusedActionCaption(caption: String?) {
     MonoText(
         text = caption,
         style = MonoThemeTokens.typography.label.copy(fontWeight = FontWeight.Medium),
-        color = PlayerCinemaColors.InkSubtle,
+        color = PlayerHudTheme.palette.inkSubtle,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         textDirection = TextDirection.Content,

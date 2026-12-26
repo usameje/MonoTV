@@ -34,6 +34,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.ui.components.keepsToastBelow
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -42,6 +43,7 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 /** Borderless clock (Western digits) ticking every 10s. */
 @Composable
 internal fun HudBorderlessClock(watchingMs: Long? = null, modifier: Modifier = Modifier) {
+    val palette = PlayerHudTheme.palette
     val formatTime = rememberSystemTimeFormatter()
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(10_000L); nowMs = System.currentTimeMillis() } }
@@ -56,22 +58,22 @@ internal fun HudBorderlessClock(watchingMs: Long? = null, modifier: Modifier = M
             MonoText(
                 text = watchingText,
                 style = MonoThemeTokens.typography.clock,
-                color = PlayerCinemaColors.BehindAmber,
+                color = PlayerHudAccents.BehindAmber,
                 maxLines = 1,
             )
         }
         MonoText(
             text = timeText,
             style = MonoThemeTokens.typography.clock,
-            color = PlayerCinemaColors.Ink.copy(alpha = 0.90f),
+            color = palette.ink.copy(alpha = 0.90f),
             maxLines = 1,
         )
     }
 }
 
 /**
- * Prime Video Cinema VOD top header: quiet top-start cleaned title + episode subtitle (if series)
- * + clean monochrome tech specs, and a quiet borderless top-end clock (Western digits).
+ * VOD top header: quiet top-start cleaned title + episode overline + Design System [MonoTechBadge]
+ * stream chips (resolution, FPS, HDR, audio), and a quiet borderless top-end clock (Western digits).
  */
 @Composable
 internal fun PrimeVodTopHeader(
@@ -80,6 +82,7 @@ internal fun PrimeVodTopHeader(
     watchingMs: Long?,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     val sep = stringResource(R.string.player_metadata_separator)
     val overline = vodOverline(meta, sep)
@@ -99,12 +102,12 @@ internal fun PrimeVodTopHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             if (overline.isNotBlank()) {
                 MonoText(
                     text = overline,
                     style = MonoThemeTokens.typography.label,
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
@@ -114,22 +117,13 @@ internal fun PrimeVodTopHeader(
                 MonoText(
                     text = title,
                     style = MonoThemeTokens.typography.title,
-                    color = PlayerCinemaColors.Ink,
+                    color = palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
                 )
             }
-            if (specs.isNotEmpty()) {
-                MonoText(
-                    text = specs.joinToString(sep).westernDigits(),
-                    style = MonoThemeTokens.typography.meta,
-                    color = PlayerCinemaColors.InkMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Ltr,
-                )
-            }
+            StreamSpecBadgesRow(specs = specs)
         }
         Spacer(Modifier.width(spacing.lg))
         HudBorderlessClock(watchingMs = watchingMs)
@@ -137,9 +131,9 @@ internal fun PrimeVodTopHeader(
 }
 
 /**
- * Cinema Live TV top header: neutral channel logo tile + bold programme title + subtitle (if
- * distinct) + sleek inline pulsing red `LivePulseDot` + uppercase live label + LTR-isolated time
- * range, and a quiet borderless top-end clock.
+ * Live TV top header: translucent theme channel logo tile + bold programme/channel title +
+ * channel subtitle (if distinct) + pulsing red [LivePulseDot] + live status + LTR time range +
+ * Design System [MonoTechBadge] stream chips, and a quiet borderless top-end clock.
  */
 @Composable
 internal fun PrimeLiveTopHeader(
@@ -150,10 +144,11 @@ internal fun PrimeLiveTopHeader(
     watchingMs: Long?,
     matchLine: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    specs: List<String> = emptyList(),
 ) {
     val spacing = MonoThemeTokens.spacing
     val formatTime = rememberSystemTimeFormatter()
-    val cleanChannel = cleanHudTitle(channelName)
+    val cleanChannel = cleanLiveChannelTitle(channelName)
     val nowProg = epg?.now
     val headline = nowProg?.title?.takeIf { it.isNotBlank() }?.let(::cleanEpgProgrammeTitle) ?: cleanChannel
     val subtitle = cleanChannel.takeIf { it.isNotBlank() && !it.equals(headline, ignoreCase = true) }
@@ -168,37 +163,65 @@ internal fun PrimeLiveTopHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
-        Row(
+        LiveHeaderLead(
+            logoUrl = logoUrl,
+            channelName = cleanChannel,
+            headline = headline,
+            subtitle = subtitle,
+            behind = behind,
+            timeshiftOffsetSec = timeshiftOffsetSec,
+            timeRange = timeRange,
+            specs = specs,
+            matchLine = matchLine,
             modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            HudChannelLogoTile(logoUrl = logoUrl, name = cleanChannel, size = 48.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        )
+        Spacer(Modifier.width(spacing.lg))
+        HudBorderlessClock(watchingMs = watchingMs)
+    }
+}
+
+@Composable
+private fun LiveHeaderLead(
+    logoUrl: String?,
+    channelName: String,
+    headline: String,
+    subtitle: String?,
+    behind: Boolean,
+    timeshiftOffsetSec: Int?,
+    timeRange: String?,
+    specs: List<String>,
+    matchLine: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val palette = PlayerHudTheme.palette
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        HudChannelLogoTile(logoUrl = logoUrl, name = channelName, size = 48.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            MonoText(
+                text = headline,
+                style = MonoThemeTokens.typography.title,
+                color = palette.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+            )
+            if (!subtitle.isNullOrBlank()) {
                 MonoText(
-                    text = headline,
-                    style = MonoThemeTokens.typography.title,
-                    color = PlayerCinemaColors.Ink,
+                    text = subtitle,
+                    style = MonoThemeTokens.typography.label,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
                 )
-                if (!subtitle.isNullOrBlank()) {
-                    MonoText(
-                        text = subtitle,
-                        style = MonoThemeTokens.typography.label,
-                        color = PlayerCinemaColors.InkMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        textDirection = TextDirection.Content,
-                    )
-                }
-                LiveOnNowMetaRow(behind = behind, timeshiftOffsetSec = timeshiftOffsetSec, timeRange = timeRange)
-                matchLine?.invoke()
             }
+            LiveOnNowMetaRow(behind, timeshiftOffsetSec, timeRange, specs)
+            matchLine?.invoke()
         }
-        Spacer(Modifier.width(spacing.lg))
-        HudBorderlessClock(watchingMs = watchingMs)
     }
 }
 
@@ -207,7 +230,9 @@ private fun LiveOnNowMetaRow(
     behind: Boolean,
     timeshiftOffsetSec: Int?,
     timeRange: String?,
+    specs: List<String>,
 ) {
+    val palette = PlayerHudTheme.palette
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -216,7 +241,7 @@ private fun LiveOnNowMetaRow(
             MonoText(
                 text = stringResource(R.string.player_live_offset, mmss(timeshiftOffsetSec)).westernDigits(),
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
-                color = PlayerCinemaColors.BehindAmber,
+                color = PlayerHudAccents.BehindAmber,
                 maxLines = 1,
                 textDirection = TextDirection.Ltr,
             )
@@ -232,7 +257,7 @@ private fun LiveOnNowMetaRow(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.6.sp,
                     ),
-                    color = PlayerCinemaColors.Ink,
+                    color = palette.ink,
                     maxLines = 1,
                 )
             }
@@ -241,10 +266,26 @@ private fun LiveOnNowMetaRow(
             MonoText(
                 text = timeRange,
                 style = MonoThemeTokens.typography.meta,
-                color = PlayerCinemaColors.InkMuted,
+                color = palette.inkMuted,
                 maxLines = 1,
                 textDirection = TextDirection.Ltr,
             )
+        }
+        StreamSpecBadgesRow(specs = specs)
+    }
+}
+
+/** Renders stream quality, frame-rate, and codec specs strictly with the Design System [MonoTechBadge]. */
+@Composable
+private fun StreamSpecBadgesRow(specs: List<String>, modifier: Modifier = Modifier) {
+    if (specs.isEmpty()) return
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        specs.forEach { spec ->
+            MonoTechBadge(text = spec, onPicture = true)
         }
     }
 }
@@ -262,6 +303,7 @@ internal fun MinimalQuietHeader(
     epg: EpgNowNext?,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     val sep = stringResource(R.string.player_metadata_separator)
     Box(
@@ -270,7 +312,7 @@ internal fun MinimalQuietHeader(
             .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
     ) {
         if (isLive) {
-            val cleanChannel = cleanHudTitle(channelName)
+            val cleanChannel = cleanLiveChannelTitle(channelName)
             val programme = epg?.now?.title?.takeIf { it.isNotBlank() }?.let(::cleanEpgProgrammeTitle) ?: cleanChannel
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -280,7 +322,7 @@ internal fun MinimalQuietHeader(
                 MonoText(
                     text = programme,
                     style = MonoThemeTokens.typography.title,
-                    color = PlayerCinemaColors.Ink.copy(alpha = 0.92f),
+                    color = palette.ink.copy(alpha = 0.92f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
@@ -298,7 +340,7 @@ internal fun MinimalQuietHeader(
                     MonoText(
                         text = overline,
                         style = MonoThemeTokens.typography.meta,
-                        color = PlayerCinemaColors.InkMuted,
+                        color = palette.inkMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textDirection = TextDirection.Content,
@@ -308,7 +350,7 @@ internal fun MinimalQuietHeader(
                     MonoText(
                         text = title,
                         style = MonoThemeTokens.typography.title,
-                        color = PlayerCinemaColors.Ink.copy(alpha = 0.92f),
+                        color = palette.ink.copy(alpha = 0.92f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textDirection = TextDirection.Content,
@@ -319,7 +361,7 @@ internal fun MinimalQuietHeader(
     }
 }
 
-/** Clean channel logo tile on a neutral dark surface (zero legacy teal plates). */
+/** Clean channel logo tile on a translucent theme-tinted surface. */
 @Composable
 internal fun HudChannelLogoTile(
     logoUrl: String?,
@@ -327,11 +369,12 @@ internal fun HudChannelLogoTile(
     size: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     Box(
         modifier = modifier
             .size(size)
             .clip(MonoThemeTokens.shapes.small)
-            .background(PlayerCinemaColors.SurfaceVariant),
+            .background(palette.cardSurfaceActive),
         contentAlignment = Alignment.Center,
     ) {
         if (!logoUrl.isNullOrBlank()) {
@@ -346,7 +389,7 @@ internal fun HudChannelLogoTile(
             MonoText(
                 text = initials,
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Bold),
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 maxLines = 1,
             )
         }

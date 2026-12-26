@@ -66,6 +66,8 @@ class PlayerHudChromeTest {
         assertEquals("ITV 1 +1", cleanHudTitle("UK: ITV 1 +1"))
         assertEquals("BBC 4 / CBEEBIES", cleanHudTitle("UK: BBC 4 / CBEEBIES RAW"))
         assertEquals("MBC 1", cleanHudTitle("AR: MBC 1 RAW"))
+        assertEquals("beIN SPORTS 3", cleanHudTitle("F: beIN SPORTS 3 RAW"))
+        assertEquals("beIN SPORTS 3", cleanLiveChannelTitle("F: beIN SPORTS 3 RAW"))
         assertEquals("Raw", cleanHudTitle("Raw"))
         assertEquals("Mission: Impossible", cleanHudTitle("Mission: Impossible"))
         assertEquals("2001: A Space Odyssey", cleanHudTitle("2001: A Space Odyssey"))
@@ -216,7 +218,9 @@ class PlayerHudChromeTest {
         }
         rule.onNodeWithText("Grilled").assertIsDisplayed()
         rule.onNodeWithText("Breaking Bad · Season 2 · Episode 2").assertIsDisplayed()
-        rule.onNodeWithText("4K · HDR10 · 5.1", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("4K", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("HDR10", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("5.1", substring = true).assertIsDisplayed()
     }
 
     @Test

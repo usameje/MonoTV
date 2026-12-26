@@ -71,6 +71,7 @@ internal fun LiveInfoTabContent(
     nowMs: Long,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val formatTime = rememberSystemTimeFormatter()
     val schedule = epgData?.schedule.orEmpty()
     val nowSlot = remember(epgData?.nowNext, schedule, nowMs) {
@@ -82,12 +83,12 @@ internal fun LiveInfoTabContent(
 
     if (nowSlot == null && nextSlot == null) {
         Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val channelTitle = cleanHudTitle(epgData?.channelName)
+            val channelTitle = cleanLiveChannelTitle(epgData?.channelName)
             if (channelTitle.isNotBlank()) {
                 MonoText(
                     text = channelTitle,
                     style = MonoThemeTokens.typography.heading,
-                    color = PlayerCinemaColors.Ink,
+                    color = palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
@@ -96,7 +97,7 @@ internal fun LiveInfoTabContent(
             MonoText(
                 text = stringResource(R.string.content_epg_no_guide),
                 style = MonoThemeTokens.typography.body,
-                color = PlayerCinemaColors.InkMuted,
+                color = palette.inkMuted,
                 maxLines = 2,
                 textDirection = TextDirection.Content,
             )
@@ -119,7 +120,7 @@ internal fun LiveInfoTabContent(
                 MonoText(
                     text = stringResource(R.string.content_epg_no_programme),
                     style = MonoThemeTokens.typography.body,
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     textDirection = TextDirection.Content,
                 )
@@ -141,6 +142,7 @@ private fun LiveInfoCurrentBlock(
     nowMs: Long,
     formatTime: (Long) -> String,
 ) {
+    val palette = PlayerHudTheme.palette
     val typography = MonoThemeTokens.typography
     val range = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs))
     val remaining = programmeMinutesRemaining(entry.stopMs, nowMs).toInt()
@@ -162,14 +164,14 @@ private fun LiveInfoCurrentBlock(
             MonoText(
                 text = stringResource(R.string.home_row_on_now).uppercase(Locale.current.platformLocale),
                 style = typography.meta.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 maxLines = 1,
             )
         }
         MonoText(
             text = timeMeta,
             style = typography.meta,
-            color = PlayerCinemaColors.InkMuted,
+            color = palette.inkMuted,
             maxLines = 1,
             textDirection = TextDirection.Ltr,
         )
@@ -177,7 +179,7 @@ private fun LiveInfoCurrentBlock(
     MonoText(
         text = cleanEpgProgrammeTitle(entry.title),
         style = typography.heading.copy(fontWeight = FontWeight.Bold),
-        color = PlayerCinemaColors.Ink,
+        color = palette.ink,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         textDirection = TextDirection.Content,
@@ -194,7 +196,7 @@ private fun LiveInfoCurrentBlock(
         MonoText(
             text = synopsis,
             style = typography.body,
-            color = PlayerCinemaColors.InkSubtle,
+            color = palette.inkSubtle,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
@@ -208,24 +210,27 @@ private fun LiveInfoUpNextCard(
     formatTime: (Long) -> String,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val typography = MonoThemeTokens.typography
+    val shape = MonoThemeTokens.shapes.medium
     Column(
         modifier = modifier
-            .clip(MonoThemeTokens.shapes.medium)
-            .background(PlayerCinemaColors.CardSurface)
+            .clip(shape)
+            .background(palette.cardSurface)
+            .border(1.dp, palette.panelBorder, shape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         MonoText(
             text = stringResource(R.string.player_up_next_label).uppercase(Locale.current.platformLocale),
             style = typography.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
-            color = PlayerCinemaColors.InkMuted,
+            color = palette.inkMuted,
             maxLines = 1,
         )
         MonoText(
             text = cleanEpgProgrammeTitle(entry.title),
             style = typography.label.copy(fontWeight = FontWeight.SemiBold),
-            color = PlayerCinemaColors.Ink,
+            color = palette.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
@@ -233,7 +238,7 @@ private fun LiveInfoUpNextCard(
         MonoText(
             text = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)).westernDigits(),
             style = typography.meta,
-            color = PlayerCinemaColors.InkMuted,
+            color = palette.inkMuted,
             maxLines = 1,
             textDirection = TextDirection.Ltr,
         )
@@ -241,7 +246,7 @@ private fun LiveInfoUpNextCard(
             MonoText(
                 text = synopsis,
                 style = typography.meta,
-                color = PlayerCinemaColors.InkSubtle,
+                color = palette.inkSubtle,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
                 textDirection = TextDirection.Content,
@@ -269,6 +274,7 @@ internal fun LiveScheduleTabContent(
     onPickLive: () -> Unit,
     onUpToTabs: () -> Unit,
 ) {
+    val palette = PlayerHudTheme.palette
     val spacing = MonoThemeTokens.spacing
     if (schedule.isEmpty()) {
         Box(
@@ -284,7 +290,7 @@ internal fun LiveScheduleTabContent(
                 MonoText(
                     text = stringResource(R.string.content_epg_no_guide),
                     style = MonoThemeTokens.typography.body,
-                    color = PlayerCinemaColors.InkMuted,
+                    color = palette.inkMuted,
                     maxLines = 1,
                     textDirection = TextDirection.Content,
                 )
@@ -336,6 +342,7 @@ private fun LiveScheduleSlotCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
@@ -343,13 +350,14 @@ private fun LiveScheduleSlotCard(
     val isNow = phase == EpgProgrammePhase.NOW
     val isPastNoCatchup = phase == EpgProgrammePhase.PAST && !slot.canCatchup
     val timeRange = formatTimeRange(formatTime(slot.startMs), formatTime(slot.stopMs)).westernDigits()
+    val borderColor = if (focused) palette.focusFill else palette.panelBorder
 
     Box(
         modifier = modifier
             .size(SCHEDULE_CARD_WIDTH, SCHEDULE_CARD_HEIGHT)
             .clip(shape)
-            .background(if (isNow) PlayerCinemaColors.SurfaceVariant else PlayerCinemaColors.CardSurface)
-            .then(if (focused) Modifier.border(2.5.dp, PlayerCinemaColors.FocusFill, shape) else Modifier)
+            .background(if (isNow) palette.cardSurfaceActive else palette.cardSurface)
+            .border(if (focused) 2.5.dp else 1.dp, borderColor, shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
     ) {
         Column(
@@ -366,14 +374,14 @@ private fun LiveScheduleSlotCard(
                 if (isNow) {
                     LivePulseDot(size = 8.dp)
                 } else if (phase == EpgProgrammePhase.PAST && slot.canCatchup) {
-                    OwnTVIcon(OwnTVIcon.CATCHUP, tint = PlayerCinemaColors.InkSubtle, modifier = Modifier.size(13.dp))
+                    OwnTVIcon(OwnTVIcon.CATCHUP, tint = palette.inkSubtle, modifier = Modifier.size(13.dp))
                 }
                 MonoText(
                     text = timeRange,
                     style = typography.meta.copy(
                         fontWeight = if (isNow || focused) FontWeight.SemiBold else FontWeight.Normal,
                     ),
-                    color = if (isNow || focused) PlayerCinemaColors.Ink else PlayerCinemaColors.InkMuted,
+                    color = if (isNow || focused) palette.ink else palette.inkMuted,
                     maxLines = 1,
                     textDirection = TextDirection.Ltr,
                 )
@@ -383,7 +391,7 @@ private fun LiveScheduleSlotCard(
                 style = typography.label.copy(
                     fontWeight = if (isNow || focused) FontWeight.Bold else FontWeight.SemiBold,
                 ),
-                color = PlayerCinemaColors.Ink,
+                color = palette.ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textDirection = TextDirection.Content,
@@ -393,7 +401,7 @@ private fun LiveScheduleSlotCard(
                 MonoText(
                     text = stringResource(R.string.content_catchup),
                     style = typography.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
-                    color = PlayerCinemaColors.InkSubtle,
+                    color = palette.inkSubtle,
                     maxLines = 1,
                     textDirection = TextDirection.Content,
                 )
@@ -402,7 +410,7 @@ private fun LiveScheduleSlotCard(
                     MonoText(
                         text = desc,
                         style = typography.meta.copy(fontSize = 11.5.sp),
-                        color = PlayerCinemaColors.InkMuted,
+                        color = palette.inkMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         textDirection = TextDirection.Content,
