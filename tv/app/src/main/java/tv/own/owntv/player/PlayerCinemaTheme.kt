@@ -37,9 +37,15 @@ internal object PlayerCinemaColors {
     val ScrimMid = Color(0xCC000000)
     val ScrimDeep = Color(0xEB000000)
 
-    /** Subtle dark translucent circular button fill + 1dp hairline border matching trailer chrome. */
-    val ActionCircleFill = Color(0x8A14171F)
-    val ActionCircleBorder = Color(0x38FFFFFF)
+    /**
+     * Borderless soft light-translucent resting fill matching `MonoTrailerScreen` /
+     * `MonoColors.buttonFill` (`onBackground.copy(alpha = 0.20f)`).
+     */
+    val ButtonFill = Ink.copy(alpha = 0.20f)
+    val ButtonFillExpanded = Ink.copy(alpha = 0.28f)
+
+    /** Borderless translucent dark-glass circle behind the playing-episode thumbnail play icon. */
+    val ThumbnailPlayBadgeFill = Color(0xA60D0F14)
 
     /** Unified slim cinema white timeline fill + whisper-subtle spinner track. */
     val VodTimelineFill = Color(0xFFF5F5F7)
@@ -65,7 +71,7 @@ internal object PlayerCinemaColors {
         focusFill = FocusFill,
         onFocus = OnFocus,
         onFocusMuted = OnFocusMuted,
-        buttonFill = Color(0x26FFFFFF),
+        buttonFill = ButtonFill,
         keyFill = Color(0x1AFFFFFF),
         popupSurface = PanelSurface,
         popupSurfaceBare = PanelSurface,

@@ -28,7 +28,6 @@ import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.PlayerRemoteOptions
-import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
 import tv.own.owntv.ui.components.mono.player.SubtitleStylePanel
@@ -84,10 +83,9 @@ internal fun BoxScope.HudTopStartOsd(
         if (liveFailure == null && isLive && (tuned != null || (showFlash && !controlsVisible))) {
             val named = tuned ?: zapChannel
             if (named != null) {
-                val number = if (LocalShowChannelNumbers.current) named.number else null
                 ChannelOsdCard(
-                    title = named.name,
-                    subtitle = number?.let { stringResource(R.string.player_channel_number, it) },
+                    title = named.shown?.name ?: named.name,
+                    subtitle = null,
                     logoUrl = named.logoUrl,
                     guide = zapGuide,
                 )

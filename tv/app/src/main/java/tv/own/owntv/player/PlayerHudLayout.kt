@@ -3,16 +3,17 @@ package tv.own.owntv.player
 import tv.own.owntv.core.metadata.TitleNormalizer
 
 /**
- * Strips raw IPTV provider prefixes (e.g. `TOP:`, `4K:`, `AR:`, `FHD:`, `UHD:`, `4K-AR:`, `RAW`)
- * using [TitleNormalizer.cleanTitle] plus an algorithmic guard for remaining uppercase provider
- * colon prefixes, without breaking legitimate movie/series titles (`Mission: Impossible`,
- * `2001: A Space Odyssey`, `TRON: LEGACY`).
+ * Strips raw IPTV provider prefixes and trailing stream tags (e.g. `TOP:`, `UK:`, `4K:`, `AR:`,
+ * `FHD:`, `UHD:`, `4K-AR:`, `RAW`) using [TitleNormalizer.cleanTitle] plus guards for remaining
+ * uppercase provider colon prefixes and trailing `RAW` markers, without breaking legitimate
+ * movie/series titles (`Mission: Impossible`, `2001: A Space Odyssey`, `TRON: LEGACY`).
  */
 internal fun cleanHudTitle(raw: String?): String {
     val trimmed = raw?.trim().orEmpty()
     if (trimmed.isEmpty()) return trimmed
     var cleaned = TitleNormalizer.cleanTitle(null, trimmed).ifBlank { trimmed }
     cleaned = stripProviderColonPrefixes(cleaned)
+    cleaned = stripTrailingRawTag(cleaned)
     return cleaned.ifBlank { trimmed }
 }
 
@@ -31,11 +32,38 @@ private fun stripProviderColonPrefixes(input: String): String {
     return current
 }
 
+private fun stripTrailingRawTag(input: String): String {
+    val trimmed = input.trimEnd()
+    if (trimmed.length < 5) return input
+    val tokenStart = trimmed.length - 3
+    if (!isRawToken(trimmed, tokenStart)) return input
+    var cut = tokenStart
+    while (cut > 0 && (trimmed[cut - 1].isWhitespace() || isEpisodeTitleSeparator(trimmed[cut - 1]))) {
+        cut--
+    }
+    if (cut == tokenStart) return input
+    val candidate = trimmed.substring(0, cut).trim()
+    return if (candidate.count { it.isLetterOrDigit() } >= 2) candidate else input
+}
+
+private fun isRawToken(text: String, start: Int): Boolean =
+    text.length - start == 3 &&
+        text[start] == 'R' &&
+        text[start + 1] == 'A' &&
+        text[start + 2] == 'W'
+
+private fun isTwoLetterProviderTag(prefix: String): Boolean =
+    prefix.length == 2 &&
+        prefix[0] in 'A'..'Z' &&
+        prefix[1] in 'A'..'Z' &&
+        !(prefix[0] == 'T' && prefix[1] == 'V')
+
 private fun shouldStripColonPrefix(prefix: String, remainder: String): Boolean {
     if (prefix.length !in 2..16) return false
     if (remainder.count { it.isLetterOrDigit() } < 2) return false
     if (!prefix.all { it in 'A'..'Z' || it in '0'..'9' || it == '+' || it == '-' }) return false
     if (!prefix.any { it in 'A'..'Z' }) return false
+    if (isTwoLetterProviderTag(prefix) || isRawToken(prefix, 0)) return true
     val hasProviderSymbol = prefix.any { it.isDigit() || it == '+' || it == '-' }
     if (hasProviderSymbol) return true
     val remainderHasLatin = remainder.any { it in 'A'..'Z' || it in 'a'..'z' }

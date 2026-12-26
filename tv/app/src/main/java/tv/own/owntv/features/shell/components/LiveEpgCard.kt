@@ -34,8 +34,11 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
-import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.player.LivePulseDot
+import tv.own.owntv.player.PlayerCinemaColors
+import tv.own.owntv.player.cleanHudTitle
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
+import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.epg.formatTimeRange
 import tv.own.owntv.ui.shared.epg.programmeProgress
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -45,11 +48,9 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 /** Which pair of slots a [LiveEpgCard] describes: live on air, or replayed archive. */
 enum class EpgCardVariant { LIVE, ARCHIVE }
 
-private val HudInk = Color.White
-
 /**
- * In-player Now / Next info strip in Mono design (zero blur, dark-scrim-safe high-contrast white ink,
- * Readex Pro via `MonoText`, Western digits, RTL-safe LTR time ranges).
+ * In-player Now / Next info strip styled in [PlayerCinemaColors] (zero blur, neutral cinema-dark
+ * chrome, pulsing red [LivePulseDot], `cleanHudTitle`, Western digits, RTL-safe LTR time ranges).
  */
 @Composable
 fun LiveEpgCard(
@@ -64,7 +65,6 @@ fun LiveEpgCard(
     var wallNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(20_000); wallNow = System.currentTimeMillis() } }
     val nowMs = if (archive) (atMs ?: wallNow) else wallNow
-    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val shape = MonoThemeTokens.shapes.small
 
@@ -74,8 +74,8 @@ fun LiveEpgCard(
         } else {
             modifier
                 .clip(shape)
-                .background(colors.accent.copy(alpha = 0.14f))
-                .border(1.dp, colors.accent.copy(alpha = 0.55f), shape)
+                .background(PlayerCinemaColors.PanelSurface)
+                .border(1.dp, PlayerCinemaColors.PanelBorder, shape)
                 .padding(horizontal = spacing.md, vertical = spacing.xs)
         },
         verticalAlignment = Alignment.CenterVertically,
@@ -91,14 +91,13 @@ fun LiveEpgCard(
             )
         }
         if (epg.now != null && epg.next != null) {
-            Box(Modifier.height(34.dp).width(1.dp).background(HudInk.copy(alpha = 0.22f)))
+            Box(Modifier.height(34.dp).width(1.dp).background(PlayerCinemaColors.PanelBorder))
         }
         epg.next?.let { entry ->
             LiveEpgNextSlot(
                 entry = entry,
-                archive = archive,
                 formatTime = formatTime,
-                modifier = Modifier.widthIn(min = 130.dp, max = 210.dp),
+                modifier = Modifier.widthIn(min = 130.dp, max = 220.dp),
             )
         }
     }
@@ -112,14 +111,17 @@ private fun LiveEpgNowSlot(
     formatTime: (Long) -> String,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
-    Column(modifier) {
-        SlotLabel(stringResource(if (archive) R.string.content_archive_playing else R.string.content_live_now), colors.accent)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (archive) {
+            SlotLabel(stringResource(R.string.content_archive_playing), PlayerCinemaColors.BehindAmber)
+        } else {
+            LiveIndicatorLabel()
+        }
         MonoText(
-            text = entry.title,
+            text = cleanHudTitle(entry.title),
             style = typography.cardTitle.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
-            color = HudInk,
+            color = PlayerCinemaColors.Ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
@@ -128,17 +130,17 @@ private fun LiveEpgNowSlot(
         MonoText(
             text = remainingTimeText(entry, nowMs, formatTime),
             style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
-            color = HudInk.copy(alpha = 0.70f),
+            color = PlayerCinemaColors.InkMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
+            textDirection = TextDirection.Ltr,
             textAlign = TextAlign.Start,
         )
         entry.description?.takeIf { it.isNotBlank() }?.let { synopsis ->
             MonoText(
                 text = synopsis,
                 style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
-                color = HudInk.copy(alpha = 0.72f),
+                color = PlayerCinemaColors.InkMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textDirection = TextDirection.Content,
@@ -147,11 +149,12 @@ private fun LiveEpgNowSlot(
             )
         }
         if (entry.stopMs > entry.startMs) {
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(4.dp))
             MonoProgressBar(
                 progress = programmeProgress(entry.startMs, entry.stopMs, nowMs),
                 modifier = Modifier.fillMaxWidth(),
                 height = 3.dp,
+                alwaysLtr = true,
             )
         }
     }
@@ -160,62 +163,114 @@ private fun LiveEpgNowSlot(
 @Composable
 private fun LiveEpgNextSlot(
     entry: XtEpgEntry,
-    archive: Boolean,
     formatTime: (Long) -> String,
     modifier: Modifier = Modifier,
 ) {
     val typography = MonoThemeTokens.typography
-    Column(modifier) {
-        SlotLabel(stringResource(if (archive) R.string.content_archive_then else R.string.content_live_next), HudInk.copy(alpha = 0.62f))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        SlotLabel(stringResource(R.string.content_archive_then), PlayerCinemaColors.InkMuted)
         MonoText(
-            text = entry.title,
+            text = cleanHudTitle(entry.title),
             style = typography.cardTitle.copy(fontSize = 13.sp, lineHeight = 18.sp),
-            color = HudInk.copy(alpha = 0.85f),
+            color = PlayerCinemaColors.InkSubtle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
             textAlign = TextAlign.Start,
         )
         MonoText(
-            text = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)),
+            text = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)).westernDigits(),
             style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
-            color = HudInk.copy(alpha = 0.60f),
+            color = PlayerCinemaColors.InkMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
+            textDirection = TextDirection.Ltr,
             textAlign = TextAlign.Start,
         )
     }
 }
 
-/** Compact Now / Next guide lines under the channel-change zap banner. */
+/**
+ * Compact Now / Next guide lines under the channel-change zap banner in [PlayerCinemaColors].
+ * Renders the current programme with [LivePulseDot] and LTR time range on its own rows, and
+ * separates `Next: <title>` onto its own spaced row so live and next labels never collide.
+ */
 @Composable
 fun ZapGuideLines(epg: EpgNowNext?, modifier: Modifier = Modifier) {
     if (epg == null || (epg.now == null && epg.next == null)) return
     val formatTime = rememberSystemTimeFormatter()
     val nowMs = remember(epg) { System.currentTimeMillis() }
-    val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
-    Column(modifier.padding(top = 8.dp)) {
+    Column(
+        modifier = modifier.padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
         epg.now?.let { entry ->
-            SlotLabel(stringResource(R.string.content_live_now), colors.accent)
-            MonoText(entry.title, style = typography.label.copy(fontWeight = FontWeight.SemiBold), color = HudInk, maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content, textAlign = TextAlign.Start)
-            MonoText(remainingTimeText(entry, nowMs, formatTime), style = typography.meta.copy(fontFeatureSettings = "tnum"), color = HudInk.copy(alpha = 0.70f), maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content, textAlign = TextAlign.Start)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LiveIndicatorLabel()
+                MonoText(
+                    text = remainingTimeText(entry, nowMs, formatTime),
+                    style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
+                    color = PlayerCinemaColors.InkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Ltr,
+                )
+            }
+            MonoText(
+                text = cleanHudTitle(entry.title),
+                style = typography.label.copy(fontWeight = FontWeight.SemiBold),
+                color = PlayerCinemaColors.Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+                textAlign = TextAlign.Start,
+            )
             if (entry.stopMs > entry.startMs) {
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(2.dp))
                 MonoProgressBar(
                     progress = programmeProgress(entry.startMs, entry.stopMs, nowMs),
                     modifier = Modifier.fillMaxWidth(),
                     height = 3.dp,
+                    alwaysLtr = true,
                 )
             }
         }
         epg.next?.let { entry ->
-            Spacer(Modifier.height(8.dp))
-            SlotLabel(stringResource(R.string.content_live_next), HudInk.copy(alpha = 0.62f))
-            MonoText(entry.title, style = typography.meta.copy(fontWeight = FontWeight.SemiBold), color = HudInk.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content, textAlign = TextAlign.Start)
-            MonoText(formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)), style = typography.meta.copy(fontFeatureSettings = "tnum"), color = HudInk.copy(alpha = 0.60f), maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content, textAlign = TextAlign.Start)
+            if (epg.now != null) Spacer(Modifier.height(4.dp))
+            MonoText(
+                text = stringResource(R.string.player_next_up_inline, cleanHudTitle(entry.title)),
+                style = typography.meta.copy(fontWeight = FontWeight.Medium),
+                color = PlayerCinemaColors.InkSubtle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Content,
+                textAlign = TextAlign.Start,
+            )
+            MonoText(
+                text = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)).westernDigits(),
+                style = typography.meta.copy(fontSize = 11.5.sp, lineHeight = 15.sp, fontFeatureSettings = "tnum"),
+                color = PlayerCinemaColors.InkMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textDirection = TextDirection.Ltr,
+                textAlign = TextAlign.Start,
+            )
         }
+    }
+}
+
+@Composable
+private fun LiveIndicatorLabel() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        LivePulseDot(size = 9.dp)
+        SlotLabel(stringResource(R.string.home_row_on_now), PlayerCinemaColors.Ink)
     }
 }
 
@@ -226,7 +281,7 @@ private fun remainingTimeText(entry: XtEpgEntry, nowMs: Long, formatTime: (Long)
     return if (remaining in 1..600) {
         stringResource(R.string.content_live_time_remaining, range, remaining).westernDigits()
     } else {
-        range
+        range.westernDigits()
     }
 }
 
@@ -234,10 +289,14 @@ private fun remainingTimeText(entry: XtEpgEntry, nowMs: Long, formatTime: (Long)
 private fun SlotLabel(text: String, color: Color) {
     MonoText(
         text = text.uppercase(Locale.current.platformLocale),
-        style = MonoThemeTokens.typography.meta.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold),
+        style = MonoThemeTokens.typography.meta.copy(
+            fontSize = 11.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.5.sp,
+        ),
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(bottom = 1.dp),
     )
 }

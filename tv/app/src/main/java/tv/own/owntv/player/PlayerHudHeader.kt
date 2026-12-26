@@ -153,9 +153,10 @@ internal fun PrimeLiveTopHeader(
 ) {
     val spacing = MonoThemeTokens.spacing
     val formatTime = rememberSystemTimeFormatter()
+    val cleanChannel = cleanHudTitle(channelName)
     val nowProg = epg?.now
-    val headline = nowProg?.title?.takeIf { it.isNotBlank() } ?: channelName
-    val subtitle = channelName.takeIf { it.isNotBlank() && !it.equals(headline, ignoreCase = true) }
+    val headline = nowProg?.title?.takeIf { it.isNotBlank() }?.let(::cleanHudTitle) ?: cleanChannel
+    val subtitle = cleanChannel.takeIf { it.isNotBlank() && !it.equals(headline, ignoreCase = true) }
     val behind = timeshiftOffsetSec != null && timeshiftOffsetSec > 1
     val timeRange = nowProg?.let { formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs)).westernDigits() }
 
@@ -172,7 +173,7 @@ internal fun PrimeLiveTopHeader(
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            HudChannelLogoTile(logoUrl = logoUrl, name = channelName, size = 48.dp)
+            HudChannelLogoTile(logoUrl = logoUrl, name = cleanChannel, size = 48.dp)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MonoText(
                     text = headline,
@@ -269,12 +270,13 @@ internal fun MinimalQuietHeader(
             .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
     ) {
         if (isLive) {
-            val programme = epg?.now?.title?.takeIf { it.isNotBlank() } ?: channelName
+            val cleanChannel = cleanHudTitle(channelName)
+            val programme = epg?.now?.title?.takeIf { it.isNotBlank() }?.let(::cleanHudTitle) ?: cleanChannel
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                HudChannelLogoTile(logoUrl = logoUrl, name = channelName, size = 32.dp)
+                HudChannelLogoTile(logoUrl = logoUrl, name = cleanChannel, size = 32.dp)
                 MonoText(
                     text = programme,
                     style = MonoThemeTokens.typography.title,

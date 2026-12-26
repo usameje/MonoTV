@@ -1,7 +1,6 @@
 package tv.own.owntv.player
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -118,9 +117,9 @@ internal fun HudTextAction(
 }
 
 /**
- * Circular HUD button matching `MonoTrailerScreen` / `MonoPlayerControls`: subtle dark translucent
- * circle fill + crisp 1dp hairline border (`CircleShape`) when unfocused so icons stay legible over
- * bright scenes, switching to solid bright [PlayerCinemaColors.FocusFill] with dark ink on focus.
+ * Circular HUD button matching `MonoTrailerScreen` / `MonoPlayerControls` 1:1: borderless soft
+ * light-translucent circle (`MonoThemeTokens.colors.buttonFill`) when unfocused, switching to
+ * solid bright `colors.focusFill` with dark `colors.onFocus` ink on focus.
  * Zero layout shift on focus; reports its [caption] while focused for the shared caption slot.
  */
 @Composable
@@ -135,24 +134,22 @@ internal fun HudCircleIconAction(
     filled: Boolean = false,
     activeTint: Color? = null,
 ) {
+    val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     LaunchedEffect(focused, caption) {
         if (focused) onFocusedCaption(caption)
     }
     val ink = when {
-        focused -> PlayerCinemaColors.OnFocus
+        focused -> colors.onFocus
         activeTint != null -> activeTint
         else -> PlayerCinemaColors.Ink
     }
-    val fill = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.ActionCircleFill
-    val borderColor = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.ActionCircleBorder
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(fill)
-            .border(1.dp, borderColor, CircleShape)
+            .background(if (focused) colors.focusFill else colors.buttonFill)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

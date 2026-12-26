@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +43,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -85,8 +88,9 @@ data class HudLiveChannelItem(
 
 private val EPISODE_CARD_WIDTH = 216.dp
 private val EPISODE_CARD_HEIGHT = 122.dp
-private val LIVE_CARD_WIDTH = 176.dp
-private val LIVE_CARD_HEIGHT = 88.dp
+private val EPISODE_PLAY_BADGE_SIZE = 32.dp
+private val LIVE_CARD_WIDTH = 188.dp
+private val LIVE_CARD_HEIGHT = 104.dp
 private val CARD_GAP = 14.dp
 
 /**
@@ -251,6 +255,7 @@ internal fun HudExpandedShelfOverlay(
             state = listState,
             contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal),
             horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
+            verticalAlignment = Alignment.Top,
             modifier = Modifier.onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionUp && !seasonPopoverOpen) {
                     if (hasSeasonSwitcher) {
@@ -292,23 +297,22 @@ private fun SeasonSwitcherPill(
     onDownToRow: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
     val bg = when {
-        focused -> PlayerCinemaColors.FocusFill
-        expanded -> PlayerCinemaColors.SurfaceVariant
-        else -> PlayerCinemaColors.PanelSurface
+        focused -> colors.focusFill
+        expanded -> PlayerCinemaColors.ButtonFillExpanded
+        else -> colors.buttonFill
     }
-    val borderColor = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelBorder
-    val ink = if (focused) PlayerCinemaColors.OnFocus else PlayerCinemaColors.Ink
+    val ink = if (focused) colors.onFocus else PlayerCinemaColors.Ink
 
     Row(
         modifier = modifier
             .heightIn(min = 34.dp)
             .clip(shape)
             .background(bg)
-            .border(1.dp, borderColor, shape)
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown || expanded) return@onPreviewKeyEvent false
                 when (e.key) {
@@ -318,7 +322,7 @@ private fun SeasonSwitcherPill(
                 }
             }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -403,28 +407,15 @@ private fun EpisodeShelfCard(
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            if (item.playing) {
-                OwnTVIcon(
-                    OwnTVIcon.PLAY,
-                    tint = PlayerCinemaColors.Ink,
-                    filled = true,
-                    modifier = Modifier.size(11.dp),
-                )
-            }
-            MonoText(
-                text = epBadge,
-                style = MonoThemeTokens.typography.meta.copy(
-                    fontWeight = if (item.playing) FontWeight.SemiBold else FontWeight.Normal,
-                ),
-                color = if (item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkMuted,
-                maxLines = 1,
-                textDirection = TextDirection.Ltr,
-            )
-        }
+        MonoText(
+            text = epBadge,
+            style = MonoThemeTokens.typography.meta.copy(
+                fontWeight = if (item.playing) FontWeight.SemiBold else FontWeight.Normal,
+            ),
+            color = if (item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkMuted,
+            maxLines = 1,
+            textDirection = TextDirection.Ltr,
+        )
     }
 }
 
@@ -456,6 +447,24 @@ private fun EpisodeCardArt(
                 modifier = Modifier.align(Alignment.Center).size(28.dp),
             )
         }
+        if (item.playing) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 10.dp, bottom = 10.dp)
+                    .size(EPISODE_PLAY_BADGE_SIZE)
+                    .clip(CircleShape)
+                    .background(PlayerCinemaColors.ThumbnailPlayBadgeFill),
+                contentAlignment = Alignment.Center,
+            ) {
+                OwnTVIcon(
+                    OwnTVIcon.PLAY,
+                    tint = PlayerCinemaColors.Ink,
+                    filled = true,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
         item.progressFraction?.takeIf { it > 0.01f }?.let { frac ->
             MonoProgressBar(
                 progress = frac,
@@ -477,45 +486,54 @@ private fun LiveChannelShelfCard(
     val focused by interaction.collectIsFocusedAsState()
     val channelName = cleanHudTitle(item.name)
     val programme = item.programmeTitle?.takeIf { it.isNotBlank() && !it.equals(channelName, ignoreCase = true) }
+    val typography = MonoThemeTokens.typography
+    val metaHeight = with(LocalDensity.current) {
+        typography.label.lineHeight.toDp() + typography.meta.lineHeight.toDp() + 4.dp
+    }
 
     Column(
         modifier = modifier
             .width(LIVE_CARD_WIDTH)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LiveChannelCardArt(
             item = item,
             focused = focused,
             modifier = Modifier.size(LIVE_CARD_WIDTH, LIVE_CARD_HEIGHT),
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        Column(
+            modifier = Modifier.fillMaxWidth().height(metaHeight),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            if (item.playing) {
-                LivePulseDot(size = 10.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (item.playing) {
+                    LivePulseDot(size = 10.dp)
+                }
+                MonoText(
+                    text = channelName,
+                    style = typography.label.copy(
+                        fontWeight = if (focused || item.playing) FontWeight.Bold else FontWeight.Medium,
+                    ),
+                    color = if (focused || item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkSubtle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
+                )
             }
-            MonoText(
-                text = channelName,
-                style = MonoThemeTokens.typography.label.copy(
-                    fontWeight = if (focused || item.playing) FontWeight.Bold else FontWeight.Medium,
-                ),
-                color = if (focused || item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkSubtle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
-            )
-        }
-        if (!programme.isNullOrBlank()) {
-            MonoText(
-                text = programme,
-                style = MonoThemeTokens.typography.meta,
-                color = PlayerCinemaColors.InkMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
-            )
+            if (!programme.isNullOrBlank()) {
+                MonoText(
+                    text = programme,
+                    style = typography.meta,
+                    color = PlayerCinemaColors.InkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Content,
+                )
+            }
         }
     }
 }
@@ -527,12 +545,11 @@ private fun LiveChannelCardArt(
     modifier: Modifier = Modifier,
 ) {
     val shape = MonoThemeTokens.shapes.medium
-    val borderColor = if (focused) PlayerCinemaColors.FocusFill else PlayerCinemaColors.PanelBorder
     Box(
         modifier = modifier
             .clip(shape)
             .background(PlayerCinemaColors.CardSurface)
-            .border(if (focused) 2.5.dp else 1.dp, borderColor, shape),
+            .then(if (focused) Modifier.border(2.5.dp, PlayerCinemaColors.FocusFill, shape) else Modifier),
     ) {
         if (!item.logoUrl.isNullOrBlank()) {
             AsyncImage(
@@ -541,7 +558,7 @@ private fun LiveChannelCardArt(
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                    .padding(horizontal = 24.dp, vertical = 18.dp),
             )
         } else {
             val initials = cleanHudTitle(item.name).take(4).uppercase()

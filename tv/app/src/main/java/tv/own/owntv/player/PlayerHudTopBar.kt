@@ -53,24 +53,24 @@ internal fun ChannelOsdCard(
     modifier: Modifier = Modifier,
     guide: (@Composable () -> Unit)? = null,
 ) {
-    val colors = MonoThemeTokens.colors
     val shape = MonoThemeTokens.shapes.large
+    val cleanedTitle = cleanHudTitle(title)
     Row(
         modifier = modifier
-            .widthIn(max = if (guide != null) 420.dp else 340.dp)
+            .widthIn(min = 240.dp, max = if (guide != null) 440.dp else 360.dp)
             .clip(shape)
-            .background(colors.popupSurfaceBare)
-            .border(1.dp, colors.popupBorder, shape)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .background(PlayerCinemaColors.PanelSurface)
+            .border(1.dp, PlayerCinemaColors.PanelBorder, shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        HudChannelLogoTile(logoUrl = logoUrl, name = title, size = 44.dp)
-        Column {
+        HudChannelLogoTile(logoUrl = logoUrl, name = cleanedTitle, size = 46.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             MonoText(
-                text = cleanHudTitle(title),
+                text = cleanedTitle,
                 style = MonoThemeTokens.typography.heading,
-                color = colors.onBackground,
+                color = PlayerCinemaColors.Ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textDirection = TextDirection.Content,
@@ -79,7 +79,7 @@ internal fun ChannelOsdCard(
                 MonoText(
                     text = it.westernDigits(),
                     style = MonoThemeTokens.typography.meta,
-                    color = colors.onSurfaceMuted,
+                    color = PlayerCinemaColors.InkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,

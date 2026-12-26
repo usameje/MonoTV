@@ -10,8 +10,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tv.own.owntv.core.live.EpgNowNext
+import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.AnimationLevel
+import tv.own.owntv.features.shell.components.ZapGuideLines
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.OwnTVTheme
 
@@ -39,6 +42,10 @@ class PlayerHudChromeTest {
         assertEquals("Arrival", cleanHudTitle("UHD: Arrival"))
         assertEquals("The Matrix", cleanHudTitle("FHD: The Matrix"))
         assertEquals("الكثيب", cleanHudTitle("AR: الكثيب"))
+        assertEquals("ITV 1 +1", cleanHudTitle("UK: ITV 1 +1"))
+        assertEquals("BBC 4 / CBEEBIES", cleanHudTitle("UK: BBC 4 / CBEEBIES RAW"))
+        assertEquals("MBC 1", cleanHudTitle("AR: MBC 1 RAW"))
+        assertEquals("Raw", cleanHudTitle("Raw"))
         assertEquals("Mission: Impossible", cleanHudTitle("Mission: Impossible"))
         assertEquals("2001: A Space Odyssey", cleanHudTitle("2001: A Space Odyssey"))
         assertEquals("TRON: LEGACY", cleanHudTitle("TRON: LEGACY"))
@@ -253,5 +260,57 @@ class PlayerHudChromeTest {
             }
         }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun primeLiveTopHeader_cleansProviderPrefixesOnChannelSubtitle() {
+        val now = System.currentTimeMillis()
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    PrimeLiveTopHeader(
+                        channelName = "UK: ITV 1 +1",
+                        logoUrl = null,
+                        epg = EpgNowNext(
+                            now = XtEpgEntry(title = "Evening News", description = null, startMs = now - 600_000L, stopMs = now + 1_200_000L),
+                            next = null,
+                        ),
+                        timeshiftOffsetSec = null,
+                        watchingMs = null,
+                        matchLine = null,
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("Evening News").assertIsDisplayed()
+        rule.onNodeWithText("ITV 1 +1").assertIsDisplayed()
+        rule.onNodeWithText("UK: ITV 1 +1").assertDoesNotExist()
+    }
+
+    @Test
+    fun zapGuideLines_rendersNextOnlyWithoutLiveNextCollision() {
+        val now = System.currentTimeMillis()
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    ChannelOsdCard(
+                        title = "UK: BBC 4 / CBEEBIES RAW",
+                        subtitle = null,
+                        logoUrl = null,
+                        guide = {
+                            ZapGuideLines(
+                                EpgNowNext(
+                                    now = null,
+                                    next = XtEpgEntry(title = "UK: Planet Earth RAW", description = null, startMs = now + 600_000L, stopMs = now + 3_600_000L),
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("BBC 4 / CBEEBIES").assertIsDisplayed()
+        rule.onNodeWithText("Next: Planet Earth").assertIsDisplayed()
+        rule.onNodeWithText("LIVE NEXT", ignoreCase = true).assertDoesNotExist()
     }
 }
