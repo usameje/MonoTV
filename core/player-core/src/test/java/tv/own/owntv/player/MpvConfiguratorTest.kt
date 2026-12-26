@@ -7,7 +7,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -227,7 +229,11 @@ class MpvConfiguratorTest {
             settings.setPreferredAudioLang("eng")
             settings.setPreferredSubLang("fra")
         }
-        shadowOf(Looper.getMainLooper()).idle()
+        idleUntil {
+            core.getPropertyString("alang") == "eng,en" &&
+                core.getPropertyString("slang") == "fra,fre,fr" &&
+                core.getPropertyString("subs-with-matching-audio") == "yes"
+        }
         assertEquals("eng,en", core.getPropertyString("alang"))
         assertEquals("fra,fre,fr", core.getPropertyString("slang"))
         assertEquals("yes", core.getPropertyString("subs-with-matching-audio"))
@@ -236,7 +242,11 @@ class MpvConfiguratorTest {
             settings.setPreferredAudioLang("")
             settings.setPreferredSubLang("")
         }
-        shadowOf(Looper.getMainLooper()).idle()
+        idleUntil {
+            core.getPropertyString("alang") == "" &&
+                core.getPropertyString("slang") == "" &&
+                core.getPropertyString("subs-with-matching-audio") == "no"
+        }
         assertEquals("", core.getPropertyString("alang"))
         assertEquals("", core.getPropertyString("slang"))
         assertEquals("no", core.getPropertyString("subs-with-matching-audio"))
@@ -253,6 +263,15 @@ class MpvConfiguratorTest {
         assertEquals(-0.11, core.getPropertyDouble("audio-delay")!!, 0.0001)
     }
 
+    private fun idleUntil(timeoutMs: Long = 2_000L, predicate: () -> Boolean) {
+        val deadline = System.nanoTime() + timeoutMs * 1_000_000L
+        while (true) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (predicate() || System.nanoTime() >= deadline) return
+            Thread.sleep(10L)
+        }
+    }
+
     private inline fun <reified T : Any> inert(): T = Proxy.newProxyInstance(
         T::class.java.classLoader,
         arrayOf(T::class.java),
@@ -261,6 +280,7 @@ class MpvConfiguratorTest {
             Boolean::class.javaPrimitiveType -> false
             Int::class.javaPrimitiveType -> 0
             Long::class.javaPrimitiveType -> 0L
+            Flow::class.java -> emptyFlow<Any>()
             else -> null
         }
     } as T
