@@ -1,5 +1,9 @@
 package tv.own.owntv.player
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -90,6 +94,9 @@ internal data class HudControlsModel(
     val onMultiview: (() -> Unit)?,
     val onOpenDialog: (HudDialog) -> Unit,
     val onOpenShelf: (() -> Unit)?,
+    val scrubbingVod: Boolean = false,
+    val scrubPositionMs: Long? = null,
+    val onVodScrubStep: ((Long) -> Unit)? = null,
 )
 
 /**
@@ -109,28 +116,37 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     val channelName = cleanLiveChannelTitle(model.opening?.name ?: meta.title)
     val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
 
-    HudTopScrim()
-    if (model.isLive) {
-        PrimeLiveTopHeader(
-            channelName = channelName,
-            logoUrl = logoUrl,
-            epg = activeEpg,
-            specs = model.specs,
-            timeshiftOffsetSec = model.timeshiftOffset(),
-            watchingMs = watchingMs,
-            matchLine = model.matchLine,
-            modifier = Modifier.align(Alignment.TopStart),
-        )
-    } else {
-        PrimeVodTopHeader(
-            meta = meta,
-            specs = model.specs,
-            watchingMs = watchingMs,
-            modifier = Modifier.align(Alignment.TopStart),
-        )
+    AnimatedVisibility(
+        visible = !model.scrubbingVod,
+        enter = fadeIn(tween(150)),
+        exit = fadeOut(tween(150)),
+        modifier = Modifier.align(Alignment.TopStart),
+    ) {
+        Box(Modifier.fillMaxWidth()) {
+            HudTopScrim()
+            if (model.isLive) {
+                PrimeLiveTopHeader(
+                    channelName = channelName,
+                    logoUrl = logoUrl,
+                    epg = activeEpg,
+                    specs = model.specs,
+                    timeshiftOffsetSec = model.timeshiftOffset(),
+                    watchingMs = watchingMs,
+                    matchLine = model.matchLine,
+                    modifier = Modifier.align(Alignment.TopStart),
+                )
+            } else {
+                PrimeVodTopHeader(
+                    meta = meta,
+                    specs = model.specs,
+                    watchingMs = watchingMs,
+                    modifier = Modifier.align(Alignment.TopStart),
+                )
+            }
+        }
     }
 
-    HudBottomScrim()
+    HudBottomScrim(compact = model.scrubbingVod)
     // Media playback controls (timeline, transport/action bar, and shelf cue) remain strictly LTR
     // in every locale (including RTL Arabic) so Play/Pause stays anchored on the physical left
     // directly under elapsed time while Arabic labels keep natural RTL shaping via TextDirection.Content.
@@ -142,17 +158,25 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
                 .padding(
                     start = spacing.tvSafeHorizontal,
                     end = spacing.tvSafeHorizontal,
-                    bottom = if (hasShelf) 22.dp else spacing.tvSafeVertical,
+                    bottom = if (hasShelf && !model.scrubbingVod) 22.dp else spacing.tvSafeVertical,
                 ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            HudTimelineBlock(model, meta, activeEpg)
-            HudActionRowBlock(model)
-            if (hasShelf && model.onOpenShelf != null) {
-                HudShelfAffordanceCue(
-                    isLive = model.isLive,
-                    onClick = model.onOpenShelf,
-                )
+            HudTimelineBlock(model, activeEpg)
+            AnimatedVisibility(
+                visible = !model.scrubbingVod,
+                enter = fadeIn(tween(150)),
+                exit = fadeOut(tween(150)),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HudActionRowBlock(model)
+                    if (hasShelf && model.onOpenShelf != null) {
+                        HudShelfAffordanceCue(
+                            isLive = model.isLive,
+                            onClick = model.onOpenShelf,
+                        )
+                    }
+                }
             }
         }
     }
@@ -202,13 +226,13 @@ private fun BoxScope.HudTopScrim(compact: Boolean = false) {
 }
 
 @Composable
-private fun BoxScope.HudBottomScrim() {
+private fun BoxScope.HudBottomScrim(compact: Boolean = false) {
     val palette = PlayerHudTheme.palette
     Box(
         Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
-            .height(215.dp)
+            .height(if (compact) 124.dp else 215.dp)
             .background(bottomHudScrimBrush(palette)),
     )
 }
@@ -216,7 +240,6 @@ private fun BoxScope.HudBottomScrim() {
 @Composable
 private fun HudTimelineBlock(
     model: HudControlsModel,
-    meta: MediaMeta,
     epg: EpgNowNext?,
 ) {
     when {
@@ -232,9 +255,11 @@ private fun HudTimelineBlock(
             player = model.player,
             position = model.position,
             duration = model.duration,
-            previewArtworkUrl = meta.pictureUrls.firstOrNull() ?: meta.logoUrl,
             seekFocus = model.seekFocus,
             upFocus = if (model.showSkipPill) model.skipFocus else null,
+            scrubbing = model.scrubbingVod,
+            scrubPositionMs = model.scrubPositionMs,
+            onScrubStep = model.onVodScrubStep,
         )
     }
 }

@@ -70,6 +70,8 @@ internal class VodExoHandoff(
     private val stopWithStopClassification: MpvCore.(String) -> Unit,
     private val setMpvHasSurface: (Boolean) -> Unit,
     private val reattachMpvSurface: (Surface) -> Unit,
+    private val onPreviewSeekReady: () -> Unit = {},
+    private val onAbortSeekPreview: () -> Unit = {},
 ) {
     var exoEngine: ExoSubtitleEngine? = null
     @Volatile var exoActive = false
@@ -148,6 +150,7 @@ internal class VodExoHandoff(
 
     /** Hand playback from mpv to ExoPlayer to show an image subtitle (VOD only). */
     fun handoffToExo(sub: TrackOption) {
+        onAbortSeekPreview()
         // A guard, not a value: the handoff deliberately tears this surface down and starts ExoPlayer on
         // a fresh one (see the capture/settle comment below), so there must BE one, but never this one.
         if (attachedSurface() == null) return
@@ -199,6 +202,7 @@ internal class VodExoHandoff(
         subText.value = null // mpv's text overlay is off during the handoff
         val budget = playerBudget() ?: PlayerBudget.of(context).also(setPlayerBudget)
         val engine = exoEngine ?: ExoSubtitleEngine(context, streamingHttp, budget, exoBridge, settingsBinder.exoAudioDelay).also { exoEngine = it }
+        engine.onPreviewSeekReady = onPreviewSeekReady
         engine.setVideoTrackDisabled(currentMetaSnapshot().isAudioItem || audioOnly.value)
         // Keep the handoff engine on the same audio policy as mpv, and let its watchdog restart the item
         // on a stereo sink — the session latch is already set by the time this fires, so `start` rebuilds.
@@ -358,6 +362,7 @@ internal class VodExoHandoff(
     /** Tear down the Exo handoff and give the surface back to mpv (does NOT reload — caller decides). */
     fun deactivateExo() {
         if (!exoActive) return
+        onAbortSeekPreview()
         exoActive = false
         item().exoVodFallback = false
         mpvFailureBeforeFallback = null

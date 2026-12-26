@@ -271,7 +271,10 @@ class ExoSubtitleEngine(
 
         override fun onPlaybackStateChanged(playbackState: Int) {
             callbacks.onBuffering(playbackState == Player.STATE_BUFFERING)
-            if (playbackState == Player.STATE_READY) emitPositionDuration()
+            if (playbackState == Player.STATE_READY) {
+                emitPositionDuration()
+                if (previewSeekActive) onPreviewSeekReady?.invoke()
+            }
             if (playbackState == Player.STATE_ENDED) callbacks.onEnded()
         }
 
@@ -457,6 +460,9 @@ class ExoSubtitleEngine(
         if (qualityPickUrl != url) { qualityPick = null; qualityPickUrl = null }
         applyVideoQuality()
         setVideoTrackDisabled(audioOnly) // survives a player rebuild while Audio Mode is on
+        previewSeekActive = false
+        previewMuted = false
+        p.setSeekParameters(SeekParameters.EXACT)
         p.setVideoSurface(surface)
         // Start a resumed item at its target in the initial prepare. Preparing at zero and seeking
         // immediately afterwards tears down a just-created passthrough sink on some TCL/Realtek TVs;
@@ -837,6 +843,37 @@ class ExoSubtitleEngine(
     fun play() { player?.play() }
     fun pause() { player?.pause() }
     fun togglePlayPause() { player?.let { if (it.isPlaying) it.pause() else it.play() } }
+    fun isPlayingOrWantPlaying(): Boolean = player?.playWhenReady == true
+
+    /** Invoked on the main thread when a live keyframe preview seek finishes decoding to STATE_READY. */
+    var onPreviewSeekReady: (() -> Unit)? = null
+    private var previewSeekActive = false
+    private var previewMuted = false
+    private var lastVolumePercent = 100
+
+    fun isPreviewMuted(): Boolean = previewMuted
+
+    fun setPreviewMuted(muted: Boolean) {
+        previewMuted = muted
+        val p = player ?: return
+        if (muted) {
+            p.volume = 0f
+            boost.apply(p.audioSessionId, 0)
+        } else {
+            setVolume(lastVolumePercent)
+        }
+    }
+
+    fun setFastSeekMode(enabled: Boolean) {
+        previewSeekActive = enabled
+        player?.setSeekParameters(if (enabled) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT)
+    }
+
+    fun previewSeekTo(positionMs: Long) {
+        val p = player ?: return
+        seekedThisItem = true
+        p.seekTo(positionMs.coerceAtLeast(0))
+    }
 
     fun seekTo(positionMs: Long) {
         seekedThisItem = true
@@ -862,6 +899,8 @@ class ExoSubtitleEngine(
      *  platform LoudnessEnhancer — the same range mpv boosts in software, so the HUD's volume means the
      *  same thing whichever engine owns the item (it used to silently stop at 100% here). */
     fun setVolume(percent: Int) {
+        lastVolumePercent = percent
+        if (previewMuted) return
         player?.volume = (percent / 100f).coerceIn(0f, 1f)
         boost.apply(player?.audioSessionId ?: C.AUDIO_SESSION_ID_UNSET, percent)
     }
@@ -1261,6 +1300,9 @@ class ExoSubtitleEngine(
      *  fully release so we never hold a second decoder/connection while mpv plays. */
     fun stop() {
         rememberFilmBitrate() // before the release below takes the formats with it
+        previewSeekActive = false
+        previewMuted = false
+        player?.setSeekParameters(SeekParameters.EXACT)
         surface = null
         noVideoWatchdog.disarm()
         callbacks.onCues(emptyList())

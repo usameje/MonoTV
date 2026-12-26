@@ -206,7 +206,8 @@ fun PlayerHud(
     val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
-    val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen
+    val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert || !controlsVisible)
+    val forceShow = (error != null && liveFailure == null) || menuOrShelfOpen || vodScrub.active
     LaunchedEffect(dialog) { if (dialog != HudDialog.NONE) activeShelf = HudShelf.NONE }
     LaunchedEffect(controlsVisible, menuOrShelfOpen, error, inert) {
         if (controlsVisible || menuOrShelfOpen || error != null || inert) quickSeek = null
@@ -214,6 +215,7 @@ fun PlayerHud(
     LaunchedEffect(controlsVisible, activeShelf) {
         onHudVisibilityChange?.invoke(controlsVisible || activeShelf != HudShelf.NONE)
     }
+    BackHandler(enabled = vodScrub.active) { vodScrub.cancel() }
     BackHandler(enabled = controlsVisible && !forceShow && liveFailure == null) { controlsVisible = false }
 
     val canZap = onChannelUp != null && onChannelDown != null
@@ -229,7 +231,7 @@ fun PlayerHud(
         }
     }
     val showSkipPill = activeSkip != null && !isLive && error == null && !showNextCard && !showNextNotice &&
-        (skipWindowOpen || controlsVisible)
+        !vodScrub.active && (skipWindowOpen || controlsVisible)
     val smoothnessHint by player.smoothnessHint.collectAsStateWithLifecycle()
     val smoothnessHintText = stringResource(R.string.player_smoothness_hint)
     LaunchedEffect(smoothnessHint) {
@@ -377,6 +379,13 @@ fun PlayerHud(
                     onFocusSeekOnShow = { focusSeekOnShow = true },
                     onToastOk = onToastOk,
                     onWake = { wakeTick++ },
+                    isScrubbingVod = vodScrub.active,
+                    onStepVodScrub = { fwd ->
+                        val step = player.seekStepMs.value
+                        vodScrub.step(if (fwd) step else -step, position.value, duration)
+                    },
+                    onCommitVodScrub = { vodScrub.commit(); wakeTick++ },
+                    onCancelVodScrub = { vodScrub.cancel(); wakeTick++ },
                 ),
         ) {
             if (!controlsVisible && !showNextCard && !menuOrShelfOpen) {
@@ -489,6 +498,9 @@ fun PlayerHud(
                         onMultiview = onMultiview,
                         onOpenDialog = { dialog = it },
                         onOpenShelf = openShelf,
+                        scrubbingVod = vodScrub.active,
+                        scrubPositionMs = vodScrub.previewPositionMs,
+                        onVodScrubStep = { delta -> vodScrub.step(delta, position.value, duration) },
                     ),
                 )
             }
@@ -518,7 +530,7 @@ fun PlayerHud(
 
             HudBufferingOverlay(
                 hasError = error != null,
-                buffering = buffering,
+                buffering = buffering && !vodScrub.active,
                 stalledSinceMs = stalledSinceMs,
                 providerBackOff = providerBackOff,
             )

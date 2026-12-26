@@ -186,6 +186,12 @@ interface PlaybackEngine {
     fun togglePlayPause()
     fun seekBy(deltaMs: Long) {}
     fun seekTo(positionMs: Long) {}
+    /** Begin live keyframe frame-preview scrubbing on the active surface (seekable VOD/local/catch-up only). */
+    fun beginSeekPreview() {}
+    /** Preview the keyframe near [positionMs] on the active surface; rapid calls are coalesced and throttled. */
+    fun previewSeekTo(positionMs: Long) {}
+    /** End live scrub preview, committing [commitPositionMs] (or snapping back to pre-scrub position if null). */
+    fun endSeekPreview(commitPositionMs: Long?) {}
     fun setSpeed(speed: Double) {}
     fun previous() {}
     fun next() {}

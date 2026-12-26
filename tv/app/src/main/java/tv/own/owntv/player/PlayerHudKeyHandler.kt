@@ -109,6 +109,32 @@ internal fun resolveHiddenSideKey(
     return HiddenSideKeyAction.NONE
 }
 
+internal fun handleActiveVodScrubKey(
+    input: PlayerHudKeyInput,
+    onStepVodScrub: (forward: Boolean) -> Unit,
+    onCommitVodScrub: () -> Unit,
+    onCancelVodScrub: () -> Unit,
+): Boolean = when (input.key) {
+    Key.Back, Key.Escape -> {
+        if (input.type == KeyEventType.KeyDown) onCancelVodScrub()
+        true
+    }
+    Key.DirectionLeft -> {
+        if (input.type == KeyEventType.KeyDown) onStepVodScrub(false)
+        true
+    }
+    Key.DirectionRight -> {
+        if (input.type == KeyEventType.KeyDown) onStepVodScrub(true)
+        true
+    }
+    Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.MediaPlayPause, Key.MediaPlay,
+    Key.DirectionUp, Key.DirectionDown -> {
+        if (input.type == KeyEventType.KeyDown) onCommitVodScrub()
+        true
+    }
+    else -> false
+}
+
 internal fun handlePlayerHudPreviewKey(
     input: PlayerHudKeyInput,
     keyState: PlayerHudKeyState,
@@ -142,6 +168,10 @@ internal fun handlePlayerHudPreviewKey(
     onFocusSeekOnShow: () -> Unit,
     onToastOk: (() -> Unit)?,
     onWake: () -> Unit,
+    isScrubbingVod: Boolean = false,
+    onStepVodScrub: (forward: Boolean) -> Unit = {},
+    onCommitVodScrub: () -> Unit = {},
+    onCancelVodScrub: () -> Unit = {},
 ): Boolean {
     val digitsActive = directTune.digitsActive
     val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
@@ -155,6 +185,13 @@ internal fun handlePlayerHudPreviewKey(
         }
     }
 
+    // Active live-keyframe VOD scrubbing: Left/Right step continuously (physical LTR), OK/Enter
+    // commits, and Back cancels cleanly back to the pre-scrub position without exiting the player.
+    if (isScrubbingVod && !inert && dialog == HudDialog.NONE) {
+        if (handleActiveVodScrubKey(input, onStepVodScrub, onCommitVodScrub, onCancelVodScrub)) {
+            return true
+        }
+    }
     // The 3-second "Next episode" notice at the end credits: any key stays on the credits.
     if (showNextNotice && !inert && dialog == HudDialog.NONE) {
         if (input.type == KeyEventType.KeyDown) onDismissNextNotice()
@@ -332,6 +369,10 @@ internal fun Modifier.playerHudKeys(
     onFocusSeekOnShow: () -> Unit,
     onToastOk: (() -> Unit)?,
     onWake: () -> Unit,
+    isScrubbingVod: Boolean = false,
+    onStepVodScrub: (forward: Boolean) -> Unit = {},
+    onCommitVodScrub: () -> Unit = {},
+    onCancelVodScrub: () -> Unit = {},
 ): Modifier {
     val remoteShortcuts = LocalRemoteShortcuts.current
     val keyState = remember { PlayerHudKeyState() }
@@ -375,6 +416,10 @@ internal fun Modifier.playerHudKeys(
             onFocusSeekOnShow = onFocusSeekOnShow,
             onToastOk = onToastOk,
             onWake = onWake,
+            isScrubbingVod = isScrubbingVod,
+            onStepVodScrub = onStepVodScrub,
+            onCommitVodScrub = onCommitVodScrub,
+            onCancelVodScrub = onCancelVodScrub,
         )
     }
 }
