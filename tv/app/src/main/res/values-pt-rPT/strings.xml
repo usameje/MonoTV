@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">A reproduzir</string>
     <string name="player_next_up_inline">Seguinte: %1$s</string>
     <string name="player_subtitle_preview_sample">Texto de exemplo de legenda</string>
+    <string name="player_live_tab_schedule">Programação</string>
 </resources>

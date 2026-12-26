@@ -44,7 +44,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -92,8 +91,6 @@ data class HudLiveChannelItem(
 private val EPISODE_CARD_WIDTH = 216.dp
 private val EPISODE_CARD_HEIGHT = 122.dp
 private val EPISODE_PLAY_BADGE_SIZE = 32.dp
-private val LIVE_CARD_WIDTH = 188.dp
-private val LIVE_CARD_HEIGHT = 104.dp
 private val CARD_GAP = 14.dp
 
 /**
@@ -140,9 +137,8 @@ internal fun HudShelfAffordanceCue(
 /**
  * Full expanded horizontal shelf over a dark bottom gradient scrim.
  * - VOD `Episodes`: defaults to ONLY the currently playing season, focused on the playing episode,
- *   with a compact neutral-charcoal Season switcher pill + popover when `seasons.size > 1`.
- * - Live TV `On now`: compact dark-charcoal broadcast channel tiles with well-padded logos, thin
- *   white EPG progress bars, and `LivePulseDot` exclusively beside the currently playing channel.
+ *   with a borderless light-translucent Season switcher pill + popover when `seasons.size > 1`.
+ * - Live TV: delegates to [LiveEpgExpandedShelf] (`On now` · `Info` · `Schedule` Apple TV+ tabs).
  * - `Back` closes the season popover first (if open), then closes the shelf cleanly back to the HUD.
  */
 @Composable
@@ -154,25 +150,49 @@ internal fun HudExpandedShelfOverlay(
     onPickChannel: (Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    liveEpgShelf: HudLiveEpgShelfData? = null,
 ) {
-    val isLive = shelf == HudShelf.LIVE_ON_NOW
+    if (shelf == HudShelf.LIVE_ON_NOW) {
+        LiveEpgExpandedShelf(
+            liveChannels = liveChannels,
+            epgData = liveEpgShelf,
+            onPickChannel = onPickChannel,
+            onClose = onClose,
+            modifier = modifier,
+        )
+        return
+    }
+    VodEpisodesExpandedShelf(
+        episodes = episodes,
+        onPickEpisode = onPickEpisode,
+        onClose = onClose,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun VodEpisodesExpandedShelf(
+    episodes: List<HudEpisodeItem>,
+    onPickEpisode: (Long) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val seasons = remember(episodes) {
         episodes.map { it.seasonNumber }.distinct().sortedBy { if (it == 0) Int.MAX_VALUE else it }
     }
     val playingSeason = remember(episodes, seasons) {
         episodes.firstOrNull { it.playing }?.seasonNumber ?: seasons.firstOrNull() ?: 1
     }
-    var selectedSeason by remember(shelf, playingSeason) { mutableIntStateOf(playingSeason) }
-    var seasonPopoverOpen by remember(shelf) { mutableStateOf(false) }
-    var returnFocusToPill by remember(shelf) { mutableStateOf(false) }
+    var selectedSeason by remember(playingSeason) { mutableIntStateOf(playingSeason) }
+    var seasonPopoverOpen by remember { mutableStateOf(false) }
+    var returnFocusToPill by remember { mutableStateOf(false) }
 
     val visibleEpisodes = remember(episodes, selectedSeason) {
         episodes.filter { it.seasonNumber == selectedSeason }
     }
-    val hasSeasonSwitcher = !isLive && seasons.size > 1
-    val activeIdx = remember(shelf, isLive, visibleEpisodes, liveChannels) {
-        if (isLive) liveChannels.indexOfFirst { it.playing }.coerceAtLeast(0)
-        else visibleEpisodes.indexOfFirst { it.playing }.coerceAtLeast(0)
+    val hasSeasonSwitcher = seasons.size > 1
+    val activeIdx = remember(visibleEpisodes) {
+        visibleEpisodes.indexOfFirst { it.playing }.coerceAtLeast(0)
     }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = activeIdx)
     val initialFocus = remember { FocusRequester() }
@@ -188,7 +208,7 @@ internal fun HudExpandedShelfOverlay(
         }
     }
 
-    LaunchedEffect(shelf, selectedSeason, seasonPopoverOpen) {
+    LaunchedEffect(selectedSeason, seasonPopoverOpen) {
         if (seasonPopoverOpen) return@LaunchedEffect
         if (returnFocusToPill) {
             returnFocusToPill = false
@@ -199,9 +219,8 @@ internal fun HudExpandedShelfOverlay(
             }
             return@LaunchedEffect
         }
-        val count = if (isLive) liveChannels.size else visibleEpisodes.size
-        if (count > 0) {
-            listState.scrollToItem(activeIdx.coerceIn(0, count - 1))
+        if (visibleEpisodes.isNotEmpty()) {
+            listState.scrollToItem(activeIdx.coerceIn(0, visibleEpisodes.lastIndex))
         }
         repeat(6) {
             withFrameNanos { }
@@ -243,7 +262,7 @@ internal fun HudExpandedShelfOverlay(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             MonoText(
-                text = stringResource(if (isLive) R.string.home_row_on_now else R.string.content_episodes),
+                text = stringResource(R.string.content_episodes),
                 style = MonoThemeTokens.typography.title,
                 color = PlayerCinemaColors.Ink,
                 maxLines = 1,
@@ -277,22 +296,12 @@ internal fun HudExpandedShelfOverlay(
                 } else false
             },
         ) {
-            if (isLive) {
-                itemsIndexed(liveChannels, key = { _, ch -> ch.id }) { idx, ch ->
-                    LiveChannelShelfCard(
-                        item = ch,
-                        onClick = { onPickChannel(ch.id); onClose() },
-                        modifier = if (idx == activeIdx) Modifier.focusRequester(initialFocus) else Modifier,
-                    )
-                }
-            } else {
-                itemsIndexed(visibleEpisodes, key = { _, ep -> ep.id }) { idx, ep ->
-                    EpisodeShelfCard(
-                        item = ep,
-                        onClick = { onPickEpisode(ep.id); onClose() },
-                        modifier = if (idx == activeIdx) Modifier.focusRequester(initialFocus) else Modifier,
-                    )
-                }
+            itemsIndexed(visibleEpisodes, key = { _, ep -> ep.id }) { idx, ep ->
+                EpisodeShelfCard(
+                    item = ep,
+                    onClick = { onPickEpisode(ep.id); onClose() },
+                    modifier = if (idx == activeIdx) Modifier.focusRequester(initialFocus) else Modifier,
+                )
             }
         }
     }
@@ -474,111 +483,6 @@ private fun EpisodeCardArt(
                     modifier = Modifier.size(16.dp),
                 )
             }
-        }
-        item.progressFraction?.takeIf { it > 0.01f }?.let { frac ->
-            MonoProgressBar(
-                progress = frac,
-                height = 3.dp,
-                alwaysLtr = true,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-            )
-        }
-    }
-}
-
-@Composable
-private fun LiveChannelShelfCard(
-    item: HudLiveChannelItem,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val channelName = cleanHudTitle(item.name)
-    val programme = item.programmeTitle?.takeIf { it.isNotBlank() && !it.equals(channelName, ignoreCase = true) }
-    val typography = MonoThemeTokens.typography
-    val metaHeight = with(LocalDensity.current) {
-        typography.label.lineHeight.toDp() + typography.meta.lineHeight.toDp() + 4.dp
-    }
-
-    Column(
-        modifier = modifier
-            .width(LIVE_CARD_WIDTH)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        LiveChannelCardArt(
-            item = item,
-            focused = focused,
-            modifier = Modifier.size(LIVE_CARD_WIDTH, LIVE_CARD_HEIGHT),
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth().height(metaHeight),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                if (item.playing) {
-                    LivePulseDot(size = 10.dp)
-                }
-                MonoText(
-                    text = channelName,
-                    style = typography.label.copy(
-                        fontWeight = if (focused || item.playing) FontWeight.Bold else FontWeight.Medium,
-                    ),
-                    color = if (focused || item.playing) PlayerCinemaColors.Ink else PlayerCinemaColors.InkSubtle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
-                )
-            }
-            if (!programme.isNullOrBlank()) {
-                MonoText(
-                    text = programme,
-                    style = typography.meta,
-                    color = PlayerCinemaColors.InkMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LiveChannelCardArt(
-    item: HudLiveChannelItem,
-    focused: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val shape = MonoThemeTokens.shapes.medium
-    Box(
-        modifier = modifier
-            .clip(shape)
-            .background(PlayerCinemaColors.CardSurface)
-            .then(if (focused) Modifier.border(2.5.dp, PlayerCinemaColors.FocusFill, shape) else Modifier),
-    ) {
-        if (!item.logoUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = item.logoUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 18.dp),
-            )
-        } else {
-            val initials = cleanHudTitle(item.name).take(4).uppercase()
-            MonoText(
-                text = initials,
-                style = MonoThemeTokens.typography.title.copy(fontWeight = FontWeight.Bold),
-                color = PlayerCinemaColors.InkSubtle,
-                maxLines = 1,
-                modifier = Modifier.align(Alignment.Center),
-            )
         }
         item.progressFraction?.takeIf { it > 0.01f }?.let { frac ->
             MonoProgressBar(

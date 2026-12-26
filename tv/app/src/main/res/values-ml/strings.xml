@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">ഇപ്പോൾ പ്ലേ ചെയ്യുന്നു</string>
     <string name="player_next_up_inline">അടുത്തത്: %1$s</string>
     <string name="player_subtitle_preview_sample">മാതൃക സബ്ടൈറ്റിൽ വാചകം</string>
+    <string name="player_live_tab_schedule">ഷെഡ്യൂൾ</string>
 </resources>

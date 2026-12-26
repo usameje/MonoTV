@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">En cours</string>
     <string name="player_next_up_inline">À suivre : %1$s</string>
     <string name="player_subtitle_preview_sample">Exemple de sous-titre</string>
+    <string name="player_live_tab_schedule">Programme</string>
 </resources>

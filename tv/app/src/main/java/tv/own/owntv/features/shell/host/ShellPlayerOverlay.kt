@@ -320,12 +320,23 @@ internal fun BoxScope.ShellPlayerOverlay(
                     seriesVm = seriesVm,
                     currentMeta = currentMeta,
                 )
+                val liveNowNext by liveVm.nowNext.collectAsStateWithLifecycle()
                 val (hudLiveChannels, hudLiveChannelsById) = rememberHudLiveChannels(
                     isLive = isTunedLive,
                     zapChannels = zapChannels,
-                    playingChannelId = previewChannel?.id,
+                    playingChannel = previewChannel,
                     nowPlaying = overlayNowPlaying,
                     nowProgrammes = overlayProgrammes,
+                    playingNowNext = liveNowNext,
+                )
+                val hudLiveEpgShelf = rememberHudLiveEpgShelfData(
+                    isLive = isTunedLive,
+                    playingChannel = previewChannel,
+                    zapChannels = zapChannels,
+                    liveChannelsById = hudLiveChannelsById,
+                    liveVm = liveVm,
+                    epgVm = epgVm,
+                    nowNext = liveNowNext,
                 )
                 PlayerHud(
                     player = activeEngine, // HUD drives the active engine
@@ -477,9 +488,10 @@ internal fun BoxScope.ShellPlayerOverlay(
                         { epId -> hudEpisodesById[epId]?.let { seriesVm.playEpisodeFromPlayer(it) } }
                     } else null,
                     liveChannels = hudLiveChannels,
-                    onPickLiveChannel = if (hudLiveChannels.size > 1) {
+                    onPickLiveChannel = if (hudLiveChannels.isNotEmpty()) {
                         { chId -> hudLiveChannelsById[chId]?.let { liveVm.ensurePlaying(it) } }
                     } else null,
+                    liveEpgShelf = hudLiveEpgShelf,
                     onHudVisibilityChange = { liveHudVisible = it },
                     modifier = Modifier.fillMaxSize(),
                 )

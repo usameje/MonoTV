@@ -134,6 +134,7 @@ fun PlayerHud(
     onPickEpisode: ((Long) -> Unit)? = null,
     liveChannels: List<HudLiveChannelItem> = emptyList(),
     onPickLiveChannel: ((Long) -> Unit)? = null,
+    liveEpgShelf: HudLiveEpgShelfData? = null,
     onHudVisibilityChange: ((Boolean) -> Unit)? = null,
 ) {
     val timeshiftOffset: () -> Int? = { timeshiftOffsetSec?.invoke() }
@@ -322,7 +323,11 @@ fun PlayerHud(
 
     val failureButton = liveFailure != null && liveFailure.button != FailureButton.NONE
     val spacing = MonoThemeTokens.spacing
-    val hasShelf = if (isLive) liveChannels.size > 1 && onPickLiveChannel != null else episodes.isNotEmpty() && onPickEpisode != null
+    val hasShelf = if (isLive) {
+        liveEpgShelf != null || (liveChannels.isNotEmpty() && onPickLiveChannel != null)
+    } else {
+        episodes.isNotEmpty() && onPickEpisode != null
+    }
     val openShelf: (() -> Unit)? = if (hasShelf) {
         { activeShelf = if (isLive) HudShelf.LIVE_ON_NOW else HudShelf.VOD_EPISODES }
     } else null
@@ -440,6 +445,7 @@ fun PlayerHud(
                         shelf = activeShelf,
                         episodes = episodes,
                         liveChannels = liveChannels,
+                        liveEpgShelf = liveEpgShelf,
                         onPickEpisode = { id -> onPickEpisode?.invoke(id) },
                         onPickChannel = { id -> onPickLiveChannel?.invoke(id) },
                         onClose = { activeShelf = HudShelf.NONE },

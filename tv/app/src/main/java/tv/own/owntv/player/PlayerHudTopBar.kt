@@ -98,7 +98,7 @@ internal fun ChannelCard(player: PlaybackEngine, modifier: Modifier = Modifier, 
         ?: ""
     ChannelOsdCard(
         title = displayTitle,
-        subtitle = meta.localizedSubtitle(),
+        subtitle = if (player.isLiveContent) null else meta.localizedSubtitle(),
         logoUrl = meta.logoUrl,
         modifier = modifier,
         guide = guide,

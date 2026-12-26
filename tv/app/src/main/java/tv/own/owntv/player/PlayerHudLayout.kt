@@ -17,6 +17,18 @@ internal fun cleanHudTitle(raw: String?): String {
     return cleaned.ifBlank { trimmed }
 }
 
+/**
+ * Cleans EPG programme titles by stripping IPTV provider prefixes (`UK:`, `AR:`, `RAW:`) and
+ * trailing `RAW` markers while preserving legitimate programme years (e.g. `The Royal Variety Performance 2026`).
+ */
+internal fun cleanEpgProgrammeTitle(raw: String?): String {
+    val trimmed = raw?.trim().orEmpty()
+    if (trimmed.isEmpty()) return trimmed
+    var cleaned = stripProviderColonPrefixes(trimmed)
+    cleaned = stripTrailingRawTag(cleaned)
+    return cleaned.ifBlank { trimmed }
+}
+
 private fun stripProviderColonPrefixes(input: String): String {
     var current = input.trim()
     while (true) {

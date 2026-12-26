@@ -108,4 +108,5 @@
     <string name="player_now_playing_tag">يعمل الآن</string>
     <string name="player_next_up_inline">التالي: %1$s</string>
     <string name="player_subtitle_preview_sample">نموذج لنص الترجمة</string>
+    <string name="player_live_tab_schedule">الجدول</string>
 </resources>

@@ -36,10 +36,11 @@ import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.player.LivePulseDot
 import tv.own.owntv.player.PlayerCinemaColors
-import tv.own.owntv.player.cleanHudTitle
+import tv.own.owntv.player.cleanEpgProgrammeTitle
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.epg.formatTimeRange
+import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
 import tv.own.owntv.ui.shared.epg.programmeProgress
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -119,7 +120,7 @@ private fun LiveEpgNowSlot(
             LiveIndicatorLabel()
         }
         MonoText(
-            text = cleanHudTitle(entry.title),
+            text = cleanEpgProgrammeTitle(entry.title),
             style = typography.cardTitle.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
             color = PlayerCinemaColors.Ink,
             maxLines = 1,
@@ -170,7 +171,7 @@ private fun LiveEpgNextSlot(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SlotLabel(stringResource(R.string.content_archive_then), PlayerCinemaColors.InkMuted)
         MonoText(
-            text = cleanHudTitle(entry.title),
+            text = cleanEpgProgrammeTitle(entry.title),
             style = typography.cardTitle.copy(fontSize = 13.sp, lineHeight = 18.sp),
             color = PlayerCinemaColors.InkSubtle,
             maxLines = 1,
@@ -221,7 +222,7 @@ fun ZapGuideLines(epg: EpgNowNext?, modifier: Modifier = Modifier) {
                 )
             }
             MonoText(
-                text = cleanHudTitle(entry.title),
+                text = cleanEpgProgrammeTitle(entry.title),
                 style = typography.label.copy(fontWeight = FontWeight.SemiBold),
                 color = PlayerCinemaColors.Ink,
                 maxLines = 1,
@@ -242,7 +243,7 @@ fun ZapGuideLines(epg: EpgNowNext?, modifier: Modifier = Modifier) {
         epg.next?.let { entry ->
             if (epg.now != null) Spacer(Modifier.height(4.dp))
             MonoText(
-                text = stringResource(R.string.player_next_up_inline, cleanHudTitle(entry.title)),
+                text = stringResource(R.string.player_next_up_inline, cleanEpgProgrammeTitle(entry.title)),
                 style = typography.meta.copy(fontWeight = FontWeight.Medium),
                 color = PlayerCinemaColors.InkSubtle,
                 maxLines = 1,
@@ -277,7 +278,7 @@ private fun LiveIndicatorLabel() {
 @Composable
 private fun remainingTimeText(entry: XtEpgEntry, nowMs: Long, formatTime: (Long) -> String): String {
     val range = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs))
-    val remaining = ((entry.stopMs - nowMs) / 60_000L).toInt()
+    val remaining = programmeMinutesRemaining(entry.stopMs, nowMs).toInt()
     return if (remaining in 1..600) {
         stringResource(R.string.content_live_time_remaining, range, remaining).westernDigits()
     } else {

@@ -53,6 +53,19 @@ internal class LiveNowPlaying(
     }
 
     /**
+     * Records a freshly resolved programme for [channelId] (e.g. from `LiveViewModel.nowNext` or
+     * provider short-EPG) so `On now` cards immediately reflect it even if an earlier batch query
+     * cached `null` before short-EPG finished.
+     */
+    fun put(channelId: Long, entry: XtEpgEntry) {
+        if (entry.title.isBlank()) return
+        synchronized(cache) {
+            cache[channelId] = entry
+            found.value = HashMap(cache)
+        }
+    }
+
+    /**
      * Reads [loaded] again because the programmes have turned over: called on the minute boundary.
      *
      * Each call runs on its own: the Live list and an overlay over it tick on the same minute, and
@@ -62,8 +75,19 @@ internal class LiveNowPlaying(
         if (loaded.isEmpty()) return
         scope.launch {
             val read = runCatching { lookup(loaded) }.getOrDefault(emptyMap())
+            val nowMs = System.currentTimeMillis()
             synchronized(cache) {
-                cache.putAll(read + loaded.filter { it.id !in read }.associate { it.id to null })
+                for (ch in loaded) {
+                    val fetched = read[ch.id]
+                    if (fetched != null) {
+                        cache[ch.id] = fetched
+                    } else {
+                        val existing = cache[ch.id]
+                        if (existing == null || existing.stopMs <= nowMs) {
+                            cache[ch.id] = null
+                        }
+                    }
+                }
                 found.value = HashMap(cache)
             }
         }

@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">正在播放</string>
     <string name="player_next_up_inline">接下來：%1$s</string>
     <string name="player_subtitle_preview_sample">字幕預覽範例文字</string>
+    <string name="player_live_tab_schedule">節目表</string>
 </resources>

@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">Şimdi oynatılıyor</string>
     <string name="player_next_up_inline">Sıradaki: %1$s</string>
     <string name="player_subtitle_preview_sample">Örnek altyazı metni</string>
+    <string name="player_live_tab_schedule">Yayın Akışı</string>
 </resources>

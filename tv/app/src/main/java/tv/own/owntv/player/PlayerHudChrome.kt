@@ -107,7 +107,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     val watchingMs = model.watchingWallMs?.invoke()
     val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
     val spacing = MonoThemeTokens.spacing
-    val hasShelf = if (model.isLive) model.liveChannels.size > 1 else model.episodes.isNotEmpty()
+    val hasShelf = if (model.isLive) model.onOpenShelf != null else model.episodes.isNotEmpty()
     val channelName = cleanHudTitle(model.opening?.name ?: meta.title)
     val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
 

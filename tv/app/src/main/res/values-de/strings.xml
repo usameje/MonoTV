@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">Läuft jetzt</string>
     <string name="player_next_up_inline">Danach: %1$s</string>
     <string name="player_subtitle_preview_sample">Beispieltext für Untertitel</string>
+    <string name="player_live_tab_schedule">Programm</string>
 </resources>

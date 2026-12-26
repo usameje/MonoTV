@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">Spelas nu</string>
     <string name="player_next_up_inline">Nästa: %1$s</string>
     <string name="player_subtitle_preview_sample">Exempel på undertext</string>
+    <string name="player_live_tab_schedule">Tablå</string>
 </resources>

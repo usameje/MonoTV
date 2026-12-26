@@ -545,7 +545,14 @@ class LiveViewModel(
         combine(_previewChannel, epgRefresh, minuteTick) { ch, tick, minute -> Triple(ch, tick, minute) }
         .debounce(350)
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second && a.third == b.third }
-        .mapLatest { (ch, _, _) -> ch?.id to ch?.let { guideOf(it) } }
+        .mapLatest { (ch, _, _) ->
+            val epg = ch?.let { guideOf(it) }
+            val nowEntry = epg?.now
+            if (ch != null && nowEntry != null) {
+                nowPlayingBoard.put(ch.id, nowEntry)
+            }
+            ch?.id to epg
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null to null)
 
     val nowNext: StateFlow<EpgNowNext?> = keyedNowNext.map { it.second }
@@ -2205,6 +2212,14 @@ class LiveViewModel(
 
     fun ensureNowPlaying(loaded: List<ChannelEntity>) = nowPlayingBoard.ensure(loaded)
     fun refreshNowPlaying(loaded: List<ChannelEntity>) = nowPlayingBoard.refresh(loaded)
+
+    /** Resolves now/next for one channel when missing from [nowPlaying] (e.g. focused on the player On now shelf). */
+    fun ensureChannelNowPlaying(channel: ChannelEntity) {
+        if (nowPlaying.value.containsKey(channel.id)) return
+        viewModelScope.launch {
+            guideOf(channel)?.now?.let { nowPlayingBoard.put(channel.id, it) }
+        }
+    }
 
     private suspend fun currentProfileId(): Long? {
         val preferred = settings.activeProfileId.first()

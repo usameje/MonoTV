@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">Právě hraje</string>
     <string name="player_next_up_inline">Další: %1$s</string>
     <string name="player_subtitle_preview_sample">Ukázkový text titulků</string>
+    <string name="player_live_tab_schedule">Program</string>
 </resources>

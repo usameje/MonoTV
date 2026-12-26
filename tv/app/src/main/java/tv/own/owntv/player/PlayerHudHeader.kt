@@ -155,7 +155,7 @@ internal fun PrimeLiveTopHeader(
     val formatTime = rememberSystemTimeFormatter()
     val cleanChannel = cleanHudTitle(channelName)
     val nowProg = epg?.now
-    val headline = nowProg?.title?.takeIf { it.isNotBlank() }?.let(::cleanHudTitle) ?: cleanChannel
+    val headline = nowProg?.title?.takeIf { it.isNotBlank() }?.let(::cleanEpgProgrammeTitle) ?: cleanChannel
     val subtitle = cleanChannel.takeIf { it.isNotBlank() && !it.equals(headline, ignoreCase = true) }
     val behind = timeshiftOffsetSec != null && timeshiftOffsetSec > 1
     val timeRange = nowProg?.let { formatTimeRange(formatTime(it.startMs), formatTime(it.stopMs)).westernDigits() }
@@ -271,7 +271,7 @@ internal fun MinimalQuietHeader(
     ) {
         if (isLive) {
             val cleanChannel = cleanHudTitle(channelName)
-            val programme = epg?.now?.title?.takeIf { it.isNotBlank() }?.let(::cleanHudTitle) ?: cleanChannel
+            val programme = epg?.now?.title?.takeIf { it.isNotBlank() }?.let(::cleanEpgProgrammeTitle) ?: cleanChannel
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

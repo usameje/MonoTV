@@ -46,4 +46,5 @@
     <string name="player_now_playing_tag">Most játszott</string>
     <string name="player_next_up_inline">Következő: %1$s</string>
     <string name="player_subtitle_preview_sample">Mintafelirat szövege</string>
+    <string name="player_live_tab_schedule">Műsor</string>
 </resources>
