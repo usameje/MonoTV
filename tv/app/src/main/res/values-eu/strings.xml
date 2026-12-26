@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">Berria streamingean</string>
     <string name="browse_row_new_netflix">Berria Netflixen</string>
     <string name="about_justwatch_credit">Streaming bidezko eskuragarritasunaren datuak: JustWatch.</string>
+    <string name="player_audio_and_subtitles">Audioa eta azpitituluak</string>
+    <string name="player_up_next_label">Hurrengoa</string>
+    <string name="player_hud_layout">HUD diseinua</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · Behealde bateratua</string>
+    <string name="player_more_picture_sound">Irudia eta soinua</string>
+    <string name="player_more_playback">Erreprodukzio moduak</string>
+    <string name="player_more_diagnostics">Diagnostikoa</string>
+    <string name="player_season_premiere">%1$d. denboraldiko estreinaldia</string>
+    <string name="player_next_episode_countdown">Hurrengo atala (%1$ds)</string>
+    <string name="player_return_to_video">Itzuli bideora</string>
+    <string name="player_live_radio">ZUZENEKO IRRATIA</string>
+    <string name="player_video_decode_paused">Bideo-dekodetzea pausatuta</string>
+    <string name="player_audio_only_mode">Audioa soilik modua</string>
+    <string name="player_minutes_remaining">%1$d min falta dira</string>
+    <string name="player_minutes_left">%1$d m falta</string>
 </resources>

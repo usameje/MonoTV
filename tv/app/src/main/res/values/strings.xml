@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="details_read_more">More</string>
     <string name="details_more_details">More details</string>
     <string name="hero_watch_now">Watch now</string>
@@ -92,4 +92,20 @@
     <string name="player_tier_fhd" translatable="false">FHD</string>
     <string name="player_tier_hd" translatable="false">HD</string>
     <string name="player_tier_sd" translatable="false">SD</string>
+    <string name="player_audio_and_subtitles">Audio &amp; Subtitles</string>
+    <string name="player_up_next_label">Up Next</string>
+    <string name="player_hud_layout">HUD layout</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · Unified Bottom</string>
+    <string name="player_more_picture_sound">Picture &amp; Sound</string>
+    <string name="player_more_playback">Playback Modes</string>
+    <string name="player_more_diagnostics">Diagnostics</string>
+    <string name="player_season_premiere" tools:ignore="PluralsCandidate">Season %1$d Premiere</string>
+    <string name="player_next_episode_countdown">Next Episode (%1$ds)</string>
+    <string name="player_return_to_video">Return to Video</string>
+    <string name="player_live_radio">LIVE RADIO</string>
+    <string name="player_video_decode_paused">Video decode paused</string>
+    <string name="player_audio_only_mode">Audio-Only Mode</string>
+    <string name="player_minutes_remaining">%1$dm remaining</string>
+    <string name="player_minutes_left">%1$dm left</string>
 </resources>

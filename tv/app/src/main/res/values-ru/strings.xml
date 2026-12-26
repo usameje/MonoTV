@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">Новое в стриминге</string>
     <string name="browse_row_new_netflix">Новое на Netflix</string>
     <string name="about_justwatch_credit">Данные о доступности в стриминге предоставлены JustWatch.</string>
+    <string name="player_audio_and_subtitles">Аудио и субтитры</string>
+    <string name="player_up_next_label">Далее</string>
+    <string name="player_hud_layout">Макет HUD</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · Единая нижняя</string>
+    <string name="player_more_picture_sound">Видео и звук</string>
+    <string name="player_more_playback">Режимы воспроизведения</string>
+    <string name="player_more_diagnostics">Диагностика</string>
+    <string name="player_season_premiere">Премьера %1$d сезона</string>
+    <string name="player_next_episode_countdown">Следующая серия (%1$dс)</string>
+    <string name="player_return_to_video">Вернуться к видео</string>
+    <string name="player_live_radio">РАДИО В ЭФИРЕ</string>
+    <string name="player_video_decode_paused">Декодирование видео на паузе</string>
+    <string name="player_audio_only_mode">Режим только аудио</string>
+    <string name="player_minutes_remaining">осталось %1$d мин</string>
+    <string name="player_minutes_left">ост. %1$d м</string>
 </resources>

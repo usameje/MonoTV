@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">Új a streamingben</string>
     <string name="browse_row_new_netflix">Új a Netflixen</string>
     <string name="about_justwatch_credit">A streamingelérhetőségi adatokat a JustWatch biztosítja.</string>
+    <string name="player_audio_and_subtitles">Hang és felirat</string>
+    <string name="player_up_next_label">Következik</string>
+    <string name="player_hud_layout">HUD elrendezés</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · Egységes alsó</string>
+    <string name="player_more_picture_sound">Kép és hang</string>
+    <string name="player_more_playback">Lejátszási módok</string>
+    <string name="player_more_diagnostics">Diagnosztika</string>
+    <string name="player_season_premiere">%1$d. évad premier</string>
+    <string name="player_next_episode_countdown">Következő epizód (%1$ds)</string>
+    <string name="player_return_to_video">Vissza a videóhoz</string>
+    <string name="player_live_radio">ÉLŐ RÁDIÓ</string>
+    <string name="player_video_decode_paused">Videódekódolás szüneteltetve</string>
+    <string name="player_audio_only_mode">Csak hang mód</string>
+    <string name="player_minutes_remaining">%1$d perc van hátra</string>
+    <string name="player_minutes_left">%1$d p hátra</string>
 </resources>

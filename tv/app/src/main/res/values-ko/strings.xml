@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">스트리밍 신작</string>
     <string name="browse_row_new_netflix">Netflix 신작</string>
     <string name="about_justwatch_credit">스트리밍 제공 정보 출처: JustWatch</string>
+    <string name="player_audio_and_subtitles">오디오 및 자막</string>
+    <string name="player_up_next_label">다음 프로그램</string>
+    <string name="player_hud_layout">HUD 레이아웃</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · 하단 통합</string>
+    <string name="player_more_picture_sound">화면 및 사운드</string>
+    <string name="player_more_playback">재생 모드</string>
+    <string name="player_more_diagnostics">진단</string>
+    <string name="player_season_premiere">시즌 %1$d 첫 회</string>
+    <string name="player_next_episode_countdown">다음 에피소드 (%1$d초)</string>
+    <string name="player_return_to_video">비디오로 돌아가기</string>
+    <string name="player_live_radio">라이브 라디오</string>
+    <string name="player_video_decode_paused">비디오 디코딩 일시 중지됨</string>
+    <string name="player_audio_only_mode">오디오 전용 모드</string>
+    <string name="player_minutes_remaining">%1$d분 남음</string>
+    <string name="player_minutes_left">%1$d분 남음</string>
 </resources>

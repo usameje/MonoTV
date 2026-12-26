@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">Dijitalde yeni</string>
     <string name="browse_row_new_netflix">Netflix’te yeni</string>
     <string name="about_justwatch_credit">Yayın platformu verileri JustWatch tarafından sağlanır.</string>
+    <string name="player_audio_and_subtitles">Ses ve Altyazı</string>
+    <string name="player_up_next_label">Sıradaki</string>
+    <string name="player_hud_layout">HUD düzeni</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · Birleşik Alt</string>
+    <string name="player_more_picture_sound">Görüntü ve Ses</string>
+    <string name="player_more_playback">Oynatma Modları</string>
+    <string name="player_more_diagnostics">Tanılama</string>
+    <string name="player_season_premiere">Sezon %1$d Prömiyeri</string>
+    <string name="player_next_episode_countdown">Sonraki Bölüm (%1$dsn)</string>
+    <string name="player_return_to_video">Videoya Dön</string>
+    <string name="player_live_radio">CANLI RADYO</string>
+    <string name="player_video_decode_paused">Video çözme duraklatıldı</string>
+    <string name="player_audio_only_mode">Yalnızca Ses Modu</string>
+    <string name="player_minutes_remaining">%1$d dk kaldı</string>
+    <string name="player_minutes_left">%1$d dk kaldı</string>
 </resources>

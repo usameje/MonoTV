@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">串流新上架</string>
     <string name="browse_row_new_netflix">Netflix 新上架</string>
     <string name="about_justwatch_credit">串流上架資料由 JustWatch 提供。</string>
+    <string name="player_audio_and_subtitles">音訊與字幕</string>
+    <string name="player_up_next_label">接下來</string>
+    <string name="player_hud_layout">HUD 版面</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · 底部統一</string>
+    <string name="player_more_picture_sound">畫面與音效</string>
+    <string name="player_more_playback">播放模式</string>
+    <string name="player_more_diagnostics">診斷</string>
+    <string name="player_season_premiere">第 %1$d 季首播</string>
+    <string name="player_next_episode_countdown">下一集 (%1$d秒)</string>
+    <string name="player_return_to_video">返回影片</string>
+    <string name="player_live_radio">直播電台</string>
+    <string name="player_video_decode_paused">影片解碼已暫停</string>
+    <string name="player_audio_only_mode">僅音訊模式</string>
+    <string name="player_minutes_remaining">剩餘 %1$d 分鐘</string>
+    <string name="player_minutes_left">餘 %1$d 分</string>
 </resources>

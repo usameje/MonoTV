@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">Novedades en streaming</string>
     <string name="browse_row_new_netflix">Novedades en Netflix</string>
     <string name="about_justwatch_credit">Datos de disponibilidad en streaming de JustWatch.</string>
+    <string name="player_audio_and_subtitles">Audio y subtítulos</string>
+    <string name="player_up_next_label">A continuación</string>
+    <string name="player_hud_layout">Diseño del HUD</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · Inferior unificado</string>
+    <string name="player_more_picture_sound">Imagen y sonido</string>
+    <string name="player_more_playback">Modos de reproducción</string>
+    <string name="player_more_diagnostics">Diagnóstico</string>
+    <string name="player_season_premiere">Estreno temporada %1$d</string>
+    <string name="player_next_episode_countdown">Siguiente episodio (%1$ds)</string>
+    <string name="player_return_to_video">Volver al vídeo</string>
+    <string name="player_live_radio">RADIO EN DIRECTO</string>
+    <string name="player_video_decode_paused">Decodificación de vídeo en pausa</string>
+    <string name="player_audio_only_mode">Modo solo audio</string>
+    <string name="player_minutes_remaining">%1$d min restantes</string>
+    <string name="player_minutes_left">quedan %1$d m</string>
 </resources>

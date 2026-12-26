@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">Nytt på strømming</string>
     <string name="browse_row_new_netflix">Nytt på Netflix</string>
     <string name="about_justwatch_credit">Data om strømmetilgjengelighet fra JustWatch.</string>
+    <string name="player_audio_and_subtitles">Lyd og undertekster</string>
+    <string name="player_up_next_label">Neste</string>
+    <string name="player_hud_layout">HUD-oppsett</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · Samlet bunn</string>
+    <string name="player_more_picture_sound">Bilde og lyd</string>
+    <string name="player_more_playback">Avspillingsmoduser</string>
+    <string name="player_more_diagnostics">Diagnostikk</string>
+    <string name="player_season_premiere">Sesong %1$d-premiere</string>
+    <string name="player_next_episode_countdown">Neste episode (%1$ds)</string>
+    <string name="player_return_to_video">Tilbake til video</string>
+    <string name="player_live_radio">DIREKTERADIO</string>
+    <string name="player_video_decode_paused">Videodekoding satt på pause</string>
+    <string name="player_audio_only_mode">Kun lyd-modus</string>
+    <string name="player_minutes_remaining">%1$d min igjen</string>
+    <string name="player_minutes_left">%1$d m igjen</string>
 </resources>

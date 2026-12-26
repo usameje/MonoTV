@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">流媒体新上线</string>
     <string name="browse_row_new_netflix">Netflix 新上线</string>
     <string name="about_justwatch_credit">流媒体上线数据由 JustWatch 提供。</string>
+    <string name="player_audio_and_subtitles">音频与字幕</string>
+    <string name="player_up_next_label">接下来</string>
+    <string name="player_hud_layout">HUD 布局</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · 底部统一</string>
+    <string name="player_more_picture_sound">画面与声音</string>
+    <string name="player_more_playback">播放模式</string>
+    <string name="player_more_diagnostics">诊断</string>
+    <string name="player_season_premiere">第 %1$d 季首播</string>
+    <string name="player_next_episode_countdown">下一集 (%1$d秒)</string>
+    <string name="player_return_to_video">返回视频</string>
+    <string name="player_live_radio">直播电台</string>
+    <string name="player_video_decode_paused">视频解码已暂停</string>
+    <string name="player_audio_only_mode">仅音频模式</string>
+    <string name="player_minutes_remaining">剩余 %1$d 分钟</string>
+    <string name="player_minutes_left">余 %1$d 分</string>
 </resources>

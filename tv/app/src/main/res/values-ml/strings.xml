@@ -18,4 +18,20 @@
     <string name="browse_row_new_streaming">സ്ട്രീമിംഗിൽ പുതിയത്</string>
     <string name="browse_row_new_netflix">Netflix-ൽ പുതിയത്</string>
     <string name="about_justwatch_credit">സ്ട്രീമിംഗ് ലഭ്യതാ വിവരങ്ങൾ JustWatch നൽകുന്നത്.</string>
+    <string name="player_audio_and_subtitles">ഓഡിയോയും സബ്‌ടൈറ്റിലും</string>
+    <string name="player_up_next_label">അടുത്തത്</string>
+    <string name="player_hud_layout">HUD ലേഔട്ട്</string>
+    <string name="player_hud_layout_a">A · Apple/Netflix</string>
+    <string name="player_hud_layout_b">B · ഏകീകൃത താഴെ</string>
+    <string name="player_more_picture_sound">ചിത്രവും ശബ്ദവും</string>
+    <string name="player_more_playback">പ്ലേബാക്ക് മോഡുകൾ</string>
+    <string name="player_more_diagnostics">ഡയഗ്നോസ്റ്റിക്സ്</string>
+    <string name="player_season_premiere">സീസൺ %1$d പ്രീമിയർ</string>
+    <string name="player_next_episode_countdown">അടുത്ത എപ്പിസോഡ് (%1$ds)</string>
+    <string name="player_return_to_video">വീഡിയോയിലേക്ക് മടങ്ങുക</string>
+    <string name="player_live_radio">ലൈവ് റേഡിയോ</string>
+    <string name="player_video_decode_paused">വീഡിയോ ഡീകോഡിംഗ് താൽക്കാലികമായി നിർത്തി</string>
+    <string name="player_audio_only_mode">ഓഡിയോ മാത്രമുള്ള മോഡ്</string>
+    <string name="player_minutes_remaining">%1$d മിനിറ്റ് ബാക്കി</string>
+    <string name="player_minutes_left">%1$d മി. ബാക്കി</string>
 </resources>
