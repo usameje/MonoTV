@@ -1,83 +1,104 @@
 package tv.own.owntv.player
 
-import tv.own.owntv.ui.theme.hudShade
-import tv.own.owntv.ui.theme.hudInk
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Text
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * Non-interactive technical readout for the current stream (codec, resolution, HDR, bitrate, decoder, audio,
- * buffer, source). Reads [PlaybackEngine.streamInfo] live — re-polled once a second so bitrate/buffer update
- * — and works on whichever engine is playing (mpv or ExoPlayer). Toggled from the player's info button.
+ * Compact technical stream readout styled with the active Mono theme's translucent overlay surface
+ * and hairline border. Polled on [PlayerHeartbeat.beat].
  */
 @Composable
 fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
-    // Starts empty and is filled by the effect below: the mpv read now happens on the player's own
-    // executor, so there is nothing to read synchronously during composition.
     var rows by remember { mutableStateOf(emptyList<StreamInfoRow>()) }
-    // Re-read on the player's shared cosmetic beat rather than a timer of its own, so having the overlay
-    // up alongside the position readout costs one wake-up rather than two (see [PlayerHeartbeat]).
+    val backendLabel by player.backendLabel.collectAsStateWithLifecycle()
     LaunchedEffect(player) {
         PlayerHeartbeat.beat.collect { rows = player.streamInfo() }
     }
     if (rows.isEmpty()) return
     val res = LocalResources.current
+    val palette = PlayerHudTheme.palette
+    val shape = MonoThemeTokens.shapes.large
 
     Column(
         modifier = modifier
-            .widthIn(min = 300.dp, max = 460.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(hudShade(0.78f))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .widthIn(min = 300.dp, max = 420.dp)
+            .clip(shape)
+            .background(palette.panelSurface)
+            .border(1.dp, palette.panelBorder, shape)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
-        Text(
-            stringResource(R.string.player_stream_info),
-            style = tv.own.owntv.ui.theme.stageText(22, 700),
-            color = tv.own.owntv.ui.theme.stageAccent.accent,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.width(2.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MonoText(
+                text = stringResource(R.string.player_stream_info).uppercase(),
+                style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
+                color = palette.ink,
+                maxLines = 1,
+            )
+            backendLabel?.takeIf { it.isNotBlank() }?.let { engine ->
+                MonoText(
+                    text = engine.uppercase(),
+                    style = MonoThemeTokens.typography.meta,
+                    color = palette.inkMuted,
+                    maxLines = 1,
+                    textDirection = TextDirection.Ltr,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         rows.forEach { row ->
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
-                Text(
-                    stringResource(row.label.titleRes),
-                    style = tv.own.owntv.ui.theme.stageText(22, 400),
-                    color = tv.own.owntv.ui.theme.StageColors.Muted,
-                    modifier = Modifier.weight(0.38f),
-                    maxLines = 2,
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                MonoText(
+                    text = stringResource(row.label.titleRes),
+                    style = MonoThemeTokens.typography.meta,
+                    color = palette.inkMuted,
+                    modifier = Modifier.weight(0.32f),
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    row.value.displayText(res),
-                    style = tv.own.owntv.ui.theme.stageText(22, 400),
-                    color = hudInk,
-                    fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.weight(0.62f),
+                MonoText(
+                    text = row.value.displayText(res).westernDigits(),
+                    style = MonoThemeTokens.typography.meta.copy(fontFamily = FontFamily.Monospace),
+                    color = palette.ink,
+                    modifier = Modifier.weight(0.68f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                    textDirection = TextDirection.Ltr,
                 )
             }
         }

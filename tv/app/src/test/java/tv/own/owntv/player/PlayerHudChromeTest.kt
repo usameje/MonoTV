@@ -1,22 +1,41 @@
 package tv.own.owntv.player
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tv.own.owntv.R
+import tv.own.owntv.core.live.EpgNowNext
+import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.AnimationLevel
-import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
+import tv.own.owntv.features.shell.components.ZapGuideLines
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.OwnTVTheme
 
@@ -37,57 +56,189 @@ class PlayerHudChromeTest {
     }
 
     @Test
-    fun topBar_vodUltraHd_showsBadgeOnceAndFormatsMetadata() {
-        val engine = StubPlaybackEngine(
-            meta = MediaMeta(title = "Dune", subtitle = "Part One", year = "2021"),
-            res = "4K",
-            isLiveContent = false,
+    fun cleanHudTitle_stripsProviderPrefixesAndPreservesLegitimateTitles() {
+        assertEquals("Klara and the Sun", cleanHudTitle("TOP: Klara and the Sun"))
+        assertEquals("Breaking Bad", cleanHudTitle("4K-AR: Breaking Bad"))
+        assertEquals("Dune", cleanHudTitle("4K: Dune"))
+        assertEquals("Arrival", cleanHudTitle("UHD: Arrival"))
+        assertEquals("The Matrix", cleanHudTitle("FHD: The Matrix"))
+        assertEquals("الكثيب", cleanHudTitle("AR: الكثيب"))
+        assertEquals("ITV 1 +1", cleanHudTitle("UK: ITV 1 +1"))
+        assertEquals("BBC 4 / CBEEBIES", cleanHudTitle("UK: BBC 4 / CBEEBIES RAW"))
+        assertEquals("MBC 1", cleanHudTitle("AR: MBC 1 RAW"))
+        assertEquals("beIN SPORTS 3", cleanHudTitle("F: beIN SPORTS 3 RAW"))
+        assertEquals("beIN SPORTS 3", cleanLiveChannelTitle("F: beIN SPORTS 3 RAW"))
+        assertEquals("Raw", cleanHudTitle("Raw"))
+        assertEquals("Mission: Impossible", cleanHudTitle("Mission: Impossible"))
+        assertEquals("2001: A Space Odyssey", cleanHudTitle("2001: A Space Odyssey"))
+        assertEquals("TRON: LEGACY", cleanHudTitle("TRON: LEGACY"))
+        assertEquals(
+            listOf("4K", "HDR10", "5.1"),
+            formatTechSpecs(listOf("MPV", "4K", "HDR10", "4K", "5.1"), "4K", excludeBackend = "MPV"),
         )
-        rule.setContent {
-            OwnTVTheme(accent = AccentColor.TEAL) {
-                TopBar(
-                    player = engine,
-                    isLive = false,
-                    chips = listOf("16:9", "4K", "5.1"),
-                    duration = 155 * 60_000L,
-                    onBack = {},
-                )
-            }
-        }
-        rule.onNodeWithText("Dune").assertIsDisplayed()
-        rule.onNodeWithText("Part One").assertIsDisplayed()
-        rule.onNodeWithText("2021").assertIsDisplayed()
-        rule.onNodeWithText("155 min").assertIsDisplayed()
-        rule.onNodeWithText("16:9").assertIsDisplayed()
-        rule.onNodeWithText("5.1").assertIsDisplayed()
-        // 4K appears only once (in UltraHdBadge), not duplicated in the text chips.
-        rule.onAllNodesWithText("4K").assertCountEquals(1)
     }
 
     @Test
-    fun topBar_liveOpening_prefersOpeningChannelAndNumber() {
-        val engine = StubPlaybackEngine(
-            meta = MediaMeta(title = "Old Channel", subtitle = "#1"),
-            isLiveContent = true,
+    fun cleanEpisodeDisplayTitle_stripsRedundantSeriesAndEpisodePrefixesWithSafeFallback() {
+        assertEquals(
+            "Winter Is Coming",
+            cleanEpisodeDisplayTitle("Game of Thrones - S01E01 - Winter Is Coming", "Game of Thrones", 1, 1),
         )
+        assertEquals(
+            "Back in the Saddle",
+            cleanEpisodeDisplayTitle("Tulsa King - S02E01 - Back in the Saddle", "Tulsa King", 2, 1),
+        )
+        assertEquals(
+            "The Kingsroad",
+            cleanEpisodeDisplayTitle("TOP: Game of Thrones - S01E02 - The Kingsroad", "TOP: Game of Thrones", 1, 2),
+        )
+        assertEquals(
+            "Baelor",
+            cleanEpisodeDisplayTitle("Game of Thrones - 1x09 - Baelor", "Game of Thrones", 1, 9),
+        )
+        assertEquals(
+            "Fire and Blood",
+            cleanEpisodeDisplayTitle("S01E10 - Fire and Blood", "Game of Thrones", 1, 10),
+        )
+        assertEquals(
+            "The Wolf and the Lion",
+            cleanEpisodeDisplayTitle("E05 - The Wolf and the Lion", "Game of Thrones", 1, 5),
+        )
+        // Safe fallback when raw title contains only episode code (no real title remains).
+        assertEquals(
+            "S01E01",
+            cleanEpisodeDisplayTitle("S01E01", "Game of Thrones", 1, 1),
+        )
+        assertEquals(
+            "Game of Thrones",
+            cleanEpisodeDisplayTitle("Game of Thrones - S01E01", "Game of Thrones", 1, 1),
+        )
+        // Must NOT chop legitimate episode title starting with the series name as a word prefix.
+        assertEquals(
+            "Darkness Falls",
+            cleanEpisodeDisplayTitle("Darkness Falls", "Dark", 1, 1),
+        )
+        // Arabic episode titles with and without redundant prefix.
+        assertEquals(
+            "الشتاء قادم",
+            cleanEpisodeDisplayTitle("لعبة العروش - S01E01 - الشتاء قادم", "لعبة العروش", 1, 1),
+        )
+        assertEquals(
+            "الشتاء قادم",
+            cleanEpisodeDisplayTitle("الشتاء قادم", "لعبة العروش", 1, 1),
+        )
+    }
+
+    @Test
+    fun primeVodTopHeader_stripsRedundantSeriesPrefixFromEpisodeLine() {
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL) {
-                CompositionLocalProvider(LocalShowChannelNumbers provides true) {
-                    TopBar(
-                        player = engine,
-                        isLive = true,
-                        chips = listOf("HD", "50fps"),
-                        duration = 0L,
-                        onBack = {},
-                        opening = DirectTuneChannelInfo(number = 42, name = "News One"),
+                ProvidePlayerCinemaTheme {
+                    PrimeVodTopHeader(
+                        meta = MediaMeta(
+                            title = "Game of Thrones - S01E01 - Winter Is Coming",
+                            subtitle = "Game of Thrones",
+                            seasonNumber = 1,
+                            episodeNumber = 1,
+                        ),
+                        specs = listOf("4K", "HDR10"),
+                        watchingMs = null,
                     )
                 }
             }
         }
-        rule.onNodeWithText("News One").assertIsDisplayed()
-        rule.onNodeWithText("#42").assertIsDisplayed()
-        rule.onNodeWithText("HD").assertIsDisplayed()
-        rule.onAllNodesWithText("Old Channel").assertCountEquals(0)
+        rule.onNodeWithText("Winter Is Coming").assertIsDisplayed()
+        rule.onNodeWithText("Game of Thrones · Season 1 · Episode 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun expandedEpisodesShelf_filtersActiveSeasonAndRendersCleanTitlesWithoutOverlayPills() {
+        val episodes = listOf(
+            HudEpisodeItem(
+                id = 1L,
+                seasonNumber = 1,
+                episodeNumber = 1,
+                title = cleanEpisodeDisplayTitle("Game of Thrones - S01E01 - Winter Is Coming", "Game of Thrones", 1, 1),
+                artworkUrl = null,
+                progressFraction = 0.4f,
+                playing = true,
+            ),
+            HudEpisodeItem(
+                id = 2L,
+                seasonNumber = 1,
+                episodeNumber = 2,
+                title = cleanEpisodeDisplayTitle("Game of Thrones - S01E02 - The Kingsroad", "Game of Thrones", 1, 2),
+                artworkUrl = null,
+                progressFraction = null,
+                playing = false,
+            ),
+            HudEpisodeItem(
+                id = 3L,
+                seasonNumber = 2,
+                episodeNumber = 1,
+                title = cleanEpisodeDisplayTitle("Game of Thrones - S02E01 - The North Remembers", "Game of Thrones", 2, 1),
+                artworkUrl = null,
+                progressFraction = null,
+                playing = false,
+            ),
+        )
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL) {
+                ProvidePlayerCinemaTheme {
+                    HudExpandedShelfOverlay(
+                        shelf = HudShelf.VOD_EPISODES,
+                        episodes = episodes,
+                        liveChannels = emptyList(),
+                        onPickEpisode = {},
+                        onPickChannel = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("Winter Is Coming").assertIsDisplayed()
+        rule.onNodeWithText("The Kingsroad").assertIsDisplayed()
+        rule.onNodeWithText("Season 1").assertIsDisplayed()
+        rule.onNodeWithText("The North Remembers").assertDoesNotExist()
+        rule.onNodeWithText("Now playing").assertDoesNotExist()
+    }
+
+    @Test
+    fun primeVodTopHeader_rendersCleanedTitleAndPlainSpecs() {
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL) {
+                ProvidePlayerCinemaTheme {
+                    PrimeVodTopHeader(
+                        meta = MediaMeta(title = "TOP: Grilled", subtitle = "Breaking Bad", seasonNumber = 2, episodeNumber = 2),
+                        specs = listOf("4K", "HDR10", "5.1"),
+                        watchingMs = null,
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("Grilled").assertIsDisplayed()
+        rule.onNodeWithText("Breaking Bad · Season 2 · Episode 2").assertIsDisplayed()
+        rule.onNodeWithText("4K", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("HDR10", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("5.1", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun minimalQuietHeader_rendersSingleLineTitleWithoutClock() {
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL) {
+                ProvidePlayerCinemaTheme {
+                    MinimalQuietHeader(
+                        isLive = false,
+                        meta = MediaMeta(title = "TOP: Klara and the Sun"),
+                        channelName = "",
+                        logoUrl = null,
+                        epg = null,
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("Klara and the Sun").assertIsDisplayed()
     }
 
     @Test
@@ -97,8 +248,8 @@ class PlayerHudChromeTest {
                 ChannelOsdCard(title = "sports hd", subtitle = "#7", logoUrl = null)
             }
         }
-        rule.onNodeWithText("SPO").assertIsDisplayed()
-        rule.onNodeWithText("sports hd").assertIsDisplayed()
+        rule.onNodeWithText("SPO", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("sports").assertIsDisplayed()
         rule.onNodeWithText("#7").assertIsDisplayed()
     }
 
@@ -109,7 +260,7 @@ class PlayerHudChromeTest {
                 ChannelOsdCard(title = null, subtitle = null, logoUrl = null)
             }
         }
-        rule.onNodeWithText("?").assertIsDisplayed()
+        rule.onNodeWithText("?", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -119,33 +270,248 @@ class PlayerHudChromeTest {
                 ChannelNumberCard(digits = "108", error = "No channel")
             }
         }
-        rule.onNodeWithText("108").assertIsDisplayed()
+        rule.onNodeWithText("108", substring = true).assertIsDisplayed()
         rule.onNodeWithText("No channel").assertIsDisplayed()
     }
 
-    private class StubPlaybackEngine(
-        meta: MediaMeta,
-        res: String? = null,
-        override val isLiveContent: Boolean,
-    ) : PlaybackEngine {
-        override val isPlaying = MutableStateFlow(true)
-        override val buffering = MutableStateFlow(false)
-        override val error = MutableStateFlow<PlaybackFailure?>(null)
-        override val videoRes = MutableStateFlow(res)
-        override val volume = MutableStateFlow(100)
-        override val zoomMode = MutableStateFlow(ZoomMode.FIT)
-        override val audioCount = MutableStateFlow(0)
-        override val subCount = MutableStateFlow(0)
-        override val currentMeta = MutableStateFlow(meta)
-        override fun togglePlayPause() {}
-        override fun setZoomMode(mode: ZoomMode) {}
-        override fun adjustVolume(delta: Int) {}
-        override fun toggleMute() {}
-        override fun retry() {}
-        override fun selectAudio(id: Int) {}
-        override fun selectSubtitle(id: Int) {}
-        override fun disableSubtitles() {}
-        override fun audioTracks(): List<TrackOption> = emptyList()
-        override fun textTracks(): List<TrackOption> = emptyList()
+    @Test
+    fun cinemaSpinnerAndLivePulseDot_composeSafelyWithAnimationsOff() {
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    CinemaLoadingSpinner()
+                    LivePulseDot()
+                }
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun primeLiveTopHeader_cleansProviderPrefixesOnChannelSubtitle() {
+        val now = System.currentTimeMillis()
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    PrimeLiveTopHeader(
+                        channelName = "UK: ITV 1 +1",
+                        logoUrl = null,
+                        epg = EpgNowNext(
+                            now = XtEpgEntry(title = "Evening News", description = null, startMs = now - 600_000L, stopMs = now + 1_200_000L),
+                            next = null,
+                        ),
+                        timeshiftOffsetSec = null,
+                        watchingMs = null,
+                        matchLine = null,
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("Evening News").assertIsDisplayed()
+        rule.onNodeWithText("ITV 1 +1").assertIsDisplayed()
+        rule.onNodeWithText("UK: ITV 1 +1").assertDoesNotExist()
+    }
+
+    @Test
+    fun zapGuideLines_rendersNextOnlyWithoutLiveNextCollision() {
+        val now = System.currentTimeMillis()
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    ChannelOsdCard(
+                        title = "UK: BBC 4 / CBEEBIES RAW",
+                        subtitle = null,
+                        logoUrl = null,
+                        guide = {
+                            ZapGuideLines(
+                                EpgNowNext(
+                                    now = null,
+                                    next = XtEpgEntry(title = "UK: Planet Earth RAW", description = null, startMs = now + 600_000L, stopMs = now + 3_600_000L),
+                                ),
+                            )
+                        },
+                    )
+                }
+            }
+        }
+        rule.onNodeWithText("BBC 4 / CBEEBIES").assertIsDisplayed()
+        rule.onNodeWithText("Next: Planet Earth").assertIsDisplayed()
+        rule.onNodeWithText("LIVE NEXT", ignoreCase = true).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
+    fun vodActionRowAndShelfCue_stayPhysicallyLtrInArabicRtlAndNavigatePhysically() {
+        val playFocus = FocusRequester()
+        lateinit var input: InputModeManager
+        var pauseLabel = ""
+        var nextLabel = ""
+        var subsLabel = ""
+        var audioLabel = ""
+        var moreLabel = ""
+        var episodesLabel = ""
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    pauseLabel = stringResource(R.string.player_pause)
+                    nextLabel = stringResource(R.string.content_action_next_episode)
+                    subsLabel = stringResource(R.string.player_tool_subtitles)
+                    audioLabel = stringResource(R.string.player_tool_audio)
+                    moreLabel = stringResource(R.string.common_nav_more)
+                    episodesLabel = stringResource(R.string.content_episodes)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Column(Modifier.fillMaxWidth()) {
+                            VodActionRow(
+                                isPlaying = true,
+                                playFocus = playFocus,
+                                hasNextEpisode = true,
+                                onTogglePlay = {},
+                                onNextOrRestart = {},
+                                onSubtitles = {},
+                                onAudio = {},
+                                onMore = {},
+                                onOpenShelf = {},
+                            )
+                            HudShelfAffordanceCue(isLive = false, onClick = {})
+                        }
+                    }
+                }
+            }
+        }
+        rule.runOnIdle {
+            assertTrue(input.requestInputMode(InputMode.Keyboard))
+            assertTrue(playFocus.requestFocus())
+        }
+        rule.waitForIdle()
+
+        val pauseBounds = rule.onNodeWithContentDescription(pauseLabel).getUnclippedBoundsInRoot()
+        val nextBounds = rule.onNodeWithContentDescription(nextLabel).getUnclippedBoundsInRoot()
+        val subsBounds = rule.onNodeWithContentDescription(subsLabel).getUnclippedBoundsInRoot()
+        val audioBounds = rule.onNodeWithContentDescription(audioLabel).getUnclippedBoundsInRoot()
+        val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
+        val captionBounds = rule.onNodeWithText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val cueBounds = rule.onNodeWithText(episodesLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+
+        assertTrue("Play/Pause must be physical left of Next in RTL", pauseBounds.left < nextBounds.left)
+        assertTrue("Next must be physical left of Subtitles in RTL", nextBounds.left < subsBounds.left)
+        assertTrue("Subtitles must be physical left of Audio in RTL", subsBounds.left < audioBounds.left)
+        assertTrue("Audio must be physical left of More in RTL", audioBounds.left < moreBounds.left)
+        assertTrue("Focused caption must be anchored on physical right in RTL", captionBounds.left > moreBounds.right)
+        assertTrue("Focused caption must sit near physical right edge", captionBounds.right > 700.dp)
+        assertTrue("Play/Pause must sit near physical left edge", pauseBounds.left < 100.dp)
+        assertTrue("Episodes shelf cue must stay anchored on physical left in RTL", cueBounds.left < 200.dp)
+
+        // D-pad Right moves physically left-to-right across the LTR action bar even in Arabic RTL.
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(nextLabel).assertIsFocused()
+        rule.onNodeWithText(nextLabel).assertIsDisplayed()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(subsLabel).assertIsFocused()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(audioLabel).assertIsFocused()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(moreLabel).assertIsFocused()
+
+        // D-pad Left moves physically right-to-left back toward Play/Pause.
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(audioLabel).assertIsFocused()
+
+        repeat(3) {
+            rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+            rule.waitForIdle()
+        }
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
+    fun liveActionRowAndShelfCue_stayPhysicallyLtrInArabicRtl() {
+        val playFocus = FocusRequester()
+        lateinit var input: InputModeManager
+        var pauseLabel = ""
+        var subsLabel = ""
+        var audioLabel = ""
+        var guideLabel = ""
+        var recordLabel = ""
+        var moreLabel = ""
+        var onNowLabel = ""
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    pauseLabel = stringResource(R.string.player_pause)
+                    subsLabel = stringResource(R.string.player_tool_subtitles)
+                    audioLabel = stringResource(R.string.player_tool_audio)
+                    guideLabel = stringResource(R.string.settings_seg_guide)
+                    recordLabel = stringResource(R.string.recording_record)
+                    moreLabel = stringResource(R.string.common_nav_more)
+                    onNowLabel = stringResource(R.string.home_row_on_now)
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Column(Modifier.fillMaxWidth()) {
+                            LiveActionRow(
+                                isPlaying = true,
+                                showPlayPause = true,
+                                playFocus = playFocus,
+                                behindLive = false,
+                                onTogglePlay = {},
+                                onGoToLive = null,
+                                onSubtitles = {},
+                                onAudio = {},
+                                onGuideOrArchive = {},
+                                archiveLabel = false,
+                                onRecordThis = {},
+                                recordingThis = false,
+                                onMultiview = null,
+                                onMore = {},
+                                onOpenShelf = {},
+                            )
+                            HudShelfAffordanceCue(isLive = true, onClick = {})
+                        }
+                    }
+                }
+            }
+        }
+        rule.runOnIdle {
+            assertTrue(input.requestInputMode(InputMode.Keyboard))
+            assertTrue(playFocus.requestFocus())
+        }
+        rule.waitForIdle()
+
+        val pauseBounds = rule.onNodeWithContentDescription(pauseLabel).getUnclippedBoundsInRoot()
+        val subsBounds = rule.onNodeWithContentDescription(subsLabel).getUnclippedBoundsInRoot()
+        val audioBounds = rule.onNodeWithContentDescription(audioLabel).getUnclippedBoundsInRoot()
+        val guideBounds = rule.onNodeWithContentDescription(guideLabel).getUnclippedBoundsInRoot()
+        val recordBounds = rule.onNodeWithContentDescription(recordLabel).getUnclippedBoundsInRoot()
+        val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
+        val captionBounds = rule.onNodeWithText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val cueBounds = rule.onNodeWithText(onNowLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+
+        assertTrue(pauseBounds.left < subsBounds.left)
+        assertTrue(subsBounds.left < audioBounds.left)
+        assertTrue(audioBounds.left < guideBounds.left)
+        assertTrue(guideBounds.left < recordBounds.left)
+        assertTrue(recordBounds.left < moreBounds.left)
+        assertTrue(captionBounds.left > moreBounds.right)
+        assertTrue("On now shelf cue must stay anchored on physical left in RTL", cueBounds.left < 200.dp)
+
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(subsLabel).assertIsFocused()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
     }
 }

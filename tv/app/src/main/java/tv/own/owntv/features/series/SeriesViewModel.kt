@@ -733,6 +733,47 @@ class SeriesViewModel(
         .flatMapLatest { s -> if (s == null) flowOf(emptyList()) else seriesDao.episodesBySeries(s.id) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    /** Episodes for the currently playing series (falling back to [_openedSeries]), so the player
+     *  HUD Episodes shelf always populates even when playback started from Continue Watching, Hero,
+     *  Search, or Auto-Next without opening Series Details first. */
+    val playingEpisodes: StateFlow<List<EpisodeEntity>> = combine(_playingSeries, _openedSeries) { playing, opened ->
+        playing ?: opened
+    }
+        .distinctUntilChanged { a, b -> a?.id == b?.id }
+        .flatMapLatest { s -> if (s == null) flowOf(emptyList()) else seriesDao.episodesBySeries(s.id) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Per-episode resume progress for the currently playing series (or opened series fallback). */
+    val playingEpisodeProgress: StateFlow<Map<Long, PlaybackProgressEntity>> =
+        combine(ctx, _playingSeries, _openedSeries) { c, playing, opened -> c to (playing ?: opened) }
+            .distinctUntilChanged { a, b -> a.first.profileId == b.first.profileId && a.second?.id == b.second?.id }
+            .flatMapLatest { (c, s) ->
+                if (c.profileId < 0 || s == null) flowOf(emptyList())
+                else progressDao.observeSeriesEpisodeProgress(c.profileId, s.id)
+            }
+            .map { list -> list.associateBy { it.itemId } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    private var lastEnsuredPlayingSeriesId: Long? = null
+
+    /** Ensures the currently playing series' episodes are loaded in Room without altering [_openedSeries]. */
+    fun ensurePlayingEpisodesLoaded() {
+        viewModelScope.launch {
+            val show = _playingSeries.value
+                ?: playingEpisodeRef?.episode?.seriesId?.let { id ->
+                    seriesDao.getSeriesById(id)?.also { _playingSeries.value = it }
+                }
+                ?: _openedSeries.value
+                ?: return@launch
+            if (lastEnsuredPlayingSeriesId == show.id && playingEpisodes.value.any { it.seriesId == show.id }) return@launch
+            lastEnsuredPlayingSeriesId = show.id
+            val existing = seriesDao.episodesBySeries(show.id).first()
+            if (existing.isEmpty()) {
+                runCatching { seriesRepository.loadEpisodes(show) }
+            }
+        }
+    }
+
     /** Per-episode resume progress for the open series (keyed by episode id). Reactive so the UI's watched
      *  indicators, season counts, "Hide watched" filter, and "Next up" card update the instant a position
      *  is saved — no manual refresh needed. Re-seeds when the profile or open series changes. */
@@ -1123,10 +1164,20 @@ class SeriesViewModel(
     /** [onAllowed] opens the player: it runs only when the gate allows the show, before the stream is asked for. */
     fun playEpisode(episode: EpisodeEntity, startPositionMs: Long = 0, onAllowed: () -> Unit = {}) {
         val show = _openedSeries.value ?: return
-        val seasonEpisodes = episodes.value
-            .filter { it.seasonNumber == episode.seasonNumber }
-            .sortedBy { it.episodeNumber }
-        playEpisodeQueue(show, seasonEpisodes, episode, startPositionMs, onAllowed = onAllowed)
+        val queue = buildCrossSeasonQueue(episodes.value)
+        playEpisodeQueue(show, queue, episode, startPositionMs, onAllowed = onAllowed)
+    }
+
+    /** Plays [episode] picked from the in-player Episodes shelf, working even when [_openedSeries] is null. */
+    fun playEpisodeFromPlayer(episode: EpisodeEntity) {
+        val show = _playingSeries.value?.takeIf { it.id == episode.seriesId }
+            ?: _openedSeries.value?.takeIf { it.id == episode.seriesId }
+            ?: return
+        val source = playingEpisodes.value.ifEmpty { episodes.value }.filter { it.seriesId == show.id }
+        val queue = buildCrossSeasonQueue(source)
+        if (queue.isEmpty()) return
+        val keepOpened = _openedSeries.value?.id == show.id
+        playEpisodeQueue(show, queue, episode, startPositionMs = 0L, openPage = keepOpened)
     }
 
     /**
@@ -1629,3 +1680,11 @@ class SeriesViewModel(
         )
     }
 }
+
+/**
+ * Builds the playback queue across every season of a series in canonical watching order
+ * ([tv.own.owntv.core.content.EpisodeOrder.episodes]), so a season finale naturally queues
+ * Season N+1 Episode 1 as its next episode.
+ */
+internal fun buildCrossSeasonQueue(episodes: List<EpisodeEntity>): List<EpisodeEntity> =
+    episodes.sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)

@@ -83,13 +83,12 @@ internal fun resolveHiddenSideKey(
     hasHistoryList: Boolean,
 ): HiddenSideKeyAction {
     if (controlsVisible) return HiddenSideKeyAction.NONE
-    // Left/Right with the controls hidden: reveal them on the timeline and take the first
-    // step, so the jump is seen and holding the key goes on scrubbing the bar itself. Physical
-    // keys, like the bars: left is back in time in every locale. A film always does this; a
-    // live channel only with its archive and the setting on — otherwise the lists below.
-    // Decided in the bottom bar's own order: a channel with an archive draws the live timeline
-    // even while rewound (when the engine is playing a file and calls it not live), so that
-    // is what the keys scrub; only without one does a film's seek bar apply.
+    // Left/Right with the controls hidden:
+    // - On VOD (and on Live TV only when catch-up/timeshift seek on Left/Right is enabled),
+    //   physical Left/Right perform a silent ±10s quick seek without waking the main HUD (left is
+    //   always back in time in every locale, including RTL Arabic).
+    // - On Live TV without catch-up seek enabled, logical Start/End keep their Channel List and
+    //   History Browser shortcuts intact.
     if (!hasError && (key == Key.DirectionLeft || key == Key.DirectionRight) &&
         (if (hasScrubLive) liveLeftRightRewinds else !isLive && duration > 0L)
     ) {
@@ -257,41 +256,37 @@ internal fun handlePlayerHudPreviewKey(
             action != SideAction.BUTTONS
         }
         else -> when (
-            resolveHiddenSideKey(
-                key = input.key,
-                layoutDirection = layoutDirection,
-                controlsVisible = controlsVisible,
-                hasError = hasError,
-                hasScrubLive = onScrubLive != null,
-                liveLeftRightRewinds = liveLeftRightRewinds,
-                isLive = isLive,
-                duration = duration,
-                hasChannelList = onOpenChannelList != null,
-                hasHistoryList = onOpenHistoryList != null,
-            )
+            if (inert || dialog != HudDialog.NONE) {
+                HiddenSideKeyAction.NONE
+            } else {
+                resolveHiddenSideKey(
+                    key = input.key,
+                    layoutDirection = layoutDirection,
+                    controlsVisible = controlsVisible,
+                    hasError = hasError,
+                    hasScrubLive = onScrubLive != null,
+                    liveLeftRightRewinds = liveLeftRightRewinds,
+                    isLive = isLive,
+                    duration = duration,
+                    hasChannelList = onOpenChannelList != null,
+                    hasHistoryList = onOpenHistoryList != null,
+                )
+            }
         ) {
             HiddenSideKeyAction.SCRUB_BACK -> {
-                onScrubLive?.invoke(LIVE_SCRUB_STEP_SEC)
-                onFocusSeekOnShow()
-                onControlsVisibleChange(true)
+                onScrubLive?.invoke(QUICK_SEEK_SECONDS)
                 true
             }
             HiddenSideKeyAction.SCRUB_FORWARD -> {
-                onScrubLive?.invoke(-LIVE_SCRUB_STEP_SEC)
-                onFocusSeekOnShow()
-                onControlsVisibleChange(true)
+                onScrubLive?.invoke(-QUICK_SEEK_SECONDS)
                 true
             }
             HiddenSideKeyAction.SEEK_BACK -> {
                 onSeekVod(true)
-                onFocusSeekOnShow()
-                onControlsVisibleChange(true)
                 true
             }
             HiddenSideKeyAction.SEEK_FORWARD -> {
                 onSeekVod(false)
-                onFocusSeekOnShow()
-                onControlsVisibleChange(true)
                 true
             }
             HiddenSideKeyAction.CHANNEL_LIST -> { onOpenChannelList?.invoke(); true }
