@@ -184,6 +184,7 @@ internal fun rememberHudLiveEpgShelfData(
             channelName = names.of(playingChannel).name,
             channelLogoUrl = playingChannel.logoUrl,
             nowNext = nowNext,
+            channelId = playingChannel.id,
             schedule = scheduleItems,
             scheduleLoading = loading,
             onLoadSchedule = { loadNonce++ },
