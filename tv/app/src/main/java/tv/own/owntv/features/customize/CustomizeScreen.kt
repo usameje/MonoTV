@@ -624,7 +624,7 @@ private fun CategoryRow(
         desc = meta.ifBlank { null },
         value = if (row.hidden) SettingValue.Custom {
             androidx.tv.material3.Text(stringResource(R.string.settings_customize_hidden), style = tv.own.owntv.ui.theme.stageText(18, 700), color = tv.own.owntv.ui.theme.StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        } else SettingValue.Opens(null),
+        } else if (row.favourite) SettingValue.Custom { tv.own.owntv.ui.components.mono.MonoFavouriteMark() } else SettingValue.Opens(null),
         onClick = onOpenItems,
         marked = isInSpan,
         keepPanel = keepPanel,

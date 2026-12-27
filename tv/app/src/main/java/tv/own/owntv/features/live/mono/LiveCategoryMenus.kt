@@ -83,7 +83,7 @@ private fun LiveCategoryMenu(
         categoryName = label.name.westernDigits(),
         badge = label.detail,
         canHide = item.canBeManaged,
-        canMove = item.canBeManaged,
+        canMove = item.canBeManaged && !overlay.categoryMenuOnHome,
         onHide = { guarded(SealedCategoryAction.HIDE, onHide) },
         // The PIN panel takes the menu's place; without one the menu waits for the list.
         onMove = { if (item.sealed) guarded(SealedCategoryAction.MOVE, liveVm::enterCategoryMoveMode) else liveVm.enterCategoryMoveMode(item.key) },

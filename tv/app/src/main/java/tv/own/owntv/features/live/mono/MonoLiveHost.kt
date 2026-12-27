@@ -31,8 +31,8 @@ internal class MonoLiveOverlayState {
     var optionsList: LiveKey? = null
         private set
 
-    /** The favourite category whose row on Home [optionsFor] was held in. */
-    var optionsFavouriteRow: LiveKey? = null
+    /** [optionsFor] was held on Home. */
+    var optionsOnHome = false
         private set
 
     /** [optionsFor] was held in Recently watched: in Home's row, among the cards or in the guide. */
@@ -49,6 +49,15 @@ internal class MonoLiveOverlayState {
     var offsetEpgFor by mutableStateOf<ChannelEntity?>(null)
     var categoryMenuFor by mutableStateOf<LiveRailItem?>(null)
 
+    /** [categoryMenuFor] was held at its row on Home. */
+    var categoryMenuOnHome = false
+        private set
+
+    fun openCategoryMenu(item: LiveRailItem, onHome: Boolean = false) {
+        categoryMenuOnHome = onHome
+        categoryMenuFor = item
+    }
+
     /** The list a category is moved in is on screen. */
     var categoryListShown by mutableStateOf(false)
     var dayPickerOpen by mutableStateOf(false)
@@ -63,9 +72,9 @@ internal class MonoLiveOverlayState {
     var pickerFavourites by mutableStateOf(false)
         private set
 
-    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?, favouriteRow: Boolean = false) {
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?, onHome: Boolean = false) {
         optionsList = list
-        optionsFavouriteRow = list.takeIf { favouriteRow }
+        optionsOnHome = onHome
         optionsFor = channel to programme
     }
 

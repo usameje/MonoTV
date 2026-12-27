@@ -115,7 +115,6 @@
     <string name="content_rename">Gi nytt navn</string>
     <string name="content_rename_channel">Gi kanalen nytt navn</string>
     <string name="content_reorder_channel">Endre rekkefølge for kanal</string>
-    <string name="content_move_row">Flytt rad</string>
     <string name="content_hide_channel">Skjul kanal</string>
     <string name="content_hidden_note">Skjult. Vis igjen:</string>
     <string name="content_shown_again">Vises igjen</string>

@@ -49,6 +49,7 @@ internal fun MonoLiveOverlaysHost(
             isFavorite = ch.id in favoriteIds,
             inRecent = overlay.optionsInRecent,
             list = overlay.optionsList,
+            onHome = overlay.optionsOnHome,
             calls = LiveOptionsCalls(
                 onWatchChannel = { onWatchChannel(ch) },
                 onWatchFromStart = { p -> onWatchCatchup(ch, p) },
@@ -60,7 +61,6 @@ internal fun MonoLiveOverlaysHost(
                 onOpenRename = { overlay.renameFor = ch },
                 onMove = { overlay.optionsList?.let { overlay.moves.start(liveVm, ch, it) } },
                 onMoveToCategory = { overlay.optionsList?.let { overlay.moves.toCategory = HeldChannel(ch, it) } },
-                onMoveCategory = overlay.optionsFavouriteRow?.let { { liveVm.enterCategoryMoveMode(it) } },
                 onHidden = onHidden,
                 onDismiss = { overlay.optionsFor = null },
             ),

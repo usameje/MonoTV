@@ -115,7 +115,6 @@
     <string name="content_rename">Yeniden adlandır</string>
     <string name="content_rename_channel">Kanalı yeniden adlandır</string>
     <string name="content_reorder_channel">Kanalı yeniden sırala</string>
-    <string name="content_move_row">Satırı taşı</string>
     <string name="content_hide_channel">Kanalı gizle</string>
     <string name="content_hidden_note">Gizlendi. Yeniden göstermek için:</string>
     <string name="content_shown_again">Yeniden gösteriliyor</string>

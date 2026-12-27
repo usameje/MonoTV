@@ -75,20 +75,20 @@ class LiveMenuPagesTest {
     @Test
     fun theRowsThatChangeAListAskFirst() {
         val keys = LiveMenuRow.entries.mapNotNull { row -> row.changeKey?.let { row to it } }.toMap()
-        assertEquals(setOf(RENAME, HIDE, REMOVE_RECENT, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY, MOVE_ROW), keys.keys)
+        assertEquals(setOf(RENAME, HIDE, REMOVE_RECENT, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY), keys.keys)
         assertEquals(GUARDED_MENU_ACTIONS, keys.values.toSet())
     }
 
     @Test
     fun noPageHasMoreThanFiveRows_everyActionIsThereOnce_hideIsLast() {
-        for (time in LiveMenuTime.entries) for (bits in 0 until 128) {
+        for (time in LiveMenuTime.entries) for (bits in 0 until 256) {
             fun bit(at: Int) = bits shr at and 1 == 1
             // Recently watched has no order of its own, and only the user's own categories have a way out.
             val recent = bit(0)
             val move = bit(1) && !recent
             val facts = LiveMenuFacts(
                 time, hasProgramme = bit(2), canReplay = bit(3), catchup = bit(4), recording = bit(5),
-                inRecent = recent, canMove = move, inOwnCategory = move && bit(6),
+                inRecent = recent, canMove = move, inOwnCategory = move && bit(6), onHome = bit(7),
             )
             val pages = liveMenuPages(facts)
             val all = pages.all()
@@ -103,25 +103,16 @@ class LiveMenuPagesTest {
     }
 
     @Test
-    fun aFavouriteCategorysRowOnHome_movesTheCategoryToo() {
-        val facts = LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = false, canMove = true)
-        assertFalse(MOVE_ROW in liveMenuPages(facts).all())
-        assertTrue(MOVE_ROW in liveMenuPages(facts.copy(inFavouriteRow = true)).all())
+    fun onHomeNothingIsPutInOrder() {
+        val home = card.copy(canMove = true, onHome = true)
+        assertEquals(row(MOVE_TO_CATEGORY), liveMenuPages(home).more[0][0])
+        assertEquals("the first page is the one of every list", liveMenuPages(card).first, liveMenuPages(home).first)
         val overlay = MonoLiveOverlayState()
         val channel = ChannelEntity(id = 1, sourceId = 1, remoteId = "1", name = "One", streamUrl = "")
-        overlay.openOptions(channel, null, LiveKey.Folder(1), favouriteRow = true)
-        assertEquals(LiveKey.Folder(1), overlay.optionsFavouriteRow)
-        overlay.openOptions(channel, null, LiveKey.Folder(2))
-        assertEquals("nothing of the row before", null, overlay.optionsFavouriteRow)
-    }
-
-    @Test
-    fun inAFavouriteRowOnHome_moveRowIsOnTheFirstPage_andRecordIsOnTheSecondPage() {
-        val pages = liveMenuPages(card.copy(catchup = true, inFavouriteRow = true))
-        assertEquals(rows(WATCH, FAVORITE, MOVE_ROW, DETAILS), pages.first)
-        assertTrue("at most four rows before More options", pages.first.size <= PANEL_PAGE_ROWS - 1)
-        assertEquals(rows(CATCHUP_JUMP) + record, pages.more.first())
-        assertFalse(record in pages.first)
+        overlay.openOptions(channel, null, LiveKey.Folder(1), onHome = true)
+        assertTrue(overlay.optionsOnHome)
+        overlay.openOptions(channel, null, LiveKey.Folder(1))
+        assertFalse(overlay.optionsOnHome)
     }
 
     @Test

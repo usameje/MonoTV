@@ -42,8 +42,6 @@ internal class LiveOptionsCalls(
     /** The panel stays until the move list is there, so focus is never on the page in between. */
     val onMove: () -> Unit,
     val onMoveToCategory: () -> Unit,
-    /** As [onMove], for the category of Home's row; null outside the row of a favourite one. */
-    val onMoveCategory: (() -> Unit)?,
     /** The channel was hidden. */
     val onHidden: () -> Unit,
     val onDismiss: () -> Unit,
@@ -83,6 +81,7 @@ internal fun MonoLiveOptionsMenu(
     inRecent: Boolean,
     /** The list the channel was held in; null in a search. */
     list: LiveKey?,
+    onHome: Boolean,
     calls: LiveOptionsCalls,
 ) {
     val target = LiveOptionsTarget(liveVm, epgVm, channel, programme, nowMs, isFavorite)
@@ -99,7 +98,7 @@ internal fun MonoLiveOptionsMenu(
             inRecent = inRecent,
             canMove = list?.hasOwnOrder == true,
             inOwnCategory = list is LiveKey.Custom,
-            inFavouriteRow = calls.onMoveCategory != null,
+            onHome = onHome,
         ),
     )
     val gate: MenuChangeGate = koinInject()
@@ -120,7 +119,7 @@ internal val LiveMenuRow.changeKey: String?
         LiveMenuRow.RENAME -> "rename"
         LiveMenuRow.HIDE -> "hide"
         LiveMenuRow.REMOVE_RECENT -> "remove_history"
-        LiveMenuRow.CHANGE_PLACE, LiveMenuRow.MOVE_ROW -> "move"
+        LiveMenuRow.CHANGE_PLACE -> "move"
         LiveMenuRow.MOVE_TO_CATEGORY -> "move_to_category"
         LiveMenuRow.REMOVE_FROM_CATEGORY -> "remove_from_category"
         else -> null
@@ -155,7 +154,6 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, record: Live
             row, R.string.content_remove_from_category, OwnTVIcon.CLOSE,
             closing { (list as? LiveKey.Custom)?.let { target.liveVm.removeFromCustomCategory(target.channel, it) } },
         )
-        LiveMenuRow.MOVE_ROW -> action(row, R.string.content_move_row, OwnTVIcon.MOVE, { calls.onMoveCategory?.invoke() })
         LiveMenuRow.REMOVE_RECENT -> action(
             row, R.string.live_remove_recent, OwnTVIcon.HISTORY,
             onClick = { target.liveVm.removeFromHistory(target.channel.id); calls.onDismiss() },

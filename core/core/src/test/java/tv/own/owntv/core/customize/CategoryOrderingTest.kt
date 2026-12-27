@@ -190,6 +190,29 @@ class CategoryOrderingTest {
     }
 
     @Test
+    fun `a block moves together inside its group, and is saved as shown`() {
+        val many = (1L..7L).map { cat(it, "C$it") }
+        fun key(id: Long) = CustomizeKeys.category(many.first { it.id == id })
+        val c = SectionCustomizations(favouriteCategories = setOf(key(2), key(4), key(7)))
+        // On screen: C2 C4 C7 | C1 C3 C5 C6
+        val start = CategoryMove.begin(many.categoriesInOrder(c, kids = false), key(2))!!
+        fun check(lo: Int, hi: Int, kind: MoveKind, vararg ids: Int) {
+            val move = start.blockMoved(lo, hi, kind)!!
+            assertEquals(ids.map { "C$it" }, move.items)
+            val saved = c.copy(categoryPositions = pinnedAfterMove(move.keys, emptySet(), move.carried))
+            assertEquals(move.items, many.railCategories(saved, kids = false).map { it.displayName })
+        }
+        check(1, 2, MoveKind.UP, 4, 7, 2, 1, 3, 5, 6)
+        check(0, 1, MoveKind.BOTTOM, 7, 2, 4, 1, 3, 5, 6)
+        check(2, 2, MoveKind.TOP, 7, 2, 4, 1, 3, 5, 6)
+        check(3, 4, MoveKind.DOWN, 2, 4, 7, 5, 1, 3, 6)
+        check(5, 6, MoveKind.TOP, 2, 4, 7, 5, 6, 1, 3)
+        check(2, 4, MoveKind.UP, 2, 7, 4, 1, 3, 5, 6)
+        assertNull(start.blockMoved(3, 4, MoveKind.UP))
+        assertNull(start.blockMoved(0, 7, MoveKind.UP))
+    }
+
+    @Test
     fun `several categories carried in one go are all saved`() {
         val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
         val move = CategoryMove.begin(cats.categoriesInOrder(c, kids = false), keyOf(4))!!.shifted(1, 0)!!.shifted(3, 2)!!

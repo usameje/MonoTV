@@ -133,7 +133,6 @@
     <string name="content_rename">Переименовать</string>
     <string name="content_rename_channel">Переименовать канал</string>
     <string name="content_reorder_channel">Изменить порядок канала</string>
-    <string name="content_move_row">Переместить строку</string>
     <string name="content_hide_channel">Скрыть канал</string>
     <string name="content_hidden_note">Скрыто. Показать снова:</string>
     <string name="content_shown_again">Снова показывается</string>

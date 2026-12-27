@@ -151,7 +151,6 @@
     <string name="content_rename">إعادة تسمية</string>
     <string name="content_rename_channel">إعادة تسمية القناة</string>
     <string name="content_reorder_channel">إعادة ترتيب القناة</string>
-    <string name="content_move_row">نقل الصف</string>
     <string name="content_hide_channel">إخفاء القناة</string>
     <string name="content_hidden_note">تم الإخفاء. لإظهاره من جديد:</string>
     <string name="content_shown_again">عاد للظهور</string>

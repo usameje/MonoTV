@@ -2,7 +2,6 @@ package tv.own.owntv.features.vod.mono
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -388,8 +387,8 @@ private fun filterSortLabel(rating: RatingFilterOption): String {
 
 /**
  * The pill of a page's toolbar row: the grid's, the Live page's, and the series page's season and sort pickers.
- * [marked] is the one whose list is on show: outlined in the accent, with and without focus, so it is never
- * taken for the focused one, which is filled.
+ * [marked] is the one whose list is on show: its fill is a little lighter. No outline and no colour of its own,
+ * so it is never taken for the focused one.
  */
 @Composable
 internal fun MonoVodToolbarPill(
@@ -409,18 +408,18 @@ internal fun MonoVodToolbarPill(
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val bg = if (focused) colors.focusFill else colors.surfaceVariant
+    val bg = if (focused) colors.focusFill else if (marked) colors.buttonFill else colors.surfaceVariant
     val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         modifier
             .background(bg, MonoThemeTokens.shapes.medium)
-            .then(if (marked) Modifier.border(1.5.dp, colors.accent, MonoThemeTokens.shapes.medium).semantics { selected = true } else Modifier)
+            .then(if (marked) Modifier.semantics { selected = true } else Modifier)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) OwnTVIcon(icon, if (marked && !focused) colors.accent else fg, Modifier.size(15.dp))
+        if (icon != null) OwnTVIcon(icon, fg, Modifier.size(15.dp))
         MonoText(
             text = label,
             style = MonoThemeTokens.typography.button.control(),

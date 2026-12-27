@@ -115,7 +115,6 @@
     <string name="content_rename">नाम बदलें</string>
     <string name="content_rename_channel">चैनल का नाम बदलें</string>
     <string name="content_reorder_channel">चैनल का क्रम बदलें</string>
-    <string name="content_move_row">पंक्ति ले जाएँ</string>
     <string name="content_hide_channel">चैनल छिपाएँ</string>
     <string name="content_hidden_note">छिपाया गया। फिर से दिखाने के लिए:</string>
     <string name="content_shown_again">फिर से दिखाया गया</string>

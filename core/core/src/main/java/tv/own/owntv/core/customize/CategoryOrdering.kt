@@ -94,6 +94,27 @@ data class CategoryMove(
         return copy(rows = next, activeIndex = to, targetKey = key, carried = carried + key, inOrder = inOrder.besideNeighbour(key, next, to))
     }
 
+    /** The rows from [lo] to [hi] moved [kind]-ward together, favourites and the rest each in their own group; null when none can move. */
+    fun blockMoved(lo: Int, hi: Int, kind: MoveKind): CategoryMove? {
+        if (lo !in rows.indices || hi !in rows.indices) return null
+        val steps = (lo..hi).groupBy { rows[it].favourite }.values.flatMap { stepsOf(it.first(), it.last(), kind) }
+        if (steps.isEmpty()) return null
+        return steps.fold(this) { move, (from, to) -> move.shifted(from, to) ?: move }
+    }
+
+    /** Where the rows from [lo] to [hi], all of one group, go one after the other. */
+    private fun stepsOf(lo: Int, hi: Int, kind: MoveKind): List<Pair<Int, Int>> {
+        val group = groupOf(lo)
+        val atEnd = if (kind == MoveKind.UP || kind == MoveKind.TOP) lo == group.first else hi == group.last
+        if (atEnd) return emptyList()
+        return when (kind) {
+            MoveKind.UP -> (lo..hi).map { it to it - 1 }
+            MoveKind.DOWN -> (hi downTo lo).map { it to it + 1 }
+            MoveKind.TOP -> (lo..hi).map { it to group.first + it - lo }
+            MoveKind.BOTTOM -> (lo..hi).map { lo to group.last }
+        }
+    }
+
     /** [key] put next to its new neighbour in [next], so a favourite that loses its mark stands where it was put. */
     private fun List<String>.besideNeighbour(key: String, next: List<CustomizedCategory>, at: Int): List<String> {
         val without = this - key

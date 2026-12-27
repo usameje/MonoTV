@@ -313,7 +313,7 @@ internal class LivePageState(
 
     /** Hold OK on a category: its menu. */
     fun categoryMenu(item: LiveRailItem) {
-        if (item.hasLiveMenu) overlay.categoryMenuFor = item
+        if (item.hasLiveMenu) overlay.openCategoryMenu(item)
     }
 
     /** Into the chosen list, on the card or the row focus was on last; to the message's button when there are none. */
@@ -402,13 +402,13 @@ internal class LivePageState(
 
     fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?) {
         val list = page.places.now?.let { heldIn(it, key, page.home.memory.list) }
-        overlay.openOptions(channel, programme, list, favouriteRow = atHome && railItem(list)?.favourite == true)
+        overlay.openOptions(channel, programme, list, onHome = atHome)
     }
 
     private fun railItem(key: LiveKey?): LiveRailItem? = liveVm.railItems.value.firstOrNull { it.key == key }
 
-    /** Hold OK on the end of Home's row: the menu of its category. */
-    fun rowMenu(row: LiveKey) { railItem(row)?.takeIf { it.canBeManaged }?.let(::categoryMenu) }
+    /** Hold OK on the end of Home's row: the menu of its category, without Move. */
+    fun rowMenu(row: LiveKey) { railItem(row)?.takeIf { it.canBeManaged }?.let { overlay.openCategoryMenu(it, onHome = true) } }
 
     /** The held channel stands at [place] of [list] now, which may be far from where the cards are read. */
     fun channelMoved(list: LiveKey, channelId: Long, place: Int) {
