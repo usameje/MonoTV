@@ -46,9 +46,12 @@ class PlayerTrackPanelsTest {
         rule.onNodeWithText("Commentary").assertIsDisplayed()
         assertFocusOn("Main sound")
         press(Key.DirectionDown)
+        // The bar reads the tracks again while it is open: focus stays where it is.
+        rule.mainClock.advanceTimeBy(1_000)
         assertFocusOn("Commentary")
         press(Key.DirectionCenter)
         assertEquals(listOf(2), engine.audioPicks)
+        rule.mainClock.advanceTimeBy(1_000)
         // The list closed and the bar has focus again, now naming the new track.
         assertFocusOn("Commentary")
         press(Key.DirectionCenter)
@@ -65,6 +68,8 @@ class PlayerTrackPanelsTest {
         press(Key.DirectionDown)
         assertFocusOn("Full captions")
         press(Key.DirectionDown)
+        rule.mainClock.advanceTimeBy(1_000)
+        assertFocusOn("Signs only")
         press(Key.DirectionCenter)
         assertEquals(listOf(12), engine.subtitlePicks)
     }
@@ -164,8 +169,9 @@ private class FakeTrackEngine : PlaybackEngine {
     override fun setZoomMode(mode: ZoomMode) {}
     override fun adjustVolume(delta: Int) {}
     override fun toggleMute() {}
-    override fun audioTracks() = audio
-    override fun textTracks() = text
+    // Fresh copies, as the real engines build the lists on every call.
+    override fun audioTracks() = audio.map { it.copy() }
+    override fun textTracks() = text.map { it.copy() }
     override fun selectAudio(id: Int) {
         audioPicks += id
         audio = audio.map { it.copy(selected = it.id == id) }
