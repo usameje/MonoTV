@@ -106,6 +106,7 @@
     <string name="content_rename">重新命名</string>
     <string name="content_rename_channel">重新命名頻道</string>
     <string name="content_reorder_channel">重新排序頻道</string>
+    <string name="content_reorder_category">重新排序分類</string>
     <string name="content_hide_channel">隱藏頻道</string>
     <string name="content_hidden_note">已隱藏。重新顯示：</string>
     <string name="content_shown_again">已重新顯示</string>

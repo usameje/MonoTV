@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- **Favorite categories:** hold OK on a category in Live TV, Movies or Series to add it to the favorites. Favorite categories lead the list and carry a small heart, for each profile.
+- **Favorite categories:** hold OK on a category in Live TV, Movies or Series to add it to the favorites. Favorite categories lead the list and carry a small heart, for each profile. Favorites in Live TV shows only them and your favorite channels, the first three get a row on the Live TV home page, and in Movies and Series they come first in the row of categories. Move changes their order, from the home page too.
 
 ### Fixed
 - **Audio and subtitle panel:** Down now enters the language and track lists, for films, episodes and Live TV, and the lists follow the next episode or channel.

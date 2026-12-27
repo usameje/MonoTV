@@ -184,4 +184,20 @@ class GuideFocusTest {
         // Up from the start of the page: a pill that stands there.
         rule.runOnIdle { assertEquals(LivePill.HOME, pills.nearest(0f)) }
     }
+
+    @Test
+    fun `the list changes to the favourites and back, and the focus goes into it`() {
+        show()
+        val favourites = listOf(LiveKey.Favorites, LiveKey.Folder(7), LiveKey.Folder(20))
+        rule.runOnIdle { categories.show(25); pills.request(LivePill.FAVORITES) }
+        rule.waitForIdle()
+        rule.runOnIdle { rows = favourites; key = LiveKey.Favorites; categories.request(LiveKey.Favorites) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("row 0").assertIsFocused().assertIsSelected()
+        rule.onAllNodesWithTag("row 3").assertCountEquals(0)
+        rule.runOnIdle { rows = keys; categories.request(LivePills.guideRow(key, keys)) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("row 0").assertIsFocused()
+        rule.onAllNodes(isSelected()).assertCountEquals(0)
+    }
 }

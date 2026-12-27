@@ -203,6 +203,8 @@
     <string name="content_rename_channel">Rename channel</string>
     <!-- Translators: Context-menu option to reorder a channel in a custom list. -->
     <string name="content_reorder_channel">Reorder channel</string>
+    <!-- Translators: Row of a channel's menu on the Live TV home page, under "Move": puts the favourite category of the row the channel is in at another place among the favourites. -->
+    <string name="content_reorder_category">Reorder category</string>
     <!-- Translators: Context-menu option to hide a channel from the list. -->
     <string name="content_hide_channel">Hide channel</string>
     <!-- Translators: Short message after a channel, film, series or category was hidden. The path to the settings page that brings it back is drawn on the next line. -->

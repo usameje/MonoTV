@@ -115,6 +115,7 @@
     <string name="content_rename">নাম বদলান</string>
     <string name="content_rename_channel">চ্যানেলের নাম বদলান</string>
     <string name="content_reorder_channel">চ্যানেলের ক্রম বদলান</string>
+    <string name="content_reorder_category">বিভাগের ক্রম বদলান</string>
     <string name="content_hide_channel">চ্যানেল লুকান</string>
     <string name="content_hidden_note">লুকানো হয়েছে। আবার দেখাতে:</string>
     <string name="content_shown_again">আবার দেখানো হচ্ছে</string>

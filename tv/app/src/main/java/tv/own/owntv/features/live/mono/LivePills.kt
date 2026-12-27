@@ -10,10 +10,10 @@ internal enum class LivePill { HOME, CATEGORY, FAVORITES, RECENT, DAY, GUIDE, SE
 
 /** What the pill row shows and where its keys lead. */
 internal object LivePills {
-    /** Favourites and Recently watched stand there only while [lists] has them, the category pill not in the [guide]: its list is always open there. The day is the guide's alone. */
-    fun shown(lists: Collection<LiveKey>, guide: Boolean): List<LivePill> = LivePill.entries.filter {
+    /** Favourites and Recently watched stand there only while [lists] has them, the category pill not in the [guide]: its list is always open there, unless it shows the [favourites] alone. The day is the guide's alone. */
+    fun shown(lists: Collection<LiveKey>, guide: Boolean, favourites: Boolean = false): List<LivePill> = LivePill.entries.filter {
         when (it) {
-            LivePill.CATEGORY -> !guide
+            LivePill.CATEGORY -> !guide || favourites
             LivePill.DAY -> guide
             LivePill.FAVORITES -> LiveKey.Favorites in lists
             LivePill.RECENT -> LiveKey.History in lists

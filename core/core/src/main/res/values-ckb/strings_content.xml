@@ -115,6 +115,7 @@
     <string name="content_rename">ناوگۆڕین</string>
     <string name="content_rename_channel">ناوگۆڕینی کەناڵ</string>
     <string name="content_reorder_channel">ڕیزکردنەوەی کەناڵ</string>
+    <string name="content_reorder_category">ڕیزکردنەوەی پۆل</string>
     <string name="content_hide_channel">شاردنەوەی کەناڵ</string>
     <string name="content_hidden_note">شاردرایەوە. بۆ پیشاندانەوەی:</string>
     <string name="content_shown_again">دووبارە پیشان دەدرێتەوە</string>

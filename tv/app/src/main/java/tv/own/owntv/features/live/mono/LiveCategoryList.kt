@@ -24,25 +24,28 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.first
+import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.vod.mono.MonoPickerEntry
 import tv.own.owntv.features.vod.mono.categoryRows
-import tv.own.owntv.features.vod.mono.monoPickerItems
 import tv.own.owntv.features.vod.mono.placeAfterChange
 import tv.own.owntv.ui.shared.format.westernDigits
 
 /** The categories as the picker and the list beside the timetable show them. */
 @Composable
-internal fun rememberCategoryEntries(state: LivePageState): List<MonoPickerEntry> {
+internal fun rememberCategoryEntries(state: LivePageState, favourites: Boolean): List<MonoPickerEntry> {
     val items by state.liveVm.railItems.collectAsStateWithLifecycle()
     val counts by state.liveVm.railCounts.collectAsStateWithLifecycle()
-    return monoPickerItems(liveListOrder(items)).map { item ->
-        val label = monoCategoryLabel(item)
+    return liveListItems(items, favourites).map { item ->
+        // Under the heading Favourites the single channels have a name of their own.
+        val label = if (item.key == LiveKey.Favorites) CategoryLabel(stringResource(R.string.home_row_favorite_channels)) else monoCategoryLabel(item)
         MonoPickerEntry(item, label.name.westernDigits(), label.detail?.westernDigits(), counts[item.key])
     }
 }
@@ -106,8 +109,8 @@ internal fun categoryMove(row: Int, count: Int, move: GridMove): CategoryMove? =
 /** The picker's own list on the timetable's lines, always open beside it. Walking it changes nothing; OK opens. */
 @Composable
 internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
-    val entries = rememberCategoryEntries(state)
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
+    val entries = rememberCategoryEntries(state, state.page.scope.favourites(selectedKey))
     val focus = state.categories
     val keys = remember(entries) { entries.map { it.item.key } }
     SideEffect { focus.shown = keys }
@@ -121,7 +124,7 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
     }
     val rowHeight = LiveGuideMetrics.rowHeight()
     GuideCategoryRows(focus, modifier.onFocusChanged { focus.hasFocus = it.hasFocus }.categoryKeys(state).focusGroup()) {
-        categoryRows(entries, selectedKey, { it.hasLiveMenu }, state::open, state::categoryMenu, wrapText = false) { at ->
+        categoryRows(entries, selectedKey, { it.hasLiveMenu }, state::openBeside, state::categoryMenu, wrapText = false) { at ->
             Modifier.height(rowHeight).guideCategory(focus, keys[at], at)
         }
     }

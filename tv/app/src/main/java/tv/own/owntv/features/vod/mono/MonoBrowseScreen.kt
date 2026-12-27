@@ -470,6 +470,7 @@ private fun <T : Any> hubActions(context: MonoBrowseContext<T>, toast: (Int) -> 
             context.dialogs.pickerOpen = true
         },
         onOpenGrid = context::openGrid,
+        onLongPressCategory = { context.dialogs.contextCategory = it },
         onConsumedReturnTarget = { model.nav.setRestore(null) },
     )
 }

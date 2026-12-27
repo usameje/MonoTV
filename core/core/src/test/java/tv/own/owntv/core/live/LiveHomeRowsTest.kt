@@ -93,6 +93,19 @@ class LiveHomeRowsTest {
     }
 
     @Test
+    fun `the first three favourite categories stand before the most watched, none twice, and the page is no longer`() {
+        val folders = (1L..8L).map(LiveKey::Folder)
+        val watched = (4L..8L).flatMap { listOf(row(it * 10, it), row(it * 10 + 1, it)) }
+        val lists = Lists((folders + built).associateWith { listOf(channel(1)) }, watched = watched)
+        fun shown(vararg favourites: Long) = runBlocking {
+            LiveHomeRows(lists.dao, lists::open).of(asks(), built + folders, nowMs = 0, favourites = favourites.map(LiveKey::Folder)).first()
+        }.map { it.key }.filterIsInstance<LiveKey.Folder>().map { it.id }
+        assertEquals("their own order, and the fourth waits", listOf(5L, 2L, 1L, 4L), shown(5, 2, 1, 3))
+        assertEquals(listOf(6L, 4L, 5L, 7L), shown(6))
+        assertEquals(listOf(4L, 5L, 6L, 7L), shown())
+    }
+
+    @Test
     fun `an empty row is left out, and a list the user hid`() {
         val lists = Lists(mapOf(LiveKey.History to listOf(channel(1))))
         assertEquals(listOf(LiveKey.History), rows(lists, built).map { it.key })

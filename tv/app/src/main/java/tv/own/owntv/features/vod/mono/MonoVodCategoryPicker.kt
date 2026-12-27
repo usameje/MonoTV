@@ -81,6 +81,7 @@ internal fun MonoVodCategoryPicker(
     menuOpen: Boolean = false,
     /** Which categories have a menu to hold OK for. */
     hasMenu: (LiveRailItem) -> Boolean = { it.canBeManaged },
+    title: String = stringResource(R.string.browse_all_categories),
 ) {
     val hints = remember { MonoHintState() }
     var query by remember { mutableStateOf("") }
@@ -110,7 +111,7 @@ internal fun MonoVodCategoryPicker(
     }
 
     MonoSidePanelHost(
-        title = stringResource(if (typing == null) R.string.browse_all_categories else R.string.browse_filter_categories_hint).trimEnd('…'),
+        title = if (typing == null) title else stringResource(R.string.browse_filter_categories_hint).trimEnd('…'),
         count = filtered.size,
         scrollable = false,
         edge = MonoPanelEdge.START,

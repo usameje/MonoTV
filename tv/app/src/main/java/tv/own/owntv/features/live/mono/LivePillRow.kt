@@ -47,7 +47,7 @@ private val QUERY_MAX_WIDTH = 200.dp
 
 /**
  * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker, or on Home the
- * guide when that is the view used last; not in the guide), Favourites and Recently watched, at the end the day (in the guide),
+ * guide when that is the view used last; in the guide it stands only beside the favourites and leads back to every category), Favourites and Recently watched, at the end the day (in the guide),
  * the switch between the two views and `Search`. The pill of what is on show is marked, wherever focus is.
  */
 @Composable
@@ -56,8 +56,10 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
     val items by state.liveVm.railItems.collectAsStateWithLifecycle()
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     val query = state.page.search.query.takeIf { state.atSearch }.orEmpty()
-    val shown = remember(items, state.guide) { LivePills.shown(items.map { it.key }, state.guide) }
-    val marked = if (state.atList) LivePills.of(selectedKey) else state.ownPill
+    // The cards have no list beside them: there the category pill names what is on show.
+    val favourites = state.guide && state.page.scope.favourites(selectedKey)
+    val shown = remember(items, state.guide, favourites) { LivePills.shown(items.map { it.key }, state.guide, favourites) }
+    val marked = if (favourites) LivePill.FAVORITES else if (state.atList) LivePills.of(selectedKey) else state.ownPill
     ShownPillsEffect(state.pills, shown)
     Row(
         modifier
@@ -128,7 +130,7 @@ private fun CategoryPill(state: LivePageState, marked: Boolean, modifier: Modifi
         badge = category.detail,
         icon = OwnTVIcon.LIST,
         // It opens nothing over the page when it leads to the guide.
-        trailingIcon = OwnTVIcon.CHEVRON_DOWN.takeUnless { state.categoriesInGuide },
+        trailingIcon = OwnTVIcon.CHEVRON_DOWN.takeUnless { state.guide || state.categoriesInGuide },
         // How many channels a closed category holds is the lock's business.
         count = count.takeIf { marked && !sealed && it > 0 },
         onClick = { state.press(LivePill.CATEGORY) },

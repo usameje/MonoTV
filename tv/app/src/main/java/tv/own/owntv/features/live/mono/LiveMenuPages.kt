@@ -12,7 +12,7 @@ internal enum class LiveMenuRow {
     WATCH, WATCH_FROM_START, REMIND, FAVORITE, DETAILS,
     RECORD, STOP_RECORDING, RECORD_NOW, SCHEDULE,
     CATCHUP_JUMP,
-    MOVE, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY,
+    MOVE, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY, MOVE_CATEGORY,
     RENAME,
     FIX_GUIDE, MATCH_GUIDE, TIME_OFFSET,
     REMOVE_RECENT, HIDE,
@@ -38,6 +38,8 @@ internal data class LiveMenuFacts(
     val canMove: Boolean = false,
     /** Held in one of the user's own categories. */
     val inOwnCategory: Boolean = false,
+    /** Held in the row of a favourite category on Home: the category can be moved from here. */
+    val inFavouriteRow: Boolean = false,
 )
 
 /** The provider's categories, the user's own and Favourites; the other lists are worked out and cannot be put in order. */
@@ -66,6 +68,7 @@ internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<PanelRow<LiveMenuRo
         LiveMenuRow.CHANGE_PLACE.takeIf { facts.canMove },
         LiveMenuRow.MOVE_TO_CATEGORY.takeIf { facts.canMove },
         LiveMenuRow.REMOVE_FROM_CATEGORY.takeIf { facts.inOwnCategory },
+        LiveMenuRow.MOVE_CATEGORY.takeIf { facts.inFavouriteRow },
     )
     val watching = listOfNotNull(PanelRow(LiveMenuRow.CATCHUP_JUMP).takeIf { facts.catchup }, record.takeIf { facts.inRecent })
     val setUp = listOfNotNull(

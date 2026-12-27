@@ -32,6 +32,10 @@ internal class MonoLiveOverlayState {
     var optionsList: LiveKey? = null
         private set
 
+    /** The favourite category whose row on Home [optionsFor] was held in. */
+    var optionsFavouriteRow: LiveKey? = null
+        private set
+
     /** [optionsFor] was held in Recently watched: in Home's row, among the cards or in the guide. */
     val optionsInRecent: Boolean get() = optionsList == LiveKey.History
 
@@ -56,15 +60,20 @@ internal class MonoLiveOverlayState {
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
 
-    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?) {
+    /** The picker shows the favourites alone. */
+    var pickerFavourites by mutableStateOf(false)
+        private set
+
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?, favouriteRow: Boolean = false) {
         optionsList = list
+        optionsFavouriteRow = list.takeIf { favouriteRow }
         optionsFor = channel to programme
     }
 
     /** Chosen in the picker with OK, and opened once the panel is gone. */
     private var picked: LiveRailItem? = null
 
-    fun openPicker() { picked = null; pickerOpen = true }
+    fun openPicker(favourites: Boolean = false) { picked = null; pickerFavourites = favourites; pickerOpen = true }
 
     /** OK in the picker. Back only closes it, and nothing is picked. */
     fun pick(item: LiveRailItem) { picked = item; pickerOpen = false }

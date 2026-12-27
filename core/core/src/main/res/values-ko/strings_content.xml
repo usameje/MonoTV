@@ -106,6 +106,7 @@
     <string name="content_rename">이름 변경</string>
     <string name="content_rename_channel">채널 이름 변경</string>
     <string name="content_reorder_channel">채널 순서 변경</string>
+    <string name="content_reorder_category">카테고리 순서 변경</string>
     <string name="content_hide_channel">채널 숨기기</string>
     <string name="content_hidden_note">숨겼습니다. 다시 표시:</string>
     <string name="content_shown_again">다시 표시합니다</string>

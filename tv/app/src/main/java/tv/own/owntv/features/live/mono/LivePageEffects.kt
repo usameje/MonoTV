@@ -228,7 +228,7 @@ private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
         when (origin) {
             ModalOrigin.PILL -> if (state.overlay.dayPicked) state.enterCards() else state.toPill(state.pills.last)
             // Only now is the panel's window gone, so nothing takes the focus back from the list.
-            ModalOrigin.PICKER -> state.overlay.takePicked()?.let(state::open) ?: state.pickerCancelled()
+            ModalOrigin.PICKER -> state.overlay.takePicked()?.let { state.open(it, state.overlay.pickerFavourites) } ?: state.pickerCancelled()
             ModalOrigin.CATEGORIES -> state.toCategories(state.categories.last)
             ModalOrigin.LIST -> state.enter(GridTarget.of(state.page.memory.at(state.key)))
             ModalOrigin.SEARCH -> state.searchClosed()

@@ -75,7 +75,7 @@ class LiveMenuPagesTest {
     @Test
     fun theRowsThatChangeAListAskFirst() {
         val keys = LiveMenuRow.entries.mapNotNull { row -> row.changeKey?.let { row to it } }.toMap()
-        assertEquals(setOf(RENAME, HIDE, REMOVE_RECENT, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY), keys.keys)
+        assertEquals(setOf(RENAME, HIDE, REMOVE_RECENT, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY, MOVE_CATEGORY), keys.keys)
         assertEquals(GUARDED_MENU_ACTIONS, keys.values.toSet())
     }
 
@@ -100,6 +100,19 @@ class LiveMenuPagesTest {
             assertEquals(bit(5), STOP_RECORDING in all)
             assertEquals(!bit(5), all.containsAll(listOf(RECORD_NOW, SCHEDULE)))
         }
+    }
+
+    @Test
+    fun aFavouriteCategorysRowOnHome_movesTheCategoryToo() {
+        val facts = LiveMenuFacts(LiveMenuTime.NONE, hasProgramme = false, canMove = true)
+        assertFalse(MOVE_CATEGORY in liveMenuPages(facts).all())
+        assertTrue(MOVE_CATEGORY in liveMenuPages(facts.copy(inFavouriteRow = true)).all())
+        val overlay = MonoLiveOverlayState()
+        val channel = ChannelEntity(id = 1, sourceId = 1, remoteId = "1", name = "One", streamUrl = "")
+        overlay.openOptions(channel, null, LiveKey.Folder(1), favouriteRow = true)
+        assertEquals(LiveKey.Folder(1), overlay.optionsFavouriteRow)
+        overlay.openOptions(channel, null, LiveKey.Folder(2))
+        assertEquals("nothing of the row before", null, overlay.optionsFavouriteRow)
     }
 
     @Test

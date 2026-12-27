@@ -61,6 +61,7 @@ class SeeAll(
     val height: Dp,
     val onClick: () -> Unit,
     val count: Int? = null,
+    val onLongClick: (() -> Unit)? = null,
 )
 
 /**
@@ -225,6 +226,7 @@ internal fun SeeAllCard(seeAll: SeeAll, modifier: Modifier) {
         width = seeAll.width,
         artworkHeight = seeAll.height,
         modifier = modifier,
+        onLongClick = seeAll.onLongClick,
     ) {
         Column(
             Modifier.fillMaxSize().padding(spacing.sm),

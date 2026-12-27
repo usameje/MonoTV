@@ -29,6 +29,7 @@ class LivePillsTest {
         val lists = listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History)
         assertEquals(listOf(LivePill.HOME, LivePill.FAVORITES, LivePill.RECENT, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
         assertEquals(listOf(LivePill.HOME, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = true))
+        assertTrue("beside the favourites, the way back to every category", LivePill.CATEGORY in LivePills.shown(listOf(LiveKey.All, LiveKey.Favorites), guide = true, favourites = true))
     }
 
     @Test

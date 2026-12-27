@@ -36,7 +36,11 @@ internal fun LiveCategoryMenus(
     val move by liveVm.categoryMoveState.collectAsStateWithLifecycle()
     SideEffect { overlay.categoryListShown = move != null }
     // The menu stays until the move list is loaded, and is gone in the frame that opens.
-    LaunchedEffect(move != null) { if (move != null) overlay.categoryMenuFor = null }
+    LaunchedEffect(move != null) {
+        if (move == null) return@LaunchedEffect
+        overlay.categoryMenuFor = null
+        overlay.optionsFor = null
+    }
     val hide = { key: LiveKey -> liveVm.hideCategory(key); onHidden() }
     overlay.categoryMenuFor?.takeIf { move == null }?.let { LiveCategoryMenu(it, liveVm, lockVm, overlay, sortMode, hide) }
     move?.let { shown ->

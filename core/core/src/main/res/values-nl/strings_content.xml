@@ -115,6 +115,7 @@
     <string name="content_rename">Naam wijzigen</string>
     <string name="content_rename_channel">Naam van zender wijzigen</string>
     <string name="content_reorder_channel">Zender opnieuw ordenen</string>
+    <string name="content_reorder_category">Categorie opnieuw ordenen</string>
     <string name="content_hide_channel">Zender verbergen</string>
     <string name="content_hidden_note">Verborgen. Weer tonen:</string>
     <string name="content_shown_again">Weer zichtbaar</string>
