@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - **Audio and subtitle panel:** Down now enters the language and track lists, for films, episodes and Live TV, and the lists follow the next episode or channel.
+- **Guide button in the player:** opens the guide on the channel that was playing, instead of the page the channel was started from.
 - **Up/Down in Live TV:** follows the choice in the player button settings again.
 - **Similar series:** no longer show the title and picture of a film that shares the same TMDB number.
 - **Related titles:** cards ask for their missing pictures and ratings once they are on screen.
