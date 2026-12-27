@@ -67,6 +67,7 @@ import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoFavouriteMark
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.shared.components.MonoProgressBar
@@ -276,7 +277,6 @@ private fun MonoOverlayChannelRow(
     }
     val titleColor = if (focused) colors.onFocus else colors.onBackground
     val mutedColor = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
-    val accentColor = if (focused) colors.onFocus else colors.accent
 
     Row(
         modifier
@@ -331,7 +331,7 @@ private fun MonoOverlayChannelRow(
             }
         }
         if (isFavorite) {
-            OwnTVIcon(OwnTVIcon.FAVORITE, accentColor, Modifier.size(11.dp), filled = true)
+            MonoFavouriteMark(onFocusFill = focused)
         }
         if (!trailingLabel.isNullOrBlank()) {
             MonoText(

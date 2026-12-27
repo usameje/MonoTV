@@ -37,7 +37,7 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.live.ChannelQualityBadge
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.components.ChannelLogoTile
-import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoFavouriteMark
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.components.mono.MonoHint
@@ -193,7 +193,7 @@ private fun BoxScope.CardMarks(qualityKey: String?, favorite: Boolean) {
     if (favorite) {
         // As tall as the badge, so the two stand on one line.
         Box(Modifier.align(Alignment.TopStart).padding(edge).height(ratingLineHeight()), contentAlignment = Alignment.Center) {
-            OwnTVIcon(OwnTVIcon.FAVORITE, MonoThemeTokens.colors.accent, Modifier.size(14.dp), filled = true)
+            MonoFavouriteMark()
         }
     }
     ChannelQualityBadge(qualityKey, Modifier.align(Alignment.TopEnd).padding(edge))

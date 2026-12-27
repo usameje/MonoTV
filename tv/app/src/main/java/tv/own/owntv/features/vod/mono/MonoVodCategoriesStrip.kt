@@ -39,6 +39,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.home.ContinueRowFocus
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoFavouriteMark
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
 import tv.own.owntv.ui.shared.components.MonoCountBadge
@@ -150,7 +151,8 @@ internal fun MonoVodCategoriesStrip(
                     CategoryQuickTile(
                         label = category.name,
                         badge = category.detail,
-                        icon = if (item.favourite) OwnTVIcon.FAVORITE else item.icon,
+                        icon = item.icon,
+                        favourite = item.favourite,
                         count = count,
                         onClick = { onOpenCategory(item.key, cardKey) },
                         onLongClick = if (item.canBeManaged) ({ onLongPressCategory(item) }) else null,
@@ -172,6 +174,7 @@ private fun CategoryQuickTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     badge: String? = null,
+    favourite: Boolean = false,
     onLongClick: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
@@ -189,7 +192,8 @@ private fun CategoryQuickTile(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) OwnTVIcon(icon, fg, Modifier.size(16.dp))
+        if (favourite) MonoFavouriteMark(onFocusFill = focused)
+        else if (icon != null) OwnTVIcon(icon, fg, Modifier.size(16.dp))
         MonoText(
             text = label,
             style = MonoThemeTokens.typography.button.copy(

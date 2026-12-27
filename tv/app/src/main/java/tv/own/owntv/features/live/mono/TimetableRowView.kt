@@ -35,6 +35,7 @@ import tv.own.owntv.features.live.ChannelQualityRoom
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoFavouriteMark
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -131,7 +132,7 @@ internal fun ChannelCell(channel: ChannelEntity?, focused: Boolean, favorite: Bo
             maxLines = 2,
             modifier = Modifier.weight(1f),
         )
-        if (favorite) OwnTVIcon(OwnTVIcon.FAVORITE, colors.accent, Modifier.size(14.dp), filled = true)
+        if (favorite) MonoFavouriteMark()
         ChannelQualityRoom(shown.qualityKey, Alignment.CenterEnd)
     }
 }

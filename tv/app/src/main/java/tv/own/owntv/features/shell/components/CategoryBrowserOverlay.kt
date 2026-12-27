@@ -60,6 +60,7 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.mono.monoCategoryLabel
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoFavouriteMark
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -258,7 +259,7 @@ private fun MonoOverlayCategoryRow(
             onFocusFill = focused,
         )
         if (favourite) {
-            OwnTVIcon(OwnTVIcon.FAVORITE, sub, Modifier.size(11.dp))
+            MonoFavouriteMark(onFocusFill = focused)
         }
         if (locked) {
             OwnTVIcon(OwnTVIcon.LOCK, sub, Modifier.size(11.dp))

@@ -179,11 +179,11 @@ fun MonoSidePanelItem(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        OwnTVIcon(OwnTVIcon.FAVORITE, tint, Modifier.size(16.dp))
+                        MonoFavouriteMark()
                         OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp))
                     }
                 } else {
-                    OwnTVIcon(if (favourite) OwnTVIcon.FAVORITE else OwnTVIcon.LOCK, tint, Modifier.size(16.dp))
+                    if (favourite) MonoFavouriteMark() else OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp))
                 }
             })
             opens -> ({ tint: Color -> OpensArrow(tint) })
