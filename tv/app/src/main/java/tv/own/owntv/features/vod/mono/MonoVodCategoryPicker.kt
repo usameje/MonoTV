@@ -275,6 +275,7 @@ internal fun LazyListScope.categoryRows(
         // How many titles a closed category holds is the lock's business.
         count = entry.count.takeUnless { item.sealed },
         locked = item.locked,
+        favourite = item.favourite,
         lit = item.key == selectedKey,
         onClick = { onSelect(item) },
         onLongClick = { onLongPress(item) },

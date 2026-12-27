@@ -72,6 +72,19 @@ class CustomizationJsonTest {
     }
 
     @Test
+    fun `favourite categories survive a save and load`() {
+        val c = SectionCustomizations(
+            hiddenCategories = setOf("1:news"),
+            favouriteCategories = setOf("1:sport", "custom:abc"),
+        )
+        val json = JSONObject(CustomizationJson.serialize(c))
+        assertTrue(json.has("favCats"))
+        val back = CustomizationJson.parse(json.toString())
+        assertEquals(setOf("1:sport", "custom:abc"), back.favouriteCategories)
+        assertEquals(setOf("1:news"), back.hiddenCategories)
+    }
+
+    @Test
     fun `with no locks here the incoming section is written as it is`() {
         val incoming = CustomizationJson.serialize(SectionCustomizations(lockedCategories = setOf("1:adult")))
         assertEquals(incoming, CustomizationJson.keepingLocks(null, incoming))

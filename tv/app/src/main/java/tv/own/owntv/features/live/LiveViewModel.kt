@@ -767,7 +767,7 @@ class LiveViewModel(
                     LiveRailItem(
                         key = e.categoryId?.let { LiveKey.Folder(it) } ?: LiveKey.Custom(e.customId!!),
                         title = e.displayName, locked = e.locked, sealed = e.sealed,
-                        providerName = playlistOf(e), label = labels[i],
+                        favourite = e.favourite, providerName = playlistOf(e), label = labels[i],
                     )
                 })
             }
@@ -892,6 +892,13 @@ class LiveViewModel(
         }
     }
 
+    /** Pin a category to the top of the list, or take it back out. */
+    fun setCategoryFavourite(key: LiveKey, favourite: Boolean) {
+        viewModelScope.launch {
+            categoryEditor.setFavourite(currentProfileId() ?: return@launch, MediaType.LIVE, key, favourite)
+        }
+    }
+
     /** The content_order / movedFromOrigin context behind a rail key, or null for All / Favorites / History. */
     private fun categoryContextKey(key: LiveKey): String? = when (key) {
         is LiveKey.Folder -> folderContextKeys.value[key.id]
@@ -936,10 +943,7 @@ class LiveViewModel(
     }
 
     fun moveCategory(from: Int, to: Int) {
-        val s = _categoryMoveState.value ?: return
-        if (from !in s.rows.indices || to !in s.rows.indices || from == to) return
-        val rows = s.rows.toMutableList().apply { add(to, removeAt(from)) }
-        _categoryMoveState.value = s.copy(rows = rows, activeIndex = to, targetKey = rows[to].key, carried = s.carried + s.rows[from].key)
+        _categoryMoveState.value = _categoryMoveState.value?.shifted(from, to) ?: return
     }
 
     fun commitCategoryMove() {

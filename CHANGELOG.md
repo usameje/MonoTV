@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Favorite categories:** hold OK on a category in Live TV, Movies or Series to add it to the favorites. Favorite categories lead the list and carry a small heart, for each profile.
+
 ### Fixed
 - **Audio and subtitle panel:** Down now enters the language and track lists, for films, episodes and Live TV, and the lists follow the next episode or channel.
 - **Guide button in the player:** opens the guide on the channel that was playing, instead of the page the channel was started from.

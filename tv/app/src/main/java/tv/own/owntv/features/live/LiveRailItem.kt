@@ -19,4 +19,6 @@ data class LiveRailItem(
     val sealed: Boolean = false,
     /** The name to show, told apart from any equal one; null for the built-in lists. */
     val label: CategoryLabel? = null,
+    /** Pinned to the top of the category list. */
+    val favourite: Boolean = false,
 )

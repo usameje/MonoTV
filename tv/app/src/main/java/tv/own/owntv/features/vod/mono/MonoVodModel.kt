@@ -155,6 +155,7 @@ internal interface MonoVodModel<T : Any> {
 
     suspend fun categoryRestorePlan(key: LiveKey): CategoryRestorePlan
     fun hideCategory(key: LiveKey)
+    fun setCategoryFavourite(key: LiveKey, favourite: Boolean)
     fun enterCategoryMoveMode(key: LiveKey)
     fun restoreCategory(key: LiveKey)
     fun moveCategory(from: Int, to: Int)

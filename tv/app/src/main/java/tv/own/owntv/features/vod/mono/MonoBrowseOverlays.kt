@@ -260,6 +260,7 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>, toast:
             badge = label.detail,
             restorePlan = model::categoryRestorePlan,
             onHide = hide,
+            onFavourite = model::setCategoryFavourite,
             onMove = model::enterCategoryMoveMode,
             onRestore = model::restoreCategory,
             onToggleLock = { lockVm.toggleLock(model.mediaType, it) },

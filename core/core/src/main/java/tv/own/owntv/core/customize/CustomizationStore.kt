@@ -145,6 +145,8 @@ data class SectionCustomizations(
      *  on the rail with a lock; see [CategoryLockView] for what they hide until the PIN opens them.
      *  The lock follows the key, so a renamed or re-added provider group comes back unlocked. */
     val lockedCategories: Set<String> = emptySet(),
+    /** Favourite categories (stable keys, custom ids included); they lead the category list. */
+    val favouriteCategories: Set<String> = emptySet(),
     /** Derived, never stored: the locked categories the PIN has not opened this session, hidden or
      *  not. [CategoryLockView] folds them into [hiddenCategories]. */
     val sealedCategories: Set<String> = emptySet(),
@@ -171,7 +173,7 @@ data class SectionCustomizations(
         get() = hiddenCategories.isEmpty() && hiddenItems.isEmpty() && categoryNames.isEmpty() &&
             itemNames.isEmpty() && categoryPositions.isEmpty() && epgMatches.isEmpty() &&
             epgShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty() &&
-            lockedCategories.isEmpty()
+            lockedCategories.isEmpty() && favouriteCategories.isEmpty()
 }
 
 /**
@@ -224,6 +226,12 @@ class CustomizationStore(private val context: Context, private val locks: Catego
     suspend fun setCategoryLocked(profileId: Long, type: MediaType, catKey: String, locked: Boolean) =
         update(profileId, type) {
             it.copy(lockedCategories = if (locked) it.lockedCategories + catKey else it.lockedCategories - catKey)
+        }
+
+    /** Favourite categories lead the category list ([favouritesFirst]). */
+    suspend fun setCategoryFavourite(profileId: Long, type: MediaType, catKey: String, favourite: Boolean) =
+        update(profileId, type) {
+            it.copy(favouriteCategories = if (favourite) it.favouriteCategories + catKey else it.favouriteCategories - catKey)
         }
 
     /** Drops every category lock of the profile, in every section — removing the PIN does this. */
@@ -334,6 +342,7 @@ class CustomizationStore(private val context: Context, private val locks: Catego
                 customCategories = it.customCategories.filterNot { c -> c.id == id },
                 hiddenCategories = it.hiddenCategories - id,
                 lockedCategories = it.lockedCategories - id,
+                favouriteCategories = it.favouriteCategories - id,
                 categoryNames = it.categoryNames - id,
                 categoryPositions = it.categoryPositions - id,
                 movedFromOrigin = it.movedFromOrigin - restoreOriginItemKeys,
@@ -397,6 +406,7 @@ data class CustomizedCategory(
     /** Behind the Customize PIN; [sealed] while this session has not opened it (see [withLocks]). */
     val locked: Boolean = false,
     val sealed: Boolean = false,
+    val favourite: Boolean = false,
 )
 
 /**
@@ -427,6 +437,7 @@ fun List<CategoryEntity>.applyCustomizationsWithCustoms(
             customId = cc.id,
             locked = cc.id in c.lockedCategories,
             sealed = cc.id in c.sealedCategories,
+            favourite = cc.id in c.favouriteCategories,
         )
     } + visibleCats.map { cat ->
         val key = CustomizeKeys.category(cat)
@@ -436,6 +447,7 @@ fun List<CategoryEntity>.applyCustomizationsWithCustoms(
             categoryId = cat.id,
             locked = key in c.lockedCategories,
             sealed = key in c.sealedCategories,
+            favourite = key in c.favouriteCategories,
         )
     }
     val (pinned, rest) = entries.partition { it.key in c.categoryPositions }

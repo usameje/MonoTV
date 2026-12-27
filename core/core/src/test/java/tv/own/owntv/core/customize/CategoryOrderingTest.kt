@@ -120,4 +120,86 @@ class CategoryOrderingTest {
         assertEquals(listOf("News", "Adult", "Movies", "Sports"), bottom.items)
         assertEquals(3, bottom.activeIndex)
     }
+
+    @Test
+    fun `favourites lead and both groups keep their order, also A-Z`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        assertEquals(
+            listOf("News", "Movies", "Sports", "Adult"),
+            cats.railCategories(c, kids = false).map { it.displayName },
+        )
+        assertEquals(
+            listOf("Movies", "News", "Adult", "Sports"),
+            cats.railCategories(c, kids = false, alphabetical = true).map { it.displayName },
+        )
+    }
+
+    @Test
+    fun `a move stays in its group, stepped and shifted`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(1), keyOf(4)))
+        val stored = cats.categoriesInOrder(c, kids = false)
+        val movies = CategoryMove.begin(stored, keyOf(4))!!
+        assertEquals(listOf("Sports", "Movies", "News", "Adult"), movies.items)
+        assertNull(movies.moved(MoveKind.DOWN))
+        val up = movies.moved(MoveKind.UP)!!
+        assertEquals(listOf("Movies", "Sports", "News", "Adult"), up.items)
+        assertEquals(0, up.activeIndex)
+        assertNull(up.moved(MoveKind.UP))
+
+        val news = CategoryMove.begin(stored, keyOf(2))!!
+        assertNull(news.moved(MoveKind.UP))
+        val bottom = news.moved(MoveKind.BOTTOM)!!
+        assertEquals(listOf("Sports", "Movies", "Adult", "News"), bottom.items)
+        assertEquals(3, bottom.activeIndex)
+
+        assertNull(movies.shifted(1, 2))
+        assertNull(movies.shifted(1, 4))
+        assertNull(movies.shifted(-1, 0))
+        assertNull(movies.shifted(1, 1))
+        val shifted = movies.shifted(1, 0)!!
+        assertEquals(listOf("Movies", "Sports", "News", "Adult"), shifted.items)
+        assertEquals(0, shifted.activeIndex)
+        assertEquals(keyOf(4), shifted.targetKey)
+        assertEquals(setOf(keyOf(4)), shifted.carried)
+        val restShifted = news.shifted(2, 3)!!
+        assertEquals(listOf("Sports", "Movies", "Adult", "News"), restShifted.items)
+        assertEquals(3, restShifted.activeIndex)
+        assertEquals(keyOf(2), restShifted.targetKey)
+    }
+
+    @Test
+    fun `committing a move of a non-favourite or a favourite reproduces the rail`() {
+        val base = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        val stored = cats.categoriesInOrder(base, kids = false)
+        val nonFavourite = CategoryMove.begin(stored, keyOf(3))!!.moved(MoveKind.UP)!!
+        val afterNonFavourite = base.copy(
+            categoryPositions = pinnedAfterMove(nonFavourite.keys, emptySet(), nonFavourite.carried),
+        )
+        assertEquals(
+            nonFavourite.items,
+            cats.railCategories(afterNonFavourite, kids = false).map { it.displayName },
+        )
+        val favourite = CategoryMove.begin(stored, keyOf(4))!!.moved(MoveKind.UP)!!
+        val afterFavourite = base.copy(
+            categoryPositions = pinnedAfterMove(favourite.keys, emptySet(), favourite.carried),
+        )
+        assertEquals(
+            favourite.items,
+            cats.railCategories(afterFavourite, kids = false).map { it.displayName },
+        )
+    }
+
+    @Test
+    fun `removing the mark puts the category back where it stood`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        val stored = cats.categoriesInOrder(c, kids = false)
+        val move = CategoryMove.begin(stored, keyOf(4))!!.moved(MoveKind.UP)!!
+        assertEquals(listOf(keyOf(1), keyOf(4), keyOf(2), keyOf(3)), move.keys)
+        val committed = c.copy(categoryPositions = pinnedAfterMove(move.keys, emptySet(), move.carried))
+        val unmarked = committed.copy(favouriteCategories = emptySet())
+        assertEquals(
+            listOf("Sports", "Movies", "News", "Adult"),
+            cats.railCategories(unmarked, kids = false).map { it.displayName },
+        )
+    }
 }

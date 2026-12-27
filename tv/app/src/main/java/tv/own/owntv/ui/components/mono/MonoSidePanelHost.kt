@@ -1,9 +1,11 @@
 package tv.own.owntv.ui.components.mono
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -139,6 +141,7 @@ fun MonoSidePanelItem(
     enabled: Boolean = true,
     danger: Boolean = false,
     locked: Boolean = false,
+    favourite: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     /** A long [text] takes a second line before it is cut. */
     wrapText: Boolean = false,
@@ -170,7 +173,19 @@ fun MonoSidePanelItem(
         label = label,
         leading = leadingContent ?: icon?.let { { tint: Color, _: Boolean -> OwnTVIcon(it, tint, Modifier.size(18.dp), filled = iconFilled) } },
         trailing = when {
-            locked -> ({ tint: Color -> OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp)) })
+            locked || favourite -> ({ tint: Color ->
+                if (locked && favourite) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        OwnTVIcon(OwnTVIcon.FAVORITE, tint, Modifier.size(16.dp))
+                        OwnTVIcon(OwnTVIcon.LOCK, tint, Modifier.size(16.dp))
+                    }
+                } else {
+                    OwnTVIcon(if (favourite) OwnTVIcon.FAVORITE else OwnTVIcon.LOCK, tint, Modifier.size(16.dp))
+                }
+            })
             opens -> ({ tint: Color -> OpensArrow(tint) })
             else -> null
         },

@@ -91,6 +91,8 @@ private fun LiveCategoryMenu(
         // A built-in list is in the menu for its order alone.
         locked = item.locked.takeIf { item.canBeManaged },
         onToggleLock = { lockVm.toggleLock(MediaType.LIVE, item.key); close() },
+        favourite = item.favourite.takeIf { item.canBeManaged && !item.sealed },
+        onToggleFavourite = { liveVm.setCategoryFavourite(item.key, !item.favourite); close() },
         sortValue = stringResource(
             if (sortMode == SettingsRepository.SortMode.ALPHA) R.string.content_epg_sort_alpha else R.string.content_epg_sort_provider,
         ),
