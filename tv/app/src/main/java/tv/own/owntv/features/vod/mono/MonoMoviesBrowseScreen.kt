@@ -149,7 +149,8 @@ private class MovieBrowseModel(
     override val seasonCounts = kotlinx.coroutines.flow.MutableStateFlow(emptyMap<Long, Int>())
     override fun requestSeasonCounts(ids: List<Long>) = Unit
     override fun providerBackdrop(item: MovieEntity) = item.backdropUrl
-    override suspend fun noteTrailer(item: MovieEntity) = hub.noteMovieTrailer(item.id, hub.movieDetailCache(item)?.trailerKey)
+    override suspend fun noteTrailer(item: MovieEntity) =
+        hub.noteMovieTrailer(item.id, hub.movieDetailCache(item)?.trailerKey ?: hub.movieFacts.facts.value[item.id]?.trailerKey)
 
     override fun createCustomCategory(name: String) = vm.createCustomCategory(name)
     override fun moveToCategory(item: MovieEntity, originKey: String, targetId: String, keepInOrigin: Boolean) =

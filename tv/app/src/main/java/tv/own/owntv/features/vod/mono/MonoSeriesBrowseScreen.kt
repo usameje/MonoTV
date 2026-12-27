@@ -108,7 +108,8 @@ private class SeriesBrowseModel(
     override fun requestSeasonCounts(ids: List<Long>) = hub.seasonCounts.request(ids)
     override fun focusFacts(item: SeriesEntity) = hub.seriesFacts.requestFocused(item)
     override fun providerBackdrop(item: SeriesEntity) = item.backdropUrl
-    override suspend fun noteTrailer(item: SeriesEntity) = hub.noteSeriesTrailer(item.id, hub.seriesDetailCache(item)?.trailerKey)
+    override suspend fun noteTrailer(item: SeriesEntity) =
+        hub.noteSeriesTrailer(item.id, hub.seriesDetailCache(item)?.trailerKey ?: hub.seriesFacts.facts.value[item.id]?.trailerKey)
 
     override fun createCustomCategory(name: String) = vm.createCustomCategory(name)
     override fun moveToCategory(item: SeriesEntity, originKey: String, targetId: String, keepInOrigin: Boolean) =
