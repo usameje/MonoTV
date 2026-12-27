@@ -88,7 +88,7 @@ private fun HomeAskedEffect(state: LivePageState) {
     LaunchedEffect(state) { snapshotFlow { state.page.homeAsked }.drop(1).collect { state.homeFromTabs() } }
 }
 
-/** Down from the tabs lands on the category pill, or on that of Home or the search when they are on show; in the guide on that of the list, else on Home. */
+/** Down from the tabs lands on the category pill, or on that of the list or page on show when it has one of its own. */
 @Composable
 private fun EntryHookEffect(state: LivePageState) {
     val register = state.calls.onEntryHook

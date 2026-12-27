@@ -7,7 +7,6 @@ import kotlinx.coroutines.withContext
 import tv.own.owntv.core.CorePerf
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.EpgDao
-import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -96,10 +95,10 @@ class LiveEpgReader(
      * Whether a channel's provider can fill its row: it has a short guide, and did not just answer with nothing.
      * Asks no provider; the playlists are read once for all channels. One whose guide is left out has none to give.
      */
-    suspend fun shortGuideMayFill(): (LiveRow) -> Boolean {
+    suspend fun shortGuideMayFill(): (ChannelEntity) -> Boolean {
         val types = withContext(Dispatchers.IO) { sourceDao.getAllOnce().associate { it.id to it.type } } - guideFilter.hidden()
         val now = System.currentTimeMillis()
-        return { row -> hasShortGuide(types[row.sourceId], row.remoteId) && !shortGuides.saidNothing(row.id, now) }
+        return { channel -> hasShortGuide(types[channel.sourceId], channel.remoteId) && !shortGuides.saidNothing(channel.id, now) }
     }
 
     /** Drop every cached now/next — the global guide offset moved, so all of them are stale. */

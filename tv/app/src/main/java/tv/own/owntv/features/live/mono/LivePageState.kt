@@ -143,7 +143,7 @@ internal class LivePageState(
     val homeExits = LiveStateExits(above = { toPill(pills.nearest(home.share())) }, start = { toPill() })
 
     /** The pill of what is on show, where Back and the way to the start lead. */
-    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else if (inFavourites) LivePill.FAVORITES else if (guide) LivePills.inGuide(key) else LivePill.CATEGORY
+    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else if (inFavourites) LivePill.FAVORITES else LivePills.of(key)
 
     /** The category list beside the timetable shows the favourites alone. */
     private val inFavourites: Boolean get() = guide && page.scope.favourites(key)
@@ -153,7 +153,7 @@ internal class LivePageState(
 
     /** From a message's button: in the guide the category list stands beside it. */
     val messageExits = LiveStateExits(
-        above = { toPill(if (guide) pills.nearest(LiveGuideMetrics.timetableShare(0.5f, paneWidth)) else ownPill) },
+        above = { toPill(if (guide) pills.nearest(LiveGuideMetrics.timetableShare(paneWidth)) else ownPill) },
         start = { if (guide && content != LiveContent.NO_PLAYLIST) toCategories() else toPill() },
     )
 
@@ -286,15 +286,19 @@ internal class LivePageState(
     /** `Categories` on Home opens the guide, whose category list is always open, and not the picker. */
     val categoriesInGuide: Boolean get() = LivePills.categoriesInGuide(atHome, page.view.guide)
 
-    /** From Home or the favourites to the guide's category list, on the row of the list chosen last, else on the first. */
+    /** From Home or another list to the guide's category list, on the row of the category chosen last. After Favourites or Recently watched the first one opens, so that the channels are those of a category in the list. */
     private fun openGuideCategories() {
-        val rows = if (liveVm.noPlaylist.value) emptyList() else liveListItems(liveVm.railItems.value, favourites = false).map { it.key }
-        // What was pressed goes with Home, and the list has no row to focus before it is drawn.
-        pills.hold()
+        val rows = if (liveVm.noPlaylist.value) emptyList() else liveListItems(liveVm.railItems.value, favourites = false)
+        // The button of Home's message goes with Home, and the list has no row to focus before it is drawn.
+        if (!pills.hasFocus) pills.hold()
         leaveLists()
         toList()
         page.scope.set(favourites = false)
         val row = LivePills.guideRow(key, rows)
+        if (row != null && row != key) railItem(row)?.let { first ->
+            forgetClosing(first)
+            liveVm.select(first.key)
+        }
         // Without a category: to the message's button, or the pills keep the focus.
         if (row != null) toCategories(row) else await(LiveEntry(key, GridTarget()))
     }
@@ -450,17 +454,11 @@ internal class LivePageState(
     private fun spot(): LiveSpot? = page.memory.at(liveVm.selectedKey.value) ?: hero.channel?.takeIf { atList }?.let { shown -> placeOf(shown.id)?.let { LiveSpot(shown.id, it) } }
 
     private fun placeOf(channelId: Long): Int? =
-        if (guide) timetable.list?.takeIf { it.key == key }?.groups?.placeOf(channelId) else port.rows?.indexOf(channelId)
+        if (guide) timetable.list?.takeIf { it.key == key }?.channels?.placeOf(channelId) else port.rows?.indexOf(channelId)
 
-    /** Back leaves another time first; a card without a guide stands at no time. */
+    /** Back leaves another time first. */
     fun timePlace(nowMs: Long): CursorPlace =
-        if (guide && table.active && table.place is TimetablePlace.Row) table.cursorPlace(nowMs) else CursorPlace.NOW
-
-    /** "Match guide" of a list without any: for the channel used last, else the first. */
-    fun matchGuide() {
-        val id = page.memory.at(key)?.channelId ?: timetable.list?.groups?.ids?.firstOrNull() ?: return
-        scope.launch { overlay.matchEpgFor = timetable.loader.row(id).channel ?: timetable.around(id).firstOrNull { it.id == id } }
-    }
+        if (guide && table.active) table.cursorPlace(nowMs) else CursorPlace.NOW
 
     private companion object {
         const val UNLOCK_WAIT_MS = 1_000L

@@ -17,7 +17,6 @@ internal data class MonoLiveHost(
     val onFocusBar: () -> Unit,
     val isOffline: Boolean,
     val onAddPlaylist: () -> Unit,
-    val onAddEpg: () -> Unit,
     /** The section asked for is the TV guide: a remote shortcut, or the start-up choice. */
     val guideAsked: Boolean,
     val onGuideClosed: () -> Unit,

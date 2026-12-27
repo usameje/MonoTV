@@ -93,7 +93,7 @@
     <string name="content_rename">Aldatu izena</string>
     <string name="content_rename_channel">Aldatu kanalaren izena</string>
     <string name="content_reorder_channel">Berrantolatu kanala</string>
-    <string name="content_reorder_category">Berrantolatu kategoria</string>
+    <string name="content_move_row">Mugitu errenkada</string>
     <string name="content_hide_channel">Ezkutatu kanala</string>
     <string name="content_hidden_note">Ezkutatuta. Berriz erakusteko:</string>
     <string name="content_shown_again">Berriz ikusgai</string>

@@ -4,9 +4,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.live.LiveGuideGroups
 import tv.own.owntv.core.live.LiveHomeRow
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.core.live.LiveListChannels
 
 /** Focus after a channel was taken out of Recently watched: on its neighbour, and never lost. */
 class LiveRemoveRecentTest {
@@ -25,40 +25,30 @@ class LiveRemoveRecentTest {
         }
     }
 
-    private fun groups(ids: List<Long>, withGuide: Set<Long>) =
-        LiveGuideGroups(ids.toLongArray(), BooleanArray(ids.size) { ids[it] in withGuide }, IntArray(ids.size) { it })
-
-    private fun LiveGuideGroups.at(place: TimetablePlace?): Long? = when (place) {
-        is TimetablePlace.Row -> withGuide[place.index]
-        is TimetablePlace.Card -> withoutGuide[place.index]
-        else -> null
-    }
+    private fun channels(ids: List<Long>) = LiveListChannels(ids.toLongArray(), IntArray(ids.size) { it })
 
     @Test
-    fun `in the guide, with and without one`() {
-        for (withGuide in listOf(ids.toSet(), emptySet(), setOf(1L, 3L))) for ((gone, next) in neighbours) {
-            val before = groups(ids, withGuide)
-            val place = before.placeFor(GridTarget(channelId = gone))!!
-            val after = groups(ids - gone, withGuide)
-            val followed = after.followed(TimetableStop(gone, ids.indexOf(gone), 1), place)
-            assertEquals("$gone $withGuide", next, after.at(followed.place))
+    fun `in the guide`() {
+        for ((gone, next) in neighbours) {
+            val row = channels(ids).rowFor(GridTarget(channelId = gone))!!
+            val after = channels(ids - gone)
+            val followed = after.followed(TimetableStop(gone, ids.indexOf(gone), 1), row)
+            assertEquals("$gone", next, after.ids[followed.row!!])
             assertEquals("its row took the focus with it", true, followed.sent)
         }
     }
 
     @Test
     fun `the only channel in the guide sends focus on too`() {
-        val followed = groups(emptyList(), emptySet()).followed(TimetableStop(1, 0, 1), TimetablePlace.Row(0))
-        assertNull(followed.place)
+        val followed = channels(emptyList()).followed(TimetableStop(1, 0, 1), row = 0)
+        assertNull(followed.row)
         assertEquals(true, followed.sent)
     }
 
     @Test
     fun `a channel that stays keeps the focus`() {
-        val all = groups(ids, ids.toSet())
-        assertEquals(GuideFollow(TimetablePlace.Row(1), sent = false), all.followed(TimetableStop(2, 1, 1), TimetablePlace.Row(1)))
-        val other = groups(ids - 1L, ids.toSet())
-        assertEquals("one above it went", GuideFollow(TimetablePlace.Row(0), sent = true), other.followed(TimetableStop(2, 1, 1), TimetablePlace.Row(1)))
+        assertEquals(GuideFollow(1, sent = false), channels(ids).followed(TimetableStop(2, 1, 1), row = 1))
+        assertEquals("one above it went", GuideFollow(0, sent = true), channels(ids - 1L).followed(TimetableStop(2, 1, 1), row = 1))
     }
 
     @Test
@@ -67,7 +57,6 @@ class LiveRemoveRecentTest {
         for ((key, pill) in listOf(LiveKey.History to LivePill.RECENT, LiveKey.Favorites to LivePill.FAVORITES)) {
             assertEquals(pill, LivePills.of(key))
             assertEquals("not to the category list beside the timetable", false, LivePills.ownRow(key, rows))
-            assertEquals(pill, LivePills.inGuide(key))
         }
         assertEquals(LivePill.CATEGORY, LivePills.of(LiveKey.Folder(1)))
         assertEquals("the category list beside the timetable has it", true, LivePills.ownRow(LiveKey.Folder(1), rows))

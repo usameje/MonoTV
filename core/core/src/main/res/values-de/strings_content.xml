@@ -115,7 +115,7 @@
     <string name="content_rename">Umbenennen</string>
     <string name="content_rename_channel">Sender umbenennen</string>
     <string name="content_reorder_channel">Sender neu anordnen</string>
-    <string name="content_reorder_category">Kategorie neu anordnen</string>
+    <string name="content_move_row">Zeile verschieben</string>
     <string name="content_hide_channel">Sender ausblenden</string>
     <string name="content_hidden_note">Ausgeblendet. Wieder einblenden:</string>
     <string name="content_shown_again">Wird wieder angezeigt</string>

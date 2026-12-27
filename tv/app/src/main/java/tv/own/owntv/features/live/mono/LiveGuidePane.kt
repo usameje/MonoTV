@@ -38,7 +38,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.combine
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -56,7 +55,7 @@ internal fun LiveGuidePane(state: LivePageState, modifier: Modifier) {
     val noPlaylist by state.liveVm.noPlaylist.collectAsStateWithLifecycle()
     // The list before is not shown under another category's name.
     val list = state.timetable.list?.takeIf { it.key == selectedKey }
-    val content = LiveContent.of(noPlaylist, sealed, list?.groups?.ids?.size ?: 0, loading = list == null)
+    val content = LiveContent.of(noPlaylist, sealed, list?.channels?.ids?.size ?: 0, loading = list == null)
     SideEffect {
         state.content = content
         state.contentKey = selectedKey
@@ -71,8 +70,7 @@ internal fun LiveGuidePane(state: LivePageState, modifier: Modifier) {
             when {
                 content == LiveContent.LOADING -> TimetableSkeleton()
                 content != LiveContent.CARDS || list == null -> LivePageMessage(state, content, selectedKey)
-                list.groups.withGuide.isEmpty() -> NoGuideAtAll(slot, list, onAddGuide = { state.host.onAddEpg() }, onMatchGuide = state::matchGuide)
-                else -> Timetable(state, slot, list)
+                else -> Timetable(state, slot, list.channels.ids)
             }
         }
     }
@@ -92,45 +90,42 @@ private fun rememberTimetableSlot(state: LivePageState): TimetableSlot {
     return remember(state) {
         TimetableSlot(
             focus = state.table, time = state.timetable.time, loader = state.timetable.loader, now = state.slot.now, marks = marks,
+            favorites = state.slot.favorites,
             archived = state.epgVm::canCatchup, onPlay = state::watch, onMenu = state::menu,
         )
     }
 }
 
-/** The ruler, and under it as many whole rows as fit. */
+/** The ruler, and under it as many whole rows as fit: one for each of the channels [ids], with a guide or without. */
 @Composable
-private fun Timetable(state: LivePageState, slot: TimetableSlot, list: TimetableList) {
+private fun Timetable(state: LivePageState, slot: TimetableSlot, ids: LongArray) {
     val style = rememberStripStyle()
     val stripFrom = LiveGuideMetrics.ChannelWidth + LiveGuideMetrics.CellGap
-    val withGuide = list.groups.withGuide
-    val withoutGuide = remember(list.groups) { list.groups.withoutGuide.asList() }
     TimetableFrame(
-        rows = withGuide.size,
-        last = if (withoutGuide.isEmpty()) null else LiveGuideMetrics.noGuideHeight(),
+        rows = ids.size,
         ruler = { TimetableRuler(slot.time, { slot.now.value }, style, it.padding(start = stripFrom)) },
     ) { whole ->
         SideEffect { state.table.whole = whole }
         val rowHeight = LiveGuideMetrics.rowHeight()
         val rows = slot.focus.rows
-        TimetableRows(rows, whole, Modifier.nowLine(slot.time, { slot.now.value }, rows, withGuide.size, stripFrom, style.accent, style.rtl)) {
-            items(count = withGuide.size, key = { withGuide[it] }, contentType = { "timetable_row" }) { index ->
-                TimetableRowView(slot, withGuide[index], index, rowHeight, style)
+        TimetableRows(rows, whole, Modifier.nowLine(slot.time, { slot.now.value }, rows, ids.size, stripFrom, style.accent, style.rtl)) {
+            items(count = ids.size, key = { ids[it] }, contentType = { "timetable_row" }) { index ->
+                TimetableRowView(slot, ids[index], index, rowHeight, style)
             }
-            if (withoutGuide.isNotEmpty()) item(key = NO_GUIDE, contentType = NO_GUIDE) { NoGuideRow(slot, withoutGuide) }
         }
     }
 }
 
-/** Where the ruler and the rows stand, which the category list beside them follows: [rows] of them, then what is [last] tall. */
+/** Where the ruler and the rows stand, which the category list beside them follows: [rows] of them. */
 @Composable
-internal fun TimetableFrame(rows: Int, last: Dp?, ruler: @Composable (Modifier) -> Unit, content: @Composable (WholeRows) -> Unit) {
+internal fun TimetableFrame(rows: Int, ruler: @Composable (Modifier) -> Unit, content: @Composable (WholeRows) -> Unit) {
     val rowHeight = LiveGuideMetrics.rowHeight()
     Column {
         ruler(Modifier.fillMaxWidth().height(LiveGuideMetrics.rulerHeight()))
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(top = LiveGuideMetrics.RowGap)) {
             content(
                 with(LocalDensity.current) {
-                    WholeRows(constraints.maxHeight, rowHeight.roundToPx(), LiveGuideMetrics.RowGap.roundToPx(), rows, last = last?.roundToPx() ?: 0)
+                    WholeRows(constraints.maxHeight, rowHeight.roundToPx(), LiveGuideMetrics.RowGap.roundToPx(), rows)
                 },
             )
         }
@@ -156,8 +151,6 @@ internal fun TimetableRows(rows: LazyListState, whole: WholeRows, modifier: Modi
     }
 }
 
-private const val NO_GUIDE = "no_guide_row"
-
 /** Only the focus of the list itself ([TimetableFocus], [LiveCategoryFocus]) moves the rows, whole ones at a time. */
 @OptIn(ExperimentalFoundationApi::class)
 internal object StandStill : BringIntoViewSpec {
@@ -182,7 +175,7 @@ private fun TimetableSkeleton() {
     }
 }
 
-/** All keys of the timetable. A message has its own, and the cards their own OK. */
+/** All keys of the timetable. A message has its own. */
 @Composable
 private fun Modifier.timetableKeys(state: LivePageState): Modifier {
     val layoutDirection = LocalLayoutDirection.current
@@ -194,18 +187,17 @@ private fun Modifier.timetableKeys(state: LivePageState): Modifier {
         .chNavPaging(
             enabled = paging.enabled, upSkip = paging.upSkip, downSkip = paging.downSkip,
             isFocused = { hasFocus && state.content == LiveContent.CARDS },
-            lastIndex = { table.lastRow }, currentTargetIndex = { table.rowIndex }, onJumpToIndex = table::jump,
+            lastIndex = { table.lastRow }, currentTargetIndex = { table.row }, onJumpToIndex = table::jump,
         )
         .onPreviewKeyEvent { e ->
             if (state.content != LiveContent.CARDS) return@onPreviewKeyEvent false
             val down = e.type == KeyEventType.KeyDown
             val move = e.key.gridMove(layoutDirection)
-            val row = table.place is TimetablePlace.Row
             when {
                 move != null -> if (down) table.move(move, above = { state.toPill(state.pills.nearest(table.shareIn(state.paneWidth))) }, start = state::toCategories)
                 e.key == Key.Menu -> if (down) state.cellMenu()
-                e.key == Key.Info && row -> if (down) state.cellDetails()
-                row && (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) ->
+                e.key == Key.Info -> if (down) state.cellDetails()
+                e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter ->
                     ok.key(down, e.nativeKeyEvent.repeatCount, onPress = state::cellOk, onHold = state::cellMenu)
                 else -> return@onPreviewKeyEvent false
             }

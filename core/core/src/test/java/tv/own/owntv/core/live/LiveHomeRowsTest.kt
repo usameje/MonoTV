@@ -15,7 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.CustomMember
-import tv.own.owntv.core.database.dao.GuideTitle
 import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -31,7 +30,7 @@ class LiveHomeRowsTest {
     private fun channel(id: Long, category: Long? = 1, name: String = "Channel $id") =
         ChannelEntity(id = id, sourceId = 1, categoryId = category, remoteId = "r$id", name = name, streamUrl = "")
 
-    private fun row(id: Long, category: Long? = 1) = LiveRow(id, 1, category, "r$id", "Channel $id", null, null)
+    private fun row(id: Long, category: Long? = 1) = LiveRow(id, 1, category, "r$id", "Channel $id", null)
 
     private fun asks(
         cust: SectionCustomizations = SectionCustomizations(), hidden: Set<Long> = emptySet(), headings: Set<Long> = emptySet(),
@@ -69,9 +68,6 @@ class LiveHomeRowsTest {
             override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = none
             override suspend fun byKey(sourceId: Long, parts: List<String>): List<LiveRow> = emptyList()
             override suspend fun channels(ids: List<Long>): List<ChannelEntity> = emptyList()
-            override suspend fun anyGuide(hidden: Collection<Long>) = false
-            override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
-            override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
         }
     }
 

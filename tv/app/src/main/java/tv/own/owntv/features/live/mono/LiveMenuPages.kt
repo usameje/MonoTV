@@ -12,7 +12,7 @@ internal enum class LiveMenuRow {
     WATCH, WATCH_FROM_START, REMIND, FAVORITE, DETAILS,
     RECORD, STOP_RECORDING, RECORD_NOW, SCHEDULE,
     CATCHUP_JUMP,
-    MOVE, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY, MOVE_CATEGORY,
+    MOVE, CHANGE_PLACE, MOVE_TO_CATEGORY, REMOVE_FROM_CATEGORY, MOVE_ROW,
     RENAME,
     FIX_GUIDE, MATCH_GUIDE, TIME_OFFSET,
     REMOVE_RECENT, HIDE,
@@ -38,7 +38,7 @@ internal data class LiveMenuFacts(
     val canMove: Boolean = false,
     /** Held in one of the user's own categories. */
     val inOwnCategory: Boolean = false,
-    /** Held in the row of a favourite category on Home: the category can be moved from here. */
+    /** Held in the row of a favourite category on Home: the row can be moved from here. */
     val inFavouriteRow: Boolean = false,
 )
 
@@ -48,6 +48,8 @@ internal val LiveKey.hasOwnOrder: Boolean get() = this is LiveKey.Folder || this
 /**
  * The two pages of a channel's panel. A programme that is over or still to come has its own action in the place of
  * [LiveMenuRow.WATCH]. In Recently watched "Remove" takes the place of the record row, which then goes to the second page.
+ * In a favourite category's row on Home [LiveMenuRow.MOVE_ROW] stands right after Favourite, and the record row goes
+ * to the second page there too.
  */
 internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<PanelRow<LiveMenuRow>> {
     val own = when {
@@ -61,16 +63,19 @@ internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<PanelRow<LiveMenuRo
     val first = listOfNotNull(
         PanelRow(own),
         PanelRow(LiveMenuRow.FAVORITE),
+        PanelRow(LiveMenuRow.MOVE_ROW).takeIf { facts.inFavouriteRow },
         PanelRow(LiveMenuRow.DETAILS).takeIf { facts.hasProgramme },
-        if (facts.inRecent) PanelRow(LiveMenuRow.REMOVE_RECENT) else record,
+        if (facts.inRecent) PanelRow(LiveMenuRow.REMOVE_RECENT) else record.takeIf { !facts.inFavouriteRow },
     )
     val moves = listOfNotNull(
         LiveMenuRow.CHANGE_PLACE.takeIf { facts.canMove },
         LiveMenuRow.MOVE_TO_CATEGORY.takeIf { facts.canMove },
         LiveMenuRow.REMOVE_FROM_CATEGORY.takeIf { facts.inOwnCategory },
-        LiveMenuRow.MOVE_CATEGORY.takeIf { facts.inFavouriteRow },
     )
-    val watching = listOfNotNull(PanelRow(LiveMenuRow.CATCHUP_JUMP).takeIf { facts.catchup }, record.takeIf { facts.inRecent })
+    val watching = listOfNotNull(
+        PanelRow(LiveMenuRow.CATCHUP_JUMP).takeIf { facts.catchup },
+        record.takeIf { facts.inRecent || facts.inFavouriteRow },
+    )
     val setUp = listOfNotNull(
         joined(LiveMenuRow.MOVE, moves),
         PanelRow(LiveMenuRow.RENAME),

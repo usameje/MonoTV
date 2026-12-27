@@ -89,7 +89,7 @@ class GuideColumnsTest {
                     ) {
                         Box(Modifier.testTag("list").width(LiveGuideMetrics.ListWidth).fillMaxHeight())
                         Box(Modifier.weight(1f).height(LiveGuideMetrics.rulerHeight() + LiveGuideMetrics.RowGap + rowHeight * 2 + 60.dp)) {
-                            TimetableFrame(2, null, ruler = { TimetableRuler(time, { now }, style, it.padding(start = stripFrom).testTag("ruler")) }) { whole ->
+                            TimetableFrame(2, ruler = { TimetableRuler(time, { now }, style, it.padding(start = stripFrom).testTag("ruler")) }) { whole ->
                                 TimetableRows(list, whole, Modifier.nowLine(time, { now }, list, 2, stripFrom, style.accent, style.rtl)) {
                                     items(2) { at ->
                                         Row(Modifier.fillMaxWidth().height(rowHeight), Arrangement.spacedBy(LiveGuideMetrics.CellGap)) {

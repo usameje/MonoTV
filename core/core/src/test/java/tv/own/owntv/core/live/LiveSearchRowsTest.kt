@@ -11,7 +11,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.CustomMember
-import tv.own.owntv.core.database.dao.GuideTitle
 import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -24,7 +23,7 @@ class LiveSearchRowsTest {
 
     private class Dao(val all: List<ChannelEntity>) : LiveRowDao {
         private val none: Flow<List<LiveRow>> = emptyFlow()
-        private fun row(c: ChannelEntity) = LiveRow(c.id, c.sourceId, c.categoryId, c.remoteId, c.name, c.providerName, null)
+        private fun row(c: ChannelEntity) = LiveRow(c.id, c.sourceId, c.categoryId, c.remoteId, c.name, c.providerName)
         override fun inAll(sourceIds: List<Long>, catchupOnly: Boolean, key: String, alpha: Boolean) =
             flowOf(all.filter { it.sourceId in sourceIds && key in it.name.lowercase() }.sortedBy { it.name }.map(::row))
         override suspend fun byKey(sourceId: Long, parts: List<String>) = all.filter { it.sourceId == sourceId && (it.remoteId ?: it.name) in parts }.map(::row)
@@ -37,9 +36,6 @@ class LiveSearchRowsTest {
         override fun inHistory(profileId: Long, sourceIds: List<Long>, key: String) = none
         override fun inCustom(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean) = none
         override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = none
-        override suspend fun anyGuide(hidden: Collection<Long>) = false
-        override suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
-        override suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle> = emptyList()
     }
 
     private fun asks(

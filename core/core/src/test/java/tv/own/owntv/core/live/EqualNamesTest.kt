@@ -11,7 +11,7 @@ import tv.own.owntv.core.settings.SettingsRepository
 
 /** Two channels of a list with the same shown name keep the provider's quality word until their badges differ. All names are invented. */
 class EqualNamesTest {
-    private fun row(id: Long, name: String) = LiveRow(id, 1, 1, "r$id", name, null, null)
+    private fun row(id: Long, name: String) = LiveRow(id, 1, 1, "r$id", name, null)
     private fun size(w: Int, h: Int) = VideoResolutionEntity(1, "LIVE", "x", w, h, VideoResolutionOrigin.PLAYBACK, 1)
     private fun ask(cust: SectionCustomizations = SectionCustomizations(), headings: Set<Long> = emptySet()) =
         LiveListAsk(LiveKey.Folder(1), 1, listOf(1), "", SettingsRepository.SortMode.PLAYLIST, cust, emptySet(), headings, false, null, false)

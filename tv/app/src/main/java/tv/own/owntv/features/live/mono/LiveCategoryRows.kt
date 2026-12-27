@@ -30,7 +30,7 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
  * one and the [arrow] under it still stand in [list], the room down to the TV's safe edge.
  */
 internal fun categoryRowsFit(timetable: Int, list: Int, row: Int, gap: Int, arrow: Int): Int {
-    val fit = WholeRows(timetable, row, gap, rows = 0, last = 0).fit
+    val fit = WholeRows(timetable, row, gap, rows = 0).fit
     return if ((fit + 1) * (row + gap) + arrow <= list) fit + 1 else fit
 }
 

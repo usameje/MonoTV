@@ -106,7 +106,7 @@
     <string name="content_rename">名前を変更</string>
     <string name="content_rename_channel">チャンネル名を変更</string>
     <string name="content_reorder_channel">チャンネルを並べ替え</string>
-    <string name="content_reorder_category">カテゴリを並べ替え</string>
+    <string name="content_move_row">行を移動</string>
     <string name="content_hide_channel">チャンネルを非表示</string>
     <string name="content_hidden_note">非表示にしました。再表示:</string>
     <string name="content_shown_again">再表示しました</string>

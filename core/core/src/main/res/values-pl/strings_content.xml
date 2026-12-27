@@ -133,7 +133,7 @@
     <string name="content_rename">Zmień nazwę</string>
     <string name="content_rename_channel">Zmień nazwę kanału</string>
     <string name="content_reorder_channel">Zmień kolejność kanału</string>
-    <string name="content_reorder_category">Zmień kolejność kategorii</string>
+    <string name="content_move_row">Przenieś wiersz</string>
     <string name="content_hide_channel">Ukryj kanał</string>
     <string name="content_hidden_note">Ukryto. Aby pokazać ponownie:</string>
     <string name="content_shown_again">Znów widoczne</string>

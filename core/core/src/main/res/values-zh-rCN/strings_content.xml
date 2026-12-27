@@ -106,7 +106,7 @@
     <string name="content_rename">重命名</string>
     <string name="content_rename_channel">重命名频道</string>
     <string name="content_reorder_channel">重新排列频道</string>
-    <string name="content_reorder_category">重新排列分类</string>
+    <string name="content_move_row">移动行</string>
     <string name="content_hide_channel">隐藏频道</string>
     <string name="content_hidden_note">已隐藏。重新显示：</string>
     <string name="content_shown_again">已重新显示</string>

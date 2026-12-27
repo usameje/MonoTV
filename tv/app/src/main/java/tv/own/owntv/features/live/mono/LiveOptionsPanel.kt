@@ -120,7 +120,7 @@ internal val LiveMenuRow.changeKey: String?
         LiveMenuRow.RENAME -> "rename"
         LiveMenuRow.HIDE -> "hide"
         LiveMenuRow.REMOVE_RECENT -> "remove_history"
-        LiveMenuRow.CHANGE_PLACE, LiveMenuRow.MOVE_CATEGORY -> "move"
+        LiveMenuRow.CHANGE_PLACE, LiveMenuRow.MOVE_ROW -> "move"
         LiveMenuRow.MOVE_TO_CATEGORY -> "move_to_category"
         LiveMenuRow.REMOVE_FROM_CATEGORY -> "remove_from_category"
         else -> null
@@ -155,7 +155,7 @@ private fun liveAction(row: LiveMenuRow, target: LiveOptionsTarget, record: Live
             row, R.string.content_remove_from_category, OwnTVIcon.CLOSE,
             closing { (list as? LiveKey.Custom)?.let { target.liveVm.removeFromCustomCategory(target.channel, it) } },
         )
-        LiveMenuRow.MOVE_CATEGORY -> action(row, R.string.content_reorder_category, OwnTVIcon.LIST, { calls.onMoveCategory?.invoke() })
+        LiveMenuRow.MOVE_ROW -> action(row, R.string.content_move_row, OwnTVIcon.MOVE, { calls.onMoveCategory?.invoke() })
         LiveMenuRow.REMOVE_RECENT -> action(
             row, R.string.live_remove_recent, OwnTVIcon.HISTORY,
             onClick = { target.liveVm.removeFromHistory(target.channel.id); calls.onDismiss() },

@@ -8,11 +8,7 @@ import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.nameKeyOf
-import tv.own.owntv.core.epg.EpgShift
 import tv.own.owntv.core.settings.SettingsRepository
-
-/** Guide keys are asked for in chunks, to stay inside SQLite's variable limit. */
-private const val KEY_CHUNK = 400
 
 /** One list of the Live page, with all that decides its rows. */
 data class LiveListAsk(
@@ -23,7 +19,7 @@ data class LiveListAsk(
     val sort: SettingsRepository.SortMode,
     val cust: SectionCustomizations,
     val hiddenCats: Set<Long>,
-    /** Entries that are no channels: the playlist's headings. They are in no group. */
+    /** Entries that are no channels: the playlist's headings. They are no rows of the timetable. */
     val headings: Set<Long>,
     /** The headings stand among this list's cards. */
     val headingsShown: Boolean,
@@ -86,12 +82,10 @@ internal fun LiveListAsk.shows(row: LiveRow): Boolean =
         (contextKey == null || cust.movedFromOrigin[row.key] != contextKey)
 
 /**
- * A list's channels ([ids], in the list's order) by whether they have a guide. [places] are their positions among
- * the cards, where the playlist's headings count too.
+ * A list's channels ([ids], in the list's order), without the playlist's headings. [places] are their positions
+ * among the cards, where the headings count too.
  */
-class LiveGuideGroups(val ids: LongArray, private val guided: BooleanArray, private val places: IntArray) {
-    val withGuide: LongArray = side(true)
-    val withoutGuide: LongArray = side(false)
+class LiveListChannels(val ids: LongArray, private val places: IntArray) {
     val isEmpty: Boolean get() = ids.isEmpty()
 
     /** Where the channel stands among the cards; null when the list does not have it. */
@@ -106,58 +100,14 @@ class LiveGuideGroups(val ids: LongArray, private val guided: BooleanArray, priv
         return ids.asList().subList((at - reach).coerceAtLeast(0), (at + reach + 1).coerceAtMost(ids.size))
     }
 
-    /** These channels, each that [shown] has too on the side it has there: no row changes sides while the user walks. */
-    fun keeping(shown: LiveGuideGroups): LiveGuideGroups {
-        val before = HashMap<Long, Boolean>(shown.ids.size * 2)
-        shown.ids.forEachIndexed { at, id -> before[id] = shown.guided[at] }
-        return LiveGuideGroups(ids, BooleanArray(ids.size) { before[ids[it]] ?: guided[it] }, places)
-    }
+    override fun equals(other: Any?): Boolean = other is LiveListChannels && ids.contentEquals(other.ids) && places.contentEquals(other.places)
 
-    private fun side(guide: Boolean) = ids.filterIndexed { at, _ -> guided[at] == guide }.toLongArray()
-
-    override fun equals(other: Any?): Boolean = other is LiveGuideGroups && ids.contentEquals(other.ids) &&
-        guided.contentEquals(other.guided) && places.contentEquals(other.places)
-
-    override fun hashCode(): Int = 31 * ids.contentHashCode() + guided.contentHashCode()
+    override fun hashCode(): Int = ids.contentHashCode()
 }
 
-/** Sorts a list by whether its channels have a guide or can still get one, from ids and guide keys alone. */
-class LiveGuideGrouping(private val dao: LiveRowDao) {
-    /**
-     * [rows] of [ask] in two groups. A channel has a guide when at least one programme between [from] and [to]
-     * can be believed (see [GuidePlausibility]); times are the user's, so each channel's shift counts. A channel
-     * without one stands with them as long as [mayFill] says its provider's short guide can fill its row. [hidden] are
-     * the guides left out ([tv.own.owntv.core.epg.GuideSourceFilter]).
-     */
-    suspend fun split(
-        ask: LiveListAsk, rows: List<LiveRow>, globalShiftMinutes: Int, from: Long, to: Long, hidden: Set<Long>, mayFill: (LiveRow) -> Boolean = { false },
-    ): LiveGuideGroups =
-        withContext(Dispatchers.Default) {
-            val listed = rows.filter { ask.shows(it) && (ask.headingsShown || it.id !in ask.headings) }
-            val places = listed.indices.filter { listed[it].id !in ask.headings }.toIntArray()
-            val shown = places.map(listed::get)
-            val keyed = shown.map { row -> guideKeyOf(row, ask.cust)?.let { GuideKey(it, EpgShift.forKey(ask.cust, row.key, globalShiftMinutes)) } }
-            val known = HashSet<GuideKey>()
-            for ((shift, group) in keyed.filterNotNull().distinct().groupBy { it.shift }) {
-                for (keys in group.map { it.key }.chunked(KEY_CHUNK)) {
-                    believed(keys, EpgShift.toStored(from, shift), EpgShift.toStored(to, shift), hidden).forEach { known += GuideKey(it, shift) }
-                }
-            }
-            LiveGuideGroups(LongArray(shown.size) { shown[it].id }, BooleanArray(shown.size) { keyed[it] in known || mayFill(shown[it]) }, places)
-        }
-
-    /** Which of [keys] have a programme that says something. */
-    private suspend fun believed(keys: List<String>, from: Long, to: Long, hidden: Set<Long>): Set<String> {
-        val shortest = GuidePlausibility.MIN_LENGTH_MS
-        val longest = GuidePlausibility.MAX_LENGTH_MS
-        val (good, fillers) = dao.oneTitleEach(keys, from, to, shortest, longest, hidden).partition { GuidePlausibility.saysSomething(it.title) }
-        val found = good.mapTo(HashSet()) { it.epgChannelId }
-        if (fillers.isNotEmpty()) {
-            dao.allTitles(fillers.map { it.epgChannelId }, from, to, shortest, longest, hidden)
-                .forEach { if (GuidePlausibility.saysSomething(it.title)) found += it.epgChannelId }
-        }
-        return found
-    }
-
-    private data class GuideKey(val key: String, val shift: Int)
+/** The channels among [rows] that the list shows. */
+suspend fun LiveListAsk.channelsOf(rows: List<LiveRow>): LiveListChannels = withContext(Dispatchers.Default) {
+    val listed = rows.filter { shows(it) && (headingsShown || it.id !in headings) }
+    val places = listed.indices.filter { listed[it].id !in headings }.toIntArray()
+    LiveListChannels(LongArray(places.size) { listed[places[it]].id }, places)
 }

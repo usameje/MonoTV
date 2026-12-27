@@ -26,6 +26,9 @@ internal interface TimetableReads {
 
     /** One channel's guide with the provider's own short one after it: a network request. */
     suspend fun withShortGuide(channel: ChannelEntity, window: TimeWindow): List<EpgProgrammeEntity>
+
+    /** Whether a channel's provider can still fill its row; asks no provider. */
+    suspend fun mayFill(): (ChannelEntity) -> Boolean
 }
 
 /** One channel as far as it is read. Only its own row looks at it. */
@@ -35,6 +38,9 @@ internal class TimetableRow(val id: Long) {
 
     /** Null until its guide was read. */
     var cells by mutableStateOf<List<TimetableCell>?>(null)
+
+    /** Neither the stored guide nor its provider has a programme for it. Not said while one of them may still have. */
+    var noGuide by mutableStateOf(false)
 
     /** The [TimetableLoader.turn] its channel was read in, and its guide was. */
     var channelIn = NEVER
@@ -115,15 +121,15 @@ internal class TimetableLoader(private val reads: TimetableReads, private val se
         val cells = withContext(Dispatchers.Default) {
             channels.associate { it.id to cellsOf(guide[it.id].orEmpty().goingOnWith(short[it.id].orEmpty()), shown.window) }
         }
+        val mayFill = reads.mayFill()
         for (row in due) {
             val read = cells[row.id] ?: continue
             if (row.readIn != shown.turn) row.askedAt = 0
             row.take(read, shown.turn, shown.window)
+            // One that is read again goes on saying it until there is something.
+            row.noGuide = read.noProgramme() && (row.noGuide || row.channel?.let(mayFill) != true)
         }
     }
-
-    /** Keeps the cards [onScreen] filled: they have no guide to read. */
-    suspend fun followCards(onScreen: Flow<RowsOnScreen>) = onScreen.distinctUntilChanged().collectLatest(::readChannels)
 
     /**
      * The rows on screen whose stored guide has ended or never was: their providers' short ones, once the rows rest.
@@ -149,6 +155,7 @@ internal class TimetableLoader(private val reads: TimetableReads, private val se
         row.short = found
         row.askedAt = nowMs
         row.take(read, shown.turn, shown.window)
+        row.noGuide = read.noProgramme()
     }
 
     private suspend fun readChannels(shown: RowsOnScreen) {
@@ -166,6 +173,8 @@ internal class TimetableLoader(private val reads: TimetableReads, private val se
         this.window = window
         readIn = turn
     }
+
+    private fun List<TimetableCell>.noProgramme() = none { it.programme != null }
 
     private fun cellsOf(programmes: List<EpgProgrammeEntity>, window: TimeWindow) =
         timetableCells(programmes.filter(GuidePlausibility::believable), window)

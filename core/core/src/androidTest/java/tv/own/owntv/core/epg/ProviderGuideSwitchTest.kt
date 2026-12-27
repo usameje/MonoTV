@@ -34,7 +34,6 @@ import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.content.SearchReader
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.OwnTVDatabase
-import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
@@ -47,9 +46,6 @@ import tv.own.owntv.core.di.dataModule
 import tv.own.owntv.core.di.databaseModule
 import tv.own.owntv.core.live.GuideReader
 import tv.own.owntv.core.live.LiveEpgReader
-import tv.own.owntv.core.live.LiveGuideGrouping
-import tv.own.owntv.core.live.LiveKey
-import tv.own.owntv.core.live.LiveListAsk
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.repository.ActiveProfileSources
@@ -186,14 +182,6 @@ class ProviderGuideSwitchTest {
     }
 
     @Test
-    fun theTimetablesGroups() = follows {
-        val rows = listOf(11L to "one", 12L to "two").map { (id, key) -> LiveRow(id, 1, null, "$id", key, null, key) }
-        val ask = LiveListAsk(LiveKey.All, 1, listOf(1), "", SettingsRepository.SortMode.PLAYLIST, none, emptySet(), emptySet(), true, null, false)
-        LiveGuideGrouping(db.liveRowDao()).split(ask, rows, 0, now - HOUR, now + HOUR, filter.hidden(), liveReader.shortGuideMayFill()).withGuide
-            .mapTo(HashSet()) { if (it == 11L) "one" else "two" }
-    }
-
-    @Test
     fun matchingAndSearchAndSports() {
         follows { get<GuideCandidates>().all().mapTo(HashSet()) { it.epgChannelId } }
         follows { db.epgDao().epgIdsWithProgrammes(listOf("one", "two"), filter.hidden()).toSet() }
@@ -236,7 +224,7 @@ class ProviderGuideSwitchTest {
         assertEquals(emptyList<EpgProgrammeEntity>(), guideReader.row(channel(11), none, 0, now, now + HOUR))
         assertEquals(0, asked)
         val shortGuide = liveReader.shortGuideMayFill()
-        assertEquals(false, shortGuide(LiveRow(11, 1, null, "1", "One", null, "one")))
+        assertEquals(false, shortGuide(channel(11)))
         switch(true)
         guideReader.row(channel(11), none, 0, now, now + HOUR)
         assertTrue("on, it is asked", asked > 0)

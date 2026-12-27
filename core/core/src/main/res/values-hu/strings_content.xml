@@ -115,7 +115,7 @@
     <string name="content_rename">Átnevezés</string>
     <string name="content_rename_channel">Csatorna átnevezése</string>
     <string name="content_reorder_channel">Csatorna átrendezése</string>
-    <string name="content_reorder_category">Kategória átrendezése</string>
+    <string name="content_move_row">Sor áthelyezése</string>
     <string name="content_hide_channel">Csatorna elrejtése</string>
     <string name="content_hidden_note">Elrejtve. Újbóli megjelenítés:</string>
     <string name="content_shown_again">Újra látható</string>

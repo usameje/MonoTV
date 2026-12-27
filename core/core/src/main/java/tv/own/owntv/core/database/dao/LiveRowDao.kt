@@ -5,7 +5,7 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.entity.ChannelEntity
 
-/** A channel as the timetable sorts it: its ids and names, without its addresses and settings. */
+/** A channel as the timetable lists it: its ids and names, without its addresses and settings. */
 data class LiveRow(
     val id: Long,
     val sourceId: Long,
@@ -13,7 +13,6 @@ data class LiveRow(
     val remoteId: String?,
     val name: String,
     val providerName: String?,
-    val epgChannelId: String?,
 ) {
     /** The same key as [tv.own.owntv.core.customize.CustomizeKeys.channel]. */
     val key: String get() = "$sourceId:${remoteId ?: name}"
@@ -25,11 +24,8 @@ data class LiveRow(
 /** The channel [itemId] is in the user's own category [contextKey]. */
 data class CustomMember(val contextKey: String, val itemId: Long)
 
-/** A guide key and the title of a programme stored under it. */
-data class GuideTitle(val epgChannelId: String, val title: String)
-
 private const val ROW = "c.id AS id, c.sourceId AS sourceId, c.categoryId AS categoryId, c.remoteId AS remoteId, " +
-    "c.name AS name, c.providerName AS providerName, c.epgChannelId AS epgChannelId"
+    "c.name AS name, c.providerName AS providerName"
 
 /** `:key` is the searched text, or blank for the whole list. */
 private const val FOUND = "(:key = '' OR c.nameKey LIKE '%' || :key || '%')"
@@ -40,14 +36,9 @@ private const val SLOTS =
         "UNION ALL SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN :alpha THEN nk END, mp, so, nm) - 1 AS slot, 1 AS grp, 0 AS tie FROM base WHERE pos IS NULL) " +
         "SELECT $ROW FROM channels c INNER JOIN slots sl ON sl.id = c.id ORDER BY sl.slot, sl.grp, sl.tie"
 
-/** Programmes in the window with a length [tv.own.owntv.core.live.GuidePlausibility] accepts. */
-private const val IN_WINDOW =
-    "p.startMs > :from - 86400000 AND p.startMs < :to AND p.stopMs > :from AND p.stopMs - p.startMs BETWEEN :shortest AND :longest"
-
 /**
  * The lists of the Live page as light rows, all at once and in the order of the paged ones in [ChannelDao] and
- * [CustomCategoryDao], and which of their guide keys have programmes. The timetable sorts a list into channels with
- * and without a guide from these, and reads whole channels only for the rows on screen.
+ * [CustomCategoryDao]. The timetable has a row for each, and reads whole channels only for the rows on screen.
  */
 @Dao
 interface LiveRowDao {
@@ -123,24 +114,4 @@ interface LiveRowDao {
     /** The whole channels of [ids], in no order. Ask for a screenful, not for a list. */
     @Query("SELECT * FROM channels WHERE id IN (:ids)")
     suspend fun channels(ids: List<Long>): List<ChannelEntity>
-
-    /**
-     * One title for each of [keys] that has a programme in the window, whichever is found first. The keys are found in
-     * the index alone, and one row is read for each, so its cost follows the channels and not their programmes.
-     */
-    @Query(
-        "SELECT epgChannelId, title FROM (SELECT k.epgChannelId AS epgChannelId, " +
-            "(SELECT p.title FROM epg_programmes p WHERE p.epgChannelId = k.epgChannelId AND $IN_WINDOW AND p.sourceId NOT IN (:hidden) LIMIT 1) AS title " +
-            "FROM (SELECT DISTINCT p.epgChannelId FROM epg_programmes p WHERE p.epgChannelId IN (:keys) " +
-            "AND p.startMs > :from - 86400000 AND p.startMs < :to) k) WHERE title IS NOT NULL",
-    )
-    suspend fun oneTitleEach(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle>
-
-    /** Every title of [keys] in the window once: for the few whose first title says nothing. */
-    @Query("SELECT DISTINCT p.epgChannelId AS epgChannelId, p.title AS title FROM epg_programmes p WHERE p.epgChannelId IN (:keys) AND $IN_WINDOW AND p.sourceId NOT IN (:hidden)")
-    suspend fun allTitles(keys: List<String>, from: Long, to: Long, shortest: Long, longest: Long, hidden: Collection<Long>): List<GuideTitle>
-
-    /** Whether any guide is stored that may be shown. */
-    @Query("SELECT EXISTS(SELECT 1 FROM epg_programmes WHERE sourceId NOT IN (:hidden))")
-    suspend fun anyGuide(hidden: Collection<Long>): Boolean
 }

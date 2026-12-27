@@ -51,6 +51,7 @@ internal class TimetableSlot(
     /** The clock, minute by minute. */
     val now: State<Long>,
     val marks: State<TimetableMarks>,
+    val favorites: State<Set<Long>>,
     val archived: (ChannelEntity, EpgProgrammeEntity, Long) -> Boolean,
     val onPlay: (ChannelEntity) -> Unit,
     val onMenu: (ChannelEntity) -> Unit,
@@ -68,6 +69,7 @@ internal fun guideHint(programme: EpgProgrammeEntity?, nowMs: Long, archived: Bo
 internal fun TimetableRowView(slot: TimetableSlot, id: Long, index: Int, height: Dp, style: StripStyle) {
     val row = remember(slot, id) { slot.loader.row(id) }
     var focused by remember { mutableStateOf(false) }
+    val favorite by remember(slot, id) { derivedStateOf { id in slot.favorites.value } }
     val marks by remember(slot, row) {
         derivedStateOf {
             val channel = row.channel
@@ -91,12 +93,12 @@ internal fun TimetableRowView(slot: TimetableSlot, id: Long, index: Int, height:
             .focusRequester(slot.focus.requester(id))
             .onFocusChanged {
                 focused = it.isFocused
-                if (it.isFocused) slot.focus.focused(TimetablePlace.Row(index), id)
+                if (it.isFocused) slot.focus.focused(index, id)
             }
             .focusable(),
         horizontalArrangement = Arrangement.spacedBy(LiveGuideMetrics.CellGap),
     ) {
-        ChannelCell(row.channel, focused)
+        ChannelCell(row.channel, focused, favorite)
         Box(Modifier.weight(1f).fillMaxHeight()) {
             TimetableStrip(row, slot.time, { slot.now.value }, marks, style)
             if (focused) TimetableOutline(row, slot.time, style)
@@ -106,7 +108,7 @@ internal fun TimetableRowView(slot: TimetableSlot, id: Long, index: Int, height:
 
 /** Logo, name in up to two lines, and room for the measured quality. Only a little lighter while its row has focus. */
 @Composable
-internal fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
+internal fun ChannelCell(channel: ChannelEntity?, focused: Boolean, favorite: Boolean = false) {
     val colors = MonoThemeTokens.colors
     val fill = if (focused) colors.surfaceVariant else colors.surface
     Row(
@@ -129,6 +131,7 @@ internal fun ChannelCell(channel: ChannelEntity?, focused: Boolean) {
             maxLines = 2,
             modifier = Modifier.weight(1f),
         )
+        if (favorite) OwnTVIcon(OwnTVIcon.FAVORITE, colors.accent, Modifier.size(14.dp), filled = true)
         ChannelQualityRoom(shown.qualityKey, Alignment.CenterEnd)
     }
 }

@@ -115,7 +115,7 @@
     <string name="content_rename">Omdøb</string>
     <string name="content_rename_channel">Omdøb kanal</string>
     <string name="content_reorder_channel">Omarranger kanal</string>
-    <string name="content_reorder_category">Omarranger kategori</string>
+    <string name="content_move_row">Flyt række</string>
     <string name="content_hide_channel">Skjul kanal</string>
     <string name="content_hidden_note">Skjult. Vis igen:</string>
     <string name="content_shown_again">Vises igen</string>

@@ -133,7 +133,7 @@
     <string name="content_rename">Přejmenovat</string>
     <string name="content_rename_channel">Přejmenovat kanál</string>
     <string name="content_reorder_channel">Změnit pořadí kanálu</string>
-    <string name="content_reorder_category">Změnit pořadí kategorie</string>
+    <string name="content_move_row">Přesunout řádek</string>
     <string name="content_hide_channel">Skrýt kanál</string>
     <string name="content_hidden_note">Skryto. Znovu zobrazit:</string>
     <string name="content_shown_again">Znovu se zobrazuje</string>

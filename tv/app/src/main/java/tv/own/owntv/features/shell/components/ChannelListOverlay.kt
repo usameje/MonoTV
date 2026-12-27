@@ -74,6 +74,7 @@ import tv.own.owntv.ui.shared.epg.formatChannelNumber
 import tv.own.owntv.ui.shared.epg.programmeProgress
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.stage.PlaylistMark
 import tv.own.owntv.core.live.CategoryLabel
@@ -367,7 +368,7 @@ private fun ChannelListHeader(
         )
         MonoText(
             text = "· " + pluralStringResource(R.plurals.content_live_channel_count, count, count).westernDigits(),
-            style = typography.meta.copy(fontSize = 11.sp, lineHeight = 15.sp),
+            style = typography.meta.copy(fontSize = 11.sp, lineHeight = 15.sp).control(),
             color = colors.onSurfaceMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

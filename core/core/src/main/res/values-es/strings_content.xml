@@ -124,7 +124,7 @@
     <string name="content_rename">Cambiar nombre</string>
     <string name="content_rename_channel">Cambiar nombre del canal</string>
     <string name="content_reorder_channel">Reordenar canal</string>
-    <string name="content_reorder_category">Reordenar categoría</string>
+    <string name="content_move_row">Mover fila</string>
     <string name="content_hide_channel">Ocultar canal</string>
     <string name="content_hidden_note">Oculto. Para volver a mostrarlo:</string>
     <string name="content_shown_again">Se muestra de nuevo</string>

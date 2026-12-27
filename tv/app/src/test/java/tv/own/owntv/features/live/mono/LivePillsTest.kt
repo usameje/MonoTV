@@ -25,22 +25,16 @@ class LivePillsTest {
     }
 
     @Test
-    fun `the guide has the day and no category pill, the others keep their order`() {
+    fun `the guide has the day too, and the same lists in the same order`() {
         val lists = listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History)
-        assertEquals(listOf(LivePill.HOME, LivePill.FAVORITES, LivePill.RECENT, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
-        assertEquals(listOf(LivePill.HOME, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = true))
-        assertTrue("beside the favourites, the way back to every category", LivePill.CATEGORY in LivePills.shown(listOf(LiveKey.All, LiveKey.Favorites), guide = true, favourites = true))
+        assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
+        assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = true))
     }
 
     @Test
-    fun `in the guide a list leads to its pill or to its row, never to a pill that is not there`() {
+    fun `in the guide a list leads to its row, or to its pill when it has none`() {
         val rows = listOf(LiveKey.All, LiveKey.Folder(3))
-        assertEquals(LivePill.FAVORITES, LivePills.inGuide(LiveKey.Favorites))
-        assertEquals(LivePill.RECENT, LivePills.inGuide(LiveKey.History))
-        for (key in rows) {
-            assertEquals(LivePill.HOME, LivePills.inGuide(key))
-            assertTrue(LivePills.ownRow(key, rows))
-        }
+        for (key in rows) assertTrue(LivePills.ownRow(key, rows))
         assertTrue("a hidden one: the row in its place", LivePills.ownRow(LiveKey.Folder(9), rows))
         for (key in listOf(LiveKey.Favorites, LiveKey.History)) assertFalse(LivePills.ownRow(key, rows))
         assertTrue("with a row of its own", LivePills.ownRow(LiveKey.Favorites, rows + LiveKey.Favorites))
@@ -93,17 +87,25 @@ class LivePillsTest {
 
     @Test
     fun `the way from Home to the guide's list goes to the list chosen last, else to the first category`() {
-        val rows = listOf(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2))
+        val rows = listOf(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(2)).map { LiveRailItem(it) }
         assertEquals(LiveKey.Folder(2), LivePills.guideRow(LiveKey.Folder(2), rows))
         for (key in listOf(LiveKey.Favorites, LiveKey.History, LiveKey.Folder(9))) assertEquals(LiveKey.All, LivePills.guideRow(key, rows))
         assertNull("no category, no playlist", LivePills.guideRow(LiveKey.All, emptyList()))
     }
 
     @Test
+    fun `after Favourites a closed category is passed over, but not the one on show`() {
+        val rows = listOf(LiveRailItem(LiveKey.Folder(1), sealed = true), LiveRailItem(LiveKey.Folder(2)), LiveRailItem(LiveKey.Folder(3)))
+        assertEquals(LiveKey.Folder(2), LivePills.guideRow(LiveKey.Favorites, rows))
+        assertEquals("already chosen", LiveKey.Folder(1), LivePills.guideRow(LiveKey.Folder(1), rows))
+        assertEquals("all closed", LiveKey.Folder(1), LivePills.guideRow(LiveKey.Favorites, rows.take(1)))
+    }
+
+    @Test
     fun `a hidden category used last leaves its row to the first, not to its neighbour`() {
         val rows = listOf(LiveKey.All, LiveKey.Folder(1), LiveKey.Folder(3))
         val focus = LiveCategoryFocus().apply { focused(LiveKey.Folder(2), 2) }
-        assertEquals(0, focus.placeOf(LivePills.guideRow(LiveKey.Folder(2), rows)!!, rows))
+        assertEquals(0, focus.placeOf(LivePills.guideRow(LiveKey.Folder(2), rows.map { LiveRailItem(it) })!!, rows))
     }
 
     @Test

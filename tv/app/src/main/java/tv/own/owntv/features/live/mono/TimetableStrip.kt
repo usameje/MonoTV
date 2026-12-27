@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.drawStageGlyph
 import tv.own.owntv.ui.components.mono.CardSizes
@@ -92,12 +94,13 @@ internal data class CellMarks(val records: Set<Long> = emptySet(), val reminders
 
 /**
  * One channel's time. All that changes while the user walks through time is read while drawing, so a step draws
- * and composes nothing else. A row whose guide is not read yet is one quiet cell.
+ * and composes nothing else. A row whose guide is not read yet is one quiet cell, and one without any guide says so.
  */
 @Composable
 internal fun TimetableStrip(row: TimetableRow, time: TimetableTime, now: () -> Long, marks: CellMarks, style: StripStyle) {
     val measurer = rememberTextMeasurer(cacheSize = 24)
     val formatTime = rememberSystemTimeFormatter()
+    val noGuide = stringResource(R.string.live_no_guide).takeIf { row.noGuide }
     val cells = row.cells
     val times = remember(cells, formatTime) { HashMap<Long, String>() }
     Canvas(Modifier.fillMaxSize().graphicsLayer { clip = true }) {
@@ -110,6 +113,7 @@ internal fun TimetableStrip(row: TimetableRow, time: TimetableTime, now: () -> L
             if (cell.from >= start + TimetableTime.SPAN_MS) break
             val place = placeCell(cell.from, cell.to, start, TimetableTime.SPAN_MS, size.width, style.rtl) ?: continue
             drawCell(cell, place.inset(style), start, nowMs, style)
+            if (noGuide != null) drawNoGuide(noGuide, place.inset(style), measurer, style)
             val programme = cell.programme ?: continue
             val label = times.getOrPut(cell.from) { formatTimeRange(formatTime(programme.startMs), formatTime(programme.stopMs)) }
             drawCellText(cell, label, place.inset(style), nowMs, marks, measurer, style)
@@ -177,6 +181,15 @@ private fun DrawScope.drawCellText(cell: TimetableCell, times: String, place: Ce
     }
     val time = measurer.measure(times, style.time, softWrap = false, maxLines = 1)
     if (used + time.size.width <= room) drawText(time, style.muted, Offset(x(used, time.size.width.toFloat()), second), alpha = fade)
+}
+
+/** What stands in the row of a channel nobody has a guide for, at the start of what shows of it. */
+private fun DrawScope.drawNoGuide(text: String, place: CellPlace, measurer: TextMeasurer, style: StripStyle) {
+    val room = (place.right - place.left - style.side * 2).toInt()
+    if (room <= 0) return
+    val line = measurer.measure(text, style.title, TextOverflow.Ellipsis, softWrap = false, maxLines = 1, constraints = Constraints(maxWidth = room))
+    val left = if (style.rtl) place.right - style.side - line.size.width else place.left + style.side
+    drawText(line, style.muted, Offset(left, (size.height - line.size.height) / 2))
 }
 
 private const val PAST_TEXT = 0.6f

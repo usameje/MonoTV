@@ -101,7 +101,9 @@ internal fun LiveChannelNameText(
             overflow = TextOverflow.Ellipsis, textAlign = textAlign,
         )
         // On a card its line is the lower one, so what stands under the pair is as high as without the word.
-        MonoText("· $word", Modifier.alignBy { it[LastBaseline] }, if (centred) small.copy(lineHeight = LIVE_WORD_LINE) else small, muted, maxLines = 1)
+        val wordStyle = if (centred) small.copy(lineHeight = LIVE_WORD_LINE) else small
+        MonoText("·", Modifier.alignBy { it[LastBaseline] }, wordStyle, muted, maxLines = 1)
+        MonoText(word, Modifier.alignBy { it[LastBaseline] }, wordStyle, muted, maxLines = 1)
     }
 }
 

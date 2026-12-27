@@ -169,7 +169,8 @@ private fun HomeRow(state: LivePageState, row: LiveHomeRow, item: LiveRailItem?,
     val equal = remember(row.equal) { mutableStateOf(row.equal) }
     Column(Modifier.fillMaxWidth().height(measures.row)) {
         MonoCategoryName(
-            item?.let { monoCategoryLabel(it) } ?: CategoryLabel(""),
+            if (row.key == LiveKey.Favorites) CategoryLabel(stringResource(R.string.home_row_favorite_channels))
+            else item?.let { monoCategoryLabel(it) } ?: CategoryLabel(""),
             MonoThemeTokens.typography.heading,
             MonoThemeTokens.colors.onBackground,
             Modifier.height(measures.title).padding(horizontal = edge).semantics { heading() },
