@@ -75,11 +75,16 @@ private fun relatedFacts(item: SimilarMovieItem, mode: MetadataMode, language: S
     )
 }
 
+private fun SimilarMovieItem.card() =
+    DetailsRelatedCard(movie.id, displayTitle, posterUrl, year, rating, ratingSource, needsFacts = meta?.posterPath == null)
+
 /** The row callbacks. */
 internal class MovieRowActions(
     val onOpenRelated: (SimilarMovieItem) -> Unit,
     /** A Related title's id, or null on any other row. */
     val onRelatedFocused: (SimilarMovieItem?) -> Unit,
+    /** A Related card on screen whose TMDB facts are not on this device yet. */
+    val onRelatedNeedsFacts: (SimilarMovieItem) -> Unit,
     val onTrailer: () -> Unit,
     val onUpFromFirstRow: () -> Unit,
 )
@@ -101,7 +106,7 @@ internal fun MovieDetailsRows(
     modifier: Modifier = Modifier,
 ) {
     val related = remember(ui.similar) {
-        ui.similar.map { DetailsRelatedCard(it.movie.id, it.displayTitle, it.posterUrl, it.year, it.rating, it.ratingSource) }
+        ui.similar.map { it.card() }
     }
     fun item(id: Long) = ui.similar.firstOrNull { it.movie.id == id }
     val rows = ui.rows()
@@ -114,6 +119,7 @@ internal fun MovieDetailsRows(
                     onOpen = { id -> item(id)?.let(actions.onOpenRelated) },
                     restoreId = page.pendingRelated,
                     onRestored = { page.pendingRelated = null },
+                    onNeedsFacts = { id -> item(id)?.let(actions.onRelatedNeedsFacts) },
                 )
                 DetailsRow.CAST -> DetailsCastRow(ui.cast) { actions.onRelatedFocused(null) }
                 DetailsRow.TRAILERS ->

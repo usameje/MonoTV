@@ -64,6 +64,9 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+private fun SimilarSeriesItem.card() =
+    DetailsRelatedCard(series.id, displayTitle, posterUrl, year, rating, ratingSource, needsFacts = meta?.posterPath == null)
+
 /** The row callbacks beyond the strip's own. */
 internal class SeriesRowActions(
     val strip: SeriesStripActions,
@@ -71,6 +74,8 @@ internal class SeriesRowActions(
     val onSort: () -> Unit,
     val onOpenRelated: (SimilarSeriesItem) -> Unit,
     val onRelatedFocused: (SimilarSeriesItem) -> Unit,
+    /** A Related card on screen whose TMDB facts are not on this device yet. */
+    val onRelatedNeedsFacts: (SimilarSeriesItem) -> Unit,
     val onTrailer: () -> Unit,
 )
 
@@ -97,7 +102,7 @@ internal fun SeriesDetailsRows(
     // Which part of the page the header speaks for: the episodes, or (cast, trailers) the show itself.
     var onEpisodes by remember(page) { mutableStateOf(true) }
     val cards = remember(ui.similar) {
-        ui.similar.map { DetailsRelatedCard(it.series.id, it.displayTitle, it.posterUrl, it.year, it.rating, it.ratingSource) }
+        ui.similar.map { it.card() }
     }
     val leaveEpisodes = { onEpisodes = false; strip.focused = null }
     val rows = ui.rows()
@@ -133,6 +138,7 @@ internal fun SeriesDetailsRows(
                 onOpen = { id -> ui.similar.firstOrNull { it.series.id == id }?.let(actions.onOpenRelated) },
                 restoreId = page.pendingRelated,
                 onRestored = { page.pendingRelated = null },
+                onNeedsFacts = { id -> ui.similar.firstOrNull { it.series.id == id }?.let(actions.onRelatedNeedsFacts) },
             )
             DetailsRow.CAST -> DetailsCastRow(ui.cast) { leaveEpisodes(); page.focusedRelated = null }
             DetailsRow.TRAILERS -> DetailsTrailersRow(ui.title, ui.backdropUrl, page.focus.rowTrailer, actions.onTrailer) {

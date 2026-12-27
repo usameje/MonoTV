@@ -22,6 +22,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.features.details.SimilarSeriesItem
+import tv.own.owntv.features.details.withFresh
 import tv.own.owntv.features.details.shared.DetailsFocus
 import tv.own.owntv.features.details.shared.DetailsHero
 import tv.own.owntv.features.details.shared.DetailsHeroActions
@@ -151,7 +152,7 @@ private fun SeriesFocusEffects(
 private fun SeriesDetailsLayers(
     series: SeriesEntity,
     vm: SeriesViewModel,
-    ui: SeriesDetailsUi,
+    storedUi: SeriesDetailsUi,
     episodes: SeriesEpisodesUi,
     page: DetailsPageState,
     strip: SeriesStripState,
@@ -159,12 +160,15 @@ private fun SeriesDetailsLayers(
     onOpenRelated: (SimilarSeriesItem) -> Unit,
 ) {
     val focus = page.focus
-    // The hub's loader completes a focused related show's row (seasons, age rating) for its header.
+    // The hub's loader completes the related shows on screen: their cards, and the focused one's header.
     val relatedFresh by vm.relatedFacts.facts.collectAsStateWithLifecycle()
+    val ui = remember(storedUi, relatedFresh) {
+        storedUi.copy(similar = storedUi.similar.map { it.withFresh(relatedFresh[it.series.id], storedUi.metadataMode) })
+    }
     val related = page.focusedRelated?.let { id -> ui.similar.firstOrNull { it.series.id == id } }
     val seasonCounts = koinInject<StoredSeasonCounts>()
     val storedSeasons by seasonCounts.counts.collectAsStateWithLifecycle()
-    LaunchedEffect(ui.similar) { seasonCounts.request(ui.similar.map { it.series.id }) }
+    LaunchedEffect(storedUi.similar) { seasonCounts.request(storedUi.similar.map { it.series.id }) }
     // Down lands on the season picker; with one season (no picker) on the next-up episode itself.
     val toRows = {
         strip.focused = null
@@ -188,6 +192,7 @@ private fun SeriesDetailsLayers(
         onSort = { page.open(DetailsOverlay.SORT, strip.sort) },
         onOpenRelated = onOpenRelated,
         onRelatedFocused = { page.focusedRelated = it.series.id; vm.relatedFacts.requestFocused(it.series) },
+        onRelatedNeedsFacts = { vm.relatedFacts.request(it.series) },
         onTrailer = { page.open(DetailsOverlay.TRAILER, focus.rowTrailer) },
     )
     DetailsLayers(

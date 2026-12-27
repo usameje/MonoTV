@@ -19,6 +19,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.home.effectiveReleaseYear
+import tv.own.owntv.core.home.mono.newerMetadataRow
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.MetadataRepository
@@ -49,6 +50,8 @@ data class SimilarMovieItem(
     val ratingSource: RatingSource,
     /** TMDB's cached facts, for the Details header when this card is focused. */
     val meta: MetadataCacheEntity? = null,
+    /** The rating from the local IMDb list, kept so the card can be worked out again when [meta] arrives. */
+    val localImdbRating: Double? = null,
 )
 
 private data class SimilarMovieSnapshot(
@@ -223,23 +226,37 @@ class SimilarMoviesReader(
         mode: MetadataMode,
         localImdbRating: Double?,
     ): SimilarMovieItem {
-        val tmdbWins = mode.tmdbWins
-        val customName = cust.displayName(movie)
-        val cleaned = TitleNormalizer.cleanTitle(movie.canonicalTitle, customName)
-        val title = resolveDetailsTitle(cache?.title, cleaned, customName, tmdbWins)
-        val poster = detailsPoster(mode, movie.posterUrl, MetadataImages.poster(cache?.posterPath))
-        val year = (if (tmdbWins) cache?.year else null)
-            ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
-            ?: cache?.year
-        val (rating, source) = movie.displayRating(localImdbRating, cache?.rating, mode)
-        return SimilarMovieItem(
-            movie = movie.copy(name = customName),
-            displayTitle = title,
-            posterUrl = poster,
-            year = year?.toString()?.westernDigits(),
-            rating = rating,
-            ratingSource = source,
-            meta = cache,
-        )
+        return similarMovieItem(movie.copy(name = cust.displayName(movie)), cache, mode, localImdbRating)
     }
+}
+
+/** This card with TMDB's row as it arrived while the page was open; unchanged when [fresh] adds nothing. */
+internal fun SimilarMovieItem.withFresh(fresh: MetadataCacheEntity?, mode: MetadataMode): SimilarMovieItem {
+    val row = newerMetadataRow(meta, fresh)
+    return if (row == meta) this else similarMovieItem(movie, row, mode, localImdbRating)
+}
+
+/** One card; [movie] already carries the name the user gave it. */
+internal fun similarMovieItem(
+    movie: MovieEntity,
+    cache: MetadataCacheEntity?,
+    mode: MetadataMode,
+    localImdbRating: Double?,
+): SimilarMovieItem {
+    val tmdbWins = mode.tmdbWins
+    val cleaned = TitleNormalizer.cleanTitle(movie.canonicalTitle, movie.name)
+    val year = (if (tmdbWins) cache?.year else null)
+        ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
+        ?: cache?.year
+    val (rating, source) = movie.displayRating(localImdbRating, cache?.rating, mode)
+    return SimilarMovieItem(
+        movie = movie,
+        displayTitle = resolveDetailsTitle(cache?.title, cleaned, movie.name, tmdbWins),
+        posterUrl = detailsPoster(mode, movie.posterUrl, MetadataImages.poster(cache?.posterPath)),
+        year = year?.toString()?.westernDigits(),
+        rating = rating,
+        ratingSource = source,
+        meta = cache,
+        localImdbRating = localImdbRating,
+    )
 }
