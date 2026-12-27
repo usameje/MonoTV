@@ -21,7 +21,7 @@ internal fun builtInListTitles(): (LiveKey?) -> String {
     // changed the screen's group structure, and the player below — video surface and HUD — was rebuilt
     // whenever the channel browser's heading switched between a built-in rail and a named category.
     val favoritesTitle = stringResource(R.string.content_category_favorites)
-    val historyTitle = stringResource(R.string.content_category_history)
+    val historyTitle = stringResource(R.string.content_category_recently_watched)
     val catchupTitle = stringResource(R.string.content_catchup)
     val allChannelsTitle = stringResource(R.string.content_category_all_channels)
     val searchTitle = stringResource(R.string.common_search)

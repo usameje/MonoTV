@@ -52,9 +52,9 @@ class LiveRemoveRecentTest {
     }
 
     @Test
-    fun `an empty list with a pill of its own leads there in both views`() {
+    fun `an empty list without a row in the category list leads to its pill in both views`() {
         val rows = listOf(LiveKey.All, LiveKey.Folder(1))
-        for ((key, pill) in listOf(LiveKey.History to LivePill.RECENT, LiveKey.Favorites to LivePill.FAVORITES)) {
+        for ((key, pill) in listOf(LiveKey.History to LivePill.CATEGORY, LiveKey.Favorites to LivePill.FAVORITES)) {
             assertEquals(pill, LivePills.of(key))
             assertEquals("not to the category list beside the timetable", false, LivePills.ownRow(key, rows))
         }

@@ -113,7 +113,7 @@ class GuideFocusTest {
         rule.onNodeWithTag("row 30").assertIsFocused().assertIsSelected()
         assertEquals(LiveExit.TABS, back())
         // Lists without a row there: their pill, and no row is lit.
-        for ((list, pill) in listOf(LiveKey.Favorites to LivePill.FAVORITES, LiveKey.History to LivePill.RECENT)) {
+        for ((list, pill) in listOf(LiveKey.Favorites to LivePill.FAVORITES, LiveKey.History to LivePill.CATEGORY)) {
             rule.runOnIdle { key = list; timetable.requestFocus() }
             rule.waitForIdle()
             rule.onAllNodes(isSelected()).assertCountEquals(0)
@@ -171,10 +171,8 @@ class GuideFocusTest {
         show()
         rule.runOnIdle { lists = emptyList() }
         rule.waitForIdle()
-        for (pill in listOf(LivePill.FAVORITES, LivePill.RECENT)) {
-            rule.runOnIdle { timetable.requestFocus(); assertTrue("$pill", pills.request(pill)) }
-            rule.onNodeWithTag(LivePill.CATEGORY.name).assertIsFocused()
-        }
+        rule.runOnIdle { timetable.requestFocus(); assertTrue(pills.request(LivePill.FAVORITES)) }
+        rule.onNodeWithTag(LivePill.CATEGORY.name).assertIsFocused()
         rule.runOnIdle { timetable.requestFocus() }
         assertEquals("without a category", LiveExit.PILLS, back())
         rule.onNodeWithTag(LivePill.CATEGORY.name).assertIsFocused()

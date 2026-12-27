@@ -190,7 +190,6 @@ internal class LivePageState(
             LivePill.HOME -> goHome()
             LivePill.CATEGORY -> if (categoriesInGuide || guide) openGuideCategories() else openPicker(fromButton = false)
             LivePill.FAVORITES -> openFavourites()
-            LivePill.RECENT -> openList(LiveKey.History)
             LivePill.DAY -> { overlay.dayPicked = false; overlay.dayPickerOpen = true }
             LivePill.GUIDE -> switchView()
             LivePill.SEARCH -> overlay.searchOpen = true

@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Favorite categories:** hold OK on a category in Live TV, Movies or Series to add it to the favorites. Favorite categories lead the list and carry a small white heart, the same one as on favorite channels, for each profile. Favorites in Live TV shows only them and your favorite channels, the first three get a row on the Live TV home page, and in Movies and Series they come first in the row of categories. Move in a category's menu changes their order, and so does the Customize page in Settings, where favorites come first too.
 
 ### Changed
+- **Recently watched in Live TV** is a row on the Live TV home page, with See all for the whole list, and no longer a button above the channels.
 - **Channels without a guide** keep their place in the guide's list, and their row says "No guide". The separate row for them is gone.
 
 ### Fixed

@@ -18,7 +18,7 @@ class LivePillsTest {
     @Test
     fun `Home stands first, then the lists, the guide and the search`() {
         assertEquals(
-            listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT, LivePill.GUIDE, LivePill.SEARCH),
+            listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.GUIDE, LivePill.SEARCH),
             LivePills.shown(listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History), guide = false),
         )
         assertEquals("Home needs no list", listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = false))
@@ -27,7 +27,7 @@ class LivePillsTest {
     @Test
     fun `the guide has the day too, and the same lists in the same order`() {
         val lists = listOf(LiveKey.All, LiveKey.Favorites, LiveKey.History)
-        assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
+        assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(lists, guide = true))
         assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.DAY, LivePill.GUIDE, LivePill.SEARCH), LivePills.shown(listOf(LiveKey.All), guide = true))
     }
 
@@ -44,7 +44,7 @@ class LivePillsTest {
     @Test
     fun `the pill of the list on show is marked`() {
         assertEquals(LivePill.FAVORITES, LivePills.of(LiveKey.Favorites))
-        assertEquals(LivePill.RECENT, LivePills.of(LiveKey.History))
+        assertEquals("it names the list opened from Home", LivePill.CATEGORY, LivePills.of(LiveKey.History))
         for (key in listOf(LiveKey.All, LiveKey.Folder(3))) assertEquals(LivePill.CATEGORY, LivePills.of(key))
     }
 
@@ -61,20 +61,20 @@ class LivePillsTest {
 
     @Test
     fun `up from the first row goes to the nearest pill`() {
-        val centres = mapOf(LivePill.CATEGORY to 0.10f, LivePill.FAVORITES to 0.28f, LivePill.RECENT to 0.42f, LivePill.GUIDE to 0.82f, LivePill.SEARCH to 0.94f)
+        val centres = mapOf(LivePill.CATEGORY to 0.10f, LivePill.FAVORITES to 0.28f, LivePill.GUIDE to 0.82f, LivePill.SEARCH to 0.94f)
         val from = (0..5).map { LivePills.above(it, columns = 6, centres) }
-        assertEquals(listOf(LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT, LivePill.RECENT, LivePill.GUIDE, LivePill.SEARCH), from)
+        assertEquals(listOf(LivePill.CATEGORY, LivePill.FAVORITES, LivePill.FAVORITES, LivePill.GUIDE, LivePill.GUIDE, LivePill.SEARCH), from)
         assertEquals("before anything was measured", LivePill.CATEGORY, LivePills.above(5, 6, emptyMap()))
     }
 
     @Test
     fun `in the guide the lists' pills stand over the category list, the others over the timetable`() {
-        assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT), all.filter(LivePills::overCategories))
-        val centres = mapOf(LivePill.CATEGORY to 0.12f, LivePill.FAVORITES to 0.28f, LivePill.RECENT to 0.42f, LivePill.GUIDE to 0.80f, LivePill.SEARCH to 0.91f)
+        assertEquals(listOf(LivePill.HOME, LivePill.CATEGORY, LivePill.FAVORITES), all.filter(LivePills::overCategories))
+        val centres = mapOf(LivePill.CATEGORY to 0.12f, LivePill.FAVORITES to 0.28f, LivePill.GUIDE to 0.80f, LivePill.SEARCH to 0.91f)
         val pane = 1089.dp
         assertEquals(LivePill.CATEGORY, LivePills.nearest(LiveGuideMetrics.categoryShare(pane), centres))
         assertEquals(LivePill.SEARCH, LivePills.nearest(LiveGuideMetrics.stripShare(1f, pane), centres))
-        assertEquals(LivePill.RECENT, LivePills.nearest(LiveGuideMetrics.stripShare(0.05f, pane), centres))
+        assertEquals(LivePill.GUIDE, LivePills.nearest(LiveGuideMetrics.stripShare(0.05f, pane), centres))
     }
 
     @Test

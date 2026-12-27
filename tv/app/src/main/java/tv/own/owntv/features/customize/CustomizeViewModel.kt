@@ -19,13 +19,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tv.own.owntv.core.customize.BulkRenameSession
-import tv.own.owntv.core.customize.CategoryMove
-import tv.own.owntv.core.customize.CustomizedCategory
 import tv.own.owntv.core.customize.MoveKind
 import tv.own.owntv.core.customize.SpanSelector
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
-import tv.own.owntv.core.customize.placePinned
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ContentOrderDao
 import tv.own.owntv.core.database.entity.ContentOrderEntity
@@ -49,17 +46,6 @@ data class CustomizeCatRow(
     val providerName: String? = null,
     val favourite: Boolean = false,
 )
-
-/** [stored] as the browse screens show it, favourites first, with the rows [filter] leaves out gone. */
-internal fun customizeRows(stored: List<CustomizeCatRow>, filter: CustomizeVisibilityFilter): List<CustomizeCatRow> =
-    stored.filter { filter.accepts(it.hidden) }.sortedByDescending { it.favourite }
-
-/** A move over the [shown] rows, saved as places in the whole [stored] order, as a move from a browse screen is. */
-internal fun customizeMove(stored: List<CustomizeCatRow>, shown: List<CustomizeCatRow>, lo: Int, hi: Int, kind: MoveKind): CategoryMove? {
-    val rows = shown.map { CustomizedCategory(key = it.key, displayName = it.displayName, favourite = it.favourite) }
-    val target = rows.getOrNull(lo) ?: return null
-    return CategoryMove(rows, lo, target.key, inOrder = stored.map { it.key }).blockMoved(lo, hi, kind)
-}
 
 enum class CustomizeVisibilityFilter {
     ALL,
@@ -144,7 +130,7 @@ class CustomizeViewModel(
         span.cancel()
     }
 
-    /** Every category of the selected section in its saved order, hidden ones too: what a move is saved in. */
+    /** Every category of the selected section in its saved order, hidden ones too. */
     private val stored: StateFlow<List<CustomizeCatRow>> = combine(_section, ctx) { s, c -> s to c }.flatMapLatest { (type, c) ->
             if (c.profileId < 0) flowOf(emptyList())
             else {
@@ -190,10 +176,7 @@ class CustomizeViewModel(
                             favourite = key in cust.favouriteCategories,
                         )
                     }
-                    // A moved category keeps its position; the rest follow the section's sort around it.
-                    val (pinned, rest) = entries.partition { it.key in cust.categoryPositions }
-                    val sorted = if (sort == SettingsRepository.SortMode.ALPHA) rest.sortedBy { it.displayName.lowercase() } else rest
-                    placePinned(sorted, pinned.map { it to cust.categoryPositions.getValue(it.key) })
+                    customizeOrder(entries, cust.categoryPositions, alphabetical = sort == SettingsRepository.SortMode.ALPHA)
                 }
             }
         }
@@ -379,11 +362,12 @@ class CustomizeViewModel(
     private fun moveSingle(row: CustomizeCatRow, kind: MoveKind) {
         viewModelScope.launch {
             moveMutex.withLock {
-                val current = rows.value
+                val order = stored.value
+                val current = customizeRows(order, _visibilityFilter.value)
                 val index = current.indexOfFirst { it.key == row.key }
                 if (index < 0) return@withLock
-                val move = customizeMove(stored.value, current, index, index, kind) ?: return@withLock
-                customize.saveCategoryMove(ctx.value.profileId, _section.value, move.keys, move.carried)
+                val move = customizeMove(order, _visibilityFilter.value, index, index, kind) ?: return@withLock
+                customize.saveCategoryMove(ctx.value.profileId, _section.value, move.order, move.carried, move.untouched)
             }
         }
     }
@@ -416,15 +400,16 @@ class CustomizeViewModel(
         val endKey = span.endKey.value ?: endRow.key
         viewModelScope.launch {
             moveMutex.withLock {
-                val current = rows.value
+                val order = stored.value
+                val current = customizeRows(order, _visibilityFilter.value)
                 val anchorIndex = current.indexOfFirst { it.key == anchorKey }
                 val endIndex = current.indexOfFirst { it.key == endKey }
                 if (anchorIndex < 0 || endIndex < 0) return@withLock
                 span.setEndKey(endKey)
                 val lo = minOf(anchorIndex, endIndex)
                 val hi = maxOf(anchorIndex, endIndex)
-                val move = customizeMove(stored.value, current, lo, hi, kind) ?: return@withLock
-                customize.saveCategoryMove(ctx.value.profileId, _section.value, move.keys, move.carried)
+                val move = customizeMove(order, _visibilityFilter.value, lo, hi, kind) ?: return@withLock
+                customize.saveCategoryMove(ctx.value.profileId, _section.value, move.order, move.carried, move.untouched)
             }
         }
     }

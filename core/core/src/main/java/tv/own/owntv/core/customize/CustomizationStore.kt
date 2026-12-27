@@ -268,11 +268,16 @@ class CustomizationStore(private val context: Context, private val locks: Catego
         }
 
     /** Saves a category move: [onScreen] is the list as the move left it, [carried] the categories the
-     *  user moved. Positions of categories not on screen (another playlist's) are kept. */
-    suspend fun saveCategoryMove(profileId: Long, type: MediaType, onScreen: List<String>, carried: Collection<String>) =
-        update(profileId, type) {
-            it.copy(categoryPositions = mergeCategoryPositions(it.categoryPositions, onScreen, carried.toSet()))
-        }
+     *  user moved. Positions of categories not on screen (another playlist's) and of the [untouched] are kept. */
+    suspend fun saveCategoryMove(
+        profileId: Long,
+        type: MediaType,
+        onScreen: List<String>,
+        carried: Collection<String>,
+        untouched: Set<String> = emptySet(),
+    ) = update(profileId, type) {
+        it.copy(categoryPositions = mergeCategoryPositions(it.categoryPositions, onScreen, carried.toSet(), untouched))
+    }
 
     /** Manually map an item to an EPG channel id (null/blank clears the override → auto-match). */
     suspend fun setEpgMatch(profileId: Long, type: MediaType, itemKey: String, epgChannelId: String?) =
@@ -393,8 +398,13 @@ class CustomizationStore(private val context: Context, private val locks: Catego
  * rail shows one. The categories on screen take their positions from the move; every other category
  * (another playlist's) keeps the position it had.
  */
-fun mergeCategoryPositions(stored: Map<String, Int>, onScreen: List<String>, carried: Set<String>): Map<String, Int> =
-    stored.filterKeys { it !in onScreen } + pinnedAfterMove(onScreen, stored.keys, carried)
+fun mergeCategoryPositions(
+    stored: Map<String, Int>,
+    onScreen: List<String>,
+    carried: Set<String>,
+    untouched: Set<String> = emptySet(),
+): Map<String, Int> =
+    stored.filterKeys { it !in onScreen || it in untouched } + pinnedAfterMove(onScreen, stored.keys, carried).filterKeys { it !in untouched }
 
 /** One rail entry after customizations are applied: a provider folder ([categoryId] set) or a user
  *  custom combined category ([customId] set). */
