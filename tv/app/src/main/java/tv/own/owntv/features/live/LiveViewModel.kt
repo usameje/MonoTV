@@ -1139,9 +1139,10 @@ class LiveViewModel(
      * too, no list holds it: the list stays where it is and only the preview changes. The category is
      * shown, not saved: it was the channel that was chosen ([show]).
      *
-     * [atStart] is for the app opening a channel by itself at launch.
+     * [atStart] is for the app opening a channel by itself at launch. [from] is the list the channel was
+     * watched from: it is opened first when it is in the rail and holds the channel.
      */
-    fun revealChannel(channel: ChannelEntity, atStart: Boolean = false) {
+    fun revealChannel(channel: ChannelEntity, atStart: Boolean = false, from: LiveKey? = null) {
         _search.value = ""
         browseTo(channel)
         viewModelScope.launch {
@@ -1150,7 +1151,8 @@ class LiveViewModel(
             val folder = channel.categoryId?.let { LiveKey.Folder(it) }
             val inRail = folder != null &&
                 kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
-            val candidates = listOfNotNull(folder.takeIf { inRail }, fallbackKey(railItems.value)).distinct()
+            val watched = from?.takeIf { key -> railItems.value.any { it.key == key && !it.sealed } }
+            val candidates = listOfNotNull(watched, folder.takeIf { inRail }, fallbackKey(railItems.value)).distinct()
             for (key in candidates) {
                 val position = pagingSource(key, c, "", sort).positionOf(channel.id, { it.id }) ?: continue
                 if (key == _selected.value) reopen(position) else listFrom = key to position

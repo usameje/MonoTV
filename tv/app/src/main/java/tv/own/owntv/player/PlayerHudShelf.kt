@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -52,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.CardSizes
@@ -170,6 +174,16 @@ internal fun HudExpandedShelfOverlay(
     )
 }
 
+/** Focuses the card at [index], which holds [requester]; a card scrolled off screen is brought back first. */
+internal suspend fun LazyListState.focusItem(index: Int, requester: FocusRequester) {
+    if (layoutInfo.visibleItemsInfo.none { it.index == index }) scrollToItem(index)
+    repeat(6) {
+        if (runCatching { requester.requestFocus() }.getOrDefault(false)) return
+        withFrameNanos { }
+        delay(30)
+    }
+}
+
 @Composable
 private fun VodEpisodesExpandedShelf(
     episodes: List<HudEpisodeItem>,
@@ -190,14 +204,22 @@ private fun VodEpisodesExpandedShelf(
     val visibleEpisodes = remember(episodes, selectedSeason) {
         episodes.filter { it.seasonNumber == selectedSeason }
     }
+    val visibleEpisodeIds = remember(visibleEpisodes) { visibleEpisodes.map { it.id } }
     val hasSeasonSwitcher = seasons.size > 1
     val activeIdx = remember(visibleEpisodes) {
         visibleEpisodes.indexOfFirst { it.playing }.coerceAtLeast(0)
     }
+    var focusedCardIdx by remember(visibleEpisodeIds) { mutableIntStateOf(activeIdx) }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = activeIdx)
     val initialFocus = remember { FocusRequester() }
     val seasonPillFocus = remember { FocusRequester() }
     val seasonOptionFocus = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+
+    fun focusLastCard() {
+        if (visibleEpisodes.isEmpty()) return
+        scope.launch { listState.focusItem(focusedCardIdx.coerceIn(0, visibleEpisodes.lastIndex), initialFocus) }
+    }
 
     BackHandler {
         if (seasonPopoverOpen) {
@@ -220,7 +242,7 @@ private fun VodEpisodesExpandedShelf(
             return@LaunchedEffect
         }
         if (visibleEpisodes.isNotEmpty()) {
-            listState.scrollToItem(activeIdx.coerceIn(0, visibleEpisodes.lastIndex))
+            listState.scrollToItem(focusedCardIdx.coerceIn(0, visibleEpisodes.lastIndex))
         }
         repeat(6) {
             withFrameNanos { }
@@ -275,7 +297,7 @@ private fun VodEpisodesExpandedShelf(
                     expanded = seasonPopoverOpen,
                     onClick = { seasonPopoverOpen = !seasonPopoverOpen },
                     onUpClose = onClose,
-                    onDownToRow = { runCatching { initialFocus.requestFocus() } },
+                    onDownToRow = { focusLastCard() },
                     modifier = Modifier.focusRequester(seasonPillFocus),
                 )
             }
@@ -301,7 +323,9 @@ private fun VodEpisodesExpandedShelf(
                 EpisodeShelfCard(
                     item = ep,
                     onClick = { onPickEpisode(ep.id); onClose() },
-                    modifier = if (idx == activeIdx) Modifier.focusRequester(initialFocus) else Modifier,
+                    modifier = Modifier
+                        .onFocusChanged { if (it.isFocused) focusedCardIdx = idx }
+                        .then(if (idx == focusedCardIdx) Modifier.focusRequester(initialFocus) else Modifier),
                 )
             }
         }

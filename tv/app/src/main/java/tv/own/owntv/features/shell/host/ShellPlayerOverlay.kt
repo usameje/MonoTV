@@ -353,7 +353,15 @@ internal fun BoxScope.ShellPlayerOverlay(
                     onChannelDown = zap?.let { z -> { z(1) } },
                     onOpenChannelList = if (isTunedLive && liveCanZap) { { showChannelList = true } } else null,
                     onOpenEpisodes = if (zapSource == MainSection.SERIES) playback.exitPlayer else null,
-                    onOpenGuide = if (isLiveChannel) { { playback.exitPlayer(); onSelectSection(MainSection.EPG) } } else null,
+                    onOpenGuide = if (isLiveChannel) {
+                        {
+                            openGuideFromPlayer(playback.exitPlayer, { state.hooks }, onSelectSection) {
+                                previewChannel?.let { liveVm.revealChannel(it, from = zapListKey) }
+                            }
+                        }
+                    } else {
+                        null
+                    },
                     liveNowNextFlow = if (isLiveChannel) liveVm.nowNext else null,
                     archiveNowNextFlow = if (isLiveChannel) liveVm.archiveNowNext else null,
                     // Live channels only, and only once Multiview is switched on: the channel on screen

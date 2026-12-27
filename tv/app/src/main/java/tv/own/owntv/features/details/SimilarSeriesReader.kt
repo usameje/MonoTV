@@ -19,6 +19,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.effectiveReleaseYear
+import tv.own.owntv.core.home.mono.newerMetadataRow
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.MetadataRepository
@@ -50,6 +51,8 @@ data class SimilarSeriesItem(
     val ratingSource: RatingSource,
     /** TMDB's cached facts, for the Details header when this card is focused. */
     val meta: MetadataCacheEntity? = null,
+    /** The rating from the local IMDb list, kept so the card can be worked out again when [meta] arrives. */
+    val localImdbRating: Double? = null,
 )
 
 private data class SimilarSeriesSnapshot(
@@ -94,7 +97,7 @@ class SimilarSeriesReader(
             val candidates = collectCandidates(series, pid, sourceIds).filterNot { isHiddenSeries(it, cust, hiddenCatIds) }
             if (candidates.isEmpty()) return@withContext null
             val cfg = settings.metadataConfig()
-            val cache = if (cfg.enabled) readCachedMetadata(candidates, !isKids, cfg.resolvedLanguage) else emptyMap()
+            val cache = if (cfg.enabled) readCachedSeriesMetadata(metadataDao, candidates, !isKids, cfg.resolvedLanguage) else emptyMap()
             SimilarSeriesSnapshot(candidates, cust, cache, cfg.mode, rankIds(series, targetGenres, candidates, cache, limit))
         } ?: run {
             emit(emptyList())
@@ -163,32 +166,6 @@ class SimilarSeriesReader(
     ): Boolean = CustomizeKeys.series(series) in cust.hiddenItems ||
         (series.categoryId != null && (series.categoryId in cust.sealedCategoryIds || series.categoryId in hiddenCatIds))
 
-    private suspend fun readCachedMetadata(
-        items: List<SeriesEntity>,
-        allowsAdult: Boolean,
-        lang: String,
-    ): Map<Long, MetadataCacheEntity> {
-        val matchKeyToIds = items.groupBy(
-            keySelector = { s ->
-                val base = MetadataRepository.seriesLocalKey(s)
-                if (allowsAdult) base else "$base$KIDS_MATCH_SUFFIX"
-            },
-            valueTransform = { it.id },
-        )
-        val cacheKeyToIds = metadataDao.getMatches(matchKeyToIds.keys.toList())
-            .mapNotNull { match ->
-                match.tmdbId?.let { tmdbId ->
-                    match.localKey to MetadataRepository.cacheKey(tmdbId, lang)
-                }
-            }
-            .groupBy({ it.second }, { it.first })
-            .mapValues { (_, localKeys) -> localKeys.flatMap { matchKeyToIds[it].orEmpty() } }
-        if (cacheKeyToIds.isEmpty()) return emptyMap()
-        return metadataDao.getCaches(cacheKeyToIds.keys.toList())
-            .flatMap { row -> cacheKeyToIds[row.key].orEmpty().map { id -> id to row } }
-            .toMap()
-    }
-
     private fun rankIds(
         target: SeriesEntity,
         targetGenres: List<String>,
@@ -224,23 +201,65 @@ class SimilarSeriesReader(
         mode: MetadataMode,
         localImdbRating: Double?,
     ): SimilarSeriesItem {
-        val tmdbWins = mode.tmdbWins
-        val customName = cust.displayName(series)
-        val cleaned = TitleNormalizer.cleanTitle(series.canonicalTitle, customName)
-        val title = resolveDetailsTitle(cache?.title, cleaned, customName, tmdbWins)
-        val poster = detailsPoster(mode, series.posterUrl, MetadataImages.poster(cache?.posterPath))
-        val year = (if (tmdbWins) cache?.year else null)
-            ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear)
-            ?: cache?.year
-        val (rating, source) = series.displayRating(localImdbRating, cache?.rating, mode)
-        return SimilarSeriesItem(
-            series = series.copy(name = customName),
-            displayTitle = title,
-            posterUrl = poster,
-            year = year?.toString()?.westernDigits(),
-            rating = rating,
-            ratingSource = source,
-            meta = cache,
-        )
+        return similarSeriesItem(series.copy(name = cust.displayName(series)), cache, mode, localImdbRating)
     }
+}
+
+/** This card with TMDB's row as it arrived while the page was open; unchanged when [fresh] adds nothing. */
+internal fun SimilarSeriesItem.withFresh(fresh: MetadataCacheEntity?, mode: MetadataMode): SimilarSeriesItem {
+    val row = newerMetadataRow(meta, fresh)
+    return if (row == meta) this else similarSeriesItem(series, row, mode, localImdbRating)
+}
+
+/** One card; [series] already carries the name the user gave it. */
+internal fun similarSeriesItem(
+    series: SeriesEntity,
+    cache: MetadataCacheEntity?,
+    mode: MetadataMode,
+    localImdbRating: Double?,
+): SimilarSeriesItem {
+    val tmdbWins = mode.tmdbWins
+    val cleaned = TitleNormalizer.cleanTitle(series.canonicalTitle, series.name)
+    val year = (if (tmdbWins) cache?.year else null)
+        ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear)
+        ?: cache?.year
+    val (rating, source) = series.displayRating(localImdbRating, cache?.rating, mode)
+    return SimilarSeriesItem(
+        series = series,
+        displayTitle = resolveDetailsTitle(cache?.title, cleaned, series.name, tmdbWins),
+        posterUrl = detailsPoster(mode, series.posterUrl, MetadataImages.poster(cache?.posterPath)),
+        year = year?.toString()?.westernDigits(),
+        rating = rating,
+        ratingSource = source,
+        meta = cache,
+        localImdbRating = localImdbRating,
+    )
+}
+
+/** TMDB's stored rows of [items], by series id. Films and shows share id numbers, so only the show key will do. */
+internal suspend fun readCachedSeriesMetadata(
+    metadataDao: MetadataDao,
+    items: List<SeriesEntity>,
+    allowsAdult: Boolean,
+    lang: String,
+): Map<Long, MetadataCacheEntity> {
+    val matchKeyToIds = items.groupBy(
+        keySelector = { s ->
+            val base = MetadataRepository.seriesLocalKey(s)
+            if (allowsAdult) base else "$base$KIDS_MATCH_SUFFIX"
+        },
+        valueTransform = { it.id },
+    )
+    val cacheKeyToIds = metadataDao.getMatches(matchKeyToIds.keys.toList())
+        .mapNotNull { match ->
+            match.tmdbId?.let { tmdbId ->
+                match.localKey to MetadataRepository.tvCacheKey(tmdbId, lang)
+            }
+        }
+        .groupBy({ it.second }, { it.first })
+        .mapValues { (_, localKeys) -> localKeys.flatMap { matchKeyToIds[it].orEmpty() } }
+    if (cacheKeyToIds.isEmpty()) return emptyMap()
+    return metadataDao.getCaches(cacheKeyToIds.keys.toList())
+        .flatMap { row -> cacheKeyToIds[row.key].orEmpty().map { id -> id to row } }
+        .toMap()
 }

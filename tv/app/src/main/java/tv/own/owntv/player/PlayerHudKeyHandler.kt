@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.LayoutDirection
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.settings.PlayerDpadUpDownAction
 import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.RemoteShortcutBinding
@@ -228,7 +229,8 @@ internal fun handlePlayerHudPreviewKey(
     }
     // Live TV D-pad Up/Down zap directly whenever the full HUD is not open (hidden OR zap peek),
     // matching CH+/CH- (including key repeats and KeyUp swallow) with zero full-HUD expansion.
-    if ((isLive || zapPeekVisible) && !controlsVisible && !inert && dialog == HudDialog.NONE &&
+    if (remoteOptions.dpadUpDown == PlayerDpadUpDownAction.ZAP &&
+        (isLive || zapPeekVisible) && !controlsVisible && !inert && dialog == HudDialog.NONE &&
         !digitsActive && liveFailure == null &&
         (input.key == Key.DirectionUp || input.key == Key.DirectionDown)
     ) {

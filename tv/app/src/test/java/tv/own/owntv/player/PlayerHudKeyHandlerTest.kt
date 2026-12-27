@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.settings.PlayerDpadUpDownAction
 import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.RemoteShortcutBinding
@@ -522,6 +523,87 @@ class PlayerHudKeyHandlerTest {
         assertFalse(dispatchPreviewKey(PlayerHudKeyInput(Key.DirectionDown, KeyEventType.KeyDown), keyState = keyState, controlsVisible = true, isLive = true, canZap = true, onZap = { zaps += it }, onWake = { wakes++ }))
         assertEquals(5, zaps.size)
         assertEquals(2, wakes)
+    }
+
+    @Test
+    fun hiddenLiveUpDownZapsWhenSettingIsZap() {
+        val zaps = mutableListOf<Int>()
+        for (key in listOf(Key.DirectionUp, Key.DirectionDown)) {
+            assertTrue(
+                dispatchPreviewKey(
+                    input = PlayerHudKeyInput(key, KeyEventType.KeyDown),
+                    remoteOptions = PlayerRemoteOptions(dpadUpDown = PlayerDpadUpDownAction.ZAP),
+                    isLive = true,
+                    canZap = true,
+                    onZap = { zaps += it },
+                ),
+            )
+        }
+        assertEquals(listOf(1, -1), zaps)
+    }
+
+    @Test
+    fun hiddenLiveUpDownOpensControlsAndHistoryWhenSettingIsControlsAndHistory() {
+        for (peek in listOf(false, true)) {
+            val zaps = mutableListOf<Int>()
+            val hudCalls = mutableListOf<Boolean>()
+            var historyOpens = 0
+            val options = PlayerRemoteOptions(dpadUpDown = PlayerDpadUpDownAction.CONTROLS_AND_HISTORY)
+            assertTrue(
+                dispatchPreviewKey(
+                    input = PlayerHudKeyInput(Key.DirectionDown, KeyEventType.KeyDown),
+                    remoteOptions = options,
+                    isLive = true,
+                    canZap = true,
+                    zapPeekVisible = peek,
+                    onZap = { zaps += it },
+                    onControlsVisibleChange = { hudCalls += it },
+                    onOpenHistoryList = { historyOpens++ },
+                ),
+            )
+            assertTrue(
+                dispatchPreviewKey(
+                    input = PlayerHudKeyInput(Key.DirectionUp, KeyEventType.KeyDown),
+                    remoteOptions = options,
+                    isLive = true,
+                    canZap = true,
+                    zapPeekVisible = peek,
+                    onZap = { zaps += it },
+                    onControlsVisibleChange = { hudCalls += it },
+                    onOpenHistoryList = { historyOpens++ },
+                ),
+            )
+            assertTrue(zaps.isEmpty())
+            assertEquals(listOf(true), hudCalls)
+            assertEquals(1, historyOpens)
+        }
+    }
+
+    @Test
+    fun hiddenLiveUpDownDoesNothingWhenSettingIsDisabled() {
+        for (peek in listOf(false, true)) {
+            val zaps = mutableListOf<Int>()
+            val hudCalls = mutableListOf<Boolean>()
+            var historyOpens = 0
+            val options = PlayerRemoteOptions(dpadUpDown = PlayerDpadUpDownAction.DISABLED)
+            for (key in listOf(Key.DirectionUp, Key.DirectionDown)) {
+                assertTrue(
+                    dispatchPreviewKey(
+                        input = PlayerHudKeyInput(key, KeyEventType.KeyDown),
+                        remoteOptions = options,
+                        isLive = true,
+                        canZap = true,
+                        zapPeekVisible = peek,
+                        onZap = { zaps += it },
+                        onControlsVisibleChange = { hudCalls += it },
+                        onOpenHistoryList = { historyOpens++ },
+                    ),
+                )
+            }
+            assertTrue(zaps.isEmpty())
+            assertTrue(hudCalls.isEmpty())
+            assertEquals(0, historyOpens)
+        }
     }
 
     private fun dispatchPreviewKey(

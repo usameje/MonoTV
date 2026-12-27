@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +40,22 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val TRACK_POLL_INTERVAL_MS = 300L
-private const val TRACK_POLL_LIMIT = 20
+
+/** The engine's own track list, kept current while a bar is open: a late list, the next episode, a new channel. */
+@Composable
+private fun rememberTracks(player: PlaybackEngine, read: PlaybackEngine.() -> List<TrackOption>): MutableState<List<TrackOption>> {
+    val tracks = remember(player) { mutableStateOf(player.read()) }
+    LaunchedEffect(player) {
+        while (true) {
+            delay(TRACK_POLL_INTERVAL_MS)
+            tracks.value = player.read()
+        }
+    }
+    return tracks
+}
+
+/** The open list sits outside the pill row, so the trap must let focus leave the row for it. */
+private fun Modifier.trapFocusUnlessListOpen(listOpen: Boolean): Modifier = if (listOpen) this else trapAllFocusExit()
 
 /**
  * Prime-style horizontal Subtitles Bottom Bar with centered live subtitle preview over video.
@@ -53,22 +69,13 @@ internal fun SubtitlesBottomBar(
     onOpenAddSubtitles: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
-    var subTracks by remember { mutableStateOf(player.textTracks()) }
+    var subTracks by rememberTracks(player) { textTracks() }
     var lastSelectedId by remember { mutableStateOf(subTracks.firstOrNull { it.selected }?.id) }
     var languagesOpen by remember { mutableStateOf(false) }
     val subDelayMs by player.subDelayMs.collectAsStateWithLifecycle()
     val settings = koinInject<SettingsRepository>()
     val styleOn by settings.subtitleStyleEnabled.collectAsStateWithLifecycle(initialValue = false)
     val scale by settings.subtitleScaleExo.collectAsStateWithLifecycle(initialValue = SubtitleStyle.SCALE_DEFAULT)
-
-    LaunchedEffect(Unit) {
-        repeat(TRACK_POLL_LIMIT) {
-            if (subTracks.isNotEmpty()) return@LaunchedEffect
-            delay(TRACK_POLL_INTERVAL_MS)
-            subTracks = player.textTracks()
-            if (lastSelectedId == null) lastSelectedId = subTracks.firstOrNull { it.selected }?.id
-        }
-    }
 
     val activeTrack = subTracks.firstOrNull { it.selected }
     val subsOn = activeTrack != null
@@ -166,7 +173,7 @@ private fun SubtitlesPillRow(
     onOpenAddSubtitles: (() -> Unit)?,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().trapAllFocusExit().focusGroup(),
+        modifier = Modifier.fillMaxWidth().trapFocusUnlessListOpen(languagesOpen).focusGroup(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -253,15 +260,8 @@ internal fun AudioBottomBar(
     onOpenTimingSync: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var audioTracks by remember { mutableStateOf(player.audioTracks()) }
+    var audioTracks by rememberTracks(player) { audioTracks() }
     var languagesOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        repeat(TRACK_POLL_LIMIT) {
-            if (audioTracks.isNotEmpty()) return@LaunchedEffect
-            delay(TRACK_POLL_INTERVAL_MS)
-            audioTracks = player.audioTracks()
-        }
-    }
 
     val activeTrack = audioTracks.firstOrNull { it.selected }
     val initialFocus = remember { FocusRequester() }
@@ -332,7 +332,7 @@ private fun AudioPillRow(
     onOpenTimingSync: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().trapAllFocusExit().focusGroup(),
+        modifier = Modifier.fillMaxWidth().trapFocusUnlessListOpen(languagesOpen).focusGroup(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

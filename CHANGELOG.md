@@ -4,6 +4,26 @@ All notable changes to MonoTV are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- **Audio and subtitle panel:** Down now enters the language and track lists, for films, episodes and Live TV, and the lists follow the next episode or channel.
+- **Guide button in the player:** opens the guide on the channel that was playing, instead of the page the channel was started from.
+- **Up/Down in Live TV:** follows the choice in the player button settings again.
+- **Similar series:** no longer show the title and picture of a film that shares the same TMDB number.
+- **Related titles:** cards ask for their missing pictures and ratings once they are on screen.
+- **Movies and Series hero:** every slide can show its trailer, not only the first.
+- **Player shelves:** Down returns to the last card even after the row was scrolled, and the schedule loads for the new channel after CH+/CH-.
+
+## [0.3.1] - 2026-12-26
+
+- **Bottom-only Live TV HUD:** Made the Live TV HUD bottom-only with an empty top frame.
+- **Strict LTR player chrome in Arabic:** Kept the player left-to-right in Arabic.
+- **Live TV D-pad Up/Down zap:** Added Live TV channel zapping with Up/Down without opening the full HUD.
+- **Back closes the zap banner:** Closed the zap banner without leaving the player.
+- **Live frame preview while scrubbing films:** Added a live frame preview while scrubbing films.
+- **One channel shelf progress bar style:** Unified channel shelf cards on one progress bar style.
+
 ## [0.3.0] - 2026-12-26
 
 ### New TV Player HUD (Mono HUD v2)

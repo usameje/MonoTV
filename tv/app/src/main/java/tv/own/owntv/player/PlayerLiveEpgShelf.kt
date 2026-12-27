@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.ui.components.mono.CardSizes
@@ -80,6 +82,7 @@ data class HudLiveEpgShelfData(
     val channelName: String,
     val channelLogoUrl: String?,
     val nowNext: EpgNowNext?,
+    val channelId: Long = 0L,
     val schedule: List<HudScheduleItem> = emptyList(),
     val scheduleLoading: Boolean = false,
     val onLoadSchedule: () -> Unit = {},
@@ -126,20 +129,22 @@ internal fun LiveEpgExpandedShelf(
     val activeChannelIdx = remember(liveChannels) {
         liveChannels.indexOfFirst { it.playing }.coerceAtLeast(0)
     }
-    var focusedChannelIdx by remember(liveChannels, activeChannelIdx) { mutableIntStateOf(activeChannelIdx) }
+    val channelIds = remember(liveChannels) { liveChannels.map { it.id } }
+    var focusedChannelIdx by remember(channelIds) { mutableIntStateOf(activeChannelIdx) }
     val onNowListState = rememberLazyListState(initialFirstVisibleItemIndex = activeChannelIdx)
     val nowMs = rememberMinuteClock()
     val schedule = epgData?.schedule.orEmpty()
     val activeScheduleIdx = remember(schedule, nowMs) {
         activeScheduleIndex(schedule, nowMs)
     }
-    var focusedScheduleIdx by remember(schedule, activeScheduleIdx) { mutableIntStateOf(activeScheduleIdx) }
+    val scheduleIds = remember(schedule) { schedule.map { it.id } }
+    var focusedScheduleIdx by remember(scheduleIds) { mutableIntStateOf(activeScheduleIdx) }
     val scheduleListState = rememberLazyListState(initialFirstVisibleItemIndex = activeScheduleIdx)
+    val scope = rememberCoroutineScope()
 
     BackHandler { onClose() }
 
     LaunchedEffect(Unit) {
-        epgData?.onLoadSchedule?.invoke()
         if (defaultTab == LiveShelfTab.ON_NOW && liveChannels.isNotEmpty()) {
             onNowListState.scrollToItem(activeChannelIdx.coerceIn(0, liveChannels.lastIndex))
             repeat(6) {
@@ -154,6 +159,10 @@ internal fun LiveEpgExpandedShelf(
                 delay(30)
             }
         }
+    }
+
+    LaunchedEffect(epgData?.channelId) {
+        epgData?.onLoadSchedule?.invoke()
     }
 
     LaunchedEffect(selectedTab, schedule.size) {
@@ -179,8 +188,12 @@ internal fun LiveEpgExpandedShelf(
             onUpClose = onClose,
             onDownIntoTab = { tab ->
                 when (tab) {
-                    LiveShelfTab.ON_NOW -> if (liveChannels.isNotEmpty()) runCatching { onNowItemFocus.requestFocus() }
-                    LiveShelfTab.SCHEDULE -> if (schedule.isNotEmpty()) runCatching { scheduleItemFocus.requestFocus() }
+                    LiveShelfTab.ON_NOW -> if (liveChannels.isNotEmpty()) scope.launch {
+                        onNowListState.focusItem(focusedChannelIdx.coerceIn(0, liveChannels.lastIndex), onNowItemFocus)
+                    }
+                    LiveShelfTab.SCHEDULE -> if (schedule.isNotEmpty()) scope.launch {
+                        scheduleListState.focusItem(focusedScheduleIdx.coerceIn(0, schedule.lastIndex), scheduleItemFocus)
+                    }
                     LiveShelfTab.INFO -> Unit
                 }
             },

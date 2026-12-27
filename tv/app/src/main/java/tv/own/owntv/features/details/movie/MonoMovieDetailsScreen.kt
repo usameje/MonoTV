@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.rememberCoroutineScope
 import tv.own.owntv.features.details.SimilarMovieItem
+import tv.own.owntv.features.details.withFresh
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -110,14 +111,17 @@ private fun MovieDetailsFocusEffects(movie: MovieEntity, vm: MovieViewModel, pag
 private fun MovieDetailsLayers(
     movie: MovieEntity,
     vm: MovieViewModel,
-    ui: MovieDetailsUi,
+    storedUi: MovieDetailsUi,
     page: DetailsPageState,
     toast: InAppToastState,
     goFullscreen: () -> Unit,
     onOpenRelated: (SimilarMovieItem) -> Unit,
 ) {
-    // The hub's loader completes a focused related title's row (runtime, age rating) for its header.
+    // The hub's loader completes the related titles on screen: their cards, and the focused one's header.
     val relatedFresh by vm.relatedFacts.facts.collectAsStateWithLifecycle()
+    val ui = remember(storedUi, relatedFresh) {
+        storedUi.copy(similar = storedUi.similar.map { it.withFresh(relatedFresh[it.movie.id], storedUi.metadataMode) })
+    }
     val related = page.focusedRelated?.let { id -> ui.similar.firstOrNull { it.movie.id == id } }
     val heroActions = movieHeroActions(movie, vm, ui, page, toast, goFullscreen)
     val rowActions = MovieRowActions(
@@ -126,6 +130,7 @@ private fun MovieDetailsLayers(
             page.focusedRelated = item?.movie?.id
             item?.let { vm.relatedFacts.requestFocused(it.movie) }
         },
+        onRelatedNeedsFacts = { vm.relatedFacts.request(it.movie) },
         onTrailer = { page.open(DetailsOverlay.TRAILER, page.focus.rowTrailer) },
         onUpFromFirstRow = page::toHero,
     )

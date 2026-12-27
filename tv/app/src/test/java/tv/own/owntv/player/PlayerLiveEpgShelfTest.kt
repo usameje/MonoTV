@@ -1,11 +1,15 @@
 package tv.own.owntv.player
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -241,5 +245,277 @@ class PlayerLiveEpgShelfTest {
         assertEquals(1, activeScheduleIndex(listOf(past, later), now))
         assertEquals(0, activeScheduleIndex(listOf(past), now))
         assertEquals(0, activeScheduleIndex(emptyList(), now))
+    }
+
+    @Test
+    fun liveEpgShelf_keepsOnNowFocusWhenChannelsRebuildWithNewProgress() {
+        lateinit var input: InputModeManager
+        var channels by mutableStateOf(
+            (1..10).map { i ->
+                HudLiveChannelItem(
+                    id = i.toLong(),
+                    name = "Channel $i",
+                    logoUrl = null,
+                    programmeTitle = "Programme $i",
+                    progressFraction = 0.1f,
+                    playing = i == 1,
+                )
+            },
+        )
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    LiveEpgExpandedShelf(
+                        liveChannels = channels,
+                        epgData = null,
+                        onPickChannel = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
+        rule.waitForIdle()
+
+        rule.onNodeWithText("Channel 1").assertIsFocused()
+        repeat(5) {
+            rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+            rule.waitForIdle()
+        }
+        rule.onNodeWithText("Channel 6").assertIsFocused()
+
+        rule.runOnIdle {
+            channels = channels.mapIndexed { idx, item ->
+                item.copy(progressFraction = 0.2f + idx * 0.05f)
+            }
+        }
+        rule.waitForIdle()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Channel 6").assertIsFocused()
+    }
+
+    @Test
+    fun liveEpgShelf_keepsScheduleFocusWhenScheduleRebuilds() {
+        val now = System.currentTimeMillis()
+        fun makeSchedule(): List<HudScheduleItem> = buildList {
+            add(
+                HudScheduleItem(
+                    id = 1L,
+                    title = "Show 0",
+                    description = null,
+                    startMs = now - 10 * 60_000L,
+                    stopMs = now + 20 * 60_000L,
+                    canCatchup = false,
+                ),
+            )
+            for (i in 1..7) {
+                add(
+                    HudScheduleItem(
+                        id = i + 1L,
+                        title = "Show $i",
+                        description = null,
+                        startMs = now + (20 + 30 * (i - 1)) * 60_000L,
+                        stopMs = now + (20 + 30 * i) * 60_000L,
+                        canCatchup = false,
+                    ),
+                )
+            }
+        }
+        var schedule by mutableStateOf(makeSchedule())
+        lateinit var input: InputModeManager
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    LiveEpgExpandedShelf(
+                        liveChannels = listOf(
+                            HudLiveChannelItem(1L, "Channel 1", null, "Programme 1", 0.1f, playing = true),
+                        ),
+                        epgData = HudLiveEpgShelfData(
+                            channelName = "Channel 1",
+                            channelLogoUrl = null,
+                            nowNext = null,
+                            schedule = schedule,
+                        ),
+                        onPickChannel = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
+        rule.waitForIdle()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Show 0").assertIsFocused()
+        repeat(5) {
+            rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+            rule.waitForIdle()
+        }
+        rule.onNodeWithText("Show 5").assertIsFocused()
+
+        rule.runOnIdle { schedule = schedule.map { it.copy(description = "updated") } }
+        rule.waitForIdle()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Show 5").assertIsFocused()
+    }
+
+    @Test
+    fun liveEpgShelf_loadsScheduleAgainWhenChannelChanges() {
+        val now = System.currentTimeMillis()
+        var loads = 0
+        var epgData by mutableStateOf(
+            HudLiveEpgShelfData(
+                channelName = "Channel 1",
+                channelLogoUrl = null,
+                nowNext = null,
+                channelId = 1L,
+                schedule = listOf(
+                    HudScheduleItem(1L, "Old Show", null, now - 10 * 60_000L, now + 20 * 60_000L, false),
+                ),
+                onLoadSchedule = { loads++ },
+            ),
+        )
+        lateinit var input: InputModeManager
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    LiveEpgExpandedShelf(
+                        liveChannels = listOf(
+                            HudLiveChannelItem(1L, "Channel 1", null, "Programme 1", 0.1f, playing = true),
+                        ),
+                        epgData = epgData,
+                        onPickChannel = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
+        rule.waitForIdle()
+        assertEquals(1, loads)
+
+        rule.runOnIdle {
+            epgData = HudLiveEpgShelfData(
+                channelName = "Channel 2",
+                channelLogoUrl = null,
+                nowNext = null,
+                channelId = 2L,
+                schedule = listOf(
+                    HudScheduleItem(2L, "New Show", null, now - 5 * 60_000L, now + 25 * 60_000L, false),
+                ),
+                onLoadSchedule = { loads++ },
+            )
+        }
+        rule.waitForIdle()
+        assertEquals(2, loads)
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onNodeWithText("New Show").assertIsDisplayed()
+    }
+
+    @Test
+    fun liveEpgShelf_scheduleDownScrollsToOffScreenTargetAfterScheduleChanges() {
+        val now = System.currentTimeMillis()
+        fun makeSchedule(idBase: Long, titlePrefix: String, offsetMs: Long): List<HudScheduleItem> {
+            val liveStart = now + offsetMs
+            val items = mutableListOf(
+                HudScheduleItem(
+                    id = idBase,
+                    title = "$titlePrefix 0",
+                    description = null,
+                    startMs = liveStart - 10 * 60_000L,
+                    stopMs = liveStart + 20 * 60_000L,
+                    canCatchup = false,
+                ),
+            )
+            for (i in 1..7) {
+                val start = liveStart + (20 + 30 * (i - 1)) * 60_000L
+                items.add(
+                    HudScheduleItem(
+                        id = idBase + i,
+                        title = "$titlePrefix $i",
+                        description = null,
+                        startMs = start,
+                        stopMs = start + 30 * 60_000L,
+                        canCatchup = false,
+                    ),
+                )
+            }
+            return items
+        }
+        var schedule by mutableStateOf(makeSchedule(1L, "Old", 0L))
+        lateinit var input: InputModeManager
+
+        rule.setContent {
+            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
+                ProvidePlayerCinemaTheme {
+                    input = LocalInputModeManager.current
+                    LiveEpgExpandedShelf(
+                        liveChannels = listOf(
+                            HudLiveChannelItem(1L, "Channel 1", null, "Programme 1", 0.1f, playing = true),
+                        ),
+                        epgData = HudLiveEpgShelfData(
+                            channelName = "Channel 1",
+                            channelLogoUrl = null,
+                            nowNext = null,
+                            schedule = schedule,
+                        ),
+                        onPickChannel = {},
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
+        rule.waitForIdle()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.waitForIdle()
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        rule.waitForIdle()
+        repeat(5) {
+            rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+            rule.waitForIdle()
+        }
+        rule.onNodeWithText("Old 5").assertIsFocused()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
+        rule.waitForIdle()
+        rule.runOnIdle { schedule = makeSchedule(101L, "New", 3L * 60_000L) }
+        rule.waitForIdle()
+
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        rule.waitForIdle()
+        rule.onNodeWithText("New 0").assertIsFocused()
     }
 }

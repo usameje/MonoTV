@@ -22,11 +22,16 @@ private const val ARTWORK_REQUEST_DELAY_MS = 300L
 /** Asks for [item]'s TMDB pictures while its card is on screen and [needed]. */
 @Composable
 internal fun <T : Any> MonoArtworkRequest(cards: MonoCardTraits<T>, item: T, needed: Boolean) {
-    val id = cards.id(item)
+    CardFactsRequest(cards.id(item), needed) { cards.requestArtwork(item) }
+}
+
+/** Runs [request] once the card of title [id] has been on screen long enough, while [needed]. */
+@Composable
+internal fun CardFactsRequest(id: Long, needed: Boolean, request: () -> Unit) {
     LaunchedEffect(id, needed) {
         if (!needed) return@LaunchedEffect
         delay(ARTWORK_REQUEST_DELAY_MS)
-        cards.requestArtwork(item)
+        request()
     }
 }
 

@@ -384,11 +384,7 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
         model.requestSeasonCounts((slides + continueItems + favorites + topRated + recent + tmdbRows.flatMap { it.items }).map(model::id).distinct())
     }
     LaunchedEffect(slides, hubReady) { slides.forEach(model::requestFacts) }
-    LaunchedEffect(slides.size) {
-        val first = slides.firstOrNull() ?: return@LaunchedEffect
-        delay(MonoBrowseMetrics.HeroDebounceMs)
-        model.noteTrailer(first)
-    }
+    HeroTrailerRequests(slides, model::id, factsSettled, model::noteTrailer)
     val firstSlide = slides.firstOrNull()
     val firstSlideSettled = firstSlide == null || model.id(firstSlide) in factsSettled
     MonoVodHubScreen(

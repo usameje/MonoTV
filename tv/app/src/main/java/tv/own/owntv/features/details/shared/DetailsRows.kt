@@ -46,6 +46,7 @@ import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.features.vod.mono.CardFactsRequest
 import tv.own.owntv.features.vod.mono.heroBadges
 import tv.own.owntv.features.vod.mono.monoHeroFacts
 import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
@@ -166,6 +167,8 @@ internal data class DetailsRelatedCard(
     val year: String?,
     val rating: Double?,
     val ratingSource: RatingSource,
+    /** TMDB's picture is not on this device yet: worth asking for while the card is on screen. */
+    val needsFacts: Boolean = false,
 )
 
 /** "Related": 2:3 posters without captions. [restoreId]: back from a title opened here, its card takes focus. */
@@ -176,6 +179,7 @@ internal fun DetailsRelatedRow(
     onOpen: (Long) -> Unit,
     restoreId: Long?,
     onRestored: () -> Unit,
+    onNeedsFacts: (Long) -> Unit,
 ) {
     ContentRow(
         title = stringResource(R.string.details_related),
@@ -185,6 +189,7 @@ internal fun DetailsRelatedRow(
         restoreKey = restoreId,
         onRestored = onRestored,
     ) { card ->
+        CardFactsRequest(card.id, card.needsFacts) { onNeedsFacts(card.id) }
         PosterCard(
             title = card.title,
             image = card.posterUrl,
