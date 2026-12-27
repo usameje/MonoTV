@@ -47,6 +47,7 @@ internal fun LiveCategoryMenus(
             onMove = liveVm::moveCategory,
             onCommit = liveVm::commitCategoryMove,
             onCancel = liveVm::cancelCategoryMove,
+            reach = shown::groupOf,
         )
     }
     CategoryLockPrompts(

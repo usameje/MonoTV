@@ -54,6 +54,8 @@ fun MoveOrderOverlay(
     onMove: (from: Int, to: Int) -> Unit,
     onCommit: () -> Unit,
     onCancel: () -> Unit,
+    /** Where the row at a place can be carried to; everywhere by default. */
+    reach: (Int) -> IntRange = { itemNames.indices },
 ) {
     val settingsVm: SettingsViewModel = koinViewModel()
     val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
@@ -87,7 +89,7 @@ fun MoveOrderOverlay(
     // Carries the picked row to [pos], or moves only the focus when nothing is picked up.
     fun goTo(pos: Int) {
         if (itemNames.isEmpty()) return
-        val to = pos.coerceIn(0, itemNames.lastIndex)
+        val to = pos.coerceIn(picked?.let(reach) ?: itemNames.indices)
         picked?.let { from -> if (from != to) { onMove(from, to); picked = to } }
         focusPos = to
         focusTick++

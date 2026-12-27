@@ -190,6 +190,17 @@ class CategoryOrderingTest {
     }
 
     @Test
+    fun `several categories carried in one go are all saved`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        val move = CategoryMove.begin(cats.categoriesInOrder(c, kids = false), keyOf(4))!!.shifted(1, 0)!!.shifted(3, 2)!!
+        assertEquals(listOf("Movies", "News", "Adult", "Sports"), move.items)
+        assertEquals(0..1, move.groupOf(1))
+        assertEquals(2..3, move.groupOf(2))
+        val saved = c.copy(categoryPositions = pinnedAfterMove(move.keys, emptySet(), move.carried))
+        assertEquals(move.items, cats.railCategories(saved, kids = false).map { it.displayName })
+    }
+
+    @Test
     fun `removing the mark puts the category back where it stood`() {
         val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
         val stored = cats.categoriesInOrder(c, kids = false)

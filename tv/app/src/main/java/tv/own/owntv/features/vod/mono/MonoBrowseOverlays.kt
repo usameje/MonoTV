@@ -241,6 +241,7 @@ private fun <T : Any> ReorderOverlays(context: MonoBrowseContext<T>) {
             onMove = model::moveCategory,
             onCommit = model::commitCategoryMove,
             onCancel = model::cancelCategoryMove,
+            reach = move::groupOf,
         )
     }
 }

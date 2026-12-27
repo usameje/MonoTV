@@ -48,9 +48,8 @@ fun List<CustomizedCategory>.favouritesFirst(): List<CustomizedCategory> {
  * One category being moved through the rail, before the new order is committed.
  *
  * [rows] is the rail's own list from [railCategories]; [activeIndex] is where the moved category
- * currently sits in it. [inOrder] is the key order without favourites first, which saved positions
- * count in. The move is live on screen and only reaches the store on commit, so leaving it costs
- * nothing — the TV drives it from a D-pad overlay, the phone from a menu.
+ * currently sits in it. The move is live on screen and only reaches the store on commit, so leaving
+ * it costs nothing — the TV drives it from a D-pad overlay, the phone from a menu.
  */
 data class CategoryMove(
     val rows: List<CustomizedCategory>,
@@ -58,53 +57,50 @@ data class CategoryMove(
     val targetKey: String,
     /** The categories carried in this move; only these (and ones moved before) keep a position. */
     val carried: Set<String> = emptySet(),
+    /** The keys as saved positions count them, without favourites first. Every step moves the same row in here. */
     val inOrder: List<String> = rows.map { it.key },
 ) {
     /** Displayed names, in the order the move has them now. */
     val items: List<String> get() = rows.map { it.displayName }
 
-    /**
-     * Stable keys in the order saved positions count: [inOrder] with the target beside its own
-     * group in [rows], so removing the mark later leaves the category where it stood.
-     */
-    val keys: List<String> get() {
-        if (carried.isEmpty()) return inOrder
-        val target = rows.firstOrNull { it.key == targetKey } ?: return inOrder
-        val group = rows.filter { it.favourite == target.favourite }
-        val at = group.indexOf(target)
-        val previous = group.getOrNull(at - 1)
-        val without = inOrder.filterNot { it == target.key }
-        if (previous != null) {
-            val after = without.indexOf(previous.key)
-            return if (after < 0) inOrder else without.toMutableList().apply { add(after + 1, target.key) }
-        }
-        val next = group.getOrNull(at + 1) ?: return inOrder
-        val before = without.indexOf(next.key)
-        return if (before < 0) inOrder else without.toMutableList().apply { add(before, target.key) }
+    /** Stable keys in the order to save — what [CustomizationStore.saveCategoryMove] takes. */
+    val keys: List<String> get() = inOrder
+
+    /** The rows the one at [index] can go to: the favourites, or the rest. */
+    fun groupOf(index: Int): IntRange {
+        val favourite = rows.getOrNull(index)?.favourite ?: return IntRange.EMPTY
+        return rows.indexOfFirst { it.favourite == favourite }..rows.indexOfLast { it.favourite == favourite }
     }
 
-    /** The same move one step [kind]-ward within its group, or null when it would leave the group. */
+    /** The same move one step [kind]-ward, or null when it would run off the end of its group. */
     fun moved(kind: MoveKind): CategoryMove? {
-        val active = rows.getOrNull(activeIndex) ?: return null
-        val start = rows.indexOfFirst { it.favourite == active.favourite }
-        val end = rows.indexOfLast { it.favourite == active.favourite } + 1
-        if (start < 0 || end <= start) return null
-        val group = rows.subList(start, end)
-        val nextGroup = moveBlock(group, activeIndex - start, activeIndex - start, kind) ?: return null
-        val next = rows.toMutableList().apply {
-            subList(start, end).clear()
-            addAll(start, nextGroup)
-        }
-        return copy(rows = next, activeIndex = next.indexOfFirst { it.key == targetKey }, carried = carried + targetKey)
+        val group = groupOf(activeIndex)
+        return shifted(
+            activeIndex,
+            when (kind) {
+                MoveKind.UP -> activeIndex - 1
+                MoveKind.DOWN -> activeIndex + 1
+                MoveKind.TOP -> group.first
+                MoveKind.BOTTOM -> group.last
+            },
+        )
     }
 
-    /** Moves the row at [from] to [to] within its group, or null when that would leave it. */
+    /** The row at [from] carried to [to], or null when nothing moves or it would leave its group. */
     fun shifted(from: Int, to: Int): CategoryMove? {
-        if (from !in rows.indices || to !in rows.indices || from == to) return null
-        if (rows[from].favourite != rows[to].favourite) return null
+        if (from == to || to !in groupOf(from)) return null
         val key = rows[from].key
         val next = rows.toMutableList().apply { add(to, removeAt(from)) }
-        return copy(rows = next, activeIndex = to, targetKey = key, carried = carried + key)
+        return copy(rows = next, activeIndex = to, targetKey = key, carried = carried + key, inOrder = inOrder.besideNeighbour(key, next, to))
+    }
+
+    /** [key] put next to its new neighbour in [next], so a favourite that loses its mark stands where it was put. */
+    private fun List<String>.besideNeighbour(key: String, next: List<CustomizedCategory>, at: Int): List<String> {
+        val without = this - key
+        val sameGroup = { row: CustomizedCategory? -> row?.takeIf { it.favourite == next[at].favourite }?.key }
+        val place = sameGroup(next.getOrNull(at - 1))?.let { without.indexOf(it) + 1 }
+            ?: sameGroup(next.getOrNull(at + 1))?.let(without::indexOf) ?: return this
+        return without.toMutableList().apply { add(place, key) }
     }
 
     companion object {
