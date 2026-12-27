@@ -29,6 +29,8 @@ internal class ContinueRowFocus(private val toNeighbour: Boolean = false) {
 
     /** The card that ends the row (See all) is none of its [keys]: it never leaves. */
     fun onCardFocused(key: Any) {
+        // The focused card just left and Compose put the focus somewhere in the row: [follow] chooses where it belongs.
+        if (focused != null && focused !in keys) return
         focused = key.takeIf { it in keys }
         focusedAt = keys.indexOf(key).coerceAtLeast(0)
     }
@@ -43,6 +45,7 @@ internal class ContinueRowFocus(private val toNeighbour: Boolean = false) {
         val at = now.indexOf(card)
         if (at >= 0) return at.also { focusedAt = it }
         refocus = if (toNeighbour && now.isNotEmpty()) now[now.placeAfterChange(card, focusedAt)] else now.firstOrNull()
+        if (now.isNotEmpty()) focused = null
         return null
     }
 
