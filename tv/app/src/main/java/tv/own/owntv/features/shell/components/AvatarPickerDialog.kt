@@ -24,6 +24,7 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.ProfileIcon
 import tv.own.owntv.ui.components.OwnTVAvatars
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.longPressMenuGuard
 
 /** Full-screen avatar picker: a grid of the preset cartoon avatars. Picking one applies & closes. */
@@ -44,6 +45,7 @@ fun AvatarPickerDialog(
 
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.PERSON,
         title = stringResource(R.string.content_avatar_picker_title),
         width = 760.mpx,
         modifier = Modifier.longPressMenuGuard(),

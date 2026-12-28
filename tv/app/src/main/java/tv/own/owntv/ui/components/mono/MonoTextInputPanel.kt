@@ -3,9 +3,7 @@ package tv.own.owntv.ui.components.mono
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -17,11 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.features.search.SearchFieldRow
 import tv.own.owntv.features.search.SearchKeyboardFocus
 import tv.own.owntv.features.search.SearchOnScreenKeyboard
@@ -31,25 +31,41 @@ import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.search.SearchKey
 import tv.own.owntv.ui.shared.search.SearchQueryEditor
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import java.util.Locale
 
 /** Wide enough for twelve keys in a row; the field, the keyboard and the buttons share it. */
 internal val SearchEntryWidth = 440.dp
-private val PANEL_WIDTH = SearchEntryWidth + MonoSidePanelDefaults.EdgePadding * 2
+/** The width of a centred window with the keyboard in it. */
+internal val TextWindowWidth = SearchEntryWidth + MonoSidePanelDefaults.EdgePadding * 2
 
 /** The text of an open search window: our keys, the system keyboard and the voice button all write here. */
 @Stable
-internal class SearchEntry(initial: String) {
+internal class SearchEntry(
+    initial: String,
+    /** Writes the first letter our lower-case keys type as a capital, by the rules of this language: for names. */
+    private val capitals: Locale? = null,
+    /** What the field takes of a typed text. */
+    private val accept: (String) -> String = { it },
+) {
     var text by mutableStateOf(initial)
+        private set
 
-    fun press(key: SearchKey) { text = SearchQueryEditor.apply(text, key) }
+    fun type(typed: String) { text = accept(typed) }
+
+    fun press(key: SearchKey) {
+        val first = capitals != null && text.isEmpty() && key is SearchKey.CharKey
+        type(SearchQueryEditor.apply(text, if (first) SearchKey.CharKey(key.value.replaceFirstChar { it.titlecase(capitals) }) else key))
+    }
 
     val result: String get() = text.trim()
 }
 
 /**
- * A search or filter window, the shared panel in the centre of the screen: the title, the Search page's field with its voice button,
- * our own keyboard, then Cancel and [confirmLabel]. Focus starts on the keyboard; the system keyboard opens
- * only by OK on the field. [onConfirm] gets the trimmed text, possibly empty. Back cancels and changes nothing.
+ * A window that types a text (a search, a filter, a name), the shared panel in the centre of the screen: [icon], the title
+ * and [line], the Search page's field with its voice button, our own keyboard, then Cancel and [confirmLabel].
+ * Focus starts on the keyboard; the system keyboard opens only by OK on the field. [onConfirm] gets the trimmed
+ * text, possibly empty. Back cancels and changes nothing. [capitalise] starts a name with a capital letter;
+ * [onDelete] adds a last row that deletes the thing being named.
  */
 @Composable
 fun MonoTextInputPanel(
@@ -59,17 +75,30 @@ fun MonoTextInputPanel(
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
     placeholder: String = "",
+    icon: OwnTVIcon = OwnTVIcon.SEARCH,
+    line: String? = null,
+    capitalise: Boolean = false,
+    onDelete: (() -> Unit)? = null,
 ) {
-    val entry = remember { SearchEntry(initial) }
+    val locale = LocalConfiguration.current.locales[0]
+    val entry = remember { SearchEntry(initial, capitals = locale.takeIf { capitalise }) }
     val keys = remember { SearchKeyboardFocus() }
     MonoSidePanelHost(
         title = title,
         onBack = onDismiss,
+        icon = icon,
+        line = line,
         initialFocus = keys.firstKeyFocus,
-        width = PANEL_WIDTH,
+        width = TextWindowWidth,
         edge = MonoPanelEdge.CENTER,
     ) {
-        MonoSearchEntry(entry, keys, placeholder, confirmLabel, { onConfirm(entry.result) }, onDismiss)
+        MonoSearchEntry(entry, keys, placeholder, confirmLabel, { onConfirm(entry.result) }, onDismiss, icon = icon)
+        if (onDelete != null) {
+            MonoSidePanelItem(
+                text = stringResource(R.string.common_delete), icon = OwnTVIcon.TRASH, danger = true, onClick = onDelete,
+                modifier = Modifier.padding(top = MonoThemeTokens.spacing.sm),
+            )
+        }
     }
 }
 
@@ -109,25 +138,40 @@ internal fun MonoSearchEntry(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     results: FocusRequester = FocusRequester.Cancel,
+    icon: OwnTVIcon = OwnTVIcon.SEARCH,
 ) {
-    val spacing = MonoThemeTokens.spacing
-    val confirm = remember { FocusRequester() }
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val layout = rememberSearchLayoutChoice()
     Column(modifier) {
         SearchFieldRow(
             query = entry.text,
-            onQueryChange = { entry.text = it },
+            onQueryChange = entry::type,
             fieldFocus = keys.fieldFocus,
             focusDown = keys.topRowKeyFocus,
             focusToResults = results,
-            uiIsRtl = rtl,
+            uiIsRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
             modifier = Modifier.fillMaxWidth(),
             placeholder = placeholder,
             onSubmit = onConfirm,
             endsWithIme = true,
+            icon = icon,
+            typedInto = true,
         )
-        Spacer(Modifier.height(spacing.md))
+        MonoEntryKeys(entry, keys, confirmLabel, onConfirm, onDismiss, results)
+    }
+}
+
+/** Our keyboard typing into [entry], and the two buttons under it. */
+@Composable
+internal fun MonoEntryKeys(
+    entry: SearchEntry,
+    keys: SearchKeyboardFocus,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    results: FocusRequester = FocusRequester.Cancel,
+) {
+    val confirm = remember { FocusRequester() }
+    val layout = rememberSearchLayoutChoice()
+    Column(Modifier.padding(top = MonoThemeTokens.spacing.md)) {
         SearchOnScreenKeyboard(
             layout = layout.layout,
             onKey = entry::press,
@@ -135,7 +179,7 @@ internal fun MonoSearchEntry(
             targets = keys,
             focusToResultsTop = results,
             focusToResultsBody = results,
-            uiIsRtl = rtl,
+            uiIsRtl = LocalLayoutDirection.current == LayoutDirection.Rtl,
             below = confirm,
         )
         SearchEntryButtons(confirmLabel, onConfirm, onDismiss, confirm, keys.keyboardGroupFocus, results)

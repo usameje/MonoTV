@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">داگرتن و تۆمارکردنەکانی ئێستا لە پاشەوێنەدا بەردەوام دەبن.</string>
+    <string name="window_source_adding">زیادکردنی <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">دەتوانیت ئێستا دەست بە بینین بکەیت؛ باقیەکەی لە پاشەوێنەدا تەواو دەبێت.</string>
+    <string name="window_continue_background">لە پاشەوێنەدا بەردەوام بە</string>
+    <string name="window_row_waiting">لە چاوەڕوانیدا</string>
+    <string name="window_source_ready">سەرچاوە ئامادەیە</string>
+    <string name="window_start_watching">دەست بە بینین بکە</string>
+    <string name="window_source_failed">نەتوانرا سەرچاوەکە زیاد بکرێت</string>
+    <string name="window_day">ڕۆژ</string>
+    <string name="window_hour">کاتژمێر</string>
+    <string name="window_minute">خولەک</string>
+    <string name="window_schedule_length">بۆ ماوەی <xliff:g id="value">%1$s</xliff:g> تۆمار دەکات، تەنانەت بەبێ ڕێنمای تیڤی.</string>
+    <string name="window_schedule_next_day">لە ڕۆژی دواتردا کۆتایی دێت. بۆ ماوەی <xliff:g id="value">%1$s</xliff:g> تۆمار دەکات، تەنانەت بەبێ ڕێنمای تیڤی.</string>
+    <string name="window_move_line">بە تیرەکانی سەرەوە و خوارەوە بیجوڵێنە، پاشان OK دابگرە بۆ پاشەکەوتکردن.</string>
+    <string name="window_move_category_line">پۆلێک هەڵبژێرە و دەستبەجێ بۆ ئەوێ دەڕوات.</string>
+    <string name="window_move_category_both">لە هەردوو پۆلدا دەردەکەوێت</string>
+    <string name="window_download_folder_line">داگرتن و تۆمارکردنە نوێیەکان لێرە پاشەکەوت دەکرێن.</string>
+    <string name="window_new_category_line">ناوێک بنووسە، پاشان ئەوەی دەتەوێت بۆی بگوازەرەوە.</string>
+    <string name="window_tmdb_line">ناوی دروست بنووسە بۆ هێنانی وێنە و زانیارییە گونجاوەکان.</string>
+    <string name="window_time_line">چەپ و ڕاست بەهاکە دەگۆڕن. بۆ خێراترکردن دایبگرە.</string>
+    <string name="window_update_ready">نوێکردنەوەیەکی نوێ ئامادەیە</string>
+    <string name="window_update_versions">وەشانی <xliff:g id="value">%1$s</xliff:g>. لای تۆ <xliff:g id="value">%2$s</xliff:g> ە.</string>
+    <string name="window_update_closing">MonoTV دادەخرێت بۆ دامەزراندن</string>
+    <string name="window_update_takes">دامەزراندن نزیکەی نیو خولەک دەخایەنێت.</string>
+    <string name="window_update_recording">ئێستا تۆمارکردنێک بەردەوامە. دامەزراندنی نوێکردنەوەکە دەیوەستێنێت.</string>
+    <string name="window_update_step_allow">کاتێک Android داوای کرد، ڕێگە بە MonoTV بدە ئەپ دابمەزرێنێت.</string>
+    <string name="window_update_step_install">لە شاشەی داهاتوودا «دامەزراندن» هەڵبژێرە.</string>
+    <string name="window_update_step_wait">چاوەڕێ بکە تا «کردنەوە» دەردەکەوێت.</string>
+    <string name="window_update_step_open">«کردنەوە» دابگرە بۆ گەڕانەوە بۆ MonoTV.</string>
+    <string name="window_update_downloading">داگرتنی نوێکردنەوە</string>
+    <string name="window_update_downloading_line">دەتوانیت بەردەوام بیت لە بینین. کاتێک ئامادە بوو پێت دەڵێین.</string>
+    <string name="window_update_latest">نوێترین وەشانیت هەیە</string>
+    <string name="window_update_failed">نوێکردنەوەکە کاری نەکرد</string>
+</resources>

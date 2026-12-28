@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Abian dauden deskargak eta grabazioak bigarren planoan jarraitzen dute.</string>
+    <string name="window_source_adding"><xliff:g id="value">%1$s</xliff:g> gehitzen</string>
+    <string name="window_source_adding_line">Orain ikusten has zaitezke; gainerakoa bigarren planoan amaituko da.</string>
+    <string name="window_continue_background">Jarraitu bigarren planoan</string>
+    <string name="window_row_waiting">Zain</string>
+    <string name="window_source_ready">Iturria prest</string>
+    <string name="window_start_watching">Ikusten hasi</string>
+    <string name="window_source_failed">Ezin izan da iturria gehitu</string>
+    <string name="window_day">Eguna</string>
+    <string name="window_hour">Ordua</string>
+    <string name="window_minute">Minutua</string>
+    <string name="window_schedule_length">Grabazioak <xliff:g id="value">%1$s</xliff:g> irauten du, telebista-gidarik gabe ere.</string>
+    <string name="window_schedule_next_day">Hurrengo egunean amaitzen da. Grabazioak <xliff:g id="value">%1$s</xliff:g> irauten du, telebista-gidarik gabe ere.</string>
+    <string name="window_move_line">Mugitu gora eta beherako geziekin, eta sakatu OK gordetzeko.</string>
+    <string name="window_move_category_line">Hautatu kategoria bat, eta berehala mugituko da hara.</string>
+    <string name="window_move_category_both">Bi kategorietan agertzen da</string>
+    <string name="window_download_folder_line">Deskarga eta grabazio berriak hemen gordetzen dira.</string>
+    <string name="window_new_category_line">Idatzi izen bat, eta gero nahi duzuna mugitu bertara.</string>
+    <string name="window_tmdb_line">Idatzi izen zuzena, bat datorren argazkia eta xehetasunak lortzeko.</string>
+    <string name="window_time_line">Ezkerreko eta eskuineko geziek balioa aldatzen dute. Eutsi sakatuta azkarrago joateko.</string>
+    <string name="window_update_ready">Eguneraketa berri bat prest dago</string>
+    <string name="window_update_versions">Bertsioa <xliff:g id="value">%1$s</xliff:g>. Zuk <xliff:g id="value">%2$s</xliff:g> duzu.</string>
+    <string name="window_update_closing">MonoTV itxi egingo da instalatzeko</string>
+    <string name="window_update_takes">Instalazioak minutu erdi inguru behar du.</string>
+    <string name="window_update_recording">Grabazio bat abian da. Eguneratzea instalatzeak geldituko du.</string>
+    <string name="window_update_step_allow">Eman MonoTV-ri aplikazioak instalatzeko baimena Android-ek eskatzen duenean.</string>
+    <string name="window_update_step_install">Hurrengo pantailan “Instalatu” aukeratu.</string>
+    <string name="window_update_step_wait">Itxaron “Ireki” agertu arte.</string>
+    <string name="window_update_step_open">Sakatu “Ireki” MonoTVra itzultzeko.</string>
+    <string name="window_update_downloading">Eguneraketa deskargatzen</string>
+    <string name="window_update_downloading_line">Ikusten jarrai dezakezu. Prest dagoenean abisatuko dizugu.</string>
+    <string name="window_update_latest">Azken bertsioa duzu</string>
+    <string name="window_update_failed">Eguneraketak ez du funtzionatu</string>
+</resources>

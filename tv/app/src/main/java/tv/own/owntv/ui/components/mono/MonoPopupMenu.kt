@@ -25,10 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -132,53 +130,6 @@ private fun MonoPopupHeading(title: String?, body: String?) {
         )
     }
     if (title != null || !body.isNullOrBlank()) Spacer(Modifier.height(MonoSidePanelDefaults.TitleGap))
-}
-
-/**
- * Every question of the new pages: the title, one line ([body], or [line] when plain text cannot show it) and two buttons.
- * [focusCancel] puts the focus on the safe button, for what deletes, hides or cannot be undone.
- */
-@Composable
-fun MonoConfirmDialog(
-    title: String,
-    body: String?,
-    confirmLabel: String,
-    onConfirm: () -> Unit,
-    cancelLabel: String,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-    onBack: () -> Unit = onCancel,
-    focusCancel: Boolean = false,
-    width: Dp = 460.dp,
-    line: @Composable ColumnScope.() -> Unit = {},
-) {
-    val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        withFrameNanos { }
-        runCatching { firstFocus.requestFocus() }
-    }
-    MonoPopupDialog(
-        onDismiss = onBack,
-        title = title,
-        body = body,
-        width = width,
-        modifier = modifier,
-        buttons = {
-            PillButton(
-                text = cancelLabel,
-                onClick = onCancel,
-                primary = false,
-                modifier = if (focusCancel) Modifier.focusRequester(firstFocus) else Modifier,
-            )
-            PillButton(
-                text = confirmLabel,
-                onClick = onConfirm,
-                primary = true,
-                modifier = if (focusCancel) Modifier else Modifier.focusRequester(firstFocus),
-            )
-        },
-        content = line,
-    )
 }
 
 /** Near-opaque bordered menu surface so underlying screen text never bleeds through. */

@@ -1,181 +1,224 @@
 package tv.own.owntv.features.update
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
-import androidx.compose.ui.unit.em
-import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.mpxSp
-import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVSpinner
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.draw.clip
-import kotlinx.coroutines.launch
+import tv.own.owntv.ui.components.mono.MonoPanelNote
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+/** How many update windows are on screen: while one is, the shell leaves the news to it. */
+internal var openUpdateWindows by mutableIntStateOf(0)
+    private set
+
+/** Tall enough for a handful of notes; longer ones scroll. */
+private val NotesMaxHeight = 200.dp
+private const val NOTES_STEP = 120f
 
 /**
- * The in-app update dialog (used both from Settings → Check for updates and the automatic prompt).
- * Binds to [UpdateManager]'s state machine: checking → up-to-date / available → downloading.
- * [checkOnOpen] makes opening the dialog trigger a fresh check (the Settings path).
+ * Everything the app says about its own update, one window that follows [UpdateManager]: checking, up to date,
+ * downloading, ready, what happens next, failed. [checkOnOpen] asks for a fresh check (Settings and About);
+ * what it finds is downloaded at once, and the window can be closed meanwhile.
  */
 @Composable
 fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
     val manager: UpdateManager = koinInject()
     val state by manager.state.collectAsStateWithLifecycle()
-    val focus = remember { FocusRequester() }
-    val notesScroll = rememberScrollState()
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(Unit) {
-        if (checkOnOpen) manager.check()
-    }
-    LaunchedEffect(state) {
-        if (state is UpdateManager.State.Available || state is UpdateManager.State.UpToDate || state is UpdateManager.State.Failed) {
-            runCatching { focus.requestFocus() }
-        }
-    }
-    val busy = state is UpdateManager.State.Idle || state is UpdateManager.State.Checking || state is UpdateManager.State.Downloading
-    tv.own.owntv.ui.stage.StagePopup(
+    DisposableEffect(Unit) { openUpdateWindows++; onDispose { openUpdateWindows-- } }
+    LaunchedEffect(Unit) { if (checkOnOpen) manager.check() }
+    LaunchedEffect(state is UpdateManager.State.Available) { manager.downloadInBackground() }
+    UpdateWindow(
+        state = state,
+        currentVersion = manager.currentVersion,
+        recording = isRecordingNow(),
+        mayInstall = manager.mayInstall,
+        onRetry = { manager.retry(manager::downloadInBackground) },
+        // The window stays when the installer does not open, and says so.
+        onInstall = { manager.openInstaller(); if (manager.state.value is UpdateManager.State.Ready) onDismiss() },
         onDismiss = onDismiss,
-        title = stringResource(R.string.update_title),
-        width = 900.mpx,
-        scroll = false,
-        // Focus stays on the buttons, so Up and Down scroll the notes.
+    )
+}
+
+@Composable
+internal fun UpdateWindow(
+    state: UpdateManager.State,
+    currentVersion: String,
+    recording: Boolean,
+    mayInstall: Boolean,
+    onRetry: () -> Unit,
+    onInstall: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val close = MonoWindowButton(stringResource(R.string.settings_close), onDismiss, focused = state !is UpdateManager.State.Failed)
+    when (state) {
+        UpdateManager.State.Idle, UpdateManager.State.Checking -> MonoWindow(
+            icon = OwnTVIcon.REFRESH,
+            title = stringResource(R.string.update_checking),
+            line = null,
+            onDismiss = onDismiss,
+            buttons = listOf(close),
+        )
+        UpdateManager.State.UpToDate -> MonoWindow(
+            icon = OwnTVIcon.CHECK_CIRCLE,
+            title = stringResource(R.string.window_update_latest),
+            line = stringResource(R.string.settings_about_version, currentVersion).westernDigits(),
+            onDismiss = onDismiss,
+            buttons = listOf(close),
+        )
+        is UpdateManager.State.Available -> DownloadingWindow(0, onDismiss)
+        is UpdateManager.State.Downloading -> DownloadingWindow(state.percent, onDismiss)
+        is UpdateManager.State.Ready -> ReadyWindow(state.info, currentVersion, recording, mayInstall, onInstall, onDismiss)
+        is UpdateManager.State.Failed -> MonoWindow(
+            icon = OwnTVIcon.WARNING,
+            title = stringResource(R.string.window_update_failed),
+            line = updateFailureText(state.failure).westernDigits(),
+            onDismiss = onDismiss,
+            buttons = listOf(close, MonoWindowButton(stringResource(R.string.update_try_again), onRetry, focused = true)),
+        )
+    }
+}
+
+@Composable
+private fun DownloadingWindow(percent: Int, onDismiss: () -> Unit) {
+    MonoWindow(
+        icon = OwnTVIcon.DOWNLOADS,
+        title = stringResource(R.string.window_update_downloading),
+        line = stringResource(R.string.window_update_downloading_line),
+        onDismiss = onDismiss,
+        buttons = listOf(MonoWindowButton(stringResource(R.string.window_continue_background), onDismiss, focused = true)),
+    ) {
+        MonoProgressBar(
+            progress = percent / 100f,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = MonoSidePanelDefaults.TextInset, vertical = MonoThemeTokens.spacing.sm),
+        )
+    }
+}
+
+/** The update is on the device: first what is new, then what will happen, then Android's own installer. */
+@Composable
+private fun ReadyWindow(
+    info: UpdateManager.UpdateInfo,
+    currentVersion: String,
+    recording: Boolean,
+    mayInstall: Boolean,
+    onInstall: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var explaining by remember { mutableStateOf(false) }
+    if (explaining) {
+        ClosingWindow(recording, mayInstall, onInstall, onDismiss)
+        return
+    }
+    val notes = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    MonoWindow(
+        icon = OwnTVIcon.DOWNLOADS,
+        title = stringResource(R.string.window_update_ready),
+        line = stringResource(R.string.window_update_versions, info.version, currentVersion).westernDigits(),
+        onDismiss = onDismiss,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.update_later), onDismiss),
+            MonoWindowButton(stringResource(R.string.update_now), { explaining = true }, focused = true),
+        ),
+        // The focus stays on the buttons, so Up and Down scroll the notes.
         modifier = Modifier.onPreviewKeyEvent { e ->
-            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val step = when (e.key) {
-                Key.DirectionDown -> if (notesScroll.canScrollForward) 200f else return@onPreviewKeyEvent false
-                Key.DirectionUp -> if (notesScroll.canScrollBackward) -200f else return@onPreviewKeyEvent false
+                Key.DirectionDown -> NOTES_STEP
+                Key.DirectionUp -> -NOTES_STEP
                 else -> return@onPreviewKeyEvent false
             }
-            scope.launch { notesScroll.animateScrollBy(step) }
-            true
+            val room = if (step > 0) notes.canScrollForward else notes.canScrollBackward
+            if (e.type == KeyEventType.KeyDown && room) scope.launch { notes.animateScrollBy(step) }
+            room
         },
-        buttons = if (busy) null else ({
-            when (val s = state) {
-                UpdateManager.State.UpToDate ->
-                    StageButton(stringResource(R.string.settings_close), onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
-                is UpdateManager.State.Available -> {
-                    StageButton(stringResource(R.string.update_later), onClick = onDismiss, height = 56.mpx, textSize = 19)
-                    StageButton(stringResource(R.string.update_now), onClick = { manager.downloadAndInstall() }, icon = OwnTVIcon.DOWNLOADS, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
-                }
-                is UpdateManager.State.Failed -> {
-                    StageButton(stringResource(R.string.settings_close), onClick = onDismiss, height = 56.mpx, textSize = 19)
-                    StageButton(stringResource(R.string.update_try_again), onClick = { manager.retry() }, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
-                }
-                else -> Unit
-            }
-        }),
     ) {
-        val body = stageText(18, 400).copy(lineHeight = (18 * 1.45f).mpxSp)
-        when (val s = state) {
-            UpdateManager.State.Idle, UpdateManager.State.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
-                OwnTVSpinner(sizeDp = 28)
-                Spacer(Modifier.width(16.mpx))
-                Text(stringResource(R.string.update_checking), style = body, color = StageColors.Muted)
-            }
-            UpdateManager.State.UpToDate -> Text(stringResource(R.string.update_latest, manager.currentVersion), style = body, color = StageColors.Muted)
-            is UpdateManager.State.Available -> {
-                Text(stringResource(R.string.update_available_version, s.info.version, manager.currentVersion), style = stageText(19, 600), color = StageColors.Text)
-                if (s.info.notes.isNotBlank()) {
-                    Text(
-                        stringResource(R.string.update_whats_new).uppercase(),
-                        style = stageText(14, 800, 0.12.em), color = StageColors.Dim,
-                        modifier = Modifier.padding(top = 22.mpx, bottom = 10.mpx),
-                    )
-                    Text(
-                        renderReleaseNotes(s.info.notes, headingColor = StageColors.Text),
-                        style = stageText(17, 400).copy(lineHeight = (17 * 1.5f).mpxSp),
-                        color = StageColors.Muted,
-                        // The notes scroll; the buttons under them stay on screen.
-                        modifier = Modifier.weight(1f, fill = false).verticalScroll(notesScroll),
-                    )
-                }
-            }
-            is UpdateManager.State.Downloading -> {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OwnTVSpinner(sizeDp = 28)
-                    Spacer(Modifier.width(16.mpx))
-                    Text(stringResource(R.string.update_downloading, s.percent), style = body, color = StageColors.Text)
-                }
-                Text(stringResource(R.string.update_installer), style = body, color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
-            }
-            is UpdateManager.State.Failed -> Text(updateFailureText(s.failure), style = body, color = StageColors.Muted)
+        if (info.notes.isNotBlank()) {
+            ReleaseNotes(
+                info.notes,
+                Modifier.fillMaxWidth().padding(horizontal = MonoSidePanelDefaults.TextInset).heightIn(max = NotesMaxHeight).verticalScroll(notes),
+            )
         }
     }
 }
 
-/**
- * Renders the minimal release notes (from CHANGELOG_APP.md, via the GitHub release body) for the update
- * dialog. Lightweight Markdown only — enough for our bullet-only format: `### ` section headers become
- * bold heading lines, `- ` bullets become "• ", and inline `**bold**` spans render bold. Everything else
- * is shown as-is. Not a full Markdown parser.
- */
-private fun renderReleaseNotes(notes: String, headingColor: Color): AnnotatedString = buildAnnotatedString {
-    val lines = notes.replace("\r\n", "\n").trim().split("\n")
-    lines.forEachIndexed { index, raw ->
-        if (index > 0) append("\n")
-        val line = raw.trimEnd()
-        when {
-            line.startsWith("### ") ->
-                withStyle(SpanStyle(color = headingColor, fontWeight = FontWeight.Bold)) {
-                    appendInline(line.removePrefix("### ").trim())
-                }
-            line.startsWith("## ") ->
-                withStyle(SpanStyle(color = headingColor, fontWeight = FontWeight.Bold)) {
-                    appendInline(line.removePrefix("## ").trim())
-                }
-            line.startsWith("- ") -> { append("•  "); appendInline(line.removePrefix("- ")) }
-            line.startsWith("* ") -> { append("•  "); appendInline(line.removePrefix("* ")) }
-            else -> appendInline(line)
-        }
+/** What happens next. While something records it says that this ends it, and the focus is on "Later". */
+@Composable
+private fun ClosingWindow(recording: Boolean, mayInstall: Boolean, onInstall: () -> Unit, onDismiss: () -> Unit) {
+    MonoWindow(
+        icon = OwnTVIcon.INSTALL,
+        title = stringResource(R.string.window_update_closing),
+        line = stringResource(R.string.window_update_takes),
+        onDismiss = onDismiss,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.update_later), onDismiss, focused = recording),
+            MonoWindowButton(stringResource(R.string.setup_continue), onInstall, focused = !recording),
+        ),
+        focusKey = recording,
+    ) {
+        installSteps(mayInstall).forEachIndexed { index, step -> StepLine(index + 1, stringResource(step)) }
+        if (recording) MonoPanelNote(stringResource(R.string.window_update_recording), error = true)
     }
 }
 
-/** Appends [text], turning `**bold**` spans into actual bold runs (leaves other characters untouched). */
-private fun AnnotatedString.Builder.appendInline(text: String) {
-    var i = 0
-    while (i < text.length) {
-        val start = text.indexOf("**", i)
-        if (start < 0) { append(text.substring(i)); break }
-        val end = text.indexOf("**", start + 2)
-        if (end < 0) { append(text.substring(i)); break }
-        append(text.substring(i, start))
-        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(text.substring(start + 2, end)) }
-        i = end + 2
+/** What the user does in Android's own screens, which first ask for a permission until it was given once. */
+internal fun installSteps(mayInstall: Boolean): List<Int> = listOfNotNull(
+    R.string.window_update_step_allow.takeUnless { mayInstall },
+    R.string.window_update_step_install,
+    R.string.window_update_step_wait,
+    R.string.window_update_step_open,
+)
+
+@Composable
+private fun StepLine(number: Int, text: String) {
+    val colors = MonoThemeTokens.colors
+    val type = MonoThemeTokens.typography
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = MonoSidePanelDefaults.TextInset, vertical = MonoThemeTokens.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(24.dp).border(1.5.dp, colors.onSurfaceMuted, CircleShape), contentAlignment = Alignment.Center) {
+            MonoText(number.toString(), style = type.meta.control(), color = colors.onBackground, maxLines = 1)
+        }
+        MonoText(text, style = type.body, color = colors.onBackground, modifier = Modifier.weight(1f))
     }
 }

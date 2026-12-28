@@ -149,7 +149,6 @@
     <string name="content_catchup_jump">Přejít zpět na…</string>
     <string name="content_catchup_jump_prompt">Vyberte čas, od kterého chcete začít sledovat. Programý průvodce není potřeba.</string>
     <string name="content_catchup_jump_exact">Zvolit přesný čas…</string>
-    <string name="content_catchup_jump_hint">Stiskněte OK na dni, hodině nebo minutě, změňte hodnotu šipkami nahoru a dolů a stiskněte OK znovu.</string>
     <string name="content_catchup_jump_programme_start">Začátek „<xliff:g id="title">%1$s</xliff:g>“</string>
     <string name="content_catchup_jump_programme_start_untitled">Začátek pořadu</string>
     <string name="content_catchup_jump_programme_start_at">Začalo v <xliff:g id="time">%1$s</xliff:g></string>

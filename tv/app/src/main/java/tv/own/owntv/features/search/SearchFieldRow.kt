@@ -88,6 +88,8 @@ internal fun SearchFieldRow(
     placeholder: String = stringResource(R.string.search_field_hint),
     onSubmit: (() -> Unit)? = null,
     endsWithIme: Boolean = false,
+    icon: OwnTVIcon = OwnTVIcon.SEARCH,
+    typedInto: Boolean? = null,
 ) {
     val spacing = MonoThemeTokens.spacing
     val voiceAvailable = VoiceSearch.isAvailable(LocalContext.current)
@@ -107,6 +109,8 @@ internal fun SearchFieldRow(
             modifier = Modifier.weight(1f),
             onSubmit = onSubmit,
             endsWithIme = endsWithIme,
+            icon = icon,
+            typedInto = typedInto,
         )
         if (voiceAvailable) {
             VoiceSearchButton(
@@ -122,7 +126,7 @@ internal fun SearchFieldRow(
 
 /**
  * The Search screen's input pill; also the field of `MonoTextInputPanel`. [onSubmit] runs on the system keyboard's
- * Search key. With [endsWithIme] typing ends, and the pill takes the focus, once the system keyboard closes itself.
+ * Search or Done key. With [endsWithIme] typing ends, and the pill takes the focus, once the system keyboard closes itself.
  */
 @Composable
 internal fun MonoSearchField(
@@ -138,6 +142,11 @@ internal fun MonoSearchField(
     icon: OwnTVIcon = OwnTVIcon.SEARCH,
     keyboardType: KeyboardType = KeyboardType.Unspecified,
     endsWithIme: Boolean = false,
+    /**
+     * In a window: whether our keyboard types into this field. It shows as a lighter fill, as an outline means the
+     * focus only. Null on a page.
+     */
+    typedInto: Boolean? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -155,7 +164,8 @@ internal fun MonoSearchField(
     val fill = when {
         editing -> colors.surface
         pillFocused -> colors.focusFill
-        else -> colors.surfaceVariant
+        typedInto == null -> colors.surfaceVariant
+        else -> if (typedInto) colors.buttonFill else colors.keyFill
     }
     val contentColor = if (pillFocused && !editing) colors.onFocus else colors.onBackground
     val secondaryColor = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
@@ -183,7 +193,8 @@ internal fun MonoSearchField(
         OwnTVIcon(icon, secondaryColor, Modifier.size(ICON_SIZE))
         SearchBasicInput(
             query, onQueryChange, placeholder, contentColor, secondaryColor, editing,
-            finishEdit, { editing = false }, textFieldFocus, bringIntoView, Modifier.weight(1f), onSubmit, keyboardType,
+            finishEdit, { editing = false }, textFieldFocus, bringIntoView, Modifier.weight(1f), onSubmit,
+            KeyboardOptions(keyboardType = keyboardType, imeAction = if (icon == OwnTVIcon.SEARCH) ImeAction.Search else ImeAction.Done),
         )
     }
 }
@@ -267,7 +278,7 @@ private fun SearchBasicInput(
     bringIntoView: BringIntoViewRequester,
     modifier: Modifier = Modifier,
     onSubmit: (() -> Unit)? = null,
-    keyboardType: KeyboardType = KeyboardType.Unspecified,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val colors = MonoThemeTokens.colors
     val inputStyle = MonoThemeTokens.typography.body.singleLineInput()
@@ -302,8 +313,8 @@ private fun SearchBasicInput(
             textStyle = textStyle,
             singleLine = true,
             cursorBrush = SolidColor(colors.accent),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onFinishEdit(); onSubmit?.invoke() }),
+            keyboardOptions = keyboardOptions,
+            keyboardActions = KeyboardActions(onAny = { onFinishEdit(); onSubmit?.invoke() }),
         )
     }
 }

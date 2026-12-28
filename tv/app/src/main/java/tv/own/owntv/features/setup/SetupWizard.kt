@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,7 +35,6 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.setup.SourceImporter
-import tv.own.owntv.core.sync.importProgressDisplay
 import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.features.settings.EpgSyncDialog
@@ -54,10 +52,9 @@ import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVAvatars
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.StorageBrowser
-import tv.own.owntv.ui.components.detailText
 import tv.own.owntv.ui.components.displayText
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.format.localizedInteger
-import tv.own.owntv.ui.components.primaryText
 import tv.own.owntv.ui.components.remainderText
 import tv.own.owntv.ui.components.summaryText
 import tv.own.owntv.ui.components.warningText
@@ -197,7 +194,10 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 onBack = { step = Step.ADD_CONTENT },
                 showDefaultToggle = false, // first playlist in setup: nothing to be "default" over yet
             )
-            Step.IMPORTING -> ImportProgressStep(
+            // The guide's own question comes first; the two windows never stand on each other.
+            Step.IMPORTING -> if (epgSync !is tv.own.owntv.features.settings.EpgSyncUi.Hidden) {
+                Box(Modifier.fillMaxSize().stageBackground(stageAccent.accent))
+            } else ImportProgressStep(
                 state = importState,
                 progress = progress,
                 name = importName,
@@ -380,10 +380,11 @@ private fun DisplaySizeStep(onNext: () -> Unit, onBack: () -> Unit) {
     // cancels and leaves the zoom where it was.
     pendingLowZoom?.let { target ->
         // The same low-memory question Settings asks, as a Stage question with focus on Cancel.
-        tv.own.owntv.ui.stage.StageConfirm(
+        MonoConfirmDialog(
+            icon = OwnTVIcon.WARNING,
             title = stringResource(R.string.settings_low_zoom_warning_title),
             body = stringResource(R.string.settings_low_zoom_warning, lowRamZoom, lowRamZoom),
-            confirm = stringResource(R.string.settings_low_zoom_accept),
+            confirmLabel = stringResource(R.string.settings_low_zoom_accept),
             onConfirm = {
                 lowZoomAccepted = true
                 pendingLowZoom = null
@@ -395,7 +396,6 @@ private fun DisplaySizeStep(onNext: () -> Unit, onBack: () -> Unit) {
                 runCatching { zoomFocus.requestFocus() }
             },
             focusCancel = true,
-            eyebrow = null,
         )
     }
 }
@@ -607,8 +607,8 @@ private val allRestoreSections: Set<tv.own.owntv.core.backup.BackupManager.Secti
     get() = tv.own.owntv.core.backup.BackupManager.Section.entries.toSet()
 
 /**
- * "Importing <name>" with the bar and where the import is, Cancel and Run in background; then
- * "All set!" with what arrived and an Add a TV guide row; or the failure with Back and Try again.
+ * The first source on its way in, over setup's own background: what arrives, then what arrived (or what a
+ * restore brought back), or why it failed.
  */
 @Composable
 private fun ImportProgressStep(
@@ -621,66 +621,32 @@ private fun ImportProgressStep(
     onCancel: () -> Unit,
     onBackground: () -> Unit,
 ) {
+    Box(Modifier.fillMaxSize().stageBackground(stageAccent.accent))
     when (state) {
         SourceImporter.ImportState.Running, SourceImporter.ImportState.Idle,
-        is SourceImporter.ImportState.NeedPassword -> {
-            val display = progress?.importProgressDisplay()
-            WizardFrame(
-                step = WizardStep.PLAYLIST,
-                title = name?.let { stringResource(R.string.setup_importing_title, it) } ?: stringResource(R.string.setup_importing_catalog),
-                sub = stringResource(R.string.setup_watching_during_import),
-                back = WizardAction(stringResource(R.string.common_cancel), onCancel),
-                // Enter the app right away; the import keeps running (VM is activity-scoped) and content
-                // appears as it lands — no need to sit through a big movies/series sync.
-                next = WizardAction(stringResource(R.string.setup_run_in_background), onBackground, rememberFirstFocus()),
-            ) {
-                StageSettingRow(
-                    icon = OwnTVIcon.DOWNLOADS,
-                    title = display?.primaryText() ?: stringResource(R.string.setup_preparing_catalog),
-                    desc = display?.detailText(),
-                    value = null,
-                    onClick = {},
-                )
-            }
-        }
-        is SourceImporter.ImportState.Success -> {
-            val lines = listOfNotNull(
-                state.counts?.summaryText(includeEpg = true),
-                state.restoredItems?.let { pluralStringResource(R.plurals.setup_restored_items, it, it) },
-                if (state.passwordsOmitted) stringResource(R.string.setup_passwords_omitted) else null,
-                state.needPassword.takeIf { it.isNotEmpty() }?.let {
-                    stringResource(R.string.setup_need_password, ListFormatter.getInstance(LocalConfiguration.current.locales[0]).format(it))
-                },
-                state.skippedSources.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.setup_skipped_sources, it, it) },
-                if (state.invalidLocale) stringResource(R.string.setup_invalid_locale) else null,
-                state.warnings.warningText(),
-                state.remainder.remainderText(),
-            )
-            WizardFrame(
-                step = WizardStep.READY,
-                title = stringResource(R.string.setup_all_set),
-                sub = lines.joinToString("\n"),
-                back = null,
-                next = WizardAction(stringResource(R.string.setup_continue), onContinue, rememberFirstFocus()),
-                onBack = onContinue,
-            ) {
-                if (state.offerGuide) {
-                    StageSettingRow(
-                        icon = OwnTVIcon.EPG,
-                        title = stringResource(R.string.setup_add_guide),
-                        desc = stringResource(R.string.setup_add_guide_line),
-                        value = SettingValue.Opens(null),
-                        onClick = onAddGuide,
-                    )
-                }
-            }
-        }
-        is SourceImporter.ImportState.Failed -> WizardFrame(
-            step = WizardStep.PLAYLIST,
-            title = stringResource(R.string.setup_import_failed),
-            sub = state.failure.displayText(),
-            back = WizardAction(stringResource(R.string.common_back), onCancel),
-            next = WizardAction(stringResource(R.string.setup_try_again_caps), onRetry, rememberFirstFocus()),
+        is SourceImporter.ImportState.NeedPassword -> SourceAddingWindow(name, progress, onCancel, onBackground)
+        is SourceImporter.ImportState.Success -> SourceReadyWindow(
+            title = stringResource(if (name != null) R.string.window_source_ready else R.string.setup_all_set),
+            line = state.lines(),
+            doneLabel = stringResource(R.string.window_start_watching),
+            onDone = onContinue,
+            onAddGuide = onAddGuide.takeIf { state.offerGuide },
         )
+        is SourceImporter.ImportState.Failed -> SourceFailedWindow(state.failure.displayText(), onBack = onCancel, onRetry = onRetry)
     }
 }
+
+/** What arrived, and what needs a word: left out passwords, skipped sources, warnings, what still loads. */
+@Composable
+private fun SourceImporter.ImportState.Success.lines(): String = listOfNotNull(
+    counts?.summaryText(includeEpg = true),
+    restoredItems?.let { pluralStringResource(R.plurals.setup_restored_items, it, it) },
+    if (passwordsOmitted) stringResource(R.string.setup_passwords_omitted) else null,
+    needPassword.takeIf { it.isNotEmpty() }?.let {
+        stringResource(R.string.setup_need_password, ListFormatter.getInstance(LocalConfiguration.current.locales[0]).format(it))
+    },
+    skippedSources.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.setup_skipped_sources, it, it) },
+    if (invalidLocale) stringResource(R.string.setup_invalid_locale) else null,
+    warnings.warningText(),
+    remainder.remainderText(),
+).joinToString("\n")

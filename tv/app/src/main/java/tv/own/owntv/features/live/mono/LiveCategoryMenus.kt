@@ -21,6 +21,7 @@ import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
 
 /** What holding OK on a category opens: its menu, the list to move it in, and the PIN a closed one asks for. */
@@ -48,6 +49,7 @@ internal fun LiveCategoryMenus(
             title = stringResource(R.string.content_move),
             itemNames = shown.items,
             activeIndex = shown.activeIndex,
+            icon = OwnTVIcon.FOLDER,
             onMove = liveVm::moveCategory,
             onCommit = liveVm::commitCategoryMove,
             onCancel = liveVm::cancelCategoryMove,

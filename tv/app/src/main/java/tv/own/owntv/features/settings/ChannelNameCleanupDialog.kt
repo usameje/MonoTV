@@ -53,6 +53,7 @@ private fun ChannelNameCleanupDialog(
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
     StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.PENCIL,
         title = stringResource(R.string.settings_sources_clean_names_title, source.name),
         body = stringResource(R.string.settings_sources_clean_names_description),
         width = 820.mpx,

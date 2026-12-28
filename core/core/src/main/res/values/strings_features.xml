@@ -300,8 +300,6 @@
     <string name="update_damaged_download">The update didn\'t download completely. Check your connection and try again.</string>
     <!-- Translators: Error when the system installer refuses the update. "reason" is the installer's own message, which is usually in English. -->
     <string name="update_install_rejected">The system installer refused the update: <xliff:g id="reason">%1$s</xliff:g></string>
-    <!-- Translators: Status text when an update has been downloaded and is ready to install. "available" is the new version, "current" is the installed version. -->
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g> is ready (you have v<xliff:g id="current">%2$s</xliff:g>).</string>
 
     <!-- Translators: Dialog title for the database recovery screen. "OwnTV" is a brand name. -->
     <string name="recovery_title">MonoTV could not open its database</string>
@@ -1014,8 +1012,6 @@
     <string name="sports_broadcasts_find_first">Use Find channels to list the channels in your guide that show this match.</string>
     <!-- Translators: Broadcasts tab section with nothing in it. -->
     <string name="sports_broadcasts_none">None listed</string>
-    <!-- Translators: Move window (Sports settings, and moving categories, channels, films, series and favourites on TV): the arrows choose a row, OK picks it up or puts it down, and only Save or Cancel closes the window. -->
-    <string name="sports_move_instructions">▲/▼ to choose · OK to pick up or put down · Save when done</string>
     <!-- Translators: Home "For you" row title for recently released movies. -->
     <string name="home_row_new_movies">New movies</string>
     <!-- Translators: Home "For you" row title for recently released series. -->

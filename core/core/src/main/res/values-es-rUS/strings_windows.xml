@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Las descargas y grabaciones en curso continúan en segundo plano.</string>
+    <string name="window_source_adding">Agregando <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">Puedes empezar a ver ahora; el resto se completa en segundo plano.</string>
+    <string name="window_continue_background">Seguir en segundo plano</string>
+    <string name="window_row_waiting">Esperando</string>
+    <string name="window_source_ready">Fuente lista</string>
+    <string name="window_start_watching">Empezar a ver</string>
+    <string name="window_source_failed">No se pudo agregar la fuente</string>
+    <string name="window_day">Día</string>
+    <string name="window_hour">Hora</string>
+    <string name="window_minute">Minuto</string>
+    <string name="window_schedule_length">Graba durante <xliff:g id="value">%1$s</xliff:g>, incluso sin guía de TV.</string>
+    <string name="window_schedule_next_day">Termina al día siguiente. Graba durante <xliff:g id="value">%1$s</xliff:g>, incluso sin guía de TV.</string>
+    <string name="window_move_line">Muévelo con las flechas arriba y abajo y presiona OK para guardar.</string>
+    <string name="window_move_category_line">Elige una categoría y se moverá allí de inmediato.</string>
+    <string name="window_move_category_both">Aparece en ambas categorías</string>
+    <string name="window_download_folder_line">Las nuevas descargas y grabaciones se guardan aquí.</string>
+    <string name="window_new_category_line">Escribe un nombre y mueve lo que quieras dentro.</string>
+    <string name="window_tmdb_line">Escribe el nombre correcto para obtener la imagen y los detalles correspondientes.</string>
+    <string name="window_time_line">Izquierda y derecha cambian el valor. Mantén presionado para ir más rápido.</string>
+    <string name="window_update_ready">Hay una nueva actualización lista</string>
+    <string name="window_update_versions">Versión <xliff:g id="value">%1$s</xliff:g>. Tienes instalada la <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">MonoTV se cerrará para instalar</string>
+    <string name="window_update_takes">La instalación tarda aproximadamente medio minuto.</string>
+    <string name="window_update_recording">Hay una grabación en curso. Instalar la actualización la detendrá.</string>
+    <string name="window_update_step_allow">Permite que MonoTV instale aplicaciones cuando Android lo pida.</string>
+    <string name="window_update_step_install">Elige “Instalar” en la siguiente pantalla.</string>
+    <string name="window_update_step_wait">Espera hasta que aparezca “Abrir”.</string>
+    <string name="window_update_step_open">Presiona “Abrir” para volver a MonoTV.</string>
+    <string name="window_update_downloading">Descargando la actualización</string>
+    <string name="window_update_downloading_line">Puedes seguir viendo. Te avisaremos cuando esté lista.</string>
+    <string name="window_update_latest">Tienes la versión más reciente</string>
+    <string name="window_update_failed">La actualización no funcionó</string>
+</resources>

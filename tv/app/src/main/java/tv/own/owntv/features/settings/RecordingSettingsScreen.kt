@@ -20,6 +20,7 @@ import tv.own.owntv.R
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.ui.components.NumberInputDialog
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.theme.mpx
 
@@ -173,11 +174,12 @@ private const val MAX_ROLL_MINUTES = tv.own.owntv.core.recording.RecordingSchedu
  */
 @Composable
 private fun RecordWatchingWarningDialog(onKeepOff: () -> Unit, onTurnOn: () -> Unit) {
-    tv.own.owntv.ui.stage.StageConfirm(
+    MonoConfirmDialog(
+        icon = OwnTVIcon.REC,
         title = stringResource(R.string.settings_record_watching_warning_title),
         body = stringResource(R.string.settings_record_watching_warning_description),
-        cancel = stringResource(R.string.settings_record_watching_keep_off),
-        confirm = stringResource(R.string.settings_record_watching_turn_on),
+        cancelLabel = stringResource(R.string.settings_record_watching_keep_off),
+        confirmLabel = stringResource(R.string.settings_record_watching_turn_on),
         onConfirm = onTurnOn,
         onCancel = onKeepOff,
         focusCancel = true,

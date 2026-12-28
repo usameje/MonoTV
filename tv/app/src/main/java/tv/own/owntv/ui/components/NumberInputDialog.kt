@@ -63,6 +63,6 @@ fun NumberInputDialog(
         )
     }
     if (tv.own.owntv.features.settings.panelEditor(onDismiss) { stepper() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = title, body = fieldLabel) { stepper() }
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.PENCIL, title = title, body = fieldLabel) { stepper() }
 }
 

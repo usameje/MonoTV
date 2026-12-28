@@ -24,6 +24,7 @@ import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.sync.local.AutoSyncAgreement
 import tv.own.owntv.core.sync.local.LocalAutoSyncTiming
 import tv.own.owntv.core.sync.local.PairedDevice
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupButton
@@ -70,6 +71,7 @@ fun LocalAutoSyncSheet(device: PairedDevice, onDismiss: () -> Unit) {
 
     StagePopup(
         onDismiss = dismiss,
+        icon = OwnTVIcon.PHONE,
         title = device.name,
         eyebrow = stringResource(R.string.local_auto_sync_title).uppercase(locale),
         body = stringResource(R.string.local_auto_sync_for_device, device.name),

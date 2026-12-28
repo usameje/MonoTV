@@ -279,6 +279,7 @@ private fun TheIntroDbPopup(
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.SKIP_NEXT,
         title = stringResource(R.string.settings_theintrodb_account),
         body = stringResource(R.string.settings_theintrodb_key_steps),
         buttons = {

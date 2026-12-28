@@ -552,7 +552,6 @@
     <string name="settings_sync_now">Nu synchroniseren</string>
     <string name="settings_syncing_guide">Programmagids synchroniseren…</string>
     <string name="settings_connecting">Verbinding maken…</string>
-    <string name="settings_run_background">Op de achtergrond uitvoeren</string>
     <string name="settings_guide_synced">Programmagids gesynchroniseerd</string>
     <string name="settings_guide_sync_failed">Synchroniseren van programmagids mislukt</string>
     <string name="settings_restore_remote_title">Herstellen vanaf een ander apparaat</string>
@@ -678,9 +677,6 @@
     <string name="settings_sources_title">Bronnen</string>
     <string name="settings_sources_empty">Nog geen bronnen. Voeg een M3U- of Xtream-bron toe.</string>
     <string name="settings_sources_add">Bron toevoegen</string>
-    <string name="settings_sources_import_failed">Importeren mislukt</string>
-    <string name="settings_sources_importing">Catalogus importeren…</string>
-    <string name="settings_sources_preparing">Catalogus voorbereiden</string>
     <string name="settings_sources_deleting">VERWIJDEREN…</string>
     <string name="settings_sources_resync">Opnieuw synchroniseren</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” verwijderen?</string>
@@ -727,8 +723,6 @@
     <string name="settings_sources_edit">Bewerken</string>
     <string name="settings_sources_delete">Verwijderen</string>
     <string name="settings_sources_cancel">Annuleren</string>
-    <string name="settings_sources_try_again">Opnieuw proberen</string>
-    <string name="settings_sources_import_title">Importeren voltooid</string>
     <string name="settings_sources_resync_title_full">“<xliff:g id="name">%1$s</xliff:g>” opnieuw synchroniseren</string>
     <string name="settings_sources_resync_now_full">Nu opnieuw synchroniseren</string>
     <string name="settings_sources_resync_remove_full">Opnieuw synchroniseren en ontbrekende titels verwijderen</string>

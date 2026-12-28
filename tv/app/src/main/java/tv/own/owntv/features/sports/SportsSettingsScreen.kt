@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -38,8 +37,8 @@ import tv.own.owntv.features.settings.StageSearchFieldRow
 import tv.own.owntv.features.settings.StageSettingsHeading
 import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.features.settings.settingHelp
+import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.theme.mpx
 
 /** The pages of Settings → Sports: the main page and the ones its rows open. */
@@ -356,55 +355,20 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
     moving?.let { list -> MovePopup(list, move, onDone = { moving = null; reorderPending = true }, onCancel = { moving = null }) }
 }
 
-/**
- * The Move window of Sports and leagues, in Stage form and above the help panel: ▲ ▼ choose a row, OK
- * picks it up and puts it down, so several can move in one go; only Save or Cancel closes it.
- */
+/** One item of [list] being moved; only OK writes the new order. */
 @Composable
 private fun MovePopup(list: MoveList, title: String, onDone: () -> Unit, onCancel: () -> Unit) {
-    // Positions into list.keys, in the new order; picked = the one being carried.
+    // Positions into list.keys, in the new order.
     var order by remember { mutableStateOf(list.keys.indices.toList()) }
-    var picked by remember { mutableStateOf<Int?>(list.start) }
-    val first = remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-    val accent = tv.own.owntv.ui.theme.stageAccent.accent
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onCancel, title = title, body = stringResource(R.string.sports_move_instructions), width = 760.mpx, scroll = false,
-        // Opened by a held OK: the guard keeps its repeats from dropping the item it opens carrying.
-        modifier = Modifier.longPressMenuGuard(),
-        buttons = {
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onCancel, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_save), height = 56.mpx, textSize = 19, tinted = true,
-                onClick = { list.commit(order.map { list.keys[it] }); onDone() })
-        },
-    ) {
-        androidx.compose.foundation.lazy.LazyColumn(
-            Modifier.weight(1f, fill = false).fillMaxWidth(),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
-        ) {
-            items(order.size, key = { order[it] }) { pos ->
-                val item = order[pos]
-                val carried = picked == item
-                tv.own.owntv.ui.stage.StagePopupOption(
-                    title = list.names[item],
-                    chosen = carried,
-                    onClick = { picked = if (carried) null else item },
-                    // A carried row moves with ▲ ▼; its key keeps the focus on it as it goes.
-                    modifier = (if (item == list.start) Modifier.focusRequester(first) else Modifier).onPreviewKeyEvent { e ->
-                        if (!carried || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                        val to = when (e.key) {
-                            androidx.compose.ui.input.key.Key.DirectionUp -> pos - 1
-                            androidx.compose.ui.input.key.Key.DirectionDown -> pos + 1
-                            else -> return@onPreviewKeyEvent false
-                        }
-                        if (to in order.indices) order = order.toMutableList().apply { add(to, removeAt(pos)) }
-                        true
-                    },
-                    leading = { _ -> tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.MOVE, if (carried) accent else tv.own.owntv.ui.theme.StageColors.Dim) },
-                )
-            }
-        }
-    }
+    MoveOrderOverlay(
+        title = title,
+        itemNames = order.map { list.names[it] },
+        activeIndex = list.start,
+        icon = OwnTVIcon.SPORTS,
+        onMove = { from, to -> order = order.toMutableList().apply { add(to, removeAt(from)) } },
+        onCommit = { list.commit(order.map { list.keys[it] }); onDone() },
+        onCancel = onCancel,
+    )
 }
 
 /** The Playlist filter: All playlists, or the chosen ones (this device's live playlists). */

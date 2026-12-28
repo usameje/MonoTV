@@ -591,7 +591,6 @@
     <string name="settings_sync_now">ئێستا هاوکات بکە</string>
     <string name="settings_syncing_guide">هاوکاتکردنی ڕێنمای تیڤی…</string>
     <string name="settings_connecting">پەیوەندیکردن…</string>
-    <string name="settings_run_background">لە پاشبنەمادا کاربکات</string>
     <string name="settings_guide_synced">ڕێنمای تیڤی هاوکات کرا</string>
     <string name="settings_guide_sync_failed">هاوکاتکردنی ڕێنمای تیڤی سەرکەوتوو نەبوو</string>
     <string name="settings_restore_remote_title">گەڕاندنەوە لە ئامێرێکی تر</string>
@@ -717,9 +716,6 @@
     <string name="settings_sources_title">Sources</string>
     <string name="settings_sources_empty">No sources yet. Add an M3U or Xtream source.</string>
     <string name="settings_sources_add">Add Source</string>
-    <string name="settings_sources_import_failed">Import failed</string>
-    <string name="settings_sources_importing">Importing catalog…</string>
-    <string name="settings_sources_preparing">Preparing catalog</string>
     <string name="settings_sources_deleting">DELETING…</string>
     <string name="settings_sources_resync">Re-sync</string>
     <string name="settings_sources_delete_title">Delete “<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -766,8 +762,6 @@
     <string name="settings_sources_edit">Edit</string>
     <string name="settings_sources_delete">Delete</string>
     <string name="settings_sources_cancel">Cancel</string>
-    <string name="settings_sources_try_again">Try again</string>
-    <string name="settings_sources_import_title">Import complete</string>
     <string name="settings_sources_resync_title_full">Resync “<xliff:g id="name">%1$s</xliff:g>”</string>
     <string name="settings_sources_resync_now_full">Resync now</string>
     <string name="settings_sources_resync_remove_full">Resync and remove missing titles</string>

@@ -148,6 +148,7 @@ private val STILL_HEIGHT = 81.dp
 @Composable
 internal fun WatchedUpToQuestion(count: Int, episode: EpisodeEntity, title: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     MonoConfirmDialog(
+        icon = OwnTVIcon.CHECK_CIRCLE,
         title = pluralStringResource(R.plurals.content_mark_watched_confirm, count, count),
         body = null,
         confirmLabel = stringResource(R.string.content_mark_watched),
@@ -164,6 +165,7 @@ internal fun SeriesDownloadQuestion(vm: SeriesViewModel) {
     val pending by vm.bulkDownloadAsk.collectAsStateWithLifecycle()
     val ask = pending ?: return
     MonoConfirmDialog(
+        icon = OwnTVIcon.DOWNLOADS,
         title = pluralStringResource(R.plurals.content_download_episodes_confirm, ask.episodes, ask.episodes),
         body = bulkDownloadMessage(ask),
         confirmLabel = stringResource(R.string.content_download),

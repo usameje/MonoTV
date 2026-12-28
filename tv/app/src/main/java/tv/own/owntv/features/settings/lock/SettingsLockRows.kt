@@ -105,6 +105,7 @@ internal fun SettingsLockDialogHost(state: SettingsLockState, vm: SettingsPinVie
     when (step) {
         LockStep.Choose -> tv.own.owntv.ui.stage.StagePopup(
             onDismiss = close,
+            icon = OwnTVIcon.LOCK,
             title = stringResource(R.string.settings_lock),
             body = stringResource(R.string.settings_lock_description),
             width = 760.mpx,

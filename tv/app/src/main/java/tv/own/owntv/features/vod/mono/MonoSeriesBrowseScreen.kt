@@ -21,6 +21,7 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.features.details.shared.TmdbName
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.details.series.SeriesDownloadQuestion
@@ -115,7 +116,7 @@ private class SeriesBrowseModel(
     override fun moveToCategory(item: SeriesEntity, originKey: String, targetId: String, keepInOrigin: Boolean) =
         vm.moveToCategory(CustomizeKeys.series(item), item.id, originKey, targetId, keepInOrigin)
     override suspend fun tmdbName(item: SeriesEntity) =
-        vm.seriesTmdbNamePrefill(item).let { MonoTmdbName(it.title, it.year, it.hasOverride) }
+        vm.seriesTmdbNamePrefill(item).let { TmdbName(it.title, it.year, it.hasOverride) }
     override fun setTmdbName(item: SeriesEntity, title: String, year: Int?) = vm.setSeriesTmdbName(item, title, year)
     override fun clearTmdbName(item: SeriesEntity) = vm.clearSeriesTmdbName(item)
     override fun moveItem(from: Int, to: Int) = vm.move(from, to)

@@ -140,7 +140,6 @@
     <string name="content_catchup_jump">Revenir à…</string>
     <string name="content_catchup_jump_prompt">Choisissez une heure à partir de laquelle regarder. Aucun guide n’est nécessaire.</string>
     <string name="content_catchup_jump_exact">Choisir l’heure exacte…</string>
-    <string name="content_catchup_jump_hint">Appuyez sur OK sur le jour, l’heure ou la minute, modifiez avec haut et bas, puis appuyez de nouveau sur OK.</string>
     <string name="content_catchup_jump_programme_start">Début de « <xliff:g id="title">%1$s</xliff:g> »</string>
     <string name="content_catchup_jump_programme_start_untitled">Début du programme</string>
     <string name="content_catchup_jump_programme_start_at">A commencé à <xliff:g id="time">%1$s</xliff:g></string>

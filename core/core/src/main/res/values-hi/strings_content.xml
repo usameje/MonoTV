@@ -131,7 +131,6 @@
     <string name="content_catchup_jump">वापस जाएँ…</string>
     <string name="content_catchup_jump_prompt">देखना शुरू करने का समय चुनें। गाइड की जरूरत नहीं।</string>
     <string name="content_catchup_jump_exact">सटीक समय चुनें…</string>
-    <string name="content_catchup_jump_hint">दिन, घंटे या मिनट पर OK दबाएँ, ऊपर-नीचे से बदलें, फिर दोबारा OK दबाएँ।</string>
     <string name="content_catchup_jump_programme_start">“<xliff:g id="title">%1$s</xliff:g>” की शुरुआत</string>
     <string name="content_catchup_jump_programme_start_untitled">कार्यक्रम की शुरुआत</string>
     <string name="content_catchup_jump_programme_start_at"><xliff:g id="time">%1$s</xliff:g> पर शुरू हुआ</string>

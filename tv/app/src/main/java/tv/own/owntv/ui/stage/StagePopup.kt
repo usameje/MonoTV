@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +65,8 @@ fun StagePopup(
     onDismiss: () -> Unit,
     title: String?,
     modifier: Modifier = Modifier,
+    /** Says at a glance what the popup is about; beside the title, as in every side panel. */
+    icon: OwnTVIcon? = null,
     eyebrow: String? = LocalPopupEyebrow.current,
     eyebrowIcon: OwnTVIcon? = null,
     body: String? = null,
@@ -94,7 +95,7 @@ fun StagePopup(
                     .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(MonoSidePanelDefaults.EdgePadding),
             ) {
-                StagePopupHeading(title, eyebrow, eyebrowIcon, body)
+                StagePopupHeading(icon, title, eyebrow, eyebrowIcon, body)
                 // Text given no style of its own reads as the popup's body text.
                 androidx.tv.material3.ProvideTextStyle(stageText(21, 500)) { content() }
                 if (buttons != null) {
@@ -111,65 +112,21 @@ fun StagePopup(
     }
 }
 
-/**
- * A Stage question with two answers: [title], [body], then Cancel and [confirm] (tinted) at the bottom
- * right. Focus starts on Cancel when [focusCancel] — for anything a mis-press must not trigger.
- */
 @Composable
-fun StageConfirm(
-    title: String,
-    body: String?,
-    confirm: String,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-    cancel: String = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_cancel),
-    focusCancel: Boolean = false,
-    eyebrow: String? = LocalPopupEyebrow.current,
-    width: Dp = 760.mpx,
-    /** What Back does, when it is not the same as [cancel] (the resume prompt: Back closes, Start over restarts). */
-    onBack: () -> Unit = onCancel,
-) {
-    val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-    StagePopup(
-        onDismiss = onBack, title = title, body = body, eyebrow = eyebrow, width = width, modifier = modifier,
-        buttons = {
-            StageButton(cancel, onClick = onCancel, height = 56.mpx, textSize = 19, modifier = if (focusCancel) Modifier.focusRequester(first) else Modifier)
-            StageButton(confirm, onClick = onConfirm, height = 56.mpx, textSize = 19, tinted = true, modifier = if (focusCancel) Modifier else Modifier.focusRequester(first))
-        },
-    )
-}
-
-/** A Stage message with one answer: [title], [body] and a tinted [ok] (OK by default) at the bottom right. */
-@Composable
-fun StageNotice(
-    title: String,
-    body: String?,
-    onDismiss: () -> Unit,
-    ok: String = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_ok),
-    eyebrow: String? = LocalPopupEyebrow.current,
-) {
-    val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-    StagePopup(
-        onDismiss = onDismiss, title = title, body = body, eyebrow = eyebrow, width = 760.mpx,
-        buttons = { StageButton(ok, onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(first)) },
-    )
-}
-
-@Composable
-private fun StagePopupHeading(title: String?, eyebrow: String?, icon: OwnTVIcon?, body: String?) {
+private fun StagePopupHeading(icon: OwnTVIcon?, title: String?, eyebrow: String?, eyebrowIcon: OwnTVIcon?, body: String?) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     if (eyebrow != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) OwnTVIcon(icon, colors.onSurfaceMuted, Modifier.size(16.dp))
+            if (eyebrowIcon != null) OwnTVIcon(eyebrowIcon, colors.onSurfaceMuted, Modifier.size(16.dp))
             MonoText(eyebrow, style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
     if (title != null) {
-        MonoText(title, style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) OwnTVIcon(icon, colors.onBackground, Modifier.size(22.dp))
+            MonoText(title, style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
     if (!body.isNullOrBlank()) {
         MonoText(

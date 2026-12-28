@@ -68,6 +68,9 @@ fun MonoSidePanelHost(
      * goes back to the top and the focus to [topFocus].
      */
     topFocus: FocusRequester? = null,
+    /** With an icon the panel explains itself: the icon beside the title, and [line] under it. */
+    icon: OwnTVIcon? = null,
+    line: String? = null,
     /** Replaces the title line ([MonoSidePanel]). */
     header: (@Composable () -> Unit)? = null,
     edge: MonoPanelEdge = MonoPanelEdge.END,
@@ -110,7 +113,7 @@ fun MonoSidePanelHost(
                     // The panel sets its own width inside the safe margins; fixing the outer width overrules it.
                     .width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2),
                 enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
-                header = header,
+                header = header ?: icon?.let { { MonoPanelHeading(it, title, line) } },
                 edge = edge,
                 content = content,
             )

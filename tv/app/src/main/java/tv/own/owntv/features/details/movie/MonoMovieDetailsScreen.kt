@@ -37,7 +37,7 @@ import tv.own.owntv.features.details.shared.DetailsOverlayReturn
 import tv.own.owntv.features.details.shared.DetailsPageState
 import tv.own.owntv.features.details.shared.onLayerFocus
 import tv.own.owntv.features.details.shared.resumeLabel
-import tv.own.owntv.features.details.shared.TmdbNamePanel
+import tv.own.owntv.features.details.shared.TmdbNameWindow
 import tv.own.owntv.features.details.shared.TmdbName
 
 /**
@@ -202,7 +202,7 @@ private fun MovieDetailsOverlayHost(
         )
         DetailsOverlay.TMDB_NAME -> {
             val researching = stringResource(R.string.content_researching_tmdb)
-            TmdbNamePanel(
+            TmdbNameWindow(
                 load = { vm.movieTmdbNamePrefill(movie).let { TmdbName(it.title, it.year, it.hasOverride) } },
                 onSave = { title, year -> close(); vm.setMovieTmdbName(movie, title, year); toast.show(researching) },
                 onClear = { close(); vm.clearMovieTmdbName(movie); toast.show(researching) },

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words of the app's general windows and panels. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- Translators: Line under "Exit MonoTV?": leaving the app does not stop them. -->
+    <string name="window_exit_line">Downloads and recordings in progress continue in the background.</string>
+    <!-- Translators: Title while a new source (playlist) is being fetched. %1$s is its name. -->
+    <string name="window_source_adding">Adding <xliff:g id="value">%1$s</xliff:g></string>
+    <!-- Translators: Line under the title while a new source is being fetched. -->
+    <string name="window_source_adding_line">You can start watching now; the rest finishes in the background.</string>
+    <!-- Translators: Button: close this window and let the work go on (adding a source, the TV guide, an update download). -->
+    <string name="window_continue_background">Continue in background</string>
+    <!-- Translators: Beside Channels, Movies or Series while a source is added: this kind has not started yet. -->
+    <string name="window_row_waiting">Waiting</string>
+    <!-- Translators: Title once a new source has been added. -->
+    <string name="window_source_ready">Source ready</string>
+    <!-- Translators: Button once a new source has been added. -->
+    <string name="window_start_watching">Start watching</string>
+    <!-- Translators: Title when adding a source failed; the reason stands under it. -->
+    <string name="window_source_failed">Couldn\'t add the source</string>
+    <!-- Translators: Row of a panel that picks a day: left and right change it. -->
+    <string name="window_day">Day</string>
+    <!-- Translators: Row of a panel that picks a time: the hour. -->
+    <string name="window_hour">Hour</string>
+    <!-- Translators: Row of a panel that picks a time: the minute. -->
+    <string name="window_minute">Minute</string>
+    <!-- Translators: Under the start and end of a scheduled recording. %1$s is a length such as 1 h 30 min. -->
+    <string name="window_schedule_length">Records for <xliff:g id="value">%1$s</xliff:g>, even without a TV guide.</string>
+    <!-- Translators: Like the line above, when the recording ends after midnight. %1$s is a length. -->
+    <string name="window_schedule_next_day">Ends the next day. Records for <xliff:g id="value">%1$s</xliff:g>, even without a TV guide.</string>
+    <!-- Translators: Under the title of the list in which one channel, category or title is being moved. OK is the key on the remote. -->
+    <string name="window_move_line">Move it with the up and down arrows, then press OK to save.</string>
+    <!-- Translators: Under Move to category. -->
+    <string name="window_move_category_line">Pick a category and it moves there right away.</string>
+    <!-- Translators: Under the switch that keeps a copy in the category the item is moved from. -->
+    <string name="window_move_category_both">It shows in both categories</string>
+    <!-- Translators: Under Download folder. -->
+    <string name="window_download_folder_line">New downloads and recordings are saved here.</string>
+    <!-- Translators: Under the title New category. -->
+    <string name="window_new_category_line">Type a name, then move what you like into it.</string>
+    <!-- Translators: Under Set TMDB name. The window has a title field and a year field. -->
+    <string name="window_tmdb_line">Type the right name to fetch the matching picture and details.</string>
+    <!-- Translators: Under Choose exact time; the rows are day, hour and minute. -->
+    <string name="window_time_line">Left and right change the value. Hold to go faster.</string>
+    <!-- Translators: Title of the window that offers to install a downloaded update. -->
+    <string name="window_update_ready">A new update is ready</string>
+    <!-- Translators: %1$s is the new version, %2$s the installed one. -->
+    <string name="window_update_versions">Version <xliff:g id="value">%1$s</xliff:g>. You have <xliff:g id="value">%2$s</xliff:g>.</string>
+    <!-- Translators: Title of the window shown before Android's own installer opens. -->
+    <string name="window_update_closing">MonoTV will close to install</string>
+    <!-- Translators: Under MonoTV will close to install. -->
+    <string name="window_update_takes">Installing takes about half a minute.</string>
+    <!-- Translators: Warning in the same window while the app is recording a channel. -->
+    <string name="window_update_recording">A recording is running. Installing the update stops it.</string>
+    <!-- Translators: Extra first step, shown only while Android has not yet allowed MonoTV to install apps. -->
+    <string name="window_update_step_allow">Allow MonoTV to install apps when Android asks.</string>
+    <!-- Translators: Next step. “Install” is the button of Android's own installer: use the word Android shows in this language. -->
+    <string name="window_update_step_install">Choose “Install” on the next screen.</string>
+    <!-- Translators: Next step. “Open” is the button of Android's own installer: use the word Android shows in this language. -->
+    <string name="window_update_step_wait">Wait until “Open” appears.</string>
+    <!-- Translators: Last step. “Open” as in the step before. -->
+    <string name="window_update_step_open">Press “Open” to come back to MonoTV.</string>
+    <!-- Translators: Title of the window with the download's progress. -->
+    <string name="window_update_downloading">Downloading the update</string>
+    <!-- Translators: Under Downloading the update. -->
+    <string name="window_update_downloading_line">You can keep watching. We will tell you when it is ready.</string>
+    <!-- Translators: Title after a check that found nothing newer. -->
+    <string name="window_update_latest">You have the latest version</string>
+    <!-- Translators: Title of the window that says why an update failed. -->
+    <string name="window_update_failed">The update did not work</string>
+</resources>

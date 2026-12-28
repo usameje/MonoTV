@@ -355,7 +355,7 @@ fun CustomizeItemsScreen(
     if (creatingCategory) {
         TextInputDialog(
             title = stringResource(R.string.settings_customize_new_category_title),
-            hint = stringResource(R.string.settings_customize_new_category_description),
+            hint = stringResource(R.string.window_new_category_line),
             confirmLabel = stringResource(R.string.common_create),
             allowBlank = false,
             onConfirm = { vm.createCustomCategory(it); creatingCategory = false },
@@ -385,6 +385,7 @@ private fun ItemsRangeHideDialog(count: Int, onHide: () -> Unit, onShow: () -> U
     BackHandler { onDismiss() }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.EYE_OFF,
         title = stringResource(R.string.settings_customize_hide_show_items),
         body = pluralStringResource(R.plurals.settings_customize_selected_items, count, count),
         width = 864.mpx,

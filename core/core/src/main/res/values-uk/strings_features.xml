@@ -195,7 +195,6 @@
     <string name="update_not_enough_space">Недостатньо вільного місця для оновлення. Звільніть приблизно <xliff:g id="size">%1$s</xliff:g> і спробуйте ще раз.</string>
     <string name="update_damaged_download">Оновлення завантажилося не повністю. Перевірте підключення й спробуйте ще раз.</string>
     <string name="update_install_rejected">Системний інсталятор відхилив оновлення: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g> готовий (у вас v<xliff:g id="current">%2$s</xliff:g>).</string>
     <string name="recovery_title">MonoTV не зміг відкрити свою базу даних</string>
     <string name="recovery_data_safe_full">Ваші профілі, плейлисти, обране та історію НЕ видалено — це збій оновлення бази даних, а дані й досі на цьому пристрої.\n\nПовідомте про це, щоб це можна було виправити, і додайте повідомлення нижче.</string>
     <string name="recovery_retry">Повторити спробу</string>
@@ -597,5 +596,4 @@
     <string name="sports_broadcasts_espn">Від ESPN (лише США)</string>
     <string name="sports_broadcasts_find_first">Скористайтеся «Знайти канали», щоб показати канали з вашої програми передач, які показують цей матч.</string>
     <string name="sports_broadcasts_none">Немає</string>
-    <string name="sports_move_instructions">▲/▼ — вибір · OK — підняти чи опустити · «Зберегти», коли закінчите</string>
 </resources>

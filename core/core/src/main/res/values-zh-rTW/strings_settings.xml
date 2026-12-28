@@ -549,7 +549,6 @@
     <string name="settings_sync_now">立即同步</string>
     <string name="settings_syncing_guide">正在同步電視節目表…</string>
     <string name="settings_connecting">正在連線…</string>
-    <string name="settings_run_background">在背景執行</string>
     <string name="settings_guide_synced">電視節目表已同步</string>
     <string name="settings_guide_sync_failed">電視節目表同步失敗</string>
     <string name="settings_restore_remote_title">從其他裝置還原</string>
@@ -673,9 +672,6 @@
     <string name="settings_sources_title">來源</string>
     <string name="settings_sources_empty">目前沒有來源。請新增 M3U 或 Xtream 來源。</string>
     <string name="settings_sources_add">新增來源</string>
-    <string name="settings_sources_import_failed">匯入失敗</string>
-    <string name="settings_sources_importing">正在匯入目錄…</string>
-    <string name="settings_sources_preparing">正在準備目錄</string>
     <string name="settings_sources_deleting">正在刪除…</string>
     <string name="settings_sources_resync">重新同步</string>
     <string name="settings_sources_delete_title">要刪除「<xliff:g id="name">%1$s</xliff:g>」嗎？</string>
@@ -722,8 +718,6 @@
     <string name="settings_sources_edit">編輯</string>
     <string name="settings_sources_delete">刪除</string>
     <string name="settings_sources_cancel">取消</string>
-    <string name="settings_sources_try_again">再試一次</string>
-    <string name="settings_sources_import_title">匯入完成</string>
     <string name="settings_sources_resync_title_full">重新同步「<xliff:g id="name">%1$s</xliff:g>」</string>
     <string name="settings_sources_resync_now_full">立即重新同步</string>
     <string name="settings_sources_resync_remove_full">重新同步並移除已下架的標題</string>

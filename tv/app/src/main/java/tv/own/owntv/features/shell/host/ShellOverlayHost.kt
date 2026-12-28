@@ -13,12 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -29,7 +27,6 @@ import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.downloads.DownloadDestinationDialogs
 import tv.own.owntv.features.downloads.DownloadWatchPrompt
 import tv.own.owntv.features.live.LiveViewModel
@@ -40,8 +37,7 @@ import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.StagePlaylistMenu
-import tv.own.owntv.features.update.UpdateDialog
-import tv.own.owntv.features.update.UpdateStatusToast
+import tv.own.owntv.features.update.UpdateNews
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.rememberInAppToast
@@ -225,40 +221,14 @@ internal fun ShellOverlayHost(
                 )
             }
 
-            // Automatic update check (GitHub Releases) shortly after launch, once per session: a small
-            // top-right status card shows "Checking… / up to date" (auto-hides) or stays with
-            // Update now / Later when a release is newer. Hidden while in Settings (its manual
-            // "Check for updates" dialog drives the same state machine) and during playback.
-            val updateManager = koinInject<UpdateManager>()
-            var showStartupToast by remember { mutableStateOf(false) }
-            var showChangelog by remember { mutableStateOf(false) }
+            // Quiet in Settings, whose own "Check for updates" window shows the same states, and while something plays.
             val updateCheckOnStart by settingsRepo.updateCheckOnStart.collectAsStateWithLifecycle(initialValue = false)
-            LaunchedEffect(updateCheckOnStart) {
-                // Once per launch: a rebuilt shell must not bring the "latest version" card back.
-                if (updateCheckOnStart && !showStartupToast && !shellVm.startupUpdateCheckDone) {
-                    delay(5_000)
-                    shellVm.startupUpdateCheckDone = true
-                    showStartupToast = true
-                    updateManager.check()
-                }
-            }
-            if (showChangelog) {
-                // Full "What's New" changelog (same dialog the manual Settings check uses), shown when
-                // the startup card's "What's New" is pressed. No re-check — the release is already loaded.
-                val dismissChangelog: () -> Unit = {
-                    showChangelog = false
-                    showStartupToast = false
-                    updateManager.reset()
-                }
-                UpdateDialog(onDismiss = dismissChangelog, checkOnOpen = false)
-            } else if (showStartupToast && selectedSection != MainSection.SETTINGS && shellVm.playerMode.value == PlayerMode.NONE) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
-                    UpdateStatusToast(
-                        onDone = { showStartupToast = false; updateManager.reset() },
-                        onViewChangelog = { showChangelog = true },
-                    )
-                }
-            }
+            UpdateNews(
+                memory = shellVm.updateNews,
+                checkOnStart = updateCheckOnStart,
+                free = selectedSection != MainSection.SETTINGS && shellVm.playerMode.value == PlayerMode.NONE,
+                say = { text, failed -> state.showToast(text, if (failed) ToastKind.ERROR else ToastKind.SUCCESS) },
+            )
         }
     }
 }

@@ -549,7 +549,6 @@
     <string name="settings_sync_now">今すぐ同期</string>
     <string name="settings_syncing_guide">番組表を同期中…</string>
     <string name="settings_connecting">接続中…</string>
-    <string name="settings_run_background">バックグラウンドで実行</string>
     <string name="settings_guide_synced">番組表を同期しました</string>
     <string name="settings_guide_sync_failed">番組表の同期に失敗しました</string>
     <string name="settings_restore_remote_title">別のデバイスから復元</string>
@@ -673,9 +672,6 @@
     <string name="settings_sources_title">ソース</string>
     <string name="settings_sources_empty">ソースはまだありません。M3UまたはXtreamソースを追加してください。</string>
     <string name="settings_sources_add">ソースを追加</string>
-    <string name="settings_sources_import_failed">インポートに失敗しました</string>
-    <string name="settings_sources_importing">カタログをインポート中…</string>
-    <string name="settings_sources_preparing">カタログを準備中</string>
     <string name="settings_sources_deleting">削除中…</string>
     <string name="settings_sources_resync">再同期</string>
     <string name="settings_sources_delete_title">「<xliff:g id="name">%1$s</xliff:g>」を削除しますか？</string>
@@ -722,8 +718,6 @@
     <string name="settings_sources_edit">編集</string>
     <string name="settings_sources_delete">削除</string>
     <string name="settings_sources_cancel">キャンセル</string>
-    <string name="settings_sources_try_again">再試行</string>
-    <string name="settings_sources_import_title">インポート完了</string>
     <string name="settings_sources_resync_title_full">「<xliff:g id="name">%1$s</xliff:g>」を再同期</string>
     <string name="settings_sources_resync_now_full">今すぐ再同期</string>
     <string name="settings_sources_resync_remove_full">再同期して見つからないタイトルを削除</string>

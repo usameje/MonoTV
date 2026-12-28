@@ -131,7 +131,6 @@
     <string name="content_catchup_jump">بگەڕێوە بۆ…</string>
     <string name="content_catchup_jump_prompt">کاتێک هەڵبژێرە بۆ دەستپێکردنی سەیرکردن. پێویستی بە ڕێنما نییە.</string>
     <string name="content_catchup_jump_exact">کاتی ورد هەڵبژێرە…</string>
-    <string name="content_catchup_jump_hint">OK لەسەر ڕۆژ، کاتژمێر یان خولەکەکە دابگرە، بە سەرەوە و خوارەوە بیگۆڕە، پاشان دووبارە OK دابگرە.</string>
     <string name="content_catchup_jump_programme_start">سەرەتای “<xliff:g id="title">%1$s</xliff:g>”</string>
     <string name="content_catchup_jump_programme_start_untitled">سەرەتای بەرنامەکە</string>
     <string name="content_catchup_jump_programme_start_at">دەستی پێکرد لە <xliff:g id="time">%1$s</xliff:g></string>

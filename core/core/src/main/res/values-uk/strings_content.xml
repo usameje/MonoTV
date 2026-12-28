@@ -152,7 +152,6 @@
     <string name="content_catchup_jump">Повернутися до…</string>
     <string name="content_catchup_jump_prompt">Виберіть час, з якого почати перегляд. Програма передач не потрібна.</string>
     <string name="content_catchup_jump_exact">Вибрати точний час…</string>
-    <string name="content_catchup_jump_hint">Натисніть OK на дні, годині чи хвилині, змініть значення клавішами вгору й вниз, потім знову натисніть OK.</string>
     <string name="content_catchup_jump_programme_start">Початок «<xliff:g id="title">%1$s</xliff:g>»</string>
     <string name="content_catchup_jump_programme_start_untitled">Початок передачі</string>
     <string name="content_catchup_jump_programme_start_at">Почалося о <xliff:g id="time">%1$s</xliff:g></string>

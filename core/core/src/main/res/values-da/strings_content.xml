@@ -131,7 +131,6 @@
     <string name="content_catchup_jump">Gå tilbage til…</string>
     <string name="content_catchup_jump_prompt">Vælg et tidspunkt at starte fra. Der kræves ingen programoversigt.</string>
     <string name="content_catchup_jump_exact">Vælg præcist tidspunkt…</string>
-    <string name="content_catchup_jump_hint">Tryk på OK på dagen, timen eller minuttet, skift værdien med op og ned, og tryk på OK igen.</string>
     <string name="content_catchup_jump_programme_start">Starten af “<xliff:g id="title">%1$s</xliff:g>”</string>
     <string name="content_catchup_jump_programme_start_untitled">Programmets start</string>
     <string name="content_catchup_jump_programme_start_at">Startede kl. <xliff:g id="time">%1$s</xliff:g></string>

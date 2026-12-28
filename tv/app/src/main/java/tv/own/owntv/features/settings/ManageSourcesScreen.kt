@@ -1,9 +1,6 @@
 package tv.own.owntv.features.settings
 
-import tv.own.owntv.features.shell.belowShellTop
-import androidx.compose.foundation.layout.widthIn
-import tv.own.owntv.ui.stage.stageGlass
-import tv.own.owntv.ui.theme.stageAccent
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.StageColors
 import androidx.activity.compose.BackHandler
@@ -44,14 +41,11 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.model.isRetired
 import tv.own.owntv.core.sync.SyncCounts
 import tv.own.owntv.core.sync.SyncProgressCounts
-import tv.own.owntv.core.sync.importProgressDisplay
 import tv.own.owntv.core.sync.resyncProgressPercent
 import tv.own.owntv.core.sync.work.CatalogSyncState
 import tv.own.owntv.ui.components.breakdownText
 import tv.own.owntv.ui.components.summaryText
 import tv.own.owntv.ui.components.displayText
-import tv.own.owntv.ui.components.detailText
-import tv.own.owntv.ui.components.primaryText
 import tv.own.owntv.ui.components.remainderText
 import tv.own.owntv.ui.components.warningText
 import tv.own.owntv.core.repository.SourceTestResult
@@ -63,11 +57,14 @@ import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 import tv.own.owntv.features.setup.AddSourceChooserScreen
 import tv.own.owntv.features.setup.AddSourceScreen
 import tv.own.owntv.features.setup.RemoteSetupScreen
+import tv.own.owntv.features.setup.SourceAddingWindow
+import tv.own.owntv.features.setup.SourceFailedWindow
+import tv.own.owntv.features.setup.SourceReadyWindow
 import tv.own.owntv.ui.components.OwnTVSpinner
 
 /** List / add / re-sync / delete the active profile's IPTV sources. */
 @Composable
-fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnAdd: Boolean = false) {
+fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnAdd: Boolean = false, onAddGuide: (() -> Unit)? = null) {
     val vm: SettingsViewModel = koinViewModel()
     val sources by vm.sources.collectAsStateWithLifecycle()
     val destination = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
@@ -97,7 +94,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     // Set while the "this will stop playback and take a while" confirmation is on screen.
     var confirmRetest by remember { mutableStateOf<SourceEntity?>(null) }
     val addFocus = remember { FocusRequester() }
-    val errorFocus = remember { FocusRequester() }
 
     // Per-row focus restore (mirrors MoviesScreen): track the row the user is acting on so, when
     // edit/re-sync/delete closes, focus lands back inside the list — on the same row if it survived,
@@ -143,14 +139,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     }
     // Leaving "Add source" always returns to the Remote|Manual chooser next time (and drops any
     // running Remote listener), so a prior choice never skips the chooser.
-    LaunchedEffect(showAdd) { if (!showAdd) { addMode = null; vm.stopRemoteListener() } }
-    // A failed import/re-sync swaps the form for an error screen — move focus onto its action button.
-    LaunchedEffect(importState) {
-        if (importState is SettingsViewModel.ImportState.Failed) {
-            kotlinx.coroutines.delay(50); runCatching { errorFocus.requestFocus() }
-        }
-    }
-
+    LaunchedEffect(showAdd) { if (showAdd) vm.watchImport() else { addMode = null; vm.stopRemoteListener() } }
     BackHandler {
         when {
             showAdd -> { showAdd = false; addMode = null; vm.stopRemoteListener(); vm.cancelImport() }
@@ -252,56 +241,37 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         initial = vm.lastFailedSource, // pre-fill on retry — no re-typing after a typo
                     )
                 }
-                SettingsViewModel.ImportState.Running -> CenterStatus {
-                    val display = progress?.importProgressDisplay()
-                    OwnTVSpinner(sizeDp = 56)
-                    Spacer(Modifier.height(24.mpx))
-                    Text(
-                        stringResource(R.string.settings_sources_importing),
-                        style = stageText(38, 800),
-                        color = StageColors.Text,
-                    )
-                    Spacer(Modifier.height(9.mpx))
-                    Text(display?.primaryText() ?: stringResource(R.string.settings_sources_preparing), style = stageText(30, 800), color = stageAccent.accent)
-                    Spacer(Modifier.height(6.mpx))
-                    Text(display?.detailText() ?: stringResource(R.string.settings_sources_preparing), style = stageText(18, 400), color = StageColors.Muted)
-                    Spacer(Modifier.height(30.mpx))
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = { showAdd = false; vm.cancelImport() })
-                }
+                SettingsViewModel.ImportState.Running -> SourceAddingWindow(
+                    name = vm.importName,
+                    progress = progress,
+                    onCancel = { showAdd = false; vm.cancelImport() },
+                    onBackground = { vm.continueImportInBackground(); showAdd = false },
+                )
                 is SettingsViewModel.ImportState.Success -> {
-                    // Semi-auto EPG: ask → sync (with a live count, like the import) → done, before returning.
+                    val close = { showAdd = false; vm.resetImport() }
+                    // The guide's own question comes first: ask → sync (with a live count, like the import) → done.
                     if (epgSync !is EpgSyncUi.Hidden) {
-                        EpgSyncDialog(state = epgSync, onSync = vm::syncPendingEpg, onDismiss = vm::dismissPendingEpg)
-                    } else if (s.warnings.isNotEmpty() || s.remainder.hasAny) {
-                        CenterStatus {
-                            Text(stringResource(R.string.settings_sources_import_title), style = stageText(38, 800), color = StageColors.Text)
-                            Spacer(Modifier.height(12.mpx))
-                            Text(s.counts.summaryText(), style = stageText(18, 400), color = StageColors.Muted)
-                            s.warnings.warningText()?.let { warning ->
-                                Spacer(Modifier.height(6.mpx))
-                                Text(warning, style = stageText(18, 400), color = StageColors.Muted)
-                            }
-                            s.remainder.remainderText()?.let { remainder ->
-                                Spacer(Modifier.height(6.mpx))
-                                Text(remainder, style = stageText(18, 400), color = StageColors.Muted)
-                            }
-                            Spacer(Modifier.height(30.mpx))
-                            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_done), onClick = { showAdd = false; vm.resetImport() }, tinted = true)
-                        }
+                        EpgSyncDialog(
+                            state = epgSync,
+                            onSync = vm::syncPendingEpg,
+                            onDismiss = vm::dismissPendingEpg,
+                            onBackground = { vm.dismissPendingEpg(); close() },
+                        )
                     } else {
-                        LaunchedEffect(Unit) { showAdd = false; vm.resetImport() }
+                        SourceReadyWindow(
+                            title = stringResource(R.string.window_source_ready),
+                            line = listOfNotNull(s.counts.summaryText(), s.warnings.warningText(), s.remainder.remainderText()).joinToString("\n"),
+                            doneLabel = stringResource(R.string.common_done),
+                            onDone = close,
+                            onAddGuide = onAddGuide?.takeIf { s.offerGuide }?.let { addGuide -> { close(); addGuide() } },
+                        )
                     }
                 }
-                is SettingsViewModel.ImportState.Failed -> CenterStatus {
-                    Text(stringResource(R.string.settings_sources_import_failed), style = stageText(38, 800), color = StageColors.Text)
-                    Spacer(Modifier.height(12.mpx))
-                    Text(s.failure.displayText(), style = stageText(18, 400), color = StageColors.Muted)
-                    Spacer(Modifier.height(30.mpx))
-                    Row(horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
-                        tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_back), onClick = { showAdd = false; vm.resetImport() })
-                        tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_try_again), onClick = { vm.resetImport() }, modifier = Modifier.focusRequester(errorFocus), tinted = true)
-                    }
-                }
+                is SettingsViewModel.ImportState.Failed -> SourceFailedWindow(
+                    reason = s.failure.displayText(),
+                    onBack = { showAdd = false; vm.resetImport() },
+                    onRetry = { vm.resetImport() },
+                )
             }
         } else {
             // The playlists as rows; the focused one's Edit / Info / Re-sync / Delete in the panel.
@@ -403,6 +373,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                 onConfirm = { confirmRetest = null; vm.retestSource(src) },
                 onDismiss = { confirmRetest = null },
                 confirmLabel = R.string.settings_sources_retest,
+                icon = OwnTVIcon.NETWORK,
             )
         }
 
@@ -560,17 +531,6 @@ private fun CatalogSyncState.Syncing.countsLabel(sourceType: SourceType, stored:
 }
 
 @Composable
-private fun CenterStatus(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Box(Modifier.padding(top = belowShellTop(tv.own.owntv.features.settings.StageContentTop)).fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.widthIn(max = 1000.mpx).stageGlass(30.mpx).padding(horizontal = 60.mpx, vertical = 48.mpx),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = content,
-        )
-    }
-}
-
-@Composable
 internal fun ConfirmDialog(
     title: String,
     message: String,
@@ -583,10 +543,12 @@ internal fun ConfirmDialog(
      * offering "Delete", a word with nothing to do with what it would have done.
      */
     @StringRes confirmLabel: Int = R.string.common_delete,
+    icon: OwnTVIcon = OwnTVIcon.TRASH,
 ) {
     // Focus starts on Cancel: a mis-press must not delete anything.
-    tv.own.owntv.ui.stage.StageConfirm(
-        title = title, body = message, confirm = stringResource(confirmLabel),
+    MonoConfirmDialog(
+        icon = icon,
+        title = title, body = message, confirmLabel = stringResource(confirmLabel),
         onConfirm = onConfirm, onCancel = onDismiss, focusCancel = true, modifier = modifier,
     )
 }
@@ -628,6 +590,7 @@ internal fun SourceTestDialog(
     }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.NETWORK,
         title = stringResource(R.string.settings_sources_test_title),
         body = state.sourceName,
         buttons = {

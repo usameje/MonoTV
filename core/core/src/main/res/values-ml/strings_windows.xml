@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">നടന്നുകൊണ്ടിരിക്കുന്ന ഡൗൺലോഡുകളും റെക്കോർഡിംഗുകളും പശ്ചാത്തലത്തിൽ തുടരും.</string>
+    <string name="window_source_adding"><xliff:g id="value">%1$s</xliff:g> ചേർക്കുന്നു</string>
+    <string name="window_source_adding_line">നിങ്ങൾക്ക് ഇപ്പോൾ കാണാൻ തുടങ്ങാം; ബാക്കിയുള്ളവ പശ്ചാത്തലത്തിൽ പൂർത്തിയാകും.</string>
+    <string name="window_continue_background">പശ്ചാത്തലത്തിൽ തുടരുക</string>
+    <string name="window_row_waiting">കാത്തിരിക്കുന്നു</string>
+    <string name="window_source_ready">സ്രോതസ്സ് തയ്യാറാണ്</string>
+    <string name="window_start_watching">കാണാൻ തുടങ്ങുക</string>
+    <string name="window_source_failed">സ്രോതസ്സ് ചേർക്കാനായില്ല</string>
+    <string name="window_day">ദിവസം</string>
+    <string name="window_hour">മണിക്കൂർ</string>
+    <string name="window_minute">മിനിറ്റ്</string>
+    <string name="window_schedule_length">ടിവി ഗൈഡ് ഇല്ലാതെയും <xliff:g id="value">%1$s</xliff:g> നേരത്തേക്ക് റെക്കോർഡ് ചെയ്യും.</string>
+    <string name="window_schedule_next_day">അടുത്ത ദിവസം അവസാനിക്കും. ടിവി ഗൈഡ് ഇല്ലാതെയും <xliff:g id="value">%1$s</xliff:g> നേരത്തേക്ക് റെക്കോർഡ് ചെയ്യും.</string>
+    <string name="window_move_line">മുകളിലേക്കും താഴേക്കുമുള്ള അമ്പടയാളങ്ങൾ ഉപയോഗിച്ച് ഇത് നീക്കി, സേവ് ചെയ്യാൻ OK അമർത്തുക.</string>
+    <string name="window_move_category_line">ഒരു വിഭാഗം തിരഞ്ഞെടുത്താൽ അത് ഉടൻ അങ്ങോട്ട് മാറും.</string>
+    <string name="window_move_category_both">ഇത് രണ്ട് വിഭാഗങ്ങളിലും കാണാം</string>
+    <string name="window_download_folder_line">പുതിയ ഡൗൺലോഡുകളും റെക്കോർഡിംഗുകളും ഇവിടെ സേവ് ചെയ്യും.</string>
+    <string name="window_new_category_line">ഒരു പേര് ടൈപ്പ് ചെയ്ത്, നിങ്ങൾക്ക് ഇഷ്ടമുള്ളവ ഇതിലേക്ക് മാറ്റുക.</string>
+    <string name="window_tmdb_line">പൊരുത്തപ്പെടുന്ന ചിത്രവും വിശദാംശങ്ങളും ലഭിക്കാൻ ശരിയായ പേര് ടൈപ്പ് ചെയ്യുക.</string>
+    <string name="window_time_line">ഇടതും വലതും മൂല്യം മാറ്റും. വേഗത്തിൽ പോകാൻ അമർത്തിപ്പിടിക്കുക.</string>
+    <string name="window_update_ready">പുതിയ അപ്‌ഡേറ്റ് തയ്യാറാണ്</string>
+    <string name="window_update_versions">പതിപ്പ് <xliff:g id="value">%1$s</xliff:g>. നിങ്ങളുടെ പതിപ്പ് <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">ഇൻസ്റ്റാൾ ചെയ്യാൻ MonoTV അടയ്ക്കും</string>
+    <string name="window_update_takes">ഇൻസ്റ്റാൾ ചെയ്യാൻ ഏകദേശം അര മിനിറ്റ് സമയമെടുക്കും.</string>
+    <string name="window_update_recording">ഇപ്പോൾ ഒരു റെക്കോർഡിംഗ് നടക്കുന്നു. അപ്ഡേറ്റ് ഇൻസ്റ്റാൾ ചെയ്താൽ അത് നിലയ്ക്കും.</string>
+    <string name="window_update_step_allow">Android ചോദിക്കുമ്പോൾ ആപ്പുകൾ ഇൻസ്റ്റാൾ ചെയ്യാൻ MonoTV-യെ അനുവദിക്കുക.</string>
+    <string name="window_update_step_install">അടുത്ത സ്ക്രീനിൽ “ഇൻസ്റ്റാൾ” തിരഞ്ഞെടുക്കുക.</string>
+    <string name="window_update_step_wait">“തുറക്കുക” ദൃശ്യമാകുന്നതുവരെ കാത്തിരിക്കുക.</string>
+    <string name="window_update_step_open">MonoTV-ലേക്ക് മടങ്ങാൻ “തുറക്കുക” അമർത്തുക.</string>
+    <string name="window_update_downloading">അപ്‌ഡേറ്റ് ഡൗൺലോഡ് ചെയ്യുന്നു</string>
+    <string name="window_update_downloading_line">നിങ്ങൾക്ക് കാണുന്നത് തുടരാം. തയ്യാറാകുമ്പോൾ ഞങ്ങൾ അറിയിക്കും.</string>
+    <string name="window_update_latest">നിങ്ങൾ ഏറ്റവും പുതിയ പതിപ്പാണ് ഉപയോഗിക്കുന്നത്</string>
+    <string name="window_update_failed">അപ്‌ഡേറ്റ് വിജയിച്ചില്ല</string>
+</resources>

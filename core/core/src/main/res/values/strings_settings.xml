@@ -1190,8 +1190,6 @@
     <string name="settings_syncing_guide">Syncing TV guide…</string>
     <!-- Translators: Loading status shown while connecting to a server. -->
     <string name="settings_connecting">Connecting…</string>
-    <!-- Translators: Button to continue an operation in the background. -->
-    <string name="settings_run_background">Run in background</string>
     <!-- Translators: Status text when the TV guide sync completes. -->
     <string name="settings_guide_synced">TV guide synced</string>
     <!-- Translators: Status text when the TV guide sync fails. -->
@@ -1440,12 +1438,6 @@
     <string name="settings_sources_empty">No sources yet. Add an M3U or Xtream source.</string>
     <!-- Translators: Button to add a new source. -->
     <string name="settings_sources_add">Add Source</string>
-    <!-- Translators: Error text when a source import fails. -->
-    <string name="settings_sources_import_failed">Import failed</string>
-    <!-- Translators: Loading status shown while importing a source catalog. -->
-    <string name="settings_sources_importing">Importing catalog…</string>
-    <!-- Translators: Loading status shown while preparing a source catalog. -->
-    <string name="settings_sources_preparing">Preparing catalog</string>
     <!-- Translators: Loading status shown while deleting a source. All caps is intentional. -->
     <string name="settings_sources_deleting">DELETING…</string>
     <!-- Translators: Button to re-sync a source. -->
@@ -1538,10 +1530,6 @@
     <string name="settings_sources_delete">Delete</string>
     <!-- Translators: Button to cancel a source operation. -->
     <string name="settings_sources_cancel">Cancel</string>
-    <!-- Translators: Button to retry a failed source operation. -->
-    <string name="settings_sources_try_again">Try again</string>
-    <!-- Translators: Status text when a source import completes. -->
-    <string name="settings_sources_import_title">Import complete</string>
     <!-- Translators: Dialog title for resyncing a source. 'name' is the source name. -->
     <string name="settings_sources_resync_title_full">Resync “<xliff:g id="name">%1$s</xliff:g>”</string>
     <!-- Translators: Option to resync and keep existing data. -->

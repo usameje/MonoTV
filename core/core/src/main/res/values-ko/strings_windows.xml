@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">진행 중인 다운로드와 녹화는 백그라운드에서 계속됩니다.</string>
+    <string name="window_source_adding"><xliff:g id="value">%1$s</xliff:g> 추가 중</string>
+    <string name="window_source_adding_line">지금 바로 시청을 시작할 수 있으며, 나머지는 백그라운드에서 마무리됩니다.</string>
+    <string name="window_continue_background">백그라운드에서 계속하기</string>
+    <string name="window_row_waiting">대기 중</string>
+    <string name="window_source_ready">소스 준비 완료</string>
+    <string name="window_start_watching">시청 시작</string>
+    <string name="window_source_failed">소스를 추가하지 못했습니다</string>
+    <string name="window_day">일</string>
+    <string name="window_hour">시</string>
+    <string name="window_minute">분</string>
+    <string name="window_schedule_length"><xliff:g id="value">%1$s</xliff:g> 동안 녹화합니다. TV 가이드 없이도 가능합니다.</string>
+    <string name="window_schedule_next_day">다음 날에 종료됩니다. <xliff:g id="value">%1$s</xliff:g> 동안 녹화합니다. TV 가이드 없이도 가능합니다.</string>
+    <string name="window_move_line">위아래 화살표로 이동한 후 OK를 눌러 저장하세요.</string>
+    <string name="window_move_category_line">카테고리를 선택하면 바로 그곳으로 이동합니다.</string>
+    <string name="window_move_category_both">두 카테고리 모두에 표시됩니다</string>
+    <string name="window_download_folder_line">새 다운로드와 녹화가 여기에 저장됩니다.</string>
+    <string name="window_new_category_line">이름을 입력한 다음 원하는 항목을 여기로 이동하세요.</string>
+    <string name="window_tmdb_line">올바른 이름을 입력하면 일치하는 이미지와 세부 정보를 가져옵니다.</string>
+    <string name="window_time_line">왼쪽/오른쪽으로 값을 바꿉니다. 길게 누르면 더 빠르게 바뀝니다.</string>
+    <string name="window_update_ready">새 업데이트가 준비되었습니다</string>
+    <string name="window_update_versions">버전 <xliff:g id="value">%1$s</xliff:g>. 현재 버전은 <xliff:g id="value">%2$s</xliff:g>입니다.</string>
+    <string name="window_update_closing">설치를 위해 MonoTV가 종료됩니다</string>
+    <string name="window_update_takes">설치에는 약 30초가 걸립니다.</string>
+    <string name="window_update_recording">지금 녹화 중입니다. 업데이트를 설치하면 녹화가 중지됩니다.</string>
+    <string name="window_update_step_allow">Android에서 요청하면 MonoTV의 앱 설치를 허용하세요.</string>
+    <string name="window_update_step_install">다음 화면에서 “설치”를 선택하세요.</string>
+    <string name="window_update_step_wait">“열기”가 나타날 때까지 기다리세요.</string>
+    <string name="window_update_step_open">“열기”를 눌러 MonoTV로 돌아오세요.</string>
+    <string name="window_update_downloading">업데이트 다운로드 중</string>
+    <string name="window_update_downloading_line">계속 시청할 수 있습니다. 준비되면 알려 드리겠습니다.</string>
+    <string name="window_update_latest">최신 버전을 사용 중입니다</string>
+    <string name="window_update_failed">업데이트가 실패했습니다</string>
+</resources>

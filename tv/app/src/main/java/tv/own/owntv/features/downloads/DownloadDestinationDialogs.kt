@@ -29,11 +29,14 @@ import tv.own.owntv.core.download.DownloadDestination.Step
 import tv.own.owntv.core.download.DownloadServerProfile
 import tv.own.owntv.features.settings.StageFieldRow
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
+import tv.own.owntv.ui.components.mono.MonoPanelNote
+import tv.own.owntv.ui.components.mono.MonoSidePanelHost
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.stage.StageConfirm
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupIcon
-import tv.own.owntv.ui.stage.StagePopupLabel
 import tv.own.owntv.ui.stage.StagePopupOption
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -55,11 +58,12 @@ internal fun DownloadDestinationDialogs(destination: DownloadDestination = koinI
         Step.Manage -> ManageStep(destination)
         is Step.Edit -> EditStep(destination, current)
         is Step.Browse -> BrowseStep(destination, current)
-        null -> if (fallback.isNotEmpty()) StageConfirm(
+        null -> if (fallback.isNotEmpty()) MonoConfirmDialog(
+            icon = OwnTVIcon.WARNING,
             title = stringResource(R.string.download_server_offline_prompt),
             body = fallback.joinToString("\n") { it.title },
-            confirm = stringResource(R.string.download_server_continue_locally),
-            cancel = stringResource(R.string.download_server_stop),
+            confirmLabel = stringResource(R.string.download_server_continue_locally),
+            cancelLabel = stringResource(R.string.download_server_stop),
             onConfirm = { destination.answerFallback(local = true) },
             onCancel = { destination.answerFallback(local = false) },
         )
@@ -75,30 +79,39 @@ private fun ChooseStep(destination: DownloadDestination) {
     // switched over in Download servers rather than offered here as a folder that would refuse.
     val servers = all.filterNot { it.readOnly }
     val onDevice = servers.none { it.id == last }
-    val first = rememberFirstFocus(Step.Choose)
-    StagePopup(onDismiss = destination::back, title = stringResource(R.string.settings_download_folder), eyebrow = null) {
-        StagePopupOption(
-            stringResource(R.string.download_to_device), { if (!busy) destination.chooseDevice() },
+    val message by destination.message.collectAsStateWithLifecycle()
+    val chosen = remember { FocusRequester() }
+    MonoSidePanelHost(
+        title = stringResource(R.string.settings_download_folder),
+        onBack = destination::back,
+        icon = OwnTVIcon.DOWNLOADS,
+        line = stringResource(R.string.window_download_folder_line),
+        initialFocus = chosen,
+        // The server in use is read after the panel opens.
+        focusKey = last,
+    ) {
+        MonoSidePanelItem(
+            text = stringResource(R.string.download_to_device),
             subtitle = stringResource(R.string.download_to_device_summary),
-            chosen = onDevice, trailing = { if (onDevice) ChosenMark() },
-            modifier = if (onDevice) Modifier.focusRequester(first) else Modifier,
-            leading = { StagePopupIcon(OwnTVIcon.DOWNLOADS, if (onDevice) stageAccent.accent else StageColors.Text) },
+            icon = OwnTVIcon.DOWNLOADS,
+            checked = onDevice,
+            onClick = { if (!busy) destination.chooseDevice() },
+            modifier = if (onDevice) Modifier.focusRequester(chosen) else Modifier,
         )
-        StagePopupLabel(stringResource(R.string.download_servers).uppercase(), Modifier.padding(top = 18.mpx))
-        if (servers.isEmpty()) {
-            Text(stringResource(R.string.download_server_none), style = stageText(17, 500), color = StageColors.Muted,
-                modifier = Modifier.padding(bottom = 8.mpx))
-        }
         servers.forEach { server ->
-            val chosen = server.id == last
-            ServerRow(server, chosen = chosen, modifier = if (chosen) Modifier.focusRequester(first) else Modifier,
-                marked = chosen) { if (!busy) destination.chooseServer(server) }
+            MonoSidePanelItem(
+                text = server.title,
+                subtitle = serverLine(server),
+                icon = OwnTVIcon.NETWORK,
+                checked = server.id == last,
+                onClick = { if (!busy) destination.chooseServer(server) },
+                modifier = if (server.id == last) Modifier.focusRequester(chosen) else Modifier,
+            )
         }
-        StagePopupOption(stringResource(R.string.download_server_add), destination::addServer,
-            leading = { StagePopupIcon(OwnTVIcon.ADD) })
-        Text(stringResource(R.string.recording_staging), style = stageText(16, 500), color = StageColors.Muted,
-            modifier = Modifier.padding(top = 14.mpx))
-        Message(destination)
+        MonoSidePanelDivider()
+        MonoSidePanelItem(stringResource(R.string.download_server_add), destination::addServer, icon = OwnTVIcon.ADD)
+        MonoPanelNote(stringResource(R.string.recording_staging))
+        message?.let { MonoPanelNote(stringResource(it.text), error = it.error) }
     }
 }
 
@@ -106,7 +119,7 @@ private fun ChooseStep(destination: DownloadDestination) {
 private fun ManageStep(destination: DownloadDestination) {
     val servers by destination.servers.collectAsStateWithLifecycle()
     val first = rememberFirstFocus(Step.Manage)
-    StagePopup(onDismiss = destination::back, title = stringResource(R.string.download_servers), eyebrow = null) {
+    StagePopup(onDismiss = destination::back, icon = OwnTVIcon.NETWORK, title = stringResource(R.string.download_servers), eyebrow = null) {
         if (servers.isEmpty()) {
             Text(stringResource(R.string.download_server_none), color = StageColors.Muted, modifier = Modifier.padding(bottom = 14.mpx))
         }
@@ -136,6 +149,7 @@ private fun EditStep(destination: DownloadDestination, step: Step.Edit) {
     val first = rememberFirstFocus(step)
     StagePopup(
         onDismiss = destination::back,
+        icon = OwnTVIcon.NETWORK,
         title = original?.title ?: stringResource(R.string.download_server_add),
         eyebrow = stringResource(if (step.from == null) R.string.settings_sources_home else R.string.download_servers),
         buttons = {
@@ -170,10 +184,11 @@ private fun EditStep(destination: DownloadDestination, step: Step.Edit) {
         }
         Message(destination)
     }
-    if (confirmRemove && original != null) StageConfirm(
+    if (confirmRemove && original != null) MonoConfirmDialog(
+        icon = OwnTVIcon.TRASH,
         title = original.title,
         body = stringResource(R.string.download_server_remove_confirm, original.title),
-        confirm = stringResource(R.string.settings_customize_remove),
+        confirmLabel = stringResource(R.string.settings_customize_remove),
         onConfirm = { confirmRemove = false; destination.remove(original) },
         onCancel = { confirmRemove = false },
         focusCancel = true,
@@ -186,7 +201,7 @@ private fun BrowseStep(destination: DownloadDestination, step: Step.Browse) {
     var naming by remember(step) { mutableStateOf(false) }
     val busy by destination.busy.collectAsStateWithLifecycle()
     val first = rememberFirstFocus(step)
-    StagePopup(onDismiss = destination::back, title = step.server.title, eyebrow = stringResource(R.string.settings_download_folder),
+    StagePopup(onDismiss = destination::back, icon = OwnTVIcon.FOLDER, title = step.server.title, eyebrow = stringResource(R.string.settings_download_folder),
         width = 900.mpx, scroll = false) {
         Text(
             (listOf(stringResource(R.string.download_server_top_folder)) + step.path).joinToString(" / "),
@@ -218,7 +233,7 @@ private fun BrowseStep(destination: DownloadDestination, step: Step.Browse) {
 private fun NewFolder(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     val focus = rememberFirstFocus(Unit)
-    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.setup_new_folder), eyebrow = null, width = 756.mpx, buttons = {
+    StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.FOLDER, title = stringResource(R.string.setup_new_folder), eyebrow = null, width = 756.mpx, buttons = {
         StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
         StageButton(stringResource(R.string.common_create), onClick = { if (name.isNotBlank()) onCreate(name) }, height = 56.mpx, textSize = 19, tinted = true)
     }) {
@@ -229,13 +244,19 @@ private fun NewFolder(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 private fun ServerRow(server: DownloadServerProfile, chosen: Boolean, modifier: Modifier = Modifier, value: String? = null, marked: Boolean = false, click: () -> Unit) {
-    val host = server.root.substringAfter("://")
-    val kind = stringResource(if (server.smb) R.string.setup_smb else R.string.setup_webdav)
     StagePopupOption(
         server.title, click, modifier = modifier, chosen = chosen, value = value, trailing = { if (marked) ChosenMark() },
-        subtitle = listOfNotNull(kind, host.takeIf { it != server.title }, server.username.takeIf { it.isNotBlank() }).joinToString(" · "),
+        subtitle = serverLine(server),
         leading = { StagePopupIcon(OwnTVIcon.NETWORK, if (chosen) stageAccent.accent else StageColors.Text) },
     )
+}
+
+/** What a server is: its kind, its address and who signs in. */
+@Composable
+private fun serverLine(server: DownloadServerProfile): String {
+    val host = server.root.substringAfter("://")
+    val kind = stringResource(if (server.smb) R.string.setup_smb else R.string.setup_webdav)
+    return listOfNotNull(kind, host.takeIf { it != server.title }, server.username.takeIf { it.isNotBlank() }).joinToString(" · ")
 }
 
 /** Stands for a saved password the form does not show. */

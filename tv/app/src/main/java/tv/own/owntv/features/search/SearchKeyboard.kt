@@ -28,7 +28,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -36,7 +35,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
@@ -45,7 +43,6 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.mono.MonoMenuPanel
 import tv.own.owntv.ui.components.mono.MonoPanelList
 import tv.own.owntv.ui.components.mono.OpenAtSelection
-import tv.own.owntv.ui.components.sideRoom
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
 import tv.own.owntv.ui.shared.components.monoPanelTitle
@@ -65,9 +62,6 @@ private val KEY_HEIGHT = 34.dp
 
 /** Between the keys, across and down. */
 private val KEY_GAP = 4.dp
-private val ACTION_ICON_SIZE = 15.dp
-private val GLOBE_ICON_SIZE = 17.dp
-private val GLOBE_ICON_STROKE = 2.0.dp
 private val LANGUAGE_ITEM_GAP = 5.dp
 private val PICKER_WIDTH = 340.dp
 /** Room for the title and seven whole rows. */
@@ -270,50 +264,39 @@ private fun MonoActionKey(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val contentColor = if (focused) colors.onFocus else colors.onBackground
-    val switchCd = if (action == SearchKeyAction.SWITCH_LANGUAGE) {
-        stringResource(R.string.search_keyboard_switch_cd, layout.endonym)
-    } else {
-        null
-    }
+    val spoken = actionName(action, layout)
 
     Box(
         modifier
             .height(KEY_HEIGHT)
             .background(if (focused) colors.focusFill else colors.keyFill, MonoThemeTokens.shapes.small)
-            .then(if (switchCd != null) Modifier.semantics { contentDescription = switchCd } else Modifier)
+            .semantics { contentDescription = spoken }
             .clickable(interaction, null, onClick = onClick)
             .padding(horizontal = spacing.xs),
         contentAlignment = Alignment.Center,
     ) {
-        if (action == SearchKeyAction.SWITCH_LANGUAGE) {
-            ActionKeyLabel(layout.isoCode, OwnTVIcon.LANGUAGE, contentColor, GLOBE_ICON_SIZE, LANGUAGE_ITEM_GAP, GLOBE_ICON_STROKE)
-        } else {
-            val (icon, label) = actionContent(action) ?: return@Box
-            ActionKeyLabel(label, icon, contentColor, ACTION_ICON_SIZE, spacing.xs)
+        when (action) {
+            SearchKeyAction.SWITCH_LANGUAGE -> MonoKeyLabel(
+                text = layout.isoCode,
+                style = MonoThemeTokens.typography.meta,
+                color = contentColor,
+                gap = LANGUAGE_ITEM_GAP,
+                iconRoom = 0.dp,
+            ) { KeyboardKeyGlyph(KeyboardKeyIcon.LANGUAGE, contentColor) }
+            SearchKeyAction.SPACE -> KeyboardKeyGlyph(KeyboardKeyIcon.SPACE, contentColor)
+            SearchKeyAction.BACKSPACE -> KeyboardKeyGlyph(KeyboardKeyIcon.BACKSPACE, contentColor)
+            SearchKeyAction.CLEAR -> KeyboardKeyGlyph(KeyboardKeyIcon.CLEAR, contentColor)
         }
     }
 }
 
-/** The icon and the word of an action key, in the middle of it as one ([MonoKeyLabel]). */
+/** What a screen reader says for a key that shows only its icon. */
 @Composable
-private fun ActionKeyLabel(text: String, icon: OwnTVIcon?, color: Color, iconSize: Dp, gap: Dp, stroke: Dp? = null) {
-    MonoKeyLabel(
-        text = text,
-        style = MonoThemeTokens.typography.meta,
-        color = color,
-        gap = gap,
-        iconRoom = iconSize * (icon?.sideRoom() ?: 0f),
-    ) {
-        if (icon != null) OwnTVIcon(icon, color, Modifier.size(iconSize), strokeWidth = stroke)
-    }
-}
-
-@Composable
-private fun actionContent(action: SearchKeyAction): Pair<OwnTVIcon?, String>? = when (action) {
-    SearchKeyAction.SPACE -> null to stringResource(R.string.search_keyboard_space)
-    SearchKeyAction.BACKSPACE -> OwnTVIcon.BACKSPACE to stringResource(R.string.search_keyboard_delete)
-    SearchKeyAction.CLEAR -> OwnTVIcon.CLEAR to stringResource(R.string.search_clear)
-    SearchKeyAction.SWITCH_LANGUAGE -> null
+private fun actionName(action: SearchKeyAction, layout: SearchKeyboardLayout): String = when (action) {
+    SearchKeyAction.SWITCH_LANGUAGE -> stringResource(R.string.search_keyboard_switch_cd, layout.endonym)
+    SearchKeyAction.SPACE -> stringResource(R.string.search_keyboard_space)
+    SearchKeyAction.BACKSPACE -> stringResource(R.string.search_keyboard_delete)
+    SearchKeyAction.CLEAR -> stringResource(R.string.search_clear)
 }
 
 /** Near-opaque popup allowing direct selection of any shipped keyboard layout. */

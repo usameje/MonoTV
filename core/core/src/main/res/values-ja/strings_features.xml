@@ -121,7 +121,6 @@
     <string name="update_not_enough_space">更新用の空き容量が足りません。約 <xliff:g id="size">%1$s</xliff:g> を空けてからもう一度お試しください。</string>
     <string name="update_damaged_download">更新のダウンロードが完了しませんでした。接続を確認してもう一度お試しください。</string>
     <string name="update_install_rejected">システムインストーラーが更新を拒否しました: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g>のインストール準備ができました（現在のバージョン：v<xliff:g id="current">%2$s</xliff:g>）。</string>
     <string name="recovery_title">MonoTVはデータベースを開けませんでした</string>
     <string name="recovery_data_safe_full">プロフィール、プレイリスト、お気に入り、視聴履歴は削除されていません — これはデータベースのアップグレード失敗によるもので、データはこのデバイスに残っています。\n\n修正できるよう、この問題を報告し、以下のメッセージを添えてください。</string>
     <string name="recovery_retry">再試行</string>
@@ -525,5 +524,4 @@
     <string name="sports_broadcasts_espn">ESPN より（米国のみ）</string>
     <string name="sports_broadcasts_find_first">「チャンネルを探す」で、この試合を放送する番組表のチャンネルを表示します。</string>
     <string name="sports_broadcasts_none">なし</string>
-    <string name="sports_move_instructions">▲/▼ で選択 · OK で持ち上げ／置く · 終わったら保存</string>
 </resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">चल रहे डाउनलोड और रिकॉर्डिंग बैकग्राउंड में जारी रहेंगे।</string>
+    <string name="window_source_adding"><xliff:g id="value">%1$s</xliff:g> जोड़ा जा रहा है</string>
+    <string name="window_source_adding_line">आप अभी देखना शुरू कर सकते हैं; बाकी का काम बैकग्राउंड में पूरा हो जाएगा।</string>
+    <string name="window_continue_background">बैकग्राउंड में जारी रखें</string>
+    <string name="window_row_waiting">प्रतीक्षा में</string>
+    <string name="window_source_ready">स्रोत तैयार है</string>
+    <string name="window_start_watching">देखना शुरू करें</string>
+    <string name="window_source_failed">स्रोत नहीं जोड़ा जा सका</string>
+    <string name="window_day">दिन</string>
+    <string name="window_hour">घंटा</string>
+    <string name="window_minute">मिनट</string>
+    <string name="window_schedule_length"><xliff:g id="value">%1$s</xliff:g> तक की रिकॉर्डिंग होगी, टीवी गाइड के बिना भी।</string>
+    <string name="window_schedule_next_day">अगले दिन खत्म होगी। <xliff:g id="value">%1$s</xliff:g> तक की रिकॉर्डिंग होगी, टीवी गाइड के बिना भी।</string>
+    <string name="window_move_line">ऊपर और नीचे के तीरों से इसे ले जाएँ, फिर सहेजने के लिए OK दबाएँ।</string>
+    <string name="window_move_category_line">एक श्रेणी चुनें और यह तुरंत वहाँ चला जाएगा।</string>
+    <string name="window_move_category_both">यह दोनों श्रेणियों में दिखेगा</string>
+    <string name="window_download_folder_line">नए डाउनलोड और रिकॉर्डिंग यहाँ सहेजे जाते हैं।</string>
+    <string name="window_new_category_line">नाम लिखें, फिर जो चाहें उसे इसमें ले जाएँ।</string>
+    <string name="window_tmdb_line">सही नाम लिखें ताकि मेल खाती तस्वीर और जानकारी मिल सके।</string>
+    <string name="window_time_line">बाएँ और दाएँ दबाने से मान बदलता है। तेज़ जाने के लिए दबाए रखें।</string>
+    <string name="window_update_ready">नया अपडेट तैयार है</string>
+    <string name="window_update_versions">संस्करण <xliff:g id="value">%1$s</xliff:g>। आपके पास संस्करण <xliff:g id="value">%2$s</xliff:g> है।</string>
+    <string name="window_update_closing">इंस्टॉल करने के लिए MonoTV बंद हो जाएगा</string>
+    <string name="window_update_takes">इंस्टॉल होने में लगभग आधा मिनट लगता है।</string>
+    <string name="window_update_recording">अभी एक रिकॉर्डिंग चल रही है। अपडेट इंस्टॉल करने पर वह रुक जाएगी।</string>
+    <string name="window_update_step_allow">Android के पूछने पर MonoTV को ऐप्लिकेशन इंस्टॉल करने की अनुमति दें।</string>
+    <string name="window_update_step_install">अगली स्क्रीन पर “इंस्टॉल करें” चुनें।</string>
+    <string name="window_update_step_wait">“खोलें” दिखने तक प्रतीक्षा करें।</string>
+    <string name="window_update_step_open">MonoTV पर वापस आने के लिए “खोलें” दबाएँ।</string>
+    <string name="window_update_downloading">अपडेट डाउनलोड हो रहा है</string>
+    <string name="window_update_downloading_line">आप देखते रह सकते हैं। तैयार होने पर हम आपको बताएँगे।</string>
+    <string name="window_update_latest">आपके पास नवीनतम संस्करण है</string>
+    <string name="window_update_failed">अपडेट नहीं हो सका</string>
+</resources>

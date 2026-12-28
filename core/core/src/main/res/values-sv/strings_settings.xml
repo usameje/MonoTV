@@ -552,7 +552,6 @@
     <string name="settings_sync_now">Synkronisera nu</string>
     <string name="settings_syncing_guide">Synkroniserar programguiden…</string>
     <string name="settings_connecting">Ansluter…</string>
-    <string name="settings_run_background">Kör i bakgrunden</string>
     <string name="settings_guide_synced">Programguiden har synkroniserats</string>
     <string name="settings_guide_sync_failed">Det gick inte att synkronisera programguiden</string>
     <string name="settings_restore_remote_title">Återställ från en annan enhet</string>
@@ -678,9 +677,6 @@
     <string name="settings_sources_title">Källor</string>
     <string name="settings_sources_empty">Det finns inga källor ännu. Lägg till en M3U- eller Xtream-källa.</string>
     <string name="settings_sources_add">Lägg till källa</string>
-    <string name="settings_sources_import_failed">Importen misslyckades</string>
-    <string name="settings_sources_importing">Importerar katalog…</string>
-    <string name="settings_sources_preparing">Förbereder katalogen</string>
     <string name="settings_sources_deleting">TAR BORT…</string>
     <string name="settings_sources_resync">Omsynkronisera</string>
     <string name="settings_sources_delete_title">Ta bort ”<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -727,8 +723,6 @@
     <string name="settings_sources_edit">Redigera</string>
     <string name="settings_sources_delete">Ta bort</string>
     <string name="settings_sources_cancel">Avbryt</string>
-    <string name="settings_sources_try_again">Försök igen</string>
-    <string name="settings_sources_import_title">Importen är klar</string>
     <string name="settings_sources_resync_title_full">Omsynkronisera ”<xliff:g id="name">%1$s</xliff:g>”</string>
     <string name="settings_sources_resync_now_full">Omsynkronisera nu</string>
     <string name="settings_sources_resync_remove_full">Omsynkronisera och ta bort titlar som saknas</string>

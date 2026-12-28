@@ -1,22 +1,14 @@
 package tv.own.owntv.features.epg
 
-import tv.own.owntv.ui.stage.StagePopup
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
-import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.theme.mpx
 
 /** "Starts in 58 min · 20:05 – 21:40 · 95 min · Sky Cinema Family" — or "Live now · …", or just the times once it has been on. */
 @Composable
@@ -50,19 +42,15 @@ internal fun ReminderPrompt(
     onWatch: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(reminder.id) { kotlinx.coroutines.delay(60); runCatching { focus.requestFocus() } }
-    BackHandler { onDismiss() }
-    val eyebrow = reminderEyebrow(reminder)
-    StagePopup(
-        onDismiss = onDismiss,
+    MonoWindow(
+        icon = OwnTVIcon.BELL,
         title = reminder.title,
-        eyebrow = eyebrow,
-        eyebrowIcon = OwnTVIcon.BELL,
-        width = 760.mpx,
-        buttons = {
-            StageButton(stringResource(R.string.common_dismiss), onClick = onDismiss)
-            StageButton(stringResource(R.string.content_epg_watch_channel), onClick = onWatch, icon = OwnTVIcon.LIVE_TV, modifier = Modifier.focusRequester(focus))
-        },
+        line = reminderEyebrow(reminder),
+        onDismiss = onDismiss,
+        focusKey = reminder.id,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_dismiss), onDismiss),
+            MonoWindowButton(stringResource(R.string.content_epg_watch_channel), onWatch, focused = true, icon = OwnTVIcon.LIVE_TV),
+        ),
     )
 }

@@ -131,7 +131,6 @@
     <string name="content_catchup_jump">Ugrás vissza…</string>
     <string name="content_catchup_jump_prompt">Válaszd ki, mikortól szeretnéd nézni. Műsorújság nem szükséges.</string>
     <string name="content_catchup_jump_exact">Pontos idő megadása…</string>
-    <string name="content_catchup_jump_hint">Nyomd meg az OK gombot a napon, órán vagy percen, állítsd a Fel és Le gombokkal, majd nyomd meg újra az OK gombot.</string>
     <string name="content_catchup_jump_programme_start">„<xliff:g id="title">%1$s</xliff:g>” eleje</string>
     <string name="content_catchup_jump_programme_start_untitled">A műsor eleje</string>
     <string name="content_catchup_jump_programme_start_at">Kezdés: <xliff:g id="time">%1$s</xliff:g></string>

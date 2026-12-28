@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">進行中のダウンロードと録画はバックグラウンドで続行されます。</string>
+    <string name="window_source_adding">「<xliff:g id="value">%1$s</xliff:g>」を追加中</string>
+    <string name="window_source_adding_line">今すぐ視聴を開始できます。残りはバックグラウンドで完了します。</string>
+    <string name="window_continue_background">バックグラウンドで続行</string>
+    <string name="window_row_waiting">待機中</string>
+    <string name="window_source_ready">ソースの準備ができました</string>
+    <string name="window_start_watching">視聴を開始</string>
+    <string name="window_source_failed">ソースを追加できませんでした</string>
+    <string name="window_day">日</string>
+    <string name="window_hour">時</string>
+    <string name="window_minute">分</string>
+    <string name="window_schedule_length"><xliff:g id="value">%1$s</xliff:g>間録画します。番組ガイドがなくても予約できます。</string>
+    <string name="window_schedule_next_day">翌日に終了します。<xliff:g id="value">%1$s</xliff:g>間録画します。番組ガイドがなくても予約できます。</string>
+    <string name="window_move_line">上下の矢印で移動し、OKを押して保存してください。</string>
+    <string name="window_move_category_line">カテゴリを選ぶと、すぐにそこへ移動します。</string>
+    <string name="window_move_category_both">両方のカテゴリに表示されます</string>
+    <string name="window_download_folder_line">新しいダウンロードと録画はここに保存されます。</string>
+    <string name="window_new_category_line">名前を入力したら、入れたい項目を移動できます。</string>
+    <string name="window_tmdb_line">正しい名前を入力すると、一致する画像と詳細を取得できます。</string>
+    <string name="window_time_line">左右で値を変更します。長押しで速く変わります。</string>
+    <string name="window_update_ready">新しいアップデートの準備ができました</string>
+    <string name="window_update_versions">バージョン<xliff:g id="value">%1$s</xliff:g>。現在は<xliff:g id="value">%2$s</xliff:g>です。</string>
+    <string name="window_update_closing">インストールのためMonoTVが終了します</string>
+    <string name="window_update_takes">インストールには約30秒かかります。</string>
+    <string name="window_update_recording">現在録画中です。アップデートをインストールすると録画が停止します。</string>
+    <string name="window_update_step_allow">Android に確認されたら、MonoTV にアプリのインストールを許可してください。</string>
+    <string name="window_update_step_install">次の画面で「インストール」を選択してください。</string>
+    <string name="window_update_step_wait">「開く」が表示されるまでお待ちください。</string>
+    <string name="window_update_step_open">「開く」を押してMonoTVに戻ってください。</string>
+    <string name="window_update_downloading">アップデートをダウンロード中</string>
+    <string name="window_update_downloading_line">視聴を続けられます。準備ができたらお知らせします。</string>
+    <string name="window_update_latest">最新バージョンを使用しています</string>
+    <string name="window_update_failed">アップデートに失敗しました</string>
+</resources>

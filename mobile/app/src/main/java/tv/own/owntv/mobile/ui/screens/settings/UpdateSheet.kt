@@ -160,6 +160,9 @@ fun UpdateSheet(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
                     )
                 }
 
+                // The phone installs right after its download and never waits here.
+                is UpdateManager.State.Ready -> Unit
+
                 is UpdateManager.State.Failed -> {
                     Text(
                         text = updateFailureText(s.failure),

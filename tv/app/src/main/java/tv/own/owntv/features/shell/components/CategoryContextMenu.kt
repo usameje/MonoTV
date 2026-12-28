@@ -81,6 +81,7 @@ fun CategoryContextMenu(
     val restoreLabel = resetLabel ?: stringResource(R.string.common_reset)
     if (confirmingReset) {
         MonoConfirmDialog(
+            icon = OwnTVIcon.HISTORY,
             title = categoryName,
             body = stringResource(R.string.content_category_restore_question) + " " +
                 resetLines.joinToString(stringResource(R.string.content_epg_bits_separator)),

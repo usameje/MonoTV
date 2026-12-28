@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Поточні завантаження та записи продовжаться у фоновому режимі.</string>
+    <string name="window_source_adding">Додавання <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">Можна вже почати перегляд — решта завершиться у фоновому режимі.</string>
+    <string name="window_continue_background">Продовжити у фоні</string>
+    <string name="window_row_waiting">Очікування</string>
+    <string name="window_source_ready">Джерело готове</string>
+    <string name="window_start_watching">Почати перегляд</string>
+    <string name="window_source_failed">Не вдалося додати джерело</string>
+    <string name="window_day">День</string>
+    <string name="window_hour">Година</string>
+    <string name="window_minute">Хвилина</string>
+    <string name="window_schedule_length">Запис триває <xliff:g id="value">%1$s</xliff:g>, навіть без програми передач.</string>
+    <string name="window_schedule_next_day">Завершується наступного дня. Запис триває <xliff:g id="value">%1$s</xliff:g>, навіть без програми передач.</string>
+    <string name="window_move_line">Пересувайте його стрілками вгору та вниз, потім натисніть OK, щоб зберегти.</string>
+    <string name="window_move_category_line">Виберіть категорію — елемент одразу переміститься туди.</string>
+    <string name="window_move_category_both">Показуватиметься в обох категоріях</string>
+    <string name="window_download_folder_line">Тут зберігаються нові завантаження та записи.</string>
+    <string name="window_new_category_line">Введіть назву, а потім перемістіть до неї те, що потрібно.</string>
+    <string name="window_tmdb_line">Введіть правильну назву, щоб завантажити відповідне зображення та опис.</string>
+    <string name="window_time_line">Стрілки ліворуч і праворуч змінюють значення в рядку. Утримуйте, щоб рухатися швидше.</string>
+    <string name="window_update_ready">Нове оновлення готове</string>
+    <string name="window_update_versions">Версія <xliff:g id="value">%1$s</xliff:g>. У вас <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">MonoTV закриється для встановлення</string>
+    <string name="window_update_takes">Встановлення триває близько пів хвилини.</string>
+    <string name="window_update_recording">Зараз триває запис. Встановлення оновлення зупинить його.</string>
+    <string name="window_update_step_allow">Дозвольте MonoTV встановлювати застосунки, коли Android про це запитає.</string>
+    <string name="window_update_step_install">На наступному екрані виберіть «Встановити».</string>
+    <string name="window_update_step_wait">Зачекайте, доки з’явиться «Відкрити».</string>
+    <string name="window_update_step_open">Натисніть «Відкрити», щоб повернутися до MonoTV.</string>
+    <string name="window_update_downloading">Завантаження оновлення</string>
+    <string name="window_update_downloading_line">Можна далі дивитися. Ми повідомимо, коли все буде готово.</string>
+    <string name="window_update_latest">У вас остання версія</string>
+    <string name="window_update_failed">Не вдалося оновити</string>
+</resources>

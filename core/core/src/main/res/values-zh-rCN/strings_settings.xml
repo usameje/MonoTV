@@ -549,7 +549,6 @@
     <string name="settings_sync_now">立即同步</string>
     <string name="settings_syncing_guide">正在同步电视节目指南…</string>
     <string name="settings_connecting">正在连接…</string>
-    <string name="settings_run_background">在后台运行</string>
     <string name="settings_guide_synced">电视节目指南已同步</string>
     <string name="settings_guide_sync_failed">电视节目指南同步失败</string>
     <string name="settings_restore_remote_title">从其他设备恢复</string>
@@ -673,9 +672,6 @@
     <string name="settings_sources_title">源</string>
     <string name="settings_sources_empty">尚无源。请添加 M3U 或 Xtream 源。</string>
     <string name="settings_sources_add">添加源</string>
-    <string name="settings_sources_import_failed">导入失败</string>
-    <string name="settings_sources_importing">正在导入目录…</string>
-    <string name="settings_sources_preparing">正在准备目录</string>
     <string name="settings_sources_deleting">正在删除…</string>
     <string name="settings_sources_resync">重新同步</string>
     <string name="settings_sources_delete_title">删除“<xliff:g id="name">%1$s</xliff:g>”？</string>
@@ -722,8 +718,6 @@
     <string name="settings_sources_edit">编辑</string>
     <string name="settings_sources_delete">删除</string>
     <string name="settings_sources_cancel">取消</string>
-    <string name="settings_sources_try_again">重试</string>
-    <string name="settings_sources_import_title">导入完成</string>
     <string name="settings_sources_resync_title_full">重新同步“<xliff:g id="name">%1$s</xliff:g>”</string>
     <string name="settings_sources_resync_now_full">立即重新同步</string>
     <string name="settings_sources_resync_remove_full">重新同步并移除缺失的内容</string>
