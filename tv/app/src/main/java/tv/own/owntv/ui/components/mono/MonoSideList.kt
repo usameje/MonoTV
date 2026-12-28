@@ -61,6 +61,10 @@ internal data class SideListRow(
     val playing: Boolean = false,
     val favourite: Boolean = false,
     val locked: Boolean = false,
+    /** How many entries a category has. */
+    val count: Int? = null,
+    /** The one on show in a list that stays open: a soft fill under it while the focus is elsewhere. */
+    val chosen: Boolean = false,
 )
 
 /** The remote's page keys inside a list, as set in Settings. */

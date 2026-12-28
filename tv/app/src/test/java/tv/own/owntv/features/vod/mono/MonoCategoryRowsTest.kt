@@ -23,6 +23,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.ui.components.mono.pageListAlpha
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
@@ -56,6 +57,13 @@ class MonoCategoryRowsTest {
         show(count = 4, selected = 1)
         val lit = (0..3).map { rule.onNodeWithTag("row$it").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected) == true }
         assertEquals(listOf(false, true, false, false), lit)
+    }
+
+    @Test
+    fun `rows fade with the distance from the focus, but stay readable, and the chosen one not at all`() {
+        assertEquals(listOf(1f, 0.75f, 0.5f, 0.5f), listOf(0, 1, 2, 9).map { pageListAlpha(it, chosen = false) })
+        assertEquals(1f, pageListAlpha(9, chosen = true))
+        assertEquals("the focus is elsewhere", 1f, pageListAlpha(null, chosen = false))
     }
 
     @Test

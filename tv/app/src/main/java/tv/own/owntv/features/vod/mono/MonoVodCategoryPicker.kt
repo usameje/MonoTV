@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
+import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.mono.LiveGuideMetrics
@@ -46,8 +47,11 @@ import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.MonoPanelList
 import tv.own.owntv.ui.components.mono.MonoSearchEntry
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
-import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.MonoSideListItem
 import tv.own.owntv.ui.components.mono.OpenAtSelection
+import tv.own.owntv.ui.components.mono.SideListFocus
+import tv.own.owntv.ui.components.mono.SideListRow
+import tv.own.owntv.ui.components.mono.pageListAlpha
 import tv.own.owntv.ui.components.mono.SearchEntry
 import tv.own.owntv.ui.components.mono.SearchEntryWidth
 import tv.own.owntv.ui.components.mono.keyHint
@@ -58,6 +62,7 @@ import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import kotlin.math.abs
 
 /** The keyboard, the list beside it, the gap between them and the panel's own margins. */
 private val FILTER_WIDTH = 840.dp
@@ -249,12 +254,17 @@ internal fun MonoCategoryRows(
     rowModifier: (Int) -> Modifier,
 ) {
     val rowHeight = LiveGuideMetrics.rowHeight()
+    val listFocus = remember { SideListFocus() }
     MonoPanelList(listState, rowCount = filtered.size, modifier, rowHeight, LiveGuideMetrics.RowGap) {
-        categoryRows(filtered, selectedKey, hasMenu, onSelect, onLongPress, wrapText = true) { at -> rowModifier(at).heightIn(min = rowHeight) }
+        categoryRows(filtered, selectedKey, hasMenu, onSelect, onLongPress, wrapText = true, listFocus) { at -> rowModifier(at).heightIn(min = rowHeight) }
     }
 }
 
-/** One low row for each category, in the picker and beside the timetable; the chosen one is lit. [wrapText] gives a long name a second line. */
+/**
+ * One low row for each category, in the picker and beside the timetable, in the look of the player's list: a white
+ * card has the focus, the others fade a little with their distance from it, the chosen one is lit.
+ * [wrapText] gives a long name a second line.
+ */
 internal fun LazyListScope.categoryRows(
     entries: List<MonoPickerEntry>,
     selectedKey: LiveKey?,
@@ -262,28 +272,34 @@ internal fun LazyListScope.categoryRows(
     onSelect: (LiveRailItem) -> Unit,
     onLongPress: (LiveRailItem) -> Unit,
     wrapText: Boolean,
+    listFocus: SideListFocus = SideListFocus(),
     rowModifier: (Int) -> Modifier,
-) = itemsIndexed(
-    items = entries,
-    key = { _, entry -> entry.item.key.toString() },
-    contentType = { _, _ -> "mono_vod_picker_cat" },
-) { idx, entry ->
-    val item = entry.item
-    MonoSidePanelItem(
-        text = entry.name,
-        label = entry.detail,
-        icon = item.icon,
-        // How many titles a closed category holds is the lock's business.
-        count = entry.count.takeUnless { item.sealed },
-        locked = item.locked,
-        favourite = item.favourite,
-        lit = item.key == selectedKey,
-        onClick = { onSelect(item) },
-        onLongClick = { onLongPress(item) },
-        wrapText = wrapText,
-        compact = true,
-        modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))),
-    )
+) {
+    val places: Map<Any, Int> = entries.withIndex().associate { (at, entry) -> entry.item.key to at }
+    itemsIndexed(
+        items = entries,
+        key = { _, entry -> entry.item.key.toString() },
+        contentType = { _, _ -> "mono_vod_picker_cat" },
+    ) { idx, entry ->
+        val item = entry.item
+        val chosen = item.key == selectedKey
+        MonoSideListItem(
+            row = SideListRow(
+                name = CategoryLabel(entry.name, entry.detail),
+                icon = item.icon,
+                // How many titles a closed category holds is the lock's business.
+                count = entry.count.takeUnless { item.sealed },
+                locked = item.locked,
+                favourite = item.favourite,
+                chosen = chosen,
+            ),
+            onClick = { onSelect(item) },
+            onLongClick = { onLongPress(item) },
+            twoLines = wrapText,
+            alpha = { pageListAlpha(listFocus.key?.let(places::get)?.let { abs(idx - it) }, chosen) },
+            modifier = rowModifier(idx).keyHint(categoryHint(hasMenu(item))).onFocusChanged { listFocus.changed(item.key, it.isFocused) },
+        )
+    }
 }
 
 /** The filter field, dressed like the Search screen's: medium corners, `surfaceVariant`, `focusFill` on focus. */
