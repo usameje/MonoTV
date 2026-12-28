@@ -51,6 +51,11 @@ import tv.own.owntv.features.settings.LocalSettingsPanel
 import tv.own.owntv.features.settings.SettingHelp
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageAction
+import tv.own.owntv.features.settings.page.LocalSettingsInner
+import tv.own.owntv.features.settings.page.SettingsCardHeading
+import tv.own.owntv.features.settings.page.SettingsChoiceRow
+import tv.own.owntv.features.settings.page.SettingsInnerRow
+import tv.own.owntv.features.settings.page.innerRow
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.settings.formatSettingsCount
@@ -161,9 +166,17 @@ internal fun MonoSettingRow(
     pinned: Boolean = false,
     enabled: Boolean = true,
     marked: Boolean = false,
-    keepPanel: Boolean = false,
     descTextDirection: TextDirection? = null,
 ) {
+    if (LocalSettingsInner.current != null) {
+        // A few values beside each other are a list in the panel here: left and right are the way to the menu.
+        if (value is SettingValue.Segmented && onStep != null) {
+            SettingsChoiceRow(icon, title, help?.text ?: desc.orEmpty(), value.options, value.selected, modifier) { onStep(it - value.selected) }
+        } else {
+            SettingsInnerRow(icon, title, desc, value, onClick, modifier, help, onLongClick, enabled)
+        }
+        return
+    }
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val shapes = MonoThemeTokens.shapes
@@ -175,10 +188,10 @@ internal fun MonoSettingRow(
     val editingHere = panel?.editor != null && panel.opener === self
     val bg = when {
         focused -> colors.focusFill
-        marked || keepPanel || editingHere -> colors.surfaceVariant
+        marked || editingHere -> colors.surfaceVariant
         else -> colors.surface
     }
-    if ((focused || keepPanel) && panel != null) SideEffect { panel.help = help }
+    if (focused && panel != null) SideEffect { panel.help = help }
 
     Row(
         modifier
@@ -359,6 +372,10 @@ private fun MonoSegmentedDisplay(options: List<String>, selected: Int, focused: 
 internal fun MonoSettingsHeading(text: String, count: Int?, first: Boolean = false) {
     val spacing = MonoThemeTokens.spacing
     val colors = MonoThemeTokens.colors
+    if (LocalSettingsInner.current != null) {
+        SettingsCardHeading(text, if (first) Modifier else Modifier.padding(top = spacing.lg))
+        return
+    }
     Row(
         Modifier.padding(start = spacing.sm, top = if (first) 2.dp else spacing.md, bottom = spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
@@ -375,7 +392,8 @@ internal fun MonoSettingsHeading(text: String, count: Int?, first: Boolean = fal
 internal fun MonoSettingsNote(title: String, body: String?) {
     val spacing = MonoThemeTokens.spacing
     val colors = MonoThemeTokens.colors
-    Column(Modifier.padding(horizontal = spacing.lg, vertical = spacing.md)) {
+    val place = if (LocalSettingsInner.current != null) Modifier.fillMaxWidth().innerRow() else Modifier
+    Column(place.padding(horizontal = spacing.lg, vertical = spacing.md)) {
         MonoText(title, style = MonoThemeTokens.typography.heading, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (body != null) {
             MonoText(

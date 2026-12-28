@@ -24,7 +24,11 @@ object TrackLanguages {
     )
 
     /** [CODES] sorted by their name in [display], for a picker. */
-    fun sortedFor(display: Locale): List<String> = CODES.sortedBy { displayName(it, display).lowercase(display) }
+    fun sortedFor(display: Locale): List<String> = sortedBy(display) { displayName(it, display) }
+
+    /** Asks for each name once: a sort asks for its key again at every step, and a name is not free. */
+    internal fun sortedBy(display: Locale, name: (String) -> String): List<String> =
+        CODES.map { it to name(it).lowercase(display) }.sortedBy { it.second }.map { it.first }
 
     /** The language's name in [display] ("Deutsch", "German" …); the code itself if the platform has none. */
     fun displayName(code: String, display: Locale): String =
@@ -33,13 +37,18 @@ object TrackLanguages {
             ?.replaceFirstChar { it.titlecase(display) }
             ?: code
 
-    /** The ISO 639-1 form of a 639-2/T code ("deu" → "de"); null when the language has none. */
-    fun twoLetter(code: String): String? {
-        val t = code.trim().lowercase(Locale.ROOT)
-        return Locale.getISOLanguages().firstOrNull {
-            runCatching { Locale.forLanguageTag(it).isO3Language }.getOrNull() == t
+    /** Every two-letter code by its three-letter one, read once: looking one up asks the platform about some 190 languages. */
+    private val twoLetterCodes: Map<String, String> by lazy {
+        buildMap {
+            Locale.getISOLanguages().forEach { two ->
+                val three = runCatching { Locale.forLanguageTag(two).isO3Language }.getOrNull()
+                if (!three.isNullOrBlank() && three !in this) put(three, two)
+            }
         }
     }
+
+    /** The ISO 639-1 form of a 639-2/T code ("deu" → "de"); null when the language has none. */
+    fun twoLetter(code: String): String? = twoLetterCodes[code.trim().lowercase(Locale.ROOT)]
 
     /** What an engine is given: [ORIGINAL] is not a language, so the engine gets no preference. */
     fun forEngine(pref: String): String = if (pref == ORIGINAL) "" else pref

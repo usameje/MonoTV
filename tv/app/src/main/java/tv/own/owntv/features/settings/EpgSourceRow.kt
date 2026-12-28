@@ -1,30 +1,25 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.tv.material3.Text
 import tv.own.owntv.R
-import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.focus.onFocusChanged
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
+import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.sync.work.EpgSyncState
 import tv.own.owntv.core.util.classifySyncFailure
 import tv.own.owntv.ui.components.displayText
 
-/** One guide on the EPG Sources list: its status line, its badge and the panel with its actions. */
+/** One guide on the EPG Sources list: its status line, its badge and its actions. */
 @Composable
 internal fun EpgRow(
     source: EpgSource,
@@ -33,8 +28,6 @@ internal fun EpgRow(
     syncState: EpgSyncState,
     deleting: Boolean,
     rowFocus: FocusRequester?,
-    actionsFocus: FocusRequester,
-    keepPanel: Boolean,
     priority: String?,
     orderActions: List<StageAction>,
     onFocused: () -> Unit,
@@ -61,7 +54,6 @@ internal fun EpgRow(
         tv.own.owntv.core.network.HttpClient.redactUrl(source.url)
     }
     val status = epgSourceStatus(source, count, activeSync)
-    val failed = source.lastError != null && activeSync == null
     val badge = when {
         deleting -> stringResource(R.string.settings_epg_sources_deleting)
         activeSync != null -> syncPercent?.let { stringResource(R.string.settings_epg_sources_syncing_percent, it) }
@@ -69,40 +61,19 @@ internal fun EpgRow(
         autoRefresh.mode != EpgAutoRefresh.OFF -> stringResource(R.string.settings_sources_auto_refresh, epgRefreshLabel(autoRefresh))
         else -> null
     }
-    val back = rowFocus ?: remember { FocusRequester() }
     val actions = epgSourceActions(deleting, syncState, orderActions, onResync, onCancelSync, onEdit, onDelete)
-    StageSettingRow(
+    SettingsInnerRow(
         icon = OwnTVIcon.EPG,
         title = source.name,
-        // A failed guide shows its error in red on the right, so the line under the name is its address.
-        desc = if (failed) subtitle else status,
-        value = when {
-            failed -> SettingValue.Custom {
-                Text(status, style = tv.own.owntv.ui.theme.stageText(18, 700), color = tv.own.owntv.ui.theme.StageColors.Danger, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 360.mpx))
-            }
-            badge != null -> SettingValue.Action(badge)
-            else -> null
-        },
-        onClick = { if (actions.isNotEmpty()) runCatching { actionsFocus.requestFocus() } },
-        keepPanel = keepPanel,
-        help = SettingHelp(
-            title = source.name,
-            // The address on one line, the counts under it.
-            text = subtitle,
-            hints = listOf(
-                "▶" to stringResource(R.string.settings_key_actions),
-                stringResource(R.string.common_back) to stringResource(R.string.common_nav_settings),
-            ),
-            extra = {
-                Text(status, style = tv.own.owntv.ui.theme.stageText(17, 500), color = if (failed) tv.own.owntv.ui.theme.StageColors.Danger else tv.own.owntv.ui.theme.StageColors.Muted)
-                priority?.let { Text(it, style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted) }
-                if (actions.isNotEmpty()) StageActionColumn(actions, back, actionsFocus)
-            },
-        ),
+        line = status,
+        value = badge?.let { SettingValue.Action(it) },
+        onClick = {},
         modifier = Modifier
-            .focusRequester(back)
-            .focusProperties { if (actions.isNotEmpty()) right = actionsFocus }
+            .then(if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() },
+        // The address on one line, how it stands under it.
+        help = SettingHelp(source.name, listOfNotNull(subtitle, status, priority).joinToString("\n")),
+        actions = actions,
     )
 }
 

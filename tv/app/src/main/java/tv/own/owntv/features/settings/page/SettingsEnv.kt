@@ -70,4 +70,5 @@ internal fun settingsCards(env: SettingsEnv, place: SettingsPlace, uiZoomPercent
     SettingsPlace.WATCHING -> watchingCards(env)
     SettingsPlace.APP -> appCards(env)
     SettingsPlace.FIX -> fixCards(env)
+    SettingsPlace.ABOUT -> aboutCards(env)
 }

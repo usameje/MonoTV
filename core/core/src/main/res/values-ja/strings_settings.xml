@@ -1188,7 +1188,7 @@
     <string name="more_pane_last_backup">最後のバックアップ</string>
     <string name="more_pane_encrypted">暗号化済み</string>
     <string name="more_group_your_things">あなたのもの</string>
-    <string name="more_group_keep_safe">データを守る</string>
+    <string name="more_group_keep_safe">バックアップと同期</string>
     <string name="more_profile_switch">切り替え</string>
     <string name="more_fav_movies_series">映画とシリーズ</string>
     <string name="more_fav_empty_title">お気に入りはまだありません</string>

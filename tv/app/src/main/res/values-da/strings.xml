@@ -60,4 +60,13 @@
     <string name="library_files_hidden">Dine filer er skjult</string>
     <string name="library_files_hidden_help">Giv adgang til lageret for at se videoer og musik på denne enhed og på USB-drev.</string>
     <string name="library_files_allow">Giv adgang</string>
+    <string name="settings_dev_title">Udvikler</string>
+    <string name="settings_dev_help">Værktøjer til at teste appen. De findes kun i testversioner.</string>
+    <string name="settings_dev_trending">Opdater populært nu</string>
+    <string name="settings_dev_trending_help">Indlæser de populære film og serier igen for hver afspilningsliste, uden at vente på næste planlagte opdatering.</string>
+    <string name="settings_about_app">Appen</string>
+    <string name="settings_about_data">Plakater og detaljer</string>
+    <string name="settings_about_sent">Hvad der sendes</string>
+    <string name="settings_about_sent_help">De titler, du gennemser, sendes til TMDB for at finde plakater og detaljer.</string>
+    <string name="settings_about_code">Kildekode</string>
 </resources>

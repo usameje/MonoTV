@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusRequester
@@ -45,6 +46,7 @@ import tv.own.owntv.features.settings.mono.MonoToggle
 import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -108,7 +110,12 @@ internal fun SettingsCardHeading(text: String, modifier: Modifier = Modifier) = 
 /** A setting's line: its name over what it is set to, or its name and a toggle. White with the focus. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun SettingsRowItem(row: SettingsRow, modifier: Modifier = Modifier, end: (@Composable (focused: Boolean) -> Unit)? = null) {
+internal fun SettingsRowItem(
+    row: SettingsRow,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    end: (@Composable (focused: Boolean) -> Unit)? = null,
+) {
     val colors = MonoThemeTokens.colors
     val type = MonoThemeTokens.typography
     val spacing = MonoThemeTokens.spacing
@@ -128,14 +135,15 @@ internal fun SettingsRowItem(row: SettingsRow, modifier: Modifier = Modifier, en
                     toggleableState = ToggleableState(toggle)
                 }
             }
-            .combinedClickable(interactionSource = interaction, indication = null, onLongClick = row.onHold, onClick = row.onClick)
+            .alpha(if (enabled) 1f else 0.5f)
+            .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onLongClick = row.onHold, onClick = row.onClick)
             .padding(horizontal = spacing.lg, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             MonoText(
-                row.title,
+                row.title.westernDigits(),
                 style = type.label,
                 color = if (focused) colors.onFocus else colors.onBackground,
                 maxLines = 2,
@@ -145,7 +153,7 @@ internal fun SettingsRowItem(row: SettingsRow, modifier: Modifier = Modifier, en
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     if (row.status != null) StatusDot(row.status, focused)
                     MonoText(
-                        row.value,
+                        row.value.westernDigits(),
                         style = type.meta,
                         color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
                         maxLines = 1,
@@ -173,7 +181,7 @@ private fun StatusDot(status: ServiceState, focused: Boolean) {
 }
 
 /** What goes on under the lower end of the list fades out; nothing does when the list ends there. */
-private fun Modifier.softFoot(scroll: ScrollState, color: Color): Modifier = drawWithContent {
+internal fun Modifier.softFoot(scroll: ScrollState, color: Color): Modifier = drawWithContent {
     drawContent()
     val left = (scroll.maxValue - scroll.value).toFloat()
     val fade = FOOT_FADE.toPx()

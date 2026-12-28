@@ -60,4 +60,13 @@
     <string name="library_files_hidden">A fájljaid rejtve vannak</string>
     <string name="library_files_hidden_help">Engedélyezd a tárhely elérését, hogy lásd az eszközön és az USB-meghajtókon lévő videókat és zenéket.</string>
     <string name="library_files_allow">Hozzáférés engedélyezése</string>
+    <string name="settings_dev_title">Fejlesztő</string>
+    <string name="settings_dev_help">Eszközök az alkalmazás teszteléséhez. Csak a tesztverziókban vannak.</string>
+    <string name="settings_dev_trending">Trendek frissítése most</string>
+    <string name="settings_dev_trending_help">Újra betölti a felkapott filmeket és sorozatokat minden lejátszási listához, a következő tervezett frissítés megvárása nélkül.</string>
+    <string name="settings_about_app">Az alkalmazás</string>
+    <string name="settings_about_data">Poszterek és részletek</string>
+    <string name="settings_about_sent">Mi kerül elküldésre</string>
+    <string name="settings_about_sent_help">A böngészett címeket a TMDB kapja meg, hogy megtalálja a posztereket és a részleteket.</string>
+    <string name="settings_about_code">Forráskód</string>
 </resources>

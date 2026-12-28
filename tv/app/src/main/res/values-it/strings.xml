@@ -61,4 +61,13 @@
     <string name="library_files_hidden">I tuoi file sono nascosti</string>
     <string name="library_files_hidden_help">Consenti l’accesso alla memoria per vedere i video e la musica su questo dispositivo e sulle unità USB.</string>
     <string name="library_files_allow">Consenti accesso</string>
+    <string name="settings_dev_title">Sviluppatore</string>
+    <string name="settings_dev_help">Strumenti per provare l’app. Sono solo nelle versioni di test.</string>
+    <string name="settings_dev_trending">Aggiorna le tendenze ora</string>
+    <string name="settings_dev_trending_help">Ricarica i film e le serie di tendenza per ogni playlist, senza attendere il prossimo aggiornamento previsto.</string>
+    <string name="settings_about_app">L’app</string>
+    <string name="settings_about_data">Locandine e dettagli</string>
+    <string name="settings_about_sent">Cosa viene inviato</string>
+    <string name="settings_about_sent_help">I titoli che sfogli vengono inviati a TMDB per trovare locandine e dettagli.</string>
+    <string name="settings_about_code">Codice sorgente</string>
 </resources>

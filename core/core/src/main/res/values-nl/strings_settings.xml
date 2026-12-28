@@ -1209,7 +1209,7 @@
     <string name="more_pane_last_backup">Laatste back-up</string>
     <string name="more_pane_encrypted">Versleuteld</string>
     <string name="more_group_your_things">Jouw dingen</string>
-    <string name="more_group_keep_safe">Veilig bewaren</string>
+    <string name="more_group_keep_safe">Backup en synchronisatie</string>
     <string name="more_profile_switch">Wisselen</string>
     <string name="more_fav_movies_series">Films en series</string>
     <string name="more_fav_empty_title">Nog geen favorieten</string>

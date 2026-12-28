@@ -1,5 +1,6 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.StageColors
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,7 +32,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
-import androidx.compose.ui.focus.focusProperties
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.focus.onFocusChanged
@@ -67,7 +66,6 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnAdd: Boolean = false, onAddGuide: (() -> Unit)? = null) {
     val vm: SettingsViewModel = koinViewModel()
     val sources by vm.sources.collectAsStateWithLifecycle()
-    val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
     val importState by vm.importState.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
     val playlistAutoRefresh by vm.playlistAutoRefresh.collectAsStateWithLifecycle()
@@ -274,24 +272,17 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
             }
         } else {
             // The playlists as rows; the focused one's Edit / Info / Re-sync / Delete in the panel.
-            val actionsFocus = remember { FocusRequester() }
             StageFullPage(
                 parents = listOf(stringResource(R.string.settings_group_sources)),
                 title = stringResource(R.string.settings_playlists),
                 count = "",
                 onBack = onBack,
                 handleBack = false,
-                toolbar = {
-                    tv.own.owntv.ui.stage.StageTool(
-                        stringResource(R.string.settings_sources_add), onClick = { showAdd = true },
-                        icon = tv.own.owntv.ui.components.OwnTVIcon.ADD, boxed = true,
-                        modifier = Modifier.focusRequester(addFocus),
-                    )
-                },
             ) {
+                StageSettingRow(OwnTVIcon.ADD, stringResource(R.string.settings_sources_add), null, null, { showAdd = true }, Modifier.focusRequester(addFocus))
                 if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
                 sources.forEachIndexed { index, source ->
-                    if (index == 0) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_online).uppercase(locale))
+                    if (index == 0) StageSettingsHeading(stringResource(R.string.settings_sources_online), null)
                     val isDefault = source.id == defaultId
                     val counts by remember(source.id) { vm.contentCounts(source.id) }.collectAsStateWithLifecycle(null)
                     val syncState by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(CatalogSyncState.Idle)
@@ -309,8 +300,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         syncState = syncState,
                         isDeleting = source.id in deletingIds,
                         rowFocus = rowFocus,
-                        actionsFocus = actionsFocus,
-                        keepPanel = source.id == contextId,
                         onFocused = { contextId = source.id; contextIndex = index },
                         onEdit = { contextId = source.id; contextIndex = index; editingSource = source },
                         onTest = { contextId = source.id; contextIndex = index; vm.testSource(source) },
@@ -395,8 +384,6 @@ private fun SourceRow(
     syncState: CatalogSyncState,
     isDeleting: Boolean,
     rowFocus: FocusRequester?,
-    actionsFocus: FocusRequester,
-    keepPanel: Boolean,
     onFocused: () -> Unit,
     onEdit: () -> Unit,
     onTest: () -> Unit,
@@ -434,7 +421,6 @@ private fun SourceRow(
         isDefault -> stringResource(R.string.settings_sources_default)
         else -> null
     }
-    val back = rowFocus ?: remember { FocusRequester() }
     val delete = StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true)
     val actions = if (isDeleting) emptyList() else if (source.type.isRetired) listOf(delete) else listOf(
         // Re-sync first, the action used most, as on the phone. A stray press only opens its choice dialog.
@@ -450,37 +436,21 @@ private fun SourceRow(
         StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames),
         delete,
     )
-    StageSettingRow(
+    SettingsInnerRow(
         icon = OwnTVIcon.PLAYLIST,
         title = source.name,
-        desc = line.ifBlank { typeName },
+        line = line.ifBlank { typeName },
         value = status?.let { SettingValue.Action(it) },
-        onClick = { runCatching { actionsFocus.requestFocus() } },
-        keepPanel = keepPanel,
-        help = SettingHelp(
-            title = source.name,
-            // The address on one line, the counts on the next.
-            text = listOfNotNull(typeName, visibleCounts).joinToString("\n"),
-            hints = listOf(
-                "▶" to stringResource(R.string.settings_key_actions),
-                stringResource(R.string.common_back) to stringResource(R.string.common_nav_settings),
-            ),
-            extra = {
-                if (isDeleting) {
-                    Text(
-                        stringResource(R.string.settings_sources_removing_detail),
-                        style = tv.own.owntv.ui.theme.stageText(16, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
-                        modifier = Modifier.padding(top = 14.mpx),
-                    )
-                } else {
-                    StageActionColumn(actions, back, actionsFocus)
-                }
-            },
-        ),
+        onClick = {},
         modifier = Modifier
-            .focusRequester(back)
-            .focusProperties { right = actionsFocus }
+            .then(if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() },
+        // The address on one line, the counts on the next.
+        help = SettingHelp(
+            source.name,
+            listOfNotNull(typeName, visibleCounts, if (isDeleting) stringResource(R.string.settings_sources_removing_detail) else null).joinToString("\n"),
+        ),
+        actions = actions,
     )
 }
 

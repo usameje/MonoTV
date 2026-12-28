@@ -60,4 +60,13 @@
     <string name="library_files_hidden">Deine Dateien sind ausgeblendet</string>
     <string name="library_files_hidden_help">Erlaube den Speicherzugriff, um Videos und Musik auf diesem Gerät und auf USB-Laufwerken zu sehen.</string>
     <string name="library_files_allow">Zugriff erlauben</string>
+    <string name="settings_dev_title">Entwickler</string>
+    <string name="settings_dev_help">Werkzeuge zum Testen der App. Es gibt sie nur in Testversionen.</string>
+    <string name="settings_dev_trending">Trends jetzt aktualisieren</string>
+    <string name="settings_dev_trending_help">Lädt die angesagten Filme und Serien für alle Wiedergabelisten neu, ohne auf die nächste geplante Aktualisierung zu warten.</string>
+    <string name="settings_about_app">Die App</string>
+    <string name="settings_about_data">Poster und Details</string>
+    <string name="settings_about_sent">Was gesendet wird</string>
+    <string name="settings_about_sent_help">Die Titel, die du ansiehst, werden an TMDB gesendet, um Poster und Details zu finden.</string>
+    <string name="settings_about_code">Quellcode</string>
 </resources>

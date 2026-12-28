@@ -1,6 +1,7 @@
 package tv.own.owntv.features.customize
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,32 +21,30 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.library.onUpKey
+import tv.own.owntv.features.settings.mono.MonoActionPill
+import tv.own.owntv.features.settings.page.SettingsActions
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.rememberShownAgainNote
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.SettingHelp
 import tv.own.owntv.features.settings.StageAction
-import tv.own.owntv.features.settings.StageActionColumn
-import tv.own.owntv.features.settings.SpanHelpBlock
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingsViewModel
@@ -122,11 +121,12 @@ fun CustomizeItemsScreen(
     val renameItemsFocus = remember { FocusRequester() }
     val autoCleanupFocus = remember { FocusRequester() }
     val rowFocusers = remember { mutableMapOf<String, FocusRequester>() }
-    val actionsFocus = remember { FocusRequester() }
+    /** The item whose actions are open in the panel. */
+    var acting by remember { mutableStateOf<String?>(null) }
     // Focus the row that opened a dialog (rename / move) when it closes (a dialog close can land
     // focus on the screen's first focusable otherwise).
     var dialogReturn by tv.own.owntv.ui.components.rememberDialogFocusRestore(
-        anyDialogOpen = showFilterPicker || renaming != null || rangeEnd != null || movingItem != null || creatingCategory,
+        anyDialogOpen = acting != null || showFilterPicker || renaming != null || rangeEnd != null || movingItem != null || creatingCategory,
     )
     // Focus the first row once the screen opens (rows arrive via paging, so wait for them).
     var firstLanding by remember { mutableStateOf(true) }
@@ -174,19 +174,18 @@ fun CustomizeItemsScreen(
             // Bulk rename — Movies/Series only: rename the WHOLE category, optionally with the ✨ Auto
             // cleanup preset applied immediately. Live renames go per row or via span.
             if (!isLive) {
-                tv.own.owntv.ui.stage.StageTool(
+                MonoActionPill(
                     stringResource(R.string.settings_customize_rename_items),
                     onClick = { dialogReturn = renameItemsFocus; vm.bulkRenameAll(autocleanup = false) },
-                    icon = OwnTVIcon.PENCIL, boxed = true, modifier = Modifier.focusRequester(renameItemsFocus),
+                    icon = OwnTVIcon.PENCIL, modifier = Modifier.focusRequester(renameItemsFocus),
                 )
-                tv.own.owntv.ui.stage.StageTool(
+                MonoActionPill(
                     stringResource(R.string.settings_bulk_rename_auto_cleanup),
                     onClick = { dialogReturn = autoCleanupFocus; vm.bulkRenameAll(autocleanup = true) },
-                    icon = OwnTVIcon.SPARKLE, boxed = true, modifier = Modifier.focusRequester(autoCleanupFocus),
+                    icon = OwnTVIcon.SPARKLE, modifier = Modifier.focusRequester(autoCleanupFocus),
                 )
             }
-            Spacer(Modifier.weight(1f))
-            tv.own.owntv.ui.stage.StageTool(
+            MonoActionPill(
                 stringResource(
                     R.string.settings_customize_filter_button,
                     stringResource(
@@ -198,15 +197,11 @@ fun CustomizeItemsScreen(
                     ),
                 ),
                 onClick = { dialogReturn = filterFocus; showFilterPicker = true },
-                icon = OwnTVIcon.EYE_OFF, boxed = true,
+                icon = OwnTVIcon.EYE_OFF,
                 modifier = Modifier.focusRequester(filterFocus).focusRequester(backFocus),
             )
         },
         list = { pos ->
-            // The page's own panel: with the last row gone nothing else replaces its actions.
-            val pagePanel = tv.own.owntv.features.settings.LocalSettingsPanel.current
-            val emptied = !firstLanding && items.itemCount == 0
-            LaunchedEffect(emptied) { if (emptied) pagePanel?.help = null }
             Column(pos) {
                 if (rangeAnchorKey != null) {
                     StageSettingRow(
@@ -257,55 +252,60 @@ fun CustomizeItemsScreen(
                             Spacer(Modifier.height(56.dp))
                             return@items
                         }
-                        val inMoveRange = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.MOVE
-                        val inRenameRange = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.RENAME
-                        val isInSpan = row.key in rangeSelectedKeys || renaming?.key == row.key
                         ItemRow(
                             row = row,
                             about = about,
                             isLive = isLive,
-                            inRangeMode = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.HIDE,
-                            inRenameRange = inRenameRange,
-                            isInSpan = isInSpan,
-                            focusRequester = remember(row.key) { rowFocusers.getOrPut(row.key) { FocusRequester() } },
-                            upFocusRequester = backFocus.takeIf { index == 0 },
-                            actionsFocus = actionsFocus,
-                            keepPanel = index == focusedItemIndex,
-                            onRowFocused = { focusedItemIndex = index },
-                            // While a move span is active every arrow acts on the whole block, not this row.
-                            onMoveUp = { if (inMoveRange) vm.moveRange(row, MoveKind.UP) else vm.move(row, up = true) },
-                            onMoveDown = { if (inMoveRange) vm.moveRange(row, MoveKind.DOWN) else vm.move(row, up = false) },
-                            onMoveTop = { if (inMoveRange) vm.moveRange(row, MoveKind.TOP) else vm.moveToEdge(row, top = true) },
-                            onMoveBottom = { if (inMoveRange) vm.moveRange(row, MoveKind.BOTTOM) else vm.moveToEdge(row, top = false) },
-                            onMoveLongPress = { dialogReturn = rowFocusers[row.key]; vm.beginMoveRange(row) },
-                            onRename = { dialogReturn = rowFocusers[row.key]; renaming = row },
-                            onRenameLongPress = { dialogReturn = rowFocusers[row.key]; vm.beginRenameRange(row) },
-                            onPickRenameEnd = {
-                                if (row.key == rangeAnchorKey) {
-                                    vm.cancelRange()
-                                } else {
-                                    dialogReturn = rowFocusers[row.key]
-                                    // No active span (anchor vanished?) — fall back to the single rename.
-                                    if (vm.finishRenameRange(row) == null) renaming = row
-                                }
-                            },
-                            onMove = { dialogReturn = rowFocusers[row.key]; movingItem = row },
-                            onRemoveFromCategory = if (catInfo?.isCustom == true) ({ vm.removeFromCategory(row) }) else null,
-                            onToggleHidden = { vm.setItemHidden(row, !row.hidden); if (row.hidden) shownAgain() },
-                            onHideLongPress = { dialogReturn = rowFocusers[row.key]; vm.beginRange(row) },
-                            onPickRangeEnd = {
-                                if (row.key == rangeAnchorKey) vm.cancelRange()
-                                else {
-                                    dialogReturn = rowFocusers[row.key]
-                                    rangeEnd = row
-                                }
-                            },
-                        )
+                            isInSpan = row.key in rangeSelectedKeys || renaming?.key == row.key,
+                            modifier = Modifier
+                                .focusRequester(remember(row.key) { rowFocusers.getOrPut(row.key) { FocusRequester() } })
+                                .then(if (index == 0) Modifier.onUpKey { runCatching { backFocus.requestFocus() } } else Modifier)
+                                .onFocusChanged { if (it.isFocused) focusedItemIndex = index },
+                        ) {
+                            dialogReturn = rowFocusers[row.key]
+                            when {
+                                // The first one again: nothing to choose after all.
+                                row.key == rangeAnchorKey && rangeMode != SpanSelector.Mode.MOVE -> vm.cancelRange()
+                                rangeAnchorKey != null && rangeMode == SpanSelector.Mode.HIDE -> rangeEnd = row
+                                // No active span (its first one vanished?): the single rename.
+                                rangeAnchorKey != null && rangeMode == SpanSelector.Mode.RENAME -> if (vm.finishRenameRange(row) == null) renaming = row
+                                else -> acting = row.key
+                            }
+                        }
                     }
                 }
             }
         },
     )
+
+    acting?.let { key ->
+        val row = items.itemSnapshotList.items.firstOrNull { it.key == key }
+        if (row == null) {
+            LaunchedEffect(key) { acting = null }
+        } else {
+            val all = rangeAnchorKey != null
+            val move = { kind: MoveKind ->
+                // While several are chosen the whole block moves, not this row.
+                if (all) vm.moveRange(row, kind)
+                else if (kind == MoveKind.UP || kind == MoveKind.DOWN) vm.move(row, up = kind == MoveKind.UP)
+                else vm.moveToEdge(row, top = kind == MoveKind.TOP)
+            }
+            val actions = moveActions(move) + if (all) emptyList() else listOfNotNull(
+                // Channels are renamed one by one; films and series as a whole category, from the buttons over the list.
+                if (isLive) StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_customize_rename), { renaming = row }) else null,
+                StageAction(OwnTVIcon.FOLDER, stringResource(R.string.settings_customize_move_to), { movingItem = row }),
+                if (catInfo?.isCustom == true) StageAction(OwnTVIcon.CLOSE, stringResource(R.string.content_remove_from_category), { vm.removeFromCategory(row) }) else null,
+                StageAction(
+                    OwnTVIcon.EYE_OFF, stringResource(if (row.hidden) R.string.common_show else R.string.common_hide),
+                    { vm.setItemHidden(row, !row.hidden); if (row.hidden) shownAgain() },
+                ),
+                StageAction(OwnTVIcon.LAYERS, stringResource(R.string.settings_customize_span_move), { vm.beginMoveRange(row) }),
+                if (isLive) StageAction(OwnTVIcon.LAYERS, stringResource(R.string.settings_customize_span_rename), { vm.beginRenameRange(row) }) else null,
+                StageAction(OwnTVIcon.LAYERS, stringResource(R.string.settings_customize_span_hide), { vm.beginRange(row) }),
+            )
+            SettingsActions(if (isLive) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES, row.displayName, null, actions) { acting = null }
+        }
+    }
 
     if (showFilterPicker) {
         PickerDialog(
@@ -398,81 +398,37 @@ private fun ItemsRangeHideDialog(count: Int, onHide: () -> Unit, onShow: () -> U
     )
 }
 
+/** Top, up, down and bottom: the panel stays open for the next step. */
+@Composable
+private fun moveActions(onMove: (MoveKind) -> Unit): List<StageAction> = listOf(
+    StageAction(OwnTVIcon.PAGE_TOWARD_FIRST, stringResource(R.string.settings_customize_move_top), { onMove(MoveKind.TOP) }, repeats = true),
+    StageAction(OwnTVIcon.CHEVRON_UP, stringResource(R.string.settings_row_menu_move_up), { onMove(MoveKind.UP) }, repeats = true),
+    StageAction(OwnTVIcon.CHEVRON_DOWN, stringResource(R.string.settings_row_menu_move_down), { onMove(MoveKind.DOWN) }, repeats = true),
+    StageAction(OwnTVIcon.PAGE_TOWARD_LAST, stringResource(R.string.settings_customize_move_bottom), { onMove(MoveKind.BOTTOM) }, repeats = true),
+)
+
 @Composable
 private fun ItemRow(
     row: CustomizeItemRow,
-    /** The page's explanation, shown in the panel. */
+    /** The page's explanation, for the end side. */
     about: String,
     isLive: Boolean,
-    inRangeMode: Boolean,
-    inRenameRange: Boolean,
     isInSpan: Boolean,
-    focusRequester: FocusRequester,
-    upFocusRequester: FocusRequester?,
-    actionsFocus: FocusRequester,
-    keepPanel: Boolean,
-    onRowFocused: () -> Unit,
-    onMoveUp: () -> Unit,
-    onMoveDown: () -> Unit,
-    onMoveTop: () -> Unit,
-    onMoveBottom: () -> Unit,
-    onMoveLongPress: () -> Unit,
-    onRename: () -> Unit,
-    onRenameLongPress: () -> Unit,
-    onPickRenameEnd: () -> Unit,
-    // "Move to…": send this item into a user's combined category.
-    onMove: () -> Unit,
-    // Only in a custom category: take the item out of it alone.
-    onRemoveFromCategory: (() -> Unit)?,
-    onToggleHidden: () -> Unit,
-    onHideLongPress: () -> Unit,
-    onPickRangeEnd: () -> Unit,
+    modifier: Modifier,
+    onClick: () -> Unit,
 ) {
     val meta = listOfNotNull(
         row.hidden.takeIf { it }?.let { stringResource(R.string.settings_customize_hidden) },
         row.renamed.takeIf { it }?.let { stringResource(R.string.settings_customize_item_was, row.originalName) },
     ).joinToString(stringResource(R.string.settings_customize_metadata_separator))
-    // A held OK on a Move, Rename or Hide action anchors a span; a normal press on a second row picks its end.
-    val actions = listOfNotNull(
-        StageAction(OwnTVIcon.PAGE_TOWARD_FIRST, stringResource(R.string.settings_customize_move_top), onMoveTop, onMoveLongPress),
-        StageAction(OwnTVIcon.CHEVRON_UP, stringResource(R.string.settings_row_menu_move_up), onMoveUp, onMoveLongPress),
-        StageAction(OwnTVIcon.CHEVRON_DOWN, stringResource(R.string.settings_row_menu_move_down), onMoveDown, onMoveLongPress),
-        StageAction(OwnTVIcon.PAGE_TOWARD_LAST, stringResource(R.string.settings_customize_move_bottom), onMoveBottom, onMoveLongPress),
-        // Live TV channels get a per-row Rename; Movies/Series rename the whole category from the tool row.
-        if (isLive) StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_customize_rename), { if (inRenameRange) onPickRenameEnd() else onRename() }, onRenameLongPress) else null,
-        StageAction(OwnTVIcon.FOLDER, stringResource(R.string.settings_customize_move_to), onMove),
-        onRemoveFromCategory?.let { StageAction(OwnTVIcon.CLOSE, stringResource(R.string.content_remove_from_category), it) },
-        StageAction(
-            OwnTVIcon.EYE_OFF,
-            stringResource(if (row.hidden) R.string.common_show else R.string.common_hide),
-            { if (inRangeMode) onPickRangeEnd() else onToggleHidden() },
-            onHideLongPress,
-        ),
-    )
+    val chosen = if (isInSpan) Modifier.border(2.dp, MonoThemeTokens.colors.accent, MonoThemeTokens.shapes.large) else Modifier
     StageSettingRow(
         icon = if (isLive) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES,
         title = row.displayName,
         desc = meta.ifBlank { null },
-        value = if (row.hidden) SettingValue.Custom {
-            androidx.tv.material3.Text(stringResource(R.string.settings_customize_hidden), style = tv.own.owntv.ui.theme.stageText(18, 700), color = tv.own.owntv.ui.theme.StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        } else null,
-        onClick = { runCatching { actionsFocus.requestFocus() } },
-        marked = isInSpan,
-        keepPanel = keepPanel,
-        help = SettingHelp(
-            title = row.displayName,
-            text = about,
-            hints = listOf(
-                stringResource(R.string.common_ok) to stringResource(R.string.settings_key_actions),
-                stringResource(R.string.common_back) to stringResource(R.string.settings_customize_title),
-            ),
-            extra = { StageActionColumn(actions, focusRequester, actionsFocus) },
-            footer = { SpanHelpBlock() },
-        ),
-        modifier = Modifier
-            .focusRequester(focusRequester)
-            .then(if (upFocusRequester != null) Modifier.onUpKey { runCatching { upFocusRequester.requestFocus() } } else Modifier)
-            .focusProperties { right = actionsFocus }
-            .onFocusChanged { if (it.isFocused) onRowFocused() },
+        value = null,
+        onClick = onClick,
+        help = SettingHelp(row.displayName, about),
+        modifier = modifier.then(chosen),
     )
 }

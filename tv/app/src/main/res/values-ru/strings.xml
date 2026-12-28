@@ -62,4 +62,13 @@
     <string name="library_files_hidden">Ваши файлы скрыты</string>
     <string name="library_files_hidden_help">Разрешите доступ к хранилищу, чтобы видеть видео и музыку на этом устройстве и на USB-накопителях.</string>
     <string name="library_files_allow">Разрешить доступ</string>
+    <string name="settings_dev_title">Разработчик</string>
+    <string name="settings_dev_help">Инструменты для проверки приложения. Есть только в тестовых версиях.</string>
+    <string name="settings_dev_trending">Обновить популярное сейчас</string>
+    <string name="settings_dev_trending_help">Заново загружает популярные фильмы и сериалы для каждого плейлиста, не дожидаясь следующего запланированного обновления.</string>
+    <string name="settings_about_app">Приложение</string>
+    <string name="settings_about_data">Постеры и подробности</string>
+    <string name="settings_about_sent">Что отправляется</string>
+    <string name="settings_about_sent_help">Названия, которые вы просматриваете, отправляются в TMDB для поиска постеров и подробностей.</string>
+    <string name="settings_about_code">Исходный код</string>
 </resources>

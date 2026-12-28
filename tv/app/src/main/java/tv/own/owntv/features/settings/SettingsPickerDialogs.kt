@@ -20,7 +20,13 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
+import tv.own.owntv.features.settings.page.LocalSettingsInner
+import tv.own.owntv.features.settings.page.SettingsChoice
+import tv.own.owntv.features.settings.page.SettingsChoices
+import tv.own.owntv.features.settings.page.SettingsLongList
+import tv.own.owntv.features.settings.page.SettingsStepper
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.theme.mpx
 
 /**
@@ -46,6 +52,15 @@ internal fun PickerDialog(
     // On a Stage settings page the choices open in the page's panel, not in a popup.
     val picker = PanelPicker(options, selected, onSelect, descriptions, searchable, optionPreview)
     if (panelEditor(onDismiss) { help -> PanelChoices(picker, help, onDismiss) }) return
+    if (LocalSettingsInner.current != null) {
+        val choices = options.map { (value, label) -> SettingsChoice(value, label.westernDigits(), descriptions[value] ?: trailingLabels[value]) }
+        if (searchable || choices.size > MANY_CHOICES) {
+            SettingsLongList(OwnTVIcon.SETTINGS, title, subtitle.orEmpty(), choices, selected, onSelect, onDismiss)
+        } else {
+            SettingsChoices(OwnTVIcon.SETTINGS, title, subtitle, choices, selected, onSelect, onDismiss, closes = false)
+        }
+        return
+    }
     val fr = remember { FocusRequester() }
     val searchFr = remember { FocusRequester() }
     var query by remember { mutableStateOf("") }
@@ -108,6 +123,9 @@ internal fun PickerDialog(
     }
 }
 
+/** More than this and the choices take the screen, as the languages do. */
+private const val MANY_CHOICES = 12
+
 /** A +/- stepper dialog for an integer value. */
 @Composable
 internal fun StepperDialog(
@@ -126,5 +144,12 @@ internal fun StepperDialog(
     }
     // On a Stage settings page the value is changed in the page's panel; elsewhere a Stage popup.
     if (panelEditor(onDismiss) { stepper() }) return
+    if (LocalSettingsInner.current != null) {
+        SettingsStepper(
+            OwnTVIcon.SETTINGS, title, null, title, format(value),
+            onStep = { d -> onSet((value + d * step).coerceIn(min, max)) }, onReset = onReset, onClose = onDismiss,
+        )
+        return
+    }
     tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.SETTINGS, title = title) { stepper() }
 }

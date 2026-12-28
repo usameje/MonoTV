@@ -60,4 +60,13 @@
     <string name="library_files_hidden">Dosyalarınız gizli</string>
     <string name="library_files_hidden_help">Bu cihazdaki ve USB sürücülerdeki videoları ve müzikleri görmek için depolama erişimine izin verin.</string>
     <string name="library_files_allow">Erişime izin ver</string>
+    <string name="settings_dev_title">Geliştirici</string>
+    <string name="settings_dev_help">Uygulamayı denemek için araçlar. Yalnızca test sürümlerinde bulunur.</string>
+    <string name="settings_dev_trending">Popüler içerikleri şimdi güncelle</string>
+    <string name="settings_dev_trending_help">Bir sonraki planlı güncellemeyi beklemeden, popüler film ve dizileri tüm oynatma listeleri için yeniden yükler.</string>
+    <string name="settings_about_app">Uygulama</string>
+    <string name="settings_about_data">Afişler ve ayrıntılar</string>
+    <string name="settings_about_sent">Neler gönderilir</string>
+    <string name="settings_about_sent_help">Afişleri ve ayrıntıları bulmak için göz attığınız başlıklar TMDB’ye gönderilir.</string>
+    <string name="settings_about_code">Kaynak kodu</string>
 </resources>

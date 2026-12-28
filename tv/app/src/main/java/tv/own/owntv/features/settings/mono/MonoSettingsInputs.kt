@@ -52,6 +52,10 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.LocalSettingsPanel
 import tv.own.owntv.features.settings.SettingHelp
+import tv.own.owntv.features.settings.page.LocalSettingsInner
+import tv.own.owntv.features.settings.page.innerRow
+import tv.own.owntv.ui.components.mono.MonoHint
+import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.searchWindow
@@ -88,31 +92,36 @@ internal fun MonoFieldRow(
     val bring = remember { BringIntoViewRequester() }
     val stop = rememberFieldEditEffect(editing, fieldFocus, rowFocus, bring, onDone) { editing = false }
     PublishFieldHelp(panel, help, focused || editing, password, shown, submitHint, backLabel)
+    val inner = LocalSettingsInner.current != null
+    if (inner && panel != null && (focused || editing)) SideEffect { panel.icon = icon; panel.last = rowFocus }
+    val corner = if (inner) shapes.large else shapes.medium
     val rowBg = when {
         focused && !editing -> colors.focusFill
+        inner && !editing -> Color.Transparent
         editing -> colors.surfaceVariant
         else -> colors.surface
     }
     val fg = if (focused && !editing) colors.onFocus else colors.onBackground
     val muted = if (focused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
-    val border = if (editing) Modifier.border(2.dp, colors.accent, shapes.medium) else Modifier
+    val border = if (editing) Modifier.border(2.dp, colors.accent, corner) else Modifier
 
     Row(
         modifier
+            .then(if (inner) Modifier.innerRow().keyHint(MonoHint(R.string.settings_key_change)) else Modifier)
             .focusRequester(rowFocus)
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .then(border)
-            .background(rowBg, shapes.medium)
+            .background(rowBg, corner)
             .then(passwordToggleKeyModifier(password, editing) { shown = !shown })
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onActivate ?: { editing = true })
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwnTVIcon(icon, muted, Modifier.size(20.dp))
+        if (!inner) OwnTVIcon(icon, muted, Modifier.size(20.dp))
         MonoFieldInputColumn(label, value, placeholder, editing, password, shown, keyboardType, fg, muted, fieldFocus, bring, onValueChange, stop, Modifier.weight(1f))
-        MonoFieldTrailing(password, shown, focused, editing, panel == null, muted)
+        MonoFieldTrailing(password, shown, focused, editing, panel == null || inner, muted)
     }
 }
 
@@ -195,7 +204,8 @@ private fun MonoFieldInputColumn(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        MonoText(label, style = MonoThemeTokens.typography.heading, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val name = if (LocalSettingsInner.current != null) MonoThemeTokens.typography.label else MonoThemeTokens.typography.heading
+        MonoText(label, style = name, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(Modifier.padding(top = 2.dp)) {
             if (value.isEmpty() && !editing) {
                 MonoText(placeholder, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -248,7 +258,7 @@ private fun MonoFieldTrailing(
             overflow = TextOverflow.Ellipsis,
         )
     }
-    if (focused && !editing) {
+    if (focused && !editing && LocalSettingsInner.current == null) {
         MonoText(
             stringResource(R.string.common_edit),
             style = MonoThemeTokens.typography.label,

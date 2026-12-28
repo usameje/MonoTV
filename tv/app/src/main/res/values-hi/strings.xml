@@ -60,4 +60,13 @@
     <string name="library_files_hidden">आपकी फ़ाइलें छिपी हुई हैं</string>
     <string name="library_files_hidden_help">इस डिवाइस और USB ड्राइव के वीडियो और संगीत देखने के लिए स्टोरेज का ऐक्सेस दें।</string>
     <string name="library_files_allow">ऐक्सेस दें</string>
+    <string name="settings_dev_title">डेवलपर</string>
+    <string name="settings_dev_help">ऐप की जाँच के टूल। ये केवल टेस्ट संस्करणों में हैं।</string>
+    <string name="settings_dev_trending">अभी ट्रेंडिंग अपडेट करें</string>
+    <string name="settings_dev_trending_help">अगले तय अपडेट का इंतज़ार किए बिना सभी प्लेलिस्ट के लिए ट्रेंडिंग फ़िल्में और सीरीज़ फिर से लोड करता है।</string>
+    <string name="settings_about_app">ऐप</string>
+    <string name="settings_about_data">पोस्टर और विवरण</string>
+    <string name="settings_about_sent">क्या भेजा जाता है</string>
+    <string name="settings_about_sent_help">आप जो शीर्षक ब्राउज़ करते हैं, वे पोस्टर और विवरण खोजने के लिए TMDB पर भेजे जाते हैं।</string>
+    <string name="settings_about_code">सोर्स कोड</string>
 </resources>

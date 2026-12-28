@@ -97,7 +97,16 @@ internal fun SettingsPage(
 
 /** A menu at the start side, a column of rows beside it, what the focused one does at the end side, and the hint for OK. */
 @Composable
-internal fun SettingsFrame(explained: SettingsRow?, modifier: Modifier, menu: @Composable () -> Unit, column: @Composable (Modifier) -> Unit) {
+internal fun SettingsFrame(explained: SettingsRow?, modifier: Modifier, menu: @Composable () -> Unit, column: @Composable (Modifier) -> Unit) =
+    SettingsFrame(modifier, menu, explained?.let { row -> { SettingsExplanation(row) } }, column)
+
+@Composable
+internal fun SettingsFrame(
+    modifier: Modifier,
+    menu: @Composable () -> Unit,
+    explanation: (@Composable () -> Unit)?,
+    column: @Composable (Modifier) -> Unit,
+) {
     val hints = remember { MonoHintState() }
     CompositionLocalProvider(LocalMonoHint provides hints) {
         BoxWithConstraints(modifier.fillMaxSize()) {
@@ -114,7 +123,7 @@ internal fun SettingsFrame(explained: SettingsRow?, modifier: Modifier, menu: @C
                 column(Modifier.weight(1f, fill = false).widthIn(max = CARDS_WIDTH).fillMaxHeight())
                 if (wide) {
                     Box(Modifier.padding(start = spacing.xxl).width(EXPLANATION_WIDTH).fillMaxHeight()) {
-                        if (explained != null) SettingsExplanation(explained)
+                        explanation?.invoke()
                     }
                 }
             }
@@ -177,18 +186,24 @@ private fun RowFocus(state: SettingsPageState, keys: List<String>) {
 }
 
 @Composable
-private fun SettingsMenu(state: SettingsPageState, places: List<SettingsPlace>, who: SettingsWho?, onFocusBar: () -> Unit) {
+internal fun SettingsMenu(
+    state: SettingsPageState,
+    places: List<SettingsPlace>,
+    who: SettingsWho?,
+    onFocusBar: () -> Unit,
+    onInto: (SettingsPlace) -> Unit = state::enter,
+) {
     Column(
         Modifier.settingsMenuPlace().width(SIDE_MENU_WIDTH).onFocusChanged { if (it.hasFocus) state.inRows = false },
         verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
     ) {
-        if (who != null) ProfileRow(who, Modifier.focusRequester(state.header).profileKeys(state, onFocusBar))
+        if (who != null) ProfileRow(who, Modifier.focusRequester(state.header).profileKeys(state, onFocusBar) { onInto(state.place) })
         SideMenu(
             items = places.map { SideMenuItem(it, stringResource(it.title), it.icon) },
             open = state.place,
             openRow = state.menu,
             onOpen = state::show,
-            onInto = state::enter,
+            onInto = onInto,
             onUp = { if (who == null || !runCatching { state.header.requestFocus() }.getOrDefault(false)) onFocusBar() },
             modifier = Modifier.weight(1f, fill = false),
         )
@@ -197,14 +212,14 @@ private fun SettingsMenu(state: SettingsPageState, places: List<SettingsPlace>, 
 
 /** The profile's keys, as an item of the menu has them. */
 @Composable
-private fun Modifier.profileKeys(state: SettingsPageState, onFocusBar: () -> Unit): Modifier {
+private fun Modifier.profileKeys(state: SettingsPageState, onFocusBar: () -> Unit, onInto: () -> Unit): Modifier {
     val back = towardsStart()
     return onPreviewKeyEvent { e ->
         val action: () -> Unit = when (e.key) {
             Key.DirectionUp -> onFocusBar
             Key.DirectionDown -> ({ runCatching { state.menu.requestFocus() } })
-            Key.DirectionLeft -> ({ if (back != FocusDirection.Left) state.enter(state.place) })
-            Key.DirectionRight -> ({ if (back != FocusDirection.Right) state.enter(state.place) })
+            Key.DirectionLeft -> ({ if (back != FocusDirection.Left) onInto() })
+            Key.DirectionRight -> ({ if (back != FocusDirection.Right) onInto() })
             else -> return@onPreviewKeyEvent false
         }
         if (e.type == KeyEventType.KeyDown) action()

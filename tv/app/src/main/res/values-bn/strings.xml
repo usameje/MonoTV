@@ -60,4 +60,13 @@
     <string name="library_files_hidden">আপনার ফাইলগুলি লুকানো আছে</string>
     <string name="library_files_hidden_help">এই ডিভাইস ও USB ড্রাইভের ভিডিও এবং গান দেখতে স্টোরেজ অ্যাক্সেসের অনুমতি দিন।</string>
     <string name="library_files_allow">অনুমতি দিন</string>
+    <string name="settings_dev_title">ডেভেলপার</string>
+    <string name="settings_dev_help">অ্যাপ পরীক্ষা করার টুল। শুধু পরীক্ষামূলক সংস্করণে থাকে।</string>
+    <string name="settings_dev_trending">এখন ট্রেন্ডিং আপডেট করুন</string>
+    <string name="settings_dev_trending_help">প্রতিটি প্লেলিস্টের জন্য ট্রেন্ডিং সিনেমা ও সিরিজ আবার লোড করে, পরের পরিকল্পিত আপডেটের জন্য অপেক্ষা না করেই।</string>
+    <string name="settings_about_app">অ্যাপ</string>
+    <string name="settings_about_data">পোস্টার এবং বিবরণ</string>
+    <string name="settings_about_sent">কী পাঠানো হচ্ছে</string>
+    <string name="settings_about_sent_help">আপনি যে শিরোনামগুলি দেখেন, পোস্টার ও বিবরণ খুঁজতে সেগুলি TMDB-এ পাঠানো হয়।</string>
+    <string name="settings_about_code">সোর্স কোড</string>
 </resources>

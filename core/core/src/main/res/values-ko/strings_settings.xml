@@ -1188,7 +1188,7 @@
     <string name="more_pane_last_backup">마지막 백업</string>
     <string name="more_pane_encrypted">암호화됨</string>
     <string name="more_group_your_things">내 항목</string>
-    <string name="more_group_keep_safe">안전하게 보관</string>
+    <string name="more_group_keep_safe">백업 및 동기화</string>
     <string name="more_profile_switch">전환</string>
     <string name="more_fav_movies_series">영화 및 시리즈</string>
     <string name="more_fav_empty_title">아직 즐겨찾기가 없습니다</string>

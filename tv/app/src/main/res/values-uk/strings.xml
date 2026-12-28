@@ -62,4 +62,13 @@
     <string name="library_files_hidden">Ваші файли приховано</string>
     <string name="library_files_hidden_help">Дозвольте доступ до сховища, щоб бачити відео й музику на цьому пристрої та на USB-накопичувачах.</string>
     <string name="library_files_allow">Дозволити доступ</string>
+    <string name="settings_dev_title">Розробник</string>
+    <string name="settings_dev_help">Інструменти для перевірки застосунку. Є лише в тестових версіях.</string>
+    <string name="settings_dev_trending">Оновити популярне зараз</string>
+    <string name="settings_dev_trending_help">Заново завантажує популярні фільми та серіали для кожного плейлисту, не чекаючи на наступне плановане оновлення.</string>
+    <string name="settings_about_app">Застосунок</string>
+    <string name="settings_about_data">Постери та подробиці</string>
+    <string name="settings_about_sent">Що надсилається</string>
+    <string name="settings_about_sent_help">Назви, які ви переглядаєте, надсилаються до TMDB для пошуку постерів та подробиць.</string>
+    <string name="settings_about_code">Вихідний код</string>
 </resources>

@@ -61,4 +61,13 @@
     <string name="library_files_hidden">Os seus ficheiros estão ocultos</string>
     <string name="library_files_hidden_help">Permita o acesso ao armazenamento para ver os vídeos e a música deste dispositivo e das unidades USB.</string>
     <string name="library_files_allow">Permitir acesso</string>
+    <string name="settings_dev_title">Programador</string>
+    <string name="settings_dev_help">Ferramentas para testar a aplicação. Existem só nas versões de teste.</string>
+    <string name="settings_dev_trending">Atualizar tendências agora</string>
+    <string name="settings_dev_trending_help">Carrega novamente os filmes e séries em tendência para todas as listas de reprodução, sem esperar pela próxima atualização planeada.</string>
+    <string name="settings_about_app">A aplicação</string>
+    <string name="settings_about_data">Cartazes e detalhes</string>
+    <string name="settings_about_sent">O que é enviado</string>
+    <string name="settings_about_sent_help">Os títulos que explora são enviados para o TMDB para encontrar cartazes e detalhes.</string>
+    <string name="settings_about_code">Código-fonte</string>
 </resources>

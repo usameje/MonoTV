@@ -59,4 +59,13 @@
     <string name="library_files_hidden">파일이 숨겨져 있습니다</string>
     <string name="library_files_hidden_help">이 기기와 USB 드라이브의 동영상과 음악을 보려면 저장공간 액세스를 허용하세요.</string>
     <string name="library_files_allow">액세스 허용</string>
+    <string name="settings_dev_title">개발자</string>
+    <string name="settings_dev_help">앱을 시험하기 위한 도구입니다. 테스트 버전에만 있습니다.</string>
+    <string name="settings_dev_trending">지금 인기 항목 업데이트</string>
+    <string name="settings_dev_trending_help">다음 예정된 업데이트를 기다리지 않고 모든 재생 목록의 인기 영화와 시리즈를 다시 불러옵니다.</string>
+    <string name="settings_about_app">앱</string>
+    <string name="settings_about_data">포스터 및 세부 정보</string>
+    <string name="settings_about_sent">전송되는 내용</string>
+    <string name="settings_about_sent_help">포스터와 세부 정보를 찾기 위해 둘러보는 제목이 TMDB로 전송됩니다.</string>
+    <string name="settings_about_code">소스 코드</string>
 </resources>

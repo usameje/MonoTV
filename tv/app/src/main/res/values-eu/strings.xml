@@ -60,4 +60,13 @@
     <string name="library_files_hidden">Zure fitxategiak ezkutuan daude</string>
     <string name="library_files_hidden_help">Baimendu biltegiratzerako sarbidea gailu honetako eta USB unitateetako bideoak eta musika ikusteko.</string>
     <string name="library_files_allow">Baimendu sarbidea</string>
+    <string name="settings_dev_title">Garatzailea</string>
+    <string name="settings_dev_help">Aplikazioa probatzeko tresnak. Probako bertsioetan bakarrik daude.</string>
+    <string name="settings_dev_trending">Eguneratu joerak orain</string>
+    <string name="settings_dev_trending_help">Joerako filmak eta telesailak berriro kargatzen ditu zerrenda guztietarako, hurrengo eguneraketaren zain egon gabe.</string>
+    <string name="settings_about_app">Aplikazioa</string>
+    <string name="settings_about_data">Posterrak eta xehetasunak</string>
+    <string name="settings_about_sent">Zer bidaltzen den</string>
+    <string name="settings_about_sent_help">Arakatzen dituzun izenburuak TMDBra bidaltzen dira posterrak eta xehetasunak aurkitzeko.</string>
+    <string name="settings_about_code">Iturburu-kodea</string>
 </resources>

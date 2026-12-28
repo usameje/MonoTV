@@ -1,6 +1,5 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,11 +11,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
-import androidx.compose.ui.res.pluralStringResource
-import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /** This screen's rows as Settings search finds them (the host/port fields are found by the proxy keywords). */
@@ -62,15 +58,12 @@ fun NetworkSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val privacy = stringResource(R.string.settings_proxy_privacy)
     val limits = stringResource(R.string.settings_proxy_limitations)
     val about = stringResource(R.string.settings_proxy_description)
-    val notes: @Composable () -> Unit = {
-        Text(privacy, style = tv.own.owntv.ui.theme.stageText(16, 500), color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(top = 14.mpx))
-        Text(limits, style = tv.own.owntv.ui.theme.stageText(16, 500), color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-    }
-    val fieldHelp: @Composable (String) -> SettingHelp = { label -> SettingHelp(label, about, extra = notes) }
+    val text = listOf(about, privacy, limits).joinToString("\n\n")
+    val fieldHelp: (String) -> SettingHelp = { label -> SettingHelp(label, text) }
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_app)),
         title = stringResource(R.string.common_proxy),
-        count = pluralStringResource(R.plurals.settings_setting_count, 6, 6),
+        count = "",
         onBack = onBack,
         modifier = modifier,
         rowsFocus = rowsFocus,
@@ -83,7 +76,7 @@ fun NetworkSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             desc = about,
             value = useValue,
             onClick = { enabled = !enabled; save() },
-            help = settingHelp(null, useTitle, about, useValue, pinnable = false).copy(extra = notes),
+            help = fieldHelp(useTitle),
         )
         val hostLabel = stringResource(R.string.settings_host)
         StageFieldRow(OwnTVIcon.PENCIL, hostLabel, host, { host = it }, help = fieldHelp(hostLabel), placeholder = stringResource(R.string.settings_proxy_host_hint), onDone = save)
@@ -103,7 +96,7 @@ fun NetworkSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             desc = proxyTestText(testState),
             value = null,
             onClick = { vm.testProxy(host, portInt, user, pass) },
-            help = SettingHelp(testTitle, about, hints = settingHints(null, pinnable = false), extra = notes),
+            help = fieldHelp(testTitle),
         )
     }
 }

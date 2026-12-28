@@ -2,23 +2,17 @@ package tv.own.owntv.features.sports
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,16 +24,20 @@ import tv.own.owntv.core.sports.MinQuality
 import tv.own.owntv.core.sports.SportsCatalog
 import tv.own.owntv.core.sports.SportsConfig
 import tv.own.owntv.core.sports.SportsRefreshPolicy
+import tv.own.owntv.core.sports.model.League
+import tv.own.owntv.core.sports.model.Sport
+import tv.own.owntv.features.settings.SettingHelp
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.features.settings.StageSearchFieldRow
 import tv.own.owntv.features.settings.StageSettingsHeading
-import tv.own.owntv.features.settings.StageSettingsNote
+import tv.own.owntv.features.settings.page.SettingsChoiceRow
+import tv.own.owntv.features.settings.page.SettingsFact
+import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.features.settings.settingHelp
 import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
 
 /** The pages of Settings → Sports: the main page and the ones its rows open. */
 private enum class SportsSettingsPage { MAIN, LEAGUES, TEAMS, ALERTS, LANGUAGES, COUNTRIES, PLAYLISTS, REMEMBERED, ABOUT }
@@ -52,7 +50,7 @@ private val COUNTRIES = listOf("DE", "AT", "CH", "UK", "US", "FR", "BE", "ES", "
 
 /**
  * Settings → Sports, drawn as every Settings page is, with its sub-pages: Sports
- * and leagues (two panes: sports, then the chosen sport's leagues), My teams (search + suggested), Goal
+ * and leagues (the sports, and behind each its leagues), My teams (search + suggested), Goal
  * alerts (the TV's in-player toast only), languages, countries, playlists, Remembered channels and About
  * sports data. Every value is the profile's; backups carry it.
  */
@@ -67,34 +65,36 @@ fun SportsSettingsScreen(
     val c by vm.config.collectAsStateWithLifecycle()
     val shown by vm.shownInMenu.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf(SportsSettingsPage.MAIN) }
-    val title = stringResource(R.string.sports_title)
-    val settings = stringResource(R.string.common_nav_settings)
-    val main = { page = SportsSettingsPage.MAIN }
-    // Each page opens with focus on its first row, as every Settings page does (not left on the rail).
-    val rowsFocus = remember(page) { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(page) {
+    /** The sport whose leagues are open. */
+    var sport by rememberSaveable { mutableStateOf<Sport?>(null) }
+    /** The page, and the sport, that Back came from: the focus goes to its row. */
+    var from by remember { mutableStateOf<Any?>(null) }
+    val fromFocus = remember(page, sport) { FocusRequester() }
+    val main = { from = page; page = SportsSettingsPage.MAIN }
+    // Each page opens with focus on its first row, or on the row that Back came from.
+    val rowsFocus = remember(page, sport) { FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(page, sport) {
         for (attempt in 0 until 10) {
             androidx.compose.runtime.withFrameNanos { }
+            if (from != null && runCatching { fromFocus.requestFocus() }.getOrDefault(false)) break
             if (runCatching { rowsFocus.requestFocus() }.getOrDefault(false)) break
         }
     }
     when (page) {
         SportsSettingsPage.MAIN -> StageFullPage(
-            parents = emptyList(), title = title,
-            count = pluralStringResource(R.plurals.settings_setting_count, MAIN_ROWS, MAIN_ROWS),
+            parents = emptyList(), title = stringResource(R.string.sports_title), count = "",
             onBack = onBack, modifier = modifier, rowsFocus = rowsFocus,
-        ) { MainRows(vm, c, shown) { page = it } }
+        ) { MainRows(vm, c, shown, { if (it == from) Modifier.focusRequester(fromFocus) else Modifier }) { from = null; page = it } }
         SportsSettingsPage.LEAGUES -> StageFullPage(
-            parents = listOf(settings, title),
-            title = stringResource(page.titleRes),
-            count = "",
-            onBack = main, modifier = modifier, rowsFocus = rowsFocus,
-            list = { pos -> LeaguePicker(vm, c, rowsFocus, pos) },
-        )
+            parents = emptyList(), title = sport?.let { sportLabel(it) } ?: stringResource(page.titleRes), count = "",
+            onBack = { if (sport == null) main() else { from = sport; sport = null } }, modifier = modifier, rowsFocus = rowsFocus,
+        ) {
+            val open = sport
+            if (open == null) SportRows(vm, c, { if (it == from) Modifier.focusRequester(fromFocus) else Modifier }) { from = null; sport = it }
+            else LeagueRows(vm, c, open)
+        }
         else -> StageFullPage(
-            parents = listOf(settings, title),
-            title = stringResource(page.titleRes),
-            count = "",
+            parents = emptyList(), title = stringResource(page.titleRes), count = "",
             onBack = main, modifier = modifier, rowsFocus = rowsFocus,
         ) {
             when (page) {
@@ -108,7 +108,7 @@ fun SportsSettingsScreen(
                 }
                 SportsSettingsPage.PLAYLISTS -> PlaylistRows(vm, c)
                 SportsSettingsPage.REMEMBERED -> RememberedRows(vm, c)
-                SportsSettingsPage.ABOUT -> StageSettingsNote(stringResource(R.string.sports_about_summary), stringResource(R.string.sports_live_refresh_description))
+                SportsSettingsPage.ABOUT -> SettingsFact(OwnTVIcon.INFO, stringResource(R.string.sports_about), stringResource(R.string.sports_about_summary), stringResource(R.string.sports_live_refresh_description))
                 SportsSettingsPage.MAIN, SportsSettingsPage.LEAGUES -> Unit
             }
         }
@@ -127,22 +127,15 @@ private val SportsSettingsPage.titleRes: Int get() = when (this) {
     SportsSettingsPage.ABOUT -> R.string.sports_about
 }
 
-/** One row with its panel text, as every Settings page builds them. */
+/** One row with its explanation, as every Settings page builds them. */
 @Composable
-private fun Row(icon: OwnTVIcon, title: String, desc: String?, value: SettingValue?, onStep: ((Int) -> Unit)? = null, onClick: () -> Unit) {
-    val choices = (value as? SettingValue.Segmented)?.options.orEmpty()
-    StageSettingRow(
-        icon = icon, title = title, desc = desc, value = value, onClick = onClick, onStep = onStep,
-        help = settingHelp(null, title, desc, value, choices = choices, pinnable = false),
-    )
+private fun Row(icon: OwnTVIcon, title: String, desc: String?, value: SettingValue?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    StageSettingRow(icon = icon, title = title, desc = desc, value = value, onClick = onClick, modifier = modifier, help = settingHelp(null, title, desc, value, pinnable = false))
 }
-
-/** Rows on the main page (the "N settings" beside its title): 5 + 6 + 3 + 2 + 5. */
-private const val MAIN_ROWS = 21
 
 /** The main page: What to show · Watching · While watching · Channels · Data. */
 @Composable
-private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolean, open: (SportsSettingsPage) -> Unit) {
+private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolean, at: (SportsSettingsPage) -> Modifier, open: (SportsSettingsPage) -> Unit) {
     val sep = stringResource(R.string.content_epg_bits_separator)
     val leagues = c.leagues
     val sports = SportsCatalog.sports.filter { s -> leagues.any { SportsCatalog.league(it)?.sport == s } }
@@ -153,12 +146,13 @@ private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolea
         OwnTVIcon.LAYERS, stringResource(R.string.sports_leagues),
         (sports.take(4).map { sportLabel(it) } + pluralStringResource(R.plurals.sports_league_count, leagues.size, leagues.size)).joinToString(sep),
         SettingValue.Opens(stringResource(R.string.common_edit)),
+        at(SportsSettingsPage.LEAGUES),
     ) { open(SportsSettingsPage.LEAGUES) }
     val buttons = listOf(stringResource(R.string.sports_sport_buttons_mine), stringResource(R.string.sports_sport_buttons_all))
-    val toggleAll: (Int) -> Unit = { vm.update { s -> s.copy(allSports = !s.allSports) } }
-    Row(OwnTVIcon.TILES, stringResource(R.string.sports_sport_buttons), stringResource(R.string.sports_sport_buttons_description),
-        SettingValue.Segmented(buttons, if (c.allSports) 1 else 0), onStep = toggleAll) { toggleAll(1) }
-    Row(OwnTVIcon.STAR, stringResource(R.string.sports_my_teams), c.teams.joinToString(", ") { it.name }.ifBlank { null }, SettingValue.Opens(c.teams.size.toString())) { open(SportsSettingsPage.TEAMS) }
+    SettingsChoiceRow(OwnTVIcon.TILES, stringResource(R.string.sports_sport_buttons), stringResource(R.string.sports_sport_buttons_description), buttons, if (c.allSports) 1 else 0) { at ->
+        vm.update { it.copy(allSports = at == 1) }
+    }
+    Row(OwnTVIcon.STAR, stringResource(R.string.sports_my_teams), c.teams.joinToString(", ") { it.name }.ifBlank { null }, SettingValue.Opens(c.teams.size.toString()), at(SportsSettingsPage.TEAMS)) { open(SportsSettingsPage.TEAMS) }
     Row(OwnTVIcon.EYE_OFF, stringResource(R.string.sports_spoiler_free), stringResource(R.string.sports_spoiler_free_description), SettingValue.Switch(c.spoilerFree)) {
         vm.update { it.copy(spoilerFree = !it.spoilerFree) }
     }
@@ -166,18 +160,18 @@ private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolea
     StageSettingsHeading(stringResource(R.string.sports_settings_watching), 6)
     val langs = c.preferredLanguages(vm.appLanguage).map { languageName(it) }
     Row(OwnTVIcon.LANGUAGE, stringResource(R.string.sports_languages), stringResource(R.string.sports_languages_description),
-        SettingValue.Opens(langs.joinToString(", ").ifBlank { stringResource(R.string.sports_any) })) { open(SportsSettingsPage.LANGUAGES) }
+        SettingValue.Opens(langs.joinToString(", ").ifBlank { stringResource(R.string.sports_any) }), at(SportsSettingsPage.LANGUAGES)) { open(SportsSettingsPage.LANGUAGES) }
     Row(OwnTVIcon.NETWORK, stringResource(R.string.sports_countries), stringResource(R.string.sports_countries_description),
-        SettingValue.Opens(c.countries.joinToString(", ").ifBlank { stringResource(R.string.sports_any) })) { open(SportsSettingsPage.COUNTRIES) }
+        SettingValue.Opens(c.countries.joinToString(", ").ifBlank { stringResource(R.string.sports_any) }), at(SportsSettingsPage.COUNTRIES)) { open(SportsSettingsPage.COUNTRIES) }
     val qualities = MinQuality.entries.map { qualityLabel(it) }
-    val stepQuality: (Int) -> Unit = { d -> vm.update { s -> s.copy(minQuality = MinQuality.entries[(s.minQuality.ordinal + d).mod(MinQuality.entries.size)]) } }
-    Row(OwnTVIcon.VIDEO, stringResource(R.string.settings_vp_cat_picture), stringResource(R.string.sports_picture_description),
-        SettingValue.Choice(qualities[c.minQuality.ordinal]), onStep = stepQuality) { stepQuality(1) }
+    SettingsChoiceRow(OwnTVIcon.VIDEO, stringResource(R.string.settings_vp_cat_picture), stringResource(R.string.sports_picture_description), qualities, c.minQuality.ordinal) { at ->
+        vm.update { it.copy(minQuality = MinQuality.entries[at]) }
+    }
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     // Only this device's playlists count: ids restored from another device name nothing here (core WatchFilter.from).
     val chosenLists = playlists.filter { it.first in c.sourceIds }
     Row(OwnTVIcon.PLAYLIST, stringResource(R.string.settings_sort_playlist), null,
-        SettingValue.Opens(if (chosenLists.isEmpty()) stringResource(R.string.sports_all_playlists) else chosenLists.joinToString(", ") { it.second })) { open(SportsSettingsPage.PLAYLISTS) }
+        SettingValue.Opens(if (chosenLists.isEmpty()) stringResource(R.string.sports_all_playlists) else chosenLists.joinToString(", ") { it.second }), at(SportsSettingsPage.PLAYLISTS)) { open(SportsSettingsPage.PLAYLISTS) }
     Row(OwnTVIcon.EPG, stringResource(R.string.sports_only_confirmed), stringResource(R.string.sports_only_confirmed_description), SettingValue.Switch(c.onlyConfirmed)) {
         vm.update { it.copy(onlyConfirmed = !it.onlyConfirmed) }
     }
@@ -189,11 +183,10 @@ private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolea
     Row(OwnTVIcon.LIVE_TV, stringResource(R.string.sports_score_info_bar), stringResource(R.string.sports_score_info_bar_description), SettingValue.Switch(c.scoreInInfoBar)) {
         vm.update { it.copy(scoreInInfoBar = !it.scoreInInfoBar) }
     }
-    Row(OwnTVIcon.BELL, stringResource(R.string.sports_channel_goal_alerts), stringResource(R.string.sports_goal_alerts_description), SettingValue.Opens(alertsSummary(c))) { open(SportsSettingsPage.ALERTS) }
+    Row(OwnTVIcon.BELL, stringResource(R.string.sports_channel_goal_alerts), stringResource(R.string.sports_goal_alerts_description), SettingValue.Opens(alertsSummary(c)), at(SportsSettingsPage.ALERTS)) { open(SportsSettingsPage.ALERTS) }
     val leads = SportsConfig.REMINDER_LEAD_CHOICES
-    val stepLead: (Int) -> Unit = { d -> vm.update { s -> s.copy(reminderLeadMinutes = leads[(leads.indexOf(s.reminderLeadMinutes).coerceAtLeast(0) + d).mod(leads.size)]) } }
-    Row(OwnTVIcon.CLOCK, stringResource(R.string.sports_channel_match_reminders), stringResource(R.string.sports_match_reminders_description),
-        SettingValue.Stepper(pluralStringResource(R.plurals.recording_minutes, c.reminderLeadMinutes, c.reminderLeadMinutes)), onStep = stepLead) { stepLead(1) }
+    SettingsChoiceRow(OwnTVIcon.CLOCK, stringResource(R.string.sports_channel_match_reminders), stringResource(R.string.sports_match_reminders_description),
+        leads.map { pluralStringResource(R.plurals.recording_minutes, it, it) }, leads.indexOf(c.reminderLeadMinutes)) { at -> vm.update { it.copy(reminderLeadMinutes = leads[at]) } }
 
     StageSettingsHeading(stringResource(R.string.content_channel_overlay_title), 2)
     val first = c.rememberedChannels.entries.firstOrNull()
@@ -202,31 +195,28 @@ private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolea
         if (c.rememberedChannels.size == 1) stringResource(R.string.sports_remembered_one, name, ch.name)
         else pluralStringResource(R.plurals.sports_remembered_summary, c.rememberedChannels.size - 1, name, ch.name, c.rememberedChannels.size - 1)
     }
-    Row(OwnTVIcon.PLAYLIST, stringResource(R.string.sports_remembered_channels), rememberedLine, SettingValue.Opens(c.rememberedChannels.size.toString())) { open(SportsSettingsPage.REMEMBERED) }
+    Row(OwnTVIcon.PLAYLIST, stringResource(R.string.sports_remembered_channels), rememberedLine, SettingValue.Opens(c.rememberedChannels.size.toString()), at(SportsSettingsPage.REMEMBERED)) { open(SportsSettingsPage.REMEMBERED) }
     Row(OwnTVIcon.EPG, stringResource(R.string.sports_show_likely), stringResource(R.string.sports_show_likely_description), SettingValue.Switch(c.showLikely)) {
         vm.update { it.copy(showLikely = !it.showLikely) }
     }
 
     StageSettingsHeading(stringResource(R.string.sports_settings_data), 5)
     val modes = AutoRebuild.entries
-    val stepMode: (Int) -> Unit = { d -> vm.update { s -> s.copy(autoRebuild = modes[(s.autoRebuild.ordinal + d).mod(modes.size)]) } }
-    Row(OwnTVIcon.HISTORY, stringResource(R.string.sports_auto_rebuild), stringResource(R.string.sports_auto_rebuild_description),
-        SettingValue.Stepper(rebuildLabel(c.autoRebuild)), onStep = stepMode) { stepMode(1) }
+    SettingsChoiceRow(OwnTVIcon.HISTORY, stringResource(R.string.sports_auto_rebuild), stringResource(R.string.sports_auto_rebuild_description),
+        modes.map { rebuildLabel(it) }, c.autoRebuild.ordinal) { at -> vm.update { it.copy(autoRebuild = modes[at]) } }
     val days = SportsConfig.CALENDAR_REFRESH_CHOICES
-    val stepDays: (Int) -> Unit = { d -> vm.update { s -> s.copy(calendarRefreshDays = days[(days.indexOf(s.calendarRefreshDays).coerceAtLeast(0) + d).mod(days.size)]) } }
-    Row(OwnTVIcon.CALENDAR, stringResource(R.string.sports_calendar_refresh), stringResource(R.string.sports_calendar_refresh_description),
-        SettingValue.Stepper(pluralStringResource(R.plurals.sports_calendar_refresh_days, c.calendarRefreshDays, c.calendarRefreshDays)), onStep = stepDays) { stepDays(1) }
+    SettingsChoiceRow(OwnTVIcon.CALENDAR, stringResource(R.string.sports_calendar_refresh), stringResource(R.string.sports_calendar_refresh_description),
+        days.map { pluralStringResource(R.plurals.sports_calendar_refresh_days, it, it) }, days.indexOf(c.calendarRefreshDays)) { at -> vm.update { it.copy(calendarRefreshDays = days[at]) } }
     val refresh = SportsRefreshPolicy.LIVE_SECONDS_CHOICES
-    val stepRefresh: (Int) -> Unit = { d -> vm.update { s -> s.copy(liveRefreshSeconds = refresh[(refresh.indexOf(s.liveRefreshSeconds).coerceAtLeast(0) + d).mod(refresh.size)]) } }
-    Row(OwnTVIcon.LIVE_TV, stringResource(R.string.sports_live_refresh), stringResource(R.string.sports_live_refresh_description),
-        SettingValue.Stepper(pluralStringResource(R.plurals.settings_nav_hide_after_seconds, c.liveRefreshSeconds, c.liveRefreshSeconds)), onStep = stepRefresh) { stepRefresh(1) }
+    SettingsChoiceRow(OwnTVIcon.LIVE_TV, stringResource(R.string.sports_live_refresh), stringResource(R.string.sports_live_refresh_description),
+        refresh.map { pluralStringResource(R.plurals.settings_nav_hide_after_seconds, it, it) }, refresh.indexOf(c.liveRefreshSeconds)) { at -> vm.update { it.copy(liveRefreshSeconds = refresh[at]) } }
     val rebuilding by vm.rebuilding.collectAsStateWithLifecycle()
     val rebuiltAt by vm.rebuiltAt.collectAsStateWithLifecycle()
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val last = rebuiltAt?.let { at -> (dayOf(at, locale) ?: stringResource(R.string.content_epg_today)) + sep + timeText(at) }
     Row(OwnTVIcon.REFRESH, stringResource(R.string.sports_refresh_data_now),
         if (rebuilding) stringResource(R.string.sports_rebuilding) else last?.let { stringResource(R.string.sports_last_updated, it) }, null) { if (!rebuilding) vm.rebuild() }
-    Row(OwnTVIcon.INFO, stringResource(R.string.sports_about), stringResource(R.string.sports_about_summary), SettingValue.Opens(null)) { open(SportsSettingsPage.ABOUT) }
+    Row(OwnTVIcon.INFO, stringResource(R.string.sports_about), stringResource(R.string.sports_about_summary), SettingValue.Opens(null), at(SportsSettingsPage.ABOUT)) { open(SportsSettingsPage.ABOUT) }
 }
 
 /** "My teams", "Followed leagues", both, or Off — what Goal alerts covers on this profile. */
@@ -251,108 +241,82 @@ private fun rebuildLabel(mode: AutoRebuild): String = when (mode) {
 /** One reorderable list in Sports and leagues: the sports, or one sport's chosen leagues. */
 private class MoveList(val title: String, val keys: List<String>, val names: List<String>, val start: Int, val commit: (List<String>) -> Unit)
 
-/**
- * Sports and leagues, two panes: the sports on the left, each with how many of its leagues are
- * chosen; the focused sport's leagues on the right, each a switch, the chosen ones first in the user's
- * order. OK or ▶ on a sport moves into its leagues. Hold OK on a sport or a chosen league opens the
- * Move window ([MovePopup]).
- * That order is the hub's and Home's.
- */
+private fun leagueName(l: League, cricket: String) = if (l.key == "cricket/all") cricket else l.name
+
+/** The sports, each with how many of its leagues are chosen. Holding OK moves one; that order is the hub's and Home's. */
 @Composable
-private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus: androidx.compose.ui.focus.FocusRequester, modifier: Modifier) {
+private fun SportRows(vm: SportsSettingsViewModel, c: SportsConfig, at: (Sport) -> Modifier, open: (Sport) -> Unit) {
     val sports = c.orderSports(SportsCatalog.sports)
-    var selected by rememberSaveable { mutableStateOf(sports.first()) }
-    val leaguesFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    // The leagues pane is ordered once per sport (and after a Move), not on every switch: a league that
-    // jumped to the top when switched on took the focus with it.
-    var orderVersion by remember { mutableIntStateOf(0) }
-    // A saved Move re-orders the pane once the new order has reached the settings (the save is async).
-    var reorderPending by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(c.leagues) { if (reorderPending) { reorderPending = false; orderVersion++ } }
-    val sportFocus = remember { SportsCatalog.sports.associateWith { androidx.compose.ui.focus.FocusRequester() } }
-    // Hold OK opens the Move overlay below straight away (no menu in between).
-    var moving by remember { mutableStateOf<MoveList?>(null) }
+    val names = sports.map { sportLabel(it) }
     val warning = stringResource(R.string.sports_load_time_warning)
-    val holdOk = stringResource(R.string.content_key_hold_ok)
-    val move = stringResource(R.string.content_move)
-    val back = stringResource(R.string.common_back) to stringResource(R.string.common_nav_settings)
-    val sportNames = sports.map { sportLabel(it) }
-    val cricketName = stringResource(R.string.sports_sport_cricket)
-    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    fun startMove(list: MoveList) { moving = list }
-    fun leagueName(l: tv.own.owntv.core.sports.model.League) = if (l.key == "cricket/all") cricketName else l.name
-    androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.mpx)) {
-        androidx.compose.foundation.layout.Column(
-            Modifier.width(380.mpx).fillMaxHeight().focusRequester(rowsFocus).focusGroup()
-                .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
-        ) {
-            sports.forEachIndexed { i, s ->
-                androidx.compose.runtime.key(s) {
-                    val chosen = SportsCatalog.leaguesOf(s).count { it.key in c.leagues }
-                    val label = sportNames[i]
-                    val value = SettingValue.Opens(chosen.takeIf { it > 0 }?.toString())
-                    val help = settingHelp(null, label, warning, value, pinnable = false).let { h ->
-                        h.copy(hints = listOf(stringResource(R.string.common_ok) to stringResource(R.string.settings_key_open), holdOk to move, back))
-                    }
-                    StageSettingRow(
-                        icon = OwnTVIcon.SPORTS, title = label, desc = null, value = value,
-                        onClick = { runCatching { leaguesFocus.requestFocus() } },
-                        onLongClick = {
-                            startMove(MoveList(label, sports.map { it.name }, sportNames, i) { keys ->
-                                vm.setSportOrder(keys.mapNotNull { k -> tv.own.owntv.core.sports.model.Sport.entries.firstOrNull { it.name == k } })
-                            })
-                        },
-                        help = help,
-                        modifier = Modifier.focusRequester(sportFocus.getValue(s)).onFocusChanged { if (it.isFocused) selected = s },
-                    )
-                }
-            }
-        }
-        androidx.compose.foundation.layout.Column(
-            // ◀ from a league returns to the sport it belongs to, not the nearest row (which would switch this pane).
-            Modifier.weight(1f).fillMaxHeight().focusRequester(leaguesFocus)
-                .onPreviewKeyEvent { e ->
-                    val left = e.key == androidx.compose.ui.input.key.Key.DirectionLeft
-                    if (left && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) runCatching { sportFocus.getValue(selected).requestFocus() }
-                    left
-                }
-                .focusGroup()
-                .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
-        ) {
-            // The chosen leagues first, in the user's order, then the rest in catalogue order.
-            val all = SportsCatalog.leaguesOf(selected)
-            val chosenHere = c.leagues.mapNotNull { k -> all.firstOrNull { it.key == k } }
-            val ordered = remember(selected, orderVersion) { chosenHere + all.filter { it !in chosenHere } }
-            ordered.forEach { l ->
-                androidx.compose.runtime.key(l.key) {
-                    val name = leagueName(l)
-                    val on = l.key in c.leagues
-                    val value = SettingValue.Switch(on)
-                    val help = settingHelp(null, name, l.country, value, pinnable = false).let { h ->
-                        if (on) h.copy(hints = h.hints.dropLast(1) + (holdOk to move) + back) else h
-                    }
-                    StageSettingRow(
-                        icon = OwnTVIcon.SPORTS, title = name, desc = l.country, value = value,
-                        onClick = { vm.toggleLeague(l.key) },
-                        // Only a chosen league has a place in the order, and only with another one to swap with.
-                        // Never null: switching between a plain and a long-click handler drops the focus.
-                        onLongClick = {
-                            if (on && chosenHere.size > 1) {
-                                startMove(MoveList(name, chosenHere.map { it.key }, chosenHere.map { leagueName(it) }, chosenHere.indexOf(l)) { keys ->
-                                    vm.setLeagueOrder(keys)
-                                })
-                            }
-                        },
-                        help = help,
-                    )
-                }
-            }
+    var moving by remember { mutableStateOf<MoveList?>(null) }
+    val held = remember { FocusRequester() }
+    var heldSport by remember { mutableStateOf<Sport?>(null) }
+    AfterMove(moving != null, held)
+    sports.forEachIndexed { i, s ->
+        key(s) {
+            val chosen = SportsCatalog.leaguesOf(s).count { it.key in c.leagues }
+            SettingsInnerRow(
+                OwnTVIcon.SPORTS, names[i], null, SettingValue.Opens(if (chosen > 0) pluralStringResource(R.plurals.sports_league_count, chosen, chosen) else null),
+                { open(s) }, at(s).then(if (s == heldSport) Modifier.focusRequester(held) else Modifier), SettingHelp(names[i], warning),
+                onHold = {
+                    heldSport = s
+                    moving = MoveList(names[i], sports.map { it.name }, names, i) { keys -> vm.setSportOrder(keys.mapNotNull { k -> Sport.entries.firstOrNull { it.name == k } }) }
+                },
+                holdHint = R.string.content_move,
+            )
         }
     }
+    moving?.let { list -> MovePopup(list, stringResource(R.string.content_move), onDone = { moving = null }, onCancel = { moving = null }) }
+}
 
-    moving?.let { list -> MovePopup(list, move, onDone = { moving = null; reorderPending = true }, onCancel = { moving = null }) }
+/** One sport's leagues, each a switch, the chosen ones first in the user's order. Holding OK moves a chosen one. */
+@Composable
+private fun LeagueRows(vm: SportsSettingsViewModel, c: SportsConfig, sport: Sport) {
+    // Ordered once (and after a move), not on every switch: a league that jumped to the top when switched on took the focus with it.
+    var version by remember { mutableIntStateOf(0) }
+    // A saved move orders the page again once the new order has reached the settings (the save is async).
+    var pending by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(c.leagues) { if (pending) { pending = false; version++ } }
+    var moving by remember { mutableStateOf<MoveList?>(null) }
+    val held = remember { FocusRequester() }
+    var heldKey by remember { mutableStateOf<String?>(null) }
+    AfterMove(moving != null, held)
+    val cricket = stringResource(R.string.sports_sport_cricket)
+    val all = SportsCatalog.leaguesOf(sport)
+    val chosen = c.leagues.mapNotNull { k -> all.firstOrNull { it.key == k } }
+    val ordered = remember(sport, version) { chosen + all.filter { it !in chosen } }
+    ordered.forEach { l ->
+        key(l.key) {
+            val name = leagueName(l, cricket)
+            val on = l.key in c.leagues
+            // Only a chosen league has a place in the order, and only with another one to change places with.
+            val movable = on && chosen.size > 1
+            SettingsInnerRow(
+                OwnTVIcon.SPORTS, name, null, SettingValue.Switch(on), { vm.toggleLeague(l.key) },
+                if (l.key == heldKey) Modifier.focusRequester(held) else Modifier, SettingHelp(name, l.country.orEmpty()),
+                onHold = if (!movable) null else ({
+                    heldKey = l.key
+                    moving = MoveList(name, chosen.map { it.key }, chosen.map { leagueName(it, cricket) }, chosen.indexOf(l)) { keys -> vm.setLeagueOrder(keys) }
+                }),
+                holdHint = R.string.content_move,
+            )
+        }
+    }
+    moving?.let { list -> MovePopup(list, stringResource(R.string.content_move), onDone = { moving = null; pending = true }, onCancel = { moving = null }) }
+}
+
+/** The move window closed: the focus goes back to the row that was held. */
+@Composable
+private fun AfterMove(moving: Boolean, held: FocusRequester) {
+    var was by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(moving) {
+        if (!moving && was) {
+            androidx.compose.runtime.withFrameNanos { }
+            runCatching { held.requestFocus() }
+        }
+        was = moving
+    }
 }
 
 /** One item of [list] being moved; only OK writes the new order. */
@@ -405,18 +369,14 @@ private fun TeamRows(vm: SportsSettingsViewModel, c: SportsConfig, onOpenTeam: (
     }
     if (c.teams.isNotEmpty()) {
         StageSettingsHeading(stringResource(R.string.sports_my_teams), c.teams.size)
-        val holdOk = stringResource(R.string.content_key_hold_ok)
-        val unfollow = stringResource(R.string.sports_hint_follow_unfollow)
-        val pageHint = stringResource(R.string.common_ok) to stringResource(R.string.sports_team_page)
         c.teams.forEach { t ->
             // A team with a page: OK opens it, Hold OK stops following. Athletes have none: OK stops following.
             if (hasTeamPages(t.sport)) {
                 val value = SettingValue.Opens(stringResource(R.string.sports_team_page))
-                StageSettingRow(
-                    icon = OwnTVIcon.STAR, title = t.name, desc = (t.leagueName ?: sportLabel(t.sport)), value = value,
-                    onClick = { onOpenTeam(t) },
-                    onLongClick = { vm.toggleTeam(t) },
-                    help = settingHelp(null, t.name, (t.leagueName ?: sportLabel(t.sport)), value, pinnable = false).copy(hints = listOf(pageHint, holdOk to unfollow)),
+                SettingsInnerRow(
+                    OwnTVIcon.STAR, t.name, t.leagueName ?: sportLabel(t.sport), SettingValue.Opens(null), { onOpenTeam(t) },
+                    help = SettingHelp(t.name, stringResource(R.string.sports_team_page)),
+                    onHold = { vm.toggleTeam(t) }, holdHint = R.string.sports_hint_follow_unfollow,
                 )
             } else {
                 Row(OwnTVIcon.STAR, t.name, (t.leagueName ?: sportLabel(t.sport)), SettingValue.Switch(true)) { vm.toggleTeam(t) }
@@ -462,7 +422,7 @@ private fun CodeRows(codes: List<String>, chosen: Set<String>, label: @Composabl
 @Composable
 private fun RememberedRows(vm: SportsSettingsViewModel, c: SportsConfig) {
     if (c.rememberedChannels.isEmpty()) {
-        StageSettingsNote(stringResource(R.string.sports_remembered_channels), null)
+        SettingsFact(OwnTVIcon.PLAYLIST, stringResource(R.string.sports_remembered_channels), 0.toString())
         return
     }
     c.rememberedChannels.forEach { (key, ch) ->

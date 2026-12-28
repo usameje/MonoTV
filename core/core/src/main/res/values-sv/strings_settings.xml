@@ -1209,7 +1209,7 @@
     <string name="more_pane_last_backup">Senaste säkerhetskopian</string>
     <string name="more_pane_encrypted">Krypterad</string>
     <string name="more_group_your_things">Dina saker</string>
-    <string name="more_group_keep_safe">Håll det säkert</string>
+    <string name="more_group_keep_safe">Säkerhetskopiering och synkronisering</string>
     <string name="more_profile_switch">Byt</string>
     <string name="more_fav_movies_series">Filmer och serier</string>
     <string name="more_fav_empty_title">Inga favoriter än</string>

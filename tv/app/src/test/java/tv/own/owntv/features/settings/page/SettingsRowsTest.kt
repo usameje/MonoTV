@@ -21,7 +21,9 @@ class SettingsRowsTest {
         "frame_rate", "prefer_sdr", "max_quality", "surround", "audio_delay", "external_player", "clear_choices",
         "proxy", "dns", "tmdb_key", "error_log", "detailed_log",
         // From the old More page.
-        "playlist_in_use", "backup", "local_sync", "about", "developer",
+        "playlist_in_use", "backup", "local_sync", "developer",
+        // About, a place of its own in the menu.
+        "about_app", "about_update", "about_languages", "about_data", "about_sent", "about_code",
     )
 
     @Test
@@ -61,10 +63,10 @@ class SettingsRowsTest {
     /** Locked, the page has only the rows that never asked for the PIN, and nothing else of it is made. */
     @Test
     fun `a locked page shows no setting`() {
-        assertEquals(setOf(SettingsSub.ERROR_LOG, SettingsSub.ABOUT), OPEN_SUBS)
+        assertEquals(setOf(SettingsSub.ERROR_LOG), OPEN_SUBS)
         val locked = sources.getValue("SettingsOpen.kt").substringAfter("fun lockedCards(").substringBefore("\n}\n")
         assertEquals(
-            setOf("unlockRow", "avatarRow", "aboutRow", "playlistInUseRow", "errorLogRow"),
+            setOf("unlockRow", "avatarRow", "aboutCards", "playlistInUseRow", "errorLogRow"),
             Regex("""(\w+(?:Rows?|Cards))\(env""").findAll(locked).map { it.groupValues[1] }.toSet(),
         )
         val home = sources.getValue("SettingsHome.kt")

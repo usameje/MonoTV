@@ -3,6 +3,7 @@ package tv.own.owntv.features.settings
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
@@ -16,12 +17,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.ui.components.DayStepperDialog
@@ -58,23 +59,13 @@ internal fun EpgSourceForm(
     val dialogFocus = rememberDialogFocusRestore(showPlaylistPicker || showAutoRefreshPicker, scrollState)
     val autoRefreshRowFocus = remember { FocusRequester() }
     val fillFocus = remember { FocusRequester() }
-    val submitFocus = remember { FocusRequester() }
 
-    // The fields as rows, Add & sync in the panel (▶ from any row).
+    // The fields as rows, Add & sync under them.
     val parent = stringResource(R.string.settings_epg_sources_title)
     val ok = stringResource(R.string.common_ok)
     val back = stringResource(R.string.common_back)
     val fieldHelp = stringResource(R.string.settings_form_field_help)
     val submitLabel = stringResource(if (initial == null) R.string.settings_epg_sources_add_sync else R.string.settings_epg_sources_save_sync)
-    val submitButton: @Composable () -> Unit = {
-        if (url.isNotBlank()) {
-            StageActionColumn(listOf(StageAction(OwnTVIcon.DOWNLOADS, submitLabel, { onSave(name, url, ua, autoRefresh, useLogos) })), back = null, first = submitFocus)
-        }
-    }
-    val toSubmit = Modifier.focusProperties { right = submitFocus }
-    // ▶ reaches the panel's button from any row; said in the keys while the button is there.
-    val submitHint = if (url.isNotBlank()) "▶" to submitLabel else null
-    fun keys(vararg k: Pair<String, String>) = listOfNotNull(*k.dropLast(1).toTypedArray(), submitHint, k.last())
     StageFullPage(
         parents = listOf(parent),
         title = stringResource(if (initial == null) R.string.content_epg_add else R.string.settings_epg_sources_edit),
@@ -83,20 +74,19 @@ internal fun EpgSourceForm(
         modifier = modifier,
         scroll = scrollState,
         rowsFocus = firstFocus,
-        settingsRoot = false,
     ) {
         val nameLabel = stringResource(R.string.settings_epg_sources_name)
         StageFieldRow(
             OwnTVIcon.PENCIL, nameLabel, name, { name = it },
-            help = SettingHelp(nameLabel, stringResource(R.string.settings_help_epg_name) + " " + fieldHelp, extra = submitButton),
-            placeholder = stringResource(R.string.settings_epg_sources_name_hint), backLabel = parent, submitHint = submitHint, modifier = toSubmit,
+            help = SettingHelp(nameLabel, stringResource(R.string.settings_help_epg_name) + " " + fieldHelp),
+            placeholder = stringResource(R.string.settings_epg_sources_name_hint), backLabel = parent,
         )
         val urlLabel = stringResource(R.string.settings_epg_sources_url)
         StageFieldRow(
             OwnTVIcon.PENCIL, urlLabel, url, { url = it },
-            help = SettingHelp(urlLabel, fieldHelp, extra = submitButton),
+            help = SettingHelp(urlLabel, fieldHelp),
             placeholder = stringResource(R.string.settings_epg_sources_url_hint), keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
-            backLabel = parent, submitHint = submitHint, modifier = toSubmit,
+            backLabel = parent,
         )
         val fillTitle = stringResource(R.string.settings_epg_sources_fill_playlist)
         val fillLine = stringResource(R.string.settings_line_fill_from_playlist)
@@ -106,14 +96,14 @@ internal fun EpgSourceForm(
             desc = fillLine,
             value = SettingValue.Opens(null),
             onClick = { dialogFocus.value = fillFocus; showPlaylistPicker = true },
-            modifier = Modifier.focusRequester(fillFocus).then(toSubmit),
-            help = SettingHelp(fillTitle, fillLine, hints = keys(ok to stringResource(R.string.settings_key_open), back to parent), extra = submitButton),
+            modifier = Modifier.focusRequester(fillFocus),
+            help = SettingHelp(fillTitle, fillLine, hints = listOf(ok to stringResource(R.string.settings_key_open), back to parent)),
         )
         val uaLabel = stringResource(R.string.settings_epg_sources_user_agent)
         StageFieldRow(
             OwnTVIcon.PENCIL, uaLabel, ua, { ua = it },
-            help = SettingHelp(uaLabel, fieldHelp, extra = submitButton),
-            placeholder = stringResource(R.string.settings_epg_sources_user_agent_hint), backLabel = parent, submitHint = submitHint, modifier = toSubmit,
+            help = SettingHelp(uaLabel, fieldHelp),
+            placeholder = stringResource(R.string.settings_epg_sources_user_agent_hint), backLabel = parent,
         )
         val refreshTitle = stringResource(R.string.settings_epg_sources_auto_refresh_title)
         StageSettingRow(
@@ -122,10 +112,10 @@ internal fun EpgSourceForm(
             desc = stringResource(R.string.settings_line_epg_auto_refresh),
             value = SettingValue.Choice(epgRefreshLabel(autoRefresh)),
             onClick = { dialogFocus.value = autoRefreshRowFocus; showAutoRefreshPicker = true },
-            modifier = Modifier.focusRequester(autoRefreshRowFocus).then(toSubmit),
+            modifier = Modifier.focusRequester(autoRefreshRowFocus),
             help = SettingHelp(
                 refreshTitle, stringResource(R.string.settings_epg_sources_auto_refresh_description),
-                hints = keys(ok to stringResource(R.string.settings_key_change), back to parent), extra = submitButton,
+                hints = listOf(ok to stringResource(R.string.settings_key_change), back to parent),
             ),
         )
         // Per-feed logo override: this guide's <icon src> replaces the playlist's channel logos.
@@ -136,12 +126,13 @@ internal fun EpgSourceForm(
             desc = stringResource(R.string.settings_line_epg_logos),
             value = SettingValue.Switch(useLogos),
             onClick = { useLogos = !useLogos },
-            modifier = toSubmit,
             help = SettingHelp(
                 logosTitle, stringResource(R.string.settings_epg_sources_logos_description),
-                hints = keys(ok to stringResource(R.string.settings_key_switch), back to parent), extra = submitButton,
+                hints = listOf(ok to stringResource(R.string.settings_key_switch), back to parent),
             ),
         )
+        Spacer(Modifier.height(MonoThemeTokens.spacing.lg))
+        StageSettingRow(OwnTVIcon.DOWNLOADS, submitLabel, null, null, { onSave(name, url, ua, autoRefresh, useLogos) }, enabled = url.isNotBlank())
     }
 
     if (showPlaylistPicker) {

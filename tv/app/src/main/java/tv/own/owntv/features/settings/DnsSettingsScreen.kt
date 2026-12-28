@@ -1,6 +1,5 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,10 +11,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
-import androidx.compose.ui.res.pluralStringResource
-import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.network.DohPresets
 import tv.own.owntv.ui.components.OwnTVIcon
 
@@ -88,14 +84,12 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // The switch, then (while it is on) the presets, the server and Test DNS; the explanation in the panel.
     val explanation = stringResource(R.string.settings_dns_explanation)
     val limits = stringResource(R.string.settings_dns_limitations)
-    val notes: @Composable () -> Unit = {
-        Text(limits, style = tv.own.owntv.ui.theme.stageText(16, 500), color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(top = 14.mpx))
-    }
-    val rows = if (toggleOn) 5 else 1
+    val missing = if (toggleOn && !serverConfigured) stringResource(R.string.settings_dns_server_missing) else null
+    val text = listOfNotNull(missing, explanation, limits).joinToString("\n\n")
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_app)),
         title = stringResource(R.string.settings_dns),
-        count = pluralStringResource(R.plurals.settings_setting_count, rows, rows),
+        count = "",
         onBack = onBack,
         modifier = modifier,
         rowsFocus = rowsFocus,
@@ -109,7 +103,7 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 else stringResource(R.string.settings_dns_toggle_description),
             value = useValue,
             onClick = { applyToggle(!toggleOn) },
-            help = settingHelp(null, useTitle, explanation, useValue, pinnable = false).copy(text = explanation, extra = notes),
+            help = SettingHelp(useTitle, text),
         )
         // Simple conditional visibility — AnimatedVisibility interferes with D-pad focus on TV.
         if (toggleOn) {
@@ -128,12 +122,12 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 value = presetValue,
                 onClick = { pick(if (at < 0) 0 else (at + 1) % presets.size) },
                 onStep = { d -> pick(((if (at < 0) -1 else at) + d).coerceIn(0, presets.size - 1)) },
-                help = SettingHelp(presetTitle, explanation, presets.map { it.first }, at, hints = settingHints(presetValue, pinnable = false), extra = notes),
+                help = SettingHelp(presetTitle, text),
             )
             val serverLabel = stringResource(R.string.settings_dns_server)
             StageFieldRow(
                 OwnTVIcon.PENCIL, serverLabel, server, { server = it },
-                help = SettingHelp(serverLabel, explanation, extra = notes),
+                help = SettingHelp(serverLabel, text),
                 placeholder = stringResource(R.string.settings_dns_server_hint),
                 onDone = { applySave() },
             )
@@ -146,7 +140,7 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 desc = null,
                 value = null,
                 onClick = { applySave() },
-                help = SettingHelp(saveTitle, explanation, hints = settingHints(null, pinnable = false), extra = notes),
+                help = SettingHelp(saveTitle, text),
             )
             val testTitle = stringResource(if (dnsTestState is SettingsViewModel.DnsTestState.Testing) R.string.settings_testing else R.string.settings_dns_test)
             StageSettingRow(
@@ -159,7 +153,7 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     val doh = if (s.startsWith("https://", ignoreCase = true)) s else ""
                     vm.testDns(toggleOn, s, 53, doh)
                 },
-                help = SettingHelp(testTitle, explanation, hints = settingHints(null, pinnable = false), extra = notes),
+                help = SettingHelp(testTitle, text),
             )
         }
     }

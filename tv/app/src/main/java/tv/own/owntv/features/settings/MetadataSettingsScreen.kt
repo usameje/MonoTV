@@ -1,10 +1,8 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,22 +12,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.MetadataConfig
+import tv.own.owntv.features.settings.page.SettingsFact
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
-import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * TMDB content languages (ISO 639-1, region-qualified where TMDB's coverage is meaningfully better for
@@ -148,28 +146,15 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         onBack = onBack,
         modifier = modifier,
         rowsFocus = firstFocus,
-        panelTop = {
-            SettingPanelHeading(stringResource(R.string.settings_metadata_active_source))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(metadataTierLabelRes(tier)), style = stageText(22, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val detail = when (tier) {
-                    MetadataConfig.Tier.DISABLED -> null
-                    MetadataConfig.Tier.BUILT_IN -> null
-                    MetadataConfig.Tier.OWN_KEY -> maskSecret(storedKey)
-                }
-                if (detail != null) Text(detail, style = stageText(17, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (tier == MetadataConfig.Tier.DISABLED) {
-                Text(stringResource(R.string.settings_metadata_key_hint), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-            } else if (tier == MetadataConfig.Tier.BUILT_IN) {
-                Text(stringResource(R.string.settings_metadata_built_in_description), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-            } else if (rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim()) {
-                Text(stringResource(R.string.settings_metadata_key_rejected), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-            }
-            Box(Modifier.padding(top = 18.mpx, bottom = 18.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Ink.copy(alpha = 0.1f)))
-        },
     ) {
-        StageSettingsHeading(stringResource(R.string.settings_metadata_connection), null, first = true)
+        val sourceDetail = when {
+            tier == MetadataConfig.Tier.DISABLED -> stringResource(R.string.settings_metadata_key_hint)
+            tier == MetadataConfig.Tier.BUILT_IN -> stringResource(R.string.settings_metadata_built_in_description)
+            rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim() -> stringResource(R.string.settings_metadata_key_rejected)
+            else -> maskSecret(storedKey)
+        }
+        SettingsFact(OwnTVIcon.INFO, stringResource(R.string.settings_metadata_active_source), stringResource(metadataTierLabelRes(tier)), sourceDetail)
+        StageSettingsHeading(stringResource(R.string.settings_metadata_connection), null)
         val advTitle = stringResource(R.string.settings_metadata_remote_advanced)
         val advValue = SettingValue.Opens(
             when (tier) {
@@ -200,22 +185,20 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             help = SettingHelp(
                 testLabel,
                 stringResource(R.string.settings_lookup_movie),
-                extra = { Box(Modifier.padding(top = 12.mpx)) { MetadataTestLabel(testState) } },
+                extra = { Box(Modifier.padding(top = MonoThemeTokens.spacing.md)) { MetadataTestLabel(testState) } },
             ),
             onDone = { vm.testMetadataLookup(testTitle) },
         )
 
         // TMDB attribution — logo + line, required by TMDB's API terms.
-        Column(Modifier.padding(start = 22.mpx, top = 28.mpx)) {
+        Column(Modifier.padding(MonoThemeTokens.spacing.lg)) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(tv.own.owntv.R.drawable.ic_tmdb_logo),
                 contentDescription = stringResource(R.string.settings_metadata),
             )
-            Text(
-                stringResource(R.string.settings_tmdb_attribution),
-                style = stageText(15, 500),
-                color = StageColors.Muted,
-                modifier = Modifier.padding(top = 8.mpx),
+            MonoText(
+                stringResource(R.string.settings_tmdb_attribution), style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
+                modifier = Modifier.padding(top = MonoThemeTokens.spacing.sm),
             )
         }
     }

@@ -59,4 +59,13 @@
     <string name="library_files_hidden">您的檔案已隱藏</string>
     <string name="library_files_hidden_help">請允許存取儲存空間，以查看此裝置和 USB 隨身碟上的影片和音樂。</string>
     <string name="library_files_allow">允許存取</string>
+    <string name="settings_dev_title">開發者</string>
+    <string name="settings_dev_help">用於測試應用程式的工具，僅在測試版中提供。</string>
+    <string name="settings_dev_trending">立即更新熱門</string>
+    <string name="settings_dev_trending_help">為每個播放清單重新載入熱門電影與影集，無需等待下一次預定更新。</string>
+    <string name="settings_about_app">應用程式</string>
+    <string name="settings_about_data">海報與詳細資訊</string>
+    <string name="settings_about_sent">傳送的內容</string>
+    <string name="settings_about_sent_help">你瀏覽的標題會傳送至 TMDB，以尋找海報與詳細資訊。</string>
+    <string name="settings_about_code">原始碼</string>
 </resources>

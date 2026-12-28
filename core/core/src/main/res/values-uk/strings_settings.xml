@@ -1251,7 +1251,7 @@
     <string name="more_pane_last_backup">Остання резервна копія</string>
     <string name="more_pane_encrypted">Зашифровано</string>
     <string name="more_group_your_things">Ваше</string>
-    <string name="more_group_keep_safe">У безпеці</string>
+    <string name="more_group_keep_safe">Резервне копіювання та синхронізація</string>
     <string name="more_profile_switch">Перемкнути</string>
     <string name="more_fav_movies_series">Фільми й серіали</string>
     <string name="more_fav_empty_title">Обраного поки немає</string>

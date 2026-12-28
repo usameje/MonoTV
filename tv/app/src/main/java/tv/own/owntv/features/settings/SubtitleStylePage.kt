@@ -25,9 +25,9 @@ import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SubtitleStyle
+import tv.own.owntv.features.settings.page.SettingsStepper
 import tv.own.owntv.player.alignment
 import tv.own.owntv.player.textAlign
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.mpx
@@ -87,7 +87,7 @@ private fun subtitlePositionName(position: SubtitleStyle.Position): String = str
 
 /**
  * Settings › Watching › Subtitle style as a Stage page: the custom look's
- * switch, then — while it is on — each engine's size, font, colour, position and background, with the
+ * switch, then — while it is on — size, font, colour, position and background, with the
  * live preview at the top of the panel. Simple values open in the panel; the colour opens the Stage
  * colour popup. Every change writes through at once, as before.
  *
@@ -99,7 +99,6 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
     val enabled by vm.subtitleStyleEnabled.collectAsStateWithLifecycle()
     val scaleExo by vm.subtitleScaleExo.collectAsStateWithLifecycle()
-    val scaleMpv by vm.subtitleScaleMpv.collectAsStateWithLifecycle()
     val font by vm.subtitleFont.collectAsStateWithLifecycle()
     val color by vm.subtitleColor.collectAsStateWithLifecycle()
     val position by vm.subtitlePosition.collectAsStateWithLifecycle()
@@ -111,7 +110,7 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_sound_subtitles)),
         title = stringResource(R.string.settings_subtitle_appearance),
-        count = pluralStringResource(R.plurals.settings_setting_count, if (enabled) 8 else 1, if (enabled) 8 else 1),
+        count = "",
         onBack = onBack,
         modifier = modifier,
         // The point of every row is how the subtitle looks, so the preview stays at the top of the panel.
@@ -126,10 +125,8 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.focusRequester(first),
         )
         if (enabled) {
-            SubStyleRow(stringResource(R.string.settings_subtitle_size) + dotSeparator() + stringResource(R.string.settings_player_exoplayer),
-                stringResource(R.string.settings_subtitle_size_description), SettingValue.Choice(subSizeName(scaleExo)), sizes.map { it.second }) { editing = SubEdit.SIZE_EXO }
-            SubStyleRow(stringResource(R.string.settings_subtitle_size) + dotSeparator() + stringResource(R.string.settings_player_mpv),
-                stringResource(R.string.settings_subtitle_size_description), SettingValue.Choice(subSizeName(scaleMpv)), sizes.map { it.second }) { editing = SubEdit.SIZE_MPV }
+            SubStyleRow(stringResource(R.string.settings_subtitle_size), stringResource(R.string.settings_subtitle_size_description),
+                SettingValue.Choice(subSizeName(scaleExo)), sizes.map { it.second }) { editing = SubEdit.SIZE }
             val fonts = listOf("" to stringResource(R.string.settings_subtitle_default)) + AppFontFamily.entries.map { it.name to subtitleFontFamilyLabel(it) }
             SubStyleRow(stringResource(R.string.settings_subtitle_font), stringResource(R.string.settings_choose_font),
                 SettingValue.Choice(font?.let { subtitleFontFamilyLabel(it) } ?: stringResource(R.string.settings_subtitle_default)), fonts.map { it.second }) { editing = SubEdit.FONT }
@@ -157,16 +154,14 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
         val close = { editing = null }
         when (editing) {
-            SubEdit.SIZE_EXO, SubEdit.SIZE_MPV -> {
-                val exo = editing == SubEdit.SIZE_EXO
-                PickerDialog(
-                    title = stringResource(R.string.settings_subtitle_size),
-                    options = sizes,
-                    selected = nearestSubSize(if (exo) scaleExo else scaleMpv).first.toString(),
-                    onSelect = { v -> if (exo) vm.setSubtitleScaleExo(v.toFloat()) else vm.setSubtitleScaleMpv(v.toFloat()); close() },
-                    onDismiss = close,
-                )
-            }
+            // One size for both engines; what each has stored stays until another one is chosen here.
+            SubEdit.SIZE -> PickerDialog(
+                title = stringResource(R.string.settings_subtitle_size),
+                options = sizes,
+                selected = nearestSubSize(scaleExo).first.toString(),
+                onSelect = { v -> vm.setSubtitleScaleExo(v.toFloat()); vm.setSubtitleScaleMpv(v.toFloat()); close() },
+                onDismiss = close,
+            )
             SubEdit.FONT -> PickerDialog(
                 title = stringResource(R.string.settings_subtitle_font),
                 options = listOf("" to stringResource(R.string.settings_subtitle_default)) + AppFontFamily.entries.map { it.name to subtitleFontFamilyLabel(it) },
@@ -181,14 +176,16 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 onSelect = { v -> vm.setSubtitlePosition(SubtitleStyle.Position.valueOf(v)); close() },
                 onDismiss = close,
             )
-            SubEdit.BACKGROUND -> panelEditor(close) {
-                PanelStepper(
-                    value = subOpacityLabel(bgOpacity),
-                    onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) },
-                    onReset = { vm.setSubtitleBgOpacity(SubtitleStyle.OPACITY_DEFAULT) },
-                    onDone = close,
-                )
-            }
+            SubEdit.BACKGROUND -> SettingsStepper(
+                icon = OwnTVIcon.SUBTITLE,
+                title = stringResource(R.string.settings_subtitle_background_transparency),
+                line = stringResource(R.string.settings_subtitle_background_description),
+                label = stringResource(R.string.settings_subtitle_background_transparency),
+                value = subOpacityLabel(bgOpacity),
+                onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) },
+                onReset = { vm.setSubtitleBgOpacity(SubtitleStyle.OPACITY_DEFAULT) },
+                onClose = close,
+            )
             SubEdit.COLOR -> {
                 val start = remember { color }
                 val white = Color(SubtitleStyle.colorArgb("#FFFFFF"))
@@ -228,7 +225,7 @@ private fun stepSubOpacity(current: Int, d: Int): Int =
     else (current + d * SubtitleStyle.OPACITY_STEP).coerceIn(SubtitleStyle.OPACITY_MIN, SubtitleStyle.OPACITY_MAX)
 
 /** What the subtitle page is editing in the panel or the colour popup. */
-private enum class SubEdit { SIZE_EXO, SIZE_MPV, FONT, COLOR, POSITION, BACKGROUND }
+private enum class SubEdit { SIZE, FONT, COLOR, POSITION, BACKGROUND }
 
 @Composable
 private fun subtitleFontFamilyLabel(family: AppFontFamily): String = stringResource(

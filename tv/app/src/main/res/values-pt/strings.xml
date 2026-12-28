@@ -61,4 +61,13 @@
     <string name="library_files_hidden">Seus arquivos estão ocultos</string>
     <string name="library_files_hidden_help">Permita o acesso ao armazenamento para ver os vídeos e as músicas deste dispositivo e dos drives USB.</string>
     <string name="library_files_allow">Permitir acesso</string>
+    <string name="settings_dev_title">Desenvolvedor</string>
+    <string name="settings_dev_help">Ferramentas para testar o app. Existem só nas versões de teste.</string>
+    <string name="settings_dev_trending">Atualizar em alta agora</string>
+    <string name="settings_dev_trending_help">Carrega novamente os filmes e séries em alta para todas as playlists, sem esperar pela próxima atualização planejada.</string>
+    <string name="settings_about_app">O app</string>
+    <string name="settings_about_data">Pôsteres e detalhes</string>
+    <string name="settings_about_sent">O que é enviado</string>
+    <string name="settings_about_sent_help">Os títulos que você explora são enviados ao TMDB para encontrar pôsteres e detalhes.</string>
+    <string name="settings_about_code">Código-fonte</string>
 </resources>

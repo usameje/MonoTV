@@ -37,6 +37,7 @@ import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
 import tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
+import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 import java.util.Locale
 
@@ -77,7 +78,14 @@ internal fun SettingsSheetHost(env: SettingsEnv, uiZoomPercent: Int, onSetZoom: 
             externalPlayerSwitches(env), close,
         )
         SettingsSheet.CLEAR_CHOICES -> ClearChoicesSheet(env)
+        SettingsSheet.UPDATE -> UpdateSheet(env.state)
     }
+}
+
+/** The one window that opens without the PIN too. */
+@Composable
+internal fun UpdateSheet(state: SettingsPageState) {
+    if (state.sheet == SettingsSheet.UPDATE) UpdateDialog(onDismiss = state::close, checkOnOpen = true)
 }
 
 @Composable

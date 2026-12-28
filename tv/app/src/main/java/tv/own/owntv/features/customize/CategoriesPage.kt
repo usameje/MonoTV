@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -30,8 +29,6 @@ import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.components.mono.SideMenu
 import tv.own.owntv.ui.components.mono.SideMenuItem
-import tv.own.owntv.ui.components.mono.heroBarHeight
-import tv.own.owntv.ui.components.mono.rememberHeroLines
 import tv.own.owntv.ui.components.mono.rememberShownAgainNote
 import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.text.MonoText
@@ -48,10 +45,11 @@ internal fun CategoriesPage(onFocusBar: () -> Unit, onBack: () -> Unit, onEntryH
     val anchor by vm.rangeAnchorKey.collectAsStateWithLifecycle()
     val items by vm.selectedCategory.collectAsStateWithLifecycle()
     // Back gives up a choice of several first; then a category's own page closes, then this one.
+    // Left through the menu, the next visit starts with the categories again.
+    DisposableEffect(Unit) { onDispose { vm.closeItems() } }
     BackHandler { if (anchor != null) vm.cancelRange() else if (items != null) vm.closeItems() else onBack() }
     if (items != null) {
-        val top = heroBarHeight(rememberHeroLines()).dp + MonoThemeTokens.spacing.sm
-        CustomizeItemsScreen(onBack = { vm.closeItems() }, modifier = modifier.padding(top = top))
+        CustomizeItemsScreen(onBack = { vm.closeItems() }, modifier = modifier)
         return
     }
     DisposableEffect(state) {

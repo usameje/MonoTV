@@ -15,7 +15,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.health.ServiceState
 import tv.own.owntv.ui.components.OwnTVIcon
 
-/** The places of the Settings menu: search, then the six groups. Saved by name, so renaming one loses only the open place. */
+/** The places of the Settings menu: search, the groups of settings, then the app itself. Saved by name, so renaming one loses only the open place. */
 enum class SettingsPlace(@StringRes val title: Int, val icon: OwnTVIcon) {
     SEARCH(R.string.common_search, OwnTVIcon.SEARCH),
     PROFILE(R.string.settings_page_profile, OwnTVIcon.PERSON),
@@ -24,6 +24,7 @@ enum class SettingsPlace(@StringRes val title: Int, val icon: OwnTVIcon) {
     WATCHING(R.string.settings_page_watching, OwnTVIcon.PLAY_CIRCLE),
     APP(R.string.settings_page_app, OwnTVIcon.GRID),
     FIX(R.string.settings_page_fix, OwnTVIcon.GEAR),
+    ABOUT(R.string.settings_about, OwnTVIcon.INFO),
     ;
 
     companion object {
@@ -46,7 +47,8 @@ internal data class SettingsRow(
     val on: Boolean? = null,
     val status: ServiceState? = null,
     val words: String = "",
-    @StringRes val okHint: Int = if (on != null) R.string.settings_key_switch else R.string.settings_key_change,
+    /** What OK does; null for a row that is only there to be read. */
+    @StringRes val okHint: Int? = if (on != null) R.string.settings_key_switch else R.string.settings_key_change,
     @StringRes val holdHint: Int? = null,
     val preview: (@Composable () -> Unit)? = null,
     val onHold: (() -> Unit)? = null,
@@ -74,13 +76,13 @@ internal fun settingsMatching(rows: List<SettingsRow>, query: String): List<Sett
 internal enum class SettingsSheet {
     HISTORY, EPG_SHIFT, THEME, ZOOM, SKIP, PREVIEW, TIMESHIFT, AUDIO_LANGUAGE, SUBTITLE_LANGUAGE, REMINDER, REMINDER_LEAD,
     LANGUAGE, INFO_LANGUAGE, STARTUP, STARTUP_CHANNEL, TABS, FRAME_RATE_WARNING, QUALITY, SURROUND, OUTPUT_DELAY,
-    EXTERNAL_PLAYER, CLEAR_CHOICES,
+    EXTERNAL_PLAYER, CLEAR_CHOICES, UPDATE,
 }
 
 /** The settings that have a whole page of their own. */
 internal enum class SettingsSub {
     PLAYLISTS, GUIDES, CATEGORIES, WEATHER, SUBTITLE_STYLE, SPORTS, OPEN_SUBTITLES, PROXY, DNS, TMDB, ERROR_LOG,
-    BACKUP, LOCAL_SYNC, ABOUT, DEVELOPER,
+    BACKUP, LOCAL_SYNC, DEVELOPER,
 }
 
 /** Where the user is in Settings. It outlives the player, a page of its own and a change of language. */
@@ -120,10 +122,11 @@ internal class SettingsPageState(
 
     fun focus(key: String): Boolean = runCatching { requester(key).requestFocus() }.getOrDefault(false)
 
-    /** Another group opens at its first row. */
+    /** Another group opens at its first row; a page that was open in the old one closes. */
     fun show(next: SettingsPlace) {
         if (next == place) return
         place = next
+        sub = null
         row = null
     }
 

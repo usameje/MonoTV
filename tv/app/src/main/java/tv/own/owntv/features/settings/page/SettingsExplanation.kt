@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -39,9 +40,9 @@ internal fun SettingsExplanation(
             }
         }
         MonoText(
-            title, style = type.heading, color = colors.onBackground, modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
+            title.westernDigits(), style = type.heading, color = colors.onBackground, modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
             maxLines = 3, overflow = TextOverflow.Ellipsis,
         )
-        MonoText(text, style = type.body, color = colors.onSurfaceMuted, maxLines = 12, overflow = TextOverflow.Ellipsis)
+        MonoText(text.westernDigits(), style = type.body, color = colors.onSurfaceMuted, maxLines = 12, overflow = TextOverflow.Ellipsis)
     }
 }

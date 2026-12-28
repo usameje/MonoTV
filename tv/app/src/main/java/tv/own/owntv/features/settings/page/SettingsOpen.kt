@@ -13,13 +13,14 @@ import tv.own.owntv.ui.shared.format.westernDigits
 // What the page shows while the settings PIN has not been entered, and the rows that came from the old More page.
 
 /** The pages that need no PIN. */
-internal val OPEN_SUBS = setOf(SettingsSub.ERROR_LOG, SettingsSub.ABOUT)
+internal val OPEN_SUBS = setOf(SettingsSub.ERROR_LOG)
 
 /** A place while Settings is locked: the way to the PIN, and the few rows that never asked for it. */
 @Composable
 internal fun lockedCards(env: SettingsEnv, place: SettingsPlace): List<SettingsCard> {
+    if (place == SettingsPlace.ABOUT) return aboutCards(env)
     val open = when (place) {
-        SettingsPlace.PROFILE -> listOfNotNull(avatarRow(env), aboutRow(env))
+        SettingsPlace.PROFILE -> listOfNotNull(avatarRow(env))
         SettingsPlace.PLAYLISTS -> listOfNotNull(playlistInUseRow(env))
         SettingsPlace.FIX -> listOf(errorLogRow(env))
         else -> emptyList()
@@ -67,18 +68,6 @@ internal fun playlistInUseRow(env: SettingsEnv): SettingsRow? {
 }
 
 @Composable
-internal fun aboutRow(env: SettingsEnv) = SettingsRow(
-    key = "about",
-    icon = OwnTVIcon.INFO,
-    title = stringResource(R.string.settings_about),
-    help = stringResource(R.string.more_about_description),
-    value = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME).westernDigits(),
-    words = stringResource(R.string.settings_check_updates),
-    okHint = R.string.settings_key_open,
-    onClick = env.opens(SettingsSub.ABOUT, "about"),
-)
-
-@Composable
 internal fun errorLogRow(env: SettingsEnv) = SettingsRow(
     key = "error_log",
     icon = OwnTVIcon.WARNING,
@@ -116,15 +105,15 @@ internal fun keepSafeRows(env: SettingsEnv): List<SettingsRow> {
     )
 }
 
-/** Only in builds made for trying things out; its texts are for the developer and stay in English. */
+/** Only in builds made for trying things out. */
 @Composable
 internal fun developerRow(env: SettingsEnv): SettingsRow? {
     if (!BuildConfig.DEV_TOOLS && !BuildConfig.DEBUG) return null
     return SettingsRow(
         key = "developer",
         icon = OwnTVIcon.CODE,
-        title = "Developer",
-        help = "DEV",
+        title = stringResource(R.string.settings_dev_title),
+        help = stringResource(R.string.settings_dev_help),
         okHint = R.string.settings_key_open,
         onClick = env.opens(SettingsSub.DEVELOPER, "developer"),
     )

@@ -60,4 +60,13 @@
     <string name="library_files_hidden">Je bestanden zijn verborgen</string>
     <string name="library_files_hidden_help">Geef toegang tot de opslag om de video’s en muziek op dit apparaat en op USB-schijven te zien.</string>
     <string name="library_files_allow">Toegang geven</string>
+    <string name="settings_dev_title">Ontwikkelaar</string>
+    <string name="settings_dev_help">Hulpmiddelen om de app te testen. Alleen in testversies.</string>
+    <string name="settings_dev_trending">Trending nu vernieuwen</string>
+    <string name="settings_dev_trending_help">Laadt de trending films en series voor elke afspeellijst opnieuw, zonder te wachten op de volgende geplande update.</string>
+    <string name="settings_about_app">De app</string>
+    <string name="settings_about_data">Posters en details</string>
+    <string name="settings_about_sent">Wat er wordt verzonden</string>
+    <string name="settings_about_sent_help">De titels die je bekijkt, worden naar TMDB gestuurd om posters en details te vinden.</string>
+    <string name="settings_about_code">Broncode</string>
 </resources>

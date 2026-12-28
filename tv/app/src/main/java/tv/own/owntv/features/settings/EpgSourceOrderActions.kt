@@ -14,8 +14,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 internal fun epgSourceOrderActions(count: Int, onMove: (up: Boolean) -> Unit): List<StageAction> {
     if (count < 2) return emptyList()
     return listOf(
-        StageAction(OwnTVIcon.CHEVRON_UP, stringResource(R.string.settings_row_menu_move_up), { onMove(true) }),
-        StageAction(OwnTVIcon.CHEVRON_DOWN, stringResource(R.string.settings_row_menu_move_down), { onMove(false) }),
+        StageAction(OwnTVIcon.CHEVRON_UP, stringResource(R.string.settings_row_menu_move_up), { onMove(true) }, repeats = true),
+        StageAction(OwnTVIcon.CHEVRON_DOWN, stringResource(R.string.settings_row_menu_move_down), { onMove(false) }, repeats = true),
     )
 }
 

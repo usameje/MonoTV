@@ -125,4 +125,13 @@
     <string name="library_files_hidden">ملفاتك مخفية</string>
     <string name="library_files_hidden_help">اسمح بالوصول إلى التخزين لرؤية الفيديوهات والموسيقى على هذا الجهاز وعلى أقراص USB.</string>
     <string name="library_files_allow">السماح بالوصول</string>
+    <string name="settings_dev_title">المطوّر</string>
+    <string name="settings_dev_help">أدوات لتجربة التطبيق، موجودة في النسخ التجريبية فقط.</string>
+    <string name="settings_dev_trending">تحديث الأعمال الرائجة الآن</string>
+    <string name="settings_dev_trending_help">يحمّل الأفلام والمسلسلات الرائجة من جديد لكل قوائم التشغيل، دون انتظار التحديث التالي.</string>
+    <string name="settings_about_app">التطبيق</string>
+    <string name="settings_about_data">الملصقات والتفاصيل</string>
+    <string name="settings_about_sent">ما الذي يُرسل</string>
+    <string name="settings_about_sent_help">تُرسل عناوين ما تتصفحه إلى TMDB لإيجاد الملصقات والتفاصيل.</string>
+    <string name="settings_about_code">الشيفرة المصدرية</string>
 </resources>

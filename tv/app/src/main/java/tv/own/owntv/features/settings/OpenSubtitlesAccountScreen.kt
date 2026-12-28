@@ -23,6 +23,8 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoNotice
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -159,25 +161,22 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
         }
     }
     val deleteVm: DeleteSubtitlesViewModel = koinViewModel()
-    val movieSubs by deleteVm.movieCount.collectAsStateWithLifecycle()
-    val seriesSubs by deleteVm.seriesCount.collectAsStateWithLifecycle()
-    val downloaded = movieSubs + seriesSubs
+    val downloadedSubs by deleteVm.items.collectAsStateWithLifecycle()
+    val downloaded = downloadedSubs.values.sumOf { it.size }
 
     // ACCOUNT, SEARCH and ON THIS TV as rows; the account's details in the panel.
     val ok = stringResource(R.string.common_ok)
     val back = stringResource(R.string.common_back)
     val content = stringResource(R.string.settings_group_content_metadata)
-    val signedIn = state as? OpenSubtitlesViewModel.UiState.SignedIn
     val connection = if (storedApiKey.isNotBlank()) {
         stringResource(R.string.settings_open_subtitles_key_set)
     } else {
         stringResource(R.string.settings_open_subtitles_key_missing)
     }
-    val rowCount = (if (signedIn != null) 3 else 1) + (if (filterEnabled) 2 else 1) + 1
     StageFullPage(
         parents = listOf(content),
         title = stringResource(R.string.settings_open_subtitles),
-        count = pluralStringResource(R.plurals.settings_setting_count, rowCount, rowCount),
+        count = "",
         onBack = onBack,
         modifier = modifier,
         rowsFocus = firstFocus,
@@ -198,15 +197,14 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     else -> null
                 }
                 val resets = openSubtitlesResetLabel(session.resetTime)
-                val accountLines: @Composable () -> Unit = {
-                    Column(Modifier.padding(top = 10.mpx), verticalArrangement = Arrangement.spacedBy(4.mpx)) {
-                        SettingPanelLine(stringResource(R.string.player_subtitles_connected_as), session.username)
-                        SettingPanelLine(accountTitle, account)
-                        if (downloads != null) SettingPanelLine(stringResource(R.string.player_subtitles_downloads), downloads)
-                        SettingPanelLine(stringResource(R.string.player_subtitles_resets), resets)
-                        SettingPanelLine(stringResource(R.string.settings_metadata_connection), connection)
-                    }
-                }
+                val line: @Composable (Int, String) -> String = { label, text -> stringResource(label) + ": " + text }
+                val accountLines = listOfNotNull(
+                    line(R.string.player_subtitles_connected_as, session.username),
+                    line(R.string.player_subtitles_account, account),
+                    downloads?.let { line(R.string.player_subtitles_downloads, it) },
+                    line(R.string.player_subtitles_resets, resets),
+                    line(R.string.settings_metadata_connection, connection),
+                ).joinToString("\n")
                 val signOut = stringResource(R.string.player_subtitles_sign_out)
                 StageSettingRow(
                     icon = OwnTVIcon.PERSON,
@@ -215,12 +213,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     value = null,
                     onClick = { vm.signOut() },
                     modifier = Modifier.focusRequester(firstFocus),
-                    help = SettingHelp(
-                        accountTitle,
-                        stringResource(R.string.player_subtitles_delete_login_message),
-                        hints = listOf(ok to signOut, back to content),
-                        extra = accountLines,
-                    ),
+                    help = SettingHelp(accountTitle, accountLines + "\n\n" + stringResource(R.string.player_subtitles_delete_login_message)),
                 )
                 val refresh = stringResource(R.string.player_subtitles_refresh)
                 StageSettingRow(
@@ -229,7 +222,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     desc = resets,
                     value = null,
                     onClick = { vm.refresh() },
-                    help = SettingHelp(accountTitle, refresh, hints = listOf(ok to refresh, back to content), extra = accountLines),
+                    help = SettingHelp(accountTitle, accountLines),
                 )
                 val advTitle = stringResource(R.string.settings_open_subtitles_advanced)
                 StageSettingRow(
@@ -300,16 +293,14 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
         )
 
         // OpenSubtitles attribution — logo + line, mirroring the TMDB credit in Metadata.
-        Column(Modifier.padding(start = 22.mpx, top = 28.mpx)) {
+        Column(Modifier.padding(MonoThemeTokens.spacing.lg)) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(tv.own.owntv.R.drawable.ic_opensubtitles_logo),
                 contentDescription = stringResource(R.string.settings_open_subtitles),
             )
-            Text(
-                stringResource(R.string.player_subtitles_api_notice),
-                style = stageText(15, 500),
-                color = StageColors.Muted,
-                modifier = Modifier.padding(top = 8.mpx),
+            MonoText(
+                stringResource(R.string.player_subtitles_api_notice), style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
+                modifier = Modifier.padding(top = MonoThemeTokens.spacing.sm),
             )
         }
     }

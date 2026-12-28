@@ -76,10 +76,12 @@ internal fun trackLanguageLabel(code: String): String = when (code) {
 @Composable
 internal fun trackLanguageChoices(withOriginal: Boolean): List<SettingsChoice<String>> {
     val locale = LocalConfiguration.current.locales[0]
-    val codes = remember(locale, withOriginal) {
-        listOf("") + listOfNotNull(TrackLanguages.ORIGINAL.takeIf { withOriginal }) + TrackLanguages.sortedFor(locale)
+    val auto = trackLanguageLabel("")
+    val original = trackLanguageLabel(TrackLanguages.ORIGINAL)
+    return remember(locale, withOriginal, auto, original) {
+        listOfNotNull(SettingsChoice("", auto), SettingsChoice(TrackLanguages.ORIGINAL, original).takeIf { withOriginal }) +
+            TrackLanguages.sortedFor(locale).map { SettingsChoice(it, TrackLanguages.displayName(it, locale)) }
     }
-    return codes.map { SettingsChoice(it, trackLanguageLabel(it)) }
 }
 
 @Composable

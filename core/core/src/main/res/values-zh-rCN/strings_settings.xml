@@ -1188,7 +1188,7 @@
     <string name="more_pane_last_backup">上次备份</string>
     <string name="more_pane_encrypted">已加密</string>
     <string name="more_group_your_things">我的内容</string>
-    <string name="more_group_keep_safe">安全备份</string>
+    <string name="more_group_keep_safe">备份与同步</string>
     <string name="more_profile_switch">切换</string>
     <string name="more_fav_movies_series">电影和剧集</string>
     <string name="more_fav_empty_title">还没有收藏</string>

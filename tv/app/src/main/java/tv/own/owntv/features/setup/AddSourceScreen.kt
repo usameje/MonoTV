@@ -1,7 +1,9 @@
 package tv.own.owntv.features.setup
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +41,7 @@ import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.sync.SyncScopeChoice
 import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingHelp
+import tv.own.owntv.features.settings.page.LocalSettingsInner
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageAction
@@ -58,6 +62,7 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.DayStepperDialog
 import tv.own.owntv.ui.components.StorageBrowser
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private enum class SourceKind { XTREAM, M3U, STALKER, WEBDAV, SMB }
 
@@ -473,13 +478,15 @@ fun AddSourceScreen(
     val back = stringResource(R.string.common_back)
     val fieldHelp = stringResource(R.string.settings_form_field_help)
     val submitLabel = stringResource(if (editing) R.string.setup_update_source_save else R.string.setup_start_import)
+    // In Settings the button is the last row; the setup has it in its panel.
+    val inSettings = LocalSettingsInner.current != null
     // The panel's button: only while the form can be sent, so ▶ never lands on a dead control.
     val submitButton: @Composable () -> Unit = {
-        if (canStart) StageActionColumn(listOf(StageAction(OwnTVIcon.DOWNLOADS, submitLabel, { submit() })), back = null, first = startImportFocus)
+        if (canStart && !inSettings) StageActionColumn(listOf(StageAction(OwnTVIcon.DOWNLOADS, submitLabel, { submit() })), back = null, first = startImportFocus)
     }
-    val toSubmit = Modifier.focusProperties { right = startImportFocus }
+    val toSubmit = if (inSettings) Modifier else Modifier.focusProperties { right = startImportFocus }
     // ▶ reaches the panel's button from any row; said in the keys while the button is there.
-    val submitHint = if (canStart) "▶" to submitLabel else null
+    val submitHint = if (canStart && !inSettings) "▶" to submitLabel else null
     fun help(title: String, text: String, keys: List<Pair<String, String>>) =
         SettingHelp(title, text, hints = if (submitHint != null) keys.dropLast(1) + submitHint + keys.last() else keys, extra = submitButton)
     val openKeys = listOf(ok to stringResource(R.string.settings_key_open), back to parent)
@@ -733,6 +740,10 @@ fun AddSourceScreen(
                 modifier = toSubmit,
                 help = help(hideTitle, hideDesc, switchKeys),
             )
+        }
+        if (inSettings) {
+            Spacer(Modifier.height(MonoThemeTokens.spacing.lg))
+            StageSettingRow(OwnTVIcon.DOWNLOADS, submitLabel, null, null, { submit() }, Modifier.focusRequester(startImportFocus), enabled = canStart)
         }
     }
       // In-app, TV-safe file picker (SAF / system file picker is missing on many TVs).

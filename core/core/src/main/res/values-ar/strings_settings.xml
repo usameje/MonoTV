@@ -1312,7 +1312,7 @@
     <string name="more_pane_last_backup">آخر نسخة احتياطية</string>
     <string name="more_pane_encrypted">مشفّرة</string>
     <string name="more_group_your_things">أشياؤك</string>
-    <string name="more_group_keep_safe">حافظ عليها</string>
+    <string name="more_group_keep_safe">النسخ الاحتياطي والمزامنة</string>
     <string name="more_profile_switch">تبديل</string>
     <string name="more_fav_movies_series">الأفلام والمسلسلات</string>
     <string name="more_fav_empty_title">لا توجد مفضلات بعد</string>

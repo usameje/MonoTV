@@ -1,6 +1,5 @@
 package tv.own.owntv.features.settings.mono
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -10,7 +9,6 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -37,9 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -56,11 +52,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.features.settings.LocalSettingsPanel
@@ -68,7 +62,6 @@ import tv.own.owntv.features.settings.SettingsPanelState
 import tv.own.owntv.features.shell.belowShellTop
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
-import tv.own.owntv.ui.shared.settings.MonoSettingsPaneFocus
 import tv.own.owntv.ui.shared.settings.formatSettingsCount
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -176,61 +169,6 @@ private fun MonoPageHeaderBand(
                 modifier = Modifier.widthIn(max = if (tools != null) 220.dp else 300.dp).focusRequester(searchFocus),
                 autoEdit = searchAutoEdit,
                 onActivate = onSearchActivate,
-            )
-        }
-    }
-}
-
-@Composable
-internal fun MonoTwoPaneSettingsScaffold(
-    sections: List<MonoSettingsSectionItem>,
-    selectedGroup: Int,
-    onSelectGroup: (Int) -> Unit,
-    headerTitle: String,
-    headerCount: String,
-    searching: Boolean,
-    searchQuery: String,
-    onSearchQuery: (String) -> Unit,
-    onActivateSearch: () -> Unit,
-    scroll: ScrollState,
-    panel: SettingsPanelState,
-    searchFocus: FocusRequester,
-    rowsFocus: FocusRequester,
-    searchAutoEdit: Boolean,
-    panelTop: (@Composable ColumnScope.() -> Unit)?,
-    paneFocus: MonoSettingsPaneFocus,
-    onPaneFocusChange: (MonoSettingsPaneFocus) -> Unit,
-    allowBackToRail: Boolean,
-    modifier: Modifier = Modifier,
-    rows: @Composable ColumnScope.() -> Unit,
-) {
-    LaunchedEffect(searchQuery.isNotBlank()) { if (searchQuery.isNotBlank()) panel.help = null }
-    val locale = LocalConfiguration.current.locales[0]
-    val eyebrow = stringResource(R.string.settings_breadcrumb_eyebrow, stringResource(R.string.common_nav_settings), headerTitle).uppercase(locale)
-    val railItemFocus = remember(sections.size) { List(sections.size) { FocusRequester() } }
-    val scope = rememberCoroutineScope()
-    val enterContent: () -> Unit = {
-        scope.launch {
-            withFrameNanos { }
-            runCatching { rowsFocus.requestFocus() }
-        }
-    }
-    BackHandler(enabled = allowBackToRail && paneFocus == MonoSettingsPaneFocus.CONTENT && !searching && panel.editor == null) {
-        runCatching { railItemFocus.getOrNull(selectedGroup)?.requestFocus() }
-    }
-    val spacing = MonoThemeTokens.spacing
-    CompositionLocalProvider(LocalSettingsPanel provides panel, LocalPopupEyebrow provides eyebrow) {
-        Row(
-            modifier.fillMaxSize().background(MonoThemeTokens.colors.background)
-                .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = belowShellTop(72.dp, 72.dp), bottom = spacing.tvSafeVertical),
-            horizontalArrangement = Arrangement.spacedBy(spacing.xl),
-        ) {
-            MonoSettingsSectionRail(sections, selectedGroup, railItemFocus, onSelectGroup, enterContent, {
-                onActivateSearch(); scope.launch { withFrameNanos { }; runCatching { searchFocus.requestFocus() } }
-            }) { if (it) onPaneFocusChange(MonoSettingsPaneFocus.RAIL) }
-            MonoSettingsRightPane(
-                headerTitle, headerCount, searchQuery, onSearchQuery, searchFocus, searchAutoEdit, scroll, rowsFocus, panel, panelTop, rows,
-                Modifier.weight(1f).fillMaxHeight().onFocusChanged { if (it.hasFocus) onPaneFocusChange(MonoSettingsPaneFocus.CONTENT) },
             )
         }
     }

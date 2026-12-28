@@ -2358,7 +2358,7 @@
     <!-- Translators: More menu: group heading over Favorites and History. Shown in capitals by the style. -->
     <string name="more_group_your_things">Your things</string>
     <!-- Translators: More menu: group heading over Backup & Restore and Local sync. Shown in capitals by the style. -->
-    <string name="more_group_keep_safe">Keep it safe</string>
+    <string name="more_group_keep_safe">Backup and sync</string>
     <!-- Translators: More menu: button beside the profile name that switches to another profile. One short verb. -->
     <string name="more_profile_switch">Switch</string>
     <!-- Translators: More › Favorites: heading over the favorite movies and series. -->

@@ -1230,7 +1230,7 @@
     <string name="more_pane_last_backup">Última cópia</string>
     <string name="more_pane_encrypted">Criptografada</string>
     <string name="more_group_your_things">Suas coisas</string>
-    <string name="more_group_keep_safe">Mantenha seguro</string>
+    <string name="more_group_keep_safe">Backup e sincronização</string>
     <string name="more_profile_switch">Trocar</string>
     <string name="more_fav_movies_series">Filmes e séries</string>
     <string name="more_fav_empty_title">Nenhum favorito ainda</string>
