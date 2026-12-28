@@ -592,7 +592,7 @@
     <string name="settings_browsing_last_item">Letztes Element merken</string>
     <string name="settings_browsing_last_item_description">Jede Kategorie behält ihre eigene Scrollposition, statt wieder ganz oben zu beginnen. Live-TV stellt außerdem den zuletzt fokussierten Sender wieder her.</string>
     <string name="settings_browsing_live_categories">Live-TV-Kategorien</string>
-    <string name="settings_browsing_live_categories_description">Gilt für Live-TV, die Programmübersicht, den Player und Multiview. Ist „Alle Sender“ aus, öffnet Live-TV deine erste Kategorie oder die Favoriten, wenn du keine hast.</string>
+    <string name="settings_browsing_live_categories_description">Gilt für Live-TV, die Programmübersicht und den Player. Ist „Alle Sender“ aus, öffnet Live-TV deine erste Kategorie oder die Favoriten, wenn du keine hast.</string>
     <string name="settings_catchup_player">Catch-up wiedergeben mit</string>
     <string name="settings_customize_title">Kategorien und Elemente anpassen</string>
     <string name="settings_customize_pin_locked">Dieser Bildschirm ist mit einer PIN gesperrt.</string>
@@ -710,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">Wörter durch ; getrennt, z. B. VIP; Backup</string>
     <string name="settings_sources_retest">Erneut testen</string>
     <string name="settings_sources_ignore_limit">Verbindungslimit ignorieren</string>
-    <string name="settings_sources_ignore_limit_on">Verbindungslimit wird ignoriert: Multiview und Aufnahmen können mehr Streams öffnen, als diese Playlist angibt. Ein Stream, den der Anbieter ablehnt, meldet das weiterhin.</string>
+    <string name="settings_sources_ignore_limit_on">Verbindungslimit wird ignoriert: Aufnahmen können mehr Streams öffnen, als diese Playlist angibt. Ein Stream, den der Anbieter ablehnt, meldet das weiterhin.</string>
     <string name="settings_sources_provider_guide">Programmführer des Anbieters verwenden</string>
     <string name="settings_sources_provider_guide_info">Ausgeschaltet wird der Programmführer dieser Playlist ausgeblendet. Ein selbst hinzugefügter Programmführer funktioniert für ihre Sender weiterhin.</string>
     <string name="settings_sources_probe_title">Diese Playlist testen?</string>

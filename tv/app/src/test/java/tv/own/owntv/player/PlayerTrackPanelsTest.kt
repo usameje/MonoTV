@@ -19,12 +19,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.compose.KoinApplication
+import org.koin.core.context.stopKoin
 import org.koin.dsl.koinConfiguration
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
@@ -42,6 +44,14 @@ import tv.own.owntv.ui.theme.OwnTVTheme
 class PlayerTrackPanelsTest {
     @get:Rule val rule = createComposeRule()
     private var dismissed = 0
+    private val sleepTimer = SleepTimer(active = MutableStateFlow(true))
+
+    /** Otherwise the next test is given this one's sleep timer. */
+    @After
+    fun closeKoin() {
+        sleepTimer.cancel()
+        stopKoin()
+    }
 
     @Test
     fun oneBarHoldsSubtitlesAudioStyleAndSync() {
@@ -188,7 +198,7 @@ class PlayerTrackPanelsTest {
     }
 
     @Test
-    fun aFilmOffersSpeedAndPictureSizeOnly() {
+    fun aFilmOffersSpeedPictureSizeAndTheSleepTimer() {
         val engine = FakeTrackEngine()
         show { PlayerOptionsPanel(engine, live = null, onDismiss = { dismissed++ }) }
         for (gone in listOf("Sources", "Favorite", "Record", "Quality", "Volume")) rule.onNodeWithMonoText(gone).assertDoesNotExist()
@@ -201,6 +211,35 @@ class PlayerTrackPanelsTest {
         assertFocusOn("Speed")
         press(Key.DirectionRight)
         assertFocusOn("Aspect")
+        press(Key.DirectionRight)
+        assertFocusOn("Sleep timer")
+    }
+
+    @Test
+    fun theSleepTimerShowsItsTimeLeftAndTurnsOff() {
+        show { PlayerOptionsPanel(FakeTrackEngine(), live = null, onDismiss = { dismissed++ }, startOpen = PlayerPill.SLEEP) }
+        assertFocusOn("Off")
+        repeat(2) { press(Key.DirectionDown) }
+        press(Key.DirectionCenter)
+        assertFocusOn("Sleep timer")
+        assertFocusOn("30 min")
+        assertEquals(30, SleepTimer.minutesLeft(sleepTimer.remainingMs.value!!))
+        press(Key.DirectionCenter)
+        assertFocusOn("Off")
+        press(Key.DirectionCenter)
+        assertEquals(null, sleepTimer.remainingMs.value)
+        assertEquals(0, dismissed)
+    }
+
+    @Test
+    fun aChannelsSleepTimerCanWaitForTheProgrammeToEnd() {
+        val live = LiveOptions(null, false, null, false, null, programmeEndMs = { System.currentTimeMillis() + 20 * 60_000L })
+        show { PlayerOptionsPanel(FakeTrackEngine(), live, onDismiss = { dismissed++ }, startOpen = PlayerPill.SLEEP) }
+        repeat(6) { press(Key.DirectionDown) }
+        assertFocusOn("End of programme")
+        press(Key.DirectionCenter)
+        assertFocusOn("20 min")
+        assertEquals(20, SleepTimer.minutesLeft(sleepTimer.remainingMs.value!!))
     }
 
     @Test
@@ -220,6 +259,9 @@ class PlayerTrackPanelsTest {
         assertFocusOn("Aspect")
         press(Key.DirectionRight)
         assertFocusOn("Record")
+        press(Key.DirectionRight)
+        assertFocusOn("Sleep timer")
+        press(Key.DirectionLeft)
         press(Key.DirectionCenter)
         assertEquals(1, record)
         assertEquals(1, dismissed)
@@ -242,7 +284,7 @@ class PlayerTrackPanelsTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         rule.setContent {
-            KoinApplication(configuration = koinConfiguration { modules(module { single { settings } }) }) {
+            KoinApplication(configuration = koinConfiguration { modules(module { single { settings }; single { sleepTimer }; single { ScreenOff(app) } }) }) {
                 OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
                     CompositionLocalProvider(LocalInputModeManager provides KeyboardMode, LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                         ProvidePlayerCinemaTheme { content() }

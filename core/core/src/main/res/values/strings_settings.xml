@@ -1271,7 +1271,7 @@
     <!-- Translators: Section heading in Browsing & lists for showing or hiding the built-in Live TV categories (Catch-up, All channels). -->
     <string name="settings_browsing_live_categories">Live TV categories</string>
     <!-- Translators: Help text under the Live TV categories switches (Catch-up, All channels). "All channels" and "Favorites" are the names of those two categories. -->
-    <string name="settings_browsing_live_categories_description">Shown in Live TV, the guide, the player and Multiview. With All channels off, Live TV opens on your first category, or Favorites if you have none.</string>
+    <string name="settings_browsing_live_categories_description">Shown in Live TV, the guide and the player. With All channels off, Live TV opens on your first category, or Favorites if you have none.</string>
     <!-- Translators: Setting label for the catch-up player preference. -->
     <string name="settings_catchup_player">Play catch-up in</string>
 
@@ -1504,8 +1504,8 @@
     <string name="settings_sources_retest">Re-test</string>
     <!-- Translators: Button or switch beside Re-test for a playlist: let Multiview and recordings open more streams than the provider's stated limit. -->
     <string name="settings_sources_ignore_limit">Ignore connection limit</string>
-    <!-- Translators: Line shown while settings_sources_ignore_limit is on. "Multiview" is the feature that plays several channels at once. -->
-    <string name="settings_sources_ignore_limit_on">Connection limit ignored: Multiview and recordings may open more streams than this playlist reports. A stream the provider refuses still says so.</string>
+    <!-- Translators: Line shown while settings_sources_ignore_limit is on. -->
+    <string name="settings_sources_ignore_limit_on">Connection limit ignored: recordings may open more streams than this playlist reports. A stream the provider refuses still says so.</string>
     <!-- Translators: On/off button of one playlist. "Guide" is the TV programme guide (EPG) the provider sends with it. -->
     <string name="settings_sources_provider_guide">Use the provider’s guide</string>
     <!-- Translators: Line that explains settings_sources_provider_guide. -->

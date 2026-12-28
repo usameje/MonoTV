@@ -75,7 +75,6 @@ private val LIVE_RED = Color(0xFFEF4444)
 internal fun AudioPlayerHud(
     player: PlaybackEngine,
     onMinimize: () -> Unit,
-    onClose: () -> Unit,
 ) {
     val meta by player.currentMeta.collectAsStateWithLifecycle()
     val nav by player.nav.collectAsStateWithLifecycle()

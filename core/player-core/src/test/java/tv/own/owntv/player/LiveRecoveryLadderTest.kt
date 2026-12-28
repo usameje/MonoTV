@@ -139,8 +139,6 @@ class LiveRecoveryLadderTest {
             effectivePrerollSecs = { settingsAndAudio.effectivePrerollSecs() },
             prerollOverrideSecs = { settingsAndAudio.prerollOverrideSecs },
             currentUrl = { session.currentUrl },
-            measuredStatsEnabled = { settingsAndAudio.measuredStatsEnabled },
-            autoFrameRateEnabled = { lifecycle.autoFrameRateEnabled },
         )
 
         val httpStack: LiveHttpStack = LiveHttpStack(

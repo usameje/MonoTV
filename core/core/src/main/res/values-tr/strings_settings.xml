@@ -592,7 +592,7 @@
     <string name="settings_browsing_last_item">Son öğeyi hatırla</string>
     <string name="settings_browsing_last_item_description">Her kategori, en baştan başlamak yerine kendi kaydırma konumunu korur. Canlı TV ayrıca son odaklanılan kanalı geri getirir.</string>
     <string name="settings_browsing_live_categories">Canlı TV kategorileri</string>
-    <string name="settings_browsing_live_categories_description">Canlı TV’de, TV Rehberinde, oynatıcıda ve Çoklu görünümde gösterilir. Tüm kanallar kapalıyken Canlı TV ilk kategorinizde, hiç kategoriniz yoksa Favorilerde açılır.</string>
+    <string name="settings_browsing_live_categories_description">Canlı TV’de, TV Rehberinde ve oynatıcıda gösterilir. Tüm kanallar kapalıyken Canlı TV ilk kategorinizde, hiç kategoriniz yoksa Favorilerde açılır.</string>
     <string name="settings_catchup_player">Geri izlemeyi şununla oynat</string>
     <string name="settings_customize_title">Kategorileri ve Öğeleri Özelleştir</string>
     <string name="settings_customize_pin_locked">Bu ekran PIN ile kilitli.</string>
@@ -710,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">; ile ayrılmış sözcükler, örn. VIP; Backup</string>
     <string name="settings_sources_retest">Yeniden test et</string>
     <string name="settings_sources_ignore_limit">Bağlantı sınırını yok say</string>
-    <string name="settings_sources_ignore_limit_on">Bağlantı sınırı yok sayılıyor: Çoklu görünüm ve kayıtlar bu oynatma listesinin bildirdiğinden fazla yayın açabilir. Sağlayıcının reddettiği bir yayın bunu yine bildirir.</string>
+    <string name="settings_sources_ignore_limit_on">Bağlantı sınırı yok sayılıyor: kayıtlar bu oynatma listesinin bildirdiğinden fazla yayın açabilir. Sağlayıcının reddettiği bir yayın bunu yine bildirir.</string>
     <string name="settings_sources_provider_guide">Sağlayıcının rehberini kullan</string>
     <string name="settings_sources_provider_guide_info">Kapalıyken bu oynatma listesiyle gelen rehber gizlenir. Kendi eklediğiniz rehber, listenin kanalları için çalışmaya devam eder.</string>
     <string name="settings_sources_probe_title">Bu oynatma listesi test edilsin mi?</string>

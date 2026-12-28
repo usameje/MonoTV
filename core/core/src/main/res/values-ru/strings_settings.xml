@@ -598,7 +598,7 @@
     <string name="settings_browsing_last_item">Запоминать последний элемент</string>
     <string name="settings_browsing_last_item_description">В каждой категории сохраняется собственная позиция прокрутки, поэтому она не открывается с самого начала. В прямом эфире также восстанавливается последний канал в фокусе.</string>
     <string name="settings_browsing_live_categories">Категории прямого эфира</string>
-    <string name="settings_browsing_live_categories_description">Показываются в прямом эфире, программе передач, плеере и мультиэкране. Если «Все каналы» выключены, прямой эфир открывается на первой категории, а если категорий нет — на «Избранном».</string>
+    <string name="settings_browsing_live_categories_description">Показываются в прямом эфире, программе передач и плеере. Если «Все каналы» выключены, прямой эфир открывается на первой категории, а если категорий нет — на «Избранном».</string>
     <string name="settings_catchup_player">Воспроизводить архив через</string>
     <string name="settings_customize_title">Настройка категорий и элементов</string>
     <string name="settings_customize_pin_locked">Этот экран заблокирован с помощью PIN.</string>
@@ -720,7 +720,7 @@
     <string name="settings_sources_clean_names_custom_hint">Слова через ; например VIP; Backup</string>
     <string name="settings_sources_retest">Проверить снова</string>
     <string name="settings_sources_ignore_limit">Не учитывать лимит подключений</string>
-    <string name="settings_sources_ignore_limit_on">Лимит подключений не учитывается: мультиэкран и записи могут открыть больше потоков, чем указано для этого плейлиста. Если провайдер отклонит поток, об этом по-прежнему будет сообщено.</string>
+    <string name="settings_sources_ignore_limit_on">Лимит подключений не учитывается: записи могут открыть больше потоков, чем указано для этого плейлиста. Если провайдер отклонит поток, об этом по-прежнему будет сообщено.</string>
     <string name="settings_sources_provider_guide">Использовать программу провайдера</string>
     <string name="settings_sources_provider_guide_info">Если выключено, телепрограмма этого плейлиста скрыта. Программа, которую вы добавили сами, продолжает работать для его каналов.</string>
     <string name="settings_sources_probe_title">Проверить этот плейлист?</string>

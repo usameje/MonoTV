@@ -644,7 +644,7 @@
     <string name="settings_browsing_last_item">Запам’ятовувати останній елемент</string>
     <string name="settings_browsing_last_item_description">Кожна категорія зберігає власну позицію прокрутки замість початку зверху. ТБ наживо також відновлює останній канал у фокусі.</string>
     <string name="settings_browsing_live_categories">Категорії ТБ наживо</string>
-    <string name="settings_browsing_live_categories_description">Показуються в ТБ наживо, програмі передач, плеєрі та мультиперегляді. Якщо «Усі канали» вимкнено, ТБ наживо відкривається на вашій першій категорії або на «Обране», якщо категорій немає.</string>
+    <string name="settings_browsing_live_categories_description">Показуються в ТБ наживо, програмі передач і плеєрі. Якщо «Усі канали» вимкнено, ТБ наживо відкривається на вашій першій категорії або на «Обране», якщо категорій немає.</string>
     <string name="settings_catchup_player">Відтворювати архів у</string>
     <string name="settings_customize_title">Налаштувати категорії й елементи</string>
     <string name="settings_customize_pin_locked">Цей екран захищено PIN-кодом.</string>
@@ -766,7 +766,7 @@
     <string name="settings_sources_clean_names_custom_hint">Слова через ; наприклад: VIP; Резерв</string>
     <string name="settings_sources_retest">Перевірити знову</string>
     <string name="settings_sources_ignore_limit">Ігнорувати ліміт підключень</string>
-    <string name="settings_sources_ignore_limit_on">Ліміт підключень ігнорується: мультиперегляд і записи можуть відкривати більше потоків, ніж повідомляє цей плейлист. Потік, який провайдер відхиляє, все одно повідомить про це.</string>
+    <string name="settings_sources_ignore_limit_on">Ліміт підключень ігнорується: записи можуть відкривати більше потоків, ніж повідомляє цей плейлист. Потік, який провайдер відхиляє, все одно повідомить про це.</string>
     <string name="settings_sources_provider_guide">Використовувати програму провайдера</string>
     <string name="settings_sources_provider_guide_info">Якщо вимкнено, телепрограму цього плейлиста приховано. Програма, яку ви додали самі, і далі працює для його каналів.</string>
     <string name="settings_sources_probe_title">Перевірити цей плейлист?</string>

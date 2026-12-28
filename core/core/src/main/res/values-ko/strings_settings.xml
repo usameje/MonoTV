@@ -589,7 +589,7 @@
     <string name="settings_browsing_last_item">마지막 항목 기억</string>
     <string name="settings_browsing_last_item_description">각 카테고리를 맨 위에서 시작하지 않고 자체 스크롤 위치를 유지합니다. 실시간 TV에서는 마지막으로 포커스된 채널도 복원됩니다.</string>
     <string name="settings_browsing_live_categories">실시간 TV 카테고리</string>
-    <string name="settings_browsing_live_categories_description">실시간 TV, 편성표, 플레이어, 멀티뷰에 표시됩니다. 모든 채널을 끄면 실시간 TV가 첫 번째 카테고리에서 열리고, 카테고리가 없으면 즐겨찾기에서 열립니다.</string>
+    <string name="settings_browsing_live_categories_description">실시간 TV, 편성표, 플레이어에 표시됩니다. 모든 채널을 끄면 실시간 TV가 첫 번째 카테고리에서 열리고, 카테고리가 없으면 즐겨찾기에서 열립니다.</string>
     <string name="settings_catchup_player">다시보기 재생 플레이어</string>
     <string name="settings_customize_title">카테고리 및 항목 맞춤 설정</string>
     <string name="settings_customize_pin_locked">이 화면은 PIN으로 잠겨 있습니다.</string>
@@ -705,7 +705,7 @@
     <string name="settings_sources_clean_names_custom_hint">; 로 구분한 단어, 예: VIP; Backup</string>
     <string name="settings_sources_retest">다시 테스트</string>
     <string name="settings_sources_ignore_limit">연결 수 제한 무시</string>
-    <string name="settings_sources_ignore_limit_on">연결 수 제한을 무시하는 중: 멀티뷰와 녹화가 이 재생 목록에 표시된 것보다 많은 스트림을 열 수 있습니다. 제공업체가 거부한 스트림은 이전처럼 알려 드립니다.</string>
+    <string name="settings_sources_ignore_limit_on">연결 수 제한을 무시하는 중: 녹화가 이 재생 목록에 표시된 것보다 많은 스트림을 열 수 있습니다. 제공업체가 거부한 스트림은 이전처럼 알려 드립니다.</string>
     <string name="settings_sources_provider_guide">제공업체 편성표 사용</string>
     <string name="settings_sources_provider_guide_info">끄면 이 재생 목록에 포함된 편성표가 숨겨집니다. 직접 추가한 편성표는 이 재생 목록의 채널에서 계속 작동합니다.</string>
     <string name="settings_sources_probe_title">이 재생목록을 테스트할까요?</string>

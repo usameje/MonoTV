@@ -42,7 +42,6 @@ import tv.own.owntv.player.hasMonoText
 import tv.own.owntv.player.onAllNodesWithMonoText
 import tv.own.owntv.player.onNodeWithMonoText
 import tv.own.owntv.ui.components.mono.SideListPaging
-import tv.own.owntv.ui.components.mono.focusCardColors
 import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.theme.OwnTVTheme
@@ -55,6 +54,7 @@ class PlayerListOverlayTest {
     private var pane by mutableStateOf(PlayerListPane.CHANNELS)
     private var shown by mutableStateOf<LiveKey>(LiveKey.Folder(1))
     private val watched = mutableListOf<Long>()
+    private val rested = mutableListOf<Long>()
 
     @Test
     fun english_leftGoesToTheCategoriesAndRightComesBack() = walk(LayoutDirection.Ltr, Key.DirectionLeft, Key.DirectionRight)
@@ -110,6 +110,19 @@ class PlayerListOverlayTest {
         assertTrue("$tops", settled.first() > 100.dp && settled.first() < 300.dp)
     }
 
+    /** Its programme is asked for then: without it a channel only its provider knows stayed blank until it was opened. */
+    @Test
+    fun theProgrammeIsAskedForOnlyWhereTheFocusRests() {
+        show(LayoutDirection.Rtl)
+        assertEquals(listOf(3L), rested.distinct())
+        repeat(3) {
+            focused().performKeyInput { pressKey(Key.DirectionDown) }
+            rule.mainClock.advanceTimeBy(100)
+        }
+        settle()
+        assertEquals(listOf(3L, 6L), rested.distinct())
+    }
+
     @Test
     fun recentlyWatchedIsOneOfTheCategories() {
         show(LayoutDirection.Ltr)
@@ -123,9 +136,7 @@ class PlayerListOverlayTest {
             val colors = MonoPalettes.of(theme)
             val worst = colors.background.copy(alpha = 0.88f).compositeOver(Color.White)
             assertTrue("$theme veil", contrast(colors.onBackground, worst) >= 7f)
-            for (end in colors.focusCardColors().toList()) {
-                assertTrue("$theme card ${contrast(colors.onAccent, end)}", contrast(colors.onAccent, end) >= 4.5f)
-            }
+            assertTrue("$theme card", contrast(colors.onFocus, colors.focusFill) >= 7f)
         }
     }
 
@@ -163,6 +174,7 @@ class PlayerListOverlayTest {
                             onMove = { pane = pane.after(it) },
                             onPickCategory = { shown = it; pane = PlayerListPane.CHANNELS },
                             onFocusChannel = {},
+                            onRestOnChannel = { rested += it.id },
                             onWatch = { watched += it.id },
                             onMinute = {},
                         )

@@ -592,7 +592,7 @@
     <string name="settings_browsing_last_item">Husk siste element</string>
     <string name="settings_browsing_last_item_description">Hver kategori beholder sin egen rulleposisjon i stedet for å starte øverst. Direkte-TV gjenoppretter også den sist fokuserte kanalen.</string>
     <string name="settings_browsing_live_categories">Direkte-TV-kategorier</string>
-    <string name="settings_browsing_live_categories_description">Vises i Direkte-TV, programoversikten, avspilleren og Multivisning. Med Alle kanaler slått av åpner Direkte-TV i den første kategorien din, eller i Favoritter hvis du ikke har noen.</string>
+    <string name="settings_browsing_live_categories_description">Vises i Direkte-TV, programoversikten og avspilleren. Med Alle kanaler slått av åpner Direkte-TV i den første kategorien din, eller i Favoritter hvis du ikke har noen.</string>
     <string name="settings_catchup_player">Spill av arkiv med</string>
     <string name="settings_customize_title">Tilpass kategorier og elementer</string>
     <string name="settings_customize_pin_locked">Denne skjermen er låst med PIN.</string>
@@ -710,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">Ord atskilt med ; f.eks. VIP; Backup</string>
     <string name="settings_sources_retest">Test på nytt</string>
     <string name="settings_sources_ignore_limit">Ignorer tilkoblingsgrensen</string>
-    <string name="settings_sources_ignore_limit_on">Tilkoblingsgrensen ignoreres: Multivisning og opptak kan åpne flere strømmer enn denne spillelisten oppgir. En strøm leverandøren avviser, sier fortsatt ifra.</string>
+    <string name="settings_sources_ignore_limit_on">Tilkoblingsgrensen ignoreres: opptak kan åpne flere strømmer enn denne spillelisten oppgir. En strøm leverandøren avviser, sier fortsatt ifra.</string>
     <string name="settings_sources_provider_guide">Bruk leverandørens programguide</string>
     <string name="settings_sources_provider_guide_info">Når dette er av, skjules guiden som følger med denne spillelisten. En guide du har lagt til selv, virker fortsatt for kanalene.</string>
     <string name="settings_sources_probe_title">Vil du teste denne spillelisten?</string>

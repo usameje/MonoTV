@@ -56,7 +56,6 @@ import tv.own.owntv.ui.theme.VideoChrome
 private val CARD_WIDTH = 480.dp
 private val PICTURE_WIDTH = 176.dp
 private val PICTURE_HEIGHT = 99.dp
-private const val COUNTDOWN_TOTAL_SEC = 10f
 
 /** What the next-episode card says: [heading] in bold, under it [code] and [title]; [seasonPremiere] on cross-season jumps. */
 @Immutable
@@ -111,7 +110,7 @@ private fun cleaned(text: String, shows: List<String>): String? =
 @Composable
 internal fun MonoNextEpisodeCard(
     next: NextEpisodeContent,
-    seconds: (() -> Int)?,
+    countdown: NextCountdown?,
     playFocus: FocusRequester,
     onPlayNow: () -> Unit,
     onStay: () -> Unit,
@@ -122,8 +121,8 @@ internal fun MonoNextEpisodeCard(
     NextEpisodeInfo(next)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         val main = Modifier.focusRequester(playFocus)
-        if (seconds != null) {
-            CountingButton(seconds, onPlayNow, main)
+        if (countdown != null) {
+            CountingButton(countdown, onPlayNow, main)
         } else {
             NextActionButton(stringResource(R.string.content_action_next_episode), null, onPlayNow, main)
         }
@@ -222,13 +221,13 @@ private fun NextEpisodePicture(pictures: List<String>) {
 }
 
 @Composable
-private fun CountingButton(seconds: () -> Int, onClick: () -> Unit, modifier: Modifier) {
-    val latest by rememberUpdatedState(seconds)
-    val left by remember { derivedStateOf { latest() } }
-    val frac = (1f - (left / COUNTDOWN_TOTAL_SEC)).coerceIn(0f, 1f)
+private fun CountingButton(countdown: NextCountdown, onClick: () -> Unit, modifier: Modifier) {
+    val latest by rememberUpdatedState(countdown)
+    val left by remember { derivedStateOf { ((latest.msLeft() + 999L) / 1000L).toInt().coerceIn(0, 30) } }
+    val fill = rememberCountdownFill(countdown)
     NextActionButton(
         text = stringResource(R.string.player_next_episode_countdown, left).westernDigits(),
-        progressFrac = frac,
+        progress = { fill.value },
         onClick = onClick,
         modifier = modifier,
         widestText = stringResource(R.string.player_next_episode_countdown, 30).westernDigits(),
@@ -238,7 +237,7 @@ private fun CountingButton(seconds: () -> Int, onClick: () -> Unit, modifier: Mo
 @Composable
 private fun NextActionButton(
     text: String,
-    progressFrac: Float?,
+    progress: (() -> Float)?,
     onClick: () -> Unit,
     modifier: Modifier,
     widestText: String? = null,
@@ -256,8 +255,8 @@ private fun NextActionButton(
             .clip(shape)
             .background(baseBg)
             .drawBehind {
-                if (progressFrac != null && focused) {
-                    drawRect(colors.onFocus.copy(alpha = 0.08f), size = Size(size.width * progressFrac, size.height))
+                if (progress != null && focused) {
+                    drawRect(colors.onFocus.copy(alpha = 0.08f), size = Size(size.width * progress(), size.height))
                 }
             }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)

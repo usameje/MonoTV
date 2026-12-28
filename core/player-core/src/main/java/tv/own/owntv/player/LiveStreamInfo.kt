@@ -13,6 +13,7 @@ import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.settings.LiveBuffer
 import tv.own.owntv.player.LivePreviewPolicies.FPS_BASELINE_MS
+import tv.own.owntv.player.LivePreviewPolicies.FPS_GIVE_UP_ATTEMPTS
 import tv.own.owntv.player.LivePreviewPolicies.FPS_MAX_ATTEMPTS
 import tv.own.owntv.player.LivePreviewPolicies.FPS_TICK_MS
 
@@ -31,8 +32,6 @@ internal class LiveStreamInfo(
     private val effectivePrerollSecs: () -> Int,
     private val prerollOverrideSecs: () -> Int?,
     private val currentUrl: () -> String?,
-    private val measuredStatsEnabled: () -> Boolean,
-    private val autoFrameRateEnabled: () -> Boolean,
 ) {
     val throughputTracker = ThroughputTracker()
     val fpsSample = FpsSample()
@@ -42,16 +41,15 @@ internal class LiveStreamInfo(
 
     private var fpsAttempts = 0
     private val fpsFastRefresh: Runnable = Runnable {
-        val exact = ptsRate.rate()
-        val fresh = exact ?: player()?.let { fpsSample.peek(it) }
+        val exact = ptsRate.rate()?.takeIf { FpsSample.nearestStandardRate(it) != null }
+        val counted = if (exact == null) player()?.let { fpsSample.peek(it) } else null
         fpsAttempts++
-        // Wait for the timestamp reading — a counter reading published first would switch the display to 60
-        // for 59.94 content. The counter is the fallback, capped so an unusual stream doesn't retry forever.
-        val done = exact != null || fpsAttempts >= FPS_MAX_ATTEMPTS
-        if (done) {
-            fresh?.let { fpsSample.publish(it) }
+        val settled = settledFps(exact, counted, fpsSample.confident, fpsAttempts)
+        if (settled != null) {
+            fpsSample.publish(settled)
+            LiveDiagnosticsLog.event("measured fps=$settled exact=${exact != null} tries=$fpsAttempts")
             updateStreamChips()
-        } else {
+        } else if (fpsAttempts < FPS_GIVE_UP_ATTEMPTS) {
             mainHandler().postDelayed(fpsFastRefresh, FPS_TICK_MS)
         }
     }
@@ -189,12 +187,10 @@ internal class LiveStreamInfo(
     fun displayFps(f: Format) = f.frameRate.takeIf { it > 0 } ?: fpsSample.lastFps
 
     fun ensureFpsMeasurement() {
-        // "Measured stream stats" is presented as a *performance* escape hatch, but Auto frame rate
-        // depends on this measurement — raw MPEG-TS almost never declares Format.frameRate, so with the
-        // stats toggle off `videoFps` stayed null and AFR silently did nothing while appearing enabled.
-        // The measurement is cheap and bounded (FPS_MAX_ATTEMPTS samples, then it stops), so AFR keeps it
-        // alive on its own; only the continuous throughput/bitrate tracking follows the stats toggle.
-        if (!measuredStatsEnabled() && !autoFrameRateEnabled()) return
+        // Always measured, whatever "Measured stream stats" says: raw MPEG-TS almost never declares
+        // Format.frameRate, and that setting starts off on a low-memory TV, so the player's FPS badge never
+        // appeared there. The frame timestamps are collected anyway and reading them is cheap and bounded
+        // (FPS_GIVE_UP_ATTEMPTS); only the continuous bitrate tracking follows the setting.
         if ((player()?.videoFormat?.frameRate ?: 0f) <= 0f) restartFpsMeasurement()
     }
 
@@ -237,6 +233,18 @@ internal class LiveStreamInfo(
     fun hlsShape(): String? = hlsShape(player()?.currentManifest)
 
     companion object {
+        /**
+         * The rate to publish now, or null to keep measuring. [exact] comes from the timestamps and wins at
+         * once. [counted] is the fallback after [FPS_MAX_ATTEMPTS], because it reads 59.94 as 60 and would
+         * switch the display wrongly, and only when two windows in a row agree on a standard rate
+         * ([confident]): a stall makes one window read 28 on a 25 fps channel.
+         */
+        fun settledFps(exact: Float?, counted: Float?, confident: Boolean, attempts: Int): Float? = when {
+            exact != null -> exact
+            confident && attempts >= FPS_MAX_ATTEMPTS -> counted
+            else -> null
+        }
+
         fun mimeName(m: String) = when (m.lowercase()) {
             "hevc" -> "HEVC"; "avc" -> "H.264"; "av01" -> "AV1"; "x-vnd.on2.vp9", "vp9" -> "VP9"
             "mp4v-es" -> "MPEG-4"; "mpeg2" -> "MPEG-2"; else -> m.uppercase()

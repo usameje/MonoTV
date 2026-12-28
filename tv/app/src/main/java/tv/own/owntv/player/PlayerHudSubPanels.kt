@@ -115,23 +115,32 @@ internal fun MonoSleepTimerPanel(timer: SleepTimer, onBack: () -> Unit) {
 
 @Composable
 private fun MonoScreenOffRow(screenOff: ScreenOff = koinInject()) {
+    val toggle = rememberScreenOffToggle(screenOff)
+    MonoSidePanelItem(
+        text = stringResource(R.string.player_sleep_timer_screen_off),
+        checked = toggle.allowed,
+        onClick = toggle.flip,
+    )
+}
+
+/** Whether the TV may turn its screen off when the timer ends; [flip] asks for the permission or gives it back. */
+internal class ScreenOffToggle(val allowed: Boolean, val flip: () -> Unit)
+
+@Composable
+internal fun rememberScreenOffToggle(screenOff: ScreenOff = koinInject()): ScreenOffToggle {
     val toast = rememberInAppToast()
     val unavailable = stringResource(R.string.player_sleep_timer_screen_off_unavailable)
     var allowed by remember { mutableStateOf(screenOff.isAllowed()) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { allowed = screenOff.isAllowed() }
-    MonoSidePanelItem(
-        text = stringResource(R.string.player_sleep_timer_screen_off),
-        checked = allowed,
-        onClick = {
-            if (allowed) {
-                screenOff.revoke()
-                allowed = false
-            } else {
-                runCatching { tv.own.owntv.features.pip.startAsHandOff(screenOff.requestIntent()) { ask.launch(it) } }
-                    .onFailure { toast.show(unavailable, kind = ToastKind.ERROR) }
-            }
-        },
-    )
+    return ScreenOffToggle(allowed) {
+        if (allowed) {
+            screenOff.revoke()
+            allowed = false
+        } else {
+            runCatching { tv.own.owntv.features.pip.startAsHandOff(screenOff.requestIntent()) { ask.launch(it) } }
+                .onFailure { toast.show(unavailable, kind = ToastKind.ERROR) }
+        }
+    }
 }
 
 /** The music player's own panels; a film or a channel has none of them. */

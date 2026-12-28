@@ -413,6 +413,9 @@ internal object LivePreviewPolicies {
      *  window halves that error, and [FpsSample.confident] then requires two windows to agree. */
     const val FPS_TICK_MS = 2_000L
     const val FPS_MAX_ATTEMPTS = 5
+
+    /** Then no steady rate is coming: about a minute of trying. */
+    const val FPS_GIVE_UP_ATTEMPTS = 30
 }
 
 /**

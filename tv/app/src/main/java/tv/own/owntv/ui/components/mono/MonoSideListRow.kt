@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.components.mono
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,13 +16,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tv.own.owntv.R
@@ -32,15 +31,15 @@ import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** A row of [MonoSideList]: a logo and a name on the video, or, with the focus, a card that also says what is on. */
+/** A row of [MonoSideList]: a logo and a name on the video, or, with the focus, a white card that also says what is on. */
 @Composable
 internal fun MonoSideListRow(row: SideListRow, focused: Boolean, modifier: Modifier = Modifier) {
     val colors = MonoThemeTokens.colors
-    val ink = if (focused) colors.onAccent else colors.onBackground
+    val ink = if (focused) colors.onFocus else colors.onBackground
     val card = if (focused) {
         Modifier
             .padding(vertical = 6.dp)
-            .monoFocusCard(colors, MonoThemeTokens.shapes.large, LocalLayoutDirection.current == LayoutDirection.Rtl)
+            .background(colors.focusFill, MonoThemeTokens.shapes.large)
     } else {
         Modifier
     }
@@ -58,7 +57,7 @@ internal fun MonoSideListRow(row: SideListRow, focused: Boolean, modifier: Modif
                 logoUrl = row.logoUrl,
                 modifier = if (focused) Modifier.size(68.dp, 48.dp) else Modifier.size(40.dp, 28.dp),
                 fill = Color.Transparent,
-                surface = if (focused) colors.accent else colors.background,
+                surface = if (focused) colors.focusFill else colors.background,
             ) {
                 OwnTVIcon(OwnTVIcon.LIVE_TV, tint = ink, modifier = Modifier.size(if (focused) 28.dp else 18.dp))
             }
@@ -92,7 +91,7 @@ private fun SideListCardFacts(row: SideListRow, ink: Color) {
         MonoText(text = it, style = small, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     row.progress?.let {
-        MonoProgressBar(it, Modifier.fillMaxWidth().padding(vertical = 2.dp), height = 3.dp, onFocusFill = true, fill = ink)
+        MonoProgressBar(it, Modifier.fillMaxWidth().padding(vertical = 2.dp), height = 3.dp, onFocusFill = true)
     }
     row.timeLeft?.let { MonoText(text = it, style = small, color = ink, maxLines = 1) }
 }

@@ -595,7 +595,7 @@
     <string name="settings_browsing_last_item">Recordar o último item</string>
     <string name="settings_browsing_last_item_description">Cada categoria mantém a sua própria posição de deslocamento, em vez de começar no topo. A TV em direto também repõe o último canal com foco.</string>
     <string name="settings_browsing_live_categories">Categorias da TV em direto</string>
-    <string name="settings_browsing_live_categories_description">Mostradas na TV em direto, no guia, no leitor e na Multivisão. Com Todos os canais desligado, a TV em direto abre na sua primeira categoria, ou em Favoritos se não tiver nenhuma.</string>
+    <string name="settings_browsing_live_categories_description">Mostradas na TV em direto, no guia e no leitor. Com Todos os canais desligado, a TV em direto abre na sua primeira categoria, ou em Favoritos se não tiver nenhuma.</string>
     <string name="settings_catchup_player">Reproduzir programas em diferido em</string>
     <string name="settings_customize_title">Personalizar categorias e itens</string>
     <string name="settings_customize_pin_locked">Este ecrã está bloqueado por PIN.</string>
@@ -715,7 +715,7 @@
     <string name="settings_sources_clean_names_custom_hint">Palavras separadas por ; p. ex. VIP; Backup</string>
     <string name="settings_sources_retest">Testar de novo</string>
     <string name="settings_sources_ignore_limit">Ignorar limite de ligações</string>
-    <string name="settings_sources_ignore_limit_on">Limite de ligações ignorado: a Multivisão e as gravações podem abrir mais streams do que esta playlist indica. Um stream recusado pelo fornecedor continua a indicá-lo.</string>
+    <string name="settings_sources_ignore_limit_on">Limite de ligações ignorado: as gravações podem abrir mais streams do que esta playlist indica. Um stream recusado pelo fornecedor continua a indicá-lo.</string>
     <string name="settings_sources_provider_guide">Usar o guia do fornecedor</string>
     <string name="settings_sources_provider_guide_info">Desligado, oculta o guia que vem com esta playlist. Um guia que tenha adicionado continua a funcionar para os seus canais.</string>
     <string name="settings_sources_probe_title">Testar esta lista?</string>

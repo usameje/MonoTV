@@ -595,7 +595,7 @@
     <string name="settings_browsing_last_item">Recordar el último elemento</string>
     <string name="settings_browsing_last_item_description">Cada categoría conserva su propia posición de desplazamiento en lugar de empezar desde arriba. La TV en directo también restaura el último canal que tenía el foco.</string>
     <string name="settings_browsing_live_categories">Categorías de TV en directo</string>
-    <string name="settings_browsing_live_categories_description">Se muestran en TV en directo, la guía de TV, el reproductor y Multivista. Con Todos los canales desactivado, TV en directo se abre en tu primera categoría, o en Favoritos si no tienes ninguna.</string>
+    <string name="settings_browsing_live_categories_description">Se muestran en TV en directo, la guía de TV y el reproductor. Con Todos los canales desactivado, TV en directo se abre en tu primera categoría, o en Favoritos si no tienes ninguna.</string>
     <string name="settings_catchup_player">Reproducir el contenido en diferido con</string>
     <string name="settings_customize_title">Personalizar categories y elementos</string>
     <string name="settings_customize_pin_locked">Esta pantalla está bloqueada con PIN.</string>
@@ -715,7 +715,7 @@
     <string name="settings_sources_clean_names_custom_hint">Palabras separadas por ; p. ej. VIP; Backup</string>
     <string name="settings_sources_retest">Volver a probar</string>
     <string name="settings_sources_ignore_limit">Ignorar el límite de conexiones</string>
-    <string name="settings_sources_ignore_limit_on">Límite de conexiones ignorado: Multivista y las grabaciones pueden abrir más emisiones de las que indica esta lista. Si el proveedor rechaza una emisión, se sigue avisando.</string>
+    <string name="settings_sources_ignore_limit_on">Límite de conexiones ignorado: las grabaciones pueden abrir más emisiones de las que indica esta lista. Si el proveedor rechaza una emisión, se sigue avisando.</string>
     <string name="settings_sources_provider_guide">Usar la guía del proveedor</string>
     <string name="settings_sources_provider_guide_info">Si se desactiva, se oculta la guía que viene con esta lista. Una guía que hayas añadido tú sigue funcionando para sus canales.</string>
     <string name="settings_sources_probe_title">¿Probar esta lista?</string>

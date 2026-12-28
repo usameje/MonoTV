@@ -8,8 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -22,6 +26,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
@@ -66,6 +71,7 @@ internal data class PlayerListCategories(
 /**
  * The live player's list, one [pane] at a time at the start edge: the channels, or the categories in their place.
  * The video darkens gradually from that edge. The arrow toward the edge, the opposite one and Back are [onMove].
+ * [onRestOnChannel] gets the channel the focus has stayed on.
  */
 @Composable
 internal fun PlayerListOverlay(
@@ -77,6 +83,7 @@ internal fun PlayerListOverlay(
     onMove: (PlayerListMove) -> Unit,
     onPickCategory: (LiveKey) -> Unit,
     onFocusChannel: (ChannelEntity) -> Unit,
+    onRestOnChannel: (ChannelEntity) -> Unit,
     onWatch: (ChannelEntity) -> Unit,
     onMinute: (List<ChannelEntity>) -> Unit,
 ) {
@@ -101,7 +108,7 @@ internal fun PlayerListOverlay(
             CategoryPane(categories, paging, onPickCategory, place)
         } else {
             key(channels.key, channels.channels) {
-                ChannelPane(channels, entryChannelId, paging, onFocusChannel, onWatch, onMinute, place)
+                ChannelPane(channels, entryChannelId, paging, onFocusChannel, onRestOnChannel, onWatch, onMinute, place)
             }
         }
     }
@@ -113,6 +120,7 @@ private fun ChannelPane(
     entryChannelId: () -> Long?,
     paging: SideListPaging,
     onFocusChannel: (ChannelEntity) -> Unit,
+    onRestOnChannel: (ChannelEntity) -> Unit,
     onWatch: (ChannelEntity) -> Unit,
     onMinute: (List<ChannelEntity>) -> Unit,
     modifier: Modifier,
@@ -122,6 +130,12 @@ private fun ChannelPane(
     val entry = remember {
         val id = entryChannelId()
         channels.indexOfFirst { it.id == id }.coerceAtLeast(0)
+    }
+    var focused by remember { mutableStateOf(channels.getOrNull(entry)) }
+    // Again on each minute, for the programme that follows; never for a row only passed on the way.
+    LaunchedEffect(focused?.id, nowMs) {
+        delay(REST_MS)
+        focused?.let(onRestOnChannel)
     }
     MonoSideList(
         title = list.title,
@@ -133,7 +147,10 @@ private fun ChannelPane(
         modifier = modifier,
         paging = paging,
         tick = nowMs,
-        onFocusRow = { onFocusChannel(channels[it]) },
+        onFocusRow = {
+            focused = channels[it]
+            onFocusChannel(channels[it])
+        },
         onVisible = { shown -> onMinute(shown.mapNotNull(channels::getOrNull)) },
     )
 }
@@ -192,3 +209,6 @@ internal fun playerListVeil(colors: MonoColors, rtl: Boolean): Brush {
     val stops = listOf(0f to dark.copy(alpha = 0.96f), 0.45f to dark.copy(alpha = 0.88f), 1f to dark.copy(alpha = 0f))
     return Brush.horizontalGradient(*(if (rtl) stops.reversed().map { (at, color) -> 1f - at to color } else stops).toTypedArray())
 }
+
+/** How long the focus stays on a channel before its programme is asked for, as on the Live page. */
+private const val REST_MS = 350L

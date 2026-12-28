@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -202,6 +203,15 @@ class PlayerLiveEpgShelfTest {
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun liveNowPlaying_anEndedProgrammeIsNotKnownAnyMore() = runTest {
+        val board = LiveNowPlaying(TestScope(StandardTestDispatcher(testScheduler))) { emptyMap() }
+        assertFalse(board.airing(10L, nowMs = 1_500L))
+        board.put(10L, XtEpgEntry("News", null, 1_000L, 2_000L))
+        assertTrue(board.airing(10L, nowMs = 1_500L))
+        assertFalse(board.airing(10L, nowMs = 2_500L))
+    }
+
     @Test
     fun liveNowPlaying_putPreservesShortEpgAcrossSubsequentRefresh() = runTest {
         val now = System.currentTimeMillis()

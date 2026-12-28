@@ -24,14 +24,15 @@ internal class LiveOptions(
     val onToggleFavorite: (() -> Unit)?,
     val recording: Boolean,
     val onRecord: (() -> Unit)?,
+    val programmeEndMs: () -> Long? = { null },
 )
 
 /** One choice of a list in the options panel. */
 private class PanelChoice(val text: String, val checked: Boolean, val onPick: () -> Unit)
 
 /**
- * The options a viewer needs, in one small panel. A live channel: Sources · Favourite · Picture size · Record.
- * A film or an episode: Speed · Quality · Picture size.
+ * The options a viewer needs, in one small panel. A live channel: Sources · Favourite · Picture size · Record · Sleep timer.
+ * A film or an episode: Speed · Quality · Picture size · Sleep timer.
  */
 @Composable
 internal fun PlayerOptionsPanel(
@@ -41,9 +42,9 @@ internal fun PlayerOptionsPanel(
     startOpen: PlayerPill? = null,
 ) {
     val pills = if (live != null) {
-        listOfNotNull(sourcesPill(live.sources, onDismiss), favoritePill(live), aspectPill(player), recordPill(live, onDismiss))
+        listOfNotNull(sourcesPill(live.sources, onDismiss), favoritePill(live), aspectPill(player), recordPill(live, onDismiss), sleepPill(live.programmeEndMs))
     } else {
-        listOfNotNull(speedPill(player), qualityPill(player), aspectPill(player))
+        listOfNotNull(speedPill(player), qualityPill(player), aspectPill(player), sleepPill(programmeEndMs = { null }))
     }
     PlayerPillPanel(pills, onDismiss = onDismiss, startOpen = startOpen)
 }

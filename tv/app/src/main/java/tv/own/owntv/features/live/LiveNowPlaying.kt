@@ -52,6 +52,10 @@ internal class LiveNowPlaying(
         refresh(loaded.filter { ch -> ch.id !in known || known[ch.id]?.let { it.stopMs <= nowMs } == true })
     }
 
+    /** Whether the programme on air on [channelId] is known; one that has ended is not. */
+    fun airing(channelId: Long, nowMs: Long = System.currentTimeMillis()): Boolean =
+        synchronized(cache) { cache[channelId] }?.let { it.stopMs > nowMs } == true
+
     /**
      * Records a freshly resolved programme for [channelId] (e.g. from `LiveViewModel.nowNext` or
      * provider short-EPG) so `On now` cards immediately reflect it even if an earlier batch query

@@ -595,7 +595,7 @@
     <string name="settings_browsing_last_item">Ricorda l\'ultimo elemento</string>
     <string name="settings_browsing_last_item_description">Ogni categoria conserva la propria posizione di scorrimento anziché ripartire dall\'inizio. La TV in diretta ripristina anche l\'ultimo canale evidenziato.</string>
     <string name="settings_browsing_live_categories">Categorie della TV in diretta</string>
-    <string name="settings_browsing_live_categories_description">Mostrate nella TV in diretta, nella guida TV, nel lettore e in Multivista. Con Tutti i canali disattivato, la TV in diretta si apre sulla tua prima categoria, o su Preferiti se non ne hai.</string>
+    <string name="settings_browsing_live_categories_description">Mostrate nella TV in diretta, nella guida TV e nel lettore. Con Tutti i canali disattivato, la TV in diretta si apre sulla tua prima categoria, o su Preferiti se non ne hai.</string>
     <string name="settings_catchup_player">Riproduci la visione in differita con</string>
     <string name="settings_customize_title">Personalizza categorie ed elementi</string>
     <string name="settings_customize_pin_locked">Questa schermata è bloccata con PIN.</string>
@@ -715,7 +715,7 @@
     <string name="settings_sources_clean_names_custom_hint">Parole separate da ; es. VIP; Backup</string>
     <string name="settings_sources_retest">Riprova test</string>
     <string name="settings_sources_ignore_limit">Ignora il limite di connessioni</string>
-    <string name="settings_sources_ignore_limit_on">Limite di connessioni ignorato: Multivista e le registrazioni possono aprire più stream di quanti ne indichi questa playlist. Uno stream rifiutato dal provider lo segnala comunque.</string>
+    <string name="settings_sources_ignore_limit_on">Limite di connessioni ignorato: le registrazioni possono aprire più stream di quanti ne indichi questa playlist. Uno stream rifiutato dal provider lo segnala comunque.</string>
     <string name="settings_sources_provider_guide">Usa la guida del provider</string>
     <string name="settings_sources_provider_guide_info">Se disattivata, la guida inclusa in questa playlist viene nascosta. Una guida aggiunta da te continua a funzionare per i suoi canali.</string>
     <string name="settings_sources_probe_title">Testare questa playlist?</string>

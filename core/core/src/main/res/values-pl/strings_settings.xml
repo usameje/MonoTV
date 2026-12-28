@@ -598,7 +598,7 @@
     <string name="settings_browsing_last_item">Zapamiętuj ostatni element</string>
     <string name="settings_browsing_last_item_description">Każda kategoria zachowuje własną pozycję przewijania zamiast wracać na początek. Telewizja na żywo przywraca również ostatnio zaznaczony kanał.</string>
     <string name="settings_browsing_live_categories">Kategorie telewizji na żywo</string>
-    <string name="settings_browsing_live_categories_description">Widoczne w telewizji na żywo, przewodniku TV, odtwarzaczu i Multiview. Gdy Wszystkie kanały są wyłączone, telewizja na żywo otwiera się na pierwszej kategorii, a jeśli żadnej nie masz — na Ulubionych.</string>
+    <string name="settings_browsing_live_categories_description">Widoczne w telewizji na żywo, przewodniku TV i odtwarzaczu. Gdy Wszystkie kanały są wyłączone, telewizja na żywo otwiera się na pierwszej kategorii, a jeśli żadnej nie masz — na Ulubionych.</string>
     <string name="settings_catchup_player">Odtwarzaj materiały z telewizji wstecz w</string>
     <string name="settings_customize_title">Personalizuj kategorie i elementy</string>
     <string name="settings_customize_pin_locked">Ten ekran jest zablokowany kodem PIN.</string>
@@ -720,7 +720,7 @@
     <string name="settings_sources_clean_names_custom_hint">Słowa oddzielone ; np. VIP; Backup</string>
     <string name="settings_sources_retest">Testuj ponownie</string>
     <string name="settings_sources_ignore_limit">Ignoruj limit połączeń</string>
-    <string name="settings_sources_ignore_limit_on">Limit połączeń jest ignorowany: Multiview i nagrania mogą otworzyć więcej strumieni, niż podaje ta playlista. Strumień odrzucony przez dostawcę nadal to zgłosi.</string>
+    <string name="settings_sources_ignore_limit_on">Limit połączeń jest ignorowany: nagrania mogą otworzyć więcej strumieni, niż podaje ta playlista. Strumień odrzucony przez dostawcę nadal to zgłosi.</string>
     <string name="settings_sources_provider_guide">Używaj przewodnika dostawcy</string>
     <string name="settings_sources_provider_guide_info">Po wyłączeniu przewodnik dołączony do tej playlisty jest ukryty. Przewodnik dodany samodzielnie nadal działa dla jej kanałów.</string>
     <string name="settings_sources_probe_title">Przetestować tę playlistę?</string>

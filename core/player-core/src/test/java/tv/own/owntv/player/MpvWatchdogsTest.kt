@@ -300,9 +300,22 @@ class MpvWatchdogsTest {
     }
 
     @Test
-    fun `live FPS probe stays silent when neither AFR nor measured stats is enabled`() = runTest {
+    fun `live FPS probe runs for a channel with AFR and measured stats off`() = runTest {
         val h = Harness(this, isLive = true)
         h.binder.autoFrameRateLive = false
+        h.binder.measuredStreamStats = false
+        h.core.props["estimated-vf-fps"] = "50.0"
+
+        h.postOpenChecks.startLiveFpsProbe()
+        advanceTimeBy(LIVE_FPS_PROBE_MS + LIVE_FPS_PROBE_EVERY_MS * 3)
+        runCurrent()
+        assertEquals(50f, h.videoFps.value)
+    }
+
+    @Test
+    fun `FPS probe stays silent for a film when neither AFR nor measured stats is enabled`() = runTest {
+        val h = Harness(this, isLive = false)
+        h.binder.autoFrameRateFilms = false
         h.binder.measuredStreamStats = false
         h.core.props["estimated-vf-fps"] = "50.0"
 

@@ -631,7 +631,7 @@
     <string name="settings_browsing_last_item">Remember last item</string>
     <string name="settings_browsing_last_item_description">Each category keeps its own scroll position instead of starting at the top. Live TV also restores the last focused channel.</string>
     <string name="settings_browsing_live_categories">Live TV categories</string>
-    <string name="settings_browsing_live_categories_description">Shown in Live TV, the guide, the player and Multiview. With All channels off, Live TV opens on your first category, or Favorites if you have none.</string>
+    <string name="settings_browsing_live_categories_description">Shown in Live TV, the guide and the player. With All channels off, Live TV opens on your first category, or Favorites if you have none.</string>
     <string name="settings_catchup_player">Play catch-up in</string>
     <string name="settings_customize_title">Customize Categories &amp; Items</string>
     <string name="settings_customize_pin_locked">This screen is PIN-locked.</string>
@@ -749,7 +749,7 @@
     <string name="settings_sources_clean_names_custom_hint">Words separated by ; e.g. VIP; Backup</string>
     <string name="settings_sources_retest">Re-test</string>
     <string name="settings_sources_ignore_limit">Ignore connection limit</string>
-    <string name="settings_sources_ignore_limit_on">Connection limit ignored: Multiview and recordings may open more streams than this playlist reports. A stream the provider refuses still says so.</string>
+    <string name="settings_sources_ignore_limit_on">Connection limit ignored: recordings may open more streams than this playlist reports. A stream the provider refuses still says so.</string>
     <string name="settings_sources_provider_guide">بەکارهێنانی ڕێبەری دابینکەر</string>
     <string name="settings_sources_provider_guide_info">کاتێک ناچالاکە، ئەو ڕێبەرەی لەگەڵ ئەم لیستە دێت دەشاردرێتەوە. ئەو ڕێبەرەی خۆت زیادت کردووە بۆ کەناڵەکانی هەر کار دەکات.</string>
     <string name="settings_sources_probe_title">Test this playlist?</string>

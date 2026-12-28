@@ -592,7 +592,7 @@
     <string name="settings_browsing_last_item">সর্বশেষ আইটেম মনে রাখুন</string>
     <string name="settings_browsing_last_item_description">প্রতিটি বিভাগ ওপর থেকে শুরু না করে তার নিজস্ব স্ক্রল অবস্থান ধরে রাখে। লাইভ টিভিতে সর্বশেষ ফোকাসে থাকা চ্যানেলটিও ফিরিয়ে আনা হয়।</string>
     <string name="settings_browsing_live_categories">লাইভ টিভির বিভাগ</string>
-    <string name="settings_browsing_live_categories_description">লাইভ টিভি, অনুষ্ঠান নির্দেশিকা, প্লেয়ার ও মাল্টিভিউতে দেখানো হয়। সব চ্যানেল বন্ধ থাকলে লাইভ টিভি আপনার প্রথম বিভাগে খোলে, কোনও বিভাগ না থাকলে পছন্দেরগুলোতে।</string>
+    <string name="settings_browsing_live_categories_description">লাইভ টিভি, অনুষ্ঠান নির্দেশিকা ও প্লেয়ারে দেখানো হয়। সব চ্যানেল বন্ধ থাকলে লাইভ টিভি আপনার প্রথম বিভাগে খোলে, কোনও বিভাগ না থাকলে পছন্দেরগুলোতে।</string>
     <string name="settings_catchup_player">ক্যাচ-আপ চালানোর প্লেয়ার</string>
     <string name="settings_customize_title">বিভাগ ও আইটেম নিজের মতো সাজান</string>
     <string name="settings_customize_pin_locked">এই স্ক্রিনটি PIN দিয়ে লক করা।</string>
@@ -710,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">; দিয়ে আলাদা শব্দ, যেমন VIP; Backup</string>
     <string name="settings_sources_retest">আবার পরীক্ষা করুন</string>
     <string name="settings_sources_ignore_limit">সংযোগের সীমা উপেক্ষা করুন</string>
-    <string name="settings_sources_ignore_limit_on">সংযোগের সীমা উপেক্ষা করা হচ্ছে: মাল্টিভিউ ও রেকর্ডিং এই প্লেলিস্টের জানানো সংখ্যার চেয়ে বেশি স্ট্রিম খুলতে পারে। প্রদানকারী কোনো স্ট্রিম ফিরিয়ে দিলে তা আগের মতোই জানানো হবে।</string>
+    <string name="settings_sources_ignore_limit_on">সংযোগের সীমা উপেক্ষা করা হচ্ছে: রেকর্ডিং এই প্লেলিস্টের জানানো সংখ্যার চেয়ে বেশি স্ট্রিম খুলতে পারে। প্রদানকারী কোনো স্ট্রিম ফিরিয়ে দিলে তা আগের মতোই জানানো হবে।</string>
     <string name="settings_sources_provider_guide">প্রদানকারীর গাইড ব্যবহার করুন</string>
     <string name="settings_sources_provider_guide_info">বন্ধ থাকলে এই প্লেলিস্টের সঙ্গে আসা গাইড লুকানো থাকে। আপনার নিজের যোগ করা গাইড এর চ্যানেলগুলোর জন্য কাজ করতে থাকে।</string>
     <string name="settings_sources_probe_title">এই প্লেলিস্ট পরীক্ষা করবেন?</string>

@@ -589,7 +589,7 @@
     <string name="settings_browsing_last_item">记住上次浏览的项目</string>
     <string name="settings_browsing_last_item_description">每个分类都会保留各自的滚动位置，而不是从顶部开始。直播电视还会恢复上次聚焦的频道。</string>
     <string name="settings_browsing_live_categories">直播电视分类</string>
-    <string name="settings_browsing_live_categories_description">显示在直播电视、节目指南、播放器和多画面中。关闭“所有频道”后，直播电视会打开你的第一个分类；如果没有分类，则打开收藏夹。</string>
+    <string name="settings_browsing_live_categories_description">显示在直播电视、节目指南和播放器中。关闭“所有频道”后，直播电视会打开你的第一个分类；如果没有分类，则打开收藏夹。</string>
     <string name="settings_catchup_player">回看播放方式</string>
     <string name="settings_customize_title">自定义分类和项目</string>
     <string name="settings_customize_pin_locked">此界面已启用 PIN 锁。</string>
@@ -705,7 +705,7 @@
     <string name="settings_sources_clean_names_custom_hint">用 ; 分隔的词,例如 VIP; Backup</string>
     <string name="settings_sources_retest">重新测试</string>
     <string name="settings_sources_ignore_limit">忽略连接数限制</string>
-    <string name="settings_sources_ignore_limit_on">已忽略连接数限制：多画面和录制可能会打开超过此播放列表所报告数量的流。提供商拒绝的流仍会照常提示。</string>
+    <string name="settings_sources_ignore_limit_on">已忽略连接数限制：录制可能会打开超过此播放列表所报告数量的流。提供商拒绝的流仍会照常提示。</string>
     <string name="settings_sources_provider_guide">使用提供商的节目指南</string>
     <string name="settings_sources_provider_guide_info">关闭后，将隐藏此播放列表自带的节目指南。您自行添加的节目指南仍可用于其频道。</string>
     <string name="settings_sources_probe_title">测试此播放列表？</string>

@@ -37,7 +37,7 @@ import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The pills of the player's two panels. A remote shortcut opens some of them directly. */
-internal enum class PlayerPill { SUBTITLES, AUDIO, STYLE, SYNC, SOURCES, FAVORITE, SPEED, QUALITY, ASPECT, RECORD }
+internal enum class PlayerPill { SUBTITLES, AUDIO, STYLE, SYNC, SOURCES, FAVORITE, SPEED, QUALITY, ASPECT, RECORD, SLEEP }
 
 /** One pill of a player panel. OK runs [onClick], or opens [list] right above the pill; the list calls `close` to go back. */
 internal class PanelPill(

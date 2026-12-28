@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
+import tv.own.owntv.ui.components.mono.player.NextCountdown
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
 import tv.own.owntv.ui.components.mono.player.nextEpisodeContent
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -92,8 +93,7 @@ internal fun BoxScope.HudNextEpisodeOverlays(
     showNextNotice: Boolean,
     dialog: HudDialog,
     inert: Boolean,
-    autoPlayNext: Boolean,
-    msToAdvance: () -> Long,
+    countdown: NextCountdown?,
     nextFocus: FocusRequester,
     upNext: UpNext,
     activeSkip: ActiveSkip?,
@@ -111,7 +111,7 @@ internal fun BoxScope.HudNextEpisodeOverlays(
         BackHandler(enabled = dialog == HudDialog.NONE && !inert) { onStay() }
         MonoNextEpisodeCard(
             next = nextContent,
-            seconds = if (autoPlayNext) ({ ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) }) else null,
+            countdown = countdown,
             playFocus = nextFocus,
             onPlayNow = onPlayNow,
             onStay = onStay,

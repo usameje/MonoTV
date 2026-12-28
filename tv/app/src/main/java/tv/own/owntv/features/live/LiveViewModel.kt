@@ -2129,7 +2129,7 @@ class LiveViewModel(
 
     /** Resolves now/next for one channel when missing from [nowPlaying] (e.g. focused on the player On now shelf). */
     fun ensureChannelNowPlaying(channel: ChannelEntity) {
-        if (nowPlaying.value.containsKey(channel.id)) return
+        if (nowPlayingBoard.airing(channel.id)) return
         viewModelScope.launch {
             guideOf(channel)?.now?.let { nowPlayingBoard.put(channel.id, it) }
         }

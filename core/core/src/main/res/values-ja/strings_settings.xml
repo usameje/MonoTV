@@ -589,7 +589,7 @@
     <string name="settings_browsing_last_item">最後の項目を記憶</string>
     <string name="settings_browsing_last_item_description">各カテゴリで先頭からではなく、前回のスクロール位置を復元します。ライブTVでは、最後にフォーカスしていたチャンネルも復元します。</string>
     <string name="settings_browsing_live_categories">ライブTVのカテゴリ</string>
-    <string name="settings_browsing_live_categories_description">ライブTV、番組表、プレーヤー、マルチビューに表示されます。「すべてのチャンネル」をオフにすると、ライブTVは最初のカテゴリ（カテゴリがない場合はお気に入り）で開きます。</string>
+    <string name="settings_browsing_live_categories_description">ライブTV、番組表、プレーヤーに表示されます。「すべてのチャンネル」をオフにすると、ライブTVは最初のカテゴリ（カテゴリがない場合はお気に入り）で開きます。</string>
     <string name="settings_catchup_player">見逃し配信の再生方法</string>
     <string name="settings_customize_title">カテゴリと項目をカスタマイズ</string>
     <string name="settings_customize_pin_locked">この画面はPINロックされています。</string>
@@ -705,7 +705,7 @@
     <string name="settings_sources_clean_names_custom_hint">; で区切った語(例: VIP; Backup)</string>
     <string name="settings_sources_retest">再テスト</string>
     <string name="settings_sources_ignore_limit">接続数の上限を無視</string>
-    <string name="settings_sources_ignore_limit_on">接続数の上限を無視しています：マルチビューと録画は、このプレイリストが示す数より多くのストリームを開くことがあります。プロバイダーが拒否したストリームは、これまでどおり表示されます。</string>
+    <string name="settings_sources_ignore_limit_on">接続数の上限を無視しています：録画は、このプレイリストが示す数より多くのストリームを開くことがあります。プロバイダーが拒否したストリームは、これまでどおり表示されます。</string>
     <string name="settings_sources_provider_guide">プロバイダーの番組表を使用</string>
     <string name="settings_sources_provider_guide_info">オフにすると、このプレイリストに付属する番組表は表示されません。自分で追加した番組表は、引き続きこのプレイリストのチャンネルで使われます。</string>
     <string name="settings_sources_probe_title">このプレイリストをテストしますか？</string>

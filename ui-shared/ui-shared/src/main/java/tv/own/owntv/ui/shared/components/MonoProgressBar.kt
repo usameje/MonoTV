@@ -53,7 +53,7 @@ internal fun progressTrackColor(colors: MonoColors, onFocusFill: Boolean): Color
  * The one progress bar of the app, for cards, heroes, the Details pages and the player's timeline: the
  * watched part in the accent, the rest translucent and drawn only where the bar is not filled, so it never tints
  * the accent. [progress] null only keeps the bar's room. [buffered] (the player) is a thin accent line inside
- * the rest. [onFocusFill] is for a bar inside a focused row, and [fill] for one on a card that is the accent itself.
+ * the rest. [onFocusFill] is for a bar inside a focused row.
  */
 @Composable
 fun MonoProgressBar(
@@ -63,10 +63,9 @@ fun MonoProgressBar(
     alwaysLtr: Boolean = false,
     buffered: Float = 0f,
     onFocusFill: Boolean = false,
-    fill: Color? = null,
 ) {
     val colors = MonoThemeTokens.colors
-    val accent = fill ?: colors.accent
+    val accent = colors.accent
     val track = progressTrackColor(colors, onFocusFill)
     Box(
         modifier.height(height).drawBehind {

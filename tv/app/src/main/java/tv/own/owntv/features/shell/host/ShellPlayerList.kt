@@ -77,6 +77,8 @@ internal fun ShellPlayerList(state: ShellOverlayState, liveVm: LiveViewModel) {
             }
         },
         onFocusChannel = { liveVm.rememberPeekFocus(it.id) },
+        // The provider's guide of this one channel, when the stored guide has nothing for it.
+        onRestOnChannel = liveVm::ensureChannelNowPlaying,
         onWatch = { liveVm.watchFromPeek(it); state.playerList = PlayerListPane.CLOSED },
         onMinute = liveVm::refreshNowPlaying,
     )

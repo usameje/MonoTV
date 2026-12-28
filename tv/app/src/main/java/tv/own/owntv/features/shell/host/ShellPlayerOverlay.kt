@@ -382,6 +382,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                         { tv.own.owntv.features.sports.MatchScoreLine(sportsPlayback, s.match, sportsConfig.spoilerFree) }
                     },
                     onToastOk = goalToast?.let { a -> { switchToMatch(a.match) } },
+                    programmeEndMs = { if (isTunedLive && !timeshifted) liveVm.nowNext.value?.now?.stopMs else null },
                     // The channel's other versions, read when the button is pressed; a pick is an
                     // ordinary tune, the same as picking it in the channel list.
                     sources = previewChannel?.takeIf { isTunedLive }?.let { ch ->

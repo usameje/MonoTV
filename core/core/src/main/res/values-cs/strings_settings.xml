@@ -598,7 +598,7 @@
     <string name="settings_browsing_last_item">Pamatovat si poslední položku</string>
     <string name="settings_browsing_last_item_description">Každá kategorie si zachová vlastní pozici posunu namísto návratu na začátek. Živé vysílání také obnoví poslední zaměřený kanál.</string>
     <string name="settings_browsing_live_categories">Kategorie živého vysílání</string>
-    <string name="settings_browsing_live_categories_description">Zobrazují se v živém vysílání, v TV programu, v přehrávači i v režimu Multiview. Když vypnete Všechny kanály, živé vysílání se otevře ve vaší první kategorii, nebo v Oblíbených, pokud žádnou nemáte.</string>
+    <string name="settings_browsing_live_categories_description">Zobrazují se v živém vysílání, v TV programu i v přehrávači. Když vypnete Všechny kanály, živé vysílání se otevře ve vaší první kategorii, nebo v Oblíbených, pokud žádnou nemáte.</string>
     <string name="settings_catchup_player">Přehrávat TV archiv v</string>
     <string name="settings_customize_title">Přizpůsobení kategorií a položek</string>
     <string name="settings_customize_pin_locked">Tato obrazovka je chráněna zámkem PIN.</string>
@@ -720,7 +720,7 @@
     <string name="settings_sources_clean_names_custom_hint">Slova oddělená ; např. VIP; Backup</string>
     <string name="settings_sources_retest">Otestovat znovu</string>
     <string name="settings_sources_ignore_limit">Ignorovat limit připojení</string>
-    <string name="settings_sources_ignore_limit_on">Limit připojení se ignoruje: Multiview a nahrávání mohou otevřít více streamů, než tento playlist uvádí. Stream, který poskytovatel odmítne, to stále oznámí.</string>
+    <string name="settings_sources_ignore_limit_on">Limit připojení se ignoruje: nahrávání mohou otevřít více streamů, než tento playlist uvádí. Stream, který poskytovatel odmítne, to stále oznámí.</string>
     <string name="settings_sources_provider_guide">Používat průvodce poskytovatele</string>
     <string name="settings_sources_provider_guide_info">Vypnutí skryje programového průvodce, který patří k tomuto playlistu. Průvodce, kterého jste přidali sami, pro jeho kanály funguje dál.</string>
     <string name="settings_sources_probe_title">Otestovat tento seznam?</string>

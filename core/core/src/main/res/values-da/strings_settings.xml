@@ -592,7 +592,7 @@
     <string name="settings_browsing_last_item">Husk seneste element</string>
     <string name="settings_browsing_last_item_description">Hver kategori beholder sin egen rulleposition i stedet for at starte øverst. Live-tv gendanner også den senest fokuserede kanal.</string>
     <string name="settings_browsing_live_categories">Live-tv-kategorier</string>
-    <string name="settings_browsing_live_categories_description">Vises i Live-tv, programguiden, afspilleren og Multivisning. Med Alle kanaler slået fra åbner Live-tv i din første kategori eller i Favoritter, hvis du ingen har.</string>
+    <string name="settings_browsing_live_categories_description">Vises i Live-tv, programguiden og afspilleren. Med Alle kanaler slået fra åbner Live-tv i din første kategori eller i Favoritter, hvis du ingen har.</string>
     <string name="settings_catchup_player">Afspil arkiv med</string>
     <string name="settings_customize_title">Tilpas kategorier og elementer</string>
     <string name="settings_customize_pin_locked">Denne skærm er PIN-låst.</string>
@@ -710,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">Ord adskilt af ; f.eks. VIP; Backup</string>
     <string name="settings_sources_retest">Test igen</string>
     <string name="settings_sources_ignore_limit">Ignorer forbindelsesgrænse</string>
-    <string name="settings_sources_ignore_limit_on">Forbindelsesgrænsen ignoreres: Multivisning og optagelser kan åbne flere streams, end denne playliste angiver. En stream, som udbyderen afviser, siger det stadig.</string>
+    <string name="settings_sources_ignore_limit_on">Forbindelsesgrænsen ignoreres: optagelser kan åbne flere streams, end denne playliste angiver. En stream, som udbyderen afviser, siger det stadig.</string>
     <string name="settings_sources_provider_guide">Brug udbyderens programguide</string>
     <string name="settings_sources_provider_guide_info">Slået fra skjules den guide, der følger med denne playliste. En guide, du selv har tilføjet, virker stadig for dens kanaler.</string>
     <string name="settings_sources_probe_title">Vil du teste denne playliste?</string>

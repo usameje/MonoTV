@@ -592,7 +592,7 @@
     <string name="settings_browsing_last_item">Kom ihåg senaste objektet</string>
     <string name="settings_browsing_last_item_description">Varje kategori behåller sin egen rullningsposition i stället för att börja högst upp. Live-tv återställer även den senast fokuserade kanalen.</string>
     <string name="settings_browsing_live_categories">Live-tv-kategorier</string>
-    <string name="settings_browsing_live_categories_description">Visas i Live-tv, programguiden, spelaren och Multivy. Med Alla kanaler avstängt öppnas Live-tv i din första kategori, eller i Favoriter om du inte har någon.</string>
+    <string name="settings_browsing_live_categories_description">Visas i Live-tv, programguiden och spelaren. Med Alla kanaler avstängt öppnas Live-tv i din första kategori, eller i Favoriter om du inte har någon.</string>
     <string name="settings_catchup_player">Spela upp tv-arkiv i</string>
     <string name="settings_customize_title">Anpassa kategorier och objekt</string>
     <string name="settings_customize_pin_locked">Den här skärmen är låst med PIN.</string>
@@ -710,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">Ord åtskilda med ; t.ex. VIP; Backup</string>
     <string name="settings_sources_retest">Testa igen</string>
     <string name="settings_sources_ignore_limit">Ignorera anslutningsgränsen</string>
-    <string name="settings_sources_ignore_limit_on">Anslutningsgränsen ignoreras: Multivy och inspelningar kan öppna fler strömmar än den här spellistan anger. En ström som leverantören nekar säger fortfarande ifrån.</string>
+    <string name="settings_sources_ignore_limit_on">Anslutningsgränsen ignoreras: inspelningar kan öppna fler strömmar än den här spellistan anger. En ström som leverantören nekar säger fortfarande ifrån.</string>
     <string name="settings_sources_provider_guide">Använd leverantörens programguide</string>
     <string name="settings_sources_provider_guide_info">Av döljer guiden som följer med den här spellistan. En guide du själv har lagt till fortsätter att fungera för dess kanaler.</string>
     <string name="settings_sources_probe_title">Testa den här spellistan?</string>

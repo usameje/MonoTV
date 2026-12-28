@@ -589,7 +589,7 @@
     <string name="settings_browsing_last_item">記住上次的項目</string>
     <string name="settings_browsing_last_item_description">每個分類都會保留各自的捲動位置，而非從頂端開始。電視直播也會恢復上次取得焦點的頻道。</string>
     <string name="settings_browsing_live_categories">電視直播分類</string>
-    <string name="settings_browsing_live_categories_description">顯示在電視直播、節目表、播放器和多畫面中。關閉「所有頻道」後，電視直播會開啟你的第一個分類；若沒有分類，則開啟我的最愛。</string>
+    <string name="settings_browsing_live_categories_description">顯示在電視直播、節目表和播放器中。關閉「所有頻道」後，電視直播會開啟你的第一個分類；若沒有分類，則開啟我的最愛。</string>
     <string name="settings_catchup_player">回看播放方式</string>
     <string name="settings_customize_title">自訂分類與項目</string>
     <string name="settings_customize_pin_locked">此畫面已由 PIN 鎖定。</string>
@@ -705,7 +705,7 @@
     <string name="settings_sources_clean_names_custom_hint">以 ; 分隔的字詞,例如 VIP; Backup</string>
     <string name="settings_sources_retest">重新測試</string>
     <string name="settings_sources_ignore_limit">忽略連線數限制</string>
-    <string name="settings_sources_ignore_limit_on">已忽略連線數限制：多畫面和錄影可能會開啟超過此播放清單所報告數量的串流。供應商拒絕的串流仍會照常提示。</string>
+    <string name="settings_sources_ignore_limit_on">已忽略連線數限制：錄影可能會開啟超過此播放清單所報告數量的串流。供應商拒絕的串流仍會照常提示。</string>
     <string name="settings_sources_provider_guide">使用供應商的節目表</string>
     <string name="settings_sources_provider_guide_info">關閉後，會隱藏此播放清單附帶的節目表。您自行新增的節目表仍可用於其頻道。</string>
     <string name="settings_sources_probe_title">測試此播放清單？</string>

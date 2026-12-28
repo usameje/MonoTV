@@ -39,6 +39,7 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.settings.PlayerRemoteOptions
+import tv.own.owntv.ui.components.mono.player.NextCountdown
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -101,6 +102,7 @@ fun PlayerHud(
     matchLine: (@Composable () -> Unit)? = null,
     onToastOk: (() -> Unit)? = null,
     sources: HudSources? = null,
+    programmeEndMs: () -> Long? = { null },
     episodes: List<HudEpisodeItem> = emptyList(),
     onPickEpisode: ((Long) -> Unit)? = null,
     liveChannels: List<HudLiveChannelItem> = emptyList(),
@@ -459,8 +461,7 @@ fun PlayerHud(
                     showNextNotice = showNextNotice,
                     dialog = dialog,
                     inert = inert,
-                    autoPlayNext = autoPlayNext,
-                    msToAdvance = msToAdvance,
+                    countdown = if (autoPlayNext) NextCountdown(msToAdvance, { isPlaying }, { player.speed.value }) else null,
                     nextFocus = nextFocus,
                     upNext = upNext,
                     activeSkip = activeSkip,
@@ -491,7 +492,7 @@ fun PlayerHud(
         HudDialogHost(
             dialog = dialog,
             player = player,
-            live = if (isLiveSession) LiveOptions(sources, favorite, onToggleFavorite, recordingThis, onRecordThis) else null,
+            live = if (isLiveSession) LiveOptions(sources, favorite, onToggleFavorite, recordingThis, onRecordThis, programmeEndMs) else null,
             addSubtitles = AddSubtitles(onSearchSubtitles, onSelectLocalSubtitle, onFindSubtitleInFolder),
             jumpBackOptions = jumpBackOptions,
             jumpBackWindowSec = jumpBackWindowSec,
