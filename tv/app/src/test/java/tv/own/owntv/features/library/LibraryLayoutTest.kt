@@ -38,8 +38,8 @@ class LibraryLayoutTest {
             val lines = lines(zoom, font)
             val screen = TvPage.height(zoom)
             val layout = libraryLayout(screen, lines, tool)
-            assertTrue("$at: menu under the bar", layout.menuTop >= heroBarHeight(lines))
-            assertTrue("$at: page under its pill", layout.contentTop >= layout.menuTop + if (tool) lines.button else 0f)
+            assertTrue("$at: page under the bar", layout.pageTop >= heroBarHeight(lines))
+            assertTrue("$at: page under its pill", layout.contentTop >= layout.pageTop + if (tool) lines.button else 0f)
             assertTrue("$at: rows under the info", layout.rowTop > layout.contentTop + libraryInfoHeight(lines, layout.overviewLines))
             // The description only goes where the row with focus needs its place.
             val bottom = layout.rowTop + focusedRowHeight(lines) + hintRoom(lines.meta)

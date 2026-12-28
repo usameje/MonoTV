@@ -72,7 +72,7 @@ internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modif
 /**
  * The short text about a focused card: the title, one line of facts with the rating in it, and [overviewLines] of the
  * description. In a narrow place the title may take more [titleLines], and with [apart] the rating stands over the facts and the
- * genres under them, with a wider gap to the description.
+ * genres under them.
  */
 @Composable
 internal fun LibraryInfo(
@@ -104,7 +104,7 @@ internal fun LibraryInfo(
             )
         }
         if (overviewLines > 0 && overview.isNotBlank()) {
-            Spacer(Modifier.height(if (apart != null) spacing.lg else spacing.sm))
+            Spacer(Modifier.height(spacing.lg))
             HeroBodyText(overview, maxLines = overviewLines)
         }
     }

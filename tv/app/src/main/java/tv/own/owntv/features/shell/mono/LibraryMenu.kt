@@ -1,7 +1,10 @@
 package tv.own.owntv.features.shell.mono
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -19,7 +22,7 @@ import tv.own.owntv.ui.components.mono.SideMenu
 import tv.own.owntv.ui.components.mono.SideMenuItem
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** Library's pages as a [SideMenu] under the top bar. It stays where it is whatever the page beside it holds. */
+/** Library's pages as a [SideMenu] in the middle of the screen's height. It stays where it is whatever the page beside it holds. */
 @Composable
 internal fun LibraryMenu(
     pages: List<LibraryPage>,
@@ -41,7 +44,11 @@ internal fun LibraryMenu(
         onInto = onInto,
         onUp = onUp,
         modifier = modifier
-            .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal, top = rememberLibraryTop())
+            .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal)
+            // The same room above and below is the middle of the screen, and a tall menu still ends under the bar.
+            .fillMaxHeight()
+            .padding(vertical = rememberLibraryTop())
+            .wrapContentHeight(Alignment.CenterVertically)
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown && (e.key == Key.DirectionUp || e.key == Key.DirectionDown)) onStep()
                 false
