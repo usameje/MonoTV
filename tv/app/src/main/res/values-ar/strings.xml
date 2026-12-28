@@ -89,9 +89,6 @@
     <string name="player_subtitle_position_bottom">أسفل</string>
     <string name="player_audio_and_subtitles">الصوت والترجمة</string>
     <string name="player_up_next_label">التالي</string>
-    <string name="player_more_picture_sound">الصورة والصوت</string>
-    <string name="player_more_playback">أوضاع التشغيل</string>
-    <string name="player_more_diagnostics">التشخيص</string>
     <string name="player_season_premiere">بداية الموسم %1$d</string>
     <string name="player_next_episode_countdown">الحلقة التالية (%1$dث)</string>
     <string name="player_return_to_video">العودة للفيديو</string>
@@ -102,7 +99,6 @@
     <string name="player_minutes_left">%1$d د متبقية</string>
     <string name="player_play">تشغيل</string>
     <string name="player_pause">إيقاف مؤقت</string>
-    <string name="player_languages_count">اللغات (%1$d)</string>
     <string name="player_audio_languages">لغات الصوت</string>
     <string name="player_audio_sync">مزامنة الصوت</string>
     <string name="player_sync">المزامنة</string>

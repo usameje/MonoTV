@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">നിങ്ങൾ പിന്തുടരുന്ന ടീമിന് ഗോൾ</string>
     <string name="sports_switch">മാറുക</string>
     <string name="sports_other_channels">മറ്റ് ചാനലുകൾ</string>
-    <string name="sports_other_channels_count">മറ്റ് ചാനലുകൾ · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">ഈ മത്സരത്തിനുള്ള മറ്റ് ചാനലുകൾ</string>
     <string name="sports_playing_now">ഇപ്പോൾ പ്ലേ ചെയ്യുന്നു</string>
-    <string name="sports_switch_channel">ചാനൽ മാറ്റുക</string>
     <string name="sports_tab_fixtures">ഫിക്സ്ചറുകൾ</string>
     <string name="sports_tab_games">മത്സരങ്ങൾ</string>
     <string name="sports_tab_results">ഫലങ്ങൾ</string>

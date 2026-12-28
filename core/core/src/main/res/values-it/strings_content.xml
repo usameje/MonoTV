@@ -333,7 +333,6 @@
     <string name="content_key_menu">Menu</string>
     <string name="content_key_enter">Entra</string>
     <string name="content_key_select">Seleziona</string>
-    <string name="content_history_overlay_hint">I canali guardati di recente, prima i più recenti</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> visti</string>
     <string name="content_menu_group_show">Mostra</string>
     <string name="content_epg_show_empty">Canali senza guida</string>

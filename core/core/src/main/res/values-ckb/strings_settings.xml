@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">هەڵسەنگاندن</string>
     <string name="settings_sort_date_added">بەرواری زیادکردن</string>
     <string name="settings_mini_player">مینی-لێدەر</string>
-    <string name="settings_mini_player_description">ئەو لێدەرە بچووکە سەرشاشەییەی کە کاتێک لە کاتی گەڕاندا کەناڵێک دادەنێیت (PiP) دەردەکەوێت. لێرە بیگۆڕە، یان بە دوگمەکانی گەورەکردن / گواستنەوە لەسەر خودی مینی-لێدەرەکە.</string>
     <string name="settings_size">قەبارە</string>
-    <string name="settings_position">شوێن</string>
     <string name="settings_home_screen">شاشەی سەرەکی</string>
     <string name="settings_sections">بەشەکان</string>
     <string name="settings_hidden_sections">بەشە شاراوەکان لە لیستەکەدا دەمێننەوە بۆ ئەوەی دووبارە بیانکەیتەوە.</string>
@@ -260,8 +258,6 @@
     <string name="settings_preview_audio_description">دەنگ لە پێشبینینی ڕاستەوخۆدا پەخش بکە</string>
     <string name="settings_preview_on_ok">OK سەرەتا پێشبینین دەکات</string>
     <string name="settings_preview_on_ok_description">OK کەناڵەکە لە پێشبینیندا پەخش دەکات، دووبارە OK بە شاشەی تەواو دەیکاتەوە</string>
-    <string name="settings_mini_player_root">مینی-لێدەر</string>
-    <string name="settings_mini_player_root_description">قەبارە و شوێنی مینی-لێدەری چەسپاو</string>
     <string name="settings_prefer_sdr_description">کاتێک پەخشێک هەم وێنەی SDR و هەم HDR دابین دەکات، SDR پەخش بکە: بۆ ئەو تیڤییەی HDRـەکەی ڕەنگ پەڕیو یان زۆر تاریک دەردەکەوێت. پەخشێکی تەنها-HDR هەر HDR دەمێنێتەوە. لەگەڵ ExoPlayer و mpv کار دەکات.</string>
     <string name="settings_pip_on_leave">وێنە-لە-وێنە (Picture-in-picture) لە کاتی جێهێشتنی ئەپ</string>
     <string name="settings_pip_on_leave_description">کاتێک Home دادەگریت ڤیدیۆکە لە پەنجەرەیەکی بچووکدا بەردەوام بێت</string>
@@ -310,7 +306,6 @@
     <string name="settings_device">ئامێر</string>
     <string name="settings_playback_error_log">لۆگی هەڵە</string>
     <string name="settings_playback_speed">خێرایی پەخش</string>
-    <string name="settings_player_zoom">زوومی لێدەر</string>
     <string name="settings_app_group">ئەپ</string>
     <string name="settings_app_startup">دەستپێکردنی ئەپ</string>
     <string name="settings_app_startup_description">MonoTV لە کاتی دەستپێکردندا چی دەکاتەوە</string>
@@ -410,7 +405,6 @@
     <string name="settings_search_keywords_sound">دەنگ پێشبینینی ڕاستەوخۆ sound live preview</string>
     <string name="settings_search_keywords_audio">دەنگ بەرز کز ڕاستکردنەوەی لیپ دواکەوتن زمان volume loud quiet lip sync delay audio track language</string>
     <string name="settings_search_keywords_channel_numbers">ژمارەی کەناڵ بازدانی ڕاستەوخۆ ژمارە channel number direct tune type digits keypad numeric zap lcn</string>
-    <string name="settings_search_keywords_mini">مینی-لێدەر pip قەبارە شوێن گوشە جووڵاندن docked miniplayer size position scale percent corner move</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr وێنەی تاریک ڕەنگ پەڕیو standard dynamic range washed out dark picture</string>
     <string name="settings_search_keywords_afr">afr ڕێژەی نوێبوونەوە hz فرەیم دۆخی پیشاندان refresh rate judder 24fps 25fps 50hz 60hz display mode match</string>
     <string name="settings_search_keywords_surround">دەنگی دەورەبەر ڕیسیڤەر dolby dts 5.1 7.1 receiver audio</string>
@@ -1253,7 +1247,7 @@
     <string name="settings_card_picture">Decoder, HDR, zoom, frame rate</string>
     <string name="settings_card_sound">Volume, surround, languages</string>
     <string name="settings_card_live">Preview, rewind, latency, start-up</string>
-    <string name="settings_card_watching">Skip, resume, multiview, recording</string>
+    <string name="settings_card_watching">Skip, resume, recording</string>
     <string name="settings_card_app">Language, updates, network, diagnostics</string>
     <string name="more_sync_description">Share your data with your other device over Wi-Fi. Nothing leaves your home network.</string>
     <string name="more_sync_mode_description">Lets your other devices find this one. Stays on while this page is open.</string>
@@ -1290,10 +1284,6 @@
     <string name="settings_multiview_description">Watch several live channels at once. You choose how many each time, up to this limit — every tile uses one of your provider\'s connections.</string>
     <string name="settings_multiview_tiles_max">Most tiles</string>
     <string name="settings_multiview_tiles_max_value">Max <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">More than two tiles</string>
-    <string name="settings_multiview_warning_description">Three or four tiles need three or four connections from your provider, and a TV box can only decode so many channels at once. If a tile can\'t start it says why, and the other tiles keep playing.</string>
-    <string name="settings_multiview_keep_two">Keep 2</string>
-    <string name="settings_multiview_use_anyway">Use anyway</string>
     <string name="settings_brand_accent">Accent-colored logo</string>
     <string name="app_icon_restart_title">Restart MonoTV?</string>
     <string name="app_icon_restart_now">Restart now</string>
@@ -1409,7 +1399,6 @@
     <string name="settings_line_resume">When a film has a saved position</string>
     <string name="settings_line_autoplay">And into the next season</string>
     <string name="settings_line_tiles">Each tile is another stream</string>
-    <string name="settings_line_mini">Size and position</string>
     <string name="settings_line_pip">Keep watching in a small window</string>
     <string name="settings_line_rec_reserve">Never record on every connection</string>
     <string name="settings_line_rec_watching">Not a second stream</string>
@@ -1448,8 +1437,7 @@
     <string name="settings_help_preview_audio">Plays the preview’s sound as well as its picture. Off keeps browsing quiet.</string>
     <string name="settings_help_timeshift_window">How far back Pause and rewind live TV can go on a channel without catch-up. Longer keeps more of the channel in this device’s storage.</string>
     <string name="settings_help_resume">Ask to resume offers Resume or Start over when a film or episode has a saved position. Always resume carries on where you stopped; Never resume starts from the beginning.</string>
-    <string name="settings_help_mini">The small player that keeps a channel going in a corner while you browse. Choose its size and the corner it sits in.</string>
-    <string name="settings_help_pip">Press Home or open another app while a video plays full screen or in the mini-player, and it keeps playing in a small window over the rest of the TV. Open MonoTV again to bring it back full screen; close the window to stop playback. Multiview stays in MonoTV.</string>
+    <string name="settings_help_pip">Press Home or open another app while a video plays full screen, and it keeps playing in a small window over the rest of the TV. Open MonoTV again to bring it back full screen; close the window to stop playback.</string>
     <string name="settings_key_palette">Palette</string>
     <string name="settings_synced_at">Synced <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">In use</string>

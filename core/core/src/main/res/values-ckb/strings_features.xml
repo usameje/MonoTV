@@ -398,10 +398,8 @@
     <string name="sports_goal_toast">گۆڵ بۆ تیمێک کە بەدوایدا دەچیت</string>
     <string name="sports_switch">بگۆڕە</string>
     <string name="sports_other_channels">کەناڵەکانی تر</string>
-    <string name="sports_other_channels_count">کەناڵەکانی تر · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">کەناڵەکانی تر بۆ ئەم یارییە</string>
     <string name="sports_playing_now">ئێستا پەخش دەکرێت</string>
-    <string name="sports_switch_channel">گۆڕینی کەناڵ</string>
     <string name="sports_tab_fixtures">خشتەی یارییەکان</string>
     <string name="sports_tab_games">یارییەکان</string>
     <string name="sports_tab_results">ئەنجامەکان</string>

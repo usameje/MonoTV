@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Beoordeling</string>
     <string name="settings_sort_date_added">Datum toegevoegd</string>
     <string name="settings_mini_player">Minispeler</string>
-    <string name="settings_mini_player_description">De kleine zwevende speler die verschijnt wanneer je tijdens het bladeren een zender vastzet (PiP). Pas deze instellingen hier aan, of rechtstreeks met de knoppen voor vergroten/verkleinen en verplaatsen op de minispeler zelf.</string>
     <string name="settings_size">Grootte</string>
-    <string name="settings_position">Positie</string>
     <string name="settings_home_screen">Startscherm</string>
     <string name="settings_sections">Secties</string>
     <string name="settings_hidden_sections">Verborgen secties blijven in de lijst staan, zodat je ze weer kunt inschakelen.</string>
@@ -218,8 +216,6 @@
     <string name="settings_preview_audio_description">Speel geluid af tijdens de livevoorvertoning</string>
     <string name="settings_preview_on_ok">OK toont eerst het voorbeeld</string>
     <string name="settings_preview_on_ok_description">OK speelt het kanaal af in het voorbeeld, nog een keer OK opent het schermvullend</string>
-    <string name="settings_mini_player_root">Minispeler</string>
-    <string name="settings_mini_player_root_description">Grootte en positie van de vastgezette minispeler</string>
     <string name="settings_pip_on_leave">Beeld-in-beeld bij het verlaten van de app</string>
     <string name="settings_pip_on_leave_description">De video speelt verder in een klein venster als je op Home drukt</string>
     <string name="settings_prefer_sdr_description">Als een stream zowel een SDR- als een HDR-beeld biedt, wordt het SDR-beeld afgespeeld: voor een tv waarop HDR flets of te donker oogt. Een stream met alleen HDR blijft HDR. Werkt met ExoPlayer en mpv.</string>
@@ -261,7 +257,6 @@
     <string name="settings_device">Apparaat</string>
     <string name="settings_playback_error_log">Foutenlogboek</string>
     <string name="settings_playback_speed">Afspeelsnelheid</string>
-    <string name="settings_player_zoom">Zoomniveau van speler</string>
     <string name="settings_app_group">App</string>
     <string name="settings_app_startup">Opstartgedrag van app</string>
     <string name="settings_app_startup_description">Wat MonoTV opent wanneer de app start</string>
@@ -361,7 +356,6 @@
     <string name="settings_search_keywords_sound">geluid live voorvertoning</string>
     <string name="settings_search_keywords_audio">volume luid zacht lipsynchronisatie vertraging audiospoor taal</string>
     <string name="settings_search_keywords_channel_numbers">zender nummer direct afstemmen typen cijfers toetsenblok numeriek zappen lcn</string>
-    <string name="settings_search_keywords_mini">vastgezet pip minispeler grootte positie schaal percentage hoek verplaatsen</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standaard dynamisch bereik flets donker beeld</string>
     <string name="settings_search_keywords_afr">afr vernieuwingsfrequentie hz schokken 24fps 25fps 50hz 60hz weergavemodus afstemmen</string>
     <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ontvanger audio</string>
@@ -1253,7 +1247,7 @@
     <string name="settings_card_picture">Decoder, HDR, zoom, framerate</string>
     <string name="settings_card_sound">Volume, surround, talen</string>
     <string name="settings_card_live">Voorbeeld, terugspoelen, vertraging, opstarten</string>
-    <string name="settings_card_watching">Spoelen, hervatten, multiview, opnemen</string>
+    <string name="settings_card_watching">Spoelen, hervatten, opnemen</string>
     <string name="settings_card_app">Taal, updates, netwerk, diagnose</string>
     <string name="more_sync_description">Deel je gegevens via wifi met je andere apparaat. Niets verlaat je thuisnetwerk.</string>
     <string name="more_sync_mode_description">Laat je andere apparaten dit apparaat vinden. Blijft aan zolang deze pagina open is.</string>
@@ -1290,10 +1284,6 @@
     <string name="settings_multiview_description">Kijk naar meerdere livekanalen tegelijk. Je bepaalt elke keer hoeveel, tot deze limiet — elke tegel gebruikt een verbinding van je provider.</string>
     <string name="settings_multiview_tiles_max">Meeste tegels</string>
     <string name="settings_multiview_tiles_max_value">Max. <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Meer dan twee tegels</string>
-    <string name="settings_multiview_warning_description">Drie of vier tegels vragen drie of vier verbindingen van je provider, en een tv-kastje kan maar een beperkt aantal kanalen tegelijk decoderen. Start een tegel niet, dan vertelt hij waarom en blijven de andere gewoon spelen.</string>
-    <string name="settings_multiview_keep_two">Hou 2</string>
-    <string name="settings_multiview_use_anyway">Toch gebruiken</string>
     <string name="settings_brand_accent">Logo in accentkleur</string>
     <string name="app_icon_restart_title">MonoTV opnieuw starten?</string>
     <string name="app_icon_restart_now">Nu opnieuw starten</string>
@@ -1409,7 +1399,6 @@
     <string name="settings_line_resume">Als een film een opgeslagen positie heeft</string>
     <string name="settings_line_autoplay">En door naar het volgende seizoen</string>
     <string name="settings_line_tiles">Elke tegel is een extra stream</string>
-    <string name="settings_line_mini">Grootte en positie</string>
     <string name="settings_line_pip">Verder kijken in een klein venster</string>
     <string name="settings_line_rec_reserve">Nooit op alle verbindingen opnemen</string>
     <string name="settings_line_rec_watching">Geen tweede stream</string>
@@ -1448,8 +1437,7 @@
     <string name="settings_help_preview_audio">Speelt het geluid van het voorbeeld af naast het beeld. Uit houdt bladeren stil.</string>
     <string name="settings_help_timeshift_window">Hoe ver Live tv pauzeren en terugspoelen terug kan op een zender zonder terugkijken. Langer bewaart meer van de zender in de opslag van dit apparaat.</string>
     <string name="settings_help_resume">Vragen biedt Hervatten of Opnieuw beginnen als een film of aflevering een opgeslagen positie heeft. Altijd hervatten gaat verder waar je was; Nooit hervatten begint vooraan.</string>
-    <string name="settings_help_mini">De kleine speler die een zender in een hoek laat doorlopen terwijl je bladert. Kies de grootte en de hoek.</string>
-    <string name="settings_help_pip">Druk op Home of open een andere app terwijl een video schermvullend of in de minispeler speelt, en hij speelt verder in een klein venster boven de rest van de tv. Open MonoTV opnieuw om terug te gaan naar schermvullend; sluit het venster om het afspelen te stoppen. Multiview blijft in MonoTV.</string>
+    <string name="settings_help_pip">Druk op Home of open een andere app terwijl een video schermvullend speelt, en hij speelt verder in een klein venster boven de rest van de tv. Open MonoTV opnieuw om terug te gaan naar schermvullend; sluit het venster om het afspelen te stoppen.</string>
     <string name="settings_key_palette">Palet</string>
     <string name="settings_synced_at">Gesynchroniseerd <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">In gebruik</string>

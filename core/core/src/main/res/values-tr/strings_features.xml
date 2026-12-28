@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">Takip ettiğin takımdan gol</string>
     <string name="sports_switch">Geç</string>
     <string name="sports_other_channels">Diğer kanallar</string>
-    <string name="sports_other_channels_count">Diğer kanallar · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Bu maç için diğer kanallar</string>
     <string name="sports_playing_now">Şimdi oynatılıyor</string>
-    <string name="sports_switch_channel">Kanalı değiştir</string>
     <string name="sports_tab_fixtures">Fikstür</string>
     <string name="sports_tab_games">Maçlar</string>
     <string name="sports_tab_results">Sonuçlar</string>

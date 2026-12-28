@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">평점</string>
     <string name="settings_sort_date_added">추가한 날짜</string>
     <string name="settings_mini_player">미니 플레이어</string>
-    <string name="settings_mini_player_description">채널을 탐색하면서 화면 속 화면(PiP)으로 고정할 때 표시되는 작은 플로팅 플레이어입니다. 여기에서 변경하거나 미니 플레이어의 크기 조절/이동 버튼으로 바로 변경할 수 있습니다.</string>
     <string name="settings_size">크기</string>
-    <string name="settings_position">위치</string>
     <string name="settings_home_screen">홈 화면</string>
     <string name="settings_sections">섹션</string>
     <string name="settings_hidden_sections">숨긴 섹션도 목록에 남아 있어 다시 표시할 수 있습니다.</string>
@@ -217,8 +215,6 @@
     <string name="settings_preview_audio_description">실시간 미리보기에서 소리를 재생합니다</string>
     <string name="settings_preview_on_ok">OK로 먼저 미리보기</string>
     <string name="settings_preview_on_ok_description">OK를 누르면 채널을 미리보기에서 재생하고, 한 번 더 누르면 전체 화면으로 엽니다</string>
-    <string name="settings_mini_player_root">미니 플레이어</string>
-    <string name="settings_mini_player_root_description">고정된 미니 플레이어의 크기와 위치</string>
     <string name="settings_pip_on_leave">앱을 나갈 때 화면 속 화면</string>
     <string name="settings_pip_on_leave_description">홈을 누르면 동영상이 작은 창에서 계속 재생됩니다</string>
     <string name="settings_prefer_sdr_description">스트림에 SDR과 HDR 화면이 모두 있으면 SDR을 재생합니다. HDR이 바래 보이거나 너무 어둡게 보이는 TV를 위한 설정입니다. HDR만 있는 스트림은 HDR로 유지됩니다. ExoPlayer와 mpv 모두에서 작동합니다.</string>
@@ -259,7 +255,6 @@
     <string name="settings_device">기기</string>
     <string name="settings_playback_error_log">오류 로그</string>
     <string name="settings_playback_speed">재생 속도</string>
-    <string name="settings_player_zoom">플레이어 확대/축소</string>
     <string name="settings_app_group">앱</string>
     <string name="settings_app_startup">앱 시작 화면</string>
     <string name="settings_app_startup_description">MonoTV를 시작할 때 열리는 화면</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_sound">소리 실시간 미리보기</string>
     <string name="settings_search_keywords_audio">볼륨 크게 작게 립싱크 지연 오디오 트랙 언어</string>
     <string name="settings_search_keywords_channel_numbers">채널 번호 바로 선국 입력 숫자 키패드 숫자형 재핑 LCN</string>
-    <string name="settings_search_keywords_mini">고정 PiP 미니 플레이어 크기 위치 배율 퍼센트 모서리 이동</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 표준 다이내믹 레인지 바랜 어두운 화면</string>
     <string name="settings_search_keywords_afr">AFR 화면 주사율 Hz 저더 24fps 25fps 50Hz 60Hz 디스플레이 모드 일치</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 리시버 오디오</string>
@@ -1232,7 +1226,7 @@
     <string name="settings_card_picture">디코더, HDR, 확대/축소, 프레임 속도</string>
     <string name="settings_card_sound">볼륨, 서라운드, 언어</string>
     <string name="settings_card_live">미리보기, 되감기, 지연, 시작</string>
-    <string name="settings_card_watching">건너뛰기, 이어보기, 멀티뷰, 녹화</string>
+    <string name="settings_card_watching">건너뛰기, 이어보기, 녹화</string>
     <string name="settings_card_app">언어, 업데이트, 네트워크, 진단</string>
     <string name="more_sync_description">Wi-Fi로 다른 기기와 데이터를 공유합니다. 홈 네트워크 밖으로는 아무것도 나가지 않습니다.</string>
     <string name="more_sync_mode_description">다른 기기에서 이 기기를 찾을 수 있습니다. 이 페이지가 열려 있는 동안 켜져 있습니다.</string>
@@ -1263,10 +1257,6 @@
     <string name="settings_multiview_description">여러 라이브 채널을 동시에 시청합니다. 몇 개를 볼지는 매번 직접 정하며, 이 한도까지 가능합니다. 각 화면은 공급자의 연결을 하나씩 사용합니다.</string>
     <string name="settings_multiview_tiles_max">최대 화면 수</string>
     <string name="settings_multiview_tiles_max_value">최대 <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">타일 3개 이상</string>
-    <string name="settings_multiview_warning_description">타일 3~4개에는 제공업체 연결이 3~4개 필요하고, TV 기기가 동시에 디코딩할 수 있는 채널 수에도 한계가 있습니다. 타일이 시작되지 않으면 이유를 표시하며 나머지 타일은 계속 재생됩니다.</string>
-    <string name="settings_multiview_keep_two">2개 유지</string>
-    <string name="settings_multiview_use_anyway">그래도 사용</string>
     <string name="settings_brand_accent">강조 색상 로고</string>
     <string name="app_icon_restart_title">MonoTV를 다시 시작할까요?</string>
     <string name="app_icon_restart_now">지금 다시 시작</string>
@@ -1381,7 +1371,6 @@
     <string name="settings_line_resume">영화에 저장된 위치가 있을 때</string>
     <string name="settings_line_autoplay">다음 시즌까지 이어서</string>
     <string name="settings_line_tiles">타일마다 스트림이 하나씩</string>
-    <string name="settings_line_mini">크기와 위치</string>
     <string name="settings_line_pip">작은 창에서 계속 시청</string>
     <string name="settings_line_rec_reserve">모든 연결로 녹화하지 않음</string>
     <string name="settings_line_rec_watching">두 번째 스트림 없이</string>
@@ -1420,8 +1409,7 @@
     <string name="settings_help_preview_audio">미리보기의 화면과 함께 소리도 재생합니다. 끄면 둘러보는 동안 조용합니다.</string>
     <string name="settings_help_timeshift_window">다시보기가 없는 채널에서 실시간 TV 일시정지 및 되감기가 얼마나 뒤로 갈 수 있는지 정합니다. 길수록 이 기기 저장공간에 더 많이 보관합니다.</string>
     <string name="settings_help_resume">이어 보기 묻기는 영화나 에피소드에 저장된 위치가 있으면 이어 보기와 처음부터를 제안합니다. 항상 이어 보기는 멈춘 곳부터, 이어 보지 않기는 처음부터 재생합니다.</string>
-    <string name="settings_help_mini">둘러보는 동안 모서리에서 채널을 계속 재생하는 작은 플레이어입니다. 크기와 위치할 모서리를 고르세요.</string>
-    <string name="settings_help_pip">전체 화면이나 미니 플레이어에서 동영상이 재생되는 동안 홈을 누르거나 다른 앱을 열면, TV의 다른 화면 위 작은 창에서 계속 재생됩니다. MonoTV를 다시 열면 전체 화면으로 돌아오고, 창을 닫으면 재생이 멈춥니다. 멀티뷰는 MonoTV 안에서만 됩니다.</string>
+    <string name="settings_help_pip">전체 화면에서 동영상이 재생되는 동안 홈을 누르거나 다른 앱을 열면, TV의 다른 화면 위 작은 창에서 계속 재생됩니다. MonoTV를 다시 열면 전체 화면으로 돌아오고, 창을 닫으면 재생이 멈춥니다.</string>
     <string name="settings_key_palette">팔레트</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> 동기화됨</string>
     <string name="settings_profile_in_use">사용 중</string>

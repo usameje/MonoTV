@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">स्ट्रीमिंग उपलब्धता का डेटा JustWatch से।</string>
     <string name="player_audio_and_subtitles">ऑडियो और सबटाइटल</string>
     <string name="player_up_next_label">आगे</string>
-    <string name="player_more_picture_sound">चित्र और ध्वनि</string>
-    <string name="player_more_playback">प्लेबैक मोड</string>
-    <string name="player_more_diagnostics">डायग्नोस्टिक्स</string>
     <string name="player_season_premiere">सीज़न %1$d प्रीमियर</string>
     <string name="player_next_episode_countdown">अगला एपिसोड (%1$ds)</string>
     <string name="player_return_to_video">वीडियो पर लौटें</string>
@@ -40,7 +37,6 @@
     <string name="player_subtitle_position_bottom">नीचे</string>
     <string name="player_play">चलाएँ</string>
     <string name="player_pause">रोकें</string>
-    <string name="player_languages_count">भाषाएँ (%1$d)</string>
     <string name="player_audio_languages">ऑडियो भाषाएँ</string>
     <string name="player_audio_sync">ऑडियो सिंक</string>
     <string name="player_sync">सिंक</string>

@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Értékelés</string>
     <string name="settings_sort_date_added">Hozzáadás dátuma</string>
     <string name="settings_mini_player">Mini lejátszó</string>
-    <string name="settings_mini_player_description">A kis lebegő lejátszó, amit akkor kapsz, ha böngészés közben dokkolsz (PiP) egy csatornát. Itt módosíthatod, vagy menet közben a mini lejátszó átméretezés / mozgatás gombjaival.</string>
     <string name="settings_size">Méret</string>
-    <string name="settings_position">Pozíció</string>
     <string name="settings_home_screen">Kezdőképernyő</string>
     <string name="settings_sections">Szakaszok</string>
     <string name="settings_hidden_sections">A rejtett szakaszok listázva maradnak, hogy vissza tudd kapcsolni őket.</string>
@@ -260,8 +258,6 @@
     <string name="settings_preview_audio_description">Hang lejátszása az élő előnézetben</string>
     <string name="settings_preview_on_ok">Az OK először előnézetet mutat</string>
     <string name="settings_preview_on_ok_description">Az OK az előnézetben játssza le a csatornát, egy újabb OK teljes képernyőn nyitja meg</string>
-    <string name="settings_mini_player_root">Mini lejátszó</string>
-    <string name="settings_mini_player_root_description">A dokkolt mini lejátszó mérete és pozíciója</string>
     <string name="settings_pip_on_leave">Kép a képben az alkalmazás elhagyásakor</string>
     <string name="settings_pip_on_leave_description">A videó egy kis ablakban folytatódik, ha megnyomod a Kezdőlap gombot</string>
     <string name="settings_prefer_sdr_description">Ha egy stream SDR és HDR képet is kínál, az SDR kép játszódik le: olyan tévéhez, amelyen a HDR fakónak vagy túl sötétnek tűnik. A csak HDR-es stream HDR marad. Az ExoPlayer és az mpv is támogatja.</string>
@@ -310,7 +306,6 @@
     <string name="settings_device">Eszköz</string>
     <string name="settings_playback_error_log">Hibanapló</string>
     <string name="settings_playback_speed">Lejátszási sebesség</string>
-    <string name="settings_player_zoom">Lejátszó nagyítása</string>
     <string name="settings_app_group">Alkalmazás</string>
     <string name="settings_app_startup">Alkalmazás indulása</string>
     <string name="settings_app_startup_description">Mit nyit meg a MonoTV induláskor</string>
@@ -410,7 +405,6 @@
     <string name="settings_search_keywords_sound">hang élő előnézet</string>
     <string name="settings_search_keywords_audio">hangerő hangos halk szájszinkron késleltetés hangsáv nyelv</string>
     <string name="settings_search_keywords_channel_numbers">csatornaszám közvetlen hangolás számjegyek billentyűzet numerikus zapping lcn</string>
-    <string name="settings_search_keywords_mini">dokkolt pip mini lejátszó méret pozíció méretezés százalék sarok mozgatás</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr normál dinamikatartomány fakó sötét kép</string>
     <string name="settings_search_keywords_afr">afr frissítési frekvencia hz remegés 24fps 25fps 50hz 60hz megjelenítési mód igazítás</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 vevő hang</string>
@@ -1253,7 +1247,7 @@
     <string name="settings_card_picture">Dekóder, HDR, nagyítás, képkocka</string>
     <string name="settings_card_sound">Hangerő, térhatás, nyelvek</string>
     <string name="settings_card_live">Előnézet, visszatekerés, késleltetés, indulás</string>
-    <string name="settings_card_watching">Ugrás, folytatás, multiview, felvétel</string>
+    <string name="settings_card_watching">Ugrás, folytatás, felvétel</string>
     <string name="settings_card_app">Nyelv, frissítések, hálózat, diagnosztika</string>
     <string name="more_sync_description">Oszd meg az adataidat a másik eszközöddel Wi-Fi-n. Semmi sem hagyja el az otthoni hálózatot.</string>
     <string name="more_sync_mode_description">A többi eszközöd megtalálhatja ezt. Bekapcsolva marad, amíg ez az oldal nyitva van.</string>
@@ -1290,10 +1284,6 @@
     <string name="settings_multiview_description">Nézzen több élő csatornát egyszerre. Hogy hányat, azt minden alkalommal Ön dönti el, legfeljebb eddig a határig – minden mező a szolgáltató egy kapcsolatát használja.</string>
     <string name="settings_multiview_tiles_max">Legfeljebb ennyi mező</string>
     <string name="settings_multiview_tiles_max_value">Legfeljebb <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Kettőnél több csempe</string>
-    <string name="settings_multiview_warning_description">Három vagy négy csempéhez három vagy négy kapcsolat kell a szolgáltatónál, és egy tévékészülék is csak korlátozott számú csatornát tud egyszerre dekódolni. Ha egy csempe nem indul el, megmondja, miért, a többi pedig tovább megy.</string>
-    <string name="settings_multiview_keep_two">Maradjon 2</string>
-    <string name="settings_multiview_use_anyway">Mégis ennyi legyen</string>
     <string name="settings_brand_accent">Kiemelőszínű logó</string>
     <string name="app_icon_restart_title">Újraindítja a MonoTV-t?</string>
     <string name="app_icon_restart_now">Újraindítás most</string>
@@ -1409,7 +1399,6 @@
     <string name="settings_line_resume">Ha egy filmnek van mentett pozíciója</string>
     <string name="settings_line_autoplay">És tovább a következő évadba</string>
     <string name="settings_line_tiles">Minden csempe egy újabb adás</string>
-    <string name="settings_line_mini">Méret és pozíció</string>
     <string name="settings_line_pip">Nézd tovább egy kis ablakban</string>
     <string name="settings_line_rec_reserve">Soha ne rögzítsen minden kapcsolaton</string>
     <string name="settings_line_rec_watching">Nem egy második adás</string>
@@ -1448,8 +1437,7 @@
     <string name="settings_help_preview_audio">Az előnézet képe mellett a hangját is lejátssza. Kikapcsolva csendes marad a böngészés.</string>
     <string name="settings_help_timeshift_window">Mennyit tud visszamenni az Élő tévé szüneteltetése és visszatekerése visszanézés nélküli csatornán. A hosszabb több tartalmat tárol a készüléken.</string>
     <string name="settings_help_resume">A Kérdezzen felajánlja a Folytatást vagy az Elölről kezdést, ha a filmnek vagy résznek van mentett pozíciója. A Mindig folytassa ott folytatja, ahol abbahagyta; a Soha ne folytassa az elejéről indít.</string>
-    <string name="settings_help_mini">A kis lejátszó, amely böngészés közben egy sarokban tovább viszi a csatornát. Válassza ki a méretét és a sarkot.</string>
-    <string name="settings_help_pip">Nyomd meg a Kezdőlap gombot, vagy nyiss meg egy másik alkalmazást, miközben egy videó teljes képernyőn vagy a mini lejátszóban fut, és egy kis ablakban folytatódik a tévé többi része fölött. Nyisd meg újra a MonoTV-t, hogy visszakerüljön teljes képernyőre; zárd be az ablakot a lejátszás leállításához. A Többnézet a MonoTV-ben marad.</string>
+    <string name="settings_help_pip">Nyomd meg a Kezdőlap gombot, vagy nyiss meg egy másik alkalmazást, miközben egy videó teljes képernyőn fut, és egy kis ablakban folytatódik a tévé többi része fölött. Nyisd meg újra a MonoTV-t, hogy visszakerüljön teljes képernyőre; zárd be az ablakot a lejátszás leállításához.</string>
     <string name="settings_key_palette">Paletta</string>
     <string name="settings_synced_at">Szinkronizálva: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Használatban</string>

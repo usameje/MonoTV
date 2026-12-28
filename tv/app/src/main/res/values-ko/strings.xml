@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">스트리밍 제공 정보 출처: JustWatch</string>
     <string name="player_audio_and_subtitles">오디오 및 자막</string>
     <string name="player_up_next_label">다음 프로그램</string>
-    <string name="player_more_picture_sound">화면 및 사운드</string>
-    <string name="player_more_playback">재생 모드</string>
-    <string name="player_more_diagnostics">진단</string>
     <string name="player_season_premiere">시즌 %1$d 첫 회</string>
     <string name="player_next_episode_countdown">다음 에피소드 (%1$d초)</string>
     <string name="player_return_to_video">비디오로 돌아가기</string>
@@ -40,7 +37,6 @@
     <string name="player_subtitle_position_bottom">아래</string>
     <string name="player_play">재생</string>
     <string name="player_pause">일시정지</string>
-    <string name="player_languages_count">언어 (%1$d)</string>
     <string name="player_audio_languages">오디오 언어</string>
     <string name="player_audio_sync">오디오 싱크</string>
     <string name="player_sync">싱크</string>

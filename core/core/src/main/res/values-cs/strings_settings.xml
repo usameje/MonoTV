@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Hodnocení</string>
     <string name="settings_sort_date_added">Datum přidání</string>
     <string name="settings_mini_player">Minipřehrávač</string>
-    <string name="settings_mini_player_description">Malý plovoucí přehrávač, který se zobrazí, když při procházení ukotvíte kanál v režimu PiP. Tato nastavení můžete změnit zde nebo za běhu pomocí tlačítek pro změnu velikosti a přesunutí přímo na minipřehrávači.</string>
     <string name="settings_size">Velikost</string>
-    <string name="settings_position">Umístění</string>
     <string name="settings_home_screen">Domovská obrazovka</string>
     <string name="settings_sections">Sekce</string>
     <string name="settings_hidden_sections">Skryté sekce zůstanou v seznamu, abyste je mohli znovu zapnout.</string>
@@ -220,8 +218,6 @@
     <string name="settings_preview_audio_description">Přehrávat zvuk v živém náhledu</string>
     <string name="settings_preview_on_ok">OK nejdřív ukáže náhled</string>
     <string name="settings_preview_on_ok_description">OK přehraje kanál v náhledu, další OK ho otevře na celou obrazovku</string>
-    <string name="settings_mini_player_root">Minipřehrávač</string>
-    <string name="settings_mini_player_root_description">Velikost a umístění ukotveného minipřehrávače</string>
     <string name="settings_pip_on_leave">Obraz v obraze při opuštění aplikace</string>
     <string name="settings_pip_on_leave_description">Po stisknutí Domů hraje video dál v malém okně</string>
     <string name="settings_prefer_sdr_description">Když stream nabízí obraz SDR i HDR, přehraje se SDR: pro televizor, na kterém HDR vypadá vybledle nebo příliš tmavě. Stream jen s HDR zůstane v HDR. Funguje s ExoPlayerem i mpv.</string>
@@ -265,7 +261,6 @@
     <string name="settings_device">Zařízení</string>
     <string name="settings_playback_error_log">Protokol chyb</string>
     <string name="settings_playback_speed">Rychlost přehrávání</string>
-    <string name="settings_player_zoom">Přiblížení obrazu přehrávače</string>
     <string name="settings_app_group">Aplikace</string>
     <string name="settings_app_startup">Spuštění aplikace</string>
     <string name="settings_app_startup_description">Co MonoTV otevře při spuštění</string>
@@ -365,7 +360,6 @@
     <string name="settings_search_keywords_sound">zvuk živý náhled</string>
     <string name="settings_search_keywords_audio">hlasitost hlasitě potichu synchronizace rtů zpoždění zvuková stopa jazyk</string>
     <string name="settings_search_keywords_channel_numbers">kanál číslo přímé naladění zadat číslice klávesnice číselná přepnout lcn</string>
-    <string name="settings_search_keywords_mini">ukotvený pip minipřehrávač velikost umístění měřítko procenta roh přesunout</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standardní dynamický rozsah vybledlý tmavý obraz</string>
     <string name="settings_search_keywords_afr">afr obnovovací frekvence hz trhání 24fps 25fps 50hz 60hz režim obrazovky přizpůsobit</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 přijímač zvuk</string>
@@ -1295,7 +1289,7 @@
     <string name="settings_card_picture">Dekodér, HDR, přiblížení, snímková frekvence</string>
     <string name="settings_card_sound">Hlasitost, prostorový zvuk, jazyky</string>
     <string name="settings_card_live">Náhled, přetáčení, zpoždění, spouštění</string>
-    <string name="settings_card_watching">Přeskakování, pokračování, multiview, nahrávání</string>
+    <string name="settings_card_watching">Přeskakování, pokračování, nahrávání</string>
     <string name="settings_card_app">Jazyk, aktualizace, síť, diagnostika</string>
     <string name="more_sync_description">Sdílejte data s dalším zařízením přes Wi-Fi. Nic neopustí vaši domácí síť.</string>
     <string name="more_sync_mode_description">Umožní ostatním zařízením toto najít. Zůstane zapnuto, dokud je tato stránka otevřená.</string>
@@ -1344,10 +1338,6 @@
     <string name="settings_multiview_description">Sledujte několik živých kanálů najednou. Kolik jich bude, určujete pokaždé sami, nejvýše však tolik — každá dlaždice využívá jedno připojení poskytovatele.</string>
     <string name="settings_multiview_tiles_max">Nejvíce dlaždic</string>
     <string name="settings_multiview_tiles_max_value">Max. <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Více než dvě dlaždice</string>
-    <string name="settings_multiview_warning_description">Tři nebo čtyři dlaždice potřebují tři nebo čtyři připojení u poskytovatele a televizní zařízení zvládne dekódovat jen omezený počet kanálů najednou. Pokud se dlaždice nespustí, řekne proč, a ostatní hrají dál.</string>
-    <string name="settings_multiview_keep_two">Nechat 2</string>
-    <string name="settings_multiview_use_anyway">Přesto použít</string>
     <string name="settings_brand_accent">Logo v barvě zvýraznění</string>
     <string name="app_icon_restart_title">Restartovat MonoTV?</string>
     <string name="app_icon_restart_now">Restartovat nyní</string>
@@ -1465,7 +1455,6 @@
     <string name="settings_line_resume">Když má film uloženou pozici</string>
     <string name="settings_line_autoplay">A do další řady</string>
     <string name="settings_line_tiles">Každá dlaždice je další stream</string>
-    <string name="settings_line_mini">Velikost a poloha</string>
     <string name="settings_line_pip">Sledujte dál v malém okně</string>
     <string name="settings_line_rec_reserve">Nikdy nenahrávat na všech připojeních</string>
     <string name="settings_line_rec_watching">Bez druhého streamu</string>
@@ -1504,8 +1493,7 @@
     <string name="settings_help_preview_audio">Přehraje zvuk náhledu i jeho obraz. Vypnuto nechá procházení v tichosti.</string>
     <string name="settings_help_timeshift_window">Jak daleko zpět může Pozastavit a přetočit živou TV jít u kanálu bez archivu. Delší uchová víc z kanálu v úložišti zařízení.</string>
     <string name="settings_help_resume">Zeptat se nabídne Pokračovat nebo Začít znovu, když má film nebo díl uloženou pozici. Vždy pokračovat naváže tam, kde jste skončili; Nikdy nepokračovat začne od začátku.</string>
-    <string name="settings_help_mini">Malý přehrávač, který při procházení nechá kanál běžet v rohu. Zvolte jeho velikost a roh, ve kterém je.</string>
-    <string name="settings_help_pip">Stiskněte Domů nebo otevřete jinou aplikaci, když video hraje na celou obrazovku nebo v minipřehrávači, a bude hrát dál v malém okně nad zbytkem televize. Znovu otevřete MonoTV a video se vrátí na celou obrazovku; zavřením okna přehrávání zastavíte. Multiview zůstává v MonoTV.</string>
+    <string name="settings_help_pip">Stiskněte Domů nebo otevřete jinou aplikaci, když video hraje na celou obrazovku, a bude hrát dál v malém okně nad zbytkem televize. Znovu otevřete MonoTV a video se vrátí na celou obrazovku; zavřením okna přehrávání zastavíte.</string>
     <string name="settings_key_palette">Paleta</string>
     <string name="settings_synced_at">Synchronizováno <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Používá se</string>

@@ -158,13 +158,13 @@ private fun SideListHeader(title: CategoryLabel, subtitle: String?) {
     Column(Modifier.fillMaxWidth().padding(start = ROW_INSET, end = ROW_INSET, bottom = 10.dp)) {
         MonoCategoryName(
             label = title,
-            style = typography.title.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
+            style = typography.title.copy(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold),
             color = colors.onBackground,
         )
         if (subtitle != null) {
             MonoText(
                 text = subtitle,
-                style = typography.meta.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                style = typography.meta.copy(fontSize = 13.sp, lineHeight = 17.sp),
                 color = colors.onSurfaceMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

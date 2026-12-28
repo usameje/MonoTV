@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">評価</string>
     <string name="settings_sort_date_added">追加日</string>
     <string name="settings_mini_player">ミニプレーヤー</string>
-    <string name="settings_mini_player_description">ブラウズ中にチャンネルをドッキング（PiP）すると表示される、小さなフローティングプレーヤーです。ここで変更するか、ミニプレーヤー本体のサイズ変更／移動ボタンを使って、その場で変更できます。</string>
     <string name="settings_size">サイズ</string>
-    <string name="settings_position">位置</string>
     <string name="settings_home_screen">ホーム画面</string>
     <string name="settings_sections">セクション</string>
     <string name="settings_hidden_sections">非表示のセクションも一覧に残るため、いつでも再表示できます。</string>
@@ -217,8 +215,6 @@
     <string name="settings_preview_audio_description">ライブプレビューで音声を再生</string>
     <string name="settings_preview_on_ok">OK でまずプレビュー</string>
     <string name="settings_preview_on_ok_description">OK でチャンネルをプレビュー再生し、もう一度 OK で全画面で開きます</string>
-    <string name="settings_mini_player_root">ミニプレーヤー</string>
-    <string name="settings_mini_player_root_description">ドッキングしたミニプレーヤーのサイズと位置</string>
     <string name="settings_pip_on_leave">アプリを離れたときのピクチャー イン ピクチャー</string>
     <string name="settings_pip_on_leave_description">ホームを押すと、動画が小さなウィンドウで再生され続けます</string>
     <string name="settings_prefer_sdr_description">ストリームに SDR と HDR の両方の映像がある場合、SDR を再生します。HDR が白っぽく、または暗すぎて見えるテレビ向けです。HDR のみのストリームは HDR のままです。ExoPlayer と mpv の両方で使えます。</string>
@@ -259,7 +255,6 @@
     <string name="settings_device">デバイス</string>
     <string name="settings_playback_error_log">エラーログ</string>
     <string name="settings_playback_speed">再生速度</string>
-    <string name="settings_player_zoom">プレーヤーのズーム</string>
     <string name="settings_app_group">アプリ</string>
     <string name="settings_app_startup">アプリ起動時</string>
     <string name="settings_app_startup_description">MonoTVの起動時に開く画面</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_sound">音声 ライブ プレビュー</string>
     <string name="settings_search_keywords_audio">音量 大きい 小さい リップシンク 遅延 音声トラック 言語</string>
     <string name="settings_search_keywords_channel_numbers">チャンネル 番号 ダイレクト選局 入力 数字 キーパッド 数値 ザッピング LCN</string>
-    <string name="settings_search_keywords_mini">ドッキング PiP ミニプレーヤー サイズ 位置 拡大縮小 パーセント 隅 移動</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 標準ダイナミックレンジ 白っぽい 暗い 映像</string>
     <string name="settings_search_keywords_afr">AFR リフレッシュレート Hz ジャダー 24fps 25fps 50Hz 60Hz 表示モード 一致</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 レシーバー 音声</string>
@@ -1232,7 +1226,7 @@
     <string name="settings_card_picture">デコーダー、HDR、ズーム、フレームレート</string>
     <string name="settings_card_sound">音量、サラウンド、言語</string>
     <string name="settings_card_live">プレビュー、巻き戻し、遅延、開始</string>
-    <string name="settings_card_watching">スキップ、再開、マルチビュー、録画</string>
+    <string name="settings_card_watching">スキップ、再開、録画</string>
     <string name="settings_card_app">言語、更新、ネットワーク、診断</string>
     <string name="more_sync_description">Wi-Fi でもう一方のデバイスとデータを共有します。ホームネットワークの外には何も出ません。</string>
     <string name="more_sync_mode_description">ほかのデバイスからこのデバイスを見つけられるようにします。このページを開いている間はオンのままです。</string>
@@ -1263,10 +1257,6 @@
     <string name="settings_multiview_description">複数のライブチャンネルを同時に視聴できます。いくつ並べるかは毎回あなたが決められ、この上限までです。各画面はプロバイダーの接続を 1 つ使います。</string>
     <string name="settings_multiview_tiles_max">画面の最大数</string>
     <string name="settings_multiview_tiles_max_value">最大 <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">3つ以上のタイル</string>
-    <string name="settings_multiview_warning_description">3つまたは4つのタイルには、プロバイダーの接続が3つまたは4つ必要です。テレビ側も同時にデコードできるチャンネル数に限りがあります。タイルが開始できない場合は理由を表示し、ほかのタイルはそのまま再生を続けます。</string>
-    <string name="settings_multiview_keep_two">2のままにする</string>
-    <string name="settings_multiview_use_anyway">それでも使う</string>
     <string name="settings_brand_accent">アクセントカラーのロゴ</string>
     <string name="app_icon_restart_title">MonoTVを再起動しますか？</string>
     <string name="app_icon_restart_now">今すぐ再起動</string>
@@ -1381,7 +1371,6 @@
     <string name="settings_line_resume">映画に保存位置があるとき</string>
     <string name="settings_line_autoplay">次のシーズンへも続けて</string>
     <string name="settings_line_tiles">タイル1つごとにストリームが1つ</string>
-    <string name="settings_line_mini">サイズと位置</string>
     <string name="settings_line_pip">小さなウィンドウで視聴を続ける</string>
     <string name="settings_line_rec_reserve">全接続で録画しない</string>
     <string name="settings_line_rec_watching">2本目のストリームは使わない</string>
@@ -1420,8 +1409,7 @@
     <string name="settings_help_preview_audio">プレビューの映像に加えて音声も再生します。オフにすると閲覧中は静かです。</string>
     <string name="settings_help_timeshift_window">キャッチアップのないチャンネルで、ライブ TV の一時停止と巻き戻しがどこまで戻れるか。長いほど、このデバイスのストレージにチャンネルを多く保存します。</string>
     <string name="settings_help_resume">「再開を確認」では、映画やエピソードに保存位置があると「再開」か「最初から」を選べます。「常に再開」は止めた位置から、「再開しない」は最初から再生します。</string>
-    <string name="settings_help_mini">閲覧中も隅でチャンネルを流し続ける小さなプレーヤーです。サイズと置く隅を選べます。</string>
-    <string name="settings_help_pip">全画面またはミニプレーヤーで動画を再生中にホームを押すか別のアプリを開くと、テレビの他の画面の上に小さなウィンドウで再生が続きます。MonoTV をもう一度開くと全画面に戻り、ウィンドウを閉じると再生が止まります。マルチビューは MonoTV の中だけです。</string>
+    <string name="settings_help_pip">全画面で動画を再生中にホームを押すか別のアプリを開くと、テレビの他の画面の上に小さなウィンドウで再生が続きます。MonoTV をもう一度開くと全画面に戻り、ウィンドウを閉じると再生が止まります。</string>
     <string name="settings_key_palette">パレット</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> に同期</string>
     <string name="settings_profile_in_use">使用中</string>

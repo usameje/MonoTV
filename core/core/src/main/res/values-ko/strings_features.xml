@@ -380,10 +380,8 @@
     <string name="sports_goal_toast">팔로우한 팀의 골</string>
     <string name="sports_switch">전환</string>
     <string name="sports_other_channels">다른 채널</string>
-    <string name="sports_other_channels_count">다른 채널 · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">이 경기의 다른 채널</string>
     <string name="sports_playing_now">재생 중</string>
-    <string name="sports_switch_channel">채널 전환</string>
     <string name="sports_tab_fixtures">일정</string>
     <string name="sports_tab_games">경기</string>
     <string name="sports_tab_results">결과</string>

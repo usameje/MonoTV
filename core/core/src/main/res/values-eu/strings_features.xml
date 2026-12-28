@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">Jarraitzen duzun talde baten gola</string>
     <string name="sports_switch">Aldatu</string>
     <string name="sports_other_channels">Beste kate batzuk</string>
-    <string name="sports_other_channels_count">Beste kate batzuk · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Partida honetarako beste kateak</string>
     <string name="sports_playing_now">Orain erreproduzitzen</string>
-    <string name="sports_switch_channel">Aldatu katea</string>
     <string name="sports_tab_fixtures">Egutegia</string>
     <string name="sports_tab_games">Partidak</string>
     <string name="sports_tab_results">Emaitzak</string>

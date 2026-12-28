@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Betyg</string>
     <string name="settings_sort_date_added">Datum tillagt</string>
     <string name="settings_mini_player">Minispelare</string>
-    <string name="settings_mini_player_description">Den lilla flytande spelaren som visas när du dockar en kanal (PiP) medan du bläddrar. Ändra inställningarna här eller direkt med knapparna för storleksändring och flyttning på själva minispelaren.</string>
     <string name="settings_size">Storlek</string>
-    <string name="settings_position">Position</string>
     <string name="settings_home_screen">Startskärm</string>
     <string name="settings_sections">Avsnitt</string>
     <string name="settings_hidden_sections">Dolda avsnitt finns kvar i listan så att du kan visa dem igen.</string>
@@ -218,8 +216,6 @@
     <string name="settings_preview_audio_description">Spela upp ljud i liveförhandsvisningen</string>
     <string name="settings_preview_on_ok">OK visar förhandsvisning först</string>
     <string name="settings_preview_on_ok_description">OK spelar upp kanalen i förhandsvisningen, ett OK till öppnar den i helskärm</string>
-    <string name="settings_mini_player_root">Minispelare</string>
-    <string name="settings_mini_player_root_description">Den dockade minispelarens storlek och position</string>
     <string name="settings_pip_on_leave">Bild-i-bild när du lämnar appen</string>
     <string name="settings_pip_on_leave_description">Videon fortsätter i ett litet fönster när du trycker på Hem</string>
     <string name="settings_prefer_sdr_description">När en ström har både en SDR- och en HDR-bild spelas SDR upp: för en tv där HDR ser blekt eller för mörkt ut. En ström med bara HDR förblir HDR. Fungerar med både ExoPlayer och mpv.</string>
@@ -261,7 +257,6 @@
     <string name="settings_device">Enhet</string>
     <string name="settings_playback_error_log">Fellogg</string>
     <string name="settings_playback_speed">Uppspelningshastighet</string>
-    <string name="settings_player_zoom">Spelarzoom</string>
     <string name="settings_app_group">App</string>
     <string name="settings_app_startup">Appstart</string>
     <string name="settings_app_startup_description">Vad MonoTV öppnar vid start</string>
@@ -361,7 +356,6 @@
     <string name="settings_search_keywords_sound">ljud live förhandsvisning</string>
     <string name="settings_search_keywords_audio">volym högt lågt läppsynk fördröjning ljudspår språk</string>
     <string name="settings_search_keywords_channel_numbers">kanal nummer direktinställning skriv siffror knappsats numerisk zappa lcn</string>
-    <string name="settings_search_keywords_mini">dockad pip minispelare storlek position skala procent hörn flytta</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamiskt omfång blek mörk bild</string>
     <string name="settings_search_keywords_afr">afr uppdateringsfrekvens hz bildryck 24fps 25fps 50hz 60hz visningsläge matcha</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 mottagare ljud</string>
@@ -1253,7 +1247,7 @@
     <string name="settings_card_picture">Avkodare, HDR, zoom, bildfrekvens</string>
     <string name="settings_card_sound">Volym, surround, språk</string>
     <string name="settings_card_live">Förhandsvisning, spola, fördröjning, start</string>
-    <string name="settings_card_watching">Hoppa, återuppta, multiview, inspelning</string>
+    <string name="settings_card_watching">Hoppa, återuppta, inspelning</string>
     <string name="settings_card_app">Språk, uppdateringar, nätverk, diagnostik</string>
     <string name="more_sync_description">Dela dina data med din andra enhet via wifi. Inget lämnar ditt hemnätverk.</string>
     <string name="more_sync_mode_description">Låter dina andra enheter hitta den här. Förblir på medan den här sidan är öppen.</string>
@@ -1290,10 +1284,6 @@
     <string name="settings_multiview_description">Titta på flera direktkanaler samtidigt. Du väljer hur många varje gång, upp till den här gränsen – varje ruta använder en av leverantörens anslutningar.</string>
     <string name="settings_multiview_tiles_max">Högsta antal rutor</string>
     <string name="settings_multiview_tiles_max_value">Max <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Fler än två rutor</string>
-    <string name="settings_multiview_warning_description">Tre eller fyra rutor kräver tre eller fyra anslutningar hos leverantören, och en tv-box kan bara avkoda ett begränsat antal kanaler samtidigt. Om en ruta inte startar säger den varför, och de andra fortsätter spela.</string>
-    <string name="settings_multiview_keep_two">Behåll 2</string>
-    <string name="settings_multiview_use_anyway">Använd ändå</string>
     <string name="settings_brand_accent">Logga i accentfärg</string>
     <string name="app_icon_restart_title">Starta om MonoTV?</string>
     <string name="app_icon_restart_now">Starta om nu</string>
@@ -1409,7 +1399,6 @@
     <string name="settings_line_resume">När en film har en sparad position</string>
     <string name="settings_line_autoplay">Och vidare till nästa säsong</string>
     <string name="settings_line_tiles">Varje ruta är en ström till</string>
-    <string name="settings_line_mini">Storlek och position</string>
     <string name="settings_line_pip">Fortsätt titta i ett litet fönster</string>
     <string name="settings_line_rec_reserve">Spela aldrig in på alla anslutningar</string>
     <string name="settings_line_rec_watching">Inte en andra ström</string>
@@ -1448,8 +1437,7 @@
     <string name="settings_help_preview_audio">Spelar förhandsvisningens ljud förutom bilden. Av håller bläddrandet tyst.</string>
     <string name="settings_help_timeshift_window">Hur långt bakåt Pausa och spola tillbaka live-tv kan gå på en kanal utan catch-up. Längre sparar mer av kanalen på enhetens lagring.</string>
     <string name="settings_help_resume">Fråga erbjuder Fortsätt eller Börja om när en film eller ett avsnitt har en sparad position. Fortsätt alltid fortsätter där du slutade; Fortsätt aldrig börjar från början.</string>
-    <string name="settings_help_mini">Den lilla spelaren som håller en kanal igång i ett hörn medan du bläddrar. Välj storlek och hörn.</string>
-    <string name="settings_help_pip">Tryck på Hem eller öppna en annan app medan en video spelas i helskärm eller i minispelaren, så fortsätter den i ett litet fönster ovanpå resten av tv:n. Öppna MonoTV igen för att få tillbaka den i helskärm; stäng fönstret för att stoppa uppspelningen. Multivy stannar i MonoTV.</string>
+    <string name="settings_help_pip">Tryck på Hem eller öppna en annan app medan en video spelas i helskärm, så fortsätter den i ett litet fönster ovanpå resten av tv:n. Öppna MonoTV igen för att få tillbaka den i helskärm; stäng fönstret för att stoppa uppspelningen.</string>
     <string name="settings_key_palette">Palett</string>
     <string name="settings_synced_at">Synkad <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Används</string>

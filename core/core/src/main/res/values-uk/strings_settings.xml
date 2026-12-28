@@ -9,9 +9,7 @@
     <string name="settings_sort_rating">Рейтинг</string>
     <string name="settings_sort_date_added">Дата додавання</string>
     <string name="settings_mini_player">Мініплеєр</string>
-    <string name="settings_mini_player_description">Невеликий плаваючий плеєр, який з’являється, коли ви закріплюєте канал (PiP) під час перегляду списків. Змінюйте ці параметри тут або на льоту кнопками зміни розміру й переміщення на самому мініплеєрі.</string>
     <string name="settings_size">Розмір</string>
-    <string name="settings_position">Позиція</string>
     <string name="settings_home_screen">Головний екран</string>
     <string name="settings_sections">Розділи</string>
     <string name="settings_hidden_sections">Приховані розділи залишаються в списку, тож їх можна ввімкнути знову.</string>
@@ -270,8 +268,6 @@
     <string name="settings_preview_audio_description">Відтворювати звук у перегляді наживо</string>
     <string name="settings_preview_on_ok">Спершу OK відтворює у перегляді</string>
     <string name="settings_preview_on_ok_description">OK відтворює канал у перегляді, повторне OK відкриває його на весь екран</string>
-    <string name="settings_mini_player_root">Мініплеєр</string>
-    <string name="settings_mini_player_root_description">Розмір і позиція закріпленого мініплеєра</string>
     <string name="settings_prefer_sdr_description">Коли потік пропонує і SDR, і HDR, відтворювати SDR: для телевізора, де HDR виглядає вицвілим або надто темним. Потік лише з HDR залишається HDR. Працює в ExoPlayer та mpv.</string>
     <string name="settings_pip_on_leave">Картинка в картинці при виході із застосунку</string>
     <string name="settings_pip_on_leave_description">Продовжувати відео в невеликому вікні, коли ви натискаєте «Додому»</string>
@@ -321,7 +317,6 @@
     <string name="settings_device">Пристрій</string>
     <string name="settings_playback_error_log">Журнал помилок</string>
     <string name="settings_playback_speed">Швидкість відтворення</string>
-    <string name="settings_player_zoom">Масштаб плеєра</string>
     <string name="settings_app_group">Застосунок</string>
     <string name="settings_app_startup">Запуск застосунку</string>
     <string name="settings_app_startup_description">Що відкриває MonoTV під час запуску</string>
@@ -421,7 +416,6 @@
     <string name="settings_search_keywords_sound">звук перегляд наживо</string>
     <string name="settings_search_keywords_audio">гучність гучно тихо синхронізація губ затримка звукова доріжка мова</string>
     <string name="settings_search_keywords_channel_numbers">номер каналу пряме налаштування ввід цифр клавіатура цифрова lcn</string>
-    <string name="settings_search_keywords_mini">закріплений pip мініплеєр розмір позиція масштаб відсоток кут перемістити</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr стандартний динамічний діапазон вицвіле темне зображення</string>
     <string name="settings_search_keywords_afr">afr частота оновлення гц тремтіння 24fps 25fps 50hz 60hz режим екрана підлаштування</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 ресивер аудіо об’ємний звук</string>
@@ -1295,7 +1289,7 @@
     <string name="settings_card_picture">Декодер, HDR, масштаб, частота кадрів</string>
     <string name="settings_card_sound">Гучність, об’ємний звук, мови</string>
     <string name="settings_card_live">Перегляд, перемотка, затримка, запуск</string>
-    <string name="settings_card_watching">Пропуск, продовження, мультиперегляд, запис</string>
+    <string name="settings_card_watching">Пропуск, продовження, запис</string>
     <string name="settings_card_app">Мова, оновлення, мережа, діагностика</string>
     <string name="more_sync_description">Діліться своїми даними з іншим пристроєм через Wi-Fi. Нічого не покидає вашу домашню мережу.</string>
     <string name="more_sync_mode_description">Дозволяє іншим вашим пристроям знаходити цей. Залишається ввімкненим, поки ця сторінка відкрита.</string>
@@ -1344,10 +1338,6 @@
     <string name="settings_multiview_description">Дивіться кілька каналів наживо одночасно. Щоразу ви вибираєте, скільки саме, до цього ліміту — кожна плитка використовує одне з підключень вашого провайдера.</string>
     <string name="settings_multiview_tiles_max">Найбільше плиток</string>
     <string name="settings_multiview_tiles_max_value">Макс. <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Понад дві плитки</string>
-    <string name="settings_multiview_warning_description">Три чи чотири плитки потребують трьох чи чотирьох підключень від вашого провайдера, а ТВ-приставка може декодувати лише обмежену кількість каналів одночасно. Якщо плитка не може запуститися, вона каже чому, а інші плитки продовжують відтворення.</string>
-    <string name="settings_multiview_keep_two">Залишити 2</string>
-    <string name="settings_multiview_use_anyway">Усе одно використати</string>
     <string name="settings_brand_accent">Логотип акцентного кольору</string>
     <string name="app_icon_restart_title">Перезапустити MonoTV?</string>
     <string name="app_icon_restart_now">Перезапустити зараз</string>
@@ -1465,7 +1455,6 @@
     <string name="settings_line_resume">Коли для фільму є збережена позиція</string>
     <string name="settings_line_autoplay">І до наступного сезону</string>
     <string name="settings_line_tiles">Кожна плитка — окремий потік</string>
-    <string name="settings_line_mini">Розмір і позиція</string>
     <string name="settings_line_pip">Продовжувати дивитися в невеликому вікні</string>
     <string name="settings_line_rec_reserve">Ніколи не записувати на всіх підключеннях</string>
     <string name="settings_line_rec_watching">Не другий потік</string>
@@ -1504,8 +1493,7 @@
     <string name="settings_help_preview_audio">Відтворює звук перегляду разом із зображенням. Вимкнено: перегляд тихий.</string>
     <string name="settings_help_timeshift_window">Як далеко назад може перемотати «Пауза й перемотка ТБ наживо» на каналі без архіву. Довше зберігає більше каналу в пам’яті цього пристрою.</string>
     <string name="settings_help_resume">«Питати про продовження» пропонує «Продовжити» або «Почати спочатку», коли для фільму чи епізоду є збережена позиція. «Завжди продовжувати» продовжує з місця зупинки; «Ніколи не продовжувати» починає спочатку.</string>
-    <string name="settings_help_mini">Невеликий плеєр, що тримає канал у куті під час перегляду. Виберіть його розмір і кут, у якому він розташований.</string>
-    <string name="settings_help_pip">Натисніть «Додому» або відкрийте інший застосунок, поки відео відтворюється на весь екран чи в мініплеєрі, і воно продовжить відтворюватися в невеликому вікні над рештою телевізора. Відкрийте MonoTV знову, щоб повернути його на весь екран; закрийте вікно, щоб зупинити відтворення. Мультиперегляд залишається в MonoTV.</string>
+    <string name="settings_help_pip">Натисніть «Додому» або відкрийте інший застосунок, поки відео відтворюється на весь екран, і воно продовжить відтворюватися в невеликому вікні над рештою телевізора. Відкрийте MonoTV знову, щоб повернути його на весь екран; закрийте вікно, щоб зупинити відтворення.</string>
     <string name="settings_key_palette">Палітра</string>
     <string name="settings_synced_at">Синхронізовано <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Використовується</string>

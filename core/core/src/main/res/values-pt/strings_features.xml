@@ -418,10 +418,8 @@
     <string name="sports_goal_toast">Gol de um time que você segue</string>
     <string name="sports_switch">Mudar</string>
     <string name="sports_other_channels">Outros canais</string>
-    <string name="sports_other_channels_count">Outros canais · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Outros canais desta partida</string>
     <string name="sports_playing_now">Tocando agora</string>
-    <string name="sports_switch_channel">Trocar de canal</string>
     <string name="sports_tab_fixtures">Próximos jogos</string>
     <string name="sports_tab_games">Jogos</string>
     <string name="sports_tab_results">Resultados</string>

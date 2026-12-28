@@ -16,9 +16,9 @@ Written 2026-12-23 for the next coding agent. Read `AGENTS.md` first; its rules 
 | Tabs and shell, For you, Live with Home, search and guide part 1, Movies and Series hubs and grids, Details pages, trailer player, Search, Hold-OK panels, toast | New |
 | Profile page, Settings start page, About | New look; Settings sub-pages are old |
 | General windows (exit, text input, move, reminder, update, ...) | Old content in the colours of the new popups, a stopgap |
-| Player (HUD, live overlays, audio, mini player) | Old, except the next-episode card and the error screens |
+| Player | New: controls, the two small panels, the one channel list, error screens, next-episode card. The television has no mini player, Multiview or audio only. The music player is old |
 | First-run setup, adding a playlist, profile management | Old |
-| Library with Files, Downloads and Recordings; Sports; Multiview; Customize | Old |
+| Library with Files, Downloads and Recordings; Sports; Customize | Old |
 
 Jellyfin and the old dock interface are removed. **Mobile** still has its old interface; it only has to build and pass its checks until its turn comes.
 

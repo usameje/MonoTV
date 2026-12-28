@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Classificação</string>
     <string name="settings_sort_date_added">Data de adição</string>
     <string name="settings_mini_player">Minileitor</string>
-    <string name="settings_mini_player_description">O pequeno leitor flutuante apresentado quando encaixa (PiP) um canal enquanto navega. Altere estas opções aqui ou em qualquer altura com os botões de redimensionar/mover no próprio minileitor.</string>
     <string name="settings_size">Tamanho</string>
-    <string name="settings_position">Posição</string>
     <string name="settings_home_screen">Ecrã principal</string>
     <string name="settings_sections">Secções</string>
     <string name="settings_hidden_sections">As secções ocultas continuam na lista para que possa voltar a ativá-las.</string>
@@ -219,8 +217,6 @@
     <string name="settings_preview_audio_description">Reproduzir som na pré-visualização em direto</string>
     <string name="settings_preview_on_ok">OK mostra primeiro a pré-visualização</string>
     <string name="settings_preview_on_ok_description">OK reproduz o canal na pré-visualização e outro OK abre-o em ecrã inteiro</string>
-    <string name="settings_mini_player_root">Minileitor</string>
-    <string name="settings_mini_player_root_description">Tamanho e posição do minileitor encaixado</string>
     <string name="settings_pip_on_leave">Picture-in-picture ao sair da app</string>
     <string name="settings_pip_on_leave_description">O vídeo continua numa janela pequena quando prime Início</string>
     <string name="settings_prefer_sdr_description">Quando uma emissão oferece imagem SDR e HDR, é reproduzida a SDR: para televisores em que o HDR parece desbotado ou demasiado escuro. Uma emissão só com HDR mantém-se em HDR. Funciona com o ExoPlayer e o mpv.</string>
@@ -263,7 +259,6 @@
     <string name="settings_device">Dispositivo</string>
     <string name="settings_playback_error_log">Registo de erros</string>
     <string name="settings_playback_speed">Velocidade de reprodução</string>
-    <string name="settings_player_zoom">Zoom do leitor</string>
     <string name="settings_app_group">Aplicação</string>
     <string name="settings_app_startup">Arranque da aplicação</string>
     <string name="settings_app_startup_description">O que o MonoTV abre ao iniciar</string>
@@ -363,7 +358,6 @@
     <string name="settings_search_keywords_sound">som direto pré-visualização</string>
     <string name="settings_search_keywords_audio">volume alto baixo sincronização labial atraso faixa de áudio idioma</string>
     <string name="settings_search_keywords_channel_numbers">canal número sintonização direta escrever algarismos teclado numérico mudar lcn</string>
-    <string name="settings_search_keywords_mini">encaixado pip minileitor tamanho posição escala percentagem canto mover</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr gama dinâmica padrão imagem desbotada escura</string>
     <string name="settings_search_keywords_afr">afr frequência atualização hz trepidação 24fps 25fps 50hz 60hz ecrã modo ajustar</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 recetor áudio</string>
@@ -1274,7 +1268,7 @@
     <string name="settings_card_picture">Descodificador, HDR, zoom, fotogramas</string>
     <string name="settings_card_sound">Volume, surround, idiomas</string>
     <string name="settings_card_live">Pré-visualização, retrocesso, latência, arranque</string>
-    <string name="settings_card_watching">Saltar, retomar, multivista, gravação</string>
+    <string name="settings_card_watching">Saltar, retomar, gravação</string>
     <string name="settings_card_app">Idioma, atualizações, rede, diagnóstico</string>
     <string name="more_sync_description">Partilhe os seus dados com o outro dispositivo por Wi-Fi. Nada sai da sua rede doméstica.</string>
     <string name="more_sync_mode_description">Permite que os seus outros dispositivos encontrem este. Fica ativo enquanto esta página estiver aberta.</string>
@@ -1317,10 +1311,6 @@
     <string name="settings_multiview_description">Veja vários canais em direto ao mesmo tempo. Escolhe quantos de cada vez, até este limite — cada mosaico usa uma das ligações do seu fornecedor.</string>
     <string name="settings_multiview_tiles_max">Máximo de mosaicos</string>
     <string name="settings_multiview_tiles_max_value">Máx. <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Mais de dois blocos</string>
-    <string name="settings_multiview_warning_description">Três ou quatro blocos exigem três ou quatro ligações do seu fornecedor, e um aparelho de TV só consegue descodificar um certo número de canais ao mesmo tempo. Se um bloco não iniciar, diz o motivo e os outros continuam.</string>
-    <string name="settings_multiview_keep_two">Manter 2</string>
-    <string name="settings_multiview_use_anyway">Usar mesmo assim</string>
     <string name="settings_brand_accent">Logótipo na cor de destaque</string>
     <string name="app_icon_restart_title">Reiniciar o MonoTV?</string>
     <string name="app_icon_restart_now">Reiniciar agora</string>
@@ -1437,7 +1427,6 @@
     <string name="settings_line_resume">Quando um filme tem uma posição guardada</string>
     <string name="settings_line_autoplay">E também para a temporada seguinte</string>
     <string name="settings_line_tiles">Cada mosaico é outra emissão</string>
-    <string name="settings_line_mini">Tamanho e posição</string>
     <string name="settings_line_pip">Continue a ver numa janela pequena</string>
     <string name="settings_line_rec_reserve">Nunca gravar em todas as ligações</string>
     <string name="settings_line_rec_watching">Sem uma segunda emissão</string>
@@ -1476,8 +1465,7 @@
     <string name="settings_help_preview_audio">Reproduz o som da pré-visualização além da imagem. Desligado, a navegação fica em silêncio.</string>
     <string name="settings_help_timeshift_window">Até onde Pausar e recuar a TV em direto pode ir num canal sem catch-up. Mais tempo guarda mais do canal no armazenamento deste dispositivo.</string>
     <string name="settings_help_resume">Perguntar oferece Retomar ou Recomeçar quando um filme ou episódio tem uma posição guardada. Retomar sempre continua onde parou; Nunca retomar começa do início.</string>
-    <string name="settings_help_mini">O leitor pequeno que mantém um canal num canto enquanto navega. Escolha o tamanho e o canto.</string>
-    <string name="settings_help_pip">Prima Início ou abra outra app enquanto um vídeo é reproduzido em ecrã inteiro ou no minileitor, e ele continua numa janela pequena sobre o resto da TV. Abra novamente o MonoTV para voltar ao ecrã inteiro; feche a janela para parar a reprodução. A Multivisão fica no MonoTV.</string>
+    <string name="settings_help_pip">Prima Início ou abra outra app enquanto um vídeo é reproduzido em ecrã inteiro, e ele continua numa janela pequena sobre o resto da TV. Abra novamente o MonoTV para voltar ao ecrã inteiro; feche a janela para parar a reprodução.</string>
     <string name="settings_key_palette">Paleta</string>
     <string name="settings_synced_at">Sincronizada <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Em utilização</string>

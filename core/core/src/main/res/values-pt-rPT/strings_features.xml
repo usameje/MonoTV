@@ -418,10 +418,8 @@
     <string name="sports_goal_toast">Golo de uma equipa que segue</string>
     <string name="sports_switch">Mudar</string>
     <string name="sports_other_channels">Outros canais</string>
-    <string name="sports_other_channels_count">Outros canais · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Outros canais para este jogo</string>
     <string name="sports_playing_now">Em reprodução</string>
-    <string name="sports_switch_channel">Mudar de canal</string>
     <string name="sports_tab_fixtures">Calendário</string>
     <string name="sports_tab_games">Jogos</string>
     <string name="sports_tab_results">Resultados</string>

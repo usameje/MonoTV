@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Data om strømmetilgjengelighet fra JustWatch.</string>
     <string name="player_audio_and_subtitles">Lyd og undertekster</string>
     <string name="player_up_next_label">Neste</string>
-    <string name="player_more_picture_sound">Bilde og lyd</string>
-    <string name="player_more_playback">Avspillingsmoduser</string>
-    <string name="player_more_diagnostics">Diagnostikk</string>
     <string name="player_season_premiere">Sesong %1$d-premiere</string>
     <string name="player_next_episode_countdown">Neste episode (%1$ds)</string>
     <string name="player_return_to_video">Tilbake til video</string>
@@ -40,7 +37,6 @@
     <string name="player_subtitle_position_bottom">Nederst</string>
     <string name="player_play">Spill av</string>
     <string name="player_pause">Pause</string>
-    <string name="player_languages_count">Språk (%1$d)</string>
     <string name="player_audio_languages">Lydspråk</string>
     <string name="player_audio_sync">Lydsynkronisering</string>
     <string name="player_sync">Synkronisering</string>

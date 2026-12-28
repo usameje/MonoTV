@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">Doelpunt voor een team dat je volgt</string>
     <string name="sports_switch">Overschakelen</string>
     <string name="sports_other_channels">Andere zenders</string>
-    <string name="sports_other_channels_count">Andere zenders · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Andere zenders voor deze wedstrijd</string>
     <string name="sports_playing_now">Speelt nu</string>
-    <string name="sports_switch_channel">Zender wisselen</string>
     <string name="sports_tab_fixtures">Programma</string>
     <string name="sports_tab_games">Wedstrijden</string>
     <string name="sports_tab_results">Uitslagen</string>

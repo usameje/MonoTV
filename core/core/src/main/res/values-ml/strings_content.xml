@@ -318,7 +318,6 @@
     <string name="content_key_menu">മെനു</string>
     <string name="content_key_enter">തുറക്കുക</string>
     <string name="content_key_select">തിരഞ്ഞെടുക്കുക</string>
-    <string name="content_history_overlay_hint">നിങ്ങൾ അടുത്തിടെ കണ്ട ചാനലുകൾ, പുതിയത് ആദ്യം</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> കണ്ടു</string>
     <string name="content_menu_group_show">കാണിക്കുക</string>
     <string name="content_epg_show_empty">ഗൈഡില്ലാത്ത ചാനലുകൾ</string>

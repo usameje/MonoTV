@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Ocena</string>
     <string name="settings_sort_date_added">Data dodania</string>
     <string name="settings_mini_player">Miniodtwarzacz</string>
-    <string name="settings_mini_player_description">Mały pływający odtwarzacz wyświetlany po zadokowaniu kanału w trybie obrazu w obrazie (PiP) podczas przeglądania. Te ustawienia możesz zmienić tutaj lub na bieżąco za pomocą przycisków zmiany rozmiaru i położenia na miniodtwarzaczu.</string>
     <string name="settings_size">Rozmiar</string>
-    <string name="settings_position">Położenie</string>
     <string name="settings_home_screen">Ekran główny</string>
     <string name="settings_sections">Sekcje</string>
     <string name="settings_hidden_sections">Ukryte sekcje pozostają na liście, aby można je było ponownie włączyć.</string>
@@ -220,8 +218,6 @@
     <string name="settings_preview_audio_description">Odtwarzaj dźwięk w podglądzie na żywo</string>
     <string name="settings_preview_on_ok">OK najpierw pokazuje podgląd</string>
     <string name="settings_preview_on_ok_description">OK odtwarza kanał w podglądzie, kolejne OK otwiera go na pełnym ekranie</string>
-    <string name="settings_mini_player_root">Miniodtwarzacz</string>
-    <string name="settings_mini_player_root_description">Rozmiar i położenie zadokowanego miniodtwarzacza</string>
     <string name="settings_pip_on_leave">Obraz w obrazie po wyjściu z aplikacji</string>
     <string name="settings_pip_on_leave_description">Wideo gra dalej w małym oknie po naciśnięciu przycisku ekranu głównego</string>
     <string name="settings_prefer_sdr_description">Gdy strumień oferuje obraz SDR i HDR, odtwarzany jest SDR: dla telewizora, na którym HDR wygląda na wyblakły lub zbyt ciemny. Strumień tylko z HDR pozostaje w HDR. Działa z ExoPlayer i mpv.</string>
@@ -265,7 +261,6 @@
     <string name="settings_device">Urządzenie</string>
     <string name="settings_playback_error_log">Dziennik błędów</string>
     <string name="settings_playback_speed">Szybkość odtwarzania</string>
-    <string name="settings_player_zoom">Powiększenie odtwarzacza</string>
     <string name="settings_app_group">Aplikacja</string>
     <string name="settings_app_startup">Uruchamianie aplikacji</string>
     <string name="settings_app_startup_description">Ekran otwierany przy uruchamianiu MonoTV</string>
@@ -365,7 +360,6 @@
     <string name="settings_search_keywords_sound">dźwięk na żywo podgląd</string>
     <string name="settings_search_keywords_audio">głośność głośno cicho synchronizacja ust opóźnienie ścieżka dźwiękowa język</string>
     <string name="settings_search_keywords_channel_numbers">kanał numer bezpośrednie strojenie wpisz cyfry klawiatura numeryczna przełącz lcn</string>
-    <string name="settings_search_keywords_mini">zadokowany pip miniodtwarzacz rozmiar położenie skala procent róg przesuń</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standardowy zakres dynamiki wyblakły ciemny obraz</string>
     <string name="settings_search_keywords_afr">afr odświeżanie częstotliwość hz szarpanie 24fps 25fps 50hz 60hz ekran tryb dopasowanie</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 amplituner dźwięk</string>
@@ -1295,7 +1289,7 @@
     <string name="settings_card_picture">Dekoder, HDR, powiększenie, klatki</string>
     <string name="settings_card_sound">Głośność, dźwięk przestrzenny, języki</string>
     <string name="settings_card_live">Podgląd, przewijanie, opóźnienie, uruchamianie</string>
-    <string name="settings_card_watching">Przeskoki, wznawianie, multiview, nagrywanie</string>
+    <string name="settings_card_watching">Przeskoki, wznawianie, nagrywanie</string>
     <string name="settings_card_app">Język, aktualizacje, sieć, diagnostyka</string>
     <string name="more_sync_description">Udostępniaj dane drugiemu urządzeniu przez Wi-Fi. Nic nie opuszcza Twojej sieci domowej.</string>
     <string name="more_sync_mode_description">Pozwala innym urządzeniom znaleźć to urządzenie. Działa, dopóki ta strona jest otwarta.</string>
@@ -1344,10 +1338,6 @@
     <string name="settings_multiview_description">Oglądaj kilka kanałów na żywo jednocześnie. Za każdym razem sam decydujesz ile, maksymalnie tyle — każdy kafelek zajmuje jedno połączenie dostawcy.</string>
     <string name="settings_multiview_tiles_max">Najwięcej kafelków</string>
     <string name="settings_multiview_tiles_max_value">Maks. <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Więcej niż dwa kafelki</string>
-    <string name="settings_multiview_warning_description">Trzy lub cztery kafelki wymagają trzech lub czterech połączeń u dostawcy, a odbiornik TV dekoduje tylko ograniczoną liczbę kanałów naraz. Jeśli kafelek się nie uruchomi, poda powód, a pozostałe grają dalej.</string>
-    <string name="settings_multiview_keep_two">Zostaw 2</string>
-    <string name="settings_multiview_use_anyway">Użyj mimo to</string>
     <string name="settings_brand_accent">Logo w kolorze akcentu</string>
     <string name="app_icon_restart_title">Uruchomić ponownie MonoTV?</string>
     <string name="app_icon_restart_now">Uruchom ponownie teraz</string>
@@ -1465,7 +1455,6 @@
     <string name="settings_line_resume">Gdy film ma zapisaną pozycję</string>
     <string name="settings_line_autoplay">I dalej do następnego sezonu</string>
     <string name="settings_line_tiles">Każdy kafelek to kolejny strumień</string>
-    <string name="settings_line_mini">Rozmiar i położenie</string>
     <string name="settings_line_pip">Oglądaj dalej w małym oknie</string>
     <string name="settings_line_rec_reserve">Nigdy nie nagrywaj na wszystkich połączeniach</string>
     <string name="settings_line_rec_watching">Bez drugiego strumienia</string>
@@ -1504,8 +1493,7 @@
     <string name="settings_help_preview_audio">Odtwarza dźwięk podglądu razem z obrazem. Wyłączone — przeglądanie jest ciche.</string>
     <string name="settings_help_timeshift_window">Jak daleko wstecz może sięgnąć Wstrzymaj i przewiń TV na żywo na kanale bez catch-up. Dłużej oznacza więcej kanału w pamięci urządzenia.</string>
     <string name="settings_help_resume">Pytaj proponuje Wznów lub Od początku, gdy film lub odcinek ma zapisaną pozycję. Zawsze wznawiaj kontynuuje od miejsca zatrzymania; Nigdy nie wznawiaj zaczyna od początku.</string>
-    <string name="settings_help_mini">Mały odtwarzacz, który podczas przeglądania odtwarza kanał w rogu. Wybierz jego rozmiar i róg.</string>
-    <string name="settings_help_pip">Naciśnij przycisk ekranu głównego lub otwórz inną aplikację, gdy wideo gra na pełnym ekranie lub w miniodtwarzaczu, a będzie grać dalej w małym oknie nad resztą telewizora. Otwórz ponownie MonoTV, aby wrócić do pełnego ekranu; zamknij okno, aby zatrzymać odtwarzanie. Multiview zostaje w MonoTV.</string>
+    <string name="settings_help_pip">Naciśnij przycisk ekranu głównego lub otwórz inną aplikację, gdy wideo gra na pełnym ekranie, a będzie grać dalej w małym oknie nad resztą telewizora. Otwórz ponownie MonoTV, aby wrócić do pełnego ekranu; zamknij okno, aby zatrzymać odtwarzanie.</string>
     <string name="settings_key_palette">Paleta</string>
     <string name="settings_synced_at">Zsynchronizowano: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">W użyciu</string>

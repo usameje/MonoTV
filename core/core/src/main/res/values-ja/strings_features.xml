@@ -380,10 +380,8 @@
     <string name="sports_goal_toast">フォロー中のチームがゴール</string>
     <string name="sports_switch">切り替え</string>
     <string name="sports_other_channels">他のチャンネル</string>
-    <string name="sports_other_channels_count">他のチャンネル · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">この試合の他のチャンネル</string>
     <string name="sports_playing_now">再生中</string>
-    <string name="sports_switch_channel">チャンネルを切り替え</string>
     <string name="sports_tab_fixtures">日程</string>
     <string name="sports_tab_games">試合</string>
     <string name="sports_tab_results">結果</string>

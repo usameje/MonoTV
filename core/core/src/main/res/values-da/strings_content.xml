@@ -318,7 +318,6 @@
     <string name="content_key_menu">Menu</string>
     <string name="content_key_enter">Gå ind</string>
     <string name="content_key_select">Vælg</string>
-    <string name="content_history_overlay_hint">De kanaler, du sidst så, nyeste først</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> set</string>
     <string name="content_menu_group_show">Vis</string>
     <string name="content_epg_show_empty">Kanaler uden guide</string>

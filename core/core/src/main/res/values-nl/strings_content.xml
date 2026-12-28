@@ -318,7 +318,6 @@
     <string name="content_key_menu">Menu</string>
     <string name="content_key_enter">Openen</string>
     <string name="content_key_select">Selecteren</string>
-    <string name="content_history_overlay_hint">De zenders die je het laatst keek, nieuwste eerst</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> bekeken</string>
     <string name="content_menu_group_show">Tonen</string>
     <string name="content_epg_show_empty">Zenders zonder gids</string>

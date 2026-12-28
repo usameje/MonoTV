@@ -96,7 +96,7 @@ internal fun PlayerListOverlay(
                 true
             },
     ) {
-        val place = Modifier.align(Alignment.CenterStart).padding(start = 24.dp, top = 28.dp).width(380.dp).fillMaxHeight()
+        val place = Modifier.align(Alignment.CenterStart).padding(start = 24.dp, top = 28.dp).width(400.dp).fillMaxHeight()
         if (pane == PlayerListPane.CATEGORIES) {
             CategoryPane(categories, paging, onPickCategory, place)
         } else {

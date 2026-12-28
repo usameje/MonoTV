@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Dados de disponibilidade em streaming fornecidos pela JustWatch.</string>
     <string name="player_audio_and_subtitles">Áudio e legendas</string>
     <string name="player_up_next_label">A seguir</string>
-    <string name="player_more_picture_sound">Imagem e som</string>
-    <string name="player_more_playback">Modos de reprodução</string>
-    <string name="player_more_diagnostics">Diagnóstico</string>
     <string name="player_season_premiere">Estreia da temporada %1$d</string>
     <string name="player_next_episode_countdown">Próximo episódio (%1$ds)</string>
     <string name="player_return_to_video">Voltar ao vídeo</string>
@@ -40,7 +37,6 @@
     <string name="player_subtitle_position_bottom">Inferior</string>
     <string name="player_play">Reproduzir</string>
     <string name="player_pause">Pausar</string>
-    <string name="player_languages_count">Idiomas (%1$d)</string>
     <string name="player_audio_languages">Idiomas de áudio</string>
     <string name="player_audio_sync">Sincronia de áudio</string>
     <string name="player_sync">Sincronia</string>

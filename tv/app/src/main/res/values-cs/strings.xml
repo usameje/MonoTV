@@ -20,9 +20,6 @@
     <string name="about_justwatch_credit">Údaje o dostupnosti streamování poskytuje JustWatch.</string>
     <string name="player_audio_and_subtitles">Zvuk a titulky</string>
     <string name="player_up_next_label">Následuje</string>
-    <string name="player_more_picture_sound">Obraz a zvuk</string>
-    <string name="player_more_playback">Režimy přehrávání</string>
-    <string name="player_more_diagnostics">Diagnostika</string>
     <string name="player_season_premiere">Premiéra %1$d. řady</string>
     <string name="player_next_episode_countdown">Další epizoda (%1$ds)</string>
     <string name="player_return_to_video">Zpět na video</string>
@@ -40,7 +37,6 @@
     <string name="player_subtitle_position_bottom">Dole</string>
     <string name="player_play">Přehrát</string>
     <string name="player_pause">Pozastavit</string>
-    <string name="player_languages_count">Jazyky (%1$d)</string>
     <string name="player_audio_languages">Jazyky zvuku</string>
     <string name="player_audio_sync">Synchronizace zvuku</string>
     <string name="player_sync">Synchronizace</string>

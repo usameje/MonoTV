@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">Mål för ett lag du följer</string>
     <string name="sports_switch">Byt</string>
     <string name="sports_other_channels">Andra kanaler</string>
-    <string name="sports_other_channels_count">Andra kanaler · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Andra kanaler för matchen</string>
     <string name="sports_playing_now">Spelas nu</string>
-    <string name="sports_switch_channel">Byt kanal</string>
     <string name="sports_tab_fixtures">Spelschema</string>
     <string name="sports_tab_games">Matcher</string>
     <string name="sports_tab_results">Resultat</string>

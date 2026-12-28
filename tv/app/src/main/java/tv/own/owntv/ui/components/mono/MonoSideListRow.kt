@@ -69,8 +69,8 @@ internal fun MonoSideListRow(row: SideListRow, focused: Boolean, modifier: Modif
             MonoCategoryName(
                 label = row.name,
                 style = MonoThemeTokens.typography.cardTitle.copy(
-                    fontSize = if (focused) 17.sp else 14.sp,
-                    lineHeight = if (focused) 22.sp else 19.sp,
+                    fontSize = if (focused) 18.sp else 15.sp,
+                    lineHeight = if (focused) 23.sp else 20.sp,
                     fontWeight = if (focused) FontWeight.Bold else FontWeight.Medium,
                 ),
                 color = ink,
@@ -87,7 +87,7 @@ internal fun MonoSideListRow(row: SideListRow, focused: Boolean, modifier: Modif
 /** What the focused card adds under the name: the programme, how far it is, and what is left of it. */
 @Composable
 private fun SideListCardFacts(row: SideListRow, ink: Color) {
-    val small = MonoThemeTokens.typography.meta.copy(fontSize = 12.sp, lineHeight = 16.sp)
+    val small = MonoThemeTokens.typography.meta.copy(fontSize = 13.sp, lineHeight = 17.sp)
     row.line?.takeIf { it.isNotBlank() }?.let {
         MonoText(text = it, style = small, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
