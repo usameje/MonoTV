@@ -45,6 +45,7 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.model.DownloadStatus
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 import tv.own.owntv.core.repository.EpisodeLoad
 import tv.own.owntv.core.repository.SeriesRepository
 import tv.own.owntv.core.settings.SettingsRepository
@@ -309,7 +310,7 @@ class DetailViewModel(
             .map { list -> list.associateBy { it.itemId } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** Episodes counted as finished: ≥95 % watched, which is also what "mark watched" writes. */
+    /** Episodes counted as finished: ≥90 % watched, which is also what "mark watched" writes. */
     val completedIds: StateFlow<Set<Long>> = episodeProgress
         .map { prog -> prog.values.filter { it.isFinished() }.map { it.itemId }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
@@ -595,6 +596,6 @@ private const val SEASON_DWELL_MS = 1_000L
 private fun LibraryTab.mediaType() =
     if (this == LibraryTab.MOVIES) MediaType.MOVIE else MediaType.SERIES
 
-/** Finished at 95 %, which is also where the mark-watched marker and the TV app's card sit. */
+/** Finished at 90 %, which is also where the mark-watched marker and the TV app's card sit. */
 private fun PlaybackProgressEntity.isFinished(): Boolean =
-    durationMs > 0 && positionMs >= (durationMs * 0.95f).toLong()
+    WatchedRule.isWatched(positionMs, durationMs)

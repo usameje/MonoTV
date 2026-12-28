@@ -68,6 +68,7 @@ import tv.own.owntv.core.model.HomeLiveRowMode
 import tv.own.owntv.core.model.HomeRow
 import tv.own.owntv.core.model.HomeTrendingStyle
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 import tv.own.owntv.mobile.R
 import tv.own.owntv.mobile.ui.components.ChannelLogoImage
 import tv.own.owntv.mobile.ui.components.ContentActionsMenu
@@ -578,7 +579,7 @@ private fun PosterRow(
         RowHeading(title, count = posters.size)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(horizontal = 18.dp)) {
             items(posters, key = { it.target.id }) { poster ->
-                val watched = (poster.progress ?: 0f) >= WATCHED_FRACTION
+                val watched = (poster.progress ?: 0f) >= WatchedRule.PERCENT / 100f
                 StagePoster(
                     imageUrl = poster.posterUrl,
                     title = poster.target.title,
@@ -771,6 +772,3 @@ private const val MobileHomeRoute = "home"
 /** Where the hero's eyebrow sits from the top of the screen, and the posters layout's. */
 private val HeroTop = 262.dp
 private val PostersTop = 170.dp
-
-/** The Library's rule: watched to 95% is watched. */
-private const val WATCHED_FRACTION = 0.95f

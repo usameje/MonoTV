@@ -80,6 +80,7 @@ import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 import tv.own.owntv.core.util.throttleLatest
 import tv.own.owntv.features.customize.MoveTarget
 import tv.own.owntv.core.customize.CategoryRestorePlan
@@ -1015,12 +1016,12 @@ class MovieViewModel(
         _categoryMoveState.value = null
     }
 
-    /** ≥95% of duration watched = completed (mirrors SeriesViewModel.isEpisodeCompleted). */
+    /** ≥90% of duration watched = completed (mirrors SeriesViewModel.isEpisodeCompleted). */
     fun isMovieCompleted(p: PlaybackProgressEntity): Boolean =
-        p.durationMs > 0 && p.positionMs >= (p.durationMs * 0.95f).toLong()
+        WatchedRule.isWatched(p.positionMs, p.durationMs)
 
     /** Mark a movie as watched (shows ✓) without playing it — same synthetic 1ms/1ms sentinel trick used
-     *  for episodes (satisfies the ≥95% completed rule while keeping Play restarting from ~0). */
+     *  for episodes (satisfies the ≥90% completed rule while keeping Play restarting from ~0). */
     fun markMovieWatched(movie: MovieEntity) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch

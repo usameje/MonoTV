@@ -14,6 +14,7 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 
 class LauncherLaunchResolver(
     private val sourceDao: SourceDao,
@@ -142,5 +143,5 @@ class LauncherLaunchResolver(
         seriesDao.episodesBySeries(seriesId).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
 
     private fun isCompleted(positionMs: Long, durationMs: Long): Boolean =
-        durationMs > 0 && positionMs >= (durationMs * 0.95f).toLong()
+        WatchedRule.isWatched(positionMs, durationMs)
 }

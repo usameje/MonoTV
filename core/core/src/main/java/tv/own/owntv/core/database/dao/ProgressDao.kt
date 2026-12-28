@@ -7,6 +7,7 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 
 /** Resume positions for VOD and episodes (per profile). */
 @Dao
@@ -165,7 +166,7 @@ interface ProgressDao {
     fun observeLatestEpisodeProgressPerSeries(profileId: Long): Flow<List<SeriesProgressRow>>
 
     /**
-     * The series this profile has finished, reactively: every stored episode was watched to at least 95%.
+     * The series this profile has finished, reactively: every stored episode was watched to at least 90%.
      * Specials (season 0) are not waited for. Only series with a started episode are looked at.
      */
     @Query(FINISHED_SERIES_SQL)
@@ -179,7 +180,7 @@ internal const val FINISHED_SERIES_SQL =
         "SELECT w.seriesId FROM playback_progress q JOIN episodes w ON w.id = q.itemId " +
         "WHERE q.profileId = :profileId AND q.mediaType = 'EPISODE') " +
         "GROUP BY e.seriesId " +
-        "HAVING SUM(CASE WHEN p.durationMs > 0 AND p.positionMs >= CAST(p.durationMs * 0.95 AS INTEGER) THEN 0 ELSE 1 END) = 0"
+        "HAVING SUM(CASE WHEN p.durationMs > 0 AND p.positionMs >= p.durationMs * ${WatchedRule.PERCENT} / 100 THEN 0 ELSE 1 END) = 0"
 
 /** One row of [ProgressDao.observeLatestEpisodeProgressPerSeries]. */
 data class SeriesProgressRow(

@@ -18,8 +18,8 @@ class PosterMarksTest {
     private fun show(id: Long, at: Long) = SeriesProgressRow(id, at, 100, 0)
 
     @Test
-    fun `a film shows its real progress and a full bar from 95 percent`() {
-        val marks = filmMarks(listOf(film(1, 25, 100), film(2, 95, 100), film(3, 10, 0)))
+    fun `a film shows its real progress and a full bar from 90 percent`() {
+        val marks = filmMarks(listOf(film(1, 25, 100), film(2, 90, 100), film(3, 10, 0)))
         assertEquals(PosterMark(false, 0.25f), marks[1])
         assertEquals(PosterMark(true, null), marks[2])
         assertNull(marks[3])

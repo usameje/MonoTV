@@ -70,6 +70,7 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.DownloadStatus
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 import tv.own.owntv.core.repository.ActiveProfileSources
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
@@ -532,7 +533,7 @@ class LibraryViewModel(
 
     val seriesProgress: StateFlow<Map<Long, Float>> = latestEpisodes
         .map { rows ->
-            rows.filter { it.durationMs > 0 && it.positionMs < (it.durationMs * WATCHED_FRACTION).toLong() }
+            rows.filter { it.durationMs > 0 && !WatchedRule.isWatched(it.positionMs, it.durationMs) }
                 .associate { it.seriesId to it.positionMs.toFloat() / it.durationMs }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
@@ -543,10 +544,10 @@ class LibraryViewModel(
      */
     val watchedIds: StateFlow<Set<Long>> = combine(_tab, movieProgress, latestEpisodes) { tab, movies, episodes ->
         if (tab == LibraryTab.MOVIES) {
-            movies.values.filter { it.durationMs > 0 && it.positionMs >= (it.durationMs * WATCHED_FRACTION).toLong() }
+            movies.values.filter { WatchedRule.isWatched(it.positionMs, it.durationMs) }
                 .mapTo(HashSet()) { it.itemId }
         } else {
-            episodes.filter { it.durationMs > 0 && it.positionMs >= (it.durationMs * WATCHED_FRACTION).toLong() }
+            episodes.filter { WatchedRule.isWatched(it.positionMs, it.durationMs) }
                 .mapTo(HashSet()) { it.seriesId }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
@@ -1000,8 +1001,6 @@ class LibraryViewModel(
     }
 
     private companion object {
-        const val WATCHED_FRACTION = 0.95f
-
         /** Typing re-queries a catalogue of up to 170k titles; one query per pause, not per letter. */
         const val SEARCH_DEBOUNCE_MS = 250L
 

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 import tv.own.owntv.core.settings.SettingsRepository
 
 /**
@@ -32,7 +33,7 @@ class DownloadPlayback(
         fun resumePoint(positionMs: Long?, durationMs: Long?): Long {
             val position = positionMs ?: return 0L
             val duration = durationMs ?: 0L
-            return if (duration > 0 && position >= duration * 95 / 100) 0L else position.coerceAtLeast(0L)
+            return if (WatchedRule.isWatched(position, duration)) 0L else position.coerceAtLeast(0L)
         }
     }
 }

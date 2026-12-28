@@ -5,6 +5,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.TitleNormalizer
+import tv.own.owntv.core.player.WatchedRule
 
 /** How far a title is watched: what its poster's bar shows (`WatchedProgress`). */
 internal data class PosterMark(val finished: Boolean, val progress: Float?)
@@ -22,9 +23,9 @@ internal fun showMarks(latest: List<SeriesProgressRow>, finished: Collection<Lon
         .associate { it.seriesId to markOf(it.positionMs, it.durationMs) }
         .filterValues { !it.finished } + finished.associateWith { PosterMark(finished = true, progress = null) }
 
-/** Finished from 95% on, as everywhere in the app. */
+/** Finished from 90% on, as everywhere in the app. */
 private fun markOf(positionMs: Long, durationMs: Long): PosterMark {
-    val finished = positionMs >= (durationMs * 0.95f).toLong()
+    val finished = WatchedRule.isWatched(positionMs, durationMs)
     return PosterMark(finished, if (finished) null else positionMs.toFloat() / durationMs)
 }
 
