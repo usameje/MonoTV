@@ -72,7 +72,7 @@ internal fun MonoToggle(on: Boolean, onFocusSurface: Boolean = false) {
     val thumb = when {
         onFocusSurface && on -> colors.focusFill
         onFocusSurface -> colors.onFocus
-        on -> colors.onAccent
+        on -> colors.onBackground
         else -> colors.onSurfaceMuted
     }
     val rim = if (onFocusSurface && !on) {
