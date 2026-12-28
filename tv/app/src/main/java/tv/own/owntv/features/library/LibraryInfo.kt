@@ -30,11 +30,7 @@ import tv.own.owntv.ui.shared.components.HeroRatingPlacement
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val HeroContent.genres: String? get() = genresIndex?.let(details::getOrNull)
-
-/** What a narrow [LibraryInfo] puts on lines of their own for this title. */
-internal val HeroContent.linesApart: LinesApart
-    get() = LinesApart(rating = (rating ?: 0.0) > 0.0, genres = genres != null)
+internal val HeroContent.genres: String? get() = genresIndex?.let(details::getOrNull)
 
 private val NOTHING = HeroContent(title = "", backdrop = null)
 
@@ -71,8 +67,7 @@ internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modif
 
 /**
  * The short text about a focused card: the title, one line of facts with the rating in it, and [overviewLines] of the
- * description. In a narrow place the title may take more [titleLines], and with [apart] the rating stands over the facts and the
- * genres under them.
+ * description. In a narrow place the title may take more [titleLines], and the genres stand under the facts ([genresApart]).
  */
 @Composable
 internal fun LibraryInfo(
@@ -80,10 +75,11 @@ internal fun LibraryInfo(
     overviewLines: Int,
     modifier: Modifier = Modifier,
     titleLines: Int = 1,
-    apart: LinesApart? = null,
+    genresApart: Boolean = false,
 ) {
     val spacing = MonoThemeTokens.spacing
-    val genres = if (apart?.genres == true) content.genres else null
+    val genres = if (genresApart) content.genres else null
+    val facts = if (genres == null) content.details else content.details - genres
     val overview = remember(content.description) { collapseWhitespace(content.description) }
     Column(modifier, horizontalAlignment = Alignment.Start) {
         MonoText(content.title, style = MonoThemeTokens.typography.title, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
@@ -91,10 +87,11 @@ internal fun LibraryInfo(
         HeroFacts(
             rating = content.rating?.takeIf { it > 0.0 },
             ratingSource = content.ratingSource,
-            facts = if (genres == null) content.details else content.details - genres,
+            facts = facts,
             ageRating = content.ageRating?.takeIf { it.isNotBlank() },
-            ratingPlacement = if (apart != null) HeroRatingPlacement.OwnLine else HeroRatingPlacement.FirstInFacts,
-            shrinkIndex = content.genresIndex.takeIf { genres == null },
+            ratingPlacement = HeroRatingPlacement.FirstInFacts,
+            // Without genres in the line its last fact gives way, so that the age is always whole.
+            shrinkIndex = content.genresIndex?.takeIf { genres == null } ?: facts.lastIndex,
         )
         if (genres != null) {
             Spacer(Modifier.height(spacing.sm))

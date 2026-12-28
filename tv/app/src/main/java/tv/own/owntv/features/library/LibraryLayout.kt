@@ -49,17 +49,12 @@ internal fun libraryTop(lines: HeroLines): Float = topBarEnd(lines) + MonoSpacin
 private fun topBarEnd(lines: HeroLines): Float =
     maxOf(heroBarHeight(lines), MonoSpacing().tvSafeVertical.value + lines.tab * 2 + BAR_LINES_GAP)
 
-/** The parts of a narrow [LibraryInfo] that stand on lines of their own, where the title has them. */
-internal data class LinesApart(val rating: Boolean, val genres: Boolean)
-
-/** The height of [LibraryInfo]: the title, the line of facts (4 taller than its text with the rating chip in it), the lines [apart] and the description. */
-internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int, titleLines: Int = 1, apart: LinesApart? = null): Float {
+/** The height of [LibraryInfo]: the title, the line of facts (the rating chip is 4 taller than its text), the genres' own line and the description. */
+internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int, titleLines: Int = 1, genresApart: Boolean = false): Float {
     val spacing = MonoSpacing()
     val overview = if (overviewLines > 0) spacing.lg.value + overviewLines * lines.body else 0f
-    val rating = if (apart?.rating == true) lines.meta + 4f + spacing.heroRatingToFacts.value else 0f
-    val genres = if (apart?.genres == true) spacing.sm.value + lines.meta else 0f
-    val facts = lines.meta + if (apart == null) 4f else 0f
-    return lines.title * titleLines + spacing.heroTitleToRating.value + rating + facts + genres + overview
+    val genres = if (genresApart) spacing.sm.value + lines.meta else 0f
+    return lines.title * titleLines + spacing.heroTitleToRating.value + lines.meta + 4f + genres + overview
 }
 
 /**

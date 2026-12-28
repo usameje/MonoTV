@@ -1,11 +1,15 @@
 package tv.own.owntv.features.library
 
 import android.app.Application
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.LayoutDirection
@@ -41,18 +45,46 @@ class LibraryInfoHeightTest {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MonoTheme(MonoFormFactor.TV) {
-                    planned = libraryInfoHeight(rememberHeroLines(), LINES, apart = content.linesApart)
-                    LibraryInfo(content, LINES, Modifier.width(300.dp).testTag("info"), apart = content.linesApart)
+                    planned = libraryInfoHeight(rememberHeroLines(), LINES, genresApart = content.genres != null)
+                    LibraryInfo(content, LINES, Modifier.width(300.dp).testTag("info"), genresApart = content.genres != null)
                 }
             }
         }
         val drawn = rule.onNodeWithTag("info").fetchSemanticsNode().size.height / rule.density.density
-        assertEquals(planned, drawn, 2f)
+        // Without the rating chip the line of facts is 4 lower than planned; never higher.
+        assertEquals(planned - if (content.rating == null) 4f else 0f, drawn, 2f)
     }
 
     @Test fun `with everything known`() = check(full)
     @Test fun `without a rating`() = check(full.copy(rating = null))
     @Test fun `without genres`() = check(full.copy(details = listOf("موسمان"), genresIndex = null))
+
+    /** The year and the length stand whole in the narrowest place under the keyboard, beside the rating's longest name and the age. */
+    private fun facts(year: String, length: String, genres: String) {
+        val content = full.copy(rating = 10.0, ratingSource = RatingSource.PROVIDER, details = listOf(year, length, genres))
+        rule.setContent {
+            MonoTheme(MonoFormFactor.TV) {
+                Column {
+                    for (width in listOf(320.dp, 900.dp)) LibraryInfo(content, 0, Modifier.width(width).testTag("$width"), genresApart = true)
+                }
+            }
+        }
+        fun widths(place: String) = listOf("facts_rating", "fact_0", "fact_1").map { tag ->
+            rule.onNode(hasTestTag(tag) and hasAnyAncestor(hasTestTag(place)), useUnmergedTree = true).fetchSemanticsNode().size.width
+        }
+        assertEquals(widths("${900.dp}"), widths("${320.dp}"))
+        rule.onAllNodes(hasTestTag("fact_2")).assertCountEquals(0)
+    }
+
+    @Test fun `a long line of facts in English`() = facts("2025", "12 seasons", "Animation")
+
+    @Config(qualifiers = "ar-w960dp-h540dp-xhdpi")
+    @Test fun `a long line of facts in Arabic`() = facts("2025", "12 موسمًا", "رسوم متحركة")
+
+    @Test fun `hours and minutes in English`() = facts("2025", "10h 59m", "Animation")
+
+    @Config(qualifiers = "ar-w960dp-h540dp-xhdpi")
+    @Test fun `hours and minutes in Arabic`() = facts("2025", "10 س 59 د", "رسوم متحركة")
 
     private companion object {
         const val LINES = 4
