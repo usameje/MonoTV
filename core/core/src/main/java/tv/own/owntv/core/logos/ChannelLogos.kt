@@ -45,7 +45,7 @@ object ChannelLogos {
 
     internal var lookup by mutableStateOf<Lookup?>(null)
 
-    fun start(scope: CoroutineScope, openIndex: () -> InputStream, openRemoved: () -> InputStream, categories: Flow<List<CategoryEntity>>) {
+    fun start(scope: CoroutineScope, openIndex: () -> InputStream, openRemoved: () -> InputStream, categories: () -> Flow<List<CategoryEntity>>) {
         scope.launch(Dispatchers.IO) {
             val index = runCatching {
                 val removed = openRemoved().bufferedReader().useLines { lines ->
@@ -53,11 +53,11 @@ object ChannelLogos {
                 }
                 LogoIndex.read(openIndex(), removed)
             }.onFailure { Log.w(TAG, "Logo index not read", it) }.getOrNull() ?: return@launch
-            lookup = Lookup(index, emptyMap())
-            categories
+            // Switched on once, with the countries of the categories, so that no logo changes under the user's eyes.
+            categories()
                 .map { all -> all.associate { it.id to LiveNames.read(it.name).countries }.filterValues { it.isNotEmpty() } }
+                .catch { Log.w(TAG, "Live categories not read", it); emit(emptyMap()) }
                 .distinctUntilChanged()
-                .catch { Log.w(TAG, "Live categories not read", it) }
                 .collect { lookup = Lookup(index, it) }
         }
     }

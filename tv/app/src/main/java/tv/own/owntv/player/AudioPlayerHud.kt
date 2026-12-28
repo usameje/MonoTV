@@ -50,11 +50,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.files.AudioTags
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedDecimal
 import tv.own.owntv.ui.shared.components.MonoProgressBar
@@ -221,12 +221,13 @@ private fun EditorialArtworkCard(artwork: Bitmap?, logoUrl: String?) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            !logoUrl.isNullOrBlank() -> AsyncImage(
-                model = logoUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(24.dp),
-            )
+            !logoUrl.isNullOrBlank() -> ChannelLogoTile(
+                logoUrl = logoUrl,
+                modifier = Modifier.fillMaxSize(),
+                imageModifier = Modifier.fillMaxSize().padding(24.dp),
+                fill = Color.Transparent,
+                surface = colors.surfaceVariant,
+            ) { OwnTVIcon(OwnTVIcon.HEADPHONES, tint = colors.onSurfaceMuted, modifier = Modifier.size(64.dp)) }
             else -> OwnTVIcon(OwnTVIcon.HEADPHONES, tint = colors.onSurfaceMuted, modifier = Modifier.size(64.dp))
         }
     }

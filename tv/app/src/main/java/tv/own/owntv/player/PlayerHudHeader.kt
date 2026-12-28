@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -36,11 +36,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.keepsToastBelow
 import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -461,14 +461,13 @@ internal fun HudChannelLogoTile(
             .background(palette.hudControlSurface),
         contentAlignment = Alignment.Center,
     ) {
-        if (!logoUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = logoUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().padding(3.dp),
-            )
-        } else {
+        ChannelLogoTile(
+            logoUrl = logoUrl,
+            modifier = Modifier.fillMaxSize(),
+            imageModifier = Modifier.fillMaxSize().padding(3.dp),
+            fill = Color.Transparent,
+            surface = palette.hudControlSurface.compositeOver(Color.Black),
+        ) {
             val initials = (name?.trim()?.takeIf { it.isNotEmpty() } ?: "?").take(3).uppercase()
             MonoText(
                 text = initials,

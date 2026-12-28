@@ -90,7 +90,8 @@ class ChannelLogosTest {
     fun `an exact guide id works unless the name contradicts it`() {
         use()
         assertEquals("http://i/ae1", channel("MBC 1", epgId = "MBC1.ae@SD").displayLogoUrl)
-        assertEquals("http://i/dazn1", channel("DAZN 1 Bar", epgId = "DAZN1.de").displayLogoUrl)
+        assertEquals("http://i/dazn1", channel("FR| DAZN 1", epgId = "DAZN1.de").displayLogoUrl)
+        assertEquals(PROVIDER, channel("DAZN 1 Bar", epgId = "DAZN1.de").displayLogoUrl)
         assertEquals(PROVIDER, channel("DAZN 2", epgId = "DAZN1.de").displayLogoUrl)
         assertEquals(PROVIDER, channel("Cinema 1", epgId = "DAZN1.de").displayLogoUrl)
     }

@@ -145,7 +145,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             scope = appScope,
             openIndex = { assets.open("channel_logos.bin") },
             openRemoved = { assets.open("channel_logos_removed.txt") },
-            categories = GlobalContext.get().get<CategoryDao>().observeAll(MediaType.LIVE),
+            categories = { GlobalContext.get().get<CategoryDao>().observeAll(MediaType.LIVE) },
         )
         Perf.stamp("koin-started")
         // Auto start on wake-up: a force stop ends the wake listener, so the next app start brings it back.

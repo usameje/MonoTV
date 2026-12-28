@@ -73,6 +73,8 @@ fun ChannelLogoTile(
     var ink by remember(logoUrl) { mutableIntStateOf(logoUrl?.let(logoInk::get) ?: LOGO_INK_NONE) }
     var picture by remember(logoUrl) { mutableStateOf<Size?>(null) }
     var pending by remember(logoUrl) { mutableStateOf<Bitmap?>(null) }
+    // The link of the picture really drawn: another source's when the first did not load (LogoFallback).
+    var drawnUrl by remember(logoUrl) { mutableStateOf(logoUrl) }
     val showLogo = !logoUrl.isNullOrBlank() && loaded != false
     val gatePicture = rememberFirstScreenPicture(if (showLogo) logoUrl else null)
 
@@ -80,7 +82,7 @@ fun ChannelLogoTile(
     // per run — the cache is consulted above before a row ever asks for it again.
     LaunchedEffect(logoUrl, pending) {
         val bitmap = pending ?: return@LaunchedEffect
-        val url = logoUrl ?: return@LaunchedEffect
+        val url = drawnUrl ?: return@LaunchedEffect
         val measured = withContext(Dispatchers.Default) {
             if (bitmap.isRecycled) LOGO_INK_NONE else bitmap.measureInk()
         }
@@ -124,10 +126,10 @@ fun ChannelLogoTile(
                             gatePicture?.done()
                             loaded = true
                             picture = Size(state.result.image.width.toFloat(), state.result.image.height.toFloat())
-                            val url = logoUrl
-                            if (url != null && !logoInk.containsKey(url)) {
-                                pending = (state.result.image as? BitmapImage)?.bitmap
-                            }
+                            val url = state.result.request.data as? String ?: logoUrl
+                            drawnUrl = url
+                            val known = url?.let(logoInk::get)
+                            if (known != null) ink = known else if (url != null) pending = (state.result.image as? BitmapImage)?.bitmap
                         }
                         is AsyncImagePainter.State.Error -> {
                             gatePicture?.done()

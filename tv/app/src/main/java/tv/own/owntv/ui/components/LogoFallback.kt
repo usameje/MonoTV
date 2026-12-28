@@ -73,12 +73,13 @@ internal object LogoFallback : Interceptor {
     private val PASSING = setOf(408, 425, 429)
 }
 
-/** The public hosts of channel logos: short waits, and Imgur's "removed" picture is what it means, a missing one. */
+/** Links with another source behind them wait only shortly; and Imgur's "removed" picture is what it means, a missing one. */
 internal object SharedLogoHttp : okhttp3.Interceptor {
     private val HOSTS = setOf("i.imgur.com", "upload.wikimedia.org", "raw.githubusercontent.com")
 
     override fun intercept(chain: okhttp3.Interceptor.Chain): Response {
-        if (chain.request().url.host !in HOSTS) return chain.proceed(chain.request())
+        val url = chain.request().url
+        if (url.host !in HOSTS && LogoLinks.after(url.toString()).isEmpty()) return chain.proceed(chain.request())
         val response = chain.withConnectTimeout(4, TimeUnit.SECONDS).withReadTimeout(8, TimeUnit.SECONDS).proceed(chain.request())
         return if (isRemoved(response)) response.newBuilder().code(404).message("Removed").build() else response
     }

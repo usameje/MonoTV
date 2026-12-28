@@ -39,22 +39,22 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
+import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.ui.shared.components.MonoProgressBar
@@ -463,25 +463,22 @@ private fun LiveChannelCardArt(
             .background(palette.hudControlSurface)
             .then(if (focused) Modifier.border(2.5.dp, palette.focusFill, shape) else Modifier),
     ) {
-        if (!item.logoUrl.isNullOrBlank()) {
-            AsyncImage(
-                model = item.logoUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 22.dp),
-            )
-        } else {
+        ChannelLogoTile(
+            logoUrl = item.logoUrl,
+            modifier = Modifier.fillMaxSize(),
+            imageModifier = Modifier
+                .fillMaxSize()
+                .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 22.dp),
+            fill = Color.Transparent,
+            surface = palette.hudControlSurface.compositeOver(Color.Black),
+        ) {
             val initials = cleanLiveChannelTitle(item.name).take(4).uppercase()
             MonoText(
                 text = initials,
                 style = MonoThemeTokens.typography.title.copy(fontWeight = FontWeight.Bold),
                 color = palette.inkSubtle,
                 maxLines = 1,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(bottom = 6.dp),
+                modifier = Modifier.padding(bottom = 6.dp),
             )
         }
         if (progress != null) {

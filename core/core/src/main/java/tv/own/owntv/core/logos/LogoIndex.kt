@@ -22,7 +22,7 @@ class LogoIndex private constructor(
         .mapNotNullTo(HashSet()) { text("i|" + it.removePrefix(IPTV_ORG).trim().lowercase())?.substringBefore('\t') }
     private val removedPicons = removed.filter { it.startsWith(PICONS) }.mapTo(HashSet()) { it.removePrefix(PICONS).trim() }
 
-    /** iptv-org's logo for exactly this name in one of [countries], else for exactly this guide id; null when unsure. */
+    /** iptv-org's logo for exactly this name in one of [countries], else for exactly this guide id with this name (its country need not be known); null when unsure. */
     fun iptvOrg(name: LiveName, countries: Set<String>, epgId: String?): String? {
         val fold = LogoKeys.fold(name.name)
         if (fold.isEmpty()) return null
@@ -30,7 +30,7 @@ class LogoIndex private constructor(
         val record = when {
             byName.size == 1 && byName[0] != AMBIGUOUS -> byName[0]
             else -> epgId?.let { text("i|" + it.trim().lowercase().substringBefore('@')) }
-                ?.takeIf { LogoKeys.agree(it.substringAfter('\t'), fold) }
+                ?.takeIf { it.substringAfter('\t') == fold }
         }
         return record?.substringBefore('\t')?.takeIf { it.isNotEmpty() && it !in removedUrls }
     }
