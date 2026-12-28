@@ -49,10 +49,9 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.library.LibraryScreen
-import tv.own.owntv.features.library.LibraryTools
-import tv.own.owntv.features.library.rememberLibraryPillsTop
 import tv.own.owntv.features.more.PlaylistSwitch
 import tv.own.owntv.features.more.TopTabsMore
+import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.features.shell.OfflineBanner
 import tv.own.owntv.features.shell.host.PlayerMode
@@ -72,6 +71,9 @@ import tv.own.owntv.ui.theme.LocalGlass
 
 /** Frames a screen gets to offer somewhere to focus before Down gives up on its entry hook. */
 private const val ENTRY_FRAMES = 8
+
+/** The same for a Library page the menu goes into: it may have been opened just now, and reads its list first. */
+private const val MENU_ENTRY_FRAMES = 40
 
 /** How long a screen gets to take focus after the player changed, before focus is parked in the content. */
 private const val LOST_FOCUS_MS = 700L
@@ -126,7 +128,7 @@ internal fun MonoShell(
     val barFade = remember { MonoBarFade() }
     val selectedTab = heroState.selectedTab
     val screen = remember { FocusRequester() }
-    val libraryPill = remember { FocusRequester() }
+    val menuRow = remember { FocusRequester() }
     // Where focus waits, unseen, while the screen has nothing to take it.
     val park = remember { FocusRequester() }
     var parked by remember { mutableStateOf(false) }
@@ -139,7 +141,7 @@ internal fun MonoShell(
     val selectedIndex = tabs.indexOf(tab)
     val extraPage by shellVm.libraryPage.collectAsStateWithLifecycle()
     val libraryPage = currentLibraryPage(selectedSection, extraPage)
-    val libraryPills = if (tab == MonoTab.LIBRARY) libraryPages(visibleSections) else emptyList()
+    val menuPages = if (tab == MonoTab.LIBRARY) libraryPages(visibleSections) else emptyList()
     val detachedDetails = isDetachedDetails(selectedSection, extraPage, openedMovie != null, openedSeries != null)
     LaunchedEffect(selectedSection, detailsFullBleed) {
         if (shouldUpdateLastSection(tab, detailsFullBleed)) lastSection = selectedSection
@@ -151,15 +153,14 @@ internal fun MonoShell(
     }
     // Library's scroll places, across the player.
     val pageState = rememberSaveableStateHolder()
-    val libraryTools = remember { LibraryTools() }
 
     val focusBar: () -> Unit = {
         entryJob?.cancel()
         focus.held = true
-        focus.onPills = false
+        focus.onMenu = false
         runCatching { selectedTab.requestFocus() }
     }
-    // Chooses a place from the bar or a pill, which keeps focus.
+    // Chooses a place from the bar or the menu, which keeps focus.
     val chooseFromBar: (() -> Unit) -> Unit = { choose ->
         entryJob?.cancel()
         focus.held = true
@@ -179,7 +180,7 @@ internal fun MonoShell(
     }
     // For Back, which changes the section first: the tab to land on is composed a frame later.
     val selectAndFocusBar: (MainSection) -> Unit = { section ->
-        focus.onPills = false
+        focus.onMenu = false
         // A Library section stands for the tab: its page may be Favourites or History.
         if (monoTabOf(section) == MonoTab.LIBRARY) selectTab(MonoTab.LIBRARY) else selectFromBar(section)
         entryJob = scope.launch {
@@ -187,32 +188,38 @@ internal fun MonoShell(
             runCatching { selectedTab.requestFocus() }
         }
     }
-    val enterScreen: () -> Unit = {
+    val enterWithin: (Int) -> Unit = { frames ->
         entryJob?.cancel()
         focus.held = false
         entryJob = scope.launch {
             // Two frames: a section chosen just now has to compose and register its own hook.
             withFrameNanos { }
-            repeat(ENTRY_FRAMES) {
+            repeat(frames) {
                 withFrameNanos { }
                 val hook = content.entryFor(shellVm.selectedSection.value)
                 val entered = hook?.invoke() ?: runCatching { screen.requestFocus() }.getOrDefault(false)
                 if (entered) return@launch
             }
             // Nothing to focus through the screen's own way in (an empty list, say).
-            if (!runCatching { libraryPill.requestFocus() }.getOrDefault(false)) runCatching { screen.requestFocus() }
+            if (runCatching { menuRow.requestFocus() }.getOrDefault(false)) focus.held = true else runCatching { screen.requestFocus() }
         }
     }
+    val enterScreen: () -> Unit = { enterWithin(ENTRY_FRAMES) }
+    // Library's menu keeps the focus while another page takes the place beside it.
+    val openFromMenu: (LibraryPage) -> Unit = { page ->
+        chooseFromBar { shellVm.openLibrary(page) }
+        focus.onMenu = true
+    }
 
-    // Down from the Library tab lands on the open page's pill, one more Down in the page.
-    val enterPills: () -> Unit = {
+    // Down from the Library tab lands on the open page's row of the menu, the key towards the page in the page.
+    val enterMenu: () -> Unit = {
         entryJob?.cancel()
         focus.held = true
-        focus.onPills = true
+        focus.onMenu = true
         entryJob = scope.launch {
-            // A tab chosen just now has to compose its pills.
+            // A tab chosen just now has to compose its menu.
             withFrameNanos { }
-            runCatching { libraryPill.requestFocus() }
+            runCatching { menuRow.requestFocus() }
         }
     }
 
@@ -226,7 +233,7 @@ internal fun MonoShell(
         // The user was on the bar (a dialog over it closed, say): back there.
         if (focus.held) {
             withFrameNanos { }
-            if (focus.onPills) enterPills() else focusBar()
+            if (focus.onMenu) enterMenu() else focusBar()
         } else {
             delay(PARKED_MS)
             tryEnter()
@@ -318,9 +325,9 @@ internal fun MonoShell(
                         val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                         if (e.key != Key.DirectionUp && !move && !ok) return@onKeyEvent false
                         if (e.type == KeyEventType.KeyDown) {
-                            when (parkedKey(up = e.key == Key.DirectionUp, move = move, userOnBar = focus.held, onPills = focus.onPills)) {
+                            when (parkedKey(up = e.key == Key.DirectionUp, move = move, userOnBar = focus.held, onMenu = focus.onMenu)) {
                                 ParkedKey.BAR -> focusBar()
-                                ParkedKey.PILLS -> enterPills()
+                                ParkedKey.MENU -> enterMenu()
                                 ParkedKey.PAGE -> tryEnter()
                                 ParkedKey.NOTHING -> Unit
                             }
@@ -346,8 +353,8 @@ internal fun MonoShell(
                 val barOverScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive || isMonoBrowse
                 // The page has the whole screen, and the bar, when there is one, lies over it.
                 val pageOwnsBar = barOverScreen || detailsFullBleed
-                // Library's pictures go behind the bar too, but focus moves between bar, pills and page as below a bar.
-                val inLibrary = !detailsFullBleed && libraryPills.isNotEmpty()
+                // Library's pictures go behind the bar too, but focus moves between bar, menu and page as below a bar.
+                val inLibrary = !detailsFullBleed && menuPages.isNotEmpty()
                 val topBarContent: @Composable () -> Unit = {
                     MonoTopBar(
                         tabs = tabs,
@@ -374,7 +381,7 @@ internal fun MonoShell(
                                 focus.held = false
                                 host.enterNowPlaying()
                             } else if (!fromIcon && monoTabOf(shellVm.selectedSection.value) == MonoTab.LIBRARY) {
-                                enterPills()
+                                enterMenu()
                             } else {
                                 enterScreen()
                             }
@@ -421,7 +428,7 @@ internal fun MonoShell(
                         Modifier
                             .fillMaxSize()
                             .focusProperties {
-                                onEnter = { if (!pageOwnsBar && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
+                                onEnter = { if (!pageOwnsBar && focus.held && (focus.bar || focus.menu)) cancelFocusChange() }
                             }
                             .focusGroup(),
                     ) {
@@ -435,7 +442,7 @@ internal fun MonoShell(
                                         scope.launch {
                                             withFrameNanos { }
                                             if (focus.held) {
-                                                runCatching { (if (focus.onPills) libraryPill else selectedTab).requestFocus() }
+                                                runCatching { (if (focus.onMenu) menuRow else selectedTab).requestFocus() }
                                             }
                                         }
                                     }
@@ -456,7 +463,7 @@ internal fun MonoShell(
                                         modifier = Modifier.fillMaxSize(),
                                     )
                                     libraryPage != null -> pageState.SaveableStateProvider(libraryPage.name) {
-                                        LibraryScreen(content, libraryPage, libraryTools, onUp = { runCatching { libraryPill.requestFocus() } })
+                                        LibraryScreen(content, libraryPage, onUp = focusBar, onMenu = { runCatching { menuRow.requestFocus() } })
                                     }
                                     else -> ShellContent(
                                         state = content,
@@ -527,19 +534,22 @@ internal fun MonoShell(
                         }
                     }
                     if (inLibrary) {
-                        LibraryPills(
-                            pages = libraryPills,
+                        LibraryMenu(
+                            pages = menuPages,
                             open = libraryPage,
-                            tools = libraryTools,
                             focus = focus,
-                            chosenPill = libraryPill,
-                            onOpen = { page ->
-                                chooseFromBar { shellVm.openLibrary(page) }
-                                focus.onPills = true
+                            openRow = menuRow,
+                            onOpen = openFromMenu,
+                            onInto = { page ->
+                                if (page != libraryPage) openFromMenu(page)
+                                enterWithin(MENU_ENTRY_FRAMES)
                             },
-                            onDown = enterScreen,
+                            onStep = {
+                                // A page still on its way into focus is let go.
+                                entryJob?.cancel()
+                                focus.held = true
+                            },
                             onUp = focusBar,
-                            modifier = Modifier.padding(top = rememberLibraryPillsTop()),
                         )
                     }
                 } }

@@ -23,12 +23,11 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.details.titleRating
 import tv.own.owntv.ui.format.vodRuntime
-import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
+import tv.own.owntv.features.vod.mono.titleFacts
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 import tv.own.owntv.ui.shared.format.formatClock
-import tv.own.owntv.ui.shared.format.westernDigits
 
 internal fun forYouDisplayTitle(
     tmdbTitle: String?,
@@ -106,6 +105,7 @@ internal fun trendingHeroContent(
         is TrendingHomeItem.Movie -> item.movie.displayRating(panel?.localImdbRating, tmdbRating, panel.metadataMode)
         is TrendingHomeItem.Series -> item.series.displayRating(panel?.localImdbRating, tmdbRating, panel.metadataMode)
     }
+    val facts = titleFacts((panel?.year ?: snap.year)?.toString(), duration, genres, stringResource(R.string.details_list_separator))
     return HeroContent(
         title = forYouDisplayTitle(
             firstNonBlankText(panel?.title, extras?.title, snap.localizedTitle),
@@ -127,14 +127,10 @@ internal fun trendingHeroContent(
             ),
             currentMetadataLanguage(),
         ),
-        year = (panel?.year ?: snap.year)?.toString()?.westernDigits(),
         rating = rating,
         ratingSource = ratingSource,
-        details = buildList {
-            genres.take(2).let(::addAll)
-            duration?.let(::add)
-        },
-        genresIndex = monoHeroGenresIndex(genres),
+        details = facts.line,
+        genresIndex = facts.genresIndex,
         logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification ?: extras?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -161,18 +157,15 @@ internal fun movieHeroContent(
     val year = panel?.year ?: effectiveReleaseYear(movie.year, movie.releaseDate, movie.parsedYear)
     val duration = (panel?.durationSecs ?: movie.durationSecs)?.takeIf { it > 0 }?.let { vodRuntime(it) }
     val (rating, ratingSource) = movie.displayRating(panel?.localImdbRating, panel?.rating, panel.metadataMode)
+    val facts = titleFacts(year?.toString(), duration, panel?.genres.orEmpty(), stringResource(R.string.details_list_separator))
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, movie.canonicalTitle, movie.name),
         backdrop = backdrop,
         description = pickOverview(movie.plot, panel?.overview, currentMetadataLanguage(), panel?.tmdbWins ?: true),
-        year = year?.toString()?.westernDigits(),
         rating = rating,
         ratingSource = ratingSource,
-        details = buildList {
-            duration?.let(::add)
-            panel?.genres?.take(2)?.let(::addAll)
-        },
-        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty())?.let { if (duration == null) it else it + 1 },
+        details = facts.line,
+        genresIndex = facts.genresIndex,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -191,15 +184,15 @@ internal fun seriesHeroContent(
     val panel = panelMeta[key]
     val year = panel?.year ?: effectiveReleaseYear(series.year, series.releaseDate, series.parsedYear)
     val (rating, ratingSource) = series.displayRating(panel?.localImdbRating, panel?.rating, panel.metadataMode)
+    val facts = titleFacts(year?.toString(), null, panel?.genres.orEmpty(), stringResource(R.string.details_list_separator))
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, series.canonicalTitle, series.name),
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl ?: series.backdropUrl,
         description = pickOverview(series.plot, panel?.overview, currentMetadataLanguage(), panel?.tmdbWins ?: true),
-        year = year?.toString()?.westernDigits(),
         rating = rating,
         ratingSource = ratingSource,
-        details = panel?.genres?.take(2).orEmpty(),
-        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty()),
+        details = facts.line,
+        genresIndex = facts.genresIndex,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
@@ -230,19 +223,16 @@ internal fun continueHeroContent(
         LauncherContinuationKind.EPISODE -> item.containerTitle?.takeIf { it.isNotBlank() } ?: item.title
         else -> item.title
     }
+    val year = (panel?.year ?: item.year)?.toString()
+    val facts = titleFacts(year, durationText, panel?.genres.orEmpty(), stringResource(R.string.details_list_separator), timeLeft)
     return HeroContent(
         title = forYouDisplayTitle(panel?.title, null, rawTitle),
         backdrop = panel?.backdropUrl ?: cached?.backdropUrl,
         description = panel?.overview ?: item.subtitle?.takeIf { it.isNotBlank() },
-        year = (panel?.year ?: item.year)?.toString()?.westernDigits(),
         rating = rating,
         ratingSource = ratingSource,
-        details = buildList {
-            panel?.genres?.take(2)?.let(::addAll)
-            durationText?.let(::add)
-            timeLeft?.let(::add)
-        },
-        genresIndex = monoHeroGenresIndex(panel?.genres.orEmpty()),
+        details = facts.line,
+        genresIndex = facts.genresIndex,
         progress = progress,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,

@@ -60,13 +60,13 @@ internal fun downloadRows(downloads: List<DownloadEntity>): Pair<List<DownloadEn
 }
 
 @Composable
-internal fun LibraryDownloadsPage(state: ShellContentState, host: LibraryPageHost, tools: LibraryTools, vm: DownloadsViewModel = koinViewModel()) {
+internal fun LibraryDownloadsPage(state: ShellContentState, host: LibraryPageHost, vm: DownloadsViewModel = koinViewModel()) {
     val external by vm.externalPlayerOn.collectAsStateWithLifecycle()
     val queue by vm.downloads.collectAsStateWithLifecycle()
     var held by remember { mutableStateOf<DownloadCard?>(null) }
     var deleting by remember { mutableStateOf<DownloadCard?>(null) }
     val awayInPlayer = rememberExternalPlayerReturn(state)
-    val optionsOpen = downloadOptions(vm, tools)
+    val options = downloadOptions(vm)
     val play: (DownloadCard) -> Unit = { card ->
         state.libraryKey = card.key
         // Never mount the in-app player when playback is handed to another app.
@@ -77,7 +77,7 @@ internal fun LibraryDownloadsPage(state: ShellContentState, host: LibraryPageHos
         keyOf = DownloadCard::key,
         host = host,
         content = { downloadContent(it, vm, queue.orEmpty()) },
-        hintHidden = held != null || deleting != null || optionsOpen,
+        hintHidden = held != null || deleting != null || options.busy,
         empty = { modifier, button ->
             EmptyState(
                 stringResource(R.string.library_downloads_empty_title), stringResource(R.string.library_downloads_empty_body), modifier,
@@ -85,6 +85,7 @@ internal fun LibraryDownloadsPage(state: ShellContentState, host: LibraryPageHos
                 Modifier.focusRequester(button), messageLines = 3,
             )
         },
+        tool = options,
     ) { card -> DownloadPoster(card, vm, onClick = { if (card.playable) play(card) else if (!vm.step(card)) held = card }, onHold = { held = card }) }
     held?.let { card ->
         DownloadPanel(

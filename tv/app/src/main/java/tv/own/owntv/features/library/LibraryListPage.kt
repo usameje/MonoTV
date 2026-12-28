@@ -35,6 +35,7 @@ import tv.own.owntv.ui.components.mono.RestoreGiveUp
 import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.softRowsEnd
+import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -78,7 +79,7 @@ internal fun <T> lineOf(key: String, groups: List<LibraryRow<T>>, keyOf: (T) -> 
     return 0
 }
 
-/** A Library page that is one list: titled [groups] of rows under the pills. Null while loading; without a row, [empty]. */
+/** A Library page that is one list: titled [groups] of rows beside the menu. Null while loading; without a row, [empty]. */
 @Composable
 internal fun <T : Any> LibraryListPage(
     groups: List<LibraryRow<T>>?,
@@ -91,7 +92,7 @@ internal fun <T : Any> LibraryListPage(
     val hints = remember { MonoHintState() }
     val emptyButton = remember { FocusRequester() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val layout = rememberLibraryLayout(maxHeight)
+        val layout = rememberLibraryLayout(maxHeight, tool = false)
         CompositionLocalProvider(LocalMonoHint provides hints) {
             LibraryList(
                 groups = groups,
@@ -100,11 +101,12 @@ internal fun <T : Any> LibraryListPage(
                 enterEmpty = { runCatching { emptyButton.requestFocus() }.getOrDefault(false) },
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = MonoThemeTokens.spacing.tvSafeHorizontal)
+                    .padding(start = layout.start, end = MonoThemeTokens.spacing.tvSafeHorizontal)
                     .padding(top = layout.contentTop.dp, bottom = rememberHintRoom()),
+                exits = setOf(towardsStart()),
                 row = row,
             )
-            if (groups != null && groups.isEmpty()) empty(Modifier.align(Alignment.Center).padding(top = layout.contentTop.dp / 2), emptyButton)
+            if (groups != null && groups.isEmpty()) empty(Modifier.align(Alignment.Center).besideMenu(layout), emptyButton)
         }
         MonoHintBar(hints.hint.takeUnless { hintHidden }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
@@ -121,8 +123,10 @@ internal fun <T : Any> LibraryList(
     host: LibraryPageHost,
     enterEmpty: () -> Boolean,
     modifier: Modifier = Modifier,
-    /** The directions that may lead out of the list, up to the pills aside. */
+    /** The directions that may lead out of the list, up out of it aside. */
     exits: Set<FocusDirection> = emptySet(),
+    /** Up from the first row. */
+    onUp: () -> Unit = host.onUp,
     state: LibraryListState = remember { LibraryListState() },
     row: @Composable (T, Modifier) -> Unit,
 ) {
@@ -140,7 +144,7 @@ internal fun <T : Any> LibraryList(
         groups.orEmpty().forEachIndexed { at, group ->
             group(group, first = at == 0, keyOf) { item ->
                 val key = keyOf(item)
-                val up = if (key == keys.firstOrNull()) Modifier.onUpKey(host.onUp) else Modifier
+                val up = if (key == keys.firstOrNull()) Modifier.onUpKey(onUp) else Modifier
                 row(item, up.focusRequester(state.requester(key)).onFocusChanged { if (it.hasFocus) state.focusedKey = key })
             }
         }
@@ -200,7 +204,7 @@ private fun <T : Any> ListFocus(
         withFrameNanos { }
         withFrameNanos { }
         when {
-            next == NOTHING_LEFT -> if (!latest()) host.onUp()
+            next == NOTHING_LEFT -> if (!latest()) host.onMenu()
             !state.hasFocus || state.focusedKey != next -> state.focus(next, lineOf(next, groups.orEmpty(), keyOf))
         }
     }
@@ -209,7 +213,7 @@ private fun <T : Any> ListFocus(
         withFrameNanos { }
         if (state.focus(key, lineOf(key, groups.orEmpty(), keyOf))) host.onRestored()
     }
-    RestoreGiveUp(pending = host.restoreKey != null) { if (!latest()) host.onUp(); host.onRestored() }
+    RestoreGiveUp(pending = host.restoreKey != null) { if (!latest()) host.onMenu(); host.onRestored() }
 }
 
 private const val NOTHING_LEFT = ""

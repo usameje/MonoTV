@@ -1,33 +1,21 @@
 package tv.own.owntv.features.library
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +29,7 @@ import tv.own.owntv.core.files.FilePlaceKind
 import tv.own.owntv.core.files.FilePlaces
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.components.mono.SideMenuRow
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** A place Files starts from: a drive or folder of this device, or a folder on a server. */
@@ -118,14 +106,13 @@ private val LibraryPlace.icon: OwnTVIcon
 
 /**
  * The places at the page's start side, with adding one below them and, without it, access to the whole device. The
- * open place holds [chosen], where focus comes in; it only leaves towards the files ([forward]) or up to the pills.
+ * open place holds [chosen], where focus comes in; it leaves towards the files, back to the menu, or up.
  */
 @Composable
 internal fun PlaceList(
     places: LibraryPlaces?,
     open: String?,
     chosen: FocusRequester,
-    forward: FocusDirection,
     onOpen: (LibraryPlace) -> Unit,
     onAdd: () -> Unit,
     onUp: () -> Unit,
@@ -139,46 +126,19 @@ internal fun PlaceList(
             .verticalScroll(rememberScrollState())
             .focusProperties {
                 onEnter = { runCatching { chosen.requestFocus() } }
-                onExit = { if (requestedFocusDirection in ALL_MOVES - forward) cancelFocusChange() }
+                onExit = { if (requestedFocusDirection in ALL_MOVES - SIDEWAYS) cancelFocusChange() }
             }
             .focusGroup(),
         verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
     ) {
         all.forEachIndexed { index, place ->
             val top = if (index == 0) Modifier.onUpKey(onUp) else Modifier
-            PlaceRow(place.name, place.icon, place.key == open, { onOpen(place) }, if (place == target) top.focusRequester(chosen) else top)
+            SideMenuRow(place.name, place.icon, place.key == open, { onOpen(place) }, if (place == target) top.focusRequester(chosen) else top)
         }
         if (places?.access == false) {
-            PlaceRow(stringResource(R.string.setup_grant_storage_access), OwnTVIcon.LOCK, false, { StorageAccess.openStoragePermissionSettings(context) })
+            SideMenuRow(stringResource(R.string.setup_grant_storage_access), OwnTVIcon.LOCK, false, { StorageAccess.openStoragePermissionSettings(context) })
         }
         val alone = if (target == null) Modifier.onUpKey(onUp).focusRequester(chosen) else Modifier
-        PlaceRow(stringResource(R.string.library_add_place), OwnTVIcon.ADD, false, onAdd, alone)
-    }
-}
-
-@Composable
-private fun PlaceRow(label: String, icon: OwnTVIcon, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val color = if (focused) colors.onFocus else colors.onBackground
-    val fill = when {
-        focused -> colors.focusFill
-        open -> colors.surface
-        else -> colors.background.copy(alpha = 0f)
-    }
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(MonoThemeTokens.shapes.medium)
-            .background(fill)
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = spacing.md, vertical = spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OwnTVIcon(icon, color, Modifier.size(20.dp))
-        MonoText(label, style = MonoThemeTokens.typography.label, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        SideMenuRow(stringResource(R.string.library_add_place), OwnTVIcon.ADD, false, onAdd, alone)
     }
 }

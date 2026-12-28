@@ -37,12 +37,11 @@ internal fun watchedTitles(lists: HistoryLists): List<WatchedCard> = (lists.movi
         WatchedCard(card, entry)
     }
 
-/** What was watched. OK goes on where it stopped; the pill at the end clears the list. */
+/** What was watched. OK goes on where it stopped; the pill over it clears the list. */
 @Composable
 internal fun HistoryPage(
     host: LibraryPageHost,
     cards: TitleCards,
-    tools: LibraryTools,
     /** Plays an entry from where it stopped. */
     onPlay: (TitleCard, HistoryEntry) -> Unit,
     onOpen: (TitleCard) -> Unit,
@@ -54,7 +53,7 @@ internal fun HistoryPage(
     var clearing by remember { mutableStateOf(false) }
     val now = rememberLiveMinute()
     val rows = historyRows(lists)
-    LibraryToolEffect(tools, stringResource(R.string.settings_clear_history).takeUnless { rows.isNullOrEmpty() }, OwnTVIcon.TRASH) { clearing = true }
+    val clear = LibraryTool(stringResource(R.string.settings_clear_history), OwnTVIcon.TRASH) { clearing = true }
     LibraryRowsPage(
         rows = rows,
         keyOf = { it.card.key },
@@ -67,6 +66,7 @@ internal fun HistoryPage(
                 messageLines = 3,
             )
         },
+        tool = clear.takeUnless { rows.isNullOrEmpty() },
     ) { item ->
         TitleCardView(item.card, cards, now, onClick = { onPlay(item.card, item.entry) }, onHold = { held = item }, hint = MonoHint.PLAY)
     }

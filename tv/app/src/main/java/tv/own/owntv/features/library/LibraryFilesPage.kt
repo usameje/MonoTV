@@ -21,12 +21,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
@@ -45,51 +44,53 @@ import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
 import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHintRoom
+import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val PLACES_WIDTH = 252.dp
 
-/** Files: the places at the start side, the open folder beside them. OK plays on or opens, Back goes up a folder. */
+/** Files: the places beside the menu, the open folder beside them. OK plays on or opens, Back goes up a folder. */
 @Composable
-internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, tools: LibraryTools, settings: SettingsRepository = koinInject()) {
+internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, settings: SettingsRepository = koinInject()) {
     val picker = koinInject<FilePlacePicker>()
     val browser = rememberFilesBrowser(settings)
     val progress = rememberFileProgress(settings)
     val files = rememberFilePlayer(state)
     val awayInPlayer = rememberExternalPlayerReturn(state)
     var held by remember { mutableStateOf<LocalFile?>(null) }
-    val sorting = fileSortTool(browser.sort, settings, tools)
+    val sorting = fileSortTool(browser.sort, settings)
+    val pill = remember { FocusRequester() }
+    val up = upFrom(sorting, pill, host)
     val hints = remember { MonoHintState() }
-    val forward = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Right else FocusDirection.Left
     val added by settings.activeFilePlaces.collectAsStateWithLifecycle(null)
     var inside by remember { mutableStateOf(false) }
     BackHandler(enabled = inside && browser.canGoUp) { browser.goUp() }
     FilePlacesPanel(picker)
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val layout = rememberLibraryLayout(maxHeight)
+        val layout = rememberLibraryLayout(maxHeight, tool = true)
         CompositionLocalProvider(LocalMonoHint provides hints) {
             Row(
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = MonoThemeTokens.spacing.tvSafeHorizontal)
+                    .padding(start = layout.start, end = MonoThemeTokens.spacing.tvSafeHorizontal)
                     .padding(top = layout.contentTop.dp, bottom = rememberHintRoom())
                     .onFocusChanged { inside = it.hasFocus },
                 horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xl),
             ) {
                 PlaceList(
-                    browser.places, browser.at?.place, browser.chosenPlace, forward,
+                    browser.places, browser.at?.place, browser.chosenPlace,
                     onOpen = { browser.open(OpenFolder(it.key)) },
                     // With folders there already, the panel starts with them: that is where one is removed.
                     onAdd = { if (added?.places.isNullOrEmpty()) picker.add() else picker.open() },
-                    onUp = host.onUp,
+                    onUp = up,
                     modifier = Modifier.width(PLACES_WIDTH).fillMaxHeight(),
                 )
                 val covers by settings.onlineCovers.collectAsStateWithLifecycle(false)
                 val pictures = rememberFilePictures(browser.shown, covers)
                 FolderPane(
-                    browser, host,
-                    back = forward.opposite,
+                    browser, host, up,
+                    back = towardsStart(),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 ) { file, folder, focus ->
                     val left = progress.of(file)
@@ -102,7 +103,8 @@ internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, t
                 }
             }
         }
-        MonoHintBar(hints.hint.takeUnless { held != null || sorting }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
+        if (sorting != null) LibraryToolRow(sorting, pill, layout, onDown = { runCatching { browser.chosenPlace.requestFocus() } }, onUp = host.onUp)
+        MonoHintBar(hints.hint.takeUnless { held != null || sorting?.busy == true }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
     val folder = browser.shown ?: return
     val file = held ?: return
@@ -112,13 +114,12 @@ internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, t
     )
 }
 
-private val FocusDirection.opposite get() = if (this == FocusDirection.Right) FocusDirection.Left else FocusDirection.Right
-
 /** The folder that is open, a [row] for each of its files, under the way to it. */
 @Composable
 private fun FolderPane(
     browser: FilesBrowser,
     host: LibraryPageHost,
+    onUp: () -> Unit,
     back: FocusDirection,
     modifier: Modifier,
     row: @Composable (LocalFile, LoadedFolder, Modifier) -> Unit,
@@ -144,6 +145,7 @@ private fun FolderPane(
                     enterEmpty = browser::enterEmpty,
                     modifier = Modifier.fillMaxSize(),
                     exits = setOf(back),
+                    onUp = onUp,
                     state = browser.list,
                 ) { file, focus -> if (shown != null) row(file, shown, focus) }
             }

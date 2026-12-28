@@ -11,6 +11,7 @@ import tv.own.owntv.ui.components.mono.HeroLines
 import tv.own.owntv.ui.components.mono.focusedRowHeight
 import tv.own.owntv.ui.components.mono.heroBarHeight
 import tv.own.owntv.ui.components.mono.hintRoom
+import tv.own.owntv.ui.components.mono.peekRowTop
 import tv.own.owntv.ui.shared.theme.MonoType
 
 /** The Library's heights at every UI Zoom and font size, on a 1080p TV: nothing overlaps, and the row with focus is whole wherever it can be. */
@@ -32,13 +33,13 @@ class LibraryLayoutTest {
 
     @Test
     fun `nothing overlaps at any setting`() {
-        for (zoom in UiZoom.MIN..UiZoom.MAX step UiZoom.STEP) for (font in UiFontScale.MIN..UiFontScale.MAX step UiFontScale.STEP) {
-            val at = "zoom $zoom, font $font"
+        for (zoom in UiZoom.MIN..UiZoom.MAX step UiZoom.STEP) for (font in UiFontScale.MIN..UiFontScale.MAX step UiFontScale.STEP) for (tool in listOf(false, true)) {
+            val at = "zoom $zoom, font $font, pill $tool"
             val lines = lines(zoom, font)
             val screen = TvPage.height(zoom)
-            val layout = libraryLayout(screen, lines)
-            assertTrue("$at: pills under the bar", layout.pillsTop >= heroBarHeight(lines))
-            assertTrue("$at: page under the pills", layout.contentTop >= layout.pillsTop + lines.button)
+            val layout = libraryLayout(screen, lines, tool)
+            assertTrue("$at: menu under the bar", layout.menuTop >= heroBarHeight(lines))
+            assertTrue("$at: page under its pill", layout.contentTop >= layout.menuTop + if (tool) lines.button else 0f)
             assertTrue("$at: rows under the info", layout.rowTop > layout.contentTop + libraryInfoHeight(lines, layout.overviewLines))
             // The description only goes where the row with focus needs its place.
             val bottom = layout.rowTop + focusedRowHeight(lines) + hintRoom(lines.meta)
@@ -47,11 +48,13 @@ class LibraryLayoutTest {
     }
 
     @Test
-    fun `the description is there at the usual size`() {
+    fun `the description and a part of the next row are there at the usual size`() {
         val zoom = 100
         val lines = lines(zoom, 100)
-        val layout = libraryLayout(TvPage.height(zoom), lines)
-        assertEquals(2, layout.overviewLines)
-        assertTrue(layout.rowTop + focusedRowHeight(lines) + hintRoom(lines.meta) <= TvPage.height(zoom))
+        for (tool in listOf(false, true)) {
+            val layout = libraryLayout(TvPage.height(zoom), lines, tool)
+            assertEquals(if (tool) 1 else 2, layout.overviewLines)
+            assertTrue(layout.rowTop <= peekRowTop(TvPage.height(zoom), lines))
+        }
     }
 }

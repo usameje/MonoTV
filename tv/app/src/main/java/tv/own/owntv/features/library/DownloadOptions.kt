@@ -34,14 +34,13 @@ private class DownloadPlace(
     val line: String?,
 )
 
-/** The Downloads page's pill with what it opens; true while something of it is open. */
+/** The Downloads page's pill, with what it opens. */
 @Composable
-internal fun downloadOptions(vm: DownloadsViewModel, tools: LibraryTools): Boolean {
+internal fun downloadOptions(vm: DownloadsViewModel): LibraryTool {
     val destination = koinInject<DownloadDestination>()
     val place = downloadPlace(vm, destination)
     var open by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf(false) }
-    LibraryToolEffect(tools, stringResource(R.string.content_key_options), OwnTVIcon.GEAR, place.note) { open = true }
     if (open) {
         DownloadOptionsPanel(
             place, vm, destination,
@@ -57,7 +56,7 @@ internal fun downloadOptions(vm: DownloadsViewModel, tools: LibraryTools): Boole
             onDismiss = { picking = false },
         )
     }
-    return open || picking
+    return LibraryTool(stringResource(R.string.content_key_options), OwnTVIcon.GEAR, place.note, busy = open || picking) { open = true }
 }
 
 @Composable

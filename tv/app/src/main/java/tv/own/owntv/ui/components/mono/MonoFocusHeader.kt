@@ -20,8 +20,8 @@ import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * The focused title's heading: logo or title in its fixed slot, then [HeroFacts] (rating badge; genres,
- * runtime, year). In [cardFocus] (the hub's and the grid's hero over a focused card, the Details rows'
+ * The focused title's heading: logo or title in its fixed slot, then [HeroFacts] (rating badge; year,
+ * runtime, genres). In [cardFocus] (the hub's and the grid's hero over a focused card, the Details rows'
  * header) the age box and the [HeroContent.badges] end that same line, so the overview under it always has
  * the same room; a hero with buttons draws the badges on their own line and the age box elsewhere.
  */
@@ -39,7 +39,7 @@ internal fun HeroTitleAndFacts(content: HeroContent, titleSlot: Dp, logoMaxWidth
     HeroFacts(
         rating = positiveRatingOrNull(content.rating),
         ratingSource = content.ratingSource,
-        facts = content.details + listOfNotNull(content.year),
+        facts = content.details,
         ageRating = content.ageRating?.takeIf { it.isNotBlank() && cardFocus },
         shrinkIndex = content.genresIndex,
         badges = if (cardFocus) content.badges else emptyList(),

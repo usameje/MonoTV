@@ -191,7 +191,7 @@ private fun CenterGuidePanel(backdrop: Color, rtl: Boolean) {
                 MonoRatingBadge(score, source, Modifier.centerGuides())
             }
             // The facts line: age box, dot and text share the line's centre.
-            HeroFacts(8.2, RatingSource.IMDB, listOf("Drama", "2025"), ageRating = "16", modifier = Modifier.centerGuides())
+            HeroFacts(8.2, RatingSource.IMDB, listOf("2025", "Drama"), ageRating = "16", modifier = Modifier.centerGuides())
             HeroFacts(null, RatingSource.IMDB, emptyList(), ageRating = "PG-13", modifier = Modifier.centerGuides())
         }
     }

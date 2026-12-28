@@ -111,10 +111,9 @@ data class HeroContent(
     /** A wide picture. Never a portrait poster: without one the page colour shows. */
     val backdrop: Any?,
     val description: String? = null,
-    val year: String? = null,
     val rating: Double? = null,
     val ratingSource: RatingSource = RatingSource.PROVIDER,
-    /** What follows the rating: duration, genre, times, time left. Only what is known. */
+    /** The facts line: a title's `titleFacts`, or a channel's times. Only what is known. */
     val details: List<String> = emptyList(),
     /** The age rating code as stored; shown as an age ("+12") in a small box at the end of the facts line. */
     val ageRating: String? = null,
