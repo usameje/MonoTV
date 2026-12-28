@@ -102,4 +102,43 @@ class LiveCategoryPeekTest {
         assertEquals(listOf(6L), p.channels.value.map { it.id })
         assertEquals(LiveKey.Favorites, p.key.value)
     }
+
+    @Test
+    fun `a pick says whether the category has channels, unless it was left first`() {
+        val p = peek()
+        p.start(zap, null)
+        val heard = mutableListOf<Boolean>()
+        p.load(news, heard::add) { listOf(channel(5, 20)) }
+        p.load(sport, heard::add) { emptyList() }
+        assertEquals(listOf(true, false), heard)
+        val slow = CompletableDeferred<List<ChannelEntity>>()
+        p.load(sport, heard::add) { withContext(NonCancellable) { slow.await() } }
+        p.cancelLoad()
+        slow.complete(listOf(channel(7, 30)))
+        assertEquals(listOf(true, false), heard)
+        assertEquals(news, p.key.value)
+    }
+
+    @Test
+    fun `the channels watched last open on the one before the playing channel`() {
+        val p = peek()
+        p.start(zap, null)
+        p.load(LiveKey.History) { listOf(channel(8), channel(9), channel(3)) }
+        assertEquals(9L, p.entryChannel(playingId = 8))
+        assertEquals(4L, p.entryChannel(playingId = 4))
+        p.rememberFocus(3)
+        assertEquals(3L, p.entryChannel(playingId = 8))
+    }
+
+    @Test
+    fun `the CH± list is followed only while it is the one shown`() {
+        val p = peek()
+        val rebuilt = zap + channel(3)
+        p.start(zap, null)
+        p.follow(rebuilt)
+        assertEquals(rebuilt, p.channels.value)
+        p.load(news) { listOf(channel(5, 20)) }
+        p.follow(zap)
+        assertEquals(listOf(5L), p.channels.value.map { it.id })
+    }
 }

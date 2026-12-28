@@ -53,8 +53,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     val playbackSession = koinInject<tv.own.owntv.player.PlaybackSession>()
     val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
     var restoreFocus by state::restoreFocus
-    var showChannelList by state::showChannelList
-    var showHistoryList by state::showHistoryList
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val playingMovie by movieVm.playingMovie.collectAsStateWithLifecycle()
@@ -138,9 +136,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         seriesVm.saveEpisodeProgressNow()
         resumeVideo() // restore mpv `vid=auto` before stop so the next played item isn't left video-less
         playerMode = PlayerMode.NONE
-        showChannelList = false
-        showHistoryList = false
-        liveVm.hideCategoryBrowser()
+        state.playerList = PlayerListPane.CLOSED
         liveVm.onFullscreenExited() // no longer full-screen on ExoPlayer → let the preview re-take the engine
         player.stop()
         subtitleController.clear() // leaving the player drops the OpenSubtitles item context

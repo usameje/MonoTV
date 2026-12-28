@@ -14,7 +14,7 @@ internal enum class FailureButton { NONE, RETRY, RECORDING }
 internal enum class UpDownAction { NEXT, PREVIOUS, HISTORY, CONTROLS, NOTHING, PASS }
 
 /** What Left/Right does while a failure message is up. */
-internal enum class SideAction { CHANNEL_LIST, HISTORY, BUTTONS, NOTHING }
+internal enum class SideAction { CHANNEL_LIST, BUTTONS, NOTHING }
 
 /** The rules of the message a live channel that does not play shows in full screen. */
 internal object LiveFailurePolicy {
@@ -61,11 +61,10 @@ internal object LiveFailurePolicy {
             PlayerDpadUpDownAction.DISABLED -> UpDownAction.NOTHING
         }
 
-    /** The lists, as with the controls hidden; between the two buttons of a recording conflict instead. */
-    fun side(direction: HorizontalDirection, button: FailureButton, hasChannelList: Boolean, hasHistory: Boolean): SideAction = when {
+    /** The list, as with the controls hidden; between the two buttons of a recording conflict instead. */
+    fun side(direction: HorizontalDirection, button: FailureButton, hasChannelList: Boolean): SideAction = when {
         button == FailureButton.RECORDING -> SideAction.BUTTONS
         direction == HorizontalDirection.START && hasChannelList -> SideAction.CHANNEL_LIST
-        direction == HorizontalDirection.END && hasHistory -> SideAction.HISTORY
         else -> SideAction.NOTHING
     }
 

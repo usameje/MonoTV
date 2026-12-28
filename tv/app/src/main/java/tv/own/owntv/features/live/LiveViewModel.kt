@@ -1230,29 +1230,24 @@ class LiveViewModel(
     val zapListTitle: StateFlow<String?> = zapList.title
     val zapListKey: StateFlow<LiveKey?> = zapList.key
 
-    private val _showCategoryBrowser = MutableStateFlow(false)
-    val showCategoryBrowser: StateFlow<Boolean> = _showCategoryBrowser.asStateFlow()
-
-    fun hideCategoryBrowser() { _showCategoryBrowser.value = false }
-
-    // --- Full-screen channel browser (◀◀: categories beside a category's channels) ---
+    // --- The full-screen player's list: a category's channels, or the categories in their place ---
     private val peek = LiveCategoryPeek(viewModelScope)
     val peekChannels: StateFlow<List<ChannelEntity>> = peek.channels
     val peekKey: StateFlow<LiveKey?> = peek.key
 
     init {
         viewModelScope.launch { sealedCategoryIds.collect { peek.dropCategories(it) } }
+        viewModelScope.launch { zapList.channels.collect(peek::follow) }
     }
 
-    /** ◀ from the in-player channel list: categories beside the list CH± zaps in, on its category. */
+    /** The player's list opens: on the list CH± zaps in, and on its category. */
     fun openChannelBrowser() {
         peek.start(zapList.channels.value, zapList.key.value ?: _previewChannel.value?.categoryId?.let { LiveKey.Folder(it) })
-        _showCategoryBrowser.value = true
     }
 
-    /** OK on a category in the channel browser: its channels on the right. Nothing tunes, CH± is untouched. */
-    fun peekCategory(key: LiveKey) {
-        peek.load(key) {
+    /** OK on a category in the player's list: its channels. Nothing tunes, CH± is untouched. [onDone] hears whether it has any. */
+    fun peekCategory(key: LiveKey, onDone: (shown: Boolean) -> Unit) {
+        peek.load(key, onDone) {
             when (key) {
                 is LiveKey.Folder -> channelsInCategory(key.id)
                 is LiveKey.Custom -> channelsInCustom(key)
@@ -1261,10 +1256,11 @@ class LiveViewModel(
         }
     }
 
+    fun cancelPeek() = peek.cancelLoad()
     fun rememberPeekFocus(channelId: Long) = peek.rememberFocus(channelId)
     fun peekEntryChannel(): Long? = peek.entryChannel(_previewChannel.value?.id)
 
-    /** OK on a channel in the channel browser: CH± now steps through the list it was picked from, then it tunes. */
+    /** OK on a channel in the player's list: CH± now steps through the list it was picked from, then it tunes. */
     fun watchFromPeek(channel: ChannelEntity) = picks.pick(channel.categoryId) {
         val list = peek.channels.value
         if (list != zapList.channels.value) {
@@ -1276,7 +1272,6 @@ class LiveViewModel(
                 categoryId = (key as? LiveKey.Folder)?.id,
             )
         }
-        _showCategoryBrowser.value = false
         openNow(channel)
     }
 
@@ -1285,7 +1280,7 @@ class LiveViewModel(
     private suspend fun channelsInRail(key: LiveKey): List<ChannelEntity> {
         val c = ctx.value
         if (c.profileId < 0) return emptyList()
-        if (key == LiveKey.History) return historyChannels(ZAP_LIST_LIMIT).map { it.channel }
+        if (key == LiveKey.History) return historyChannels(ZAP_LIST_LIMIT)
         val sources = c.sourceIds.ifEmpty { listOf(-1L) }
         val raw = withContext(Dispatchers.IO) {
             when (key) {
@@ -1340,15 +1335,14 @@ class LiveViewModel(
             .map(cust::renamed)
     }
 
-    /** The profile's recently-watched channels and when each was watched, for the right-hand in-player
-     *  history overlay. */
-    suspend fun historyChannels(limit: Int = HISTORY_LIST_LIMIT): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
+    /** The profile's recently watched channels, newest first. */
+    private suspend fun historyChannels(limit: Int): List<ChannelEntity> {
         val pid = currentProfileId() ?: return emptyList()
         val cust = custom.value
         val hiddenCats = hiddenCategoryIds.value
         return channelDao.recentlyWatchedWithTimestamp(pid, limit).first()
             .filter { (ch) -> CustomizeKeys.channel(ch) !in cust.hiddenItems && (ch.categoryId == null || ch.categoryId !in hiddenCats) }
-            .map { e -> e.copy(channel = cust.renamed(e.channel)) }
+            .map { cust.renamed(it.channel) }
     }
 
     /** True when full-screen is running on the **ExoPlayer** engine (a promoted preview) rather than mpv.
@@ -2240,7 +2234,6 @@ class LiveViewModel(
         const val ZAP_LIST_LIMIT = 2_000
 
         // The CH+/- timing constants (ZAP_TUNE_DELAY_MS, ZAP_ISOLATED_PRESS_MS) live in ZapTuneDelay.kt.
-        const val HISTORY_LIST_LIMIT = 30
         /** How long a remembered category may wait for the complete rail before the channel's own
          *  folder is used instead — a startup must not hold the list on a slow, large playlist. */
         val defaultRail = listOf(

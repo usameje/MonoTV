@@ -33,7 +33,6 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.categorylock.rememberDueReminder
-import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.series.SeriesViewModel
@@ -75,8 +74,6 @@ internal fun BoxScope.ShellPlayerOverlay(
     var showLocalSubPicker by state::showLocalSubPicker
     var showFolderSubs by state::showFolderSubs
     var showSubFolderPicker by state::showSubFolderPicker
-    var showChannelList by state::showChannelList
-    var showHistoryList by state::showHistoryList
     var liveHudVisible by remember { mutableStateOf(false) }
     val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     // Full-screen is running on the ExoPlayer engine (a promoted Live preview) rather than mpv.
@@ -124,51 +121,22 @@ internal fun BoxScope.ShellPlayerOverlay(
         if (wantTimeline) liveVm.timelineProgrammes else flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
     val zapChannels by liveVm.zapChannels.collectAsStateWithLifecycle()
-    val zapListTitle by liveVm.zapListTitle.collectAsStateWithLifecycle()
     val zapListKey by liveVm.zapListKey.collectAsStateWithLifecycle()
-    // Favorites and History have no provider name to show — their labels are UI strings, so the overlay
-    // used to head both of them "All channels".
-    val builtInListTitle = builtInListTitles()
-    val showCategoryBrowser by liveVm.showCategoryBrowser.collectAsStateWithLifecycle()
-    val browserRailItems = liveVm.railItems.collectAsStateWithLifecycle().value.let { all -> remember(all) { all.filterNot { it.sealed } } }
-    val zapOverlayTitle = browserRailItems.titleOf(zapListKey) ?: CategoryLabel(zapListTitle ?: builtInListTitle(zapListKey))
-    // The channel browser's right-hand list (◀◀ in the player) and its heading.
-    val peekChannels by liveVm.peekChannels.collectAsStateWithLifecycle()
-    val peekKey by liveVm.peekKey.collectAsStateWithLifecycle()
-    val peekTitle = browserRailItems.titleOf(peekKey)
-        ?: if (peekChannels == zapChannels) zapOverlayTitle else CategoryLabel(builtInListTitle(peekKey))
-    val browserRailCounts by liveVm.railCounts.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val playerRecording by liveVm.playerRecording.collectAsStateWithLifecycle()
     val overlayProgrammes by liveVm.nowProgrammes.collectAsStateWithLifecycle()
-    val overlayFavoriteIds by liveVm.favoriteIds.collectAsStateWithLifecycle()
-    val overlayPlaylistMarks by liveVm.playlistMarks.collectAsStateWithLifecycle()
     // Favorite state for the player HUD's in-stream favorite toggle (live channel / movie / series).
     val liveFavoriteIds by liveVm.favoriteIds.collectAsStateWithLifecycle()
     val recordWatchingEnabled by settingsRepo.recordWhatImWatching.collectAsStateWithLifecycle(false)
     val liveLeftRightRewinds by settingsRepo.liveLeftRightRewinds.collectAsStateWithLifecycle(false)
     val favorite = playingFavorite(zapSource, liveVm, movieVm, seriesVm)
-    // Current programme per channel for the in-player channel list overlay (small subtitle under each row).
-    // Only resolved while the overlay is actually open. Keyed on the channel set so a zap-list change re-resolves.
-    // Shares the Live list's resolved titles, so opening the overlay over a list already on screen
+    // Current programme per channel for the shelf under the controls, resolved only while it can be seen. Keyed on the channel set so a zap-list change re-resolves.
+    // Shares the Live list's resolved titles, so opening the controls over a list already on screen
     // asks for nothing, and only genuinely new channels cost a query.
     val overlayNowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
-    LaunchedEffect(showChannelList, liveHudVisible, zapChannels) {
-        if ((showChannelList || liveHudVisible) && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
+    LaunchedEffect(liveHudVisible, zapChannels) {
+        if (liveHudVisible && zapChannels.size > 1) liveVm.ensureNowPlaying(zapChannels)
     }
-    LaunchedEffect(showChannelList, showCategoryBrowser, peekChannels) {
-        if (showChannelList && showCategoryBrowser && peekChannels.isNotEmpty()) liveVm.ensureNowPlaying(peekChannels)
-    }
-    // Recently-watched channels for the right-hand history overlay — re-read each time it opens (and
-    // after a zap, since tuning writes a new history row) so the newest channel is always on top.
-    val historyEntries by produceState(emptyList<tv.own.owntv.core.database.dao.ChannelWithWatchedAt>(), showHistoryList, previewChannel?.id) {
-        if (!showHistoryList) { value = emptyList(); return@produceState }
-        value = runCatching { liveVm.historyChannels() }.getOrDefault(emptyList())
-    }
-    val historyChannels = remember(historyEntries) { historyEntries.map { it.channel } }
-    val historyWatchedAt = remember(historyEntries) { historyEntries.associate { it.channel.id to it.watchedAt } }
-    val historyNowPlaying = overlayNowPlaying // one shared map; the history rail adds to it below
-    LaunchedEffect(historyChannels) { liveVm.ensureNowPlaying(historyChannels) }
       if (playerMode == PlayerMode.FULLSCREEN) {
         Box(modifier = Modifier.fillMaxSize().background(Color.Black).then(pipSource)) {
             // Single unified video surface: renders whichever PlaybackEngine owns playback. Subtitle overlays are mounted inside PlayerVideoSurface
@@ -291,12 +259,12 @@ internal fun BoxScope.ShellPlayerOverlay(
                     // The channel-list overlay draws ABOVE the HUD; while it's open the HUD goes inert so
                     // its hide/error focus grabs can't yank D-pad focus off the overlay.
                     inert = isPlayerHudInert(
-                        showChannelList, showHistoryList, showCategoryBrowser, showSubtitleSearch, showLocalSubPicker,
+                        state.playerList, showSubtitleSearch, showLocalSubPicker,
                         showFolderSubs, showSubFolderPicker, showArchive = archiveFor != null,
                     ),
                     onChannelUp = zap?.let { z -> { z(-1) } },
                     onChannelDown = zap?.let { z -> { z(1) } },
-                    onOpenChannelList = if (isTunedLive && liveCanZap) { { showChannelList = true } } else null,
+                    onOpenChannelList = if (isTunedLive && liveCanZap) { { openPlayerList(state, liveVm) } } else null,
                     onOpenEpisodes = if (zapSource == MainSection.SERIES) playback.exitPlayer else null,
                     onOpenGuide = if (isLiveChannel) {
                         {
@@ -317,7 +285,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                         ?.takeIf { recordWatchingEnabled && isTunedLive }
                         ?.let { channel -> { liveVm.togglePlayerRecording(channel) } },
                     recordingThis = playerRecording != null,
-                    onOpenHistoryList = if (isTunedLive) { { showHistoryList = true } } else null,
+                    onOpenHistoryList = if (isTunedLive) { { openPlayerListOnRecent(state, liveVm) } } else null,
                     onRewindLive = if (isTunedLive && canRewindLive) liveVm::rewindLive else null,
                     onForwardLive = if (isTunedLive) liveVm::forwardLive else null,
                     onGoToLive = if (isTunedLive) liveVm::goToLive else null,
@@ -533,70 +501,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                         onGoLive = liveVm::dismissTimeshiftResume,
                     )
                 }
-                // Left — the playing channel's own provider category.
-                if (showChannelList && isLiveChannel) {
-                    if (showCategoryBrowser) {
-                        // Second Left — every Live TV category beside the chosen one's channels. Back
-                        // closes both panes and the list with them.
-                        tv.own.owntv.features.shell.components.ChannelBrowserOverlay(
-                            railItems = browserRailItems,
-                            railCounts = browserRailCounts,
-                            shownKey = peekKey,
-                            channels = peekChannels,
-                            channelsTitle = peekTitle,
-                            playingId = previewChannel?.id,
-                            entryChannelId = liveVm::peekEntryChannel,
-                            onPickCategory = liveVm::peekCategory,
-                            onFocusChannel = { liveVm.rememberPeekFocus(it.id) },
-                            onWatch = { liveVm.watchFromPeek(it); showChannelList = false },
-                            onDismiss = { liveVm.hideCategoryBrowser(); showChannelList = false },
-                            nowPlaying = overlayNowPlaying,
-                            nowProgrammes = overlayProgrammes,
-                            onMinute = liveVm::refreshNowPlaying,
-                            favoriteIds = overlayFavoriteIds,
-                            playlistMarks = overlayPlaylistMarks,
-                            showNumbers = directTuneEnabled,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else if (zapChannels.isNotEmpty()) {
-                        // First Left — the channels of the current category. A browsed-to category may
-                        // hold a single channel, so this renders for any non-empty list.
-                        tv.own.owntv.features.shell.components.ChannelListOverlay(
-                            channels = zapChannels,
-                            currentId = previewChannel?.id,
-                            nowPlaying = overlayNowPlaying,
-                            nowProgrammes = overlayProgrammes,
-                            onMinute = liveVm::refreshNowPlaying,
-                            favoriteIds = overlayFavoriteIds,
-                            playlistMarks = overlayPlaylistMarks,
-                            title = zapOverlayTitle,
-                            showNumbers = directTuneEnabled,
-                            onSelect = { liveVm.ensurePlaying(it); showChannelList = false },
-                            onDismiss = { showChannelList = false },
-                            onOpenCategories = { liveVm.openChannelBrowser() },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
-                // Right — recently watched, to hop straight back to the previous channel.
-                if (showHistoryList && isLiveChannel && historyChannels.isNotEmpty()) {
-                    tv.own.owntv.features.shell.components.ChannelListOverlay(
-                        channels = historyChannels,
-                        currentId = previewChannel?.id,
-                        nowPlaying = historyNowPlaying,
-                        nowProgrammes = overlayProgrammes,
-                        onMinute = liveVm::refreshNowPlaying,
-                        favoriteIds = overlayFavoriteIds,
-                        playlistMarks = overlayPlaylistMarks,
-                        watchedAt = historyWatchedAt,
-                        title = CategoryLabel(stringResource(R.string.content_category_recently_watched)),
-                        showNumbers = directTuneEnabled,
-                        alignEnd = true,
-                        onSelect = { liveVm.ensurePlaying(it); showHistoryList = false },
-                        onDismiss = { showHistoryList = false },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                if (isLiveChannel) ShellPlayerList(state, liveVm)
             }
         }
       }

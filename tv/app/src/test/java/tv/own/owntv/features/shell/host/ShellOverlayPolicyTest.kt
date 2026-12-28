@@ -121,9 +121,12 @@ class ShellOverlayPolicyTest {
     @Test
     fun hudIsInertWhileAnyOneOverlayIsOpen() {
         fun inert(open: List<Boolean>) = isPlayerHudInert(
-            open[0], open[1], open[2], open[3], open[4], open[5], open[6], open[7],
+            PlayerListPane.CLOSED, open[0], open[1], open[2], open[3], open[4],
         )
-        assertFalse(inert(List(8) { false }))
-        for (i in 0 until 8) for (b in bools) assertEquals("$i", b, inert(List(8) { it == i && b }))
+        assertFalse(inert(List(5) { false }))
+        for (i in 0 until 5) for (b in bools) assertEquals("$i", b, inert(List(5) { it == i && b }))
+        for (pane in listOf(PlayerListPane.CHANNELS, PlayerListPane.CATEGORIES)) {
+            assertTrue(isPlayerHudInert(pane, false, false, false, false, false))
+        }
     }
 }

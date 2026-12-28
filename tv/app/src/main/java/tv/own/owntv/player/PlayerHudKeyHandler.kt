@@ -47,7 +47,6 @@ internal enum class HiddenSideKeyAction {
     SEEK_BACK,
     SEEK_FORWARD,
     CHANNEL_LIST,
-    HISTORY_LIST,
     NONE,
 }
 
@@ -82,15 +81,13 @@ internal fun resolveHiddenSideKey(
     isLive: Boolean,
     duration: Long,
     hasChannelList: Boolean,
-    hasHistoryList: Boolean,
 ): HiddenSideKeyAction {
     if (controlsVisible) return HiddenSideKeyAction.NONE
     // Left/Right with the controls hidden:
     // - On VOD (and on Live TV only when catch-up/timeshift seek on Left/Right is enabled),
     //   physical Left/Right perform a silent ±10s quick seek without waking the main HUD (left is
     //   always back in time in every locale, including RTL Arabic).
-    // - On Live TV without catch-up seek enabled, logical Start/End keep their Channel List and
-    //   History Browser shortcuts intact.
+    // - On Live TV without catch-up seek enabled, logical Start keeps its shortcut to the channel list.
     if (!hasError && (key == Key.DirectionLeft || key == Key.DirectionRight) &&
         (if (hasScrubLive) liveLeftRightRewinds else !isLive && duration > 0L)
     ) {
@@ -101,12 +98,9 @@ internal fun resolveHiddenSideKey(
             if (back) HiddenSideKeyAction.SEEK_BACK else HiddenSideKeyAction.SEEK_FORWARD
         }
     }
-    // The category list lives at logical Start; history lives at logical End.
+    // The list lives at logical Start; with nothing open the opposite arrow has no job.
     if (hasChannelList && key.horizontalDirection(layoutDirection) == HorizontalDirection.START) {
         return HiddenSideKeyAction.CHANNEL_LIST
-    }
-    if (hasHistoryList && key.horizontalDirection(layoutDirection) == HorizontalDirection.END) {
-        return HiddenSideKeyAction.HISTORY_LIST
     }
     return HiddenSideKeyAction.NONE
 }
@@ -340,10 +334,9 @@ internal fun handlePlayerHudPreviewKey(
         }
         liveFailure != null && (input.key == Key.DirectionLeft || input.key == Key.DirectionRight) -> {
             val direction = input.key.horizontalDirection(layoutDirection) ?: HorizontalDirection.START
-            val action = LiveFailurePolicy.side(direction, liveFailure.button, onOpenChannelList != null, onOpenHistoryList != null)
+            val action = LiveFailurePolicy.side(direction, liveFailure.button, onOpenChannelList != null)
             when (action) {
                 SideAction.CHANNEL_LIST -> onOpenChannelList?.invoke()
-                SideAction.HISTORY -> onOpenHistoryList?.invoke()
                 SideAction.BUTTONS, SideAction.NOTHING -> Unit
             }
             action != SideAction.BUTTONS
@@ -362,7 +355,6 @@ internal fun handlePlayerHudPreviewKey(
                     isLive = isLive,
                     duration = duration,
                     hasChannelList = onOpenChannelList != null,
-                    hasHistoryList = onOpenHistoryList != null,
                 )
             }
         ) {
@@ -383,7 +375,6 @@ internal fun handlePlayerHudPreviewKey(
                 true
             }
             HiddenSideKeyAction.CHANNEL_LIST -> { onOpenChannelList?.invoke(); true }
-            HiddenSideKeyAction.HISTORY_LIST -> { onOpenHistoryList?.invoke(); true }
             HiddenSideKeyAction.NONE -> when {
                 onToastOk != null && !controlsVisible && !failureButton &&
                     (input.key == Key.DirectionCenter || input.key == Key.Enter || input.key == Key.NumPadEnter) -> { onToastOk(); true }

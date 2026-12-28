@@ -111,8 +111,7 @@ internal class ShellOverlayState(
         toast.show(message, kind = kind)
     }
 
-    var showChannelList by mutableStateOf(false)
-    var showHistoryList by mutableStateOf(false)
+    var playerList by mutableStateOf(PlayerListPane.CLOSED)
     var showSubtitleSearch by mutableStateOf(false)
     var showLocalSubPicker by mutableStateOf(false)
     var showFolderSubs by mutableStateOf(false)
@@ -239,13 +238,11 @@ internal fun hostBackAction(
 
 /** While anything is drawn over the player HUD, it must not grab D-pad focus. */
 internal fun isPlayerHudInert(
-    showChannelList: Boolean,
-    showHistoryList: Boolean,
-    showCategoryBrowser: Boolean,
+    playerList: PlayerListPane,
     showSubtitleSearch: Boolean,
     showLocalSubPicker: Boolean,
     showFolderSubs: Boolean,
     showSubFolderPicker: Boolean,
     showArchive: Boolean,
-): Boolean = showChannelList || showHistoryList || showCategoryBrowser || showSubtitleSearch || showLocalSubPicker ||
+): Boolean = playerList != PlayerListPane.CLOSED || showSubtitleSearch || showLocalSubPicker ||
     showFolderSubs || showSubFolderPicker || showArchive

@@ -94,19 +94,19 @@ class LiveFailurePolicyTest {
     }
 
     @Test
-    fun `left and right open the lists with and without Retry`() {
+    fun `only the arrow of the list opens it with and without Retry`() {
         for (button in listOf(FailureButton.NONE, FailureButton.RETRY)) {
-            assertEquals(SideAction.CHANNEL_LIST, LiveFailurePolicy.side(START, button, hasChannelList = true, hasHistory = true))
-            assertEquals(SideAction.HISTORY, LiveFailurePolicy.side(END, button, hasChannelList = true, hasHistory = true))
-            assertEquals(SideAction.NOTHING, LiveFailurePolicy.side(START, button, hasChannelList = false, hasHistory = true))
+            assertEquals(SideAction.CHANNEL_LIST, LiveFailurePolicy.side(START, button, hasChannelList = true))
+            assertEquals(SideAction.NOTHING, LiveFailurePolicy.side(END, button, hasChannelList = true))
+            assertEquals(SideAction.NOTHING, LiveFailurePolicy.side(START, button, hasChannelList = false))
         }
     }
 
     @Test
     fun `a recording conflict keeps left and right for its two buttons, whatever the reason`() {
         PreviewNote.entries.forEach { assertEquals(FailureButton.RECORDING, LiveFailurePolicy.button(it, recordingConflict = true)) }
-        assertEquals(SideAction.BUTTONS, LiveFailurePolicy.side(START, FailureButton.RECORDING, hasChannelList = true, hasHistory = true))
-        assertEquals(SideAction.BUTTONS, LiveFailurePolicy.side(END, FailureButton.RECORDING, hasChannelList = true, hasHistory = true))
+        assertEquals(SideAction.BUTTONS, LiveFailurePolicy.side(START, FailureButton.RECORDING, hasChannelList = true))
+        assertEquals(SideAction.BUTTONS, LiveFailurePolicy.side(END, FailureButton.RECORDING, hasChannelList = true))
     }
 
     @Test

@@ -671,11 +671,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/AutoStartSettingsRows.kt	auto_start_boot
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/AutoStartSettingsRows.kt	auto_start_wake
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/AvatarPickerDialog.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/CategoryBrowserOverlay.kt	mono_overlay_cat
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/CategoryBrowserOverlay.kt	tnum
 1	empty	app/src/main/java/tv/own/owntv/features/shell/components/CategoryContextMenu.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	mono_overlay_ch
-2	technical	app/src/main/java/tv/own/owntv/features/shell/components/ChannelListOverlay.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	$l — $d
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	—
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	◀ ▶
