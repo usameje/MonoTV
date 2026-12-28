@@ -316,7 +316,7 @@ private fun MonoMoreNavSections(
     MonoMoreNavItem(stringResource(R.string.settings_playback_error_log), OwnTVIcon.WARNING, formatSettingsCount(logCount), selected == MoreItem.ERROR_LOG, false, { onChoose(MoreItem.ERROR_LOG) }, Modifier.focusRequester(itemFocus.getValue(MoreItem.ERROR_LOG)))
     MonoMoreNavItem(stringResource(R.string.settings_about), OwnTVIcon.INFO, BuildConfig.VERSION_NAME.westernDigits(), selected == MoreItem.ABOUT, false, { onChoose(MoreItem.ABOUT) }, Modifier.focusRequester(itemFocus.getValue(MoreItem.ABOUT)))
     if (BuildConfig.DEV_TOOLS || BuildConfig.DEBUG) {
-        MonoMoreNavItem("Developer", OwnTVIcon.GEAR, "DEV", selected == MoreItem.DEVELOPER, false, { onChoose(MoreItem.DEVELOPER) }, Modifier.focusRequester(itemFocus.getValue(MoreItem.DEVELOPER)))
+        MonoMoreNavItem("Developer", OwnTVIcon.CODE, "DEV", selected == MoreItem.DEVELOPER, false, { onChoose(MoreItem.DEVELOPER) }, Modifier.focusRequester(itemFocus.getValue(MoreItem.DEVELOPER)))
     }
 }
 

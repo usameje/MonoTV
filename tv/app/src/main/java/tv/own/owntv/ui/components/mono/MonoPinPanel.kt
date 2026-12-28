@@ -56,7 +56,8 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.PinEntry
 import tv.own.owntv.player.keyToDigit
-import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.features.search.KeyboardKeyGlyph
+import tv.own.owntv.features.search.KeyboardKeyIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -254,7 +255,7 @@ private fun PinPad(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PinKey(stringResource(R.string.common_delete), active && entry.length > 0, delete) { ink ->
-                OwnTVIcon(OwnTVIcon.BACKSPACE, ink, Modifier.size(20.dp))
+                KeyboardKeyGlyph(KeyboardKeyIcon.BACKSPACE, ink)
             }
             PinKey(pinName, active, { type('0') }) { ink -> MonoText("0", style = style, color = ink) }
             val ok = stringResource(R.string.common_ok)
