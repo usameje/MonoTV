@@ -16,10 +16,30 @@
       Theme.OwnTV via postSplashScreenTheme once Compose draws.
     -->
     <style name="Theme.OwnTV.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/owntv_window_bg</item>
+        <item name="windowSplashScreenBackground">@color/start_neutral</item>
         <item name="postSplashScreenTheme">@style/Theme.OwnTV</item>
     </style>
     <style name="Theme.OwnTV.Starting.Eggshell">
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+
+    <!-- One for each theme; StartScreen chooses. -->
+    <style name="Theme.OwnTV.Starting.Eggshell.Midnight">
+        <item name="windowSplashScreenBackground">@color/start_midnight</item>
+    </style>
+    <style name="Theme.OwnTV.Starting.Eggshell.Graphite">
+        <item name="windowSplashScreenBackground">@color/start_graphite</item>
+    </style>
+    <style name="Theme.OwnTV.Starting.Eggshell.Violet">
+        <item name="windowSplashScreenBackground">@color/start_violet</item>
+    </style>
+    <style name="Theme.OwnTV.Starting.Eggshell.Emerald">
+        <item name="windowSplashScreenBackground">@color/start_emerald</item>
+    </style>
+    <style name="Theme.OwnTV.Starting.Eggshell.Amber">
+        <item name="windowSplashScreenBackground">@color/start_amber</item>
+    </style>
+    <style name="Theme.OwnTV.Starting.Eggshell.Rose">
+        <item name="windowSplashScreenBackground">@color/start_rose</item>
     </style>
 </resources>
