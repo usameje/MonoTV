@@ -24,6 +24,8 @@
     <string name="window_update_versions">Version <xliff:g id="value">%1$s</xliff:g>. Du har <xliff:g id="value">%2$s</xliff:g>.</string>
     <string name="window_update_closing">MonoTV lukker for at installere</string>
     <string name="window_update_takes">Installationen tager cirka et halvt minut.</string>
+    <string name="window_update_recording">En optagelse er i gang. Den stopper, når opdateringen installeres.</string>
+    <string name="window_update_step_allow">Giv MonoTV lov til at installere apps, når Android spørger.</string>
     <string name="window_update_step_install">Vælg “Installer” på næste skærm.</string>
     <string name="window_update_step_wait">Vent, til “Åbn” vises.</string>
     <string name="window_update_step_open">Tryk på “Åbn” for at vende tilbage til MonoTV.</string>

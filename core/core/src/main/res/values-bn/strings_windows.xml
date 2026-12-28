@@ -24,6 +24,8 @@
     <string name="window_update_versions">সংস্করণ <xliff:g id="value">%1$s</xliff:g>। আপনার কাছে <xliff:g id="value">%2$s</xliff:g> আছে।</string>
     <string name="window_update_closing">ইনস্টল করতে MonoTV বন্ধ হবে</string>
     <string name="window_update_takes">ইনস্টল করতে প্রায় আধা মিনিট সময় লাগে।</string>
+    <string name="window_update_recording">এখন একটি রেকর্ডিং চলছে। আপডেট ইনস্টল করলে সেটি বন্ধ হয়ে যাবে।</string>
+    <string name="window_update_step_allow">Android জিজ্ঞাসা করলে MonoTV-কে অ্যাপ ইনস্টল করার অনুমতি দিন।</string>
     <string name="window_update_step_install">পরের স্ক্রিনে “ইনস্টল করুন” বেছে নিন।</string>
     <string name="window_update_step_wait">“খুলুন” আসা পর্যন্ত অপেক্ষা করুন।</string>
     <string name="window_update_step_open">MonoTV-তে ফিরতে “খুলুন” চাপুন।</string>

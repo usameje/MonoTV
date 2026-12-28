@@ -21,7 +21,8 @@ data class RecordingProgress(
  *
  * A **map**, not a single nullable: unlike downloads, recordings run concurrently up to the
  * playlist's connection budget, so there can be several at once and the pill shows a line for
- * each. Purely observational — nothing reads this to decide anything.
+ * each. Purely observational: the engine never
+ * reads it. The television's update window waits for it, as an install would stop the recording.
  */
 class RecordingActivityTracker {
 

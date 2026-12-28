@@ -24,6 +24,8 @@
     <string name="window_update_versions">Verzió: <xliff:g id="value">%1$s</xliff:g>. Nálad: <xliff:g id="value">%2$s</xliff:g>.</string>
     <string name="window_update_closing">A MonoTV bezáródik a telepítéshez</string>
     <string name="window_update_takes">A telepítés körülbelül fél percet vesz igénybe.</string>
+    <string name="window_update_recording">Éppen folyamatban van egy felvétel. A frissítés telepítése leállítja.</string>
+    <string name="window_update_step_allow">Ha az Android kéri, engedélyezd a MonoTV-nek az alkalmazások telepítését.</string>
     <string name="window_update_step_install">A következő képernyőn válaszd a „Telepítés” lehetőséget.</string>
     <string name="window_update_step_wait">Várj, amíg meg nem jelenik a „Megnyitás”.</string>
     <string name="window_update_step_open">Nyomd meg a „Megnyitás” gombot, hogy visszatérj a MonoTV-be.</string>

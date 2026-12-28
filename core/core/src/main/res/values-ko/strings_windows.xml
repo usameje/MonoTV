@@ -24,6 +24,8 @@
     <string name="window_update_versions">버전 <xliff:g id="value">%1$s</xliff:g>. 현재 버전은 <xliff:g id="value">%2$s</xliff:g>입니다.</string>
     <string name="window_update_closing">설치를 위해 MonoTV가 종료됩니다</string>
     <string name="window_update_takes">설치에는 약 30초가 걸립니다.</string>
+    <string name="window_update_recording">지금 녹화 중입니다. 업데이트를 설치하면 녹화가 중지됩니다.</string>
+    <string name="window_update_step_allow">Android에서 요청하면 MonoTV의 앱 설치를 허용하세요.</string>
     <string name="window_update_step_install">다음 화면에서 “설치”를 선택하세요.</string>
     <string name="window_update_step_wait">“열기”가 나타날 때까지 기다리세요.</string>
     <string name="window_update_step_open">“열기”를 눌러 MonoTV로 돌아오세요.</string>

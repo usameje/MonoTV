@@ -24,6 +24,8 @@
     <string name="window_update_versions">Versão <xliff:g id="value">%1$s</xliff:g>. Tem <xliff:g id="value">%2$s</xliff:g>.</string>
     <string name="window_update_closing">O MonoTV vai fechar para instalar</string>
     <string name="window_update_takes">A instalação demora cerca de meio minuto.</string>
+    <string name="window_update_recording">Há uma gravação em curso. Instalar a atualização irá interrompê-la.</string>
+    <string name="window_update_step_allow">Permita que o MonoTV instale aplicações quando o Android o pedir.</string>
     <string name="window_update_step_install">Escolha «Instalar» no ecrã seguinte.</string>
     <string name="window_update_step_wait">Aguarde até aparecer «Abrir».</string>
     <string name="window_update_step_open">Prima «Abrir» para voltar ao MonoTV.</string>

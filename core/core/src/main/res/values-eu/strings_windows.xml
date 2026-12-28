@@ -24,6 +24,8 @@
     <string name="window_update_versions">Bertsioa <xliff:g id="value">%1$s</xliff:g>. Zuk <xliff:g id="value">%2$s</xliff:g> duzu.</string>
     <string name="window_update_closing">MonoTV itxi egingo da instalatzeko</string>
     <string name="window_update_takes">Instalazioak minutu erdi inguru behar du.</string>
+    <string name="window_update_recording">Grabazio bat abian da. Eguneratzea instalatzeak geldituko du.</string>
+    <string name="window_update_step_allow">Eman MonoTV-ri aplikazioak instalatzeko baimena Android-ek eskatzen duenean.</string>
     <string name="window_update_step_install">Hurrengo pantailan “Instalatu” aukeratu.</string>
     <string name="window_update_step_wait">Itxaron “Ireki” agertu arte.</string>
     <string name="window_update_step_open">Sakatu “Ireki” MonoTVra itzultzeko.</string>

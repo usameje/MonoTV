@@ -36,6 +36,7 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoPanelNote
 import tv.own.owntv.ui.components.mono.MonoWindow
 import tv.own.owntv.ui.components.mono.MonoWindowButton
 import tv.own.owntv.ui.shared.components.MonoProgressBar
@@ -68,6 +69,8 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
     UpdateWindow(
         state = state,
         currentVersion = manager.currentVersion,
+        recording = isRecordingNow(),
+        mayInstall = manager.mayInstall,
         onRetry = { manager.retry(manager::downloadInBackground) },
         // The window stays when the installer does not open, and says so.
         onInstall = { manager.openInstaller(); if (manager.state.value is UpdateManager.State.Ready) onDismiss() },
@@ -79,6 +82,8 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
 internal fun UpdateWindow(
     state: UpdateManager.State,
     currentVersion: String,
+    recording: Boolean,
+    mayInstall: Boolean,
     onRetry: () -> Unit,
     onInstall: () -> Unit,
     onDismiss: () -> Unit,
@@ -101,7 +106,7 @@ internal fun UpdateWindow(
         )
         is UpdateManager.State.Available -> DownloadingWindow(0, onDismiss)
         is UpdateManager.State.Downloading -> DownloadingWindow(state.percent, onDismiss)
-        is UpdateManager.State.Ready -> ReadyWindow(state.info, currentVersion, onInstall, onDismiss)
+        is UpdateManager.State.Ready -> ReadyWindow(state.info, currentVersion, recording, mayInstall, onInstall, onDismiss)
         is UpdateManager.State.Failed -> MonoWindow(
             icon = OwnTVIcon.WARNING,
             title = stringResource(R.string.window_update_failed),
@@ -130,20 +135,17 @@ private fun DownloadingWindow(percent: Int, onDismiss: () -> Unit) {
 
 /** The update is on the device: first what is new, then what will happen, then Android's own installer. */
 @Composable
-private fun ReadyWindow(info: UpdateManager.UpdateInfo, currentVersion: String, onInstall: () -> Unit, onDismiss: () -> Unit) {
+private fun ReadyWindow(
+    info: UpdateManager.UpdateInfo,
+    currentVersion: String,
+    recording: Boolean,
+    mayInstall: Boolean,
+    onInstall: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     var explaining by remember { mutableStateOf(false) }
-    val later = MonoWindowButton(stringResource(R.string.update_later), onDismiss)
     if (explaining) {
-        MonoWindow(
-            icon = OwnTVIcon.INSTALL,
-            title = stringResource(R.string.window_update_closing),
-            line = stringResource(R.string.window_update_takes),
-            onDismiss = onDismiss,
-            buttons = listOf(later, MonoWindowButton(stringResource(R.string.setup_continue), onInstall, focused = true)),
-        ) {
-            listOf(R.string.window_update_step_install, R.string.window_update_step_wait, R.string.window_update_step_open)
-                .forEachIndexed { index, step -> StepLine(index + 1, stringResource(step)) }
-        }
+        ClosingWindow(recording, mayInstall, onInstall, onDismiss)
         return
     }
     val notes = rememberScrollState()
@@ -153,7 +155,10 @@ private fun ReadyWindow(info: UpdateManager.UpdateInfo, currentVersion: String, 
         title = stringResource(R.string.window_update_ready),
         line = stringResource(R.string.window_update_versions, info.version, currentVersion).westernDigits(),
         onDismiss = onDismiss,
-        buttons = listOf(later, MonoWindowButton(stringResource(R.string.update_now), { explaining = true }, focused = true)),
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.update_later), onDismiss),
+            MonoWindowButton(stringResource(R.string.update_now), { explaining = true }, focused = true),
+        ),
         // The focus stays on the buttons, so Up and Down scroll the notes.
         modifier = Modifier.onPreviewKeyEvent { e ->
             val step = when (e.key) {
@@ -174,6 +179,33 @@ private fun ReadyWindow(info: UpdateManager.UpdateInfo, currentVersion: String, 
         }
     }
 }
+
+/** What happens next. While something records it says that this ends it, and the focus is on "Later". */
+@Composable
+private fun ClosingWindow(recording: Boolean, mayInstall: Boolean, onInstall: () -> Unit, onDismiss: () -> Unit) {
+    MonoWindow(
+        icon = OwnTVIcon.INSTALL,
+        title = stringResource(R.string.window_update_closing),
+        line = stringResource(R.string.window_update_takes),
+        onDismiss = onDismiss,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.update_later), onDismiss, focused = recording),
+            MonoWindowButton(stringResource(R.string.setup_continue), onInstall, focused = !recording),
+        ),
+        focusKey = recording,
+    ) {
+        installSteps(mayInstall).forEachIndexed { index, step -> StepLine(index + 1, stringResource(step)) }
+        if (recording) MonoPanelNote(stringResource(R.string.window_update_recording), error = true)
+    }
+}
+
+/** What the user does in Android's own screens, which first ask for a permission until it was given once. */
+internal fun installSteps(mayInstall: Boolean): List<Int> = listOfNotNull(
+    R.string.window_update_step_allow.takeUnless { mayInstall },
+    R.string.window_update_step_install,
+    R.string.window_update_step_wait,
+    R.string.window_update_step_open,
+)
 
 @Composable
 private fun StepLine(number: Int, text: String) {

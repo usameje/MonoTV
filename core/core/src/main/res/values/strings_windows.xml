@@ -49,11 +49,15 @@
     <string name="window_update_closing">MonoTV will close to install</string>
     <!-- Translators: Under MonoTV will close to install. -->
     <string name="window_update_takes">Installing takes about half a minute.</string>
-    <!-- Translators: Step 1 of 3. “Install” is the button of Android's own installer: use the word Android shows in this language. -->
+    <!-- Translators: Warning in the same window while the app is recording a channel. -->
+    <string name="window_update_recording">A recording is running. Installing the update stops it.</string>
+    <!-- Translators: Extra first step, shown only while Android has not yet allowed MonoTV to install apps. -->
+    <string name="window_update_step_allow">Allow MonoTV to install apps when Android asks.</string>
+    <!-- Translators: Next step. “Install” is the button of Android's own installer: use the word Android shows in this language. -->
     <string name="window_update_step_install">Choose “Install” on the next screen.</string>
-    <!-- Translators: Step 2 of 3. “Open” is the button of Android's own installer: use the word Android shows in this language. -->
+    <!-- Translators: Next step. “Open” is the button of Android's own installer: use the word Android shows in this language. -->
     <string name="window_update_step_wait">Wait until “Open” appears.</string>
-    <!-- Translators: Step 3 of 3. “Open” as in step 2. -->
+    <!-- Translators: Last step. “Open” as in the step before. -->
     <string name="window_update_step_open">Press “Open” to come back to MonoTV.</string>
     <!-- Translators: Title of the window with the download's progress. -->
     <string name="window_update_downloading">Downloading the update</string>

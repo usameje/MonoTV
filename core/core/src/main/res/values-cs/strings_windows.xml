@@ -24,6 +24,8 @@
     <string name="window_update_versions">Verze <xliff:g id="value">%1$s</xliff:g>. Máte <xliff:g id="value">%2$s</xliff:g>.</string>
     <string name="window_update_closing">MonoTV se zavře kvůli instalaci</string>
     <string name="window_update_takes">Instalace trvá asi půl minuty.</string>
+    <string name="window_update_recording">Právě probíhá nahrávání. Instalace aktualizace ho zastaví.</string>
+    <string name="window_update_step_allow">Až se Android zeptá, povolte aplikaci MonoTV instalovat aplikace.</string>
     <string name="window_update_step_install">Na další obrazovce zvolte „Instalovat“.</string>
     <string name="window_update_step_wait">Počkejte, dokud se neobjeví „Otevřít“.</string>
     <string name="window_update_step_open">Stiskněte „Otevřít“ a vraťte se do MonoTV.</string>

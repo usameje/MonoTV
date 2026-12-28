@@ -229,6 +229,9 @@ class UpdateManager(
         return found.packageName == context.packageName && found.versionName == version
     }
 
+    /** False until the user has let this app install apps; Android's installer then asks for that first. */
+    val mayInstall: Boolean get() = context.packageManager.canRequestPackageInstalls()
+
     /**
      * Opens Android's own installer screen on the downloaded update. It outlives this app, which Android
      * closes while it swaps the package, and offers "Open" at the end. The file stays until the new version

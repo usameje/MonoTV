@@ -2,6 +2,7 @@ package tv.own.owntv.features.update
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import tv.own.owntv.R
 import tv.own.owntv.core.update.UpdateManager.Failure
 import tv.own.owntv.core.update.UpdateManager.State
 import tv.own.owntv.core.update.UpdateManager.UpdateInfo
@@ -26,6 +27,18 @@ class UpdateNewsTest {
         assertEquals(UpdateNewsStep.OFFER, updateNewsStep(State.Ready(info), windowOpen = false, free = true))
         assertEquals(UpdateNewsStep.SAY, updateNewsStep(State.UpToDate, windowOpen = false, free = true))
         assertEquals(UpdateNewsStep.SAY, updateNewsStep(State.Failed(Failure.CheckNetwork), windowOpen = false, free = true))
+    }
+
+    @Test
+    fun `a ready update waits for a running recording`() {
+        assertEquals(UpdateNewsStep.WAIT, updateNewsStep(State.Ready(info), windowOpen = false, free = true, recording = true))
+        assertEquals(UpdateNewsStep.SAY, updateNewsStep(State.UpToDate, windowOpen = false, free = true, recording = true))
+    }
+
+    @Test
+    fun `the permission is a step of its own only until it was given`() {
+        assertEquals(R.string.window_update_step_allow, installSteps(mayInstall = false).first())
+        assertEquals(installSteps(mayInstall = true), installSteps(mayInstall = false).drop(1))
     }
 
     @Test

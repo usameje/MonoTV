@@ -24,6 +24,8 @@
     <string name="window_update_versions">Sürüm <xliff:g id="value">%1$s</xliff:g>. Sizde <xliff:g id="value">%2$s</xliff:g> var.</string>
     <string name="window_update_closing">MonoTV kurulum için kapanacak</string>
     <string name="window_update_takes">Kurulum yaklaşık yarım dakika sürer.</string>
+    <string name="window_update_recording">Şu anda bir kayıt sürüyor. Güncellemeyi yüklemek kaydı durdurur.</string>
+    <string name="window_update_step_allow">Android sorduğunda MonoTV’nin uygulama yüklemesine izin verin.</string>
     <string name="window_update_step_install">Sonraki ekranda “Yükle” seçeneğini seçin.</string>
     <string name="window_update_step_wait">“Aç” görünene kadar bekleyin.</string>
     <string name="window_update_step_open">MonoTV\'ye dönmek için “Aç”a basın.</string>

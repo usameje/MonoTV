@@ -24,6 +24,8 @@
     <string name="window_update_versions">版本 <xliff:g id="value">%1$s</xliff:g>。您当前使用的是 <xliff:g id="value">%2$s</xliff:g>。</string>
     <string name="window_update_closing">MonoTV 将关闭以进行安装</string>
     <string name="window_update_takes">安装大约需要半分钟。</string>
+    <string name="window_update_recording">正在录制。安装更新会停止录制。</string>
+    <string name="window_update_step_allow">当 Android 询问时，允许 MonoTV 安装应用。</string>
     <string name="window_update_step_install">在下一屏选择“安装”。</string>
     <string name="window_update_step_wait">等待“打开”出现。</string>
     <string name="window_update_step_open">按“打开”返回 MonoTV。</string>

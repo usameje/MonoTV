@@ -24,6 +24,8 @@
     <string name="window_update_versions">الإصدار <xliff:g id="value">%1$s</xliff:g>، ولديك <xliff:g id="value">%2$s</xliff:g>.</string>
     <string name="window_update_closing">سيُغلق MonoTV للتثبيت</string>
     <string name="window_update_takes">يستغرق التثبيت نحو نصف دقيقة.</string>
+    <string name="window_update_recording">هناك تسجيل جارٍ الآن. تثبيت التحديث سيوقفه.</string>
+    <string name="window_update_step_allow">اسمح لـ MonoTV بتثبيت التطبيقات عندما يطلب Android ذلك.</string>
     <string name="window_update_step_install">اختر «تثبيت» في الشاشة التالية.</string>
     <string name="window_update_step_wait">انتظر حتى يظهر زر «فتح».</string>
     <string name="window_update_step_open">اضغط «فتح» للعودة إلى MonoTV.</string>

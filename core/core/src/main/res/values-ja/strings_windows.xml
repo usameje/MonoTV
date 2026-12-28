@@ -24,6 +24,8 @@
     <string name="window_update_versions">バージョン<xliff:g id="value">%1$s</xliff:g>。現在は<xliff:g id="value">%2$s</xliff:g>です。</string>
     <string name="window_update_closing">インストールのためMonoTVが終了します</string>
     <string name="window_update_takes">インストールには約30秒かかります。</string>
+    <string name="window_update_recording">現在録画中です。アップデートをインストールすると録画が停止します。</string>
+    <string name="window_update_step_allow">Android に確認されたら、MonoTV にアプリのインストールを許可してください。</string>
     <string name="window_update_step_install">次の画面で「インストール」を選択してください。</string>
     <string name="window_update_step_wait">「開く」が表示されるまでお待ちください。</string>
     <string name="window_update_step_open">「開く」を押してMonoTVに戻ってください。</string>
