@@ -68,7 +68,7 @@ internal fun LibraryInfo(content: HeroContent, overviewLines: Int, modifier: Mod
     val overview = remember(content.description) { collapseWhitespace(content.description) }
     Column(modifier, horizontalAlignment = Alignment.Start) {
         MonoText(content.title, style = MonoThemeTokens.typography.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(spacing.sm))
+        // Brings its own gap to the title.
         HeroFacts(
             rating = content.rating?.takeIf { it > 0.0 },
             ratingSource = content.ratingSource,

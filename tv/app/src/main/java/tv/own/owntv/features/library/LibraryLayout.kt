@@ -43,7 +43,7 @@ private fun topBarEnd(lines: HeroLines): Float =
 internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int): Float {
     val spacing = MonoSpacing()
     val overview = if (overviewLines > 0) spacing.sm.value + overviewLines * lines.body else 0f
-    return lines.title + spacing.sm.value + lines.meta + 4f + overview
+    return lines.title + spacing.heroTitleToRating.value + lines.meta + 4f + overview
 }
 
 /**
