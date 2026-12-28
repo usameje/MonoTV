@@ -139,6 +139,8 @@ open class MainActivity : ComponentActivity() {
     override fun getResources(): android.content.res.Resources =
         super.getResources().let { own -> language?.resources(own) ?: own }
 
+    // Activity's own public method; lint only sees the library class that overrides it.
+    @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = startScreen.swallows(event) || super.dispatchKeyEvent(event)
 
     override fun onNewIntent(intent: Intent) {
