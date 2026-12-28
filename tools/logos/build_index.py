@@ -94,6 +94,14 @@ def pick_logos(logos):
     return {channel: url for channel, (_, url) in best.items()}
 
 
+def with_main_feeds(logos, feeds):
+    """[logos], where a channel with none of its own gets its main feed's: France 3 is listed only with its feeds'."""
+    own = {l["channel"] for l in logos if usable(l)}
+    main = {(f["channel"], f["id"]) for f in feeds if f["is_main"]}
+    lent = [{**l, "feed": None} for l in logos if l["channel"] not in own and (l["channel"], l["feed"]) in main]
+    return logos + lent
+
+
 def own_fold(name):
     return fold(QUALITY_END.sub("", name))
 
@@ -235,12 +243,13 @@ def main():
     channels_json, logos_json, feeds_json, regions_json, cities_json, tree_json, names, sha, out_index, out_samples = sys.argv[1:]
     load = lambda p: json.load(open(p, encoding="utf-8"))
     channels = [c for c in load(channels_json) if not c["is_nsfw"] and not c["closed"]]
-    logos = load(logos_json)
+    feeds = load(feeds_json)
+    logos = with_main_feeds(load(logos_json), feeds)
     entries = iptv_org_entries(channels, pick_logos(logos))
     entries.update(brand_entries(channels, logos))
     named = len(entries)
     towns = {c["code"]: c["name"] for c in load(cities_json)}
-    entries.update(feed_entries(channels, load(feeds_json), logos, area_reader(load(regions_json)), towns, entries))
+    entries.update(feed_entries(channels, feeds, logos, area_reader(load(regions_json)), towns, entries))
     print("keys from feeds", len(entries) - named)
     iptv_keys = len(entries)
     entries.update(picon_entries(channels, picon_files(load(tree_json)["tree"]), open(names, encoding="utf-8")))
