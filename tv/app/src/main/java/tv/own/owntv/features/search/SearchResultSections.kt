@@ -376,6 +376,7 @@ private fun LazyListScope.emitSeriesRow(
             listState = listState,
             startPadding = startPadding,
             endPadding = endPadding,
+            cardGap = CardSizes.homePosterGap,
         ) { show ->
             val key = searchResultKey(SearchSectionKind.SERIES, show.id)
             SearchSeriesCard(
@@ -419,6 +420,7 @@ private fun LazyListScope.emitMoviesRow(
             listState = listState,
             startPadding = startPadding,
             endPadding = endPadding,
+            cardGap = CardSizes.homePosterGap,
         ) { movie ->
             val key = searchResultKey(SearchSectionKind.MOVIES, movie.id)
             SearchMovieCard(

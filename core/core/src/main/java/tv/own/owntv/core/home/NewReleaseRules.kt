@@ -4,6 +4,9 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 
 const val MAX_NEW_ROW_ITEMS = 20
+
+/** One more than a New row shows, so that the row knows whether there are more. */
+const val NEW_ROW_READ = MAX_NEW_ROW_ITEMS + 1
 const val NEW_CANDIDATES_PER_SOURCE = 1_000
 
 private val RELEASE_YEAR_PREFIX = Regex("""^(\d{4})\b""")

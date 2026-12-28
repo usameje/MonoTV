@@ -14,7 +14,8 @@ class LiveHomeMemoryTest {
     private val memory = LiveHomeMemory()
     private val folder = LiveKey.Folder(5)
 
-    private fun row(key: LiveKey, vararg ids: Long) = LiveHomeRow(key, ids.map { ChannelEntity(id = it, sourceId = 1, name = "North $it", streamUrl = "", categoryId = it / 10) })
+    private fun row(key: LiveKey, vararg ids: Long, more: Boolean = true) =
+        LiveHomeRow(key, ids.map { ChannelEntity(id = it, sourceId = 1, name = "North $it", streamUrl = "", categoryId = it / 10) }, more = more)
 
     private val rows = listOf(row(LiveKey.Favorites, 1, 2, 3), row(LiveKey.History, 11, 12), row(folder, 51, 52, 53, 54))
 
@@ -81,6 +82,15 @@ class LiveHomeMemoryTest {
     }
 
     @Test
+    fun `a row without more ends on its last channel, also for a See all that is gone`() {
+        val short = listOf(rows[0], row(LiveKey.History, 11, 12, more = false), rows[2])
+        assertEquals(HomeStep.To(HomePlace(1, 1)), memory.step(short, HomePlace(1, 0), GridMove.END))
+        assertEquals(HomeStep.Stay, memory.step(short, HomePlace(1, 1), GridMove.END))
+        memory.note(rows, LiveKey.History, 2)
+        assertEquals("it stood on See all", HomePlace(1, 1), memory.place(short))
+    }
+
+    @Test
     fun `another profile begins at the top`() {
         memory.note(rows, folder, 3)
         memory.clear()
@@ -94,6 +104,7 @@ class LiveHomeMemoryTest {
         val left = closedRows(rows, rail, sealed = setOf(1L, 5L))
         assertEquals("its row, and the row it leaves without a channel", listOf(LiveKey.Favorites), left.map { it.key })
         assertEquals(listOf(1L, 2L, 3L), left.single().channels.map { it.id })
+        assertTrue("still the way to the rest", left.single().more)
         assertTrue(closedRows(rows, rail.dropLast(1), sealed = emptySet()) == rows)
     }
 }

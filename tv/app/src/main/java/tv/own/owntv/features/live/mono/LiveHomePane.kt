@@ -92,7 +92,7 @@ internal fun rememberHomeMeasures(): HomeMeasures {
     return remember(title, spacing) { HomeMeasures(title, spacing.md, spacing.rowGap) }
 }
 
-/** Home: a few rows of channel cards, each ending with the way to its whole list. */
+/** Home: a few rows of channel cards; one whose list has more channels ends with the way to all of them. */
 @Composable
 internal fun LiveHomePane(state: LivePageState, modifier: Modifier) {
     val liveVm = state.liveVm
@@ -187,15 +187,17 @@ private fun HomeRow(state: LivePageState, row: LiveHomeRow, item: LiveRailItem?,
                 itemsIndexed(row.channels, key = { _, channel -> channel.id }, contentType = { _, _ -> HomeCard.CHANNEL }) { index, channel ->
                     LiveChannelCard(state.slot, channel, index, width, cards)
                 }
-                item(key = SEE_ALL_CARD, contentType = HomeCard.SEE_ALL) {
-                    val at = row.channels.size
-                    SeeAllCard(
-                        SeeAll(
-                            stringResource(R.string.home_see_all), width, CardSizes.liveChannelHeight,
-                            onClick = { state.openList(row.key) }, onLongClick = { state.rowMenu(row.key) },
-                        ),
-                        Modifier.keyHint(categoryHint(item?.canBeManaged == true)).focusRequester(cards.requester(at)).onFocusChanged { if (it.isFocused) cards.seeAllFocused(at) },
-                    )
+                if (row.more) {
+                    item(key = SEE_ALL_CARD, contentType = HomeCard.SEE_ALL) {
+                        val at = row.channels.size
+                        SeeAllCard(
+                            SeeAll(
+                                stringResource(R.string.home_see_all), width, CardSizes.liveChannelHeight,
+                                onClick = { state.openList(row.key) }, onLongClick = { state.rowMenu(row.key) },
+                            ),
+                            Modifier.keyHint(categoryHint(item?.canBeManaged == true)).focusRequester(cards.requester(at)).onFocusChanged { if (it.isFocused) cards.seeAllFocused(at) },
+                        )
+                    }
                 }
             }
         }

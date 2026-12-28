@@ -43,7 +43,7 @@ class NewReleasesReader(
         val hidden = readHomeHiddenState(customize, categoryDao, profileDao, profileId, allIds)
         val candidates = movieIds.flatMap { movieDao.recentBySource(it, NEW_CANDIDATES_PER_SOURCE) }
             .filterNot { hidden.hides(it) }
-        val result = selectNewMovies(candidates, currentYear)
+        val result = selectNewMovies(candidates, currentYear, NEW_ROW_READ)
             .map { it.copy(name = hidden.movie.displayName(it)) }
         logTiming("new-movies", startMs, candidates.size, result.size)
         result
@@ -60,7 +60,7 @@ class NewReleasesReader(
         val hidden = readHomeHiddenState(customize, categoryDao, profileDao, profileId, allIds)
         val candidates = seriesIds.flatMap { seriesDao.recentBySource(it, NEW_CANDIDATES_PER_SOURCE) }
             .filterNot { hidden.hides(it) }
-        val result = selectNewSeries(candidates, currentYear)
+        val result = selectNewSeries(candidates, currentYear, NEW_ROW_READ)
             .map { it.copy(name = hidden.series.displayName(it)) }
         logTiming("new-series", startMs, candidates.size, result.size)
         result

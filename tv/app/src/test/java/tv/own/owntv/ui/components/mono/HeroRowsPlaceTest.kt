@@ -70,6 +70,6 @@ class HeroRowsPlaceTest {
     }
 
     private companion object {
-        val ROWS = listOf("Wide" to 126, "Posters" to 156, "Channels" to 156, "Low" to 44)
+        val ROWS = listOf("Wide" to 126, "Posters" to 192, "Channels" to 156, "Low" to 44)
     }
 }

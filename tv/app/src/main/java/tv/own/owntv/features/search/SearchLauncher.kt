@@ -106,7 +106,7 @@ internal fun LazyListScope.emitSearchLauncher(
 
 internal fun LazyListScope.emitSearchSkeletons(startPadding: Dp, endPadding: Dp) {
     item(key = "skeleton-series", contentType = SearchListContentType.SKELETON) {
-        SearchRowSkeleton(count = 4, startPadding = startPadding, endPadding = endPadding) {
+        SearchRowSkeleton(count = 4, startPadding = startPadding, endPadding = endPadding, cardGap = CardSizes.homePosterGap) {
             SearchPosterSkeleton()
         }
     }
@@ -352,6 +352,7 @@ private fun SearchRowSkeleton(
     count: Int,
     startPadding: Dp,
     endPadding: Dp,
+    cardGap: Dp = MonoThemeTokens.spacing.lg,
     card: @Composable () -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
@@ -368,7 +369,7 @@ private fun SearchRowSkeleton(
             Modifier
                 .wrapContentWidth(Alignment.Start, unbounded = true)
                 .padding(start = startPadding, end = endPadding, top = spacing.md),
-            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(cardGap),
         ) {
             repeat(count) { card() }
         }

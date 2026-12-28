@@ -52,8 +52,8 @@ internal const val SEE_ALL_FOCUS_KEY = "__see_all__"
 private enum class RowContent { CARD, SEE_ALL }
 
 /**
- * The card that ends a long row. Give it the size of the row's artwork, and [count] only when the
- * exact size of the list it opens is known: it shows centred under the label in a `MonoCountBadge`.
+ * The card that ends a row whose list has more than the row shows. Give it the size of the row's artwork, and
+ * [count] only when the exact size of the list it opens is known: it shows centred under the label in a `MonoCountBadge`.
  */
 class SeeAll(
     val label: String,
@@ -90,8 +90,8 @@ internal class StartAlignedBringIntoViewSpec(
 
 /**
  * A titled row of cards. Up and Down enter it on its first card, scrolled to the start; focus sent back to it any
- * other way (a panel closed) returns to the card last focused. With a [seeAll] card, only the first
- * [MAX_ROW_ITEMS] items are shown.
+ * other way (a panel closed) returns to the card last focused. With a [seeAll] only the first [MAX_ROW_ITEMS]
+ * items are shown, and its card stands after them only when [items] holds more: give the row one more than that.
  *
  * [key] must be stable and unique in the row, and of a type a Bundle can hold.
  */
@@ -115,6 +115,8 @@ fun <T> ContentRow(
     onRestored: () -> Unit = LocalRowRestore.current?.onRestored ?: {},
     startPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     endPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
+    /** Between two cards; a row of posters has [CardSizes.homePosterGap]. */
+    cardGap: Dp = MonoThemeTokens.spacing.lg,
     itemContent: @Composable (T) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
@@ -124,23 +126,37 @@ fun <T> ContentRow(
         StartAlignedBringIntoViewSpec(startPaddingPx, rtl)
     }
     val shown = if (seeAll != null) items.take(MAX_ROW_ITEMS) else items
+    val more = seeAll?.takeIf { items.size > shown.size }
     val firstCard = remember { FirstCardEntry(listState) }.also { it.scope = rememberCoroutineScope() }
     val firstKey = shown.firstOrNull()?.let(key) ?: SEE_ALL_FOCUS_KEY
     // The row keeps its own memory: focusRestorer() left focus on whichever card was nearest.
     var lastFocused by rememberSaveable { mutableStateOf(initialFocusedKey) }
+    // The last card stands in for a See all that is gone, because its list got shorter.
+    val lastKey = if (more != null) SEE_ALL_FOCUS_KEY else shown.lastOrNull()?.let(key)
+    val current = if (lastFocused == SEE_ALL_FOCUS_KEY) lastKey else lastFocused
+    val target = if (restoreKey == SEE_ALL_FOCUS_KEY) lastKey else restoreKey
+    // See all went while it had the focus: seen here, before its card is taken away.
+    val seeAllLost = remember(more == null) { more == null && firstCard.inRow && lastFocused == SEE_ALL_FOCUS_KEY }
+    if (seeAllLost) {
+        LaunchedEffect(Unit) {
+            runCatching { listState.scrollToItem(shown.lastIndex.coerceAtLeast(0)) }
+            withFrameNanos { }
+            runCatching { focusedCardRequester.requestFocus() }
+        }
+    }
     val restoreRequester = remember { FocusRequester() }
-    if (restoreKey != null) {
-        LaunchedEffect(restoreKey) {
-            val at = if (restoreKey == SEE_ALL_FOCUS_KEY) shown.size.takeIf { seeAll != null }
-            else shown.indexOfFirst { key(it) == restoreKey }.takeIf { it >= 0 }
+    if (target != null) {
+        LaunchedEffect(target) {
+            val at = if (target == SEE_ALL_FOCUS_KEY) shown.size
+            else shown.indexOfFirst { key(it) == target }.takeIf { it >= 0 }
             if (at != null) runCatching { listState.scrollToItem(at) }
         }
     }
     fun Modifier.remembered(cardKey: Any) = this
-        .restoreFocusWhenPlaced(restoreKey != null && cardKey == restoreKey, restoreRequester, onRestored)
-        .zIndex(if (cardKey == lastFocused) 1f else 0f)
+        .restoreFocusWhenPlaced(target != null && cardKey == target, restoreRequester, onRestored)
+        .zIndex(if (cardKey == current) 1f else 0f)
         .then(if (cardKey == firstKey) Modifier.focusRequester(firstCard.requester) else Modifier)
-        .then(if (cardKey == lastFocused) Modifier.focusRequester(focusedCardRequester) else Modifier)
+        .then(if (cardKey == current) Modifier.focusRequester(focusedCardRequester) else Modifier)
         .onFocusChanged {
             if (it.hasFocus) {
                 lastFocused = cardKey
@@ -177,14 +193,14 @@ fun <T> ContentRow(
                     // The space to the next row's title belongs to the row: pages add none.
                     bottom = spacing.rowGap,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(cardGap),
             ) {
                 items(shown, key = key, contentType = { RowContent.CARD }) {
                     Box(Modifier.remembered(key(it))) { itemContent(it) }
                 }
-                if (seeAll != null) {
+                if (more != null) {
                     item(contentType = RowContent.SEE_ALL) {
-                        SeeAllCard(seeAll, Modifier.remembered(SEE_ALL_FOCUS_KEY))
+                        SeeAllCard(more, Modifier.remembered(SEE_ALL_FOCUS_KEY))
                     }
                 }
             }

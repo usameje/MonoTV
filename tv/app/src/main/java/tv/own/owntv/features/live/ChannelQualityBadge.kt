@@ -37,12 +37,12 @@ internal fun measuredQuality(qualityKey: String?): String? {
 
 /** A channel's quality badge: nothing until its real quality is known, then it fades in where it stands. */
 @Composable
-internal fun ChannelQualityBadge(qualityKey: String?, modifier: Modifier = Modifier) = key(qualityKey) {
+internal fun ChannelQualityBadge(qualityKey: String?, modifier: Modifier = Modifier, compact: Boolean = false) = key(qualityKey) {
     val quality = measuredQuality(qualityKey)
     val shown = remember { Animatable(if (quality != null) 1f else 0f) }
     val fade = ownTvTween<Float>(FADE_MS)
     LaunchedEffect(quality != null) { if (quality != null) shown.animateTo(1f, fade) else shown.snapTo(0f) }
-    if (quality != null) MonoTechBadge(quality, modifier.graphicsLayer { alpha = shown.value })
+    if (quality != null) MonoTechBadge(quality, modifier.graphicsLayer { alpha = shown.value }, compact = compact)
 }
 
 /** [ChannelQualityBadge] with the widest badge's room kept free from the start, so its text beside it never moves. */

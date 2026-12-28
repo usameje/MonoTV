@@ -22,6 +22,9 @@ import tv.own.owntv.features.shell.ContinueActions
 /** Prime Video 2-level TV browse metrics for Movies & Series inside `MonoShell`. */
 internal object MonoBrowseMetrics {
     const val RowPreviewLimit: Int = 20
+
+    /** One more than a row with a See all card shows, so that the row knows whether there are more. */
+    const val RowReadLimit: Int = RowPreviewLimit + 1
     const val HeroSlideCount: Int = 7
     const val HeroDebounceMs: Long = 260L
 }

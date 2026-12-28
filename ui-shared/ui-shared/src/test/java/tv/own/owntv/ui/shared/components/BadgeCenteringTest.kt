@@ -66,6 +66,9 @@ class BadgeCenteringTest {
                         Case("age") { AgeRatingBox(16) }
                         Case("age_0") { AgeRatingBox(0) }
                         Case("tech") { MonoTechBadge("4K", Modifier.testTag("tech_box"), textModifier = Modifier.testTag("tech_text")) }
+                        Case("tech_compact") {
+                            MonoTechBadge("FHD", Modifier.testTag("tech_box"), textModifier = Modifier.testTag("tech_text"), compact = true)
+                        }
                         Case("tech_cam") {
                             MonoTechBadge("CAM", Modifier.testTag("tech_box"), TechBadgeTone.Warning, textModifier = Modifier.testTag("tech_text"))
                         }
@@ -126,6 +129,7 @@ class BadgeCenteringTest {
         measure("age", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         measure("age_0", "age_box", listOf("age_text"), ::fillAt, horizontalPart = "age_text")
         measure("tech", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text")
+        measure("tech_compact", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text")
         // The warning fill differs from the page by more than the ink threshold: scan inside the text box only.
         measure("tech_cam", "tech_box", listOf("tech_text"), ::fillAt, horizontalPart = "tech_text", padY = 0)
         measure("facts", "facts_line", listOf("fact_0", "fact_1", "fact_2"), { page.toArgb() })
