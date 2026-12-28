@@ -19,6 +19,7 @@ import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.mono.ContinueWatchingLimits
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 
@@ -34,7 +35,6 @@ class LauncherRecommendationPlanner(
 ) {
     companion object {
         private const val WATCH_NEXT_MIN_POSITION_MS = 10_000L
-        private const val WATCH_NEXT_COMPLETE_FRACTION = 0.95f
     }
 
     /** The launcher's Watch Next: the newest films and episodes together, capped. */
@@ -177,7 +177,7 @@ class LauncherRecommendationPlanner(
         positionMs >= WATCH_NEXT_MIN_POSITION_MS && durationMs > 0 && !isCompleted(positionMs, durationMs)
 
     fun isCompleted(positionMs: Long, durationMs: Long): Boolean =
-        durationMs > 0 && positionMs >= (durationMs * WATCH_NEXT_COMPLETE_FRACTION).toLong()
+        WatchedRule.isWatched(positionMs, durationMs)
 
     fun isCompleted(progress: PlaybackProgressEntity): Boolean =
         isCompleted(progress.positionMs, progress.durationMs)

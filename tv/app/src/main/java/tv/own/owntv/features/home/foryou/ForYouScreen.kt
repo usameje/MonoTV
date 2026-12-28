@@ -192,6 +192,7 @@ internal fun ForYouScreen(
     }
 
     FirstScreenGate(
+        contentReady = !initialLoading,
         dataReady = pageReady,
         memory = forYouVm.firstScreenGate,
         scopeKey = monoHome.activeProfileId to monoHome.activePlaylistId,

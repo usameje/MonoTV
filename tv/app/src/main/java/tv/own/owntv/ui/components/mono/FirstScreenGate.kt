@@ -62,13 +62,15 @@ internal val LocalFirstScreenGate = staticCompositionLocalOf<FirstScreenGateScop
 
 /**
  * Covers [content] with an opaque [skeleton] until [dataReady] is true, the first screen's pictures
- * finish, and a short settle delay passes (or the 4-second hard limit ends).
+ * finish, and a short settle delay passes. The pictures have 4 seconds from [contentReady] on, the moment
+ * the lists are there and their pictures begin to load; the whole wait has 10.
  *
  * The opened state is remembered in [memory] under ([scopeKey], [pageKey]), so returning from
  * Details or the player or switching tabs opens immediately without showing the skeleton again.
  */
 @Composable
 internal fun FirstScreenGate(
+    contentReady: Boolean,
     dataReady: Boolean,
     memory: FirstScreenGateMemory?,
     scopeKey: Any?,
@@ -78,7 +80,7 @@ internal fun FirstScreenGate(
     content: @Composable () -> Unit,
 ) {
     val scope = remember(memory, scopeKey, pageKey) { FirstScreenGateScope(memory, scopeKey, pageKey) }
-    GateLoopEffect(scope, dataReady)
+    GateLoopEffect(scope, contentReady, dataReady)
 
     val context = LocalContext.current
     val lowRam = remember(context) {
@@ -127,11 +129,14 @@ internal fun FirstScreenGate(
 }
 
 @Composable
-private fun GateLoopEffect(scope: FirstScreenGateScope, dataReady: Boolean) {
+private fun GateLoopEffect(scope: FirstScreenGateScope, contentReady: Boolean, dataReady: Boolean) {
     val wake = remember(scope) { Channel<Unit>(Channel.CONFLATED) }
     DisposableEffect(scope) {
         if (!scope.isOpen) scope.controller.onChanged = { wake.trySend(Unit) }
         onDispose { scope.controller.onChanged = null }
+    }
+    LaunchedEffect(scope, contentReady) {
+        if (contentReady && !scope.isOpen) scope.controller.onContent(SystemClock.uptimeMillis())
     }
     LaunchedEffect(scope, dataReady) {
         if (!scope.isOpen) scope.controller.setDataReady(dataReady)

@@ -1773,7 +1773,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	FROM playback_progress p
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	FROM playback_progress p JOIN episodes e ON e.id = p.itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	GROUP BY e.seriesId
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	HAVING SUM(CASE WHEN p.durationMs > 0 AND p.positionMs >= CAST(p.durationMs * 0.95 AS INTEGER) THEN 0 ELSE 1 END) = 0
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	HAVING SUM(CASE WHEN p.durationMs > 0 AND p.positionMs >= p.durationMs * ${WatchedRule.PERCENT} / 100 THEN 0 ELSE 1 END) = 0
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN channels c ON p.mediaType = 'LIVE' AND p.itemId = c.id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN episodes e ON p.mediaType = 'EPISODE' AND p.itemId = e.id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	LEFT JOIN movies m ON p.mediaType = 'MOVIE' AND p.itemId = m.id

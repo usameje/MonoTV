@@ -19,13 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import tv.own.owntv.ui.shared.components.MonoRatingBadge
 import tv.own.owntv.ui.shared.components.RatingBadgeSize
 import tv.own.owntv.ui.shared.components.ratingLineHeight
@@ -113,20 +111,9 @@ private fun PosterArtwork(
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    val picture = rememberFirstScreenPicture(if (hasPoster) image else null)
     Box(Modifier.fillMaxSize().clip(shape)) {
-        if (hasPoster) {
-            AsyncImage(
-                model = image,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                onSuccess = { picture?.done() },
-                onError = {
-                    picture?.done()
-                    onError()
-                },
-                modifier = Modifier.fillMaxSize(),
-            )
+        if (hasPoster && image != null) {
+            SteadyPicture(owner = title, model = image, onError = onError)
         } else {
             Box(
                 Modifier.fillMaxSize().background(colors.surfaceVariant).padding(spacing.sm),

@@ -84,6 +84,7 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.WatchedRule
 import tv.own.owntv.core.util.throttleLatest
 import tv.own.owntv.core.download.DownloadManager
 import tv.own.owntv.core.repository.EpisodeLoad
@@ -786,7 +787,7 @@ class SeriesViewModel(
             .map { list -> list.associateBy { it.itemId } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** Episode ids in the open series that have been watched to ≥95% — drives ✓ marks, season "x/y" counts,
+    /** Episode ids in the open series that have been watched to ≥90% — drives ✓ marks, season "x/y" counts,
      *  and the "Hide watched" filter. */
     val completedEpisodeIds: StateFlow<Set<Long>> = episodeProgress
         .map { prog -> prog.values.filter { isEpisodeCompleted(it) }.map { it.itemId }.toSet() }
@@ -795,7 +796,7 @@ class SeriesViewModel(
     /** The episode to surface as the "Next up" Play card: the last-watched one if still in progress (resume),
      *  the first episode after a completed one, the first episode when nothing's been watched yet, or null
      *  once the whole series is finished (card hides). Mirrors LauncherRecommendationPlanner's CONTINUE/NEXT
-     *  logic (threshold 0.95). */
+     *  logic (threshold 90%). */
     val nextUpEpisodeId: StateFlow<Long?> = combine(episodes, episodeProgress) { eps, prog ->
         val lastWatched = prog.values.maxByOrNull { it.updatedAt }
         nextUpEpisode(eps, lastWatched?.itemId, lastWatched != null && isEpisodeCompleted(lastWatched))?.id
@@ -806,11 +807,11 @@ class SeriesViewModel(
     val hideWatched: StateFlow<Boolean> = _hideWatched.asStateFlow()
     fun setHideWatched(value: Boolean) { _hideWatched.value = value }
 
-    /** ≥95% of duration watched = completed (mirrors LauncherRecommendationPlanner.isCompleted). */
+    /** ≥90% of duration watched = completed (mirrors LauncherRecommendationPlanner.isCompleted). */
     private fun isEpisodeCompleted(p: PlaybackProgressEntity): Boolean =
-        p.durationMs > 0 && p.positionMs >= (p.durationMs * 0.95f).toLong()
+        WatchedRule.isWatched(p.positionMs, p.durationMs)
 
-    /** Mark an episode as watched (shows ✓) without playing it. A 1ms/1ms sentinel satisfies the ≥95%
+    /** Mark an episode as watched (shows ✓) without playing it. A 1ms/1ms sentinel satisfies the ≥90%
      *  completed rule while keeping Play restarting from ~0 (NOT the end) — a real positionMs=durationMs
      *  would make AUTO/ASK resume jump to the credits. Replaces any existing resume position; the fresh
      *  updatedAt also re-orders "next up" past it. Reactive, so the ✓ appears immediately. */

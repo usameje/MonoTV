@@ -6,10 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.2] - not released yet
+
 ### Added
 - **Favorite categories:** hold OK on a category in Live TV, Movies or Series to add it to the favorites. Favorite categories lead the list and carry a small white heart, the same one as on favorite channels, for each profile. Favorites in Live TV shows only them and your favorite channels, the first three get a row on the Live TV home page, and in Movies and Series they come first in the row of categories. Move in a category's menu changes their order, and so does the Customize page in Settings, where favorites come first too.
 
 ### Changed
+- **Category lists** in the TV guide and in the category picker of Live TV, Movies and Series have the look of the player's list: a white card on the category you are on, and the others fade a little around it.
+- **Watched** counts from 90% of a film or episode instead of 95%.
+- **Picture quality on channel cards** appears after about 2 seconds of watching instead of 10, and corrects itself when the channel's picture gets better.
 - **Larger posters:** a row of films or series shows larger posters with more room between them, seven across instead of nine.
 - **Favorite channels on the home page** use the same cards as Live TV, with the heart and the picture quality.
 - **Picture quality on channel cards** is a smaller badge.
@@ -18,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Channels without a guide** keep their place in the guide's list, and their row says "No guide". The separate row for them is gone.
 
 ### Fixed
+- **First screen:** For you, Movies and Series wait for their first pictures even when the lists take long to load, for 4 seconds at most, and a card keeps its picture until a better one has loaded.
 - **Audio and subtitle panel:** Down now enters the language and track lists, for films, episodes and Live TV, and the lists follow the next episode or channel.
 - **Guide button in the player:** opens the guide on the channel that was playing, instead of the page the channel was started from.
 - **Up/Down in Live TV:** follows the choice in the player button settings again.

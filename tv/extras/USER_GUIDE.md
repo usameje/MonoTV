@@ -655,7 +655,7 @@ Rolls into the next season too. In the last 30 seconds a card counts down, with 
 instead — see **Skip intro & credits** below.
 
 ### ✅ Watched state
-A ✓ once watched to 95% — or once the end credits start, when TheIntroDB knows them — a progress bar when part-way — on episodes and on film posters; a show's
+A ✓ once watched to 90% — or once the end credits start, when TheIntroDB knows them — a progress bar when part-way — on episodes and on film posters; a show's
 poster carries the bar of its latest part-watched episode. Long-press → **Mark as watched /
 unwatched** to correct it by hand.
 

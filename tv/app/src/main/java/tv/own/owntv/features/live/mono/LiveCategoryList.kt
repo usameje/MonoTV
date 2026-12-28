@@ -36,6 +36,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.vod.mono.MonoPickerEntry
 import tv.own.owntv.features.vod.mono.categoryRows
 import tv.own.owntv.features.vod.mono.placeAfterChange
+import tv.own.owntv.ui.components.mono.SideListFocus
 import tv.own.owntv.ui.shared.format.westernDigits
 
 /** The categories as the picker and the list beside the timetable show them. */
@@ -123,8 +124,9 @@ internal fun LiveCategoryList(state: LivePageState, modifier: Modifier) {
         if (!focus.hasFocus && focus.asked == null && keys.isNotEmpty()) focus.arriveAt(keys.indexOf(selectedKey).coerceAtLeast(0))
     }
     val rowHeight = LiveGuideMetrics.rowHeight()
+    val listFocus = remember { SideListFocus() }
     GuideCategoryRows(focus, modifier.onFocusChanged { focus.hasFocus = it.hasFocus }.categoryKeys(state).focusGroup()) {
-        categoryRows(entries, selectedKey, { it.hasLiveMenu }, state::openBeside, state::categoryMenu, wrapText = false) { at ->
+        categoryRows(entries, selectedKey, { it.hasLiveMenu }, state::openBeside, state::categoryMenu, wrapText = false, listFocus) { at ->
             Modifier.height(rowHeight).guideCategory(focus, keys[at], at)
         }
     }
