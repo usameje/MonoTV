@@ -47,7 +47,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -320,7 +319,6 @@ private fun LiveShelfTabPill(
             ),
             color = ink,
             maxLines = 1,
-            textDirection = TextDirection.Content,
         )
     }
 }
@@ -349,7 +347,6 @@ private fun LiveOnNowTabContent(
                 style = MonoThemeTokens.typography.body,
                 color = palette.inkMuted,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
             )
         }
         return
@@ -435,7 +432,6 @@ private fun LiveChannelShelfCard(
                     color = if (focused || item.playing) palette.ink else palette.inkSubtle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
             if (!programme.isNullOrBlank()) {
@@ -445,7 +441,6 @@ private fun LiveChannelShelfCard(
                     color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
         }
@@ -483,7 +478,6 @@ private fun LiveChannelCardArt(
                 style = MonoThemeTokens.typography.title.copy(fontWeight = FontWeight.Bold),
                 color = palette.inkSubtle,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(bottom = 6.dp),

@@ -74,7 +74,6 @@ internal fun ChannelOsdCard(
                 color = palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
             )
             subtitle?.takeIf { it.isNotBlank() }?.let {
                 MonoText(
@@ -83,7 +82,6 @@ internal fun ChannelOsdCard(
                     color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
             guide?.invoke()
@@ -154,7 +152,6 @@ internal fun ChannelNumberCard(digits: String, modifier: Modifier = Modifier, er
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp),
                 color = accent,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
             )
             Row(verticalAlignment = Alignment.Bottom) {
                 MonoText(
@@ -182,7 +179,6 @@ internal fun ChannelNumberCard(digits: String, modifier: Modifier = Modifier, er
                     color = colors.error,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
         }

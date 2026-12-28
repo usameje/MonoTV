@@ -45,6 +45,7 @@ import tv.own.owntv.ui.components.keepsToastBelow
 import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.components.MonoTechBadge
+import tv.own.owntv.ui.shared.epg.isolated
 import tv.own.owntv.ui.shared.epg.programmeMinutesRemaining
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -77,7 +78,6 @@ internal fun HudBorderlessClock(watchingMs: Long? = null, modifier: Modifier = M
                 style = MonoThemeTokens.typography.clock.copy(shadow = HudHeaderTextShadow),
                 color = PlayerHudAccents.BehindAmber,
                 maxLines = 1,
-                textDirection = TextDirection.Ltr,
             )
         }
         MonoText(
@@ -85,7 +85,6 @@ internal fun HudBorderlessClock(watchingMs: Long? = null, modifier: Modifier = M
             style = MonoThemeTokens.typography.clock.copy(shadow = HudHeaderTextShadow),
             color = palette.ink.copy(alpha = 0.92f),
             maxLines = 1,
-            textDirection = TextDirection.Ltr,
         )
     }
 }
@@ -129,7 +128,6 @@ internal fun PrimeVodTopHeader(
                     color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
             if (title.isNotBlank()) {
@@ -139,7 +137,6 @@ internal fun PrimeVodTopHeader(
                     color = palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
             StreamSpecBadgesRow(specs = specs)
@@ -150,10 +147,10 @@ internal fun PrimeVodTopHeader(
 }
 
 /**
- * Bottom-anchored Live TV metadata block positioned directly above the Live timeline (strict LTR):
- * - Physical Left: logo tile + cleaned channel name + red `LIVE` badge (or amber behind-live offset)
+ * Bottom-anchored Live TV metadata block positioned directly above the Live timeline, in the app's reading direction:
+ * - Start: logo tile + cleaned channel name + red `LIVE` badge (or amber behind-live offset)
  *   + monochrome [MonoTechBadge] chips, with the current EPG programme title directly below.
- * - Physical Right (right-aligned, bottom-aligned): quiet `Up Next · <startTime> — <title>` above
+ * - End (bottom-aligned): quiet `Up Next · <startTime> — <title>` above
  *   remaining minutes + `·` + current clock (or just the clock when EPG is absent).
  */
 @Composable
@@ -232,7 +229,6 @@ private fun LiveBottomLeadColumn(
                 color = palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
             )
         }
         matchLine?.invoke()
@@ -268,7 +264,6 @@ private fun LiveBottomChannelRow(
                 color = if (hasProgramme) palette.ink.copy(alpha = 0.94f) else palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
@@ -308,13 +303,11 @@ private fun LiveBottomMetaRightColumn(
         buildString {
             append(upNextLabel)
             append(sep)
-            append('\u2066')
-            append(startFormatted)
-            append('\u2069')
+            append(isolated(startFormatted))
             append(' ')
             append('\u2014')
             append(' ')
-            append(nextTitle)
+            append(isolated(nextTitle))
         }
     } else null
     val remainingMin = nowProg?.let { programmeMinutesRemaining(it.stopMs, nowMs).toInt() }?.takeIf { it in 1..600 }
@@ -331,7 +324,6 @@ private fun LiveBottomMetaRightColumn(
                 color = palette.inkSubtle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
             )
         }
         Row(
@@ -344,7 +336,6 @@ private fun LiveBottomMetaRightColumn(
                     style = MonoThemeTokens.typography.meta.copy(shadow = HudHeaderTextShadow),
                     color = palette.inkMuted,
                     maxLines = 1,
-                    textDirection = TextDirection.Content,
                 )
                 MonoText(
                     text = sep.trim(),
@@ -383,7 +374,6 @@ internal fun LiveHeaderBadge(modifier: Modifier = Modifier) {
             ),
             color = Color.White,
             textAlign = TextAlign.Center,
-            textDirection = TextDirection.Content,
             maxLines = 1,
         )
     }
@@ -440,7 +430,6 @@ internal fun MinimalQuietHeader(
                     color = palette.inkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
             if (title.isNotBlank()) {
@@ -450,7 +439,6 @@ internal fun MinimalQuietHeader(
                     color = palette.ink.copy(alpha = 0.92f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
         }
@@ -487,7 +475,6 @@ internal fun HudChannelLogoTile(
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Bold),
                 color = palette.ink,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
             )
         }
     }

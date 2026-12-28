@@ -35,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -115,7 +114,6 @@ internal fun HudTextAction(
             color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
         )
     }
 }
@@ -334,7 +332,6 @@ private fun FocusedActionCaption(caption: String?) {
         color = PlayerHudTheme.palette.inkSubtle,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        textDirection = TextDirection.Content,
         modifier = Modifier.padding(horizontal = 6.dp),
     )
 }

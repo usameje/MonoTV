@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -32,7 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.math.roundToInt
@@ -339,15 +337,14 @@ fun PlayerHud(
     val dismissZapPeek: () -> Unit = { showFlash = false; if (directTune.tuneOsd is TuneOsd.Tuned) directTune.tuneOsd = null }
     BackHandler(enabled = zapPeekVisible && !directTune.digitsActive, onBack = dismissZapPeek)
 
-    // Strict LTR layout geometry across the entire player HUD, shelves, bars, and panels;
-    // Arabic/RTL text shapes naturally inside MonoText via TextDirection.Content.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        ProvidePlayerCinemaTheme {
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .onFocusChanged { hudHasFocus = it.hasFocus }
-                    .playerHudKeys(
+    // Everything here follows the app's language; only the timeline and the button row are kept
+    // left to right, by PlayerLtr.
+    ProvidePlayerCinemaTheme {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .onFocusChanged { hudHasFocus = it.hasFocus }
+                .playerHudKeys(
                     directTune = directTune,
                     remoteOptions = remoteOptions,
                     layoutDirection = layoutDirection,
@@ -580,6 +577,5 @@ fun PlayerHud(
             onSwitchDialog = { dialog = it },
             onDismissDialog = { dialog = HudDialog.NONE },
         )
-        }
     }
 }

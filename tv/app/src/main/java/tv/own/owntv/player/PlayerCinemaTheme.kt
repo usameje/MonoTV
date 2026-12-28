@@ -206,15 +206,20 @@ internal fun playerOverlayMonoColors(colors: MonoColors): MonoColors {
     }
 }
 
-/** Provides theme-preserving translucent [MonoColors] and strict LTR layout to all player HUD surfaces and dialogs. */
+/** Provides theme-preserving translucent [MonoColors] to all player HUD surfaces and dialogs. */
 @Composable
 internal fun ProvidePlayerCinemaTheme(content: @Composable () -> Unit) {
     val adapted = playerOverlayMonoColors(MonoThemeTokens.colors)
     CompositionLocalProvider(
         LocalMonoColors provides adapted,
-        LocalLayoutDirection provides LayoutDirection.Ltr,
         content = content,
     )
+}
+
+/** Time runs from left to right in every language: only the timeline and the transport buttons use this. */
+@Composable
+internal fun PlayerLtr(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
 }
 
 /**

@@ -73,7 +73,7 @@ private fun ColumnScope.FailedTitle(meta: MediaMeta) {
         MonoText("·", style = style, color = muted, maxLines = 1)
         MonoText(
             title, Modifier.weight(1f, fill = false), style = style, color = muted,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }

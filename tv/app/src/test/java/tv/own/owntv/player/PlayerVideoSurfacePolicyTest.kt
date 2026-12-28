@@ -9,8 +9,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.text.Cue
 import androidx.media3.ui.SubtitleView
@@ -181,12 +179,12 @@ class PlayerVideoSurfacePolicyTest {
 
         engine.subtitleOutput.value = SubtitleOutput.Text("Direct subtitle line")
         rule.waitForIdle()
-        rule.onNodeWithText("Direct subtitle line").assertIsDisplayed()
+        rule.onNodeWithMonoText("Direct subtitle line").assertIsDisplayed()
         assertEquals("Text subtitle must not mount Media3 SubtitleView", 0, countSubtitleViews(rootView))
 
         engine.subtitleOutput.value = SubtitleOutput.None
         rule.waitForIdle()
-        rule.onAllNodesWithText("Direct subtitle line").assertCountEquals(0)
+        rule.onAllNodesWithMonoText("Direct subtitle line").assertCountEquals(0)
     }
 
     @Test

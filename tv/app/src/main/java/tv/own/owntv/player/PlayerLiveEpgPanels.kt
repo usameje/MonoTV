@@ -36,7 +36,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,7 +89,6 @@ internal fun LiveInfoTabContent(
                     color = palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
             MonoText(
@@ -98,7 +96,6 @@ internal fun LiveInfoTabContent(
                 style = MonoThemeTokens.typography.body,
                 color = palette.inkMuted,
                 maxLines = 2,
-                textDirection = TextDirection.Content,
             )
         }
         return
@@ -121,7 +118,6 @@ internal fun LiveInfoTabContent(
                     style = MonoThemeTokens.typography.body,
                     color = palette.inkMuted,
                     maxLines = 1,
-                    textDirection = TextDirection.Content,
                 )
             }
         }
@@ -155,7 +151,6 @@ private fun LiveInfoCurrentBlock(
         color = palette.ink,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        textDirection = TextDirection.Content,
     )
     if (entry.stopMs > entry.startMs && nowMs in entry.startMs until entry.stopMs) {
         val progress = programmeProgress(entry.startMs, entry.stopMs, nowMs)
@@ -174,7 +169,6 @@ private fun LiveInfoCurrentBlock(
             color = palette.inkSubtle,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
         )
     }
 }
@@ -198,7 +192,6 @@ private fun LiveInfoCurrentHeader(timeRange: String, remainingText: String?) {
                 style = typography.meta.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),
                 color = palette.ink,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
             )
         }
         MonoText(
@@ -206,7 +199,6 @@ private fun LiveInfoCurrentHeader(timeRange: String, remainingText: String?) {
             style = typography.meta,
             color = palette.inkMuted,
             maxLines = 1,
-            textDirection = TextDirection.Ltr,
         )
         if (!remainingText.isNullOrBlank()) {
             MonoText(
@@ -220,7 +212,6 @@ private fun LiveInfoCurrentHeader(timeRange: String, remainingText: String?) {
                 style = typography.meta,
                 color = palette.inkMuted,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
             )
         }
     }
@@ -247,7 +238,6 @@ private fun LiveInfoUpNextCard(
             style = typography.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
             color = palette.inkMuted,
             maxLines = 1,
-            textDirection = TextDirection.Content,
         )
         MonoText(
             text = cleanEpgProgrammeTitle(entry.title),
@@ -255,14 +245,12 @@ private fun LiveInfoUpNextCard(
             color = palette.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
         )
         MonoText(
             text = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)).westernDigits(),
             style = typography.meta,
             color = palette.inkMuted,
             maxLines = 1,
-            textDirection = TextDirection.Ltr,
         )
         entry.description?.trim()?.takeIf { it.isNotEmpty() }?.let { synopsis ->
             MonoText(
@@ -271,7 +259,6 @@ private fun LiveInfoUpNextCard(
                 color = palette.inkSubtle,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
@@ -314,7 +301,6 @@ internal fun LiveScheduleTabContent(
                     style = MonoThemeTokens.typography.body,
                     color = palette.inkMuted,
                     maxLines = 1,
-                    textDirection = TextDirection.Content,
                 )
             }
         }
@@ -397,7 +383,6 @@ private fun LiveScheduleSlotCard(
             color = palette.ink,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
         )
         Spacer(Modifier.weight(1f))
         ScheduleSlotFooter(slot = slot, phase = phase, nowMs = nowMs)
@@ -429,7 +414,6 @@ private fun ScheduleSlotTimeRow(
             ),
             color = if (isNow || focused) palette.ink else palette.inkMuted,
             maxLines = 1,
-            textDirection = TextDirection.Ltr,
         )
     }
 }
@@ -448,7 +432,6 @@ private fun ScheduleSlotFooter(
             style = typography.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
             color = palette.inkSubtle,
             maxLines = 1,
-            textDirection = TextDirection.Content,
         )
         return
     }
@@ -459,7 +442,6 @@ private fun ScheduleSlotFooter(
             color = palette.inkMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
         )
     }
     if (phase == EpgProgrammePhase.NOW && slot.stopMs > slot.startMs) {

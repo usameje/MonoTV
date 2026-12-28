@@ -19,7 +19,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -81,13 +80,13 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        val channelBounds = rule.onNodeWithText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val liveBounds = rule.onNodeWithText("LIVE").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val specBounds = rule.onNodeWithText("1080p", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val programmeBounds = rule.onNodeWithText("Champions League Live").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val upNextBounds = rule.onNodeWithText("Post-Match Analysis", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val channelBounds = rule.onNodeWithMonoText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val liveBounds = rule.onNodeWithMonoText("LIVE").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val specBounds = rule.onNodeWithMonoText("1080p", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val programmeBounds = rule.onNodeWithMonoText("Champions League Live").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val upNextBounds = rule.onNodeWithMonoText("Post-Match Analysis", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
         val subsBounds = rule.onNodeWithContentDescription("Subtitles").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val onNowBounds = rule.onNodeWithText("On now").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val onNowBounds = rule.onNodeWithMonoText("On now").assertIsDisplayed().getUnclippedBoundsInRoot()
 
         assertTrue("Live metadata must sit in bottom half (empty top frame)", channelBounds.top > 250.dp)
         assertTrue("LIVE badge must be right of channel name", liveBounds.left > channelBounds.right)
@@ -110,7 +109,7 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        rule.onNodeWithText("beIN SPORTS 1").assertDoesNotExist()
+        rule.onNodeWithMonoText("beIN SPORTS 1").assertDoesNotExist()
     }
 
     @Test
@@ -125,13 +124,13 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        val titleBounds = rule.onNodeWithText("Dune").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val titleBounds = rule.onNodeWithMonoText("Dune").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue("VOD top header must remain at top of frame", titleBounds.top < 100.dp)
     }
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabicRtl_liveBottomHudAndVodHeaderPreserveStrictLtrGeometry() {
+    fun arabic_liveHudReadsFromTheRightWhileTheButtonsStayLeftToRight() {
         val now = System.currentTimeMillis()
         val epgFlow = MutableStateFlow<EpgNowNext?>(
             EpgNowNext(
@@ -160,27 +159,27 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        val chBounds = rule.onNodeWithText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val liveBounds = rule.onNodeWithText(liveBadgeText).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val specBounds = rule.onNodeWithText("1080p", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val progBounds = rule.onNodeWithText("مباراة القمة الأوروبية").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val upNextBounds = rule.onNodeWithText("الاستوديو التحليلي", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val chBounds = rule.onNodeWithMonoText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val liveBounds = rule.onNodeWithMonoText(liveBadgeText).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val specBounds = rule.onNodeWithMonoText("1080p", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val progBounds = rule.onNodeWithMonoText("مباراة القمة الأوروبية").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val upNextBounds = rule.onNodeWithMonoText("الاستوديو التحليلي", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
         val subsBounds = rule.onNodeWithContentDescription(subsLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
         val audioBounds = rule.onNodeWithContentDescription(audioLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
         val moreBounds = rule.onNodeWithContentDescription(moreLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
 
-        assertTrue("Channel must stay physical left in Arabic RTL", chBounds.left < 200.dp)
-        assertTrue("Arabic LIVE badge must sit right of channel name", liveBounds.left > chBounds.right)
-        assertTrue("1080p badge must sit right of Arabic LIVE badge", specBounds.left > liveBounds.right)
-        assertTrue("Arabic programme must stay physical left", progBounds.left < 200.dp)
-        assertTrue("Up Next must stay physical right in Arabic RTL", upNextBounds.left > 500.dp)
+        assertTrue("Channel must start at the right in Arabic", chBounds.right > 760.dp)
+        assertTrue("Arabic LIVE badge must sit left of channel name", liveBounds.right < chBounds.left)
+        assertTrue("Quality badge must sit left of Arabic LIVE badge", specBounds.right < liveBounds.left)
+        assertTrue("Arabic programme must start at the right", progBounds.right > 760.dp)
+        assertTrue("Up Next must stand at the left in Arabic", upNextBounds.right < 460.dp)
         assertTrue("Action buttons must flow LTR in Arabic RTL", subsBounds.left < audioBounds.left && audioBounds.left < moreBounds.left)
         assertTrue("Red LIVE badge height must remain compact and balanced", (liveBounds.bottom - liveBounds.top) in 16.dp..30.dp)
     }
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabicRtl_vodTopHeaderAndEpisodesShelfStayStrictlyLtr() {
+    fun arabic_vodTopHeaderAndEpisodesShelfReadFromTheRight() {
         val episodes = listOf(
             HudEpisodeItem(1L, 1, 1, "الشتاء قادم", null, 0.5f, playing = true),
             HudEpisodeItem(2L, 1, 2, "طريق الملك", null, null, playing = false),
@@ -213,22 +212,22 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        val titleBounds = rule.onNodeWithText("4K", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val headerBounds = rule.onNodeWithText(episodesHeader).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val seasonBounds = rule.onNodeWithText(seasonLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val titleBounds = rule.onNodeWithMonoText("4K", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val headerBounds = rule.onNodeWithMonoText(episodesHeader).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val seasonBounds = rule.onNodeWithMonoText(seasonLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
         val ep1Badge = formatSeasonEpisodeBadge(1, 1).westernDigits()
         val ep2Badge = formatSeasonEpisodeBadge(1, 2).westernDigits()
-        val ep1Bounds = rule.onNodeWithText(ep1Badge, substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val ep2Bounds = rule.onNodeWithText(ep2Badge, substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val ep1Bounds = rule.onNodeWithMonoText(ep1Badge, substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val ep2Bounds = rule.onNodeWithMonoText(ep2Badge, substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
 
-        assertTrue("VOD top badges must stay physical left in Arabic RTL", titleBounds.left < 200.dp)
-        assertTrue("Episodes header must stay physical left of Season pill", headerBounds.left < seasonBounds.left)
-        assertTrue("Episode cards must flow Left to Right in Arabic RTL", ep1Bounds.left < ep2Bounds.left)
+        assertTrue("VOD top badges must stand at the right in Arabic", titleBounds.right > 760.dp)
+        assertTrue("Episodes header must stand right of the Season pill", headerBounds.left > seasonBounds.right)
+        assertTrue("Episode cards must run from the right in Arabic", ep1Bounds.left > ep2Bounds.left)
     }
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabicRtl_liveShelfOnNowInfoAndScheduleStayStrictlyLtr() {
+    fun arabic_liveShelfOnNowInfoAndScheduleReadFromTheRight() {
         val now = System.currentTimeMillis()
         lateinit var input: InputModeManager
         var onNowTab = ""
@@ -267,34 +266,34 @@ class PlayerHudLiveBottomAndLtrTest {
         rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
         rule.waitForIdle()
 
-        val tab1 = rule.onNodeWithText(onNowTab).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val tab2 = rule.onNodeWithText(infoTab).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val tab3 = rule.onNodeWithText(scheduleTab).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val ch1 = rule.onNodeWithText("MBC 1").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val ch2 = rule.onNodeWithText("MBC 2").assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("Tabs must flow On now -> Info -> Schedule LTR", tab1.left < tab2.left && tab2.left < tab3.left)
-        assertTrue("Channel cards must flow LTR", ch1.left < ch2.left)
+        val tab1 = rule.onNodeWithMonoText(onNowTab).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val tab2 = rule.onNodeWithMonoText(infoTab).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val tab3 = rule.onNodeWithMonoText(scheduleTab).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val ch1 = rule.onNodeWithMonoText("MBC 1").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val ch2 = rule.onNodeWithMonoText("MBC 2").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("Tabs must run On now, Info, Schedule from the right", tab1.left > tab2.left && tab2.left > tab3.left)
+        assertTrue("Channel cards must run from the right", ch1.left > ch2.left)
 
-        // Switch to Info tab: Current Left / Up Next Right.
+        // Switch to Info tab: the current programme at the right, Up Next at the left.
         rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
         rule.waitForIdle()
-        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
         rule.waitForIdle()
-        val nowBounds = rule.onNodeWithText("أخبار المساء").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val nextBounds = rule.onNodeWithText("تحليل المباريات").assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("Info current block must stay physical left of Up Next card", nowBounds.left < nextBounds.left)
+        val nowBounds = rule.onNodeWithMonoText("أخبار المساء").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val nextBounds = rule.onNodeWithMonoText("تحليل المباريات").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("Info current block must stand right of the Up Next card", nowBounds.left > nextBounds.left)
 
-        // Switch to Schedule tab: slots flow LTR.
-        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        // Switch to Schedule tab: slots run from the right.
+        rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
         rule.waitForIdle()
-        val slot1 = rule.onNodeWithText("نشرة الأخبار").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val slot2 = rule.onNodeWithText("البرنامج الرياضي").assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("Schedule cards must flow Left to Right", slot1.left < slot2.left)
+        val slot1 = rule.onNodeWithMonoText("نشرة الأخبار").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val slot2 = rule.onNodeWithMonoText("البرنامج الرياضي").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("Schedule cards must run from the right", slot1.left > slot2.left)
     }
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabicRtl_subtitlesAndAudioBarsStayStrictlyLtr() {
+    fun arabic_subtitlesBarReadsFromTheRight() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         val engine = FakeLtrHudEngine(
@@ -319,14 +318,14 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        val subsPill = rule.onNodeWithText(subsLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val stylePill = rule.onNodeWithText(styleLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("Subtitles bar pills must flow LTR in Arabic RTL", subsPill.left < stylePill.left)
+        val subsPill = rule.onNodeWithMonoText(subsLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val stylePill = rule.onNodeWithMonoText(styleLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("Subtitles bar pills must run from the right", subsPill.left > stylePill.left)
     }
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabicRtl_audioBarAndSidePanelsStayStrictlyLtr() {
+    fun arabic_audioBarReadsFromTheRight() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         val sleepTimer = SleepTimer(MutableStateFlow(true))
@@ -351,14 +350,14 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        val langPill = rule.onNodeWithText(audioLangLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val syncPill = rule.onNodeWithText(audioSyncLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("Audio bar pills must flow LTR in Arabic RTL", langPill.left < syncPill.left)
+        val langPill = rule.onNodeWithMonoText(audioLangLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val syncPill = rule.onNodeWithMonoText(audioSyncLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("Audio bar pills must run from the right", langPill.left > syncPill.left)
     }
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabicRtl_subtitleStyleAndMorePanelsStayEndAnchoredRightWithLabelLeftValueRight() {
+    fun arabic_subtitleStyleAndMorePanelsStandAtTheLeftWithTheLabelAtTheRight() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         val sleepTimer = SleepTimer(MutableStateFlow(true))
@@ -405,14 +404,14 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        val sizeBounds = rule.onNodeWithText(sizeLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val aspectBounds = rule.onNodeWithText(aspectLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val volLabelBounds = rule.onNodeWithText(volumeLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val volValueBounds = rule.onNodeWithText("100%", substring = true, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val sizeBounds = rule.onNodeWithMonoText(sizeLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val aspectBounds = rule.onNodeWithMonoText(aspectLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val volLabelBounds = rule.onNodeWithMonoText(volumeLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val volValueBounds = rule.onNodeWithMonoText("100%", substring = true, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
 
-        assertTrue("Subtitle style panel must stay physical right in Arabic RTL", sizeBounds.left > 450.dp)
-        assertTrue("More panel must stay physical right in Arabic RTL", aspectBounds.left > 450.dp)
-        assertTrue("More panel row must keep label left and value right", volLabelBounds.left < volValueBounds.left)
+        assertTrue("Subtitle style panel must stand at the left in Arabic", sizeBounds.right < 510.dp)
+        assertTrue("More panel must stand at the left in Arabic", aspectBounds.right < 510.dp)
+        assertTrue("More panel row must have its label right of its value", volLabelBounds.left > volValueBounds.left)
     }
 
     @Test

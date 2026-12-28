@@ -378,7 +378,6 @@ private fun LiveScrubBubble(
                 color = palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
                 modifier = Modifier.widthIn(max = 320.dp),
             )
         }
@@ -420,7 +419,6 @@ private fun LiveNextCap(text: String) {
         color = PlayerHudTheme.palette.inkSubtle,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        textDirection = TextDirection.Content,
         modifier = Modifier.widthIn(max = 280.dp),
     )
 }

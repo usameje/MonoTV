@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -22,7 +24,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -132,8 +133,8 @@ internal fun BoxScope.HudNextEpisodeOverlays(
                 focus = skipFocus,
                 onSkip = onSkip,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = spacing.tvSafeHorizontal, bottom = if (controlsVisible) SKIP_PILL_BOTTOM else spacing.tvSafeVertical)
+                    .align(AbsoluteAlignment.BottomRight) // above the end of the timeline, which never mirrors
+                    .absolutePadding(right = spacing.tvSafeHorizontal, bottom = if (controlsVisible) SKIP_PILL_BOTTOM else spacing.tvSafeVertical)
                     .onKeyEvent { e ->
                         if (!controlsVisible && e.type == KeyEventType.KeyDown && e.key != Key.Back && !isPlayerOkKey(e.key)) {
                             onShowControls()
@@ -167,7 +168,6 @@ internal fun BoxScope.HudBufferingOverlay(
                     style = MonoThemeTokens.typography.body,
                     color = VideoChrome.Ink.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center,
-                    textDirection = TextDirection.Content,
                     modifier = Modifier.fillMaxWidth(0.7f),
                 )
             }
@@ -184,7 +184,6 @@ internal fun BoxScope.HudBufferingOverlay(
                 style = MonoThemeTokens.typography.body,
                 color = VideoChrome.Ink.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center,
-                textDirection = TextDirection.Content,
                 modifier = Modifier.fillMaxWidth(0.7f),
             )
         }

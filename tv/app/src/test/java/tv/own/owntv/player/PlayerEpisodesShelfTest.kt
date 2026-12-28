@@ -7,7 +7,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -64,19 +63,19 @@ class PlayerEpisodesShelfTest {
         rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
         rule.waitForIdle()
 
-        rule.onNodeWithText("Season 1 Episode 1").assertIsFocused()
+        rule.onNodeWithMonoText("Season 1 Episode 1").assertIsFocused()
         repeat(10) {
             rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
             rule.waitForIdle()
         }
-        rule.onNodeWithText("Season 1 Episode 11").assertIsFocused()
+        rule.onNodeWithMonoText("Season 1 Episode 11").assertIsFocused()
 
         rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
         rule.waitForIdle()
-        rule.onNodeWithText("Season 1").assertIsFocused()
+        rule.onNodeWithMonoText("Season 1").assertIsFocused()
 
         rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
         rule.waitForIdle()
-        rule.onNodeWithText("Season 1 Episode 11").assertIsFocused()
+        rule.onNodeWithMonoText("Season 1 Episode 11").assertIsFocused()
     }
 }

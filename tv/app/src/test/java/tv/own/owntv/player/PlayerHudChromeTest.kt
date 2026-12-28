@@ -17,7 +17,6 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -147,8 +146,8 @@ class PlayerHudChromeTest {
                 }
             }
         }
-        rule.onNodeWithText("Winter Is Coming").assertIsDisplayed()
-        rule.onNodeWithText("Game of Thrones · Season 1 · Episode 1").assertIsDisplayed()
+        rule.onNodeWithMonoText("Winter Is Coming").assertIsDisplayed()
+        rule.onNodeWithMonoText("Game of Thrones · Season 1 · Episode 1").assertIsDisplayed()
     }
 
     @Test
@@ -196,11 +195,11 @@ class PlayerHudChromeTest {
                 }
             }
         }
-        rule.onNodeWithText("Winter Is Coming").assertIsDisplayed()
-        rule.onNodeWithText("The Kingsroad").assertIsDisplayed()
-        rule.onNodeWithText("Season 1").assertIsDisplayed()
-        rule.onNodeWithText("The North Remembers").assertDoesNotExist()
-        rule.onNodeWithText("Now playing").assertDoesNotExist()
+        rule.onNodeWithMonoText("Winter Is Coming").assertIsDisplayed()
+        rule.onNodeWithMonoText("The Kingsroad").assertIsDisplayed()
+        rule.onNodeWithMonoText("Season 1").assertIsDisplayed()
+        rule.onNodeWithMonoText("The North Remembers").assertDoesNotExist()
+        rule.onNodeWithMonoText("Now playing").assertDoesNotExist()
     }
 
     @Test
@@ -216,11 +215,11 @@ class PlayerHudChromeTest {
                 }
             }
         }
-        rule.onNodeWithText("Grilled").assertIsDisplayed()
-        rule.onNodeWithText("Breaking Bad · Season 2 · Episode 2").assertIsDisplayed()
-        rule.onNodeWithText("4K", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("HDR10", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("5.1", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("Grilled").assertIsDisplayed()
+        rule.onNodeWithMonoText("Breaking Bad · Season 2 · Episode 2").assertIsDisplayed()
+        rule.onNodeWithMonoText("4K", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("HDR10", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("5.1", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -238,7 +237,7 @@ class PlayerHudChromeTest {
                 }
             }
         }
-        rule.onNodeWithText("Klara and the Sun").assertIsDisplayed()
+        rule.onNodeWithMonoText("Klara and the Sun").assertIsDisplayed()
     }
 
     @Test
@@ -248,9 +247,9 @@ class PlayerHudChromeTest {
                 ChannelOsdCard(title = "sports hd", subtitle = "#7", logoUrl = null)
             }
         }
-        rule.onNodeWithText("SPO", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("sports").assertIsDisplayed()
-        rule.onNodeWithText("#7").assertIsDisplayed()
+        rule.onNodeWithMonoText("SPO", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("sports").assertIsDisplayed()
+        rule.onNodeWithMonoText("#7").assertIsDisplayed()
     }
 
     @Test
@@ -260,7 +259,7 @@ class PlayerHudChromeTest {
                 ChannelOsdCard(title = null, subtitle = null, logoUrl = null)
             }
         }
-        rule.onNodeWithText("?", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("?", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -270,8 +269,8 @@ class PlayerHudChromeTest {
                 ChannelNumberCard(digits = "108", error = "No channel")
             }
         }
-        rule.onNodeWithText("108", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("No channel").assertIsDisplayed()
+        rule.onNodeWithMonoText("108", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("No channel").assertIsDisplayed()
     }
 
     @Test
@@ -307,9 +306,9 @@ class PlayerHudChromeTest {
                 }
             }
         }
-        rule.onNodeWithText("Evening News").assertIsDisplayed()
-        rule.onNodeWithText("ITV 1 +1").assertIsDisplayed()
-        rule.onNodeWithText("UK: ITV 1 +1").assertDoesNotExist()
+        rule.onNodeWithMonoText("Evening News").assertIsDisplayed()
+        rule.onNodeWithMonoText("ITV 1 +1").assertIsDisplayed()
+        rule.onNodeWithMonoText("UK: ITV 1 +1").assertDoesNotExist()
     }
 
     @Test
@@ -334,14 +333,14 @@ class PlayerHudChromeTest {
                 }
             }
         }
-        rule.onNodeWithText("BBC 4 / CBEEBIES").assertIsDisplayed()
-        rule.onNodeWithText("Next: Planet Earth").assertIsDisplayed()
-        rule.onNodeWithText("LIVE NEXT", ignoreCase = true).assertDoesNotExist()
+        rule.onNodeWithMonoText("BBC 4 / CBEEBIES").assertIsDisplayed()
+        rule.onNodeWithMonoText("Next: Planet Earth").assertIsDisplayed()
+        rule.onNodeWithMonoText("LIVE NEXT", ignoreCase = true).assertDoesNotExist()
     }
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun vodActionRowAndShelfCue_stayPhysicallyLtrInArabicRtlAndNavigatePhysically() {
+    fun vodActionRow_staysLeftToRightInArabicWhileTheShelfCueFollowsTheLanguage() {
         val playFocus = FocusRequester()
         lateinit var input: InputModeManager
         var pauseLabel = ""
@@ -363,17 +362,19 @@ class PlayerHudChromeTest {
                         moreLabel = stringResource(R.string.common_nav_more)
                         episodesLabel = stringResource(R.string.content_episodes)
                         Column(Modifier.fillMaxWidth()) {
-                            VodActionRow(
-                                isPlaying = true,
-                                playFocus = playFocus,
-                                hasNextEpisode = true,
-                                onTogglePlay = {},
-                                onNextOrRestart = {},
-                                onSubtitles = {},
-                                onAudio = {},
-                                onMore = {},
-                                onOpenShelf = {},
-                            )
+                            PlayerLtr {
+                                VodActionRow(
+                                    isPlaying = true,
+                                    playFocus = playFocus,
+                                    hasNextEpisode = true,
+                                    onTogglePlay = {},
+                                    onNextOrRestart = {},
+                                    onSubtitles = {},
+                                    onAudio = {},
+                                    onMore = {},
+                                    onOpenShelf = {},
+                                )
+                            }
                             HudShelfAffordanceCue(isLive = false, onClick = {})
                         }
                     }
@@ -391,8 +392,8 @@ class PlayerHudChromeTest {
         val subsBounds = rule.onNodeWithContentDescription(subsLabel).getUnclippedBoundsInRoot()
         val audioBounds = rule.onNodeWithContentDescription(audioLabel).getUnclippedBoundsInRoot()
         val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
-        val captionBounds = rule.onNodeWithText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val cueBounds = rule.onNodeWithText(episodesLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val captionBounds = rule.onNodeWithMonoText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val cueBounds = rule.onNodeWithMonoText(episodesLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
 
         assertTrue("Play/Pause must be physical left of Next in RTL", pauseBounds.left < nextBounds.left)
         assertTrue("Next must be physical left of Subtitles in RTL", nextBounds.left < subsBounds.left)
@@ -401,14 +402,14 @@ class PlayerHudChromeTest {
         assertTrue("Focused caption must be anchored on physical right in RTL", captionBounds.left > moreBounds.right)
         assertTrue("Focused caption must sit near physical right edge", captionBounds.right > 700.dp)
         assertTrue("Play/Pause must sit near physical left edge", pauseBounds.left < 100.dp)
-        assertTrue("Episodes shelf cue must stay anchored on physical left in RTL", cueBounds.left < 200.dp)
+        assertTrue("Episodes shelf cue must stand at the right in Arabic", cueBounds.right > 760.dp)
 
         // D-pad Right moves physically left-to-right across the LTR action bar even in Arabic RTL.
         rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
         rule.onNodeWithContentDescription(nextLabel).assertIsFocused()
-        rule.onNodeWithText(nextLabel).assertIsDisplayed()
+        rule.onNodeWithMonoText(nextLabel).assertIsDisplayed()
 
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
@@ -436,7 +437,7 @@ class PlayerHudChromeTest {
 
     @Test
     @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun liveActionRowAndShelfCue_stayPhysicallyLtrInArabicRtl() {
+    fun liveActionRow_staysLeftToRightInArabicWhileTheShelfCueFollowsTheLanguage() {
         val playFocus = FocusRequester()
         lateinit var input: InputModeManager
         var pauseLabel = ""
@@ -460,22 +461,24 @@ class PlayerHudChromeTest {
                         moreLabel = stringResource(R.string.common_nav_more)
                         onNowLabel = stringResource(R.string.home_row_on_now)
                         Column(Modifier.fillMaxWidth()) {
-                            LiveActionRow(
-                                isPlaying = true,
-                                showPlayPause = true,
-                                playFocus = playFocus,
-                                behindLive = false,
-                                onTogglePlay = {},
-                                onGoToLive = null,
-                                onSubtitles = {},
-                                onAudio = {},
-                                onGuideOrArchive = {},
-                                archiveLabel = false,
-                                onRecordThis = {},
-                                recordingThis = false,
-                                onMore = {},
-                                onOpenShelf = {},
-                            )
+                            PlayerLtr {
+                                LiveActionRow(
+                                    isPlaying = true,
+                                    showPlayPause = true,
+                                    playFocus = playFocus,
+                                    behindLive = false,
+                                    onTogglePlay = {},
+                                    onGoToLive = null,
+                                    onSubtitles = {},
+                                    onAudio = {},
+                                    onGuideOrArchive = {},
+                                    archiveLabel = false,
+                                    onRecordThis = {},
+                                    recordingThis = false,
+                                    onMore = {},
+                                    onOpenShelf = {},
+                                )
+                            }
                             HudShelfAffordanceCue(isLive = true, onClick = {})
                         }
                     }
@@ -494,8 +497,8 @@ class PlayerHudChromeTest {
         val guideBounds = rule.onNodeWithContentDescription(guideLabel).getUnclippedBoundsInRoot()
         val recordBounds = rule.onNodeWithContentDescription(recordLabel).getUnclippedBoundsInRoot()
         val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
-        val captionBounds = rule.onNodeWithText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val cueBounds = rule.onNodeWithText(onNowLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val captionBounds = rule.onNodeWithMonoText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val cueBounds = rule.onNodeWithMonoText(onNowLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
 
         assertTrue(pauseBounds.left < subsBounds.left)
         assertTrue(subsBounds.left < audioBounds.left)
@@ -503,7 +506,7 @@ class PlayerHudChromeTest {
         assertTrue(guideBounds.left < recordBounds.left)
         assertTrue(recordBounds.left < moreBounds.left)
         assertTrue(captionBounds.left > moreBounds.right)
-        assertTrue("On now shelf cue must stay anchored on physical left in RTL", cueBounds.left < 200.dp)
+        assertTrue("On now shelf cue must stand at the right in Arabic", cueBounds.right > 760.dp)
 
         rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }

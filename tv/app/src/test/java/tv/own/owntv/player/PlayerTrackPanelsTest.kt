@@ -8,10 +8,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.core.app.ApplicationProvider
@@ -43,7 +41,7 @@ class PlayerTrackPanelsTest {
         val engine = FakeTrackEngine()
         showAudio(engine)
         press(Key.DirectionCenter)
-        rule.onNodeWithText("Commentary").assertIsDisplayed()
+        rule.onNodeWithMonoText("Commentary").assertIsDisplayed()
         assertFocusOn("Main sound")
         press(Key.DirectionDown)
         // The bar reads the tracks again while it is open: focus stays where it is.
@@ -55,7 +53,7 @@ class PlayerTrackPanelsTest {
         // The list closed and the bar has focus again, now naming the new track.
         assertFocusOn("Commentary")
         press(Key.DirectionCenter)
-        rule.onNodeWithText("Main sound").assertIsDisplayed()
+        rule.onNodeWithMonoText("Main sound").assertIsDisplayed()
     }
 
     @Test
@@ -64,7 +62,7 @@ class PlayerTrackPanelsTest {
         showSubtitles(engine)
         press(Key.DirectionRight)
         press(Key.DirectionCenter)
-        rule.onNodeWithText("Full captions").assertIsDisplayed()
+        rule.onNodeWithMonoText("Full captions").assertIsDisplayed()
         press(Key.DirectionDown)
         assertFocusOn("Full captions")
         press(Key.DirectionDown)
@@ -88,10 +86,10 @@ class PlayerTrackPanelsTest {
     fun openBars_followTheNextEpisodesTracks() {
         val engine = FakeTrackEngine()
         showAudio(engine)
-        rule.onNodeWithText("Main sound").assertIsDisplayed()
+        rule.onNodeWithMonoText("Main sound").assertIsDisplayed()
         engine.startNext(listOf(track(7, "Next episode sound", TrackLabelKind.AUDIO, selected = true)))
         rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithText("Next episode sound").assertIsDisplayed()
+        rule.onNodeWithMonoText("Next episode sound").assertIsDisplayed()
     }
 
     private fun showAudio(engine: FakeTrackEngine) = show {
@@ -124,7 +122,7 @@ class PlayerTrackPanelsTest {
     }
 
     private fun assertFocusOn(text: String) {
-        rule.onNode(isFocused().and(hasText(text).or(hasAnyDescendant(hasText(text))))).assertExists()
+        rule.onNode(isFocused().and(hasMonoText(text).or(hasAnyDescendant(hasMonoText(text))))).assertExists()
     }
 }
 

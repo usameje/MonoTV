@@ -12,7 +12,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -204,7 +203,7 @@ class PlayerHudThemeAndBadgesTest {
             }
         }
         rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(1f, 0f..1f))).assertIsDisplayed()
-        rule.onNodeWithText("LIVE").assertIsDisplayed()
+        rule.onNodeWithMonoText("LIVE").assertIsDisplayed()
     }
 
     @Test
@@ -226,13 +225,13 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        rule.onNodeWithText("beIN SPORTS 3").assertIsDisplayed()
-        rule.onNodeWithText("F: beIN SPORTS 3 RAW").assertDoesNotExist()
-        rule.onNodeWithText("LIVE", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("ON NOW", ignoreCase = true).assertDoesNotExist()
-        rule.onNodeWithText("1080p", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("HEVC", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("50 FPS", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("beIN SPORTS 3").assertIsDisplayed()
+        rule.onNodeWithMonoText("F: beIN SPORTS 3 RAW").assertDoesNotExist()
+        rule.onNodeWithMonoText("LIVE", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("ON NOW", ignoreCase = true).assertDoesNotExist()
+        rule.onNodeWithMonoText("1080p", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("HEVC", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("50 FPS", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -269,17 +268,17 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        val channelBounds = rule.onNodeWithText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val channelBounds = rule.onNodeWithMonoText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
         val barBounds = rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(1f, 0f..1f)))
             .assertIsDisplayed()
             .getUnclippedBoundsInRoot()
         assertTrue("Zap peek channel metadata must sit at bottom of frame", channelBounds.top > 300.dp)
         assertTrue("Zap peek progress bar must sit directly below metadata", barBounds.top >= channelBounds.bottom)
-        rule.onNodeWithText("LIVE", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("HEVC", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("LIVE", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("HEVC", substring = true).assertIsDisplayed()
         rule.onNodeWithContentDescription("Subtitles").assertDoesNotExist()
         rule.onNodeWithContentDescription("Audio").assertDoesNotExist()
-        rule.onNodeWithText("On now").assertDoesNotExist()
+        rule.onNodeWithMonoText("On now").assertDoesNotExist()
     }
 
     @Test
@@ -305,9 +304,9 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        rule.onNodeWithText("Audio languages").assertIsDisplayed()
-        rule.onNodeWithText("Audio sync").assertIsDisplayed()
-        rule.onNodeWithText("Volume").assertDoesNotExist()
+        rule.onNodeWithMonoText("Audio languages").assertIsDisplayed()
+        rule.onNodeWithMonoText("Audio sync").assertIsDisplayed()
+        rule.onNodeWithMonoText("Volume").assertDoesNotExist()
     }
 
     @Test
@@ -321,7 +320,7 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        rule.onNodeWithText("34:55", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("34:55", substring = true).assertIsDisplayed()
     }
 }
 

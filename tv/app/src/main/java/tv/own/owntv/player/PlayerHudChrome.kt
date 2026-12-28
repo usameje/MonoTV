@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -167,7 +166,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
                 matchLine = model.matchLine,
             )
         }
-        HudTimelineBlock(model, activeEpg)
+        PlayerLtr { HudTimelineBlock(model, activeEpg) }
         // Keep the action row + shelf cue layout space reserved during active VOD scrubbing so
         // the timeline stays at the exact same vertical height (clear of burned-in subtitles).
         Column(
@@ -177,7 +176,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
                 .then(if (model.scrubbingVod) Modifier.clearAndSetSemantics {} else Modifier),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            HudActionRowBlock(model)
+            PlayerLtr { HudActionRowBlock(model) }
             if (hasShelf && model.onOpenShelf != null) {
                 HudShelfAffordanceCue(
                     isLive = model.isLive,
@@ -410,7 +409,6 @@ internal fun SkipPill(
             style = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold),
             color = ink,
             maxLines = 1,
-            textDirection = TextDirection.Content,
         )
     }
 }

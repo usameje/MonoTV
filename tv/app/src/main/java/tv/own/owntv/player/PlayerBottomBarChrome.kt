@@ -161,7 +161,6 @@ internal fun BottomBarSelectorPill(
                 color = titleInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
             )
             MonoText(
                 text = value,
@@ -171,7 +170,6 @@ internal fun BottomBarSelectorPill(
                 color = valueInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textDirection = TextDirection.Content,
             )
         }
     }
@@ -215,7 +213,6 @@ internal fun UpwardTrackPopover(
             style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.SemiBold),
             color = palette.inkMuted,
             maxLines = 1,
-            textDirection = TextDirection.Content,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
         )
         Column(
@@ -257,7 +254,6 @@ internal fun PopoverOptionRow(
             color = ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
             modifier = Modifier.weight(1f),
         )
         if (checked) {

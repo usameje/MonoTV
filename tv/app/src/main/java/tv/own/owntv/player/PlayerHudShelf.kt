@@ -132,7 +132,6 @@ internal fun HudShelfAffordanceCue(
                 style = MonoThemeTokens.typography.meta.copy(fontWeight = FontWeight.Medium),
                 color = palette.inkMuted,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
             )
         }
     }
@@ -289,7 +288,6 @@ private fun VodEpisodesExpandedShelf(
                 style = MonoThemeTokens.typography.title,
                 color = palette.ink,
                 maxLines = 1,
-                textDirection = TextDirection.Content,
             )
             if (hasSeasonSwitcher) {
                 SeasonSwitcherPill(
@@ -377,7 +375,6 @@ private fun SeasonSwitcherPill(
             ),
             color = ink,
             maxLines = 1,
-            textDirection = TextDirection.Content,
         )
         OwnTVIcon(
             if (expanded) OwnTVIcon.CHEVRON_UP else OwnTVIcon.CHEVRON_DOWN,
@@ -450,7 +447,6 @@ private fun EpisodeShelfCard(
             color = if (focused || item.playing) palette.ink else palette.inkSubtle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textDirection = TextDirection.Content,
         )
         MonoText(
             text = epBadge,

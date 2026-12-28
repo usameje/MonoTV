@@ -11,7 +11,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -141,13 +140,13 @@ class PlayerLiveEpgShelfTest {
         rule.waitForIdle()
 
         // Default On now tab renders all 3 tab pills and cleaned channel names + EPG titles.
-        rule.onNodeWithText("On now").assertIsDisplayed()
-        rule.onNodeWithText("Info").assertIsDisplayed()
-        rule.onNodeWithText("Schedule").assertIsDisplayed()
-        rule.onNodeWithText("ITV 1 +1").assertIsDisplayed()
-        rule.onNodeWithText("The Royal Variety Performance 2026").assertIsDisplayed()
-        rule.onNodeWithText("BBC 4 / CBEEBIES").assertIsDisplayed()
-        rule.onNodeWithText("This is BBC Four").assertIsDisplayed()
+        rule.onNodeWithMonoText("On now").assertIsDisplayed()
+        rule.onNodeWithMonoText("Info").assertIsDisplayed()
+        rule.onNodeWithMonoText("Schedule").assertIsDisplayed()
+        rule.onNodeWithMonoText("ITV 1 +1").assertIsDisplayed()
+        rule.onNodeWithMonoText("The Royal Variety Performance 2026").assertIsDisplayed()
+        rule.onNodeWithMonoText("BBC 4 / CBEEBIES").assertIsDisplayed()
+        rule.onNodeWithMonoText("This is BBC Four").assertIsDisplayed()
 
         // Press Up from On now card -> focuses On now tab pill; Right -> switches to Info tab.
         rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
@@ -155,17 +154,17 @@ class PlayerLiveEpgShelfTest {
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
 
-        rule.onNodeWithText("An evening of comedy, music and theatre from the Royal Albert Hall.").assertIsDisplayed()
-        rule.onNodeWithText("ITV News at Ten").assertIsDisplayed()
-        rule.onNodeWithText("National and international news.").assertIsDisplayed()
+        rule.onNodeWithMonoText("An evening of comedy, music and theatre from the Royal Albert Hall.").assertIsDisplayed()
+        rule.onNodeWithMonoText("ITV News at Ten").assertIsDisplayed()
+        rule.onNodeWithMonoText("National and international news.").assertIsDisplayed()
 
         // Right again -> switches to Schedule tab with catch-up, live, and upcoming slots.
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
 
-        rule.onNodeWithText("Coronation Street").assertIsDisplayed()
-        rule.onNodeWithText("Catch-up").assertIsDisplayed()
-        rule.onNodeWithText("Coronation Street").performClick()
+        rule.onNodeWithMonoText("Coronation Street").assertIsDisplayed()
+        rule.onNodeWithMonoText("Catch-up").assertIsDisplayed()
+        rule.onNodeWithMonoText("Coronation Street").performClick()
         rule.waitForIdle()
         assertEquals(101L, pickedCatchupId)
         assertTrue(closed)
@@ -196,7 +195,7 @@ class PlayerLiveEpgShelfTest {
         rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
         rule.waitForIdle()
 
-        rule.onNodeWithText("No guide.").assertIsDisplayed()
+        rule.onNodeWithMonoText("No guide.").assertIsDisplayed()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
         rule.waitForIdle()
         assertTrue(closed)
@@ -279,12 +278,12 @@ class PlayerLiveEpgShelfTest {
         rule.runOnIdle { assertTrue(input.requestInputMode(InputMode.Keyboard)) }
         rule.waitForIdle()
 
-        rule.onNodeWithText("Channel 1").assertIsFocused()
+        rule.onNodeWithMonoText("Channel 1").assertIsFocused()
         repeat(5) {
             rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
             rule.waitForIdle()
         }
-        rule.onNodeWithText("Channel 6").assertIsFocused()
+        rule.onNodeWithMonoText("Channel 6").assertIsFocused()
 
         rule.runOnIdle {
             channels = channels.mapIndexed { idx, item ->
@@ -297,7 +296,7 @@ class PlayerLiveEpgShelfTest {
         rule.waitForIdle()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
         rule.waitForIdle()
-        rule.onNodeWithText("Channel 6").assertIsFocused()
+        rule.onNodeWithMonoText("Channel 6").assertIsFocused()
     }
 
     @Test
@@ -361,12 +360,12 @@ class PlayerLiveEpgShelfTest {
         rule.waitForIdle()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
         rule.waitForIdle()
-        rule.onNodeWithText("Show 0").assertIsFocused()
+        rule.onNodeWithMonoText("Show 0").assertIsFocused()
         repeat(5) {
             rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
             rule.waitForIdle()
         }
-        rule.onNodeWithText("Show 5").assertIsFocused()
+        rule.onNodeWithMonoText("Show 5").assertIsFocused()
 
         rule.runOnIdle { schedule = schedule.map { it.copy(description = "updated") } }
         rule.waitForIdle()
@@ -375,7 +374,7 @@ class PlayerLiveEpgShelfTest {
         rule.waitForIdle()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
         rule.waitForIdle()
-        rule.onNodeWithText("Show 5").assertIsFocused()
+        rule.onNodeWithMonoText("Show 5").assertIsFocused()
     }
 
     @Test
@@ -436,7 +435,7 @@ class PlayerLiveEpgShelfTest {
         rule.waitForIdle()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
-        rule.onNodeWithText("New Show").assertIsDisplayed()
+        rule.onNodeWithMonoText("New Show").assertIsDisplayed()
     }
 
     @Test
@@ -507,7 +506,7 @@ class PlayerLiveEpgShelfTest {
             rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
             rule.waitForIdle()
         }
-        rule.onNodeWithText("Old 5").assertIsFocused()
+        rule.onNodeWithMonoText("Old 5").assertIsFocused()
 
         rule.onRoot().performKeyInput { pressKey(Key.DirectionUp) }
         rule.waitForIdle()
@@ -516,6 +515,6 @@ class PlayerLiveEpgShelfTest {
 
         rule.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
         rule.waitForIdle()
-        rule.onNodeWithText("New 0").assertIsFocused()
+        rule.onNodeWithMonoText("New 0").assertIsFocused()
     }
 }
