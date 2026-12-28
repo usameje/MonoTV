@@ -20,7 +20,7 @@ private val NOTHING = HeroContent(title = "", backdrop = null)
 
 /** How much of the page's colour lies over the picture: behind the keyboard and its words, behind the results, and once more behind the tabs. */
 internal object SearchVeil {
-    const val KEYBOARD = 0.88f
+    const val KEYBOARD = 0.96f
     const val RESULTS = 0.66f
     const val TABS = 0.5f
 }
