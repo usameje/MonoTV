@@ -131,7 +131,8 @@ internal fun <T> LostRows(state: CardRowsState, rows: List<LibraryRow<T>>?, movi
 
 /**
  * The rows of a page of cards, for [height]: the focused one stands at the top with its title, the next one looks in.
- * Up from the first row calls [onUp], or leaves the page's way free without one; [toStart] is what stands before the rows and takes the focus from a first card.
+ * Up from the first row calls [onUp]; without one the focus search finds the way. [toStart] is what stands before the
+ * rows and takes the focus from a first card.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
