@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -49,10 +50,6 @@ fun MoveOrderOverlay(
     /** Where the row at a place can be carried to; everywhere by default. */
     reach: (Int) -> IntRange = { itemNames.indices },
 ) {
-    val settingsVm: SettingsViewModel = koinViewModel()
-    val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
-    val chNavUpSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
-    val chNavDownSkip by settingsVm.chNavDownSkip.collectAsStateWithLifecycle()
     // The carried item's place in itemNames.
     var place by remember { mutableIntStateOf(activeIndex.coerceIn(0, itemNames.lastIndex.coerceAtLeast(0))) }
     var focusTick by remember { mutableIntStateOf(0) }
@@ -61,10 +58,7 @@ fun MoveOrderOverlay(
     // Brings the row on screen (a page jump can land far off it), then focuses it.
     LaunchedEffect(focusTick) {
         withFrameNanos { }
-        val info = listState.layoutInfo
-        val row = info.visibleItemsInfo.firstOrNull { it.index == place }
-        val fullyVisible = row != null && row.offset >= info.viewportStartOffset && row.offset + row.size <= info.viewportEndOffset
-        if (!fullyVisible) listState.scrollToItem((place - ROWS_ABOVE).coerceAtLeast(0))
+        if (!listState.showsWhole(place)) listState.scrollToItem((place - ROWS_ABOVE).coerceAtLeast(0))
         withFrameNanos { }
         runCatching { rowFocus.requestFocus() }
     }
@@ -84,24 +78,7 @@ fun MoveOrderOverlay(
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f, fill = false)
-                .chNavPaging(
-                    enabled = chNavEnabled,
-                    upSkip = chNavUpSkip,
-                    downSkip = chNavDownSkip,
-                    isFocused = { true },
-                    lastIndex = { itemNames.lastIndex },
-                    currentTargetIndex = { place },
-                    onJumpToIndex = ::carryTo,
-                )
-                .onPreviewKeyEvent { e ->
-                    val step = when (e.key) {
-                        Key.DirectionUp -> -1
-                        Key.DirectionDown -> 1
-                        else -> return@onPreviewKeyEvent false
-                    }
-                    if (e.type == KeyEventType.KeyDown) carryTo(place + step)
-                    true
-                },
+                .carryKeys(lastIndex = { itemNames.lastIndex }, place = { place }, carryTo = ::carryTo),
             verticalArrangement = Arrangement.spacedBy(MonoSidePanelDefaults.RowGap),
         ) {
             itemsIndexed(itemNames) { index, name ->
@@ -115,6 +92,38 @@ fun MoveOrderOverlay(
                 )
             }
         }
+    }
+}
+
+private fun LazyListState.showsWhole(index: Int): Boolean {
+    val info = layoutInfo
+    val row = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return false
+    return row.offset >= info.viewportStartOffset && row.offset + row.size <= info.viewportEndOffset
+}
+
+/** ▲ ▼ go one place, the paging keys as many as the settings say. */
+@Composable
+private fun Modifier.carryKeys(lastIndex: () -> Int, place: () -> Int, carryTo: (Int) -> Unit): Modifier {
+    val settingsVm: SettingsViewModel = koinViewModel()
+    val enabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
+    val upSkip by settingsVm.chNavUpSkip.collectAsStateWithLifecycle()
+    val downSkip by settingsVm.chNavDownSkip.collectAsStateWithLifecycle()
+    return chNavPaging(
+        enabled = enabled,
+        upSkip = upSkip,
+        downSkip = downSkip,
+        isFocused = { true },
+        lastIndex = lastIndex,
+        currentTargetIndex = place,
+        onJumpToIndex = carryTo,
+    ).onPreviewKeyEvent { e ->
+        val step = when (e.key) {
+            Key.DirectionUp -> -1
+            Key.DirectionDown -> 1
+            else -> return@onPreviewKeyEvent false
+        }
+        if (e.type == KeyEventType.KeyDown) carryTo(place() + step)
+        true
     }
 }
 

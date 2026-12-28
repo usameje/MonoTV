@@ -166,11 +166,17 @@ class SettingsViewModel(
 
     fun syncPendingEpg() {
         val src = pendingEpgSource ?: return
-        viewModelScope.launch { runSemiAutoEpgSync(src, epgRepository, epgSourceStore) { _epgSync.value = it } }
+        val run = Any().also { watchedGuideRun = it }
+        viewModelScope.launch {
+            runSemiAutoEpgSync(src, epgRepository, epgSourceStore) { if (watchedGuideRun === run) _epgSync.value = it }
+        }
     }
 
-    /** Skip (from the prompt) or acknowledge (after Done) — either way, close the EPG flow. */
-    fun dismissPendingEpg() { pendingEpgSource = null; _epgSync.value = EpgSyncUi.Hidden }
+    /** The guide sync the window shows; one sent to the background goes on without it. */
+    private var watchedGuideRun: Any? = null
+
+    /** Skip (from the prompt), acknowledge (after Done) or leave a running sync alone: closes the EPG flow. */
+    fun dismissPendingEpg() { pendingEpgSource = null; watchedGuideRun = null; _epgSync.value = EpgSyncUi.Hidden }
 
     /** Clear the active profile's watch history (the "recently watched" / continue rows).
      *  [type] null = everything; otherwise just LIVE / MOVIE / SERIES. */

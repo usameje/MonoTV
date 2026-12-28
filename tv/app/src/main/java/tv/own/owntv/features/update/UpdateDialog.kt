@@ -69,7 +69,8 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
         state = state,
         currentVersion = manager.currentVersion,
         onRetry = { manager.retry(manager::downloadInBackground) },
-        onInstall = { onDismiss(); manager.openInstaller() },
+        // The window stays when the installer does not open, and says so.
+        onInstall = { manager.openInstaller(); if (manager.state.value is UpdateManager.State.Ready) onDismiss() },
         onDismiss = onDismiss,
     )
 }

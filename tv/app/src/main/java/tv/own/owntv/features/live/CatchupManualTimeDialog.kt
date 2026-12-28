@@ -36,14 +36,8 @@ internal fun CatchupManualTimeDialog(
     val zone = remember { TimeZone.getDefault() }
     val formatDay = rememberBestDateFormatter("EEEEdMMMM")
     var point by remember {
-        mutableStateOf(
-            CatchupJumps.clampToArchive(
-                CatchupJumps.pointAt(CatchupJumps.instantFor(3600, nowMs), nowMs, zone),
-                nowMs,
-                zone,
-                windowSec,
-            ),
-        )
+        val hourAgo = CatchupJumps.pointAt(CatchupJumps.instantFor(3600, nowMs), nowMs, zone)
+        mutableStateOf(CatchupJumps.clampToArchive(hourAgo, nowMs, zone, windowSec))
     }
     val maxDaysAgo = remember(windowSec) { CatchupJumps.selectableDays(windowSec) - 1 }
 

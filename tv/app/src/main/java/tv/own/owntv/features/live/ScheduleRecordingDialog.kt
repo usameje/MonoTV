@@ -38,15 +38,9 @@ internal fun ScheduleRecordingDialog(
 ) {
     val nowMs = remember { System.currentTimeMillis() }
     val formatDay = rememberBestDateFormatter("EEEEdMMMM")
-    val firstStart = remember {
-        Calendar.getInstance().apply { timeInMillis = nowMs; add(Calendar.MINUTE, 5 - get(Calendar.MINUTE) % 5) }
-    }
-    var day by remember {
-        mutableIntStateOf(
-            if (firstStart.get(Calendar.DAY_OF_YEAR) == Calendar.getInstance().apply { timeInMillis = nowMs }.get(Calendar.DAY_OF_YEAR)) 0 else 1,
-        )
-    }
-    var startMin by remember { mutableIntStateOf(firstStart.get(Calendar.HOUR_OF_DAY) * 60 + firstStart.get(Calendar.MINUTE)) }
+    val firstStart = remember { nextFiveMinutes(nowMs) }
+    var day by remember { mutableIntStateOf(if (firstStart < instantOf(nowMs, 1, 0)) 0 else 1) }
+    var startMin by remember { mutableIntStateOf(minuteOfDay(firstStart)) }
     var endMin by remember { mutableIntStateOf((startMin + DEFAULT_LENGTH_MIN) % MINUTES_PER_DAY) }
     val startMs = instantOf(nowMs, day, startMin)
     val stopMs = instantOf(nowMs, day, endMin)
@@ -85,13 +79,7 @@ internal fun ScheduleRecordingDialog(
             value = clockText(endMin),
             onStep = { step, repeats -> endMin = steppedMinute(endMin, step, repeats) },
         )
-        val length = durationText(lengthMinutes(startMin, endMin).toLong())
-        when {
-            window == null -> MonoPanelNote(stringResource(R.string.recording_schedule_past), error = true)
-            clashes.isNotEmpty() -> MonoPanelNote(stringResource(R.string.recording_clash_with, clashes.first().title), error = true)
-            endMin <= startMin -> MonoPanelNote(stringResource(R.string.window_schedule_next_day, length))
-            else -> MonoPanelNote(stringResource(R.string.window_schedule_length, length))
-        }
+        ScheduleNote(past = window == null, clashes.firstOrNull(), startMin, endMin)
         MonoWindowButtons(
             listOf(
                 MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
@@ -104,6 +92,24 @@ internal fun ScheduleRecordingDialog(
         )
     }
 }
+
+/** What will happen with these times, or what is wrong with them. */
+@Composable
+private fun ScheduleNote(past: Boolean, clash: RecordingEntity?, startMin: Int, endMin: Int) {
+    val length = durationText(lengthMinutes(startMin, endMin).toLong())
+    when {
+        past -> MonoPanelNote(stringResource(R.string.recording_schedule_past), error = true)
+        clash != null -> MonoPanelNote(stringResource(R.string.recording_clash_with, clash.title), error = true)
+        endMin <= startMin -> MonoPanelNote(stringResource(R.string.window_schedule_next_day, length))
+        else -> MonoPanelNote(stringResource(R.string.window_schedule_length, length))
+    }
+}
+
+private fun nextFiveMinutes(nowMs: Long): Long = Calendar.getInstance()
+    .apply { timeInMillis = nowMs; add(Calendar.MINUTE, 5 - get(Calendar.MINUTE) % 5) }.timeInMillis
+
+private fun minuteOfDay(ms: Long): Int = Calendar.getInstance()
+    .apply { timeInMillis = ms }.let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
 
 private fun clockText(minuteOfDay: Int): String = twoDigits(minuteOfDay / 60) + ":" + twoDigits(minuteOfDay % 60)
 

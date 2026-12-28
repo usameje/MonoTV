@@ -251,7 +251,12 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                     val close = { showAdd = false; vm.resetImport() }
                     // The guide's own question comes first: ask → sync (with a live count, like the import) → done.
                     if (epgSync !is EpgSyncUi.Hidden) {
-                        EpgSyncDialog(state = epgSync, onSync = vm::syncPendingEpg, onDismiss = vm::dismissPendingEpg)
+                        EpgSyncDialog(
+                            state = epgSync,
+                            onSync = vm::syncPendingEpg,
+                            onDismiss = vm::dismissPendingEpg,
+                            onBackground = { vm.dismissPendingEpg(); close() },
+                        )
                     } else {
                         SourceReadyWindow(
                             title = stringResource(R.string.window_source_ready),
