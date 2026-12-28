@@ -437,10 +437,8 @@
     <string name="sports_goal_toast">Гол команды, за которой вы следите</string>
     <string name="sports_switch">Переключить</string>
     <string name="sports_other_channels">Другие каналы</string>
-    <string name="sports_other_channels_count">Другие каналы · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Другие каналы с этим матчем</string>
     <string name="sports_playing_now">Сейчас играет</string>
-    <string name="sports_switch_channel">Переключить канал</string>
     <string name="sports_tab_fixtures">Календарь</string>
     <string name="sports_tab_games">Матчи</string>
     <string name="sports_tab_results">Результаты</string>

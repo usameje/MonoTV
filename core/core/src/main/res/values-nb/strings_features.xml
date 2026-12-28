@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">Mål for et lag du følger</string>
     <string name="sports_switch">Bytt</string>
     <string name="sports_other_channels">Andre kanaler</string>
-    <string name="sports_other_channels_count">Andre kanaler · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Andre kanaler for denne kampen</string>
     <string name="sports_playing_now">Spilles nå</string>
-    <string name="sports_switch_channel">Bytt kanal</string>
     <string name="sports_tab_fixtures">Terminliste</string>
     <string name="sports_tab_games">Kamper</string>
     <string name="sports_tab_results">Resultater</string>

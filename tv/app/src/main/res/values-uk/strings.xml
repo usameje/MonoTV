@@ -20,12 +20,8 @@
     <string name="about_justwatch_credit">Дані про доступність у стримінгу надає JustWatch.</string>
     <string name="player_audio_and_subtitles">Аудіо та субтитри</string>
     <string name="player_up_next_label">Далі</string>
-    <string name="player_more_picture_sound">Зображення та звук</string>
-    <string name="player_more_playback">Режими відтворення</string>
-    <string name="player_more_diagnostics">Діагностика</string>
     <string name="player_season_premiere">Прем\'єра %1$d сезону</string>
     <string name="player_next_episode_countdown">Наступна серія (%1$dс)</string>
-    <string name="player_return_to_video">Повернутися до відео</string>
     <string name="player_live_radio">РАДІО НАЖИВО</string>
     <string name="player_video_decode_paused">Декодування відео призупинено</string>
     <string name="player_audio_only_mode">Режим лише аудіо</string>
@@ -40,9 +36,9 @@
     <string name="player_subtitle_position_bottom">Знизу</string>
     <string name="player_play">Відтворити</string>
     <string name="player_pause">Пауза</string>
-    <string name="player_languages_count">Мови (%1$d)</string>
     <string name="player_audio_languages">Мови аудіо</string>
     <string name="player_audio_sync">Синхронізація звуку</string>
+    <string name="player_sync">Синхронізація</string>
     <string name="player_now_playing_tag">Зараз грає</string>
     <string name="player_next_up_inline">Далі: %1$s</string>
     <string name="player_subtitle_preview_sample">Приклад тексту субтитрів</string>

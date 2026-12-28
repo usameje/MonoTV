@@ -318,7 +318,6 @@
     <string name="content_key_menu">مێنوو</string>
     <string name="content_key_enter">چوونەژوورەوە</string>
     <string name="content_key_select">هەڵبژاردن</string>
-    <string name="content_history_overlay_hint">ئەو کەناڵانەی دواتر سەیرت کردوون، نوێترین یەکەم</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> سەیرکرا</string>
     <string name="content_menu_group_show">پیشاندان</string>
     <string name="content_epg_show_empty">کەناڵەکانی بێ ڕێنما</string>

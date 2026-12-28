@@ -9,7 +9,7 @@ import org.junit.Test
 class PipPolicyTest {
 
     private val ready = PipConditions(
-        optionOn = true, supported = true, playerShown = true, multiview = false, audioOnly = false, playing = true,
+        optionOn = true, supported = true, playerShown = true, audioOnly = false, playing = true,
     )
 
     // --- eligible ---
@@ -32,11 +32,6 @@ class PipPolicyTest {
     @Test
     fun noPlayerOnScreen_doesNotOffer() {
         assertFalse(PipPolicy.eligible(ready.copy(playerShown = false)))
-    }
-
-    @Test
-    fun multiview_doesNotOffer() {
-        assertFalse(PipPolicy.eligible(ready.copy(multiview = true)))
     }
 
     @Test
@@ -102,7 +97,7 @@ class PipPolicyTest {
     }
 
     @Test
-    fun aMiniPlayerOffset_isKept() {
+    fun anOffsetPlayer_isKept() {
         assertEquals(PipBounds(1400, 760, 1880, 1030), PipPolicy.sourceRect(PipBounds(1400, 760, 1880, 1030), PipAspect(16, 9)))
     }
 

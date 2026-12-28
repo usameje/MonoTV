@@ -75,8 +75,6 @@ private val LIVE_RED = Color(0xFFEF4444)
 internal fun AudioPlayerHud(
     player: PlaybackEngine,
     onMinimize: () -> Unit,
-    onClose: () -> Unit,
-    onReturnToVideo: (() -> Unit)? = null,
 ) {
     val meta by player.currentMeta.collectAsStateWithLifecycle()
     val nav by player.nav.collectAsStateWithLifecycle()
@@ -98,10 +96,10 @@ internal fun AudioPlayerHud(
     val streamInfo by produceState(emptyList<StreamInfoRow>(), file, playing) { value = player.streamInfo() }
     val audioSpec = streamInfo.firstNotNullOfOrNull { it.value as? StreamInfoValue.Audio }
 
-    var dialog by remember { mutableStateOf(HudDialog.NONE) }
+    var dialog by remember { mutableStateOf(AudioDialog.NONE) }
     val playFocus = remember { FocusRequester() }
     LaunchedEffect(dialog) {
-        if (dialog == HudDialog.NONE) runCatching { playFocus.requestFocus() }
+        if (dialog == AudioDialog.NONE) runCatching { playFocus.requestFocus() }
     }
 
     val colors = MonoThemeTokens.colors
@@ -186,10 +184,9 @@ internal fun AudioPlayerHud(
                 onPrev = { player.previous() },
                 onTogglePlay = { player.togglePlayPause() },
                 onNext = { player.next() },
-                onReturnToVideo = onReturnToVideo,
                 onMinimize = onMinimize,
-                onSleepTimer = { dialog = HudDialog.SLEEP_TIMER },
-                onMore = { dialog = HudDialog.MORE },
+                onSleepTimer = { dialog = AudioDialog.SLEEP_TIMER },
+                onMore = { dialog = AudioDialog.MORE },
             )
         }
     }
@@ -201,8 +198,7 @@ internal fun AudioPlayerHud(
         speed = speed,
         volume = volume,
         onSwitchDialog = { dialog = it },
-        onClose = onClose,
-        onDismiss = { dialog = HudDialog.NONE },
+        onDismiss = { dialog = AudioDialog.NONE },
     )
 }
 
@@ -298,7 +294,6 @@ private fun EditorialAudioTransportRow(
     onPrev: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
-    onReturnToVideo: (() -> Unit)?,
     onMinimize: () -> Unit,
     onSleepTimer: () -> Unit,
     onMore: () -> Unit,
@@ -317,13 +312,6 @@ private fun EditorialAudioTransportRow(
             )
             if (canNext) HudIconAction(icon = OwnTVIcon.SKIP_NEXT, onClick = onNext)
             Spacer(Modifier.width(8.dp))
-            if (onReturnToVideo != null) {
-                HudTextAction(
-                    label = stringResource(R.string.player_return_to_video),
-                    icon = OwnTVIcon.VIDEO,
-                    onClick = onReturnToVideo,
-                )
-            }
             HudTextAction(
                 label = stringResource(R.string.audio_minimize),
                 icon = OwnTVIcon.PIP,
@@ -346,47 +334,20 @@ private fun EditorialAudioTransportRow(
 
 @Composable
 private fun AudioStagePanels(
-    dialog: HudDialog,
+    dialog: AudioDialog,
     player: PlaybackEngine,
     sleepTimer: SleepTimer,
     speed: Double,
     volume: Int,
-    onSwitchDialog: (HudDialog) -> Unit,
-    onClose: () -> Unit,
+    onSwitchDialog: (AudioDialog) -> Unit,
     onDismiss: () -> Unit,
 ) {
     when (dialog) {
-        HudDialog.SLEEP_TIMER -> MonoSleepTimerPanel(sleepTimer, null, onBack = onDismiss)
-        HudDialog.SPEED -> MonoSpeedPanel(speed, { player.setSpeed(it); onDismiss() }, onBack = onDismiss)
-        HudDialog.VOLUME -> MonoVolumePanel(player, onBack = onDismiss)
-        HudDialog.MORE -> PlayerMorePanel(
-            MorePanelArgs(
-                player = player,
-                zoomMode = ZoomMode.FIT,
-                speed = speed,
-                volume = volume,
-                hasSources = false,
-                backendToggleLabel = null,
-                backendToggleActive = false,
-                infoOn = false,
-                favorite = false,
-                recordingThis = false,
-                otherChannelsCount = 0,
-                onToggleBackend = null,
-                onOpenDialog = onSwitchDialog,
-                onPip = null,
-                onAudioMode = null,
-                onMultiview = null,
-                onRecordThis = null,
-                onToggleFavorite = null,
-                onPreviousChannel = null,
-                onOtherChannels = null,
-                onToggleInfo = onClose,
-                onReport = {},
-                onDismiss = onDismiss,
-            ),
-        )
-        else -> Unit
+        AudioDialog.SLEEP_TIMER -> MonoSleepTimerPanel(sleepTimer, onBack = onDismiss)
+        AudioDialog.SPEED -> MonoSpeedPanel(speed, { player.setSpeed(it); onDismiss() }, onBack = onDismiss)
+        AudioDialog.VOLUME -> MonoVolumePanel(player, onBack = onDismiss)
+        AudioDialog.MORE -> AudioMorePanel(speed, volume, onOpen = onSwitchDialog, onBack = onDismiss)
+        AudioDialog.NONE -> Unit
     }
 }
 

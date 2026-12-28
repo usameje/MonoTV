@@ -29,7 +29,6 @@ internal class ShellPlayback(
     val openFullscreen: (MainSection) -> Unit,
     val expandPlayer: () -> Unit,
     val exitPlayer: () -> Unit,
-    val dockPlayer: () -> Unit,
     val toAudioMode: () -> Unit,
     /** Resume the most recent item, as the top bar's Continue pill does. */
     val continueLastWatched: () -> Unit,
@@ -54,10 +53,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     val playbackSession = koinInject<tv.own.owntv.player.PlaybackSession>()
     val subtitleController = koinInject<tv.own.owntv.core.subtitles.SubtitleController>()
     var restoreFocus by state::restoreFocus
-    var multiview by state::multiview
-    var multiviewPickFor by state::multiviewPickFor
-    var showChannelList by state::showChannelList
-    var showHistoryList by state::showHistoryList
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val playingMovie by movieVm.playingMovie.collectAsStateWithLifecycle()
@@ -71,12 +66,9 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     }
     // Publish the active engine to the system (audio focus + MediaSession), and detach when the player
     // is closed — an inactive session must not keep answering the TV's transport keys or the Assistant.
-    // During Multiview that is the tile with the sound; the preview engine it used to stay on is stopped.
-    val multiviewAudibleEngine = multiview?.let { it.pool.peek(it.audible) }
-    LaunchedEffect(liveOnExo, playerMode, multiviewAudibleEngine) {
+    LaunchedEffect(liveOnExo, playerMode) {
         playbackSession.attach(
             when {
-                multiview != null -> multiviewAudibleEngine
                 playerMode == PlayerMode.NONE -> null
                 liveOnExo -> liveVm.previewEngine
                 else -> player
@@ -86,7 +78,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
     // Tell core which playlist is on screen, so its background catalogue drain steps aside while the
     // user is watching. Core cannot work this out alone: the player engines are handed
     // a URL and have no notion of a sourceId, and fullscreen playback deliberately never claims a
-    // connection in OpenStreamRegistry — that register is the Multiview/recording budget. This screen
+    // connection in OpenStreamRegistry — that register is the recording budget. This screen
     // holds the row, so this is the only place the answer exists.
     val watchSession = koinInject<tv.own.owntv.core.live.WatchSession>()
     val watchingSourceId = resolveWatchingSourceId(
@@ -102,9 +94,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         watchingSourceId?.let { watchSession.open(it) }
         onDispose { watchingSourceId?.let { watchSession.close(it) } }
     }
-    // Opening content from a browse screen goes fullscreen — UNLESS the player is already docked as a
-    // mini-player, in which case it stays docked and just swaps to the newly-selected stream (the VM
-    // already started it), so picking a channel updates the PiP window in place (#6).
+    // Opening content from a browse screen goes fullscreen.
     fun openFullscreen(source: MainSection) {
         restoreFocus = false
         zapSource = source
@@ -116,22 +106,19 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         if (source != MainSection.MOVIES && source != MainSection.SERIES && source != MainSection.DOWNLOADS) {
             subtitleController.clear()
         }
-        // A new stream is opening — make sure any Audio Mode video-off state is cleared, else mpv keeps
+        // A new stream is opening — make sure any video-off state the music player left is cleared, else mpv keeps
         // `vid=no` and the new item would play with no picture.
         player.exitAudioOnly(); runCatching { liveVm.previewEngine.exitAudioOnly() }
-        playerMode = resolveOpenFullscreenMode(playerMode)
+        playerMode = PlayerMode.FULLSCREEN
     }
-    // Restore video output on both engines (no-op unless we were in Audio Mode). mpv `vid=auto` /
+    // Restore video output on both engines (no-op unless the music player was up). mpv `vid=auto` /
     // ExoPlayer surface is re-attached by the surface remount right after.
     val resumeVideo = {
         player.exitAudioOnly()
         runCatching { liveVm.previewEngine.exitAudioOnly() }
     }
-    // The mini-player's own expand button always maximizes.
+    // From the music bar back to the full player.
     val expandPlayer = {
-        // Before the mode flips, so the HUD's first frame already shows the channel playing, not the
-        // row last highlighted behind the mini player.
-        liveVm.onPlayerMode(mini = false, open = true)
         restoreFocus = false
         if (resolveExpandMode(zapSource, player.currentMeta.value.kind) == PlayerMode.AUDIO_HUD) {
             playerMode = PlayerMode.AUDIO_HUD
@@ -140,8 +127,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
             playerMode = PlayerMode.FULLSCREEN
         }
     }
-    // Every other mode change (the mini player opening, the player closing) reaches Live TV here.
-    LaunchedEffect(playerMode) { liveVm.onPlayerMode(mini = playerMode == PlayerMode.MINI, open = playerMode != PlayerMode.NONE) }
+    LaunchedEffect(playerMode) { liveVm.onPlayerMode(open = playerMode != PlayerMode.NONE) }
     val exitPlayer = {
         // Flush the resume position BEFORE the stream is torn down — stop() drops the loaded item's
         // identity, after which neither view model can tell the position was theirs. Both calls are
@@ -150,9 +136,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         seriesVm.saveEpisodeProgressNow()
         resumeVideo() // restore mpv `vid=auto` before stop so the next played item isn't left video-less
         playerMode = PlayerMode.NONE
-        showChannelList = false
-        showHistoryList = false
-        liveVm.hideCategoryBrowser()
+        state.playerList = PlayerListPane.CLOSED
         liveVm.onFullscreenExited() // no longer full-screen on ExoPlayer → let the preview re-take the engine
         player.stop()
         subtitleController.clear() // leaving the player drops the OpenSubtitles item context
@@ -162,17 +146,11 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         Unit
     }
     CategoryVisitEffect(shellVm, liveVm, movieVm, seriesVm)
-    SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, { state.multiview }, exitPlayer)
+    SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, exitPlayer)
     // The sleep timer's "stop" on a television. Closing the player alone is not a stop here: a
-    // live channel carries on in the preview pane, and a Multiview grid is not the player at all. So
-    // all three go, in the order Multiview's own Back uses, and the preview last.
+    // live channel carries on in the preview pane, so the preview goes too.
     val sleepTimer = koinInject<tv.own.owntv.player.SleepTimer>()
     val stopForSleep by rememberUpdatedState {
-        multiview?.let { grid ->
-            grid.releaseAll()
-            multiview = null
-            multiviewPickFor = null
-        }
         if (playerMode != PlayerMode.NONE) exitPlayer()
         liveVm.stopPreview()
     }
@@ -184,15 +162,7 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
         shellVm.leavePlayback = { stopForSleep() }
         onDispose { shellVm.leavePlayback = null }
     }
-    val dockPlayer = {
-        resumeVideo()
-        playerMode = PlayerMode.MINI
-        restoreFocus = true
-        focusChrome()
-        Unit
-    }
-    // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
-    // video decoder FIRST, then drop the video surface by leaving FULLSCREEN/MINI.
+    // Shrink the music player to the now-playing bar in the top bar.
     val toAudioMode = {
         val fromLocalAudio = playerMode == PlayerMode.AUDIO_HUD && selectedSection == MainSection.FILES
         (if (liveOnExo) liveVm.previewEngine else player).enterAudioOnly()
@@ -248,7 +218,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
             openFullscreen = { openFullscreen(it) },
             expandPlayer = expandPlayer,
             exitPlayer = exitPlayer,
-            dockPlayer = dockPlayer,
             toAudioMode = toAudioMode,
             continueLastWatched = continueLastWatched,
         ),
@@ -259,7 +228,6 @@ internal fun ShellPlaybackEffects(state: ShellOverlayState, selectedSection: Mai
             openFullscreen = { latest.openFullscreen(it) },
             expandPlayer = { latest.expandPlayer() },
             exitPlayer = { latest.exitPlayer() },
-            dockPlayer = { latest.dockPlayer() },
             toAudioMode = { latest.toAudioMode() },
             continueLastWatched = { latest.continueLastWatched() },
         )

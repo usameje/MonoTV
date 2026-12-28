@@ -19,7 +19,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
@@ -199,7 +198,6 @@ class VodScrubUiTest {
                                 onGoToLive = null,
                                 onScrubLive = null,
                                 onRecordThis = null,
-                                onMultiview = null,
                                 onOpenDialog = {},
                                 onOpenShelf = null,
                                 scrubbingVod = scrubbing,
@@ -212,7 +210,7 @@ class VodScrubUiTest {
         }
 
         // Resting HUD shows top header and Play/Pause button.
-        rule.onNodeWithText("Interstellar").assertIsDisplayed()
+        rule.onNodeWithMonoText("Interstellar").assertIsDisplayed()
         rule.onNodeWithContentDescription(pauseDesc).assertIsDisplayed()
         val timelineMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
         val fullHudTimelineBounds = rule.onNode(timelineMatcher).getUnclippedBoundsInRoot()
@@ -221,7 +219,7 @@ class VodScrubUiTest {
         // at the EXACT same vertical height (zero downward drop onto burned-in subtitles).
         scrubbing = true
         rule.waitForIdle()
-        rule.onNodeWithText("Interstellar").assertDoesNotExist()
+        rule.onNodeWithMonoText("Interstellar").assertDoesNotExist()
         rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
         val scrubTimelineBounds = rule.onNode(timelineMatcher).getUnclippedBoundsInRoot()
         assertEquals(fullHudTimelineBounds.top, scrubTimelineBounds.top)
@@ -293,7 +291,6 @@ class VodScrubUiTest {
                                     onGoToLive = null,
                                     onScrubLive = null,
                                     onRecordThis = null,
-                                    onMultiview = null,
                                     onOpenDialog = {},
                                     onOpenShelf = {},
                                     scrubbingVod = scrub.active,
@@ -353,7 +350,7 @@ class VodScrubUiTest {
         assertFalse(scrub.startedWithHudVisible)
         assertTrue(controlsVisible)
         rule.waitForIdle()
-        rule.onNodeWithText("Interstellar").assertDoesNotExist()
+        rule.onNodeWithMonoText("Interstellar").assertDoesNotExist()
         rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
 
         // Commit via OK -> returns straight to hidden HUD without flashing header/action bar.
@@ -362,7 +359,7 @@ class VodScrubUiTest {
         assertFalse(controlsVisible)
         assertEquals(0, wakeTicks)
         rule.waitForIdle()
-        rule.onNodeWithText("Interstellar").assertDoesNotExist()
+        rule.onNodeWithMonoText("Interstellar").assertDoesNotExist()
         rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
 
         // 2. Start scrub from hidden HUD and cancel via Back -> also returns straight to hidden HUD.
@@ -374,7 +371,7 @@ class VodScrubUiTest {
         assertFalse(controlsVisible)
         assertEquals(0, wakeTicks)
         rule.waitForIdle()
-        rule.onNodeWithText("Interstellar").assertDoesNotExist()
+        rule.onNodeWithMonoText("Interstellar").assertDoesNotExist()
         rule.onNodeWithContentDescription(pauseDesc).assertDoesNotExist()
 
         // 3. Start scrub while HUD is visible -> timeline keeps exact y bounds with shelf cue,
@@ -397,7 +394,7 @@ class VodScrubUiTest {
         assertTrue(controlsVisible)
         assertEquals(1, wakeTicks)
         rule.waitForIdle()
-        rule.onNodeWithText("Interstellar").assertIsDisplayed()
+        rule.onNodeWithMonoText("Interstellar").assertIsDisplayed()
         rule.onNodeWithContentDescription(pauseDesc).assertIsDisplayed()
     }
 

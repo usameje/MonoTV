@@ -455,9 +455,6 @@ private fun SettingsScreenBody(
     // stale. From the entries there is nothing to keep in step. ROOT gets one it never uses, which
     // is cheaper than a list that can be wrong.
     val rowFocus = remember { SettingsTab.entries.associateWith { FocusRequester() } }
-    // Mini player is a popup on the Watching & recording page, not a screen of its own. The settings
-    // search still lists it by name, so it needs a way to say "open that popup on arrival".
-    var openMiniPlayer by rememberSaveable { mutableStateOf(false) }
     // A Quick pin or a search result that jumps to a Video player row: the row to focus on its page,
     // and — for the way back — the Quick row it came from.
     var videoRowKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -474,7 +471,6 @@ private fun SettingsScreenBody(
     // Back from a page reached through a Quick pin returns to that pin on Quick.
     BackHandler(enabled = tab == SettingsTab.ROOT && deepReturnKey != null && selectedGroup != 0 && searchQuery.isBlank()) {
         videoRowKey = null
-        openMiniPlayer = false
         selectedGroup = 0
     }
     // Opening a sub-screen the ordinary way cancels any pending Quick-shortcut return, or the Back
@@ -945,7 +941,7 @@ private fun SettingsScreenBody(
     // Quick's count says what it lists. Rows that are only hidden for now keep their pins.
     LaunchedEffect(quickPinned, rootItems.size) {
         val known = rootItems.map { it.key }.toSet() + tv.own.owntv.features.settings.VIDEO_QUICK_ROWS.map { it.key } +
-            setOf("ambient_glow", "catchup_sources", "mono_theme", "vp_tunneled", "vp_preview_audio", "vp_timeshift_window", "vp_timeshift_resume", "vp_multiview_tiles")
+            setOf("ambient_glow", "catchup_sources", "mono_theme", "vp_tunneled", "vp_preview_audio", "vp_timeshift_window", "vp_timeshift_resume")
         val kept = quickPinned.filter { it in known }
         if (kept.size < quickPinned.size) settingsVm.setQuickPinnedKeys(kept)
     }
@@ -1130,7 +1126,6 @@ private fun SettingsScreenBody(
                 chip = if (previewAudio) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (previewAudio) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false) { settingsVm.setLivePreviewAudio(!previewAudio) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_channel_numbers"), stringResource(R.string.settings_quick_channel_numbers), stringResource(R.string.settings_search_keywords_channel_numbers), OwnTVIcon.LIVE_TV, TileTone.PRIMARY,
                 chip = if (channelNumbers) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (channelNumbers) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false) { settingsVm.setDirectTune(!channelNumbers) },
-            SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_mini"), stringResource(R.string.settings_mini_player_root), stringResource(R.string.settings_search_keywords_mini), OwnTVIcon.PIP, TileTone.TERTIARY) { openMiniPlayer = true; jumpVideo("vp_mini", false) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_hdr"), stringResource(R.string.settings_quick_prefer_sdr), stringResource(R.string.settings_search_keywords_prefer_sdr), OwnTVIcon.VIDEO, TileTone.PRIMARY,
                 chip = if (hdr) stringResource(R.string.common_on) else stringResource(R.string.common_off), chipTone = if (hdr) TileTone.PRIMARY else TileTone.SECONDARY, showChevron = false) { settingsVm.setPreferSdr(!hdr) },
             SettingsSearchEntry(tv.own.owntv.features.settings.videoRowPath("vp_afr"), stringResource(R.string.settings_auto_frame_rate_films), stringResource(R.string.settings_search_keywords_afr), OwnTVIcon.VIDEO, TileTone.PRIMARY,
@@ -1184,11 +1179,11 @@ private fun SettingsScreenBody(
         // in place, or carry a confirmation the search field has to own — so the catalogue skips them
         // rather than listing them a second time.
         val bespokeVideoKeys = setOf(
-            "vp_live_preview", "vp_preview_audio", "vp_channel_numbers", "vp_mini", "vp_hdr", "vp_afr", "vp_afr_live",
+            "vp_live_preview", "vp_preview_audio", "vp_channel_numbers", "vp_hdr", "vp_afr", "vp_afr_live",
             "vp_surround", "vp_autoplay", "vp_sub_style", "vp_live_latency", "vp_preroll", "vp_logging",
         )
         // …and every OTHER player-group row, taken straight from the catalogue those groups already draw
-        // from. Twenty-four settings had no entry of any kind — Multiview, the engine pickers, the seek
+        // from. Twenty-four settings had no entry of any kind — the engine pickers, the seek
         // and volume steps, the language preferences, the per-playlist overrides — so searching for them
         // by name found nothing, on a screen whose own header offers to search "every setting". Deriving
         // them means a row added there is searchable the day it exists, instead of the day someone
@@ -1323,7 +1318,6 @@ private fun SettingsScreenBody(
                 group.video != null -> {
                     VideoPlayerGroupRows(
                         group.video, pageScroll,
-                        openMiniPlayer = openMiniPlayer,
                         focusRowKey = videoRowKey,
                     )
                     if (group == SettingsGroup.WATCHING) {

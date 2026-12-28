@@ -27,6 +27,21 @@ class PtsFrameRateTest {
     }
 
     @Test
+    fun `the badge knows its whole rate within a second of video`() {
+        for (wholeMs in listOf(false, true)) {
+            for ((fps, want) in listOf(24_000.0 / 1001 to 24f, 25.0 to 25f, 30_000.0 / 1001 to 30f, 50.0 to 50f, 60_000.0 / 1001 to 60f)) {
+                val r = PtsFrameRate()
+                r.feed(fps, (fps * 0.7).toInt(), wholeMs = wholeMs)
+                assertEquals("fps $fps", want, r.quickRate()!!, 0f)
+                assertNull(r.rate())
+            }
+        }
+        val odd = PtsFrameRate()
+        odd.feed(28.0, 60)
+        assertNull(odd.quickRate())
+    }
+
+    @Test
     fun `NTSC rates are told apart from the round ones`() {
         for ((fps, want) in listOf(
             60_000.0 / 1001 to 59.94f, 60.0 to 60f,

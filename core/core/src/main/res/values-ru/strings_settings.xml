@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Рейтинг</string>
     <string name="settings_sort_date_added">Дата добавления</string>
     <string name="settings_mini_player">Мини-плеер</string>
-    <string name="settings_mini_player_description">Небольшой плавающий плеер, который появляется, когда вы закрепляете канал в режиме PiP во время просмотра каталога. Измените эти параметры здесь или прямо во время просмотра с помощью кнопок изменения размера и перемещения на самом мини-плеере.</string>
     <string name="settings_size">Размер</string>
-    <string name="settings_position">Положение</string>
     <string name="settings_home_screen">Главный экран</string>
     <string name="settings_sections">Разделы</string>
     <string name="settings_hidden_sections">Скрытые разделы остаются в списке, чтобы их можно было снова включить.</string>
@@ -220,8 +218,6 @@
     <string name="settings_preview_audio_description">Воспроизводить звук при предпросмотре эфира</string>
     <string name="settings_preview_on_ok">OK сначала включает превью</string>
     <string name="settings_preview_on_ok_description">OK включает канал в превью, повторное OK открывает его на весь экран</string>
-    <string name="settings_mini_player_root">Мини-плеер</string>
-    <string name="settings_mini_player_root_description">Размер и положение закреплённого мини-плеера</string>
     <string name="settings_pip_on_leave">Картинка в картинке при выходе из приложения</string>
     <string name="settings_pip_on_leave_description">Видео продолжает играть в маленьком окне, когда вы нажимаете «Главная»</string>
     <string name="settings_prefer_sdr_description">Если поток предлагает и SDR, и HDR изображение, воспроизводится SDR: для телевизора, на котором HDR выглядит блёклым или слишком тёмным. Поток только с HDR остаётся в HDR. Работает в ExoPlayer и mpv.</string>
@@ -265,7 +261,6 @@
     <string name="settings_device">Устройство</string>
     <string name="settings_playback_error_log">Журнал ошибок</string>
     <string name="settings_playback_speed">Скорость воспроизведения</string>
-    <string name="settings_player_zoom">Масштаб плеера</string>
     <string name="settings_app_group">Приложение</string>
     <string name="settings_app_startup">Запуск приложения</string>
     <string name="settings_app_startup_description">Какой экран MonoTV открывает при запуске</string>
@@ -365,7 +360,6 @@
     <string name="settings_search_keywords_sound">звук прямой эфир предпросмотр</string>
     <string name="settings_search_keywords_audio">громкость громко тихо синхронизация губ задержка звуковая дорожка язык</string>
     <string name="settings_search_keywords_channel_numbers">канал номер прямой переход ввод цифры клавиатура числовой переключение lcn</string>
-    <string name="settings_search_keywords_mini">закреплённый PiP мини-плеер размер положение масштаб проценты угол перемещение</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr стандартный динамический диапазон блёклое тёмное изображение</string>
     <string name="settings_search_keywords_afr">AFR частота обновления Гц рывки 24кадр/с 25кадр/с 50Гц 60Гц режим экрана согласование</string>
     <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ресивер звук</string>
@@ -604,7 +598,7 @@
     <string name="settings_browsing_last_item">Запоминать последний элемент</string>
     <string name="settings_browsing_last_item_description">В каждой категории сохраняется собственная позиция прокрутки, поэтому она не открывается с самого начала. В прямом эфире также восстанавливается последний канал в фокусе.</string>
     <string name="settings_browsing_live_categories">Категории прямого эфира</string>
-    <string name="settings_browsing_live_categories_description">Показываются в прямом эфире, программе передач, плеере и мультиэкране. Если «Все каналы» выключены, прямой эфир открывается на первой категории, а если категорий нет — на «Избранном».</string>
+    <string name="settings_browsing_live_categories_description">Показываются в прямом эфире, программе передач и плеере. Если «Все каналы» выключены, прямой эфир открывается на первой категории, а если категорий нет — на «Избранном».</string>
     <string name="settings_catchup_player">Воспроизводить архив через</string>
     <string name="settings_customize_title">Настройка категорий и элементов</string>
     <string name="settings_customize_pin_locked">Этот экран заблокирован с помощью PIN.</string>
@@ -726,7 +720,7 @@
     <string name="settings_sources_clean_names_custom_hint">Слова через ; например VIP; Backup</string>
     <string name="settings_sources_retest">Проверить снова</string>
     <string name="settings_sources_ignore_limit">Не учитывать лимит подключений</string>
-    <string name="settings_sources_ignore_limit_on">Лимит подключений не учитывается: мультиэкран и записи могут открыть больше потоков, чем указано для этого плейлиста. Если провайдер отклонит поток, об этом по-прежнему будет сообщено.</string>
+    <string name="settings_sources_ignore_limit_on">Лимит подключений не учитывается: записи могут открыть больше потоков, чем указано для этого плейлиста. Если провайдер отклонит поток, об этом по-прежнему будет сообщено.</string>
     <string name="settings_sources_provider_guide">Использовать программу провайдера</string>
     <string name="settings_sources_provider_guide_info">Если выключено, телепрограмма этого плейлиста скрыта. Программа, которую вы добавили сами, продолжает работать для его каналов.</string>
     <string name="settings_sources_probe_title">Проверить этот плейлист?</string>
@@ -1295,7 +1289,7 @@
     <string name="settings_card_picture">Декодер, HDR, масштаб, частота кадров</string>
     <string name="settings_card_sound">Громкость, объёмный звук, языки</string>
     <string name="settings_card_live">Предпросмотр, перемотка, задержка, запуск</string>
-    <string name="settings_card_watching">Перемотка, продолжение, мультиэкран, запись</string>
+    <string name="settings_card_watching">Перемотка, продолжение, запись</string>
     <string name="settings_card_app">Язык, обновления, сеть, диагностика</string>
     <string name="more_sync_description">Обменивайтесь данными с другим устройством по Wi-Fi. Ничего не покидает вашу домашнюю сеть.</string>
     <string name="more_sync_mode_description">Позволяет другим вашим устройствам найти это. Работает, пока открыта эта страница.</string>
@@ -1344,10 +1338,6 @@
     <string name="settings_multiview_description">Смотрите несколько прямых эфиров одновременно. Сколько именно — вы решаете каждый раз, но не больше этого числа: каждое окно занимает одно подключение провайдера.</string>
     <string name="settings_multiview_tiles_max">Максимум окон</string>
     <string name="settings_multiview_tiles_max_value">Не больше <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Больше двух плиток</string>
-    <string name="settings_multiview_warning_description">Три или четыре плитки требуют трёх или четырёх подключений у провайдера, а ТВ-приставка декодирует лишь ограниченное число каналов сразу. Если плитка не запустится, она назовёт причину, а остальные продолжат играть.</string>
-    <string name="settings_multiview_keep_two">Оставить 2</string>
-    <string name="settings_multiview_use_anyway">Всё равно использовать</string>
     <string name="settings_brand_accent">Логотип в цвете акцента</string>
     <string name="app_icon_restart_title">Перезапустить MonoTV?</string>
     <string name="app_icon_restart_now">Перезапустить сейчас</string>
@@ -1465,7 +1455,6 @@
     <string name="settings_line_resume">Если у фильма есть сохранённая позиция</string>
     <string name="settings_line_autoplay">И дальше в следующий сезон</string>
     <string name="settings_line_tiles">Каждая плитка — отдельный поток</string>
-    <string name="settings_line_mini">Размер и положение</string>
     <string name="settings_line_pip">Смотреть дальше в маленьком окне</string>
     <string name="settings_line_rec_reserve">Не записывать на всех подключениях</string>
     <string name="settings_line_rec_watching">Без второго потока</string>
@@ -1504,8 +1493,7 @@
     <string name="settings_help_preview_audio">Воспроизводит звук превью вместе с изображением. Если выключить, просмотр списка будет тихим.</string>
     <string name="settings_help_timeshift_window">Насколько далеко назад можно отмотать паузой и перемоткой эфира на канале без архива. Чем больше, тем больше канала хранится на этом устройстве.</string>
     <string name="settings_help_resume">«Спрашивать» предлагает «Продолжить» или «Сначала», если у фильма или серии есть сохранённая позиция. «Всегда продолжать» продолжает с места остановки; «Никогда не продолжать» начинает сначала.</string>
-    <string name="settings_help_mini">Маленький плеер, который продолжает показывать канал в углу, пока вы листаете. Выберите размер и угол.</string>
-    <string name="settings_help_pip">Нажмите «Главная» или откройте другое приложение, пока видео идёт на весь экран или в мини-плеере, и оно продолжит играть в маленьком окне поверх остального экрана телевизора. Откройте MonoTV снова, чтобы вернуть его на весь экран; закройте окно, чтобы остановить воспроизведение. Мультиэкран остаётся в MonoTV.</string>
+    <string name="settings_help_pip">Нажмите «Главная» или откройте другое приложение, пока видео идёт на весь экран, и оно продолжит играть в маленьком окне поверх остального экрана телевизора. Откройте MonoTV снова, чтобы вернуть его на весь экран; закройте окно, чтобы остановить воспроизведение.</string>
     <string name="settings_key_palette">Палитра</string>
     <string name="settings_synced_at">Синхронизировано: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">Используется</string>

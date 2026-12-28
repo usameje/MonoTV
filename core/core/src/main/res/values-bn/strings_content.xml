@@ -318,7 +318,6 @@
     <string name="content_key_menu">মেনু</string>
     <string name="content_key_enter">প্রবেশ</string>
     <string name="content_key_select">বেছে নিন</string>
-    <string name="content_history_overlay_hint">আপনার সম্প্রতি দেখা চ্যানেল, নতুনগুলো আগে</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> দেখা হয়েছে</string>
     <string name="content_menu_group_show">দেখান</string>
     <string name="content_epg_show_empty">গাইড ছাড়া চ্যানেল</string>

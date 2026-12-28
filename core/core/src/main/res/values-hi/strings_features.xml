@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">आपकी फ़ॉलो की गई टीम का गोल</string>
     <string name="sports_switch">बदलें</string>
     <string name="sports_other_channels">अन्य चैनल</string>
-    <string name="sports_other_channels_count">अन्य चैनल · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">इस मैच के अन्य चैनल</string>
     <string name="sports_playing_now">अभी चल रहा है</string>
-    <string name="sports_switch_channel">चैनल बदलें</string>
     <string name="sports_tab_fixtures">कार्यक्रम</string>
     <string name="sports_tab_games">मैच</string>
     <string name="sports_tab_results">नतीजे</string>

@@ -318,7 +318,6 @@
     <string name="content_key_menu">Menua</string>
     <string name="content_key_enter">Sartu</string>
     <string name="content_key_select">Hautatu</string>
-    <string name="content_history_overlay_hint">Azkenekoz ikusi dituzun kanalak, berrienak lehenik</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> ikusita</string>
     <string name="content_menu_group_show">Erakutsi</string>
     <string name="content_epg_show_empty">Gidarik gabeko kanalak</string>

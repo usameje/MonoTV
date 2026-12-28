@@ -45,7 +45,7 @@ class MonoSettingsUiTest {
         val videoSrc = File("src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt").readText()
         val sectionOrder = listOf(
             "SECTION_PLAYER", "SECTION_PICTURE", "SECTION_FRAME_RATE", "SECTION_STREAMING",
-            "SECTION_LIVE", "SECTION_LIVE_TUNING", "SECTION_CONTROLS", "SECTION_MULTIVIEW",
+            "SECTION_LIVE", "SECTION_LIVE_TUNING", "SECTION_CONTROLS", "SECTION_PIP",
             "SECTION_SOUND", "SECTION_LANGUAGES", "SECTION_RESUME", "SECTION_DIAGNOSTICS",
         )
         val countsFromCatalogue = Regex("""VideoQuickRef\("[^"]+",\s*(SECTION_\w+)""")
@@ -53,40 +53,36 @@ class MonoSettingsUiTest {
             .groupingBy { it.groupValues[1] }
             .eachCount()
         val expectedAllOn = sectionOrder.map { countsFromCatalogue[it] ?: 0 }
-        assertEquals(57, expectedAllOn.sum())
+        assertEquals(54, expectedAllOn.sum())
 
         val allOn = computeVideoSectionCounts(
             hasPlaylists = true, tunnelingSupported = true, livePreview = true,
-            timeshift = true, multiview = true, pipSupported = true,
+            timeshift = true, pipSupported = true,
         )
         assertEquals(expectedAllOn, allOn)
         assertEquals(
             allOn[0] - 2,
-            computeVideoSectionCounts(false, true, true, true, true, true)[0],
+            computeVideoSectionCounts(false, true, true, true, true)[0],
         )
         assertEquals(
             allOn[5] - 3,
-            computeVideoSectionCounts(false, true, true, true, true, true)[5],
+            computeVideoSectionCounts(false, true, true, true, true)[5],
         )
         assertEquals(
             allOn[1] - 1,
-            computeVideoSectionCounts(true, false, true, true, true, true)[1],
+            computeVideoSectionCounts(true, false, true, true, true)[1],
         )
         assertEquals(
             allOn[4] - 2,
-            computeVideoSectionCounts(true, true, false, true, true, true)[4],
+            computeVideoSectionCounts(true, true, false, true, true)[4],
         )
         assertEquals(
             allOn[4] - 2,
-            computeVideoSectionCounts(true, true, true, false, true, true)[4],
+            computeVideoSectionCounts(true, true, true, false, true)[4],
         )
         assertEquals(
             allOn[7] - 1,
-            computeVideoSectionCounts(true, true, true, true, false, true)[7],
-        )
-        assertEquals(
-            allOn[7] - 1,
-            computeVideoSectionCounts(true, true, true, true, true, false)[7],
+            computeVideoSectionCounts(true, true, true, true, false)[7],
         )
     }
 
@@ -118,7 +114,7 @@ class MonoSettingsUiTest {
                 quickPinnedCount = 0, profileCount = 3, hasPlaylists = false,
                 showAmbientGlow = false, wakeOffered = false, settingsLockOn = false,
                 tunnelingSupported = false, livePreview = false, timeshift = false,
-                multiview = false, pipSupported = false,
+                pipSupported = false,
             ),
         )
         val allOn = computeSettingsGroupCounts(
@@ -126,7 +122,7 @@ class MonoSettingsUiTest {
                 quickPinnedCount = 5, profileCount = 3, hasPlaylists = true,
                 showAmbientGlow = true, wakeOffered = true, settingsLockOn = true,
                 tunnelingSupported = true, livePreview = true, timeshift = true,
-                multiview = true, pipSupported = true,
+                pipSupported = true,
             ),
         )
 

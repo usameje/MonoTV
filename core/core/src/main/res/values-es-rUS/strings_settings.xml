@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Calificación</string>
     <string name="settings_sort_date_added">Fecha de adición</string>
     <string name="settings_mini_player">Minirreproductor</string>
-    <string name="settings_mini_player_description">El pequeño reproductor flotante que aparece cuando acoplas un canal en imagen en imagen (PiP) mientras navegas. Cambia estas opciones aquí o sobre la marcha con los botones para redimensionar o mover del propio minirreproductor.</string>
     <string name="settings_size">Tamaño</string>
-    <string name="settings_position">Posición</string>
     <string name="settings_home_screen">Pantalla de inicio</string>
     <string name="settings_sections">Secciones</string>
     <string name="settings_hidden_sections">Las secciones ocultas permanecen en la lista para que puedas volver a activarlas.</string>
@@ -219,8 +217,6 @@
     <string name="settings_preview_audio_description">Reproduce sonido en la vista previa en vivo</string>
     <string name="settings_preview_on_ok">OK muestra primero la vista previa</string>
     <string name="settings_preview_on_ok_description">OK reproduce el canal en la vista previa y otro OK lo abre en pantalla completa</string>
-    <string name="settings_mini_player_root">Minirreproductor</string>
-    <string name="settings_mini_player_root_description">Tamaño y posición del minirreproductor acoplado</string>
     <string name="settings_pip_on_leave">Imagen en imagen al salir de la app</string>
     <string name="settings_pip_on_leave_description">El video sigue en una ventana pequeña al presionar Inicio</string>
     <string name="settings_prefer_sdr_description">Si una transmisión ofrece imagen SDR y HDR, se reproduce la SDR: para televisores en los que el HDR se ve deslavado o demasiado oscuro. Una transmisión solo en HDR sigue en HDR. Funciona con ExoPlayer y mpv.</string>
@@ -263,7 +259,6 @@
     <string name="settings_device">Dispositivo</string>
     <string name="settings_playback_error_log">Registro de errores</string>
     <string name="settings_playback_speed">Velocidad de reproducción</string>
-    <string name="settings_player_zoom">Zoom del reproductor</string>
     <string name="settings_app_group">Aplicación</string>
     <string name="settings_app_startup">Inicio de la aplicación</string>
     <string name="settings_app_startup_description">Lo que abre MonoTV al iniciarse</string>
@@ -363,7 +358,6 @@
     <string name="settings_search_keywords_sound">sonido vista previa en vivo</string>
     <string name="settings_search_keywords_audio">volumen alto bajo sincronización labial retraso pista de audio idioma</string>
     <string name="settings_search_keywords_channel_numbers">canal número sintonización directa escribir dígitos teclado numérico cambio lcn</string>
-    <string name="settings_search_keywords_mini">acoplado imagen en imagen PiP minirreproductor tamaño posición escala porcentaje esquina mover</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr rango dinámico estándar imagen deslavada oscura</string>
     <string name="settings_search_keywords_afr">afr frecuencia actualización hz tirones 24fps 25fps 50hz 60hz modo pantalla ajustar</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 receptor audio</string>
@@ -601,7 +595,7 @@
     <string name="settings_browsing_last_item">Recordar el último elemento</string>
     <string name="settings_browsing_last_item_description">Cada categoría conserva su propia posición de desplazamiento en lugar de comenzar desde arriba. TV en vivo también restaura el último canal enfocado.</string>
     <string name="settings_browsing_live_categories">Categorías de TV en vivo</string>
-    <string name="settings_browsing_live_categories_description">Se muestran en TV en vivo, la guía de TV, el reproductor y Multivista. Con Todos los canales desactivado, TV en vivo se abre en tu primera categoría, o en Favoritos si no tenés ninguna.</string>
+    <string name="settings_browsing_live_categories_description">Se muestran en TV en vivo, la guía de TV y el reproductor. Con Todos los canales desactivado, TV en vivo se abre en tu primera categoría, o en Favoritos si no tenés ninguna.</string>
     <string name="settings_catchup_player">Reproducir TV en diferido en</string>
     <string name="settings_customize_title">Personalizar categorías y elementos</string>
     <string name="settings_customize_pin_locked">Esta pantalla está bloqueada con PIN.</string>
@@ -721,7 +715,7 @@
     <string name="settings_sources_clean_names_custom_hint">Palabras separadas por ; p. ej. VIP; Backup</string>
     <string name="settings_sources_retest">Volver a probar</string>
     <string name="settings_sources_ignore_limit">Ignorar el límite de conexiones</string>
-    <string name="settings_sources_ignore_limit_on">Límite de conexiones ignorado: Multivista y las grabaciones pueden abrir más transmisiones de las que indica esta lista. Si el proveedor rechaza una transmisión, igual se avisa.</string>
+    <string name="settings_sources_ignore_limit_on">Límite de conexiones ignorado: las grabaciones pueden abrir más transmisiones de las que indica esta lista. Si el proveedor rechaza una transmisión, igual se avisa.</string>
     <string name="settings_sources_provider_guide">Usar la guía del proveedor</string>
     <string name="settings_sources_provider_guide_info">Si se desactiva, se oculta la guía que viene con esta lista. Una guía que agregaste tú sigue funcionando para sus canales.</string>
     <string name="settings_sources_probe_title">¿Probar esta lista?</string>
@@ -1274,7 +1268,7 @@
     <string name="settings_card_picture">Decodificador, HDR, zoom, fotogramas</string>
     <string name="settings_card_sound">Volumen, sonido envolvente, idiomas</string>
     <string name="settings_card_live">Vista previa, retroceso, latencia, inicio</string>
-    <string name="settings_card_watching">Saltar, reanudar, multivista, grabación</string>
+    <string name="settings_card_watching">Saltar, reanudar, grabación</string>
     <string name="settings_card_app">Idioma, actualizaciones, red, diagnóstico</string>
     <string name="more_sync_description">Comparte tus datos con tu otro dispositivo por Wi-Fi. Nada sale de tu red doméstica.</string>
     <string name="more_sync_mode_description">Permite que tus otros dispositivos encuentren este. Sigue activo mientras esta página esté abierta.</string>
@@ -1317,10 +1311,6 @@
     <string name="settings_multiview_description">Mira varios canales en vivo a la vez. Tú eliges cuántos cada vez, hasta este límite: cada recuadro usa una de las conexiones de tu proveedor.</string>
     <string name="settings_multiview_tiles_max">Máximo de recuadros</string>
     <string name="settings_multiview_tiles_max_value">Máx. <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">Más de dos mosaicos</string>
-    <string name="settings_multiview_warning_description">Tres o cuatro mosaicos necesitan tres o cuatro conexiones de tu proveedor, y un aparato de TV solo puede decodificar cierto número de canales a la vez. Si un mosaico no arranca, dice por qué y los demás siguen.</string>
-    <string name="settings_multiview_keep_two">Dejar 2</string>
-    <string name="settings_multiview_use_anyway">Usar de todos modos</string>
     <string name="settings_brand_accent">Logotipo en color de acento</string>
     <string name="app_icon_restart_title">¿Reiniciar MonoTV?</string>
     <string name="app_icon_restart_now">Reiniciar ahora</string>
@@ -1437,7 +1427,6 @@
     <string name="settings_line_resume">Cuando una película tiene una posición guardada</string>
     <string name="settings_line_autoplay">Y también a la siguiente temporada</string>
     <string name="settings_line_tiles">Cada recuadro es otra transmisión</string>
-    <string name="settings_line_mini">Tamaño y posición</string>
     <string name="settings_line_pip">Sigue viendo en una ventana pequeña</string>
     <string name="settings_line_rec_reserve">Nunca grabar en todas las conexiones</string>
     <string name="settings_line_rec_watching">Sin una segunda transmisión</string>
@@ -1476,8 +1465,7 @@
     <string name="settings_help_preview_audio">Reproduce el sonido de la vista previa además de la imagen. Desactivado, navegas en silencio.</string>
     <string name="settings_help_timeshift_window">Hasta dónde puede retroceder Pausar y rebobinar la TV en vivo en un canal sin catch-up. Más tiempo guarda más del canal en el almacenamiento del dispositivo.</string>
     <string name="settings_help_resume">Preguntar ofrece Reanudar o Empezar de nuevo cuando una película o episodio tiene una posición guardada. Reanudar siempre continúa donde lo dejaste; No reanudar nunca empieza desde el principio.</string>
-    <string name="settings_help_mini">El reproductor pequeño que mantiene un canal en una esquina mientras navegas. Elige su tamaño y la esquina donde va.</string>
-    <string name="settings_help_pip">Presiona Inicio o abre otra app mientras un video se reproduce en pantalla completa o en el minirreproductor y seguirá en una ventana pequeña sobre el resto de la TV. Abre MonoTV de nuevo para volver a pantalla completa; cierra la ventana para detener la reproducción. Multivista se queda en MonoTV.</string>
+    <string name="settings_help_pip">Presiona Inicio o abre otra app mientras un video se reproduce en pantalla completa y seguirá en una ventana pequeña sobre el resto de la TV. Abre MonoTV de nuevo para volver a pantalla completa; cierra la ventana para detener la reproducción.</string>
     <string name="settings_key_palette">Paleta</string>
     <string name="settings_synced_at">Sincronizada <xliff:g id="when">%1$s</xliff:g></string>
     <string name="settings_profile_in_use">En uso</string>

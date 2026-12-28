@@ -80,8 +80,8 @@ class FpsSample {
         lastSnapped = null
     }
 
-    private companion object {
-        val STANDARD_FRAME_RATES = floatArrayOf(24f, 25f, 30f, 50f, 60f, 90f, 120f)
+    internal companion object {
+        private val STANDARD_FRAME_RATES = floatArrayOf(24f, 25f, 30f, 50f, 60f, 90f, 120f)
 
         /** The standard rate [fps] belongs to, or null when it is nowhere near one. Deliberately NOT
          *  "the value changed": a window that lands exactly on 50.0 has still identified a standard

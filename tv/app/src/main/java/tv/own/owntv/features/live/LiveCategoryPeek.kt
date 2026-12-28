@@ -10,14 +10,13 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.LiveKey
 
 /**
- * The right-hand list of the full-screen channel browser (categories on the left, a category's
- * channels on the right). Browsing here is only looking: nothing tunes and CH± keeps the list it had
+ * The channels in the full-screen player's list, of the category picked in it. Browsing here is only looking: nothing tunes and CH± keeps the list it had
  * until a channel is actually picked, so walking through categories never changes what CH+ does.
  *
  * It opens on the list CH± already holds, so opening it queries nothing. OK on a category loads that
  * category; a newer pick cancels an older load, and a load that still lands late (it was not
- * cancellable in time) is dropped by its generation. An empty category leaves the list as it was —
- * a blank pane with nothing to focus is a dead end on a remote. A folder locked while it is shown is
+ * cancellable in time) is dropped by its generation. An empty category leaves the list as it was:
+ * a blank list with nothing to focus is a dead end on a remote. A folder locked while it is shown is
  * dropped for the CH± list.
  */
 class LiveCategoryPeek(private val scope: CoroutineScope) {
@@ -25,7 +24,7 @@ class LiveCategoryPeek(private val scope: CoroutineScope) {
     private val _channels = MutableStateFlow<List<ChannelEntity>>(emptyList())
     val channels: StateFlow<List<ChannelEntity>> = _channels.asStateFlow()
 
-    /** The category shown on the right; null when it is the CH± list of no named category. */
+    /** The category shown; null when it is the CH± list of no named category. */
     private val _key = MutableStateFlow<LiveKey?>(null)
     val key: StateFlow<LiveKey?> = _key.asStateFlow()
 
@@ -42,26 +41,44 @@ class LiveCategoryPeek(private val scope: CoroutineScope) {
         cancelLoad()
         zapChannels = channels
         zapKey = key
+        lastFocused.remove(LiveKey.History) // its order changes with every channel watched
         _channels.value = channels
         _key.value = key
     }
 
-    /** OK on category [key]: show its channels once [load] returns them. */
-    fun load(key: LiveKey, load: suspend () -> List<ChannelEntity>) {
+    /** The CH± list was rebuilt while it is the one shown (it catches up after a direct tune): show the new one. */
+    fun follow(channels: List<ChannelEntity>) {
+        if (_key.value != zapKey || _channels.value != zapChannels) return
+        zapChannels = channels
+        _channels.value = channels
+    }
+
+    /** OK on category [key]: show its channels once [load] returns them. [onDone] hears whether it has any. */
+    fun load(key: LiveKey, onDone: (shown: Boolean) -> Unit = {}, load: suspend () -> List<ChannelEntity>) {
         cancelLoad()
         val mine = generation
         loadJob = scope.launch {
             val loaded = load()
-            if (mine != generation || loaded.isEmpty()) return@launch
-            _channels.value = loaded
-            _key.value = key
+            if (mine != generation) return@launch
+            if (loaded.isNotEmpty()) {
+                _channels.value = loaded
+                _key.value = key
+            }
+            onDone(loaded.isNotEmpty())
         }
     }
 
     fun rememberFocus(channelId: Long) { lastFocused[_key.value] = channelId }
 
-    /** Where the list is entered: the channel last focused in this category, else [playingId]. */
-    fun entryChannel(playingId: Long?): Long? = lastFocused[_key.value] ?: playingId
+    /**
+     * Where the list is entered: the channel last focused in this category, else [playingId]. The channels
+     * watched last begin with the playing one, so there it is the one before it, to hop straight back.
+     */
+    fun entryChannel(playingId: Long?): Long? {
+        lastFocused[_key.value]?.let { return it }
+        val before = _channels.value.takeIf { _key.value == LiveKey.History && it.firstOrNull()?.id == playingId }?.getOrNull(1)
+        return before?.id ?: playingId
+    }
 
     /** Locked folders not open this session: a shown folder among them goes back to the CH± list;
      *  any other list loses just those channels. */
@@ -78,7 +95,8 @@ class LiveCategoryPeek(private val scope: CoroutineScope) {
         if (list.any { it.categoryId in sealed }) _channels.value = list.filterNot { it.categoryId in sealed }
     }
 
-    private fun cancelLoad() {
+    /** Back out of the categories: a category still loading no longer replaces the list. */
+    fun cancelLoad() {
         generation++
         loadJob?.cancel()
         loadJob = null

@@ -118,7 +118,7 @@ internal fun RecordingSettingsRows(
         modifier = Modifier.focusRequester(postRollFocus),
     )
 
-    // The auto-frame-rate precedent, and Multiview's after it: name the trade-off, then offer both
+    // The auto-frame-rate precedent: name the trade-off, then offer both
     // answers with the safer one first.
     if (showWatchingWarning) {
         RecordWatchingWarningDialog(
@@ -167,7 +167,7 @@ private const val MAX_ROLL_MINUTES = tv.own.owntv.core.recording.RecordingSchedu
 /**
  * The trade-off behind "Record what I'm watching", said before it is switched on.
  *
- * Shaped exactly like the Multiview and auto-frame-rate warnings before it: a title naming the
+ * Shaped exactly like the auto-frame-rate warning before it: a title naming the
  * constraint, a paragraph explaining what is gained and what is given up, and two buttons with the
  * safer answer first and focused.
  */

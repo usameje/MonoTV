@@ -727,14 +727,10 @@
     <string name="sports_switch">Switch</string>
     <!-- Translators: Player tool button: the other channels showing the same match. -->
     <string name="sports_other_channels">Other channels</string>
-    <!-- Translators: That button with how many channels are listed, e.g. "Other channels · 6". -->
-    <string name="sports_other_channels_count">Other channels · <xliff:g id="count">%1$d</xliff:g></string>
     <!-- Translators: Title of the side panel in the player listing the other channels for this match. -->
     <string name="sports_other_channels_title">Other channels for this match</string>
     <!-- Translators: On the channel currently playing in that panel. -->
     <string name="sports_playing_now">Playing now</string>
-    <!-- Translators: Key hint in that panel: OK switches to the focused channel. -->
-    <string name="sports_switch_channel">Switch channel</string>
     <!-- Translators: League page tab: matches still to be played. -->
     <string name="sports_tab_fixtures">Fixtures</string>
     <!-- Translators: League and team page tab outside football (soccer): games still to be played, where "Fixtures" is not the usual word. -->

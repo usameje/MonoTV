@@ -476,10 +476,8 @@
     <string name="sports_goal_toast">هدف لفريق تتابعه</string>
     <string name="sports_switch">انتقال</string>
     <string name="sports_other_channels">قنوات أخرى</string>
-    <string name="sports_other_channels_count">قنوات أخرى · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">قنوات أخرى لهذه المباراة</string>
     <string name="sports_playing_now">قيد التشغيل</string>
-    <string name="sports_switch_channel">تغيير القناة</string>
     <string name="sports_tab_fixtures">المباريات القادمة</string>
     <string name="sports_tab_games">المباريات</string>
     <string name="sports_tab_results">النتائج</string>

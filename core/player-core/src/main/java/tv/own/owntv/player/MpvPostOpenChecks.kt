@@ -193,11 +193,10 @@ internal class MpvPostOpenChecks(
     // publish it when two samples in a row agree on a broadcast rate ([MeasuredFps]). A few
     // tries, because a reading can be missing early on (mpv's direct path needs a run of
     // frames before it has one) and giving up on the first empty one left the rate unset.
-    // Only when something consumes the result: Auto frame rate (the display-mode switch) or
-    // the measured-stats escape hatch (the fps chip). With both off nobody reads _videoFps,
-    // and the probe was still waking the mpv worker three times per open for nothing.
+    // Always for a live channel, whose FPS badge has no other source. For a film only when something
+    // consumes the result: Auto frame rate or the measured-stats escape hatch.
     fun startLiveFpsProbe() {
-        if ((if (isLiveContent()) settingsBinder.autoFrameRateLive else settingsBinder.autoFrameRateFilms) || settingsBinder.measuredStreamStats) {
+        if (isLiveContent() || settingsBinder.autoFrameRateFilms || settingsBinder.measuredStreamStats) {
             val fgen = loadGeneration()
             scope.launch {
                 delay(LIVE_FPS_PROBE_MS)

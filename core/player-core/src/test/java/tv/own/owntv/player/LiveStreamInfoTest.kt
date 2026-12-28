@@ -10,12 +10,14 @@ import androidx.media3.exoplayer.hls.playlist.DefaultHlsPlaylistParserFactory
 import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
 import androidx.media3.exoplayer.hls.playlist.HlsMultivariantPlaylist
 import java.io.ByteArrayInputStream
+import java.time.Duration
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import tv.own.owntv.core.player.SurroundMode
 
@@ -38,8 +40,6 @@ class LiveStreamInfoTest {
         effectivePrerollSecs = { 0 },
         prerollOverrideSecs = { null },
         currentUrl = { null },
-        measuredStatsEnabled = { true },
-        autoFrameRateEnabled = { false },
     )
 
     @Test
@@ -143,6 +143,43 @@ class LiveStreamInfoTest {
         assertEquals(59.94f, info.displayFps(undeclared)!!, 0.001f)
         // Declared still wins once present.
         assertEquals(50f, info.displayFps(declared)!!, 0.001f)
+    }
+
+    @Test
+    fun `settledFps waits for a rate that can be trusted`() {
+        // Timestamps at once, exact.
+        assertEquals(59.94f, LiveStreamInfo.settledFps(59.94f, null, confident = false, attempts = 1)!!, 0f)
+        // The counter only as a late fallback, and never a window that agreed with nothing.
+        assertNull(LiveStreamInfo.settledFps(null, 25f, confident = true, attempts = 2))
+        assertNull(LiveStreamInfo.settledFps(null, 28f, confident = false, attempts = LivePreviewPolicies.FPS_MAX_ATTEMPTS))
+        assertEquals(25f, LiveStreamInfo.settledFps(null, 25f, confident = true, attempts = LivePreviewPolicies.FPS_MAX_ATTEMPTS)!!, 0f)
+    }
+
+    @Test
+    fun `a channel that declares no rate is measured whatever the settings say`() {
+        val info = newInfo()
+        repeat(200) { info.ptsRate.add(it * 40_000L) }
+        info.ensureFpsMeasurement()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        assertEquals(25f, info.fpsSample.lastFps!!, 0f)
+    }
+
+    @Test
+    fun `the badge is there before the exact rate, which alone drives the display`() {
+        val info = newInfo()
+        repeat(20) { info.ptsRate.add(it * 40_000L) }
+        val undeclared = Format.Builder().setWidth(1280).setHeight(720).build()
+        assertEquals(listOf("16:9", "720p", "25 FPS"), info.buildStreamChips(undeclared, null))
+        assertNull(info.displayFps(undeclared))
+    }
+
+    @Test
+    fun `a stalling channel shows no rate instead of a wrong one`() {
+        val info = newInfo()
+        repeat(200) { info.ptsRate.add(it * 35_714L) }
+        info.ensureFpsMeasurement()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(2))
+        assertNull(info.fpsSample.lastFps)
     }
 
     @Test

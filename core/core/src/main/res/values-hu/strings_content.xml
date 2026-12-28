@@ -318,7 +318,6 @@
     <string name="content_key_menu">Menü</string>
     <string name="content_key_enter">Belépés</string>
     <string name="content_key_select">Kiválasztás</string>
-    <string name="content_history_overlay_hint">A legutóbb nézett csatornák, a legújabb elöl</string>
     <string name="content_watched_duration"><xliff:g id="value">%1$s</xliff:g> megnézve</string>
     <string name="content_menu_group_show">Megjelenítés</string>
     <string name="content_epg_show_empty">Műsor nélküli csatornák</string>

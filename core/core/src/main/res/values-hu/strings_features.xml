@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">Gól egy követett csapattól</string>
     <string name="sports_switch">Váltás</string>
     <string name="sports_other_channels">Más csatornák</string>
-    <string name="sports_other_channels_count">Más csatornák · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Más csatornák ehhez a meccshez</string>
     <string name="sports_playing_now">Most megy</string>
-    <string name="sports_switch_channel">Csatornaváltás</string>
     <string name="sports_tab_fixtures">Program</string>
     <string name="sports_tab_games">Meccsek</string>
     <string name="sports_tab_results">Eredmények</string>

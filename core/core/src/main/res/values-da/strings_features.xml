@@ -399,10 +399,8 @@
     <string name="sports_goal_toast">Mål til et hold, du følger</string>
     <string name="sports_switch">Skift</string>
     <string name="sports_other_channels">Andre kanaler</string>
-    <string name="sports_other_channels_count">Andre kanaler · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Andre kanaler med kampen</string>
     <string name="sports_playing_now">Afspilles nu</string>
-    <string name="sports_switch_channel">Skift kanal</string>
     <string name="sports_tab_fixtures">Program</string>
     <string name="sports_tab_games">Kampe</string>
     <string name="sports_tab_results">Resultater</string>

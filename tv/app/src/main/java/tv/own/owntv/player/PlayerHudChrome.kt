@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -93,7 +92,6 @@ internal data class HudControlsModel(
     val onGoToLive: (() -> Unit)?,
     val onScrubLive: ((Int) -> Unit)?,
     val onRecordThis: (() -> Unit)?,
-    val onMultiview: (() -> Unit)?,
     val onOpenDialog: (HudDialog) -> Unit,
     val onOpenShelf: (() -> Unit)?,
     val scrubbingVod: Boolean = false,
@@ -168,7 +166,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
                 matchLine = model.matchLine,
             )
         }
-        HudTimelineBlock(model, activeEpg)
+        PlayerLtr { HudTimelineBlock(model, activeEpg) }
         // Keep the action row + shelf cue layout space reserved during active VOD scrubbing so
         // the timeline stays at the exact same vertical height (clear of burned-in subtitles).
         Column(
@@ -178,7 +176,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
                 .then(if (model.scrubbingVod) Modifier.clearAndSetSemantics {} else Modifier),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            HudActionRowBlock(model)
+            PlayerLtr { HudActionRowBlock(model) }
             if (hasShelf && model.onOpenShelf != null) {
                 HudShelfAffordanceCue(
                     isLive = model.isLive,
@@ -188,6 +186,10 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
         }
     }
 }
+
+/** The controls are drawn while they are up and nothing stands over the player ([inert]: the channel list, a search). */
+internal fun hudControlsShown(controlsVisible: Boolean, hasError: Boolean, inert: Boolean): Boolean =
+    controlsVisible && !hasError && !inert
 
 /** True when Live TV channel zapping should show ONLY the bottom Live metadata + timeline peek. */
 internal fun shouldShowLiveZapPeek(
@@ -348,13 +350,9 @@ private fun HudActionRowBlock(model: HudControlsModel) {
             behindLive = behind,
             onTogglePlay = { model.player.togglePlayPause() },
             onGoToLive = model.onGoToLive,
-            onSubtitles = { model.onOpenDialog(HudDialog.SUBS) },
-            onAudio = { model.onOpenDialog(HudDialog.AUDIO) },
+            onTracks = { model.onOpenDialog(HudDialog.TRACKS) },
             onGuideOrArchive = model.onOpenGuideOrArchive,
             archiveLabel = model.catchupOpensArchive,
-            onRecordThis = model.onRecordThis,
-            recordingThis = model.recordingThis,
-            onMultiview = model.onMultiview,
             onMore = { model.onOpenDialog(HudDialog.MORE) },
             onOpenShelf = model.onOpenShelf,
         )
@@ -367,8 +365,7 @@ private fun HudActionRowBlock(model: HudControlsModel) {
             onNextOrRestart = {
                 if (model.nav.hasNext) model.player.next() else model.player.seekTo(0L)
             },
-            onSubtitles = { model.onOpenDialog(HudDialog.SUBS) },
-            onAudio = { model.onOpenDialog(HudDialog.AUDIO) },
+            onTracks = { model.onOpenDialog(HudDialog.TRACKS) },
             onMore = { model.onOpenDialog(HudDialog.MORE) },
             onOpenShelf = model.onOpenShelf,
         )
@@ -412,7 +409,6 @@ internal fun SkipPill(
             style = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold),
             color = ink,
             maxLines = 1,
-            textDirection = TextDirection.Content,
         )
     }
 }

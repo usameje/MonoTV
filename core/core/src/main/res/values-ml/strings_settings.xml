@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">റേറ്റിംഗ്</string>
     <string name="settings_sort_date_added">ചേർത്ത തീയതി</string>
     <string name="settings_mini_player">മിനി പ്ലെയർ</string>
-    <string name="settings_mini_player_description">ബ്രൗസ് ചെയ്യുന്നതിനിടെ ഒരു ചാനൽ (PiP) ഡോക്ക് ചെയ്യുമ്പോൾ ലഭിക്കുന്ന ചെറിയ ഫ്ലോട്ടിംഗ് പ്ലെയർ. ഇവ ഇവിടെ മാറ്റാം, അല്ലെങ്കിൽ മിനി പ്ലെയറിലെ വലുപ്പം മാറ്റുക / നീക്കുക ബട്ടണുകൾ ഉപയോഗിച്ച് തത്സമയം മാറ്റാം.</string>
     <string name="settings_size">വലുപ്പം</string>
-    <string name="settings_position">സ്ഥാനം</string>
     <string name="settings_home_screen">ഹോം സ്ക്രീൻ</string>
     <string name="settings_sections">വിഭാഗങ്ങൾ</string>
     <string name="settings_hidden_sections">മറച്ച വിഭാഗങ്ങൾ വീണ്ടും പ്രവർത്തനക്ഷമമാക്കാൻ കഴിയുന്ന വിധം പട്ടികയിൽ തുടരും.</string>
@@ -218,8 +216,6 @@
     <string name="settings_preview_audio_description">തത്സമയ പ്രിവ്യൂവിൽ ശബ്ദം പ്ലേ ചെയ്യുക</string>
     <string name="settings_preview_on_ok">OK ആദ്യം പ്രിവ്യൂ കാണിക്കും</string>
     <string name="settings_preview_on_ok_description">OK ചാനൽ പ്രിവ്യൂവിൽ പ്ലേ ചെയ്യും, വീണ്ടും OK അമർത്തിയാൽ ഫുൾ സ്ക്രീനിൽ തുറക്കും</string>
-    <string name="settings_mini_player_root">മിനി പ്ലെയർ</string>
-    <string name="settings_mini_player_root_description">ഡോക്ക് ചെയ്ത മിനി പ്ലെയറിന്റെ വലുപ്പവും സ്ഥാനവും</string>
     <string name="settings_pip_on_leave">ആപ്പ് വിടുമ്പോൾ പിക്ചർ-ഇൻ-പിക്ചർ</string>
     <string name="settings_pip_on_leave_description">ഹോം അമർത്തുമ്പോൾ വീഡിയോ ഒരു ചെറിയ വിൻഡോയിൽ തുടരും</string>
     <string name="settings_prefer_sdr_description">ഒരു സ്ട്രീമിൽ SDR, HDR ചിത്രങ്ങൾ രണ്ടും ഉണ്ടെങ്കിൽ SDR പ്ലേ ചെയ്യും: HDR മങ്ങിയോ വളരെ ഇരുണ്ടോ കാണുന്ന ടിവിക്കായി. HDR മാത്രമുള്ള സ്ട്രീം HDR ആയി തുടരും. ExoPlayer-ലും mpv-യിലും പ്രവർത്തിക്കുന്നു.</string>
@@ -261,7 +257,6 @@
     <string name="settings_device">ഉപകരണം</string>
     <string name="settings_playback_error_log">പിശക് ലോഗ്</string>
     <string name="settings_playback_speed">പ്ലേബാക്ക് വേഗത</string>
-    <string name="settings_player_zoom">പ്ലെയർ സൂം</string>
     <string name="settings_app_group">ആപ്പ്</string>
     <string name="settings_app_startup">ആപ്പ് ആരംഭിക്കൽ</string>
     <string name="settings_app_startup_description">MonoTV ആരംഭിക്കുമ്പോൾ തുറക്കേണ്ടത്</string>
@@ -361,7 +356,6 @@
     <string name="settings_search_keywords_sound">ശബ്ദം തത്സമയ പ്രിവ്യൂ</string>
     <string name="settings_search_keywords_audio">ശബ്ദനില ഉച്ചത്തിൽ പതുക്കെ ലിപ് സിങ്ക് കാലതാമസം ഓഡിയോ ട്രാക്ക് ഭാഷ</string>
     <string name="settings_search_keywords_channel_numbers">ചാനൽ നമ്പർ നേരിട്ടുള്ള ട്യൂൺ ടൈപ്പ് അക്കങ്ങൾ കീപാഡ് സംഖ്യാ സാപ്പ് lcn</string>
-    <string name="settings_search_keywords_mini">ഡോക്ക് ചെയ്തത് pip മിനി പ്ലെയർ വലുപ്പം സ്ഥാനം സ്കെയിൽ ശതമാനം മൂല നീക്കുക</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr സ്റ്റാൻഡേർഡ് ഡൈനാമിക് റേഞ്ച് മങ്ങിയ ഇരുണ്ട ചിത്രം</string>
     <string name="settings_search_keywords_afr">afr പുതുക്കൽ നിരക്ക് hz ജഡർ 24fps 25fps 50hz 60hz ഡിസ്പ്ലേ മോഡ് പൊരുത്തപ്പെടുത്തൽ</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 റിസീവർ ഓഡിയോ</string>
@@ -598,7 +592,7 @@
     <string name="settings_browsing_last_item">അവസാന ഇനം ഓർക്കുക</string>
     <string name="settings_browsing_last_item_description">ഓരോ വിഭാഗവും മുകളിൽ നിന്ന് ആരംഭിക്കുന്നതിന് പകരം അതത് സ്ക്രോൾ സ്ഥാനം നിലനിർത്തും. തത്സമയ ടിവി അവസാനം ഫോക്കസിലുണ്ടായിരുന്ന ചാനലും പുനഃസ്ഥാപിക്കും.</string>
     <string name="settings_browsing_live_categories">തത്സമയ ടിവി വിഭാഗങ്ങൾ</string>
-    <string name="settings_browsing_live_categories_description">തത്സമയ ടിവിയിലും ഗൈഡിലും പ്ലെയറിലും മൾട്ടിവ്യൂവിലും കാണിക്കും. എല്ലാ ചാനലുകളും ഓഫാക്കിയാൽ തത്സമയ ടിവി നിങ്ങളുടെ ആദ്യ വിഭാഗത്തിൽ തുറക്കും, ഒന്നുമില്ലെങ്കിൽ പ്രിയപ്പെട്ടവയിൽ.</string>
+    <string name="settings_browsing_live_categories_description">തത്സമയ ടിവിയിലും ഗൈഡിലും പ്ലെയറിലും കാണിക്കും. എല്ലാ ചാനലുകളും ഓഫാക്കിയാൽ തത്സമയ ടിവി നിങ്ങളുടെ ആദ്യ വിഭാഗത്തിൽ തുറക്കും, ഒന്നുമില്ലെങ്കിൽ പ്രിയപ്പെട്ടവയിൽ.</string>
     <string name="settings_catchup_player">ക്യാച്ച്-അപ്പ് പ്ലേ ചെയ്യേണ്ടത്</string>
     <string name="settings_customize_title">വിഭാഗങ്ങളും ഇനങ്ങളും ഇഷ്ടാനുസൃതമാക്കുക</string>
     <string name="settings_customize_pin_locked">ഈ സ്ക്രീൻ PIN ഉപയോഗിച്ച് ലോക്ക് ചെയ്തിരിക്കുന്നു.</string>
@@ -716,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">; കൊണ്ട് വേർതിരിച്ച വാക്കുകൾ, ഉദാ. VIP; Backup</string>
     <string name="settings_sources_retest">വീണ്ടും പരിശോധിക്കുക</string>
     <string name="settings_sources_ignore_limit">കണക്ഷൻ പരിധി അവഗണിക്കുക</string>
-    <string name="settings_sources_ignore_limit_on">കണക്ഷൻ പരിധി അവഗണിക്കുന്നു: ഈ പ്ലേലിസ്റ്റ് പറയുന്നതിലും കൂടുതൽ സ്ട്രീമുകൾ മൾട്ടിവ്യൂവും റെക്കോർഡിംഗുകളും തുറന്നേക്കാം. ദാതാവ് ഒരു സ്ട്രീം നിരസിച്ചാൽ അത് മുമ്പത്തെപ്പോലെ അറിയിക്കും.</string>
+    <string name="settings_sources_ignore_limit_on">കണക്ഷൻ പരിധി അവഗണിക്കുന്നു: ഈ പ്ലേലിസ്റ്റ് പറയുന്നതിലും കൂടുതൽ സ്ട്രീമുകൾ റെക്കോർഡിംഗുകൾ തുറന്നേക്കാം. ദാതാവ് ഒരു സ്ട്രീം നിരസിച്ചാൽ അത് മുമ്പത്തെപ്പോലെ അറിയിക്കും.</string>
     <string name="settings_sources_provider_guide">ദാതാവിന്റെ ഗൈഡ് ഉപയോഗിക്കുക</string>
     <string name="settings_sources_provider_guide_info">ഓഫാക്കിയാൽ ഈ പ്ലേലിസ്റ്റിനൊപ്പം വരുന്ന ഗൈഡ് മറയ്ക്കും. നിങ്ങൾ സ്വയം ചേർത്ത ഗൈഡ് ഇതിലെ ചാനലുകൾക്ക് തുടർന്നും പ്രവർത്തിക്കും.</string>
     <string name="settings_sources_probe_title">ഈ പ്ലേലിസ്റ്റ് പരിശോധിക്കണോ?</string>
@@ -1253,7 +1247,7 @@
     <string name="settings_card_picture">ഡീകോഡർ, HDR, സൂം, ഫ്രെയിം റേറ്റ്</string>
     <string name="settings_card_sound">വോളിയം, സറൗണ്ട്, ഭാഷകൾ</string>
     <string name="settings_card_live">പ്രിവ്യൂ, റിവൈൻഡ്, ലേറ്റൻസി, ആരംഭം</string>
-    <string name="settings_card_watching">സ്കിപ്പ്, തുടരൽ, മൾട്ടിവ്യൂ, റെക്കോർഡിംഗ്</string>
+    <string name="settings_card_watching">സ്കിപ്പ്, തുടരൽ, റെക്കോർഡിംഗ്</string>
     <string name="settings_card_app">ഭാഷ, അപ്ഡേറ്റുകൾ, നെറ്റ്‌വർക്ക്, ഡയഗ്നോസ്റ്റിക്സ്</string>
     <string name="more_sync_description">Wi-Fi വഴി നിങ്ങളുടെ മറ്റൊരു ഉപകരണവുമായി ഡാറ്റ പങ്കിടുക. ഒന്നും നിങ്ങളുടെ ഹോം നെറ്റ്‌വർക്കിന് പുറത്തുപോകില്ല.</string>
     <string name="more_sync_mode_description">നിങ്ങളുടെ മറ്റ് ഉപകരണങ്ങൾക്ക് ഇത് കണ്ടെത്താനാകും. ഈ പേജ് തുറന്നിരിക്കുമ്പോൾ ഓണായിരിക്കും.</string>
@@ -1290,10 +1284,6 @@
     <string name="settings_multiview_description">ഒന്നിലധികം ലൈവ് ചാനലുകൾ ഒരേസമയം കാണുക. എത്രയെണ്ണം വേണമെന്ന് ഓരോ തവണയും നിങ്ങൾ തീരുമാനിക്കുന്നു, ഈ പരിധി വരെ — ഓരോ ടൈലും ദാതാവിന്റെ ഒരു കണക്ഷൻ ഉപയോഗിക്കുന്നു.</string>
     <string name="settings_multiview_tiles_max">പരമാവധി ടൈലുകൾ</string>
     <string name="settings_multiview_tiles_max_value">പരമാവധി <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">രണ്ടിലധികം ടൈലുകൾ</string>
-    <string name="settings_multiview_warning_description">മൂന്നോ നാലോ ടൈലുകൾക്ക് ദാതാവിൽ നിന്ന് മൂന്നോ നാലോ കണക്ഷനുകൾ വേണം; ടിവി ഉപകരണത്തിനും ഒരേസമയം പരിമിതമായ ചാനലുകളേ ഡീകോഡ് ചെയ്യാനാകൂ. ഒരു ടൈൽ തുടങ്ങിയില്ലെങ്കിൽ കാരണം പറയും, ബാക്കിയുള്ളവ തുടർന്നു കളിക്കും.</string>
-    <string name="settings_multiview_keep_two">2 തന്നെ മതി</string>
-    <string name="settings_multiview_use_anyway">എന്നാലും ഉപയോഗിക്കുക</string>
     <string name="settings_brand_accent">ആക്സന്റ് നിറത്തിലുള്ള ലോഗോ</string>
     <string name="app_icon_restart_title">MonoTV റീസ്റ്റാർട്ട് ചെയ്യണോ?</string>
     <string name="app_icon_restart_now">ഇപ്പോൾ റീസ്റ്റാർട്ട് ചെയ്യുക</string>
@@ -1409,7 +1399,6 @@
     <string name="settings_line_resume">സിനിമയ്ക്ക് സേവ് ചെയ്ത സ്ഥാനം ഉള്ളപ്പോൾ</string>
     <string name="settings_line_autoplay">അടുത്ത സീസണിലേക്കും</string>
     <string name="settings_line_tiles">ഓരോ ടൈലും മറ്റൊരു സ്ട്രീം</string>
-    <string name="settings_line_mini">വലുപ്പവും സ്ഥാനവും</string>
     <string name="settings_line_pip">ചെറിയ വിൻഡോയിൽ കാണുന്നത് തുടരുക</string>
     <string name="settings_line_rec_reserve">ഒരിക്കലും എല്ലാ കണക്ഷനിലും റെക്കോർഡ് ചെയ്യില്ല</string>
     <string name="settings_line_rec_watching">രണ്ടാമതൊരു സ്ട്രീം ഇല്ലാതെ</string>
@@ -1448,8 +1437,7 @@
     <string name="settings_help_preview_audio">പ്രിവ്യൂവിന്റെ ചിത്രത്തിനൊപ്പം ശബ്ദവും പ്ലേ ചെയ്യും. ഓഫാക്കിയാൽ ബ്രൗസിംഗ് നിശ്ശബ്ദമായിരിക്കും.</string>
     <string name="settings_help_timeshift_window">ക്യാച്ച്-അപ്പ് ഇല്ലാത്ത ചാനലിൽ ലൈവ് ടിവി നിർത്തലും പിന്നോട്ടാക്കലും എത്ര പിന്നോട്ട് പോകാം. കൂടുതലാണെങ്കിൽ ചാനലിന്റെ കൂടുതൽ ഭാഗം ഈ ഉപകരണത്തിന്റെ സ്റ്റോറേജിൽ സൂക്ഷിക്കും.</string>
     <string name="settings_help_resume">സിനിമയ്ക്കോ എപ്പിസോഡിനോ സേവ് ചെയ്ത സ്ഥാനമുണ്ടെങ്കിൽ \'ചോദിക്കുക\' തുടരാനോ ആദ്യം മുതൽ തുടങ്ങാനോ അവസരം നൽകും. \'എപ്പോഴും തുടരുക\' നിർത്തിയിടത്ത് നിന്ന് തുടരും; \'ഒരിക്കലും തുടരരുത്\' ആദ്യം മുതൽ തുടങ്ങും.</string>
-    <string name="settings_help_mini">ബ്രൗസ് ചെയ്യുമ്പോൾ ഒരു മൂലയിൽ ചാനൽ തുടരുന്ന ചെറിയ പ്ലെയർ. അതിന്റെ വലുപ്പവും മൂലയും തിരഞ്ഞെടുക്കുക.</string>
-    <string name="settings_help_pip">ഫുൾ സ്ക്രീനിലോ മിനി പ്ലെയറിലോ വീഡിയോ പ്ലേ ചെയ്യുമ്പോൾ ഹോം അമർത്തുകയോ മറ്റൊരു ആപ്പ് തുറക്കുകയോ ചെയ്താൽ, ടിവിയുടെ ബാക്കി ഭാഗത്തിന് മുകളിൽ ഒരു ചെറിയ വിൻഡോയിൽ അത് പ്ലേ ചെയ്യുന്നത് തുടരും. ഫുൾ സ്ക്രീനിലേക്ക് തിരികെ കൊണ്ടുവരാൻ MonoTV വീണ്ടും തുറക്കുക; പ്ലേബാക്ക് നിർത്താൻ വിൻഡോ അടയ്ക്കുക. മൾട്ടിവ്യൂ MonoTV-യിൽ മാത്രം.</string>
+    <string name="settings_help_pip">ഫുൾ സ്ക്രീനിൽ വീഡിയോ പ്ലേ ചെയ്യുമ്പോൾ ഹോം അമർത്തുകയോ മറ്റൊരു ആപ്പ് തുറക്കുകയോ ചെയ്താൽ, ടിവിയുടെ ബാക്കി ഭാഗത്തിന് മുകളിൽ ഒരു ചെറിയ വിൻഡോയിൽ അത് പ്ലേ ചെയ്യുന്നത് തുടരും. ഫുൾ സ്ക്രീനിലേക്ക് തിരികെ കൊണ്ടുവരാൻ MonoTV വീണ്ടും തുറക്കുക; പ്ലേബാക്ക് നിർത്താൻ വിൻഡോ അടയ്ക്കുക.</string>
     <string name="settings_key_palette">പാലറ്റ്</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> സിങ്ക് ചെയ്തു</string>
     <string name="settings_profile_in_use">ഉപയോഗത്തിലുണ്ട്</string>

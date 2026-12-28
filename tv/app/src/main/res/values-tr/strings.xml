@@ -20,12 +20,8 @@
     <string name="about_justwatch_credit">Yayın platformu verileri JustWatch tarafından sağlanır.</string>
     <string name="player_audio_and_subtitles">Ses ve Altyazı</string>
     <string name="player_up_next_label">Sıradaki</string>
-    <string name="player_more_picture_sound">Görüntü ve Ses</string>
-    <string name="player_more_playback">Oynatma Modları</string>
-    <string name="player_more_diagnostics">Tanılama</string>
     <string name="player_season_premiere">Sezon %1$d Prömiyeri</string>
     <string name="player_next_episode_countdown">Sonraki Bölüm (%1$dsn)</string>
-    <string name="player_return_to_video">Videoya Dön</string>
     <string name="player_live_radio">CANLI RADYO</string>
     <string name="player_video_decode_paused">Video çözme duraklatıldı</string>
     <string name="player_audio_only_mode">Yalnızca Ses Modu</string>
@@ -40,9 +36,9 @@
     <string name="player_subtitle_position_bottom">Alt</string>
     <string name="player_play">Oynat</string>
     <string name="player_pause">Duraklat</string>
-    <string name="player_languages_count">Diller (%1$d)</string>
     <string name="player_audio_languages">Ses dilleri</string>
     <string name="player_audio_sync">Ses senkronizasyonu</string>
+    <string name="player_sync">Senkronizasyon</string>
     <string name="player_now_playing_tag">Şimdi oynatılıyor</string>
     <string name="player_next_up_inline">Sıradaki: %1$s</string>
     <string name="player_subtitle_preview_sample">Örnek altyazı metni</string>

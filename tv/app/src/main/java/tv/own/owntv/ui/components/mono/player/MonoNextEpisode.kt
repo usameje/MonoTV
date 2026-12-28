@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -34,8 +35,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,7 +56,6 @@ import tv.own.owntv.ui.theme.VideoChrome
 private val CARD_WIDTH = 480.dp
 private val PICTURE_WIDTH = 176.dp
 private val PICTURE_HEIGHT = 99.dp
-private const val COUNTDOWN_TOTAL_SEC = 10f
 
 /** What the next-episode card says: [heading] in bold, under it [code] and [title]; [seasonPremiere] on cross-season jumps. */
 @Immutable
@@ -110,7 +110,7 @@ private fun cleaned(text: String, shows: List<String>): String? =
 @Composable
 internal fun MonoNextEpisodeCard(
     next: NextEpisodeContent,
-    seconds: (() -> Int)?,
+    countdown: NextCountdown?,
     playFocus: FocusRequester,
     onPlayNow: () -> Unit,
     onStay: () -> Unit,
@@ -121,8 +121,8 @@ internal fun MonoNextEpisodeCard(
     NextEpisodeInfo(next)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         val main = Modifier.focusRequester(playFocus)
-        if (seconds != null) {
-            CountingButton(seconds, onPlayNow, main)
+        if (countdown != null) {
+            CountingButton(countdown, onPlayNow, main)
         } else {
             NextActionButton(stringResource(R.string.content_action_next_episode), null, onPlayNow, main)
         }
@@ -135,9 +135,9 @@ internal fun MonoNextEpisodeCard(
 internal fun MonoNextEpisodeNotice(next: NextEpisodeContent, bottom: Dp, modifier: Modifier = Modifier) = NextEpisodeCorner(bottom, modifier) {
     val type = MonoThemeTokens.typography
     val colors = MonoThemeTokens.colors
-    MonoText(stringResource(R.string.content_action_next_episode), style = type.label, color = colors.accent, maxLines = 1, textDirection = TextDirection.Content)
+    MonoText(stringResource(R.string.content_action_next_episode), style = type.label, color = colors.accent, maxLines = 1)
     NextEpisodeInfo(next)
-    MonoText(stringResource(R.string.player_keep_credits), style = type.label, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis, textDirection = TextDirection.Content)
+    MonoText(stringResource(R.string.player_keep_credits), style = type.label, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable
@@ -179,7 +179,6 @@ private fun NextEpisodeInfo(next: NextEpisodeContent) {
                     style = type.meta.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp),
                     color = colors.accent,
                     maxLines = 1,
-                    textDirection = TextDirection.Content,
                 )
             }
             headline?.let {
@@ -189,7 +188,6 @@ private fun NextEpisodeInfo(next: NextEpisodeContent) {
                     color = VideoChrome.Ink,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
             if (metaLine.isNotBlank()) {
@@ -199,7 +197,6 @@ private fun NextEpisodeInfo(next: NextEpisodeContent) {
                     color = VideoChrome.InkMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    textDirection = TextDirection.Content,
                 )
             }
         }
@@ -224,34 +221,42 @@ private fun NextEpisodePicture(pictures: List<String>) {
 }
 
 @Composable
-private fun CountingButton(seconds: () -> Int, onClick: () -> Unit, modifier: Modifier) {
-    val latest by rememberUpdatedState(seconds)
-    val left by remember { derivedStateOf { latest() } }
-    val frac = (1f - (left / COUNTDOWN_TOTAL_SEC)).coerceIn(0f, 1f)
+private fun CountingButton(countdown: NextCountdown, onClick: () -> Unit, modifier: Modifier) {
+    val latest by rememberUpdatedState(countdown)
+    val left by remember { derivedStateOf { ((latest.msLeft() + 999L) / 1000L).toInt().coerceIn(0, 30) } }
+    val fill = rememberCountdownFill(countdown)
     NextActionButton(
         text = stringResource(R.string.player_next_episode_countdown, left).westernDigits(),
-        progressFrac = frac,
+        progress = { fill.value },
         onClick = onClick,
         modifier = modifier,
+        widestText = stringResource(R.string.player_next_episode_countdown, 30).westernDigits(),
     )
 }
 
 @Composable
-private fun NextActionButton(text: String, progressFrac: Float?, onClick: () -> Unit, modifier: Modifier) {
+private fun NextActionButton(
+    text: String,
+    progress: (() -> Float)?,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    widestText: String? = null,
+) {
     val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
     val baseBg = if (focused) colors.focusFill else colors.buttonFill
     val ink = if (focused) colors.onFocus else VideoChrome.Ink
+    val textStyle = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold)
     Row(
         modifier = modifier
             .height(48.dp)
             .clip(shape)
             .background(baseBg)
             .drawBehind {
-                if (progressFrac != null && focused) {
-                    drawRect(colors.onFocus.copy(alpha = 0.08f), size = Size(size.width * progressFrac, size.height))
+                if (progress != null && focused) {
+                    drawRect(colors.onFocus.copy(alpha = 0.08f), size = Size(size.width * progress(), size.height))
                 }
             }
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
@@ -260,13 +265,23 @@ private fun NextActionButton(text: String, progressFrac: Float?, onClick: () -> 
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OwnTVIcon(OwnTVIcon.PLAY, tint = ink, filled = true, modifier = Modifier.size(16.dp))
-        MonoText(
-            text = text,
-            style = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold),
-            color = ink,
-            maxLines = 1,
-            textDirection = TextDirection.Content,
-        )
+        Box(contentAlignment = Alignment.Center) {
+            if (widestText != null) {
+                MonoText(
+                    text = widestText,
+                    style = textStyle,
+                    color = ink,
+                    maxLines = 1,
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics {},
+                )
+            }
+            MonoText(
+                text = text,
+                style = textStyle,
+                color = ink,
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -292,7 +307,6 @@ private fun QuietStayButton(text: String, onClick: () -> Unit) {
             ),
             color = ink,
             maxLines = 1,
-            textDirection = TextDirection.Content,
         )
     }
 }

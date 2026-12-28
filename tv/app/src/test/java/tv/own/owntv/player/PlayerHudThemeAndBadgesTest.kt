@@ -12,7 +12,6 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,12 +55,12 @@ class PlayerHudThemeAndBadgesTest {
     @Test
     fun formatTechSpecs_dropsAspectRatioAndNormalizesInLogicalOrder() {
         assertEquals(
-            listOf("1080p", "50 FPS"),
-            formatTechSpecs(chips = emptyList(), videoRes = "FHD", fpsChip = "50 FPS"),
+            listOf("FHD", "50 FPS"),
+            formatTechSpecs(chips = emptyList(), videoRes = "FHD", videoFps = 50f),
         )
         assertEquals(
             listOf("4K", "60 FPS", "5.1"),
-            formatTechSpecs(chips = listOf("EXO", "16:9", "21:9", "4K", "60 FPS", "12.5 Mbps", "5.1"), videoRes = "4K", fpsChip = "60 FPS", excludeBackend = "EXO"),
+            formatTechSpecs(chips = listOf("EXO", "16:9", "21:9", "4K", "60 FPS", "12.5 Mbps", "5.1"), videoRes = "4K", excludeBackend = "EXO"),
         )
         assertTrue(isAspectRatioBadge("21:9"))
         assertTrue(isAspectRatioBadge("16:9"))
@@ -78,7 +77,7 @@ class PlayerHudThemeAndBadgesTest {
             StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "EAC3-JOC", channelCount = 8)),
         )
         assertEquals(
-            listOf("4K", "HDR10", "HEVC", "24 FPS", "Atmos", "7.1"),
+            listOf("4K", "HDR10", "24 FPS", "7.1"),
             buildPlayerTechBadges(streamInfo = exoRows, chips = listOf("21:9", "4K", "24 FPS"), excludeBackend = "EXO"),
         )
 
@@ -88,7 +87,7 @@ class PlayerHudThemeAndBadgesTest {
             StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "DTS", channelCount = 6)),
         )
         assertEquals(
-            listOf("1080p", "H.264", "50 FPS", "DTS", "5.1"),
+            listOf("FHD", "50 FPS", "5.1"),
             buildPlayerTechBadges(streamInfo = mpvRows, chips = listOf("16:9", "FHD", "50 FPS"), excludeBackend = "MPV"),
         )
 
@@ -97,8 +96,46 @@ class PlayerHudThemeAndBadgesTest {
             StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "TRUEHD", channelCount = 8)),
         )
         assertEquals(
-            listOf("4K", "DV", "24 FPS", "TrueHD", "7.1"),
+            listOf("4K", "DV", "24 FPS", "7.1"),
             buildPlayerTechBadges(streamInfo = dvRows),
+        )
+    }
+
+    @Test
+    fun buildPlayerTechBadges_keepsOnlyStandardFrameRatesAndOmitsCodecsAndSmallQualities() {
+        assertEquals(
+            emptyList<String>(),
+            buildPlayerTechBadges(videoFps = 28f, chips = listOf("28 FPS")),
+        )
+        assertEquals(
+            listOf("24 FPS"),
+            buildPlayerTechBadges(videoFps = 23.976f),
+        )
+        assertEquals(
+            listOf("FHD"),
+            buildPlayerTechBadges(
+                streamInfo = listOf(
+                    StreamInfoRow(StreamInfoLabel.VIDEO, StreamInfoValue.Video(codec = "H.264", width = 1920, height = 1080)),
+                    StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "AAC", channelCount = 2)),
+                ),
+                chips = listOf("H.264", "AAC"),
+            ),
+        )
+        val hevcRows = listOf(
+            StreamInfoRow(StreamInfoLabel.VIDEO, StreamInfoValue.Video(codec = "HEVC", width = 3840, height = 2160, fps = 24.0)),
+            StreamInfoRow(StreamInfoLabel.HDR, StreamInfoValue.Hdr(StreamHdrMode.HDR10_PQ)),
+            StreamInfoRow(StreamInfoLabel.AUDIO, StreamInfoValue.Audio(codec = "EAC3", channelCount = 6)),
+        )
+        assertEquals(
+            listOf("4K", "HDR10", "24 FPS", "5.1"),
+            buildPlayerTechBadges(streamInfo = hevcRows),
+        )
+        val sdRows = listOf(
+            StreamInfoRow(StreamInfoLabel.VIDEO, StreamInfoValue.Video(codec = "H.264", width = 1024, height = 576)),
+        )
+        assertEquals(
+            emptyList<String>(),
+            buildPlayerTechBadges(streamInfo = sdRows, chips = listOf("FHD", "1080p", "SD"), videoRes = "FHD"),
         )
     }
 
@@ -137,7 +174,7 @@ class PlayerHudThemeAndBadgesTest {
             val subStyleColors = subtitleStyleOverlayMonoColors(theme)
             assertTrue("Subtitle style scrim must stay light", subStyleColors.scrim.alpha <= 0.28f)
             assertEquals(Color.Transparent, subStyleColors.popupBorder)
-            assertEquals(palette.hudControlSurface, subStyleColors.popupSurface)
+            assertEquals(palette.panelSurface, subStyleColors.popupSurface)
             assertEquals(palette.onFocus, subStyleColors.onFocusMuted)
         }
     }
@@ -203,8 +240,8 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(1f, 0f..1f))).assertIsDisplayed()
-        rule.onNodeWithText("LIVE").assertIsDisplayed()
+        rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(0f, 0f..1f))).assertIsDisplayed()
+        rule.onNodeWithMonoText("LIVE").assertIsDisplayed()
     }
 
     @Test
@@ -226,13 +263,13 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        rule.onNodeWithText("beIN SPORTS 3").assertIsDisplayed()
-        rule.onNodeWithText("F: beIN SPORTS 3 RAW").assertDoesNotExist()
-        rule.onNodeWithText("LIVE", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("ON NOW", ignoreCase = true).assertDoesNotExist()
-        rule.onNodeWithText("1080p", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("HEVC", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("50 FPS", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("beIN SPORTS 3").assertIsDisplayed()
+        rule.onNodeWithMonoText("F: beIN SPORTS 3 RAW").assertDoesNotExist()
+        rule.onNodeWithMonoText("LIVE", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("ON NOW", ignoreCase = true).assertDoesNotExist()
+        rule.onNodeWithMonoText("1080p", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("HEVC", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("50 FPS", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -269,45 +306,17 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        val channelBounds = rule.onNodeWithText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
-        val barBounds = rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(1f, 0f..1f)))
+        val channelBounds = rule.onNodeWithMonoText("beIN SPORTS 1").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val barBounds = rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(0f, 0f..1f)))
             .assertIsDisplayed()
             .getUnclippedBoundsInRoot()
         assertTrue("Zap peek channel metadata must sit at bottom of frame", channelBounds.top > 300.dp)
         assertTrue("Zap peek progress bar must sit directly below metadata", barBounds.top >= channelBounds.bottom)
-        rule.onNodeWithText("LIVE", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("HEVC", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("LIVE", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("HEVC", substring = true).assertIsDisplayed()
         rule.onNodeWithContentDescription("Subtitles").assertDoesNotExist()
         rule.onNodeWithContentDescription("Audio").assertDoesNotExist()
-        rule.onNodeWithText("On now").assertDoesNotExist()
-    }
-
-    @Test
-    fun audioBottomBar_omitsVolumeAndKeepsLanguagesAndAudioSync() {
-        val fakePlayer = FakeHudEngine(
-            isLiveContent = false,
-            title = "Dune",
-            audioTracksList = listOf(TrackOption(id = 1, label = "English", lang = "en", selected = true)),
-            audioDelaySupported = true,
-        )
-        rule.setContent {
-            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.VIOLET) {
-                    ProvidePlayerCinemaTheme {
-                        AudioBottomBar(
-                            player = fakePlayer,
-                            audioDelayMs = 0,
-                            tunneled = false,
-                            onOpenTimingSync = {},
-                            onDismiss = {},
-                        )
-                    }
-                }
-            }
-        }
-        rule.onNodeWithText("Audio languages").assertIsDisplayed()
-        rule.onNodeWithText("Audio sync").assertIsDisplayed()
-        rule.onNodeWithText("Volume").assertDoesNotExist()
+        rule.onNodeWithMonoText("On now").assertDoesNotExist()
     }
 
     @Test
@@ -321,7 +330,7 @@ class PlayerHudThemeAndBadgesTest {
                 }
             }
         }
-        rule.onNodeWithText("34:55", substring = true).assertIsDisplayed()
+        rule.onNodeWithMonoText("34:55", substring = true).assertIsDisplayed()
     }
 }
 

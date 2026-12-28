@@ -20,12 +20,8 @@
     <string name="about_justwatch_credit">Gegevens over streamingbeschikbaarheid van JustWatch.</string>
     <string name="player_audio_and_subtitles">Audio &amp; ondertiteling</string>
     <string name="player_up_next_label">Hierna</string>
-    <string name="player_more_picture_sound">Beeld &amp; geluid</string>
-    <string name="player_more_playback">Afspeelmodi</string>
-    <string name="player_more_diagnostics">Diagnostiek</string>
     <string name="player_season_premiere">Seizoen %1$d première</string>
     <string name="player_next_episode_countdown">Volgende aflevering (%1$ds)</string>
-    <string name="player_return_to_video">Terug naar video</string>
     <string name="player_live_radio">LIVE RADIO</string>
     <string name="player_video_decode_paused">Videodecodering gepauzeerd</string>
     <string name="player_audio_only_mode">Alleen audio-modus</string>
@@ -40,9 +36,9 @@
     <string name="player_subtitle_position_bottom">Onder</string>
     <string name="player_play">Afspelen</string>
     <string name="player_pause">Pauzeren</string>
-    <string name="player_languages_count">Talen (%1$d)</string>
     <string name="player_audio_languages">Audiotalen</string>
     <string name="player_audio_sync">Audiosynchronisatie</string>
+    <string name="player_sync">Synchronisatie</string>
     <string name="player_now_playing_tag">Nu aan het spelen</string>
     <string name="player_next_up_inline">Hierna: %1$s</string>
     <string name="player_subtitle_preview_sample">Voorbeeldtekst ondertiteling</string>

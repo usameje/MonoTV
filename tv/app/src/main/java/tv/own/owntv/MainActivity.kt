@@ -139,7 +139,7 @@ open class MainActivity : ComponentActivity() {
      * Left the app — Home, another app, exited, logged out, the picture-in-picture window closed, or the
      * television switched off while this activity kept running: stop playback and free the demuxer cache +
      * decoder buffers — holding them while invisible got the process LMK-killed on real TVs. Every engine:
-     * mpv, the Live engine (its audio must stop too), each Multiview tile and the hero. The relock first: it
+     * mpv, the Live engine (its audio must stop too) and the hero. The relock first: it
      * reads what is playing before the engines free it.
      *
      * Back: bring back what was freed — a VOD restored paused at its position, a live channel re-tuned to

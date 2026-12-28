@@ -21,12 +21,8 @@
     <string name="about_justwatch_credit">زانیاری بەردەستبوونی ستریمینگ لەلایەن JustWatch.</string>
     <string name="player_audio_and_subtitles">دەنگ و ژێرنووس</string>
     <string name="player_up_next_label">دواتر</string>
-    <string name="player_more_picture_sound">وێنە و دەنگ</string>
-    <string name="player_more_playback">دۆخەکانی لێدان</string>
-    <string name="player_more_diagnostics">پشکنین</string>
     <string name="player_season_premiere">دەستپێکی وەرزی %1$d</string>
     <string name="player_next_episode_countdown">ئەڵقەی داهاتوو (%1$ds)</string>
-    <string name="player_return_to_video">گەڕانەوە بۆ ڤیدیۆ</string>
     <string name="player_live_radio">ڕادیۆی ڕاستەوخۆ</string>
     <string name="player_video_decode_paused">دیکۆدکردنی ڤیدیۆ ڕاگیراوە</string>
     <string name="player_audio_only_mode">دۆخی تەنها دەنگ</string>
@@ -41,9 +37,9 @@
     <string name="player_subtitle_position_bottom">خوارەوە</string>
     <string name="player_play">لێدان</string>
     <string name="player_pause">وەستان</string>
-    <string name="player_languages_count">زمانەکان (%1$d)</string>
     <string name="player_audio_languages">زمانەکانی دەنگ</string>
     <string name="player_audio_sync">هاوکاتکردنی دەنگ</string>
+    <string name="player_sync">هاوکاتکردن</string>
     <string name="player_now_playing_tag">ئێستا لێدەدرێت</string>
     <string name="player_next_up_inline">داهاتوو: %1$s</string>
     <string name="player_subtitle_preview_sample">نموونەی دەقی ژێرنووس</string>

@@ -45,10 +45,20 @@ private const val CACHE_TTL_MS = SHORT_GUIDE_KEPT_MS
 /**
  * Whether a now/next cached at [cachedAt] may still be shown at [now]: younger than [CACHE_TTL_MS],
  * and its "now" programme has not ended. Without the second check a list or preview card kept open
- * across a programme change showed the finished programme for up to five more minutes.
+ * across a programme change showed the finished programme for up to five more minutes. One with nothing
+ * on air is over as soon as its "next" starts, or the channel stays without a programme for as long.
  */
 internal fun cachedNowNextUsable(cachedAt: Long, data: EpgNowNext, now: Long): Boolean =
-    now - cachedAt < CACHE_TTL_MS && data.now.let { it == null || it.stopMs > now }
+    now - cachedAt < CACHE_TTL_MS && if (data.now != null) data.now.stopMs > now else data.next.let { it == null || it.startMs > now }
+
+/** What this answer, however old, says is on at [now]: it also names the programmes that were still to come. */
+internal fun EpgNowNext.airingAt(now: Long): XtEpgEntry? =
+    (listOfNotNull(this.now, next) + upcoming).firstOrNull { now in it.startMs until it.stopMs }
+
+/** The stored guide has a hole around now: the provider's answer fills it, when that knows what is on. */
+internal fun EpgNowNext.withGapFilledBy(provider: EpgNowNext?): EpgNowNext =
+    if (now != null || provider?.now == null) this
+    else provider.copy(previous = previous ?: provider.previous, coverageDays = coverageDays)
 
 /** How many entries the provider's short-EPG endpoint is asked for. Its own practical maximum. */
 private const val SHORT_EPG_LIMIT = 8
@@ -104,11 +114,13 @@ class LiveEpgReader(
     /** Drop every cached now/next — the global guide offset moved, so all of them are stale. */
     fun clearCache() {
         cache.clear()
+        shortGuides.forgetAll()
     }
 
     /** Drop one channel's cached now/next (its EPG match or per-channel shift changed). */
     fun invalidate(channelId: Long) {
         cache.remove(channelId)
+        shortGuides.forget(channelId)
     }
 
     /** Now/next for [ch], cached ~5 min. Prefers a manual EPG match / stored bulk guide, then falls
@@ -119,48 +131,55 @@ class LiveEpgReader(
             val hidden = guideFilter.hidden()
             cached(ch.id, now, hidden)?.let { return@withContext it }
 
-            // 1) Bulk guide via the effective EPG id (manual match overrides the channel's own id).
-            val epgKey = (cust.epgMatchResolver.epgIdFor(ch) ?: ch.epgChannelId)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
-            // Guide shift (global or per-channel): the stored rows keep the feed's own clock, so we look
-            // up the SHIFTED "now" and move what comes back — display and catch-up then agree.
             val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
-            if (epgKey != null) {
-                val at = EpgShift.toStored(now, shift)
-                // Resolved first: two feeds covering one channel list every programme twice, which put
-                // the same title in Next AND at the head of Later, and Now came from whichever feed's
-                // block started last. Now is read from the same resolved rows, so it is the
-                // higher-priority feed's programme too.
-                val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT, hidden).first())
-                val nowProg = rows.onAirAt(at)
-                val future = rows.filter { it.startMs > (nowProg?.startMs ?: 0) }
-                val nextProg = future.firstOrNull()
-                if (nowProg != null || nextProg != null) {
-                    val prevProg = epgDao.previousProgramme(epgKey, nowProg?.startMs ?: at, hidden)
-                    // Days of stored guide — accurate for bulk-guide channels (the short-EPG API path
-                    // leaves this null, since its ~8 entries only span a few hours).
-                    val days = runCatching { epgDao.coverageDays(epgKey, hidden) }.getOrNull()?.takeIf { it > 0 }
-                    fun EpgProgrammeEntity.shifted() = EpgShift.apply(this, shift).toXt()
-                    val result = EpgNowNext(nowProg?.shifted(), nextProg?.shifted(), future.drop(1).take(4).map { it.shifted() }, previous = prevProg?.shifted(), coverageDays = days, nowDetails = nowProg?.details)
-                    cache[ch.id] = CachedEpg(now, result, hidden)
-                    return@withContext result
-                }
-            }
-
-            // 2) Provider short-EPG API fallback (Xtream get_short_epg / Stalker get_short_epg).
-            val asked = providerEntries(ch, shift) ?: return@withContext null
-            val entries = asked.entries.orEmpty()
-            // A gap in the provider's own guide data around "now" (nothing covers this instant) must leave
-            // current null — picking the next entry that simply hasn't ended yet would mislabel an upcoming
-            // programme as live. "Next"/"Later" are computed independently below, so a genuine
-            // gap correctly shows no "Now" while the upcoming programme still appears as "Next".
-            val current = entries.firstOrNull { it.startMs <= now && it.stopMs > now }
-            val future = entries.filter { it.startMs > (current?.startMs ?: now) }.sortedBy { it.startMs }
-            // Short-EPG responses sometimes include the just-finished programme — surface it as "Before".
-            val previous = entries.filter { it.stopMs <= (current?.startMs ?: now) }.maxByOrNull { it.stopMs }
-            val result = EpgNowNext(current, future.firstOrNull(), future.drop(1).take(4), previous = previous)
+            val stored = storedNowNext(ch, cust, shift, now, hidden)
+            // 2) Provider short-EPG API, for a channel the stored guide does not know or has a hole for.
+            val provider = if (stored?.now == null) providerNowNext(ch, shift, now) else null
+            val result = stored?.withGapFilledBy(provider) ?: provider ?: return@withContext null
             cache[ch.id] = CachedEpg(now, result, hidden)
             result
         }
+
+    /**
+     * Now/next of [ch] in the stored bulk guide, through its effective EPG id (a manual match overrides
+     * the channel's own id); null when that has nothing from [now] on.
+     */
+    private suspend fun storedNowNext(ch: ChannelEntity, cust: SectionCustomizations, shift: Int, now: Long, hidden: Set<Long>): EpgNowNext? {
+        val epgKey = epgKeyOf(ch, cust) ?: return null
+        // Guide shift (global or per-channel): the stored rows keep the feed's own clock, so we look
+        // up the SHIFTED "now" and move what comes back — display and catch-up then agree.
+        val at = EpgShift.toStored(now, shift)
+        // Resolved first: two feeds covering one channel list every programme twice, which put
+        // the same title in Next AND at the head of Later, and Now came from whichever feed's
+        // block started last. Now is read from the same resolved rows, so it is the
+        // higher-priority feed's programme too.
+        val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT, hidden).first())
+        val nowProg = rows.onAirAt(at)
+        val future = rows.filter { it.startMs > (nowProg?.startMs ?: 0) }
+        val nextProg = future.firstOrNull()
+        if (nowProg == null && nextProg == null) return null
+        val prevProg = epgDao.previousProgramme(epgKey, nowProg?.startMs ?: at, hidden)
+        // Days of stored guide — accurate for bulk-guide channels (the short-EPG API path
+        // leaves this null, since its ~8 entries only span a few hours).
+        val days = runCatching { epgDao.coverageDays(epgKey, hidden) }.getOrNull()?.takeIf { it > 0 }
+        fun EpgProgrammeEntity.shifted() = EpgShift.apply(this, shift).toXt()
+        return EpgNowNext(nowProg?.shifted(), nextProg?.shifted(), future.drop(1).take(4).map { it.shifted() }, previous = prevProg?.shifted(), coverageDays = days, nowDetails = nowProg?.details)
+    }
+
+    /** Now/next of [ch] in its provider's short guide (Xtream get_short_epg / Stalker get_short_epg); null when there is none to ask. */
+    private suspend fun providerNowNext(ch: ChannelEntity, shift: Int, now: Long): EpgNowNext? {
+        val asked = providerEntries(ch, shift) ?: return null
+        val entries = asked.entries.orEmpty()
+        // A gap in the provider's own guide data around "now" (nothing covers this instant) must leave
+        // current null — picking the next entry that simply hasn't ended yet would mislabel an upcoming
+        // programme as live. "Next"/"Later" are computed independently below, so a genuine
+        // gap correctly shows no "Now" while the upcoming programme still appears as "Next".
+        val current = entries.firstOrNull { it.startMs <= now && it.stopMs > now }
+        val future = entries.filter { it.startMs > (current?.startMs ?: now) }.sortedBy { it.startMs }
+        // Short-EPG responses sometimes include the just-finished programme — surface it as "Before".
+        val previous = entries.filter { it.stopMs <= (current?.startMs ?: now) }.maxByOrNull { it.stopMs }
+        return EpgNowNext(current, future.firstOrNull(), future.drop(1).take(4), previous = previous)
+    }
 
     /**
      * The channel's guide as the **provider** reports it right now, on the user's clock.
@@ -354,17 +373,18 @@ class LiveEpgReader(
     }
 
     /**
-     * The current programme already resolved for [channel], if it is still fresh — from either
-     * cache, because the preview pane and the guide grid fill different ones.
+     * The current programme already known for [channel] — from either cache, because the preview pane
+     * and the guide grid fill different ones. An older answer counts too when it named what is on now:
+     * otherwise a channel only its provider knows loses its programme each time one ends, at midnight
+     * most of them at once, until it is focused again.
      *
      * Deliberately never fetches. See the note in [nowPlayingFor] for what happened when it did.
      */
     private fun cachedNow(channel: ChannelEntity, now: Long, hidden: Set<Long>): XtEpgEntry? {
-        cached(channel.id, now, hidden)?.now
+        cache[channel.id]?.takeIf { it.hidden == hidden }?.data?.airingAt(now)
             ?.takeIf { it.title.isNotBlank() }?.let { return it.copy(description = null) }
         if (channel.sourceId in hidden) return null
-        return shortGuides.fresh(channel.id, now)
-            ?.firstOrNull { it.startMs <= now && it.stopMs > now }
+        return shortGuides.airing(channel.id, now)
             ?.takeIf { it.title.isNotBlank() }
             ?.let { XtEpgEntry(it.title, null, it.startMs, it.stopMs) }
     }

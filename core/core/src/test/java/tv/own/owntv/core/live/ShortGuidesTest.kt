@@ -56,6 +56,14 @@ class ShortGuidesTest {
     }
 
     @Test
+    fun `an old answer still names what is on`() {
+        val next = programme(now + hour, now + 2 * hour, "Next")
+        guides.keep(1, listOf(programme(now, now + hour), next), now)
+        assertEquals(next, guides.airing(1, now + hour))
+        assertNull(guides.airing(1, now + 2 * hour))
+    }
+
+    @Test
     fun `a request given up is no answer`() {
         assertThrows(CancellationException::class.java) { runBlocking { askedOrNull<Int> { throw CancellationException() } } }
         assertNull(runBlocking { askedOrNull<Int> { throw IOException() } })

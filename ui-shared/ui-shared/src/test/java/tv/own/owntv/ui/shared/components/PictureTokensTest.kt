@@ -68,6 +68,18 @@ class PictureTokensTest {
         }
     }
 
+    /** The player's light badge: dark ink on the see-through white box, over a black and over a white picture. */
+    @Test fun theLightBadgesInk_readsOnAnyPicture() {
+        for ((case, c) in palettes) {
+            val (fill, ink) = techBadgeColors(c, TechBadgeTone.Normal, false, Color.Unspecified, light = true)
+            assertEquals(case, c.focusFill.copy(alpha = LIGHT_FILL_ALPHA) to c.onFocus, fill to ink)
+            for (picture in listOf(Color.Black, Color.White)) {
+                val ratio = contrast(ink, fill.compositeOver(picture))
+                assertTrue("$case ${picture.red} $ratio", ratio >= 7f)
+            }
+        }
+    }
+
     private fun contrast(a: Color, b: Color): Float {
         val x = a.luminance() + 0.05f
         val y = b.luminance() + 0.05f

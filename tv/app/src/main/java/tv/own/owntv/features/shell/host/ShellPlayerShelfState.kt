@@ -155,7 +155,9 @@ internal fun rememberHudLiveEpgShelfData(
     var rawSchedule by remember(playingChannel.id) { mutableStateOf<List<EpgProgrammeEntity>>(emptyList()) }
     var loading by remember(playingChannel.id) { mutableStateOf(false) }
 
-    LaunchedEffect(playingChannel.id, loadNonce) {
+    val nowMs = rememberMinuteClock()
+    // The day is a key: a shelf left open over midnight reads the new day.
+    LaunchedEffect(playingChannel.id, loadNonce, todayScheduleWindow(nowMs).first) {
         if (loadNonce == 0) return@LaunchedEffect
         if (zapChannels.isNotEmpty()) liveVm.refreshNowPlaying(zapChannels)
         loading = true
@@ -164,9 +166,9 @@ internal fun rememberHudLiveEpgShelfData(
         loading = false
     }
 
-    val nowMs = rememberMinuteClock()
-    val scheduleItems = remember(rawSchedule, playingChannel.id, playingChannel.catchup, playingChannel.catchupDays, nowMs) {
-        rawSchedule.map { prog ->
+    val programmes = remember(rawSchedule, nowNext, playingChannel.id) { scheduleWithNowNext(rawSchedule, nowNext, playingChannel) }
+    val scheduleItems = remember(programmes, playingChannel.id, playingChannel.catchup, playingChannel.catchupDays, nowMs) {
+        programmes.map { prog ->
             HudScheduleItem(
                 id = prog.id,
                 title = prog.title,
@@ -177,7 +179,7 @@ internal fun rememberHudLiveEpgShelfData(
             )
         }
     }
-    val rawById = remember(rawSchedule) { rawSchedule.associateBy { it.id } }
+    val rawById = remember(programmes) { programmes.associateBy { it.id } }
 
     return remember(playingChannel, names, nowNext, scheduleItems, loading, liveChannelsById, rawById) {
         HudLiveEpgShelfData(
@@ -195,6 +197,29 @@ internal fun rememberHudLiveEpgShelfData(
             onGoToLive = liveVm::goToLive,
         )
     }
+}
+
+/**
+ * The day's [programmes] with what [nowNext] names and they lack, so Schedule never says "no guide"
+ * while Info names a programme. An entry that overlaps a programme of the day is left out.
+ */
+internal fun scheduleWithNowNext(
+    programmes: List<EpgProgrammeEntity>,
+    nowNext: EpgNowNext?,
+    channel: ChannelEntity,
+): List<EpgProgrammeEntity> {
+    val named = nowNext?.let { listOfNotNull(it.now, it.next) + it.upcoming }.orEmpty()
+        .filter { entry -> programmes.none { it.startMs < entry.stopMs && entry.startMs < it.stopMs } }
+        .distinctBy { it.startMs }
+    if (named.isEmpty()) return programmes
+    val rows = named.map {
+        // Not in the database, so with a negative id, as the reader's own provider rows have.
+        EpgProgrammeEntity(
+            id = -it.startMs, sourceId = channel.sourceId, epgChannelId = channel.epgChannelId.orEmpty(),
+            startMs = it.startMs, stopMs = it.stopMs, title = it.title, description = it.description,
+        )
+    }
+    return (programmes + rows).sortedBy { it.startMs }
 }
 
 private fun todayScheduleWindow(nowMs: Long): Pair<Long, Long> {

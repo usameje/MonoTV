@@ -48,7 +48,6 @@ class LiveZapListTest {
                 while (releaseArming) delay(2)
                 category
             },
-            loadForCategory = { category },
             loadWindowAround = {
                 windowBuilds++
                 while (releaseWindow) delay(2)
@@ -117,17 +116,6 @@ class LiveZapListTest {
         h.zap.armFor(channel(2))
         runBlocking { delay(40) }
         assertEquals("kept", h.zap.title.value)
-        h.stop()
-    }
-
-    @Test
-    fun `an empty category leaves the browser open`() {
-        val h = Harness(category = emptyList())
-        var closed = false
-        h.zap.armForCategory(10) { closed = true }
-        runBlocking { delay(40) }
-        assertFalse(closed)
-        assertTrue(h.zap.channels.value.isEmpty())
         h.stop()
     }
 
@@ -219,18 +207,15 @@ class LiveZapListTest {
     fun `choosing a category beats a direct-tune rebuild still in flight`() {
         val far = channel(99)
         val chosen = listOf(channel(50), channel(51))
-        val h = Harness(category = chosen, window = listOf(channel(98), far, channel(100)))
+        val h = Harness(window = listOf(channel(98), far, channel(100)))
         h.zap.armFromBrowse(list, title = null, key = null, categoryId = null)
         h.playing = 1
         h.releaseWindow = true
         runBlocking { h.zap.directTune(currentChannelId = 1, tuned = far) { h.playing = it.id } }
         // The user opens the category browser and picks a category while the window is still building.
-        var closed = false
-        h.zap.armForCategory(11) { closed = true }
-        h.await("the chosen category") { h.zap.channels.value == chosen }
+        h.zap.armFromBrowse(chosen, title = "Sports", key = null, categoryId = 11)
         h.releaseWindow = false // the older rebuild finishes now
         runBlocking { delay(40) }
-        assertTrue(closed)
         assertEquals(chosen, h.zap.channels.value)
         assertEquals("Sports", h.zap.title.value)
         h.stop()

@@ -20,12 +20,8 @@
     <string name="about_justwatch_credit">Daten zur Streaming-Verfügbarkeit von JustWatch.</string>
     <string name="player_audio_and_subtitles">Audio &amp; Untertitel</string>
     <string name="player_up_next_label">Danach</string>
-    <string name="player_more_picture_sound">Bild &amp; Ton</string>
-    <string name="player_more_playback">Wiedergabemodi</string>
-    <string name="player_more_diagnostics">Diagnose</string>
     <string name="player_season_premiere">Staffel %1$d Premiere</string>
     <string name="player_next_episode_countdown">Nächste Folge (%1$ds)</string>
-    <string name="player_return_to_video">Zurück zum Video</string>
     <string name="player_live_radio">LIVE-RADIO</string>
     <string name="player_video_decode_paused">Videodekodierung pausiert</string>
     <string name="player_audio_only_mode">Nur-Audio-Modus</string>
@@ -40,9 +36,9 @@
     <string name="player_subtitle_position_bottom">Unten</string>
     <string name="player_play">Abspielen</string>
     <string name="player_pause">Pause</string>
-    <string name="player_languages_count">Sprachen (%1$d)</string>
     <string name="player_audio_languages">Audiosprachen</string>
     <string name="player_audio_sync">Audio-Sync</string>
+    <string name="player_sync">Synchronisierung</string>
     <string name="player_now_playing_tag">Läuft jetzt</string>
     <string name="player_next_up_inline">Danach: %1$s</string>
     <string name="player_subtitle_preview_sample">Beispieltext für Untertitel</string>

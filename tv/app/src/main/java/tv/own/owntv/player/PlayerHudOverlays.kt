@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -22,16 +24,13 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
-import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
+import tv.own.owntv.ui.components.mono.player.NextCountdown
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
-import tv.own.owntv.ui.components.mono.player.SubtitleStylePanel
 import tv.own.owntv.ui.components.mono.player.nextEpisodeContent
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -94,8 +93,7 @@ internal fun BoxScope.HudNextEpisodeOverlays(
     showNextNotice: Boolean,
     dialog: HudDialog,
     inert: Boolean,
-    autoPlayNext: Boolean,
-    msToAdvance: () -> Long,
+    countdown: NextCountdown?,
     nextFocus: FocusRequester,
     upNext: UpNext,
     activeSkip: ActiveSkip?,
@@ -113,7 +111,7 @@ internal fun BoxScope.HudNextEpisodeOverlays(
         BackHandler(enabled = dialog == HudDialog.NONE && !inert) { onStay() }
         MonoNextEpisodeCard(
             next = nextContent,
-            seconds = if (autoPlayNext) ({ ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) }) else null,
+            countdown = countdown,
             playFocus = nextFocus,
             onPlayNow = onPlayNow,
             onStay = onStay,
@@ -132,8 +130,8 @@ internal fun BoxScope.HudNextEpisodeOverlays(
                 focus = skipFocus,
                 onSkip = onSkip,
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = spacing.tvSafeHorizontal, bottom = if (controlsVisible) SKIP_PILL_BOTTOM else spacing.tvSafeVertical)
+                    .align(AbsoluteAlignment.BottomRight) // above the end of the timeline, which never mirrors
+                    .absolutePadding(right = spacing.tvSafeHorizontal, bottom = if (controlsVisible) SKIP_PILL_BOTTOM else spacing.tvSafeVertical)
                     .onKeyEvent { e ->
                         if (!controlsVisible && e.type == KeyEventType.KeyDown && e.key != Key.Back && !isPlayerOkKey(e.key)) {
                             onShowControls()
@@ -167,7 +165,6 @@ internal fun BoxScope.HudBufferingOverlay(
                     style = MonoThemeTokens.typography.body,
                     color = VideoChrome.Ink.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center,
-                    textDirection = TextDirection.Content,
                     modifier = Modifier.fillMaxWidth(0.7f),
                 )
             }
@@ -184,83 +181,31 @@ internal fun BoxScope.HudBufferingOverlay(
                 style = MonoThemeTokens.typography.body,
                 color = VideoChrome.Ink.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center,
-                textDirection = TextDirection.Content,
                 modifier = Modifier.fillMaxWidth(0.7f),
             )
         }
     }
 }
 
+/** Opens the panel [dialog] names. SUBS, AUDIO and ZOOM are the remote shortcuts: their panel with that list open. */
 @Composable
 internal fun HudDialogHost(
     dialog: HudDialog,
     player: PlaybackEngine,
-    moreArgs: MorePanelArgs,
-    audioDelayMs: Int,
-    tunneled: Boolean,
-    audioDelayRemembered: Boolean,
-    speed: Double,
-    zoomMode: ZoomMode,
-    sources: HudSources?,
-    sleepProgrammeEndMs: (() -> Long?)?,
+    live: LiveOptions?,
+    addSubtitles: AddSubtitles,
     jumpBackOptions: (() -> List<Int>)?,
     jumpBackWindowSec: (() -> Int)?,
     jumpBackProgrammeStart: (suspend () -> tv.own.owntv.core.live.CatchupProgrammeStart?)?,
     onJumpBack: ((Int) -> Unit)?,
-    onSearchSubtitles: (() -> Unit)?,
-    onSelectLocalSubtitle: (() -> Unit)?,
-    onFindSubtitleInFolder: (() -> Unit)?,
-    onSwitchDialog: (HudDialog) -> Unit,
     onDismissDialog: () -> Unit,
 ) {
-    val hasAddSubs = onSearchSubtitles != null || onSelectLocalSubtitle != null || onFindSubtitleInFolder != null
     when (dialog) {
-        HudDialog.SUBS -> SubtitlesBottomBar(
-            player = player,
-            onOpenSubtitleStyle = { onSwitchDialog(HudDialog.SUBTITLE_STYLE) },
-            onOpenTimingSync = { onSwitchDialog(HudDialog.TIMING_SYNC) },
-            onOpenAddSubtitles = if (hasAddSubs) ({ onSwitchDialog(HudDialog.ADD_SUBS) }) else null,
-            onDismiss = onDismissDialog,
-        )
-        HudDialog.AUDIO -> AudioBottomBar(
-            player = player,
-            audioDelayMs = audioDelayMs,
-            tunneled = tunneled,
-            onOpenTimingSync = { onSwitchDialog(HudDialog.TIMING_SYNC) },
-            onDismiss = onDismissDialog,
-        )
-        HudDialog.SUBTITLE_STYLE -> SubtitleStylePanel(
-            onBack = { onSwitchDialog(HudDialog.SUBS) },
-            preview = { LiveSubtitlePreview(enabled = true, modifier = Modifier.align(Alignment.Center)) },
-        )
-        HudDialog.TIMING_SYNC -> MonoTimingSyncPanel(
-            player = player,
-            audioDelayMs = audioDelayMs,
-            tunneled = tunneled,
-            audioDelayRemembered = audioDelayRemembered,
-            onBack = { onSwitchDialog(HudDialog.SUBS) },
-        )
-        HudDialog.ADD_SUBS -> MonoAddSubtitlesPanel(
-            onSearchSubtitles = onSearchSubtitles?.let { open -> { onDismissDialog(); open() } },
-            onSelectLocalSubtitle = onSelectLocalSubtitle?.let { open -> { onDismissDialog(); open() } },
-            onFindSubtitleInFolder = onFindSubtitleInFolder?.let { open -> { onDismissDialog(); open() } },
-            onBack = { onSwitchDialog(HudDialog.SUBS) },
-        )
-        HudDialog.MORE -> PlayerMorePanel(moreArgs)
-        HudDialog.SPEED -> MonoSpeedPanel(current = speed, onSelect = { player.setSpeed(it); onDismissDialog() }, onBack = onDismissDialog)
-        HudDialog.ZOOM -> MonoZoomPanel(current = zoomMode, onSelect = { player.setZoomModeByUser(it); onDismissDialog() }, onBack = onDismissDialog)
-        HudDialog.QUALITY -> {
-            val heights = remember { player.videoQualities.value }
-            val pick by player.videoQualityPick.collectAsStateWithLifecycle()
-            MonoQualityPanel(heights, pick, onSelect = { player.selectVideoQuality(it); onDismissDialog() }, onBack = onDismissDialog)
-        }
-        HudDialog.VOLUME -> MonoVolumePanel(player, onBack = onDismissDialog)
-        HudDialog.SOURCES -> sources?.let { MonoSourcesPanel(it, onBack = onDismissDialog) } ?: onDismissDialog()
-        HudDialog.SLEEP_TIMER -> MonoSleepTimerPanel(
-            timer = koinInject(),
-            programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
-            onBack = onDismissDialog,
-        )
+        HudDialog.TRACKS -> PlayerTracksPanel(player, addSubtitles, onDismissDialog)
+        HudDialog.SUBS -> PlayerTracksPanel(player, addSubtitles, onDismissDialog, startOpen = PlayerPill.SUBTITLES)
+        HudDialog.AUDIO -> PlayerTracksPanel(player, addSubtitles, onDismissDialog, startOpen = PlayerPill.AUDIO)
+        HudDialog.MORE -> PlayerOptionsPanel(player, live, onDismissDialog)
+        HudDialog.ZOOM -> PlayerOptionsPanel(player, live, onDismissDialog, startOpen = PlayerPill.ASPECT)
         HudDialog.JUMP_BACK -> JumpBackDialogHost(
             jumpBackOptions = jumpBackOptions,
             jumpBackWindowSec = jumpBackWindowSec,

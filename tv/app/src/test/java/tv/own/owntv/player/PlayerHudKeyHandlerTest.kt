@@ -124,7 +124,7 @@ class PlayerHudKeyHandlerTest {
     }
 
     @Test
-    fun rtlAndLtrMapLogicalStartAndEndToChannelListAndHistoryList() {
+    fun onlyTheLogicalStartArrowOpensTheListInRtlAndLtr() {
         assertEquals(
             HiddenSideKeyAction.CHANNEL_LIST,
             resolveHiddenSideKey(
@@ -137,11 +137,10 @@ class PlayerHudKeyHandlerTest {
                 isLive = true,
                 duration = 0L,
                 hasChannelList = true,
-                hasHistoryList = true,
             ),
         )
         assertEquals(
-            HiddenSideKeyAction.HISTORY_LIST,
+            HiddenSideKeyAction.NONE,
             resolveHiddenSideKey(
                 key = Key.DirectionRight,
                 layoutDirection = LayoutDirection.Ltr,
@@ -152,10 +151,9 @@ class PlayerHudKeyHandlerTest {
                 isLive = true,
                 duration = 0L,
                 hasChannelList = true,
-                hasHistoryList = true,
             ),
         )
-        // In RTL (Arabic), physical Right is logical START (channel list) and physical Left is logical END (history).
+        // In RTL (Arabic), physical Right is logical START (channel list) and physical Left is logical END (no job).
         assertEquals(
             HiddenSideKeyAction.CHANNEL_LIST,
             resolveHiddenSideKey(
@@ -168,11 +166,10 @@ class PlayerHudKeyHandlerTest {
                 isLive = true,
                 duration = 0L,
                 hasChannelList = true,
-                hasHistoryList = true,
             ),
         )
         assertEquals(
-            HiddenSideKeyAction.HISTORY_LIST,
+            HiddenSideKeyAction.NONE,
             resolveHiddenSideKey(
                 key = Key.DirectionLeft,
                 layoutDirection = LayoutDirection.Rtl,
@@ -183,7 +180,6 @@ class PlayerHudKeyHandlerTest {
                 isLive = true,
                 duration = 0L,
                 hasChannelList = true,
-                hasHistoryList = true,
             ),
         )
     }
@@ -204,7 +200,6 @@ class PlayerHudKeyHandlerTest {
                     isLive = true,
                     duration = 0L,
                     hasChannelList = true,
-                    hasHistoryList = true,
                 ),
             )
             assertEquals(
@@ -219,12 +214,11 @@ class PlayerHudKeyHandlerTest {
                     isLive = true,
                     duration = 0L,
                     hasChannelList = true,
-                    hasHistoryList = true,
                 ),
             )
             // Rewound catch-up channel (isLive = false, duration > 0, hasScrubLive = true) with setting OFF:
-            // must NOT fall into VOD seek — opens the lists instead.
-            val expectedList = if (dir == LayoutDirection.Ltr) HiddenSideKeyAction.CHANNEL_LIST else HiddenSideKeyAction.HISTORY_LIST
+            // must NOT fall into VOD seek; the start arrow opens the list instead.
+            val expectedList = if (dir == LayoutDirection.Ltr) HiddenSideKeyAction.CHANNEL_LIST else HiddenSideKeyAction.NONE
             assertEquals(
                 expectedList,
                 resolveHiddenSideKey(
@@ -237,7 +231,6 @@ class PlayerHudKeyHandlerTest {
                     isLive = false,
                     duration = 60_000L,
                     hasChannelList = true,
-                    hasHistoryList = true,
                 ),
             )
             // Plain VOD (hasScrubLive = false, !isLive, duration > 0): physical Left = seek back, Right = seek forward.
@@ -253,7 +246,6 @@ class PlayerHudKeyHandlerTest {
                     isLive = false,
                     duration = 60_000L,
                     hasChannelList = false,
-                    hasHistoryList = false,
                 ),
             )
             assertEquals(
@@ -268,7 +260,6 @@ class PlayerHudKeyHandlerTest {
                     isLive = false,
                     duration = 60_000L,
                     hasChannelList = false,
-                    hasHistoryList = false,
                 ),
             )
         }
@@ -371,7 +362,7 @@ class PlayerHudKeyHandlerTest {
     }
 
     @Test
-    fun hiddenLiveCatchupLeftRightSeeksSilentlyWhileStandardLiveKeepsListShortcuts() {
+    fun hiddenLiveCatchupLeftRightSeeksSilentlyWhileStandardLiveKeepsTheListShortcut() {
         val scrubs = mutableListOf<Int>()
         val hudWakeCalls = mutableListOf<Boolean>()
         var channelListOpens = 0
@@ -407,7 +398,7 @@ class PlayerHudKeyHandlerTest {
         assertEquals(0, channelListOpens)
         assertEquals(0, historyOpens)
 
-        // Standard Live TV (liveLeftRightRewinds = false): keeps Channel List / History shortcuts intact (incl. RTL).
+        // Standard Live TV (liveLeftRightRewinds = false): Start opens the channel list (incl. RTL), End has no job.
         assertTrue(
             dispatchPreviewKey(
                 input = PlayerHudKeyInput(Key.DirectionRight, KeyEventType.KeyDown),
@@ -419,7 +410,7 @@ class PlayerHudKeyHandlerTest {
                 onOpenHistoryList = { historyOpens++ },
             ),
         )
-        assertTrue(
+        assertFalse(
             dispatchPreviewKey(
                 input = PlayerHudKeyInput(Key.DirectionLeft, KeyEventType.KeyDown),
                 layoutDirection = LayoutDirection.Rtl,
@@ -431,7 +422,7 @@ class PlayerHudKeyHandlerTest {
             ),
         )
         assertEquals(1, channelListOpens)
-        assertEquals(1, historyOpens)
+        assertEquals(0, historyOpens)
     }
 
     @Test

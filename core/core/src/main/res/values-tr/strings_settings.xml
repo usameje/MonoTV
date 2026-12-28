@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">Puan</string>
     <string name="settings_sort_date_added">Eklenme tarihi</string>
     <string name="settings_mini_player">Mini oynatıcı</string>
-    <string name="settings_mini_player_description">Gezinirken bir kanalı sabitlediğinizde (PiP) görünen küçük yüzer oynatıcıdır. Bu ayarları buradan veya mini oynatıcının üzerindeki yeniden boyutlandırma / taşıma düğmeleriyle anında değiştirebilirsiniz.</string>
     <string name="settings_size">Boyut</string>
-    <string name="settings_position">Konum</string>
     <string name="settings_home_screen">Ana ekran</string>
     <string name="settings_sections">Bölümler</string>
     <string name="settings_hidden_sections">Gizlenen bölümler, tekrar açabilmeniz için listede kalır.</string>
@@ -218,8 +216,6 @@
     <string name="settings_preview_audio_description">Canlı önizlemede ses çalın</string>
     <string name="settings_preview_on_ok">OK önce önizleme gösterir</string>
     <string name="settings_preview_on_ok_description">OK kanalı önizlemede oynatır, ikinci OK tam ekranda açar</string>
-    <string name="settings_mini_player_root">Mini oynatıcı</string>
-    <string name="settings_mini_player_root_description">Sabitlenmiş mini oynatıcının boyutu ve konumu</string>
     <string name="settings_pip_on_leave">Uygulamadan çıkınca pencere içinde pencere</string>
     <string name="settings_pip_on_leave_description">Ana Ekran’a bastığınızda video küçük bir pencerede oynamaya devam eder</string>
     <string name="settings_prefer_sdr_description">Bir yayın hem SDR hem HDR görüntü sunuyorsa SDR oynatılır: HDR görüntünün soluk veya çok karanlık göründüğü TV’ler için. Yalnızca HDR olan yayın HDR kalır. ExoPlayer ve mpv ile çalışır.</string>
@@ -261,7 +257,6 @@
     <string name="settings_device">Cihaz</string>
     <string name="settings_playback_error_log">Hata günlüğü</string>
     <string name="settings_playback_speed">Oynatma Hızı</string>
-    <string name="settings_player_zoom">Oynatıcı Yakınlaştırması</string>
     <string name="settings_app_group">Uygulama</string>
     <string name="settings_app_startup">Uygulama başlangıcı</string>
     <string name="settings_app_startup_description">MonoTV başlatıldığında açılacak bölüm</string>
@@ -361,7 +356,6 @@
     <string name="settings_search_keywords_sound">ses canlı önizleme</string>
     <string name="settings_search_keywords_audio">ses düzeyi yüksek alçak dudak senkronu gecikme ses parçası dil</string>
     <string name="settings_search_keywords_channel_numbers">kanal numara doğrudan ayarla yaz rakamlar tuş takımı sayısal geçiş lcn</string>
-    <string name="settings_search_keywords_mini">sabitlenmiş pip mini oynatıcı boyut konum ölçek yüzde köşe taşı</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standart dinamik aralık soluk karanlık görüntü</string>
     <string name="settings_search_keywords_afr">afr yenileme hızı hz titreme 24fps 25fps 50hz 60hz ekran modu eşleştirme</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 alıcı ses</string>
@@ -598,7 +592,7 @@
     <string name="settings_browsing_last_item">Son öğeyi hatırla</string>
     <string name="settings_browsing_last_item_description">Her kategori, en baştan başlamak yerine kendi kaydırma konumunu korur. Canlı TV ayrıca son odaklanılan kanalı geri getirir.</string>
     <string name="settings_browsing_live_categories">Canlı TV kategorileri</string>
-    <string name="settings_browsing_live_categories_description">Canlı TV’de, TV Rehberinde, oynatıcıda ve Çoklu görünümde gösterilir. Tüm kanallar kapalıyken Canlı TV ilk kategorinizde, hiç kategoriniz yoksa Favorilerde açılır.</string>
+    <string name="settings_browsing_live_categories_description">Canlı TV’de, TV Rehberinde ve oynatıcıda gösterilir. Tüm kanallar kapalıyken Canlı TV ilk kategorinizde, hiç kategoriniz yoksa Favorilerde açılır.</string>
     <string name="settings_catchup_player">Geri izlemeyi şununla oynat</string>
     <string name="settings_customize_title">Kategorileri ve Öğeleri Özelleştir</string>
     <string name="settings_customize_pin_locked">Bu ekran PIN ile kilitli.</string>
@@ -716,7 +710,7 @@
     <string name="settings_sources_clean_names_custom_hint">; ile ayrılmış sözcükler, örn. VIP; Backup</string>
     <string name="settings_sources_retest">Yeniden test et</string>
     <string name="settings_sources_ignore_limit">Bağlantı sınırını yok say</string>
-    <string name="settings_sources_ignore_limit_on">Bağlantı sınırı yok sayılıyor: Çoklu görünüm ve kayıtlar bu oynatma listesinin bildirdiğinden fazla yayın açabilir. Sağlayıcının reddettiği bir yayın bunu yine bildirir.</string>
+    <string name="settings_sources_ignore_limit_on">Bağlantı sınırı yok sayılıyor: kayıtlar bu oynatma listesinin bildirdiğinden fazla yayın açabilir. Sağlayıcının reddettiği bir yayın bunu yine bildirir.</string>
     <string name="settings_sources_provider_guide">Sağlayıcının rehberini kullan</string>
     <string name="settings_sources_provider_guide_info">Kapalıyken bu oynatma listesiyle gelen rehber gizlenir. Kendi eklediğiniz rehber, listenin kanalları için çalışmaya devam eder.</string>
     <string name="settings_sources_probe_title">Bu oynatma listesi test edilsin mi?</string>
@@ -1253,7 +1247,7 @@
     <string name="settings_card_picture">Kod çözücü, HDR, yakınlaştırma, kare hızı</string>
     <string name="settings_card_sound">Ses düzeyi, surround, diller</string>
     <string name="settings_card_live">Önizleme, geri sarma, gecikme, başlatma</string>
-    <string name="settings_card_watching">Atlama, devam, çoklu görünüm, kayıt</string>
+    <string name="settings_card_watching">Atlama, devam, kayıt</string>
     <string name="settings_card_app">Dil, güncellemeler, ağ, tanılama</string>
     <string name="more_sync_description">Verilerinizi diğer cihazınızla Wi-Fi üzerinden paylaşın. Hiçbir şey ev ağınızın dışına çıkmaz.</string>
     <string name="more_sync_mode_description">Diğer cihazlarınızın bunu bulmasını sağlar. Bu sayfa açık kaldıkça açık kalır.</string>
@@ -1290,10 +1284,6 @@
     <string name="settings_multiview_description">Aynı anda birden fazla canlı kanal izleyin. Kaç tane olacağına her seferinde siz karar verirsiniz, bu sınıra kadar — her kutucuk sağlayıcınızın bir bağlantısını kullanır.</string>
     <string name="settings_multiview_tiles_max">En fazla kutucuk</string>
     <string name="settings_multiview_tiles_max_value">En fazla <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">İkiden fazla karo</string>
-    <string name="settings_multiview_warning_description">Üç veya dört karo, sağlayıcınızdan üç veya dört bağlantı ister ve bir TV cihazı aynı anda ancak belirli sayıda kanalı çözebilir. Bir karo açılmazsa nedenini söyler, diğerleri oynamaya devam eder.</string>
-    <string name="settings_multiview_keep_two">2 kalsın</string>
-    <string name="settings_multiview_use_anyway">Yine de kullan</string>
     <string name="settings_brand_accent">Vurgu renginde logo</string>
     <string name="app_icon_restart_title">MonoTV yeniden başlatılsın mı?</string>
     <string name="app_icon_restart_now">Şimdi yeniden başlat</string>
@@ -1409,7 +1399,6 @@
     <string name="settings_line_resume">Bir filmin kaydedilmiş konumu olduğunda</string>
     <string name="settings_line_autoplay">Ve sonraki sezona da</string>
     <string name="settings_line_tiles">Her döşeme başka bir yayındır</string>
-    <string name="settings_line_mini">Boyut ve konum</string>
     <string name="settings_line_pip">Küçük bir pencerede izlemeye devam edin</string>
     <string name="settings_line_rec_reserve">Asla tüm bağlantılarda kayıt yapma</string>
     <string name="settings_line_rec_watching">İkinci bir yayın olmadan</string>
@@ -1448,8 +1437,7 @@
     <string name="settings_help_preview_audio">Önizlemenin görüntüsüyle birlikte sesini de oynatır. Kapalıyken gezinme sessiz kalır.</string>
     <string name="settings_help_timeshift_window">Canlı TV’yi duraklat ve geri sar özelliğinin geriye dönük izlemesi olmayan bir kanalda ne kadar geri gidebileceği. Daha uzun süre, kanalın daha fazlasını cihaz depolamasında tutar.</string>
     <string name="settings_help_resume">Sor seçeneği, film veya bölümün kaydedilmiş konumu varsa Devam et ya da Baştan başlat sunar. Her zaman devam et kaldığınız yerden sürdürür; Asla devam etme baştan başlatır.</string>
-    <string name="settings_help_mini">Gezinirken bir köşede kanalı oynatmaya devam eden küçük oynatıcı. Boyutunu ve köşesini seçin.</string>
-    <string name="settings_help_pip">Bir video tam ekranda veya mini oynatıcıda oynarken Ana Ekran’a basın ya da başka bir uygulama açın; video, TV’nin geri kalanının üzerinde küçük bir pencerede oynamaya devam eder. Tam ekrana döndürmek için MonoTV’yi yeniden açın; oynatmayı durdurmak için pencereyi kapatın. Çoklu görünüm MonoTV’de kalır.</string>
+    <string name="settings_help_pip">Bir video tam ekranda oynarken Ana Ekran’a basın ya da başka bir uygulama açın; video, TV’nin geri kalanının üzerinde küçük bir pencerede oynamaya devam eder. Tam ekrana döndürmek için MonoTV’yi yeniden açın; oynatmayı durdurmak için pencereyi kapatın.</string>
     <string name="settings_key_palette">Palet</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g> eşitlendi</string>
     <string name="settings_profile_in_use">Kullanımda</string>

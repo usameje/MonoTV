@@ -7696,6 +7696,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	hls_shape $it
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	hosts=${hosts.groupingBy { it }.eachCount()} newest=$tail
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	liveOffsetMs=${p.currentLiveOffset.takeUnless { it == C.TIME_UNSET } ?: -1}
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	measured fps=$settled exact=${exact != null} tries=$fpsAttempts
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	mp4v-es
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	mpeg2
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveStreamInfo.kt	muxedCaptions=${mv.muxedCaptionFormats?.size ?: 0}

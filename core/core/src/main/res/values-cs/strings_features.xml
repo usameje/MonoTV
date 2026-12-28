@@ -437,10 +437,8 @@
     <string name="sports_goal_toast">Gól týmu, který sledujete</string>
     <string name="sports_switch">Přepnout</string>
     <string name="sports_other_channels">Další kanály</string>
-    <string name="sports_other_channels_count">Další kanály · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Další kanály s tímto zápasem</string>
     <string name="sports_playing_now">Právě hraje</string>
-    <string name="sports_switch_channel">Přepnout kanál</string>
     <string name="sports_tab_fixtures">Program</string>
     <string name="sports_tab_games">Zápasy</string>
     <string name="sports_tab_results">Výsledky</string>

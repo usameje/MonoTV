@@ -437,10 +437,8 @@
     <string name="sports_goal_toast">Gol drużyny, którą obserwujesz</string>
     <string name="sports_switch">Przełącz</string>
     <string name="sports_other_channels">Inne kanały</string>
-    <string name="sports_other_channels_count">Inne kanały · <xliff:g id="count">%1$d</xliff:g></string>
     <string name="sports_other_channels_title">Inne kanały z tym meczem</string>
     <string name="sports_playing_now">Teraz odtwarzany</string>
-    <string name="sports_switch_channel">Zmień kanał</string>
     <string name="sports_tab_fixtures">Terminarz</string>
     <string name="sports_tab_games">Mecze</string>
     <string name="sports_tab_results">Wyniki</string>

@@ -5,9 +5,7 @@
     <string name="settings_sort_rating">评分</string>
     <string name="settings_sort_date_added">添加日期</string>
     <string name="settings_mini_player">迷你播放器</string>
-    <string name="settings_mini_player_description">浏览时将频道停靠为画中画（PiP）后，会显示这个小型悬浮播放器。你可以在此处更改这些设置，也可以使用迷你播放器上的调整大小/移动按钮随时更改。</string>
     <string name="settings_size">大小</string>
-    <string name="settings_position">位置</string>
     <string name="settings_home_screen">主屏幕</string>
     <string name="settings_sections">版块</string>
     <string name="settings_hidden_sections">隐藏的版块仍会列出，以便你重新将其开启。</string>
@@ -217,8 +215,6 @@
     <string name="settings_preview_audio_description">在直播预览中播放声音</string>
     <string name="settings_preview_on_ok">按 OK 先预览</string>
     <string name="settings_preview_on_ok_description">按 OK 在预览中播放频道，再按一次 OK 全屏打开</string>
-    <string name="settings_mini_player_root">迷你播放器</string>
-    <string name="settings_mini_player_root_description">已停靠迷你播放器的大小和位置</string>
     <string name="settings_pip_on_leave">离开应用时使用画中画</string>
     <string name="settings_pip_on_leave_description">按主页键时，视频会在小窗口中继续播放</string>
     <string name="settings_prefer_sdr_description">当流同时提供 SDR 和 HDR 画面时，播放 SDR 画面：适合 HDR 显得发灰或过暗的电视。仅有 HDR 的流仍为 HDR。适用于 ExoPlayer 和 mpv。</string>
@@ -259,7 +255,6 @@
     <string name="settings_device">设备</string>
     <string name="settings_playback_error_log">错误日志</string>
     <string name="settings_playback_speed">播放速度</string>
-    <string name="settings_player_zoom">播放器缩放</string>
     <string name="settings_app_group">应用</string>
     <string name="settings_app_startup">应用启动</string>
     <string name="settings_app_startup_description">MonoTV 启动时打开的内容</string>
@@ -359,7 +354,6 @@
     <string name="settings_search_keywords_sound">声音 直播 预览</string>
     <string name="settings_search_keywords_audio">音量 大声 小声 口型同步 延迟 音轨 语言</string>
     <string name="settings_search_keywords_channel_numbers">频道 编号 直接调台 输入 数字 键盘 数字键 换台 lcn</string>
-    <string name="settings_search_keywords_mini">停靠 pip 迷你播放器 大小 位置 缩放 百分比 角落 移动</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 标准动态范围 发灰 过暗 画面</string>
     <string name="settings_search_keywords_afr">afr 刷新率 hz 卡顿 24fps 25fps 50hz 60hz 显示模式 匹配</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 接收器 音频</string>
@@ -595,7 +589,7 @@
     <string name="settings_browsing_last_item">记住上次浏览的项目</string>
     <string name="settings_browsing_last_item_description">每个分类都会保留各自的滚动位置，而不是从顶部开始。直播电视还会恢复上次聚焦的频道。</string>
     <string name="settings_browsing_live_categories">直播电视分类</string>
-    <string name="settings_browsing_live_categories_description">显示在直播电视、节目指南、播放器和多画面中。关闭“所有频道”后，直播电视会打开你的第一个分类；如果没有分类，则打开收藏夹。</string>
+    <string name="settings_browsing_live_categories_description">显示在直播电视、节目指南和播放器中。关闭“所有频道”后，直播电视会打开你的第一个分类；如果没有分类，则打开收藏夹。</string>
     <string name="settings_catchup_player">回看播放方式</string>
     <string name="settings_customize_title">自定义分类和项目</string>
     <string name="settings_customize_pin_locked">此界面已启用 PIN 锁。</string>
@@ -711,7 +705,7 @@
     <string name="settings_sources_clean_names_custom_hint">用 ; 分隔的词,例如 VIP; Backup</string>
     <string name="settings_sources_retest">重新测试</string>
     <string name="settings_sources_ignore_limit">忽略连接数限制</string>
-    <string name="settings_sources_ignore_limit_on">已忽略连接数限制：多画面和录制可能会打开超过此播放列表所报告数量的流。提供商拒绝的流仍会照常提示。</string>
+    <string name="settings_sources_ignore_limit_on">已忽略连接数限制：录制可能会打开超过此播放列表所报告数量的流。提供商拒绝的流仍会照常提示。</string>
     <string name="settings_sources_provider_guide">使用提供商的节目指南</string>
     <string name="settings_sources_provider_guide_info">关闭后，将隐藏此播放列表自带的节目指南。您自行添加的节目指南仍可用于其频道。</string>
     <string name="settings_sources_probe_title">测试此播放列表？</string>
@@ -1232,7 +1226,7 @@
     <string name="settings_card_picture">解码器、HDR、缩放、帧率</string>
     <string name="settings_card_sound">音量、环绕声、语言</string>
     <string name="settings_card_live">预览、回放、延迟、启动</string>
-    <string name="settings_card_watching">跳转、续播、多画面、录制</string>
+    <string name="settings_card_watching">跳转、续播、录制</string>
     <string name="settings_card_app">语言、更新、网络、诊断</string>
     <string name="more_sync_description">通过 Wi-Fi 与你的另一台设备共享数据。任何内容都不会离开你的家庭网络。</string>
     <string name="more_sync_mode_description">让你的其他设备找到这台设备。此页面打开期间保持开启。</string>
@@ -1263,10 +1257,6 @@
     <string name="settings_multiview_description">同时观看多个直播频道。每次由你决定几个，最多不超过此上限——每个画面占用运营商的一个连接。</string>
     <string name="settings_multiview_tiles_max">最多画面数</string>
     <string name="settings_multiview_tiles_max_value">最多 <xliff:g id="count">%1$d</xliff:g></string>
-    <string name="settings_multiview_warning_title">超过两个画面</string>
-    <string name="settings_multiview_warning_description">三或四个画面需要供应商提供三或四个连接，电视设备同时能解码的频道数量也有限。某个画面无法启动时会说明原因，其他画面照常播放。</string>
-    <string name="settings_multiview_keep_two">保持 2 个</string>
-    <string name="settings_multiview_use_anyway">仍然使用</string>
     <string name="settings_brand_accent">强调色徽标</string>
     <string name="app_icon_restart_title">重启 MonoTV？</string>
     <string name="app_icon_restart_now">立即重启</string>
@@ -1381,7 +1371,6 @@
     <string name="settings_line_resume">电影有已保存位置时</string>
     <string name="settings_line_autoplay">并接着播下一季</string>
     <string name="settings_line_tiles">每个画面都占一路流</string>
-    <string name="settings_line_mini">大小和位置</string>
     <string name="settings_line_pip">在小窗口中继续观看</string>
     <string name="settings_line_rec_reserve">绝不占满所有连接录制</string>
     <string name="settings_line_rec_watching">不占用第二路流</string>
@@ -1420,8 +1409,7 @@
     <string name="settings_help_preview_audio">预览时同时播放声音和画面。关闭后浏览时保持安静。</string>
     <string name="settings_help_timeshift_window">在没有回看的频道上，“暂停和倒回直播电视”最多能倒回多久。越长，此设备存储中保留的频道内容越多。</string>
     <string name="settings_help_resume">“询问是否继续”会在电影或剧集有已保存位置时提供“继续”或“从头开始”。“总是继续”从上次停止处播放；“从不继续”从头开始。</string>
-    <string name="settings_help_mini">浏览时在角落继续播放频道的小播放器。可选择大小和所在角落。</string>
-    <string name="settings_help_pip">视频全屏或在迷你播放器中播放时，按主页键或打开其他应用，视频会在电视其他画面上方的小窗口中继续播放。再次打开 MonoTV 可恢复全屏；关闭窗口即停止播放。多画面只在 MonoTV 内使用。</string>
+    <string name="settings_help_pip">视频全屏播放时，按主页键或打开其他应用，视频会在电视其他画面上方的小窗口中继续播放。再次打开 MonoTV 可恢复全屏；关闭窗口即停止播放。</string>
     <string name="settings_key_palette">调色板</string>
     <string name="settings_synced_at"><xliff:g id="when">%1$s</xliff:g>同步</string>
     <string name="settings_profile_in_use">正在使用</string>

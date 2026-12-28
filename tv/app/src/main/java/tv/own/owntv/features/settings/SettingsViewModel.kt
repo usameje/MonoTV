@@ -323,28 +323,6 @@ class SettingsViewModel(
     val autoFrameRateLive: StateFlow<Boolean> = settings.autoFrameRateLive
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    // Multiview. The tile count is never reduced behind the user's back: the
-    // warning above two tiles is asked once and obeyed either way.
-    val multiviewEnabled: StateFlow<Boolean> = settings.multiviewEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    val multiviewTiles: StateFlow<Int> = settings.multiviewTiles
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES)
-
-    val multiviewWarningAccepted: StateFlow<Boolean> = settings.multiviewWarningAccepted
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    fun setMultiviewEnabled(enabled: Boolean) {
-        viewModelScope.launch { settings.setMultiviewEnabled(enabled) }
-    }
-
-    fun setMultiviewTiles(tiles: Int, acceptWarning: Boolean = false) {
-        viewModelScope.launch {
-            if (acceptWarning) settings.setMultiviewWarningAccepted(true)
-            settings.setMultiviewTiles(tiles)
-        }
-    }
-
     /** [live]: the Live TV switch; otherwise films and series. */
     fun setAutoFrameRate(live: Boolean, enabled: Boolean) {
         viewModelScope.launch { if (live) settings.setAutoFrameRateLive(enabled) else settings.setAutoFrameRateFilms(enabled) }
@@ -848,19 +826,6 @@ class SettingsViewModel(
 
     val brandAccentTriangle: StateFlow<Boolean> = settings.brandAccentTriangle.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     fun setBrandAccentTriangle(on: Boolean) { viewModelScope.launch { settings.setBrandAccentTriangle(on) } }
-
-    // Docked mini-player: size (% of screen width) and screen position.
-    val miniPlayerSizePct: StateFlow<Int> =
-        settings.miniPlayerSizePct.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.player.MiniPlayerSize.DEFAULT)
-    fun setMiniPlayerSize(percent: Int) { viewModelScope.launch { settings.setMiniPlayerSizePct(percent) } }
-
-    val miniPlayerPosition: StateFlow<tv.own.owntv.core.player.MiniPlayerPosition> =
-        settings.miniPlayerPosition
-            .map { tv.own.owntv.core.player.MiniPlayerPosition.fromName(it) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.player.MiniPlayerPosition.DEFAULT)
-    fun setMiniPlayerPosition(position: tv.own.owntv.core.player.MiniPlayerPosition) {
-        viewModelScope.launch { settings.setMiniPlayerPosition(position.name) }
-    }
 
     // Live TV latency: preset + custom seconds.
     val liveLatencyMode: StateFlow<tv.own.owntv.core.settings.LiveLatency> =

@@ -88,15 +88,15 @@ private class PlayerSurfaceView(context: Context, private val engine: PlaybackEn
 }
 
 /**
- * Unified video surface host for any [PlaybackEngine] (full-screen VOD/live, mini-player, live
- * previews, and Multiview tiles).
+ * Unified video surface host for any [PlaybackEngine] (full-screen VOD/live and live
+ * previews).
  *
  * The decoder always fills the surface edge-to-edge, so zoom/aspect is done entirely by **sizing the
  * view itself** — see [Modifier.videoZoom] and [Modifier.videoCenterCrop].
  *
  * [useTextureView] draws through a [TextureView] instead of a [SurfaceView]. A SurfaceView punches a
  * hardware video-plane hole (essential for 4K/HDR direct scan-out on one full-screen picture), whereas
- * a TextureView is GPU-composited so multiple Multiview tiles never compete for a single video plane.
+ * a TextureView is GPU-composited so it never competes for the video plane.
  */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
@@ -105,7 +105,7 @@ fun PlayerVideoSurface(
     modifier: Modifier = Modifier,
     keepAwake: Boolean = false,
     // Settings › Picture › Frame rate: one switch for films and series, one for Live TV.
-    // Previews and Multiview keep both false so display modes never switch while browsing.
+    // Previews keep both false so display modes never switch while browsing.
     autoFrameRateFilms: Boolean = false,
     autoFrameRateLive: Boolean = false,
     // Auto frame rate's two film extras (Settings › Picture › Frame rate). Ignored on live.
@@ -114,8 +114,6 @@ fun PlayerVideoSurface(
     useTextureView: Boolean = false,
     centerCrop: Boolean = false,
     showSubtitles: Boolean = true,
-    /** Shrinks text subtitles and insets for the docked mini-player; 1f = full screen. */
-    subtitleSizeScale: Float = 1f,
 ) {
     val aspect by engine.videoAspect.collectAsStateWithLifecycle()
     val videoSize by engine.videoSize.collectAsStateWithLifecycle()
@@ -186,7 +184,7 @@ fun PlayerVideoSurface(
             }
             SubtitleOverlayKind.TEXT -> {
                 val line = (subtitleOutput as SubtitleOutput.Text).line
-                SubtitleOverlayText(line = line, modifier = Modifier.fillMaxSize(), sizeScale = subtitleSizeScale)
+                SubtitleOverlayText(line = line, modifier = Modifier.fillMaxSize())
             }
         }
         // Freeze-frame: the last frame shown over the surface during a backend swap so the decoder
