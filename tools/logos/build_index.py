@@ -16,6 +16,8 @@ import unicodedata
 MAGIC = 0x4D4C4F47
 MAX_PICON_BYTES = 200_000
 NUMBER_WORDS = {w: str(i + 1) for i, w in enumerate("one two three four five six seven eight nine ten".split())}
+RANKS = {"PNG": 0, "WebP": 0, "JPEG": 0, "SVG": 1, "GIF": 1}
+LANGUAGES = set("english french german spanish italian portuguese arabic turkish russian greek hungarian polish persian".split())
 QUALITY_END = re.compile(r"(?:\s+(?:HD|FHD|UHD|4K|SD))+$", re.I)
 ARABIC = {"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627", "\u0629": "\u0647", "\u0649": "\u064a"}
 
@@ -70,12 +72,16 @@ def key_hash(key):
     return h - (1 << 64) if h >> 63 else h
 
 
+def usable(logo):
+    return logo["in_use"] and not logo["feed"] and logo["format"] in RANKS and logo["url"].startswith("http")
+
+
 def pick_logos(logos):
     best = {}
     for logo in logos:
-        rank = {"PNG": 0, "WebP": 0, "JPEG": 0, "SVG": 1, "GIF": 1}.get(logo["format"])
-        if not logo["in_use"] or logo["feed"] or rank is None or not logo["url"].startswith("http"):
+        if not usable(logo):
             continue
+        rank = RANKS[logo["format"]]
         if logo["channel"] not in best or rank < best[logo["channel"]][0]:
             best[logo["channel"]] = (rank, logo["url"])
     return {channel: url for channel, (_, url) in best.items()}
@@ -98,6 +104,21 @@ def iptv_org_entries(channels, logos):
         found = primary.get((cc, name)) or other[(cc, name)]
         if name:
             entries[f"n|{cc}|{name}"] = found[0] if len(found) == 1 else "\t?"
+    return entries
+
+
+def brand_entries(channels, logos):
+    """A brand whose language versions ("Euronews French") all have one same logo: the bare name gets it in any country."""
+    versions = collections.defaultdict(list)
+    for c in channels:
+        *brand, last = name_key(c["name"]).split() or [""]
+        if brand and last in LANGUAGES:
+            versions[fold(" ".join(brand))].append({l["url"] for l in logos if l["channel"] == c["id"] and usable(l)})
+    entries = {}
+    for name, urls in versions.items():
+        shared = set.intersection(*urls)
+        if name and len(urls) >= 3 and len(shared) == 1:
+            entries["b|" + name] = f"{shared.pop()}\t{name}"
     return entries
 
 
@@ -154,7 +175,9 @@ def main():
     channels_json, logos_json, tree_json, names, sha, out_index, out_samples = sys.argv[1:]
     load = lambda p: json.load(open(p, encoding="utf-8"))
     channels = [c for c in load(channels_json) if not c["is_nsfw"] and not c["closed"]]
-    entries = iptv_org_entries(channels, pick_logos(load(logos_json)))
+    logos = load(logos_json)
+    entries = iptv_org_entries(channels, pick_logos(logos))
+    entries.update(brand_entries(channels, logos))
     iptv_keys = len(entries)
     entries.update(picon_entries(channels, picon_files(load(tree_json)["tree"]), open(names, encoding="utf-8")))
     print("iptv-org keys", iptv_keys, "picons keys", len(entries) - iptv_keys)

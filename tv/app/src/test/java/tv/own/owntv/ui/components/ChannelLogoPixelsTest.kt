@@ -71,6 +71,17 @@ class ChannelLogoPixelsTest {
     }
 
     @Test
+    fun aSolidBadgeWithItsOwnLightAndDarkGetsNoPlate() {
+        show {
+            drawCircle(90f, 90f, 90f, Paint().apply { color = 0xFF101090.toInt() })
+            drawRect(50f, 30f, 130f, 135f, Paint().apply { color = Color.White.toArgb() })
+        }
+        await("the badge is there") { at(LEFT + 45f, 45f) == Color.White }
+        settle()
+        assertEquals("no box around the disc", PAGE, at(LEFT + 3f, 3f))
+    }
+
+    @Test
     fun fromTheStartEdgeTheCornersAreThePicturesOwn() {
         show(atStart = true) { drawColor(Color.Red.toArgb()) }
         await("it stands at the left edge, its corner cut") { at(0.5f, 0.5f) == PAGE && at(1f, 45f) == Color.Red }

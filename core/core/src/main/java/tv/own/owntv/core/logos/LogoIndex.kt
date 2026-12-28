@@ -22,15 +22,23 @@ class LogoIndex private constructor(
         .mapNotNullTo(HashSet()) { text("i|" + it.removePrefix(IPTV_ORG).trim().lowercase())?.substringBefore('\t') }
     private val removedPicons = removed.filter { it.startsWith(PICONS) }.mapTo(HashSet()) { it.removePrefix(PICONS).trim() }
 
-    /** iptv-org's logo for exactly this name in one of [countries], else for exactly this guide id with this name (its country need not be known); null when unsure. */
-    fun iptvOrg(name: LiveName, countries: Set<String>, epgId: String?): String? {
-        val fold = LogoKeys.fold(name.name)
+    /**
+     * iptv-org's logo for exactly this name in one of [countries], else for exactly this guide id with this name (its
+     * country need not be known), else for a brand with one logo everywhere; null when unsure. "ITV 1 +1" is ITV 1 an
+     * hour later: with no logo of its own it has ITV 1's.
+     */
+    fun iptvOrg(name: LiveName, countries: Set<String>, epgId: String?): String? =
+        iptvOrg(LogoKeys.fold(name.name), countries, epgId)
+            ?: LogoKeys.withoutTimeshift(name.name)?.let { iptvOrg(LogoKeys.fold(it), countries, epgId) }
+
+    private fun iptvOrg(fold: String, countries: Set<String>, epgId: String?): String? {
         if (fold.isEmpty()) return null
         val byName = countries.mapNotNull { text("n|$it|$fold") }.distinct()
         val record = when {
             byName.size == 1 && byName[0] != AMBIGUOUS -> byName[0]
             else -> epgId?.let { text("i|" + it.trim().lowercase().substringBefore('@')) }
                 ?.takeIf { it.substringAfter('\t') == fold }
+                ?: if (byName.isEmpty()) text("b|$fold") else null
         }
         return record?.substringBefore('\t')?.takeIf { it.isNotEmpty() && it !in removedUrls }
     }

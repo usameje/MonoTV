@@ -22,6 +22,8 @@ class ChannelLogosTest {
         "n|ar|canal9" to "http://i/ar9\tcanal9", "n|eg|canal9" to "http://i/eg9\tcanal9",
         "n|de|sat1" to "http://i/sat1\tsat1", "n|de|twice" to "\t?", "n|de|bare" to "\tbare",
         "i|dazn1.de" to "http://i/dazn1\tdazn1", "n|uk|itv1" to "http://i/itv1\titv1", "i|itv1.uk" to "http://i/itv1\titv1",
+        "n|uk|4" to "http://i/four\t4", "n|uk|4plus1" to "http://i/four1\t4plus1",
+        "b|newsy" to "http://i/news\tnewsy", "n|pl|newsy" to "http://i/newspl\tnewsy", "n|it|newsy" to "\t?",
         "p|sat1" to "sat1.light.svg\tde", "p|bare" to "bare.default.svg\t",
     )
 
@@ -74,8 +76,27 @@ class ChannelLogosTest {
         assertEquals(PROVIDER, channel("MBC 1").displayLogoUrl)
         assertEquals(PROVIDER, channel("DE| Twice").displayLogoUrl)
         assertEquals(PROVIDER, channel("DE| SAT 2").displayLogoUrl)
-        assertEquals(PROVIDER, channel("UK| ITV 1 +1").displayLogoUrl)
-        assertEquals(PROVIDER, channel("UK| ITV 1 +1", epgId = "ITV1.uk").displayLogoUrl)
+        assertEquals(PROVIDER, channel("UK| ITV 1+").displayLogoUrl)
+        assertEquals(PROVIDER, channel("UK| ITV+ 1").displayLogoUrl)
+    }
+
+    @Test
+    fun `a channel shown an hour later has the channel's logo, unless it has its own`() {
+        use()
+        assertEquals("http://i/itv1", channel("UK| ITV 1 +1").displayLogoUrl)
+        assertEquals("http://i/itv1", channel("ITV 1 +1", epgId = "ITV1.uk").displayLogoUrl)
+        assertEquals("http://i/four1", channel("UK| Four +1").displayLogoUrl)
+        assertEquals(PROVIDER, channel("UK| Nobody +1").displayLogoUrl)
+    }
+
+    @Test
+    fun `a brand with one logo everywhere has it in any country, but a channel of that very name leads`() {
+        use()
+        assertEquals("http://i/news", channel("FR| NEWSY").displayLogoUrl)
+        assertEquals("http://i/news", channel("NEWSY").displayLogoUrl)
+        assertEquals("http://i/newspl", channel("PL| NEWSY").displayLogoUrl)
+        assertEquals(PROVIDER, channel("IT| NEWSY").displayLogoUrl)
+        assertEquals(PROVIDER, channel("FR| NEWSY 2").displayLogoUrl)
     }
 
     @Test
