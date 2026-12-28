@@ -65,28 +65,48 @@ internal fun nowProgress(programme: XtEpgEntry, nowMs: Long): Float? =
     if (nowMs !in programme.startMs until programme.stopMs) null
     else (nowMs - programme.startMs).toFloat() / (programme.stopMs - programme.startMs)
 
+/** The card of a channel on the Live page, with its place in the page's focus: see [LiveChannelTile]. */
+@Composable
+internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: Int, width: Dp, place: CardPlace = slot.focus) {
+    val programme by remember(slot, channel.id) { derivedStateOf { slot.programmes.value[channel.id] } }
+    val favorite by remember(slot, channel.id) { derivedStateOf { channel.id in slot.favorites.value } }
+    LiveChannelTile(
+        channel, programme, slot.now, favorite, width,
+        onClick = { slot.onPlay(channel) },
+        onLongClick = { slot.onMenu(channel) },
+        modifier = Modifier
+            .keyHint(MonoHint.WATCH)
+            .focusRequester(place.requester(index))
+            .onFocusChanged { if (it.isFocused) place.focused(index, channel) },
+    )
+}
+
 /**
  * A channel: its logo, else its name as the picture; the name, the measured quality and the favourite mark; with a
  * guide what is on now, and the name in one line. Every card has the same size, and logo and name stand at the same
  * height on all of them ([CardPlaces]), so nothing moves when a guide or a quality arrives.
  */
 @Composable
-internal fun LiveChannelCard(slot: LiveCardSlot, channel: ChannelEntity, index: Int, width: Dp, place: CardPlace = slot.focus) {
+internal fun LiveChannelTile(
+    channel: ChannelEntity,
+    programme: XtEpgEntry?,
+    now: State<Long>,
+    favorite: Boolean,
+    width: Dp,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+) {
     val names = LocalChannelNames.current
     val shown = remember(channel, names) { names.of(channel) }
-    val programme by remember(slot, channel.id) { derivedStateOf { slot.programmes.value[channel.id] } }
-    val favorite by remember(slot, channel.id) { derivedStateOf { channel.id in slot.favorites.value } }
     FocusableCard(
-        onClick = { slot.onPlay(channel) },
+        onClick = onClick,
         width = width,
         artworkHeight = CardSizes.liveChannelHeight,
-        onLongClick = { slot.onMenu(channel) },
-        modifier = Modifier
-            .keyHint(MonoHint.WATCH)
-            .focusRequester(place.requester(index))
-            .onFocusChanged { if (it.isFocused) place.focused(index, channel) },
+        onLongClick = onLongClick,
+        modifier = modifier,
     ) { focused ->
-        CardBody(channel, shown.name, programme, slot.now, focused, logoWidth(width))
+        CardBody(channel, shown.name, programme, now, focused, logoWidth(width))
         CardMarks(shown.qualityKey, favorite)
     }
 }

@@ -1,18 +1,20 @@
 package tv.own.owntv.features.home.foryou
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
-import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.home.CardPicture
 import tv.own.owntv.core.home.GuideSliceState
 import tv.own.owntv.core.home.TrendingHomeItem
@@ -20,9 +22,9 @@ import tv.own.owntv.core.home.chooseCardPicture
 import tv.own.owntv.core.launcher.LauncherContinuationItem
 import tv.own.owntv.core.metadata.CachedArtwork
 import tv.own.owntv.core.metadata.MetadataImages
+import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.TrendingExtras
 import tv.own.owntv.ui.components.mono.CardSizes
-import tv.own.owntv.ui.components.mono.ChannelCard
 import tv.own.owntv.ui.components.mono.ContentRow
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.LandscapeCard
@@ -36,7 +38,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.features.live.mono.LiveChannelTile
+import tv.own.owntv.features.vod.mono.gridFit
 import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** Holding OK does nothing yet on these rows' cards, so their hints name OK alone. */
 private val DETAILS_ONLY = MonoHint.DETAILS.copy(hold = null)
@@ -261,6 +266,7 @@ private fun TrendingPosterCard(
     )
 }
 
+/** Favourite channels, on the card and at the size the Live page has them. */
 @Composable
 internal fun FavoriteChannelsRow(
     channels: List<ChannelEntity>,
@@ -272,14 +278,18 @@ internal fun FavoriteChannelsRow(
     onCardFocused: (Any, HeroContent) -> Unit,
     onPlayChannel: (Long, List<ChannelEntity>) -> Unit,
     onSeeAll: () -> Unit,
-) {
+) = BoxWithConstraints {
     val context = LocalContext.current
+    val spacing = MonoThemeTokens.spacing
     val dotSep = stringResource(R.string.content_epg_bits_separator)
     val seeAllLabel = stringResource(R.string.home_see_all)
-    val seeAll = remember(seeAllLabel, onSeeAll) {
-        SeeAll(seeAllLabel, CardSizes.channelWidth, CardSizes.channelHeight, onSeeAll)
+    val gridWidth = maxWidth - spacing.tvSafeHorizontal * 2
+    val width = remember(gridWidth) { gridFit(gridWidth.value, CardSizes.liveChannelWidth.value, spacing.lg.value).cardWidth.dp }
+    val seeAll = remember(seeAllLabel, width, onSeeAll) {
+        SeeAll(seeAllLabel, width, CardSizes.liveChannelHeight, onSeeAll)
     }
     val now = guide.now.takeIf { it > 0L } ?: System.currentTimeMillis()
+    val clock = rememberUpdatedState(now)
     ContentRow(
         title = stringResource(R.string.home_row_favorite_channels),
         items = channels,
@@ -291,17 +301,14 @@ internal fun FavoriteChannelsRow(
         onItemFocused = onItemFocused,
     ) { channel ->
         val programme = guide.programmes[channel.id]?.firstOrNull { now in it.startMs until it.stopMs }
-        val progress = programme?.let { p ->
-            val duration = (p.stopMs - p.startMs).coerceAtLeast(1L)
-            ((now - p.startMs).toFloat() / duration).coerceIn(0f, 1f)
-        }
         val name = LocalChannelNames.current.of(channel).name
         val heroContent = channelHeroContent(channel, programme, now, context, dotSep).copy(title = name)
-        ChannelCard(
-            name = name,
-            logo = channel.displayLogoUrl,
-            programme = programme?.title,
-            progress = progress,
+        LiveChannelTile(
+            channel = channel,
+            programme = remember(programme) { programme?.let { XtEpgEntry(it.title, it.description, it.startMs, it.stopMs, it.id) } },
+            now = clock,
+            favorite = true,
+            width = width,
             onClick = { onPlayChannel(channel.id, channels) },
             modifier = Modifier.keyHint(WATCH_ONLY).onFocusChanged {
                 if (it.hasFocus) onCardFocused(channel.id, heroContent)
