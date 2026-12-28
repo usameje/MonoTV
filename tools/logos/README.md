@@ -4,17 +4,18 @@
 
 Order in the app: the logo of a guide the user switched on, iptv-org, the provider, picons, the channel's name.
 
+iptv-org lists a channel once, with its feeds and the area each one is sent to. The index has the channel's own name in its country, its name in the other countries it is sent to ("beIN Sports 1" in Turkey), and its name with a feed's ("TF1 +1") or with an American station's town and call sign ("CBS Hartford", "CBS Hartford WFSB"). A name that would mean two logos is left out.
+
 **Remove one logo:** add a line to `tv/app/src/main/assets/channel_logos_removed.txt`. Nothing to rebuild.
 
 **Newer links:** in an empty folder outside the repo, with `SHA` a commit of [picons](https://github.com/picons/picons):
 
 ```sh
-curl -O https://iptv-org.github.io/api/channels.json
-curl -O https://iptv-org.github.io/api/logos.json
+for f in channels logos feeds regions cities; do curl -O https://iptv-org.github.io/api/$f.json; done
 curl -o tree.json "https://api.github.com/repos/picons/picons/git/trees/$SHA?recursive=1"
 curl -O "https://raw.githubusercontent.com/picons/picons/$SHA/build-source/utf8snp.index"
 R=/path/to/MonoTV
-python3 $R/tools/logos/build_index.py channels.json logos.json tree.json utf8snp.index $SHA \
+python3 $R/tools/logos/build_index.py channels.json logos.json feeds.json regions.json cities.json tree.json utf8snp.index $SHA \
   $R/tv/app/src/main/assets/channel_logos.bin $R/tv/app/src/test/resources/logo_key_samples.tsv
 ```
 

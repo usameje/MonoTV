@@ -22,11 +22,9 @@ LANGUAGES = set("english french german spanish italian portuguese arabic turkish
 CLOSED_HOST = "//static.wikia.nocookie.net/"
 # Brands known to be one and the same everywhere, by the channel whose logo they have.
 BRANDS = {"beIN4K.qa": "bein"}
-# Turkey's beIN Sports show the same mark and number as Qatar's; the links listed for them do not open.
-SAME_MARK = {
-    **{f"n|tr|beinsports{n}{end}": f"beINSports{n}.qa" for n in range(1, 6) for end in ("", "turk")},
-    **{f"n|tr|beinsportsmax{n}": f"beINSportsMax{n}.qa" for n in (1, 2)},
-}
+# How a feed is written when it only names a picture quality: "SD" of "TF1" is TF1 itself.
+PLAIN_FEED = re.compile(r"(?:SD|HD|FHD|UHD|4K|HDR|Digital|\s)+", re.I)
+CALL_SIGN = re.compile(r"([KW][A-Z]{2,3})(?:-[A-Z]{1,3}\d?)?")
 QUALITY_END = re.compile(r"(?:\s+(?:HD|FHD|UHD|4K|SD))+$", re.I)
 ARABIC = {"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627", "\u0629": "\u0647", "\u0649": "\u064a"}
 
@@ -131,9 +129,57 @@ def brand_entries(channels, logos):
     best = pick_logos(logos)
     for channel, name in BRANDS.items():
         entries["b|" + name] = f"{best[channel]}\t{name}"
-    for key, channel in SAME_MARK.items():
-        entries[key] = f"{best[channel]}\t{key.rsplit('|', 1)[1]}"
     return entries
+
+
+def feed_entries(channels, feeds, logos, areas, cities, taken):
+    """
+    iptv-org keeps what a channel sends as its feeds, each with the area it is sent to. From them come the names a
+    channel has besides its own: in the other countries it is sent to ("beIN Sports 1" in Turkey), with its feed's name
+    ("TF1 +1"), and for an American network its local station ("CBS Hartford", "CBS WFSB", "CBS Hartford WFSB").
+    Names a channel has of its own ([taken]) come first; one that means two different logos is left out.
+    """
+    by_id, best = {c["id"]: c for c in channels}, pick_logos(logos)
+    own = {(l["channel"], l["feed"]): l["url"] for l in reversed(logos) if l["feed"] and usable({**l, "feed": None})}
+    found = collections.defaultdict(set)
+    for feed in feeds:
+        channel = by_id.get(feed["channel"])
+        url = channel and (own.get((feed["channel"], feed["id"])) or best.get(channel["id"]))
+        if not url:
+            continue
+        countries = {cc for area in feed["broadcast_area"] for cc in areas(area)}
+        names = [channel["name"], *channel["alt_names"]]
+        plain = PLAIN_FEED.fullmatch(feed["name"])
+        ends = [] if plain else [feed["name"], *feed["alt_names"]]
+        sign = CALL_SIGN.fullmatch(feed["name"])
+        if sign:
+            towns = [cities[a[3:]] for a in feed["broadcast_area"] if a[3:] in cities]
+            towns += ["New York"] if "New York City" in towns else []
+            signs = {feed["name"], sign[1]}
+            ends = [*signs, *towns, *(f"{t} {s}" for t in towns for s in signs)]
+        for cc in countries:
+            for name in names:
+                if channel["id"] in best:
+                    found[(cc, own_fold(name))].add(best[channel["id"]])
+        for cc in countries | {channel["country"].lower()}:
+            for end in ends:
+                for name in names:
+                    found[(cc, own_fold(f"{QUALITY_END.sub('', name)} {end}"))].add(url)
+    return {
+        f"n|{cc}|{name}": f"{next(iter(urls))}\t{name}" if len(urls) == 1 else "\t?"
+        for (cc, name), urls in found.items() if name and f"n|{cc}|{name}" not in taken
+    }
+
+
+def area_reader(regions):
+    """The countries of a broadcast area: "c/TR", "s/US-CT", "ct/USHFD" or "r/MENA". Worldwide says nothing."""
+    members = {r["code"]: [c.lower() for c in r["countries"]] for r in regions if len(r["countries"]) < 200}
+
+    def read(area):
+        kind, code = area.split("/", 1)
+        return members.get(code, []) if kind == "r" else [code[:2].lower()]
+
+    return read
 
 
 def picon_files(tree):
@@ -186,12 +232,16 @@ def write_index(entries, path):
 
 
 def main():
-    channels_json, logos_json, tree_json, names, sha, out_index, out_samples = sys.argv[1:]
+    channels_json, logos_json, feeds_json, regions_json, cities_json, tree_json, names, sha, out_index, out_samples = sys.argv[1:]
     load = lambda p: json.load(open(p, encoding="utf-8"))
     channels = [c for c in load(channels_json) if not c["is_nsfw"] and not c["closed"]]
     logos = load(logos_json)
     entries = iptv_org_entries(channels, pick_logos(logos))
     entries.update(brand_entries(channels, logos))
+    named = len(entries)
+    towns = {c["code"]: c["name"] for c in load(cities_json)}
+    entries.update(feed_entries(channels, load(feeds_json), logos, area_reader(load(regions_json)), towns, entries))
+    print("keys from feeds", len(entries) - named)
     iptv_keys = len(entries)
     entries.update(picon_entries(channels, picon_files(load(tree_json)["tree"]), open(names, encoding="utf-8")))
     print("iptv-org keys", iptv_keys, "picons keys", len(entries) - iptv_keys)
