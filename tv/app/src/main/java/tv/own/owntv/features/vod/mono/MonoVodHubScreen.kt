@@ -126,6 +126,7 @@ internal fun <T : Any> MonoVodHubScreen(
     cards: MonoCardTraits<T>,
     actions: MonoHubActions<T>,
     gateMemory: FirstScreenGateMemory,
+    contentReady: Boolean,
     dataReady: Boolean,
     gatePage: FirstScreenGatePage,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
@@ -146,6 +147,7 @@ internal fun <T : Any> MonoVodHubScreen(
 
     BarAwayEffect(monoBrowse.barFade) { heroState.browsing }
     FirstScreenGate(
+        contentReady = contentReady,
         dataReady = dataReady,
         memory = gateMemory,
         scopeKey = HubScope.of(monoBrowse.activeProfileId, monoBrowse.activePlaylistId),

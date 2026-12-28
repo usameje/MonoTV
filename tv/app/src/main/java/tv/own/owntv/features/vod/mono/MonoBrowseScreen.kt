@@ -393,6 +393,7 @@ private fun <T : Any> MonoBrowseHub(context: MonoBrowseContext<T>, toast: (Int) 
         cards = context.cards,
         actions = hubActions(context, toast),
         gateMemory = model.gateMemory,
+        contentReady = hubReady,
         dataReady = hubReady && firstSlideSettled,
         gatePage = if (model.series) FirstScreenGatePage.SERIES else FirstScreenGatePage.MOVIES,
         onEntryHook = context.onEntryHook,

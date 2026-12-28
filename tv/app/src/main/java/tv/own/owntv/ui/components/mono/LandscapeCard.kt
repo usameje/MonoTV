@@ -13,10 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
-import coil3.compose.AsyncImage
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.components.PictureProgressBar
@@ -70,9 +68,11 @@ fun LandscapeCard(
         },
     ) {
         Box(Modifier.fillMaxSize().clip(shape).background(colors.surface)) {
-            when {
-                wide -> LandscapeArtwork(image, Alignment.Center) { imageFailed = true }
-                hasPoster -> LandscapeArtwork(poster, Alignment.TopCenter) { posterFailed = true }
+            val shown = if (wide) image else poster.takeIf { hasPoster }
+            if (shown != null) {
+                SteadyPicture(title, shown, if (wide) Alignment.Center else Alignment.TopCenter) {
+                    if (wide) imageFailed = true else posterFailed = true
+                }
             }
             if (progress != null) {
                 PictureProgressBar(progress)
@@ -80,21 +80,4 @@ fun LandscapeCard(
             episodeCode?.let { (season, episode) -> EpisodeCodeBadge(season, episode) }
         }
     }
-}
-
-@Composable
-private fun LandscapeArtwork(model: Any?, alignment: Alignment, onError: () -> Unit) {
-    val picture = rememberFirstScreenPicture(model)
-    AsyncImage(
-        model = model,
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        alignment = alignment,
-        onSuccess = { picture?.done() },
-        onError = {
-            picture?.done()
-            onError()
-        },
-        modifier = Modifier.fillMaxSize(),
-    )
 }

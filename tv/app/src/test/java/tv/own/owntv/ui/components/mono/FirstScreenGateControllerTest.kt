@@ -11,6 +11,7 @@ class FirstScreenGateControllerTest {
     fun opensOnlyWhenDataAndPicturesFinish() {
         val gate = FirstScreenGateController()
         gate.onShown(0)
+        gate.onContent(0)
         val picture = gate.beginPicture()
         gate.setDataReady(true)
 
@@ -33,11 +34,38 @@ class FirstScreenGateControllerTest {
         gate.onShown(1_000)
         gate.beginPicture()
 
-        assertFalse(gate.evaluate(4_999))
-        assertEquals(1L, gate.nextDelayMs(4_999))
-        assertTrue(gate.evaluate(5_000))
+        assertFalse(gate.evaluate(10_999))
+        assertEquals(1L, gate.nextDelayMs(10_999))
+        assertTrue(gate.evaluate(11_000))
         assertTrue(gate.isOpened)
         assertEquals(0, gate.pendingCount)
+    }
+
+    /** The first open after an install: the lists alone took almost the whole limit, and the page opened on empty pictures. */
+    @Test
+    fun picturesHaveTheirOwnLimitAfterSlowLists() {
+        val gate = FirstScreenGateController()
+        gate.onShown(0)
+        assertFalse(gate.evaluate(3_900))
+        gate.onContent(3_900)
+        val picture = gate.beginPicture()
+        gate.setDataReady(true)
+        assertFalse(gate.evaluate(4_000))
+        assertFalse(gate.evaluate(5_400))
+        gate.finishPicture(picture)
+        assertFalse(gate.evaluate(5_400))
+        assertTrue(gate.evaluate(5_500))
+    }
+
+    @Test
+    fun aSlowPictureServerHoldsThePageForFourSeconds() {
+        val gate = FirstScreenGateController()
+        gate.onShown(0)
+        gate.onContent(3_000)
+        gate.setDataReady(true)
+        gate.beginPicture()
+        assertFalse(gate.evaluate(6_999))
+        assertTrue(gate.evaluate(7_000))
     }
 
     @Test
@@ -123,6 +151,7 @@ class FirstScreenGateControllerTest {
     fun neverClosesAfterOpening() {
         val gate = FirstScreenGateController()
         gate.onShown(0)
+        gate.onContent(0)
         gate.setDataReady(true)
         assertTrue(gate.evaluate(4_000))
 
