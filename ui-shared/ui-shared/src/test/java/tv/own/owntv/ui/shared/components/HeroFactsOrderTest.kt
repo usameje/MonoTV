@@ -57,15 +57,12 @@ class HeroFactsOrderTest {
     }
 
     @Test
-    fun ownLine_isTheHubsLayout_unchanged() {
+    fun ownLine_isTextOnly() {
         val line = heroFactsLine(true, facts, null, HeroRatingPlacement.OwnLine)
         assertTrue(HeroFactsItem.Rating !in line)
         assertEquals(listOf(false, false, true), line.filterIsInstance<HeroFactsItem.Fact>().map { it.flexible })
-        val withAge = heroFactsLine(true, facts, "16", HeroRatingPlacement.OwnLine)
-        assertEquals(HeroFactsItem.Age(16), withAge.last())
-        assertTrue(withAge.filterIsInstance<HeroFactsItem.Fact>().none { it.flexible })
-        // A code without an age leaves the line as if there were none.
-        assertEquals(line, heroFactsLine(true, facts, "NR", HeroRatingPlacement.OwnLine))
+        // The badges have their own line above it.
+        assertEquals(line, heroFactsLine(true, facts, "16", HeroRatingPlacement.OwnLine))
     }
 
     /** The line as it reads: `|` is a dot, `_` the gap between two badges, a space a plain gap. */
@@ -99,10 +96,10 @@ class HeroFactsOrderTest {
     }
 
     @Test
-    fun detailsAndHubs_keepTheirDots() {
+    fun details_keepsItsDots() {
         val year = HeroFactsItem.Fact("2025", 0, flexible = false)
         assertEquals(FactsJoint.Dot, factsJoint(HeroFactsItem.Rating, year, HeroRatingPlacement.FirstInFacts))
-        assertEquals(FactsJoint.Dot, factsJoint(year, HeroFactsItem.Age(16), HeroRatingPlacement.OwnLine))
+        assertEquals(FactsJoint.Dot, factsJoint(year, HeroFactsItem.Age(16), HeroRatingPlacement.FirstInFacts))
     }
 
     @Test fun rendered_ltr_ratingBeforeYearBeforeGenres() = assertRatingLeads(LayoutDirection.Ltr)

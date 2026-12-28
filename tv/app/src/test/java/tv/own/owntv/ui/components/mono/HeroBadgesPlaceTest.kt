@@ -27,7 +27,7 @@ import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
 
-/** A hero's badges end its facts line: the text is as tall as [heroLayout] plans, so the title keeps its gap to the bar. */
+/** A hero's quality badge stands beside its rating: the text is as tall as [heroLayout] plans, so the title keeps its gap to the bar. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w1185dp-h667dp-xhdpi", application = Application::class)
@@ -53,12 +53,14 @@ class HeroBadgesPlaceTest {
             it.size.toSize().toRect().translate(it.positionInRoot)
         }
         assertEquals("as tall as planned", planned, place("text").height / 2, 2f)
-        val line = place("facts_line")
+        val line = place("badges_line")
+        val rating = place("facts_rating")
         val quality = place("facts_badge_4K")
-        assertTrue("on the facts line", quality.center.y in line.top..line.bottom)
+        assertTrue("on the rating's line", quality.center.y in line.top..line.bottom)
         assertTrue("whole", quality.width > 0 && quality.left >= place("text").left && quality.right <= place("text").right)
-        val genres = place("fact_2")
-        assertTrue("after the genres", if (direction == LayoutDirection.Ltr) quality.left >= genres.right else quality.right <= genres.left)
+        val gap = if (direction == LayoutDirection.Ltr) quality.left - rating.right else rating.left - quality.right
+        assertTrue("right after the rating", gap in 0f..16f)
+        assertTrue("above the text", place("fact_0").top >= line.bottom)
     }
 
     @Test fun `with buttons in English`() = check(LayoutDirection.Ltr, cardFocus = false, ENGLISH)
