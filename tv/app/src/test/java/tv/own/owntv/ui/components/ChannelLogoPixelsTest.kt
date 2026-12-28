@@ -43,7 +43,7 @@ class ChannelLogoPixelsTest {
     @Test
     fun aLogoThatFillsItsSquareHasRoundCorners() {
         show { drawColor(Color.Red.toArgb()) }
-        await("the corner is cut off") { at(LEFT + 0.5f, 0.5f) == PAGE && at(LEFT + 89f, 89f) == PAGE }
+        await("the corner is cut off") { at(LEFT + 1f, 45f) == Color.Red && at(LEFT + 0.5f, 0.5f) == PAGE && at(LEFT + 89f, 89f) == PAGE }
         assertEquals("the middle of its side stays", Color.Red, at(LEFT + 1f, 45f))
     }
 
@@ -84,7 +84,7 @@ class ChannelLogoPixelsTest {
     @Test
     fun fromTheStartEdgeTheCornersAreThePicturesOwn() {
         show(atStart = true) { drawColor(Color.Red.toArgb()) }
-        await("it stands at the left edge, its corner cut") { at(0.5f, 0.5f) == PAGE && at(1f, 45f) == Color.Red }
+        await("it stands at the left edge, its corner cut") { at(1f, 45f) == Color.Red && at(0.5f, 0.5f) == PAGE }
         assertEquals("it ends where the picture does", PAGE, at(92f, 45f))
         assertEquals("round there too", PAGE, at(89f, 0.5f))
     }
@@ -130,7 +130,7 @@ class ChannelLogoPixelsTest {
     /** Time for the logo to be measured, which happens beside the test. */
     private fun settle() = repeat(5) { Thread.sleep(50); rule.waitForIdle() }
 
-    /** The colour at a place in dp. */
+    /** The colour at a place in dp, drawn anew: ask for the picture before its cut corner, which looks like no picture. */
     private fun at(x: Float, y: Float): Color {
         val tile = rule.onNodeWithTag("tile").captureToImage().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
         val dp = tile.width / 160f
