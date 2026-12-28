@@ -52,12 +52,13 @@ class LibraryInfoHeightTest {
             }
         }
         val drawn = rule.onNodeWithTag("info").fetchSemanticsNode().size.height / rule.density.density
-        // Without the rating chip the line of facts is 4 lower than planned; never higher.
-        assertEquals(planned - if (content.rating == null) 4f else 0f, drawn, 2f)
+        // Without any badge the line of facts is 4 lower than planned; never higher.
+        assertEquals(planned - if (content.rating == null && content.ageRating == null) 4f else 0f, drawn, 1f)
     }
 
     @Test fun `with everything known`() = check(full)
     @Test fun `without a rating`() = check(full.copy(rating = null))
+    @Test fun `without a badge`() = check(full.copy(rating = null, ageRating = null))
     @Test fun `without genres`() = check(full.copy(details = listOf("موسمان"), genresIndex = null))
 
     /** Rating, age, year, length from the start edge, and one dot: between the year and the length. */
@@ -67,8 +68,10 @@ class LibraryInfoHeightTest {
                 MonoTheme(MonoFormFactor.TV) { LibraryInfo(full, 0, Modifier.width(400.dp), genresApart = true) }
             }
         }
-        val places = listOf(hasTestTag("facts_rating"), hasTestTag("age_box"), hasTestTag("fact_0"), hasTestTag("fact_1"))
-            .map { rule.onNode(it and hasAnyAncestor(hasTestTag("facts_line")), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x }
+        val items = listOf(hasTestTag("facts_rating"), hasTestTag("age_box"), hasTestTag("fact_0"), hasTestTag("fact_1"))
+            .map { rule.onNode(it and hasAnyAncestor(hasTestTag("facts_line")), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        assertEquals("the age is as tall as the rating", items[0].height, items[1].height, 1f)
+        val places = items.map { it.center.x }
         assertEquals(if (direction == LayoutDirection.Rtl) places.sortedDescending() else places.sorted(), places)
         rule.onAllNodes(hasText("·", substring = true), useUnmergedTree = true).assertCountEquals(1)
     }

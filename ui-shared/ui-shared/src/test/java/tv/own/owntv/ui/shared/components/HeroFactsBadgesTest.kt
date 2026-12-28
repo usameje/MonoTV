@@ -136,6 +136,20 @@ class HeroFactsBadgesTest {
         }
     }
 
+    @Test
+    fun everyBadgeIsAsTallAsTheRating() {
+        setUp()
+        for (scale in FONTS) {
+            show(english, listOf(TechBadge("4K"), TechBadge("CC")), 900.dp, scale)
+            val rating = bounds("facts_rating")!!
+            for (tag in listOf("facts_badge_4K", "facts_badge_CC", "age_box")) {
+                val badge = bounds(tag)!!
+                assertEquals("$tag top, font=$scale", rating.top.value, badge.top.value, 0.6f)
+                assertEquals("$tag bottom, font=$scale", rating.bottom.value, badge.bottom.value, 0.6f)
+            }
+        }
+    }
+
     private fun setUp() = rule.setContent {
         val density = LocalDensity.current
         CompositionLocalProvider(
