@@ -88,6 +88,9 @@ internal class LibraryRowsState {
     val firstRow = FocusRequester()
     var browsing by mutableStateOf(false)
 
+    /** The page's pill had the focus later than its rows. */
+    var onPill = false
+
     /** The row and card with focus last. */
     var focusedRow: String? = null
     var focusedKey by mutableStateOf<String?>(null)
@@ -150,11 +153,19 @@ internal fun <T : Any> LibraryRowsPage(
         val layout = rememberLibraryLayout(maxHeight, tool != null)
         PageBackdrop(state, rows, keyOf, layout, content)
         if (rows != null && rows.isEmpty()) {
-            empty(Modifier.align(Alignment.Center).besideMenu(layout), emptyButton)
+            empty(Modifier.align(Alignment.Center).besideMenu(layout).emptyWays(upFrom(tool, pill, host), host.onMenu), emptyButton)
         } else if (rows != null) {
             RowList(state, rows, keyOf, restore, moved.value != null, upFrom(tool, pill, host), host.onMenu, hintHidden, maxHeight - layout.rowTop.dp, card)
         }
-        if (tool != null) LibraryToolRow(tool, pill, layout, onDown = { enter() }, onUp = host.onUp)
+        if (tool != null) LibraryToolRow(tool, pill, layout, onDown = { enter() }, onUp = host.onUp, Modifier.onFocusChanged { if (it.hasFocus) state.onPill = true })
+    }
+    LaunchedEffect(tool == null, rows?.isEmpty()) {
+        if (tool != null || rows == null || !state.onPill) return@LaunchedEffect
+        // What the pill did took it off the page, with the focus: "Clear" with everything gone.
+        state.onPill = false
+        withFrameNanos { }
+        withFrameNanos { }
+        if (!enter()) host.onMenu()
     }
 }
 
@@ -251,7 +262,10 @@ private fun <T : Any> RowList(
                     .fillMaxWidth()
                     .height(height)
                     .softRowsEnd({ state.list.layoutInfo }, background) { true }
-                    .onFocusChanged { state.browsing = it.hasFocus }
+                    .onFocusChanged {
+                        state.browsing = it.hasFocus
+                        if (it.hasFocus) state.onPill = false
+                    }
                     .focusProperties { onExit = { if (requestedFocusDirection in MOVES) cancelFocusChange() } }
                     .focusGroup(),
             ) {
@@ -303,6 +317,17 @@ private val MOVES = setOf(FocusDirection.Left, FocusDirection.Right, FocusDirect
 @Composable
 internal fun Modifier.besideMenu(layout: LibraryLayout): Modifier =
     padding(start = layout.start, end = MonoThemeTokens.spacing.tvSafeHorizontal, top = layout.contentTop.dp / 2)
+
+/** The ways out of an empty page's button. */
+@Composable
+internal fun Modifier.emptyWays(onUp: () -> Unit, onMenu: () -> Unit): Modifier {
+    val back = towardsStart()
+    return onUpKey(onUp).focusProperties {
+        onExit = {
+            if (requestedFocusDirection == back) onMenu() else if (requestedFocusDirection in MOVES) cancelFocusChange()
+        }
+    }.focusGroup()
+}
 
 /** Up leaves the page here instead of going to whatever is nearest. */
 internal fun Modifier.onUpKey(onUp: () -> Unit): Modifier = onPreviewKeyEvent {
