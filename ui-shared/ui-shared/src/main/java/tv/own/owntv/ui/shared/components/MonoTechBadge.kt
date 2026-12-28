@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -35,6 +36,7 @@ enum class TechBadgeTone { Normal, Warning }
  * fill and ink; [ink] only colours a normal one. On a focused (light) row, [onFocusFill], the box keeps
  * its shape with a contrasting `onFocus` tint and `onFocus` ink (§3), so it never melts into the fill.
  * [onPicture] is for a badge that lies on artwork: `badgeOnPicture`, translucent, with `onBackground` ink.
+ * [compact] is for the corner of a small card: the same box a quarter smaller, [compactBadgeHeight] tall.
  */
 @Composable
 fun MonoTechBadge(
@@ -45,25 +47,34 @@ fun MonoTechBadge(
     textModifier: Modifier = Modifier,
     onFocusFill: Boolean = LocalOnFocusFill.current,
     onPicture: Boolean = false,
+    compact: Boolean = false,
 ) {
+    val scale = if (compact) COMPACT_SCALE else 1f
+    val meta = MonoThemeTokens.typography.meta
     val (fill, textInk) = techBadgeColors(MonoThemeTokens.colors, tone, onFocusFill, ink, onPicture)
     Box(
         modifier = modifier
-            .height(ratingLineHeight())
+            .height(ratingLineHeight() * scale)
             .background(fill, MonoThemeTokens.shapes.small)
-            .padding(horizontal = 6.dp),
+            .padding(horizontal = 6.dp * scale),
         contentAlignment = Alignment.Center,
     ) {
         MonoText(
             text = text.westernDigits(),
             modifier = textModifier,
-            style = MonoThemeTokens.typography.meta.centeredInLine().copy(fontWeight = FontWeight.Bold),
+            style = meta.centeredInLine().copy(fontWeight = FontWeight.Bold, fontSize = meta.fontSize * scale, lineHeight = meta.lineHeight * scale),
             color = textInk,
             maxLines = 1,
             textDirection = TextDirection.Ltr,
         )
     }
 }
+
+private const val COMPACT_SCALE = 0.75f
+
+/** The height of a compact [MonoTechBadge], for a mark beside it. */
+@Composable
+fun compactBadgeHeight(): Dp = ratingLineHeight() * COMPACT_SCALE
 
 /** The badge's fill and ink: warning, on a picture, on a focused row, or plain; an explicit [ink] wins for a normal badge. */
 internal fun techBadgeColors(

@@ -43,7 +43,7 @@ import tv.own.owntv.ui.components.mono.FocusableCard
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.components.MonoProgressBar
-import tv.own.owntv.ui.shared.components.ratingLineHeight
+import tv.own.owntv.ui.shared.components.compactBadgeHeight
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -196,7 +196,7 @@ private val LOGO_LOWER = 6.dp
 internal fun rememberCardPlaces(): CardPlaces {
     val density = LocalDensity.current
     val heading = MonoThemeTokens.typography.heading.lineHeight
-    val marks = ratingLineHeight()
+    val marks = compactBadgeHeight()
     return remember(density, heading, marks) {
         with(density) {
             val word = LIVE_WORD_LINE.toDp()
@@ -212,11 +212,11 @@ private fun BoxScope.CardMarks(qualityKey: String?, favorite: Boolean) {
     val edge = CardSizes.liveMarkEdge
     if (favorite) {
         // As tall as the badge, so the two stand on one line.
-        Box(Modifier.align(Alignment.TopStart).padding(edge).height(ratingLineHeight()), contentAlignment = Alignment.Center) {
+        Box(Modifier.align(Alignment.TopStart).padding(edge).height(compactBadgeHeight()), contentAlignment = Alignment.Center) {
             MonoFavouriteMark()
         }
     }
-    ChannelQualityBadge(qualityKey, Modifier.align(Alignment.TopEnd).padding(edge))
+    ChannelQualityBadge(qualityKey, Modifier.align(Alignment.TopEnd).padding(edge), compact = true)
 }
 
 /** A card whose channel is not read yet: the same size, nothing in it moves later. */
