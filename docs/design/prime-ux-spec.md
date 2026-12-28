@@ -134,9 +134,12 @@ Sections 1–4 are the locked rules. Section 5 maps each pattern to what ships a
   - **Trailer language:** the trailer keys keep their TMDB language (`key|lang` in the cache, `key|` for none; core `TrailerLanguages`). They are asked for in the metadata language, the film's original language, English and no-language, and ordered by language first (the metadata language, the original language, English, the rest, no-language last), then official trailer, trailer, teaser; the best key of every language is kept before any backup. The `Trailer language` button (globe icon, after Quality) shows only when the keys cover 2 or more languages (a key with no language is not one); its side panel names each language in the app's language, the playing one checked. Picking one plays that language's best key from its start; if it does not play, the trailer before it comes back at its position with the `MonoToast` "That didn't play. Back to what was playing.". The hero's background trailer and every older player play the first key, so the metadata language's best trailer. A film cached before languages were stored is fetched again once, in the background, when its Details page opens (never from a card or in bulk); an open trailer keeps the keys it started with.
   - **Back, one step per press:** open side panel -> close it (a nested panel returns to its parent row: a style setting -> Subtitle style -> Subtitles) -> controls shown -> hide them -> controls hidden -> leave the player.
 - **Global Search:**
-  - **Two-column fixed-keyboard** layout: a fixed on-screen keyboard column alongside a **live-preview** results column.
+  - **Two columns:** the field, the fixed on-screen keyboard and under it the words about the focused result (`LibraryInfo`: title, one line of facts, as much of the description as fits; the first result while focus is on the keyboard); beside them the results. No page title, no result count, no preview box, no picture behind the page.
   - Locale-matched keyboard layouts (auto-selecting EN QWERTY or AR layout from app locale with quick language toggle; key grid locked to LTR so physical positions never mirror in RTL). The keyboard, its layout memory and its language picker are the ones of every search window (§3, "Search window").
-  - Separate filtered result rows for **Series**, **Movies**, **Live TV** (channels & on-now programmes), plus quick filter pills (`All`, `Live TV`, `Movies`, `Series`, `Programmes`), recent searches, and empty/loading states.
+  - **Before anything is typed:** the searches made before as pills (OK searches again, the last pill forgets them) and the `Trending` row of titles the user has. With neither, a short explanation.
+  - **Results:** one row for each kind that has any, in the order Movies, Series, Live TV, Programmes on now, with the Library's cards: films and series are posters without text, channels and programmes are Live's cards. Older results stay on show until the new ones are there. The pills over the rows, `All` and each kind with its count, show one kind at a time; a kind, or `See all` at the end of its row, opens all its results as a grid.
+  - **OK** opens Details of a film or series and plays a channel; a programme that has not begun shows its channel in Live TV. **Hold OK:** the panel of the title's own tab; for a channel watch, favourite and `Go to Live TV`. Coming back, focus is on the result that was opened.
+  - **Focus:** one press past the keyboard's edge enters the results (from its top line the pills), one press back from a first card returns to the key used last. Back clears the kind first, then the text.
 - **Live TV (`MonoLiveScreen`), channel-first:** the page is complete without any guide; guide info is an extra.
   - **Preview:** one full-bleed live preview (center-crop, no blur) with dark scrims behind the whole page. It follows the focused channel after 300 ms and obeys the preview settings and the playlist's connection limit. When the page opens, preview and hero show the card focus will enter, never a channel of another list.
   - **Quality badge, everywhere on Live and in the player:** only the really measured quality, never what a channel's or category's name says. Not measured yet or SD: no badge, no placeholder. Once measured (about 2 seconds of preview or full screen; a larger size later in the visit corrects it) it fades in over 180 ms on that channel only; its room is kept free, nothing moves. **Look:** at the top of the player a white box, slightly see-through (`focusFill` at 85%), with dark `onFocus` text (`MonoTechBadge(light = true)`). On the channels white text on a see-through grey box a step lighter than `badgeOnPicture` (`channelBadgeFill`), because many cards stand together and a white fill marks the focused one. No outline on either. In the player's Sources list the provider's own words are plain text beside it.
@@ -215,7 +218,7 @@ Netflix's card that expands into an inline video preview is **not** adopted: it 
 | Mark watched, remove from history (also clears resume) | Both | Movies, Series | Local | In `features/vod/mono/Mono*OptionsHost.kt` | Done (12) |
 | Same panel on For you's Continue watching cards: `More details` and `Remove from Continue watching`, nothing else | Both | For you | Local | `features/home/foryou/ForYouContinue.kt` | Done |
 | Same panel on the other For you cards | Both | For you | Local | Missing: cards accept long-press, For you passes none | 10e |
-| Same panel on Search results | MonoTV | Search | Local | Missing | 10e |
+| Same panel on Search results | MonoTV | Search | Local | `features/search/SearchOptions.kt` | Done |
 
 One panel, same action order everywhere; only actions that apply are listed. Back closes it and restores the card.
 
@@ -257,9 +260,9 @@ One panel, same action order everywhere; only actions that apply are listed. Bac
 | :-- | :-- | :-- | :-- | :-: |
 | Fixed keyboard beside live results | Netflix | Provider (local FTS) | §4 Search | Done (14) |
 | Voice search | Prime | Device speech service | `features/search/VoiceSearch.kt` | Done (14) |
-| Recent searches | Both | Local | `SearchLauncher.kt` | Done (14) |
+| Recent searches | Both | Local | `SearchPills.kt` | Done (14) |
 | Results grouped by type, filter pills | Prime | Provider, TMDB art | §4 Search | Done (14) |
-| Empty query offers trending titles you have | Netflix | TMDB matched to Provider | Not built | 14b |
+| Empty query offers trending titles you have | Netflix | TMDB matched to Provider | `SearchResults.kt` | Done |
 
 ### 5.9 Profiles (profile gate and Profile page)
 | Pattern | From | Data | Status | Fit |
@@ -287,11 +290,10 @@ No shared-element zoom from card to details: page changes are a plain short fade
 | :-: | :-- | :-: | :-- |
 | 10c | For you: numbered Top 10 (from Trending) and "Because you watched" row | 10 | Medium |
 | 10d | For you: "My List" row for favourite movies and series | 10 (24f later makes it title-level) | Small |
-| 10e | Hold-OK side panel on For you's other rows and on Search | 12, 14 | Medium |
-| 14b | Search: trending row when the query is empty | 14 | Small |
+| 10e | Hold-OK side panel on For you's other rows | 12 | Medium |
 | 25 | Later: collections row on movie details (`core/` metadata and database change) | 24d | Large |
 | 26 | VOD player: skip button, next-episode card and controls in the Mono style (looks only) | 08c | Medium |
 
-10d extends Task 10's row list (owner approved): My List on For you, while Library keeps the full lists. Order of work: 10e, 10c, 10d, 14b, 26, then 25.
+10d extends Task 10's row list (owner approved): My List on For you, while Library keeps the full lists. Order of work: 10e, 10c, 10d, 26, then 25.
 
 Mobile gets these through Tasks 18–21. Shared row logic for 10c and 10d belongs in a shared module from the start.

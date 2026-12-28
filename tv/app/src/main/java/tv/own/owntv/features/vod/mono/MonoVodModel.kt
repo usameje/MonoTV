@@ -60,6 +60,8 @@ internal class MonoMenuCallbacks(
     val dismiss: () -> Unit,
     /** Held on a Continue watching card. */
     val continueCard: Boolean = false,
+    /** Held in the list that is open on the title's own tab: its place there can be changed. */
+    val inList: Boolean = true,
 )
 
 /**

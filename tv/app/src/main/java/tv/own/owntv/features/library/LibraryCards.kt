@@ -82,6 +82,8 @@ internal fun TitleCardView(
     onHold: () -> Unit,
     /** What OK does to a film or show. */
     hint: MonoHint = MonoHint.DETAILS,
+    /** What OK does to a channel. */
+    channelHint: MonoHint = MonoHint.WATCH,
 ) {
     when (card) {
         is FilmCard -> MonoVodPosterCard(cards.filmTraits, card.movie, onClick, onHold, showMark = true, hint = hint)
@@ -93,7 +95,7 @@ internal fun TitleCardView(
             favorite = false,
             width = CardSizes.liveChannelWidth,
             onClick = onClick,
-            modifier = Modifier.keyHint(MonoHint.WATCH),
+            modifier = Modifier.keyHint(channelHint),
             onLongClick = onHold,
         )
     }

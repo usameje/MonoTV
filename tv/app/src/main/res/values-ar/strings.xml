@@ -31,7 +31,6 @@
     <string name="search_filter_all">الكل</string>
     <string name="search_filter_with_count">%1$s · %2$s</string>
     <string name="search_programmes_on_now">البرامج المعروضة الآن</string>
-    <string name="search_section_heading_with_count">%1$s · %2$s</string>
     <string name="search_edit_field_cd">تعديل نص البحث</string>
     <string name="search_filter_on_now">الآن</string>
     <string name="search_keyboard_layout_title">تخطيط لوحة المفاتيح</string>

@@ -191,14 +191,16 @@ internal fun ShellContentEffects(
         if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && playerMode == PlayerMode.NONE) liveVm.stopPreview()
     }
 
-    // Movies and Series read their Continue watching row from this same feed, but do not reload it on
-    // every tab focus: they load it once per profile and playlist, again when the player closes (when a
-    // resume point may have moved), and otherwise follow HomeViewModel's own resume-point observer.
+    // Movies and Series read their Continue watching row from this same feed, and Search its Trending row,
+    // but they do not reload it on every tab focus: they load it once per profile and playlist, again when
+    // the player closes (when a resume point may have moved), and otherwise follow HomeViewModel's own
+    // resume-point observer.
     val feedLoad = remember { FeedLoadMemo() }
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
         val profileOk = activeProfileId?.let { it >= 0 } == true
         val key = activeProfileId to activePlaylistId
-        val hubTab = selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES
+        val hubTab = selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES ||
+            selectedSection == MainSection.SEARCH
         val playerClosed = feedLoad.lastPlayerMode != PlayerMode.NONE && playerMode == PlayerMode.NONE
         feedLoad.lastPlayerMode = playerMode
         if (!profileOk || playerMode != PlayerMode.NONE) return@LaunchedEffect
@@ -328,23 +330,7 @@ internal fun ShellContent(
                 detailsFullBleed = detailsFullBleed,
             )
 
-            selectedSection == MainSection.SEARCH -> SearchScreen(
-                vm = searchVm,
-                liveVm = liveVm,
-                previewEnabled = playerMode == PlayerMode.NONE,
-                // Movies and Series open detached above Search without switching tabs; channels reveal in Live TV.
-                onOpenSeries = { series -> openDetachedSeries(series) },
-                onGoToChannel = { ch ->
-                    restoreFocus = false
-                    liveVm.revealChannel(ch)
-                    searchReturn = MainSection.LIVE_TV
-                    onSelectSection(MainSection.LIVE_TV)
-                },
-                onGoToMovie = { movie -> openDetachedMovie(movie) },
-                onChildFocused = { onContentFocused() },
-                onEntryHook = { searchEntry = it },
-                modifier = Modifier.fillMaxSize(),
-            )
+            selectedSection == MainSection.SEARCH -> SearchScreen(state, onContentFocused)
 
             (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && monoLive != null -> tv.own.owntv.features.live.mono.MonoLiveScreen(
                 monoLive = monoLive,

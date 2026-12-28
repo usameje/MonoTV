@@ -1,11 +1,9 @@
 package tv.own.owntv.features.search
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,541 +12,195 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.koin.androidx.compose.koinViewModel
-import tv.own.owntv.R
-import tv.own.owntv.core.content.SearchIntent
-import tv.own.owntv.core.content.SearchKind
-import tv.own.owntv.core.content.SearchResults
-import tv.own.owntv.core.database.entity.ChannelEntity
-import tv.own.owntv.core.database.entity.MovieEntity
-import tv.own.owntv.core.database.entity.SeriesEntity
-import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.library.CardRowsState
+import tv.own.owntv.features.library.ChannelCard
+import tv.own.owntv.features.library.FilmCard
+import tv.own.owntv.features.library.LibraryInfo
+import tv.own.owntv.features.library.ShowCard
+import tv.own.owntv.features.library.TitleCards
+import tv.own.owntv.features.library.libraryInfoHeight
+import tv.own.owntv.features.library.rememberTitleCards
+import tv.own.owntv.features.library.titleCardContent
+import tv.own.owntv.features.live.mono.rememberLiveMinute
+import tv.own.owntv.features.shell.ShellContentState
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.ui.shared.format.westernDigits
-import tv.own.owntv.ui.shared.search.SearchKeyboardLayout
+import tv.own.owntv.ui.components.mono.LocalMonoHint
+import tv.own.owntv.ui.components.mono.MonoHintBar
+import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.SEE_ALL_FOCUS_KEY
+import tv.own.owntv.ui.components.mono.hintBarPlace
+import tv.own.owntv.ui.components.mono.rememberHeroLines
+import tv.own.owntv.ui.components.mono.rememberRestedTitle
 import tv.own.owntv.ui.shared.search.SearchQueryEditor
-import tv.own.owntv.ui.shared.search.SearchSectionKind
-import tv.own.owntv.ui.shared.search.searchResultKey
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val DOCK_TOP_PADDING = 44.dp
-private val LEFT_COLUMN_MAX_WIDTH = 384.dp
-private val LEFT_COLUMN_MIN_WIDTH = 320.dp
-private const val LEFT_COLUMN_WIDTH_FRACTION = 0.42f
-private const val MIN_SEARCH_CHARS = 2
-private const val PREVIEW_DEBOUNCE_MS = 160L
+private val TOP = 44.dp
+private val KEYBOARD_MAX_WIDTH = 384.dp
+private val KEYBOARD_MIN_WIDTH = 320.dp
+private const val KEYBOARD_WIDTH_PART = 0.42f
 
-private data class SearchScreenState(
-    val query: String,
-    val intent: SearchIntent?,
-    val recent: List<String>,
-    val kinds: Set<SearchKind>,
-    val results: SearchResults,
-    val uiData: SearchResultUiData,
-    val searching: Boolean,
-    val showingResults: Boolean,
-    val singleKind: Boolean,
-    val isLoading: Boolean,
-)
+/** So many stored posters are read at once; a card further on asks for its own. */
+private const val MAX_POSTERS = 120
 
-private data class SearchColumnTargets(val rightTop: FocusRequester, val rightBody: FocusRequester)
+/** The most lines of a description under the keyboard. */
+private const val MAX_OVERVIEW_LINES = 6
 
 /**
- * Fixed two-column global search in the Mono design system, compatible with both shells.
+ * Search: the field, the keyboard and the words about the focused result at the start, the results beside them.
+ * Before anything is typed the searches made before and what is trending stand there.
  */
 @Composable
-fun SearchScreen(
-    onGoToChannel: (ChannelEntity) -> Unit,
-    onGoToMovie: (MovieEntity) -> Unit,
-    onOpenSeries: (SeriesEntity) -> Unit,
-    onChildFocused: () -> Unit,
-    liveVm: LiveViewModel,
-    @Suppress("unused") previewEnabled: Boolean,
-    modifier: Modifier = Modifier,
-    vm: SearchViewModel = koinViewModel(),
-    focusOnOpen: Boolean = true,
-    onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
-) {
-    SearchScreenContent(
-        vm, liveVm, onGoToChannel, onGoToMovie, onOpenSeries, onChildFocused,
-        focusOnOpen, onEntryHook, modifier,
-    )
-}
-
-@Composable
-private fun rememberSearchScreenState(vm: SearchViewModel, liveVm: LiveViewModel): SearchScreenState {
-    val query by vm.query.collectAsStateWithLifecycle()
-    val results by vm.results.collectAsStateWithLifecycle()
-    val curated by vm.curatedResults.collectAsStateWithLifecycle()
-    val intent by vm.intent.collectAsStateWithLifecycle()
-    val recent by vm.recentSearches.collectAsStateWithLifecycle()
-    val kinds by vm.kinds.collectAsStateWithLifecycle()
-    val isSearching by vm.isSearching.collectAsStateWithLifecycle()
-    val isLoadingCurated by vm.isLoadingCurated.collectAsStateWithLifecycle()
-    val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
-    val cachedMoviePosters by vm.cachedMoviePosters.collectAsStateWithLifecycle()
-    val cachedSeriesPosters by vm.cachedSeriesPosters.collectAsStateWithLifecycle()
-    val resolvedVodMeta by vm.resolvedVodMeta.collectAsStateWithLifecycle()
-    val localImdbRatings by vm.localImdbRatings.collectAsStateWithLifecycle()
-    val nowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
-    val nowProgrammes by liveVm.nowProgrammes.collectAsStateWithLifecycle()
-    val searching = query.trim().length >= MIN_SEARCH_CHARS
-    val showingResults = searching || intent != null
-    val shown = if (searching) results.only(kinds) else curated.only(kinds)
-    return SearchScreenState(
-        query = query, intent = intent, recent = recent, kinds = kinds, results = results,
-        uiData = SearchResultUiData(
-            shown, nowProgrammes, nowPlaying, cachedMoviePosters, cachedSeriesPosters,
-            resolvedVodMeta, localImdbRatings, metadataMode, System.currentTimeMillis(),
-        ),
-        searching = searching, showingResults = showingResults,
-        singleKind = showingResults && kinds.size == 1,
-        isLoading = (searching && isSearching) || (intent != null && isLoadingCurated),
-    )
-}
-
-@Composable
-private fun SearchScreenContent(
-    vm: SearchViewModel,
-    liveVm: LiveViewModel,
-    onGoToChannel: (ChannelEntity) -> Unit,
-    onGoToMovie: (MovieEntity) -> Unit,
-    onOpenSeries: (SeriesEntity) -> Unit,
-    onChildFocused: () -> Unit,
-    focusOnOpen: Boolean,
-    onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val state = rememberSearchScreenState(vm, liveVm)
-    val targets = rememberSearchFocusTargets()
-    val uiIsRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val layoutChoice = rememberSearchLayoutChoice()
-    var pendingGridKind by remember { mutableStateOf<SearchKind?>(null) }
-    var pendingIntentFocus by remember { mutableStateOf(false) }
-    var rawFocusedKey by remember { mutableStateOf(vm.lastFocusKey) }
-    var previewKey by remember { mutableStateOf(vm.lastFocusKey) }
-    var lastQueryKey by remember { mutableStateOf(state.query.trim() to state.intent) }
-
-    SearchPreviewEffects(
-        vm, state.query, state.intent, state.uiData.results, lastQueryKey, rawFocusedKey, previewKey,
-        onQueryKeyChanged = { lastQueryKey = it; rawFocusedKey = null; previewKey = null },
-        onPreviewKeyChanged = { previewKey = it },
-    )
-    SearchSideEffects(
-        vm, liveVm, state, targets, onEntryHook,
-        onResetPreview = { rawFocusedKey = null; previewKey = null },
-    )
-    val actions = rememberSearchActions(
-        vm, targets, uiIsRtl, onGoToChannel, onGoToMovie, onOpenSeries,
-        onFocusKey = { rawFocusedKey = it }, onPendingGridKind = { pendingGridKind = it },
-    )
-    SearchSplitLayout(
-        vm, state, targets, layoutChoice.layout, previewKey, uiIsRtl, focusOnOpen,
-        pendingGridKind, { pendingGridKind = null }, pendingIntentFocus, { pendingIntentFocus = false },
-        layoutChoice::openPicker,
-        { pendingIntentFocus = true; vm.setIntent(it) }, actions, onChildFocused, modifier,
-    )
-    layoutChoice.Picker(targets.keyboard)
-}
-
-@Composable
-private fun SearchPreviewEffects(
-    vm: SearchViewModel,
-    query: String,
-    intent: SearchIntent?,
-    results: SearchResults,
-    lastQueryKey: Pair<String, SearchIntent?>,
-    rawFocusedKey: String?,
-    previewKey: String?,
-    onQueryKeyChanged: (Pair<String, SearchIntent?>) -> Unit,
-    onPreviewKeyChanged: (String?) -> Unit,
-) {
-    LaunchedEffect(query.trim(), intent) {
-        val nextKey = query.trim() to intent
-        if (nextKey != lastQueryKey) onQueryKeyChanged(nextKey)
-    }
-    LaunchedEffect(rawFocusedKey) {
-        if (rawFocusedKey != null && previewKey != null) delay(PREVIEW_DEBOUNCE_MS)
-        onPreviewKeyChanged(rawFocusedKey)
-    }
-    LaunchedEffect(previewKey, results) {
-        vm.focusVod(findVodItem(previewKey, results))
-    }
-}
-
-@Composable
-private fun SearchSideEffects(
-    vm: SearchViewModel,
-    liveVm: LiveViewModel,
-    state: SearchScreenState,
-    targets: SearchFocusTargets,
-    onEntryHook: (((() -> Boolean)?) -> Unit)?,
-    onResetPreview: () -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    val shown = state.uiData.results
-    LaunchedEffect(Unit) { liveVm.stopPreview() }
-    LaunchedEffect(shown.channels.map { it.channel.id }) { liveVm.ensureNowPlaying(shown.channels.map { it.channel }) }
-    DisposableEffect(onEntryHook) {
-        onEntryHook?.invoke {
-            val backKey = vm.lastFocusKey
-            (backKey != null && runCatching { targets.requesterFor(backKey).requestFocus() }.getOrDefault(false)) ||
-                runCatching { targets.firstKeyFocus.requestFocus() }.getOrDefault(false) ||
-                runCatching { targets.fieldFocus.requestFocus() }.getOrDefault(false)
-        }
-        onDispose { onEntryHook?.invoke(null) }
-    }
-    val hasActiveState = state.kinds.isNotEmpty() || state.query.isNotBlank() || state.intent != null
-    BackHandler(enabled = hasActiveState) {
-        if (state.showingResults && state.kinds.isNotEmpty()) {
-            val previousKind = state.kinds.singleOrNull()
-            vm.clearKinds()
-            scope.launch {
-                runCatching { targets.listState.scrollToItem(0) }
-                withFrameNanos { }; focusFilterAfterUnwind(state.searching, previousKind, targets)
-            }
-        } else {
-            vm.setQuery(""); vm.setIntent(null); vm.clearKinds(); vm.lastFocusKey = null; onResetPreview()
-            scope.launch {
-                runCatching { targets.listState.scrollToItem(0) }
-                withFrameNanos { }
-                if (!runCatching { targets.firstKeyFocus.requestFocus() }.getOrDefault(false)) runCatching { targets.fieldFocus.requestFocus() }
-            }
-        }
-    }
-}
-
-private fun focusFilterAfterUnwind(searching: Boolean, previousKind: SearchKind?, targets: SearchFocusTargets) {
-    if (!searching) {
-        runCatching { targets.resultsColumnFocus.requestFocus() }
-        return
-    }
-    val preferred = previousKind?.let { targets.filterFocus[it] } ?: targets.allFilterFocus
-    if (!runCatching { preferred.requestFocus() }.getOrDefault(false) &&
-        !runCatching { targets.allFilterFocus.requestFocus() }.getOrDefault(false)
-    ) {
-        runCatching { targets.filterRowFocus.requestFocus() }
-    }
-}
-
-@Composable
-private fun rememberSearchActions(
-    vm: SearchViewModel,
-    targets: SearchFocusTargets,
-    uiIsRtl: Boolean,
-    onGoToChannel: (ChannelEntity) -> Unit,
-    onGoToMovie: (MovieEntity) -> Unit,
-    onOpenSeries: (SeriesEntity) -> Unit,
-    onFocusKey: (String) -> Unit,
-    onPendingGridKind: (SearchKind) -> Unit,
-): SearchResultActions = remember(vm, targets, uiIsRtl, onGoToChannel, onGoToMovie, onOpenSeries) {
-    fun openResult(key: String, navigate: () -> Unit) {
-        vm.lastFocusKey = key
-        vm.rememberCurrentQuery()
-        navigate()
-    }
-    SearchResultActions(
-        onSelectChannel = { key, ch -> openResult(key) { onGoToChannel(ch) } },
-        onSelectMovie = { key, m -> openResult(key) { onGoToMovie(m) } },
-        onSelectSeries = { key, s -> openResult(key) { onOpenSeries(s) } },
-        onSelectProgramme = { key, ch -> openResult(key) { onGoToChannel(ch) } },
-        onFocusResult = { key, vodItem -> onFocusKey(key); vm.focusVod(vodItem) },
-        onShowOnly = { kind -> onPendingGridKind(kind); vm.showOnly(kind) },
-        requesterFor = targets::requesterFor,
-        keyboardReturnFocus = targets.keyboardGroupFocus,
-        uiIsRtl = uiIsRtl,
-    )
-}
-
-@Composable
-private fun SearchSplitLayout(
-    vm: SearchViewModel,
-    state: SearchScreenState,
-    targets: SearchFocusTargets,
-    keyboardLayout: SearchKeyboardLayout,
-    previewKey: String?,
-    uiIsRtl: Boolean,
-    focusOnOpen: Boolean,
-    pendingGridKind: SearchKind?,
-    onConsumeGridKind: () -> Unit,
-    pendingIntentFocus: Boolean,
-    onConsumeIntentFocus: () -> Unit,
-    onOpenLayoutPicker: () -> Unit,
-    onSelectIntent: (SearchIntent) -> Unit,
-    actions: SearchResultActions,
-    onChildFocused: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    BoxWithConstraints(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
+internal fun SearchScreen(state: ShellContentState, onContentFocused: () -> Unit) {
+    val vm = state.searchVm
+    val page = rememberSearchPage(state)
+    val focus = remember { SearchFocus(vm.takeOpenedKey()?.let { vm.targetFor(it) }) }
+    val cards = rememberTitleCards(state.movieVm, state.seriesVm)
+    val calls = remember(state) { SearchCalls(state) }
+    val windows = remember { SearchWindows() }
+    // New results start at their first card.
+    val browsing = remember(page.query, page.kind) { CardRowsState() }
+    val hints = remember { MonoHintState() }
+    val now = rememberLiveMinute()
+    SearchDataEffects(state, page, cards)
+    SearchFocusEffects(focus, page)
+    ShellReturn(state, focus)
+    SearchBack(vm, focus, enabled = !windows.anyOpen)
+    BoxWithConstraints(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onContentFocused() }) {
         val spacing = MonoThemeTokens.spacing
-        val topPadding = belowShellTop(DOCK_TOP_PADDING, DOCK_TOP_PADDING)
-        val leftWidth = min(LEFT_COLUMN_MAX_WIDTH, (maxWidth - spacing.tvSafeHorizontal * 2) * LEFT_COLUMN_WIDTH_FRACTION)
-            .coerceAtLeast(LEFT_COLUMN_MIN_WIDTH)
-        val rightStart = spacing.md
-        val rightEnd = spacing.tvSafeHorizontal
-        val rightInnerWidthDp = (maxWidth - spacing.tvSafeHorizontal - leftWidth - spacing.md - rightStart - rightEnd)
-            .value.coerceAtLeast(1f)
-        val columnTargets = resolveColumnTargets(state, targets)
+        val start = min(KEYBOARD_MAX_WIDTH, (maxWidth - spacing.tvSafeHorizontal * 2) * KEYBOARD_WIDTH_PART).coerceAtLeast(KEYBOARD_MIN_WIDTH)
+        CompositionLocalProvider(LocalMonoHint provides hints) {
+            Row(Modifier.fillMaxSize().padding(top = belowShellTop(TOP, TOP))) {
+                KeyboardColumn(vm, page, focus, start) { SearchInfo(page, browsing, cards, now) }
+                Spacer(Modifier.width(spacing.md))
+                SearchResultColumn(
+                    page, focus, browsing, vm,
+                    look = ResultLook(cards, now, calls::open) { windows.held = it },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+        }
+        MonoHintBar(hints.hint.takeUnless { windows.anyOpen }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
+    }
+    SearchOptions(windows, cards, state.liveVm, calls)
+}
 
-        SearchFocusEffects(
-            focusOnOpen, vm.lastFocusKey, state.uiData.results, state.searching, state.singleKind, state.kinds,
-            state.isLoading, pendingGridKind, onConsumeGridKind, pendingIntentFocus, onConsumeIntentFocus,
-            rightInnerWidthDp, targets,
-        )
-        Row(Modifier.fillMaxSize().padding(top = topPadding)) {
-            SearchLeftColumn(
-                state, targets, keyboardLayout, columnTargets, uiIsRtl,
-                leftWidth, vm::setQuery, onOpenLayoutPicker,
-            )
-            Spacer(Modifier.width(spacing.md))
-            SearchRightColumn(
-                vm, state, targets, previewKey, uiIsRtl, rightStart, rightEnd, rightInnerWidthDp,
-                actions, onSelectIntent, Modifier.weight(1f).fillMaxHeight(),
-            )
+private fun SearchViewModel.targetFor(key: String): SearchTarget {
+    val typed = query.value.trim()
+    if (typed.length < MIN_QUERY_LENGTH) return SearchTarget("", null, key)
+    return SearchTarget(typed, found.value?.results?.kindOnShow(kind.value), key)
+}
+
+@Composable
+private fun SearchDataEffects(state: ShellContentState, page: SearchPage, cards: TitleCards) {
+    LaunchedEffect(Unit) { state.liveVm.stopPreview() }
+    val shown = page.rows.flatMap { it.items }.map { it.card }
+    // By their keys: a programme that ends draws its card anew, but asks for nothing.
+    LaunchedEffect(shown.map { it.key }) {
+        cards.films.postersWanted(shown.filterIsInstance<FilmCard>().map { it.movie }.take(MAX_POSTERS))
+        cards.shows.postersWanted(shown.filterIsInstance<ShowCard>().map { it.series }.take(MAX_POSTERS))
+        state.liveVm.ensureNowPlaying(shown.filterIsInstance<ChannelCard>().map { it.channel })
+    }
+}
+
+/** The way in from the top bar, and the way back from the player to the card that was opened. */
+@Composable
+private fun ShellReturn(state: ShellContentState, focus: SearchFocus) {
+    val host = state.host
+    DisposableEffect(state, focus) {
+        state.searchEntry = { focus.target != null || focus.toKeyboard() }
+        onDispose { state.searchEntry = null }
+    }
+    LaunchedEffect(host.restoreFocus) {
+        if (!host.restoreFocus) return@LaunchedEffect
+        if (focus.target == null) {
+            focus.target = state.searchVm.takeOpenedKey()?.let { state.searchVm.targetFor(it) }
+            if (focus.target == null) focus.toKeyboard()
+        }
+        host.restoreFocus = false
+    }
+}
+
+/** One step at a time: the chosen kind, then the text. */
+@Composable
+private fun SearchBack(vm: SearchViewModel, focus: SearchFocus, enabled: Boolean) {
+    val query by vm.query.collectAsStateWithLifecycle()
+    val kind by vm.kind.collectAsStateWithLifecycle()
+    BackHandler(enabled && (kind != null || query.isNotEmpty())) {
+        focus.target = null
+        if (kind != null) {
+            if (!focus.take(focus.markedPill)) focus.toKeyboard()
+            vm.setKind(null)
+        } else {
+            focus.toKeyboard()
+            vm.setQuery("")
         }
     }
 }
 
-private fun resolveColumnTargets(state: SearchScreenState, targets: SearchFocusTargets): SearchColumnTargets = when {
-    !state.showingResults -> SearchColumnTargets(targets.resultsColumnFocus, targets.resultsColumnFocus)
-    state.isLoading -> {
-        val target = if (state.searching) targets.filterRowFocus else FocusRequester.Cancel
-        SearchColumnTargets(target, target)
-    }
-    else -> SearchColumnTargets(
-        rightTop = if (state.searching) targets.filterRowFocus else targets.resultsColumnFocus,
-        rightBody = targets.resultsColumnFocus,
-    )
-}
-
 @Composable
-private fun SearchLeftColumn(
-    state: SearchScreenState,
-    targets: SearchFocusTargets,
-    keyboardLayout: SearchKeyboardLayout,
-    columnTargets: SearchColumnTargets,
-    uiIsRtl: Boolean,
-    width: Dp,
-    onQueryChange: (String) -> Unit,
-    onOpenLayoutPicker: () -> Unit,
-) {
+private fun KeyboardColumn(vm: SearchViewModel, page: SearchPage, focus: SearchFocus, width: Dp, info: @Composable () -> Unit) {
+    val query by vm.query.collectAsStateWithLifecycle()
     val spacing = MonoThemeTokens.spacing
-    Column(Modifier.width(width).fillMaxHeight().padding(start = spacing.tvSafeHorizontal, bottom = spacing.tvSafeVertical)) {
-        SearchTitleRow(searchSubtitle(state))
-        Spacer(Modifier.height(spacing.sm))
-        SearchFieldRow(
-            state.query, onQueryChange, targets.fieldFocus, targets.topRowKeyFocus,
-            columnTargets.rightTop, uiIsRtl, Modifier.fillMaxWidth(),
-        )
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val layout = rememberSearchLayoutChoice()
+    val ways = focus.waysFor(page)
+    val type: (String) -> Unit = {
+        focus.target = null
+        vm.setQuery(it)
+    }
+    Column(
+        Modifier
+            .width(width)
+            .fillMaxHeight()
+            .padding(start = spacing.tvSafeHorizontal, bottom = spacing.tvSafeVertical)
+            .onFocusChanged { if (it.hasFocus) focus.inResults = false },
+    ) {
+        SearchFieldRow(query, type, focus.keyboard.fieldFocus, focus.keyboard.topRowKeyFocus, ways.top, rtl, Modifier.fillMaxWidth())
         Spacer(Modifier.height(spacing.md))
         SearchOnScreenKeyboard(
-            layout = keyboardLayout,
-            onKey = { key -> onQueryChange(SearchQueryEditor.apply(state.query, key)) },
-            onOpenLayoutPicker = onOpenLayoutPicker,
-            targets = targets.keyboard,
-            focusToResultsTop = columnTargets.rightTop,
-            focusToResultsBody = columnTargets.rightBody,
-            uiIsRtl = uiIsRtl,
+            layout = layout.layout,
+            onKey = { type(SearchQueryEditor.apply(vm.query.value, it)) },
+            onOpenLayoutPicker = layout::openPicker,
+            targets = focus.keyboard,
+            focusToResultsTop = ways.top,
+            focusToResultsBody = ways.body,
+            uiIsRtl = rtl,
         )
+        Spacer(Modifier.height(spacing.lg))
+        Box(Modifier.weight(1f)) { info() }
     }
+    layout.Picker(focus.keyboard)
 }
 
+/** The words about the focused card, or the first one, in what room the keyboard leaves. Reads the focus on its own. */
 @Composable
-private fun SearchTitleRow(subtitle: String?) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        MonoText(
-            text = stringResource(R.string.search_title),
-            style = MonoThemeTokens.typography.heading,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (subtitle != null) {
-            MonoText(
-                text = subtitle,
-                style = MonoThemeTokens.typography.meta,
-                color = MonoThemeTokens.colors.onSurfaceMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+private fun SearchInfo(page: SearchPage, browsing: CardRowsState, cards: TitleCards, now: State<Long>) {
+    val focused = browsing.focusedKey
+    val item = remember(page, focused) {
+        val all = page.rows.flatMap { it.items }
+        if (focused == SEE_ALL_FOCUS_KEY) null else all.firstOrNull { it.key == focused } ?: all.firstOrNull()
+    }
+    val rested = rememberRestedTitle(item?.key, item, firstAtOnce = true) ?: return
+    val lines = rememberHeroLines()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val overview = (MAX_OVERVIEW_LINES downTo 0).firstOrNull { libraryInfoHeight(lines, it) <= maxHeight.value } ?: return@BoxWithConstraints
+        key(rested.key) { LibraryInfo(titleCardContent(rested.card, cards, now), overview) }
     }
 }
-
-@Composable
-private fun SearchRightColumn(
-    vm: SearchViewModel,
-    state: SearchScreenState,
-    targets: SearchFocusTargets,
-    previewKey: String?,
-    uiIsRtl: Boolean,
-    startPadding: Dp,
-    endPadding: Dp,
-    availableWidthDp: Float,
-    actions: SearchResultActions,
-    onSelectIntent: (SearchIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val previewModel = if (state.showingResults && !state.isLoading) resolveSearchPreview(previewKey, state.uiData) else null
-    Column(modifier = modifier) {
-        if (state.showingResults) {
-            SearchRightPinnedHeader(vm, state, targets, previewModel, uiIsRtl, startPadding, endPadding)
-        }
-        SearchResultsList(
-            vm, state, targets, uiIsRtl, startPadding, endPadding, availableWidthDp,
-            actions, onSelectIntent, Modifier.weight(1f).fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun SearchRightPinnedHeader(
-    vm: SearchViewModel,
-    state: SearchScreenState,
-    targets: SearchFocusTargets,
-    previewModel: SearchPreviewModel?,
-    uiIsRtl: Boolean,
-    startPadding: Dp,
-    endPadding: Dp,
-) {
-    val spacing = MonoThemeTokens.spacing
-    if (state.isLoading) {
-        SearchPreviewSkeleton(Modifier.padding(start = startPadding, end = endPadding))
-        Spacer(Modifier.height(spacing.sm))
-    } else if (previewModel != null) {
-        SearchPreviewHeader(previewModel, Modifier.padding(start = startPadding, end = endPadding))
-        Spacer(Modifier.height(spacing.sm))
-    }
-    if (state.searching) {
-        SearchFilterRow(
-            state.results, state.kinds, targets, targets.keyboardGroupFocus,
-            uiIsRtl, startPadding, endPadding, vm::clearKinds, vm::toggleKind,
-        )
-        Spacer(Modifier.height(spacing.sm))
-    }
-}
-
-@Composable
-private fun SearchResultsList(
-    vm: SearchViewModel,
-    state: SearchScreenState,
-    targets: SearchFocusTargets,
-    uiIsRtl: Boolean,
-    startPadding: Dp,
-    endPadding: Dp,
-    availableWidthDp: Float,
-    actions: SearchResultActions,
-    onSelectIntent: (SearchIntent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val spacing = MonoThemeTokens.spacing
-    val scope = rememberCoroutineScope()
-    val emptyTitle = emptySearchTitle(state)
-    val onEnterList: () -> Unit = {
-        val target = when {
-            !state.showingResults -> targets.launcherEntryFocus
-            state.uiData.results.isEmpty -> targets.emptyClearFocus
-            else -> firstResultKey(state.uiData.results)?.let(targets::requesterFor)
-        }
-        if (target != null) runCatching { target.requestFocus() }
-    }
-    LazyColumn(
-        state = targets.listState,
-        modifier = modifier.focusRequester(targets.resultsColumnFocus).focusProperties { onEnter = { onEnterList() } }.focusRestorer().focusGroup(),
-        contentPadding = PaddingValues(bottom = spacing.tvSafeVertical),
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
-    ) {
-        when {
-            !state.showingResults -> emitSearchLauncher(
-                state.recent, targets.launcherEntryFocus, targets.jumpFocus, targets.keyboardGroupFocus,
-                uiIsRtl, startPadding, endPadding, onSelectIntent,
-                onRecent = { term ->
-                    vm.setQuery(term)
-                    scope.launch { withFrameNanos { }; runCatching { targets.allFilterFocus.requestFocus() } }
-                },
-                onClearRecent = vm::clearRecentSearches,
-            )
-            state.isLoading -> emitSearchSkeletons(startPadding, endPadding)
-            state.uiData.results.isEmpty -> emitSearchEmpty(
-                emptyTitle, targets.emptyClearFocus, targets.keyboardGroupFocus, uiIsRtl, startPadding, endPadding,
-            ) {
-                vm.setQuery(""); vm.setIntent(null); vm.clearKinds()
-                scope.launch {
-                    runCatching { targets.listState.scrollToItem(0) }
-                    withFrameNanos { }; runCatching { targets.firstKeyFocus.requestFocus() }
-                }
-            }
-            state.singleKind -> emitSingleKindGrid(
-                state.kinds.single().toSectionKind(), state.uiData, availableWidthDp,
-                spacing.lg.value, startPadding, endPadding, actions,
-            )
-            else -> emitGroupedSearchResults(state.uiData, state.kinds, targets.rowStates, startPadding, endPadding, actions)
-        }
-    }
-}
-
-private fun findVodItem(key: String?, results: SearchResults): Any? = when {
-    key == null -> results.series.firstOrNull() ?: results.movies.firstOrNull()
-    key.startsWith('s') -> results.series.firstOrNull { searchResultKey(SearchSectionKind.SERIES, it.id) == key }
-    key.startsWith('m') -> results.movies.firstOrNull { searchResultKey(SearchSectionKind.MOVIES, it.id) == key }
-    else -> null
-}
-
-@Composable
-private fun searchSubtitle(state: SearchScreenState): String? {
-    if (!state.showingResults || state.isLoading) return null
-    val shown = state.uiData.results
-    val total = shown.channels.size + shown.movies.size + shown.series.size + shown.programmes.size
-    val countText = pluralStringResource(R.plurals.search_result_count, total, total).westernDigits()
-    return when {
-        state.query.trim().length >= MIN_SEARCH_CHARS -> stringResource(
-            R.string.search_section_heading_with_count,
-            stringResource(R.string.search_query_quoted, state.query.trim()),
-            countText,
-        )
-        state.intent != null -> stringResource(
-            R.string.search_section_heading_with_count,
-            searchIntentLabel(state.intent),
-            countText,
-        )
-        else -> null
-    }
-}
-
-@Composable
-private fun emptySearchTitle(state: SearchScreenState): String =
-    if (!state.showingResults || state.isLoading || !state.uiData.results.isEmpty) ""
-    else if (state.searching) stringResource(R.string.search_nothing_found, state.query.trim())
-    else stringResource(R.string.search_nothing_in_list, state.intent?.let { searchIntentLabel(it) }.orEmpty())
