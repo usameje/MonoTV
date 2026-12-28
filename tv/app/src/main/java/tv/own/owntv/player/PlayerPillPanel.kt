@@ -84,7 +84,7 @@ internal fun PlayerPillPanel(
 ) {
     var openId by remember { mutableStateOf(startOpen) }
     var focusId by remember { mutableStateOf(startOpen) }
-    val requesters = remember { mutableMapOf<PlayerPill, FocusRequester>() }
+    val requesters = remember { PlayerPill.entries.associateWith { FocusRequester() } }
     val spans = remember { mutableStateMapOf<PlayerPill, PillSpan>() }
     val open = pills.firstOrNull { it.id == openId && it.list != null }
     val close = { openId = null }
@@ -96,7 +96,7 @@ internal fun PlayerPillPanel(
         LaunchedEffect(open == null) {
             if (open == null) {
                 val target = pills.firstOrNull { it.id == focusId } ?: pills.firstOrNull() ?: return@LaunchedEffect
-                requesters[target.id]?.requestWhenReady()
+                requesters.getValue(target.id).requestWhenReady()
             }
         }
         Box(Modifier.fillMaxSize().longPressMenuGuard()) {
@@ -136,7 +136,7 @@ internal fun PlayerPillPanel(
                                 modifier = Modifier
                                     .weight(1f, fill = false)
                                     .onPlaced { spans[pill.id] = PillSpan(it.positionInParent().x.toInt(), it.size.width) }
-                                    .focusRequester(requesters.getOrPut(pill.id) { FocusRequester() }),
+                                    .focusRequester(requesters.getValue(pill.id)),
                             )
                         }
                     }

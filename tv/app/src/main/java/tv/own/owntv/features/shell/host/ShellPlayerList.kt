@@ -26,7 +26,10 @@ internal fun openPlayerList(state: ShellOverlayState, liveVm: LiveViewModel) {
 /** Opens it on the channels watched last, or as [openPlayerList] does when there are none. */
 internal fun openPlayerListOnRecent(state: ShellOverlayState, liveVm: LiveViewModel) {
     liveVm.openChannelBrowser()
-    liveVm.peekCategory(LiveKey.History) { state.playerList = PlayerListPane.CHANNELS }
+    liveVm.peekCategory(LiveKey.History) {
+        // The player may have been left while they loaded: a list opened now would block the next one.
+        if (state.playerMode == PlayerMode.FULLSCREEN) state.playerList = PlayerListPane.CHANNELS
+    }
 }
 
 /**
