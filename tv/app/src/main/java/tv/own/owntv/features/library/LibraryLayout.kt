@@ -13,6 +13,9 @@ import tv.own.owntv.ui.shared.theme.MonoSpacing
 /** The info block's description, at best. */
 private const val INFO_OVERVIEW_LINES = 2
 
+/** Between the clock and the weather. */
+private const val BAR_LINES_GAP = 9f
+
 /** Where the parts of a Library page go under the top bar, in dp from the top of the screen. */
 internal data class LibraryLayout(
     val pillsTop: Float,
@@ -30,7 +33,11 @@ private fun libraryContentTop(lines: HeroLines): Float {
     return libraryPillsTop(lines) + lines.button + spacing.sm.value * 2 + spacing.md.value
 }
 
-internal fun libraryPillsTop(lines: HeroLines): Float = heroBarHeight(lines) + MonoSpacing().sm.value
+internal fun libraryPillsTop(lines: HeroLines): Float = topBarEnd(lines) + MonoSpacing().lg.value
+
+/** The top bar with the clock and the weather under it, which is taller than its tabs: about a line each and a gap. */
+private fun topBarEnd(lines: HeroLines): Float =
+    maxOf(heroBarHeight(lines), MonoSpacing().tvSafeVertical.value + lines.tab * 2 + BAR_LINES_GAP)
 
 /** The height of [LibraryInfo]: a title, one line of facts (the rating chip is 4 taller than its text) and the description. */
 internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int): Float {
