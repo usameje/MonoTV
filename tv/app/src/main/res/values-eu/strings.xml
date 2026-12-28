@@ -22,7 +22,6 @@
     <string name="player_up_next_label">Hurrengoa</string>
     <string name="player_season_premiere">%1$d. denboraldiko estreinaldia</string>
     <string name="player_next_episode_countdown">Hurrengo atala (%1$ds)</string>
-    <string name="player_return_to_video">Itzuli bideora</string>
     <string name="player_live_radio">ZUZENEKO IRRATIA</string>
     <string name="player_video_decode_paused">Bideo-dekodetzea pausatuta</string>
     <string name="player_audio_only_mode">Audioa soilik modua</string>

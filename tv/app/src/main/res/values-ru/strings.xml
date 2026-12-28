@@ -22,7 +22,6 @@
     <string name="player_up_next_label">Далее</string>
     <string name="player_season_premiere">Премьера %1$d сезона</string>
     <string name="player_next_episode_countdown">Следующая серия (%1$dс)</string>
-    <string name="player_return_to_video">Вернуться к видео</string>
     <string name="player_live_radio">РАДИО В ЭФИРЕ</string>
     <string name="player_video_decode_paused">Декодирование видео на паузе</string>
     <string name="player_audio_only_mode">Режим только аудио</string>

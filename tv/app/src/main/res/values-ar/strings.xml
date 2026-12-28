@@ -91,7 +91,6 @@
     <string name="player_up_next_label">التالي</string>
     <string name="player_season_premiere">بداية الموسم %1$d</string>
     <string name="player_next_episode_countdown">الحلقة التالية (%1$dث)</string>
-    <string name="player_return_to_video">العودة للفيديو</string>
     <string name="player_live_radio">إذاعة مباشرة</string>
     <string name="player_video_decode_paused">تم إيقاف فك تشفير الفيديو</string>
     <string name="player_audio_only_mode">وضع الصوت فقط</string>

@@ -76,7 +76,6 @@ internal fun AudioPlayerHud(
     player: PlaybackEngine,
     onMinimize: () -> Unit,
     onClose: () -> Unit,
-    onReturnToVideo: (() -> Unit)? = null,
 ) {
     val meta by player.currentMeta.collectAsStateWithLifecycle()
     val nav by player.nav.collectAsStateWithLifecycle()
@@ -186,7 +185,6 @@ internal fun AudioPlayerHud(
                 onPrev = { player.previous() },
                 onTogglePlay = { player.togglePlayPause() },
                 onNext = { player.next() },
-                onReturnToVideo = onReturnToVideo,
                 onMinimize = onMinimize,
                 onSleepTimer = { dialog = AudioDialog.SLEEP_TIMER },
                 onMore = { dialog = AudioDialog.MORE },
@@ -297,7 +295,6 @@ private fun EditorialAudioTransportRow(
     onPrev: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
-    onReturnToVideo: (() -> Unit)?,
     onMinimize: () -> Unit,
     onSleepTimer: () -> Unit,
     onMore: () -> Unit,
@@ -316,13 +313,6 @@ private fun EditorialAudioTransportRow(
             )
             if (canNext) HudIconAction(icon = OwnTVIcon.SKIP_NEXT, onClick = onNext)
             Spacer(Modifier.width(8.dp))
-            if (onReturnToVideo != null) {
-                HudTextAction(
-                    label = stringResource(R.string.player_return_to_video),
-                    icon = OwnTVIcon.VIDEO,
-                    onClick = onReturnToVideo,
-                )
-            }
             HudTextAction(
                 label = stringResource(R.string.audio_minimize),
                 icon = OwnTVIcon.PIP,

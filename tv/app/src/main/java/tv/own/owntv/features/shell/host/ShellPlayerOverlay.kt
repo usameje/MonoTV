@@ -502,6 +502,8 @@ internal fun BoxScope.ShellPlayerOverlay(
                     )
                 }
                 if (isLiveChannel) ShellPlayerList(state, liveVm)
+                // A film started over the open list: left open but not drawn, it would keep the film's controls hidden.
+                LaunchedEffect(isLiveChannel, state.playerList) { if (!isLiveChannel) state.playerList = PlayerListPane.CLOSED }
             }
         }
       }

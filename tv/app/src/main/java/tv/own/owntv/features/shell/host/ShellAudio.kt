@@ -18,7 +18,6 @@ internal fun ShellAudioHud(state: ShellOverlayState) {
         player = state.player,
         onMinimize = { state.playback.toAudioMode() },
         onClose = { state.playback.exitPlayer() },
-        onReturnToVideo = { state.playback.expandPlayer() },
     )
 }
 

@@ -22,7 +22,6 @@
     <string name="player_up_next_label">A seguir</string>
     <string name="player_season_premiere">Estreia da temporada %1$d</string>
     <string name="player_next_episode_countdown">Próximo episódio (%1$ds)</string>
-    <string name="player_return_to_video">Voltar ao vídeo</string>
     <string name="player_live_radio">RÁDIO EM DIRETO</string>
     <string name="player_video_decode_paused">Descodificação de vídeo em pausa</string>
     <string name="player_audio_only_mode">Modo apenas áudio</string>

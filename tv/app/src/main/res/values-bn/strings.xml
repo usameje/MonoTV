@@ -22,7 +22,6 @@
     <string name="player_up_next_label">পরবর্তী</string>
     <string name="player_season_premiere">সিজন %1$d প্রিমিয়ার</string>
     <string name="player_next_episode_countdown">পরবর্তী পর্ব (%1$ds)</string>
-    <string name="player_return_to_video">ভিডিওতে ফিরুন</string>
     <string name="player_live_radio">লাইভ রেডিও</string>
     <string name="player_video_decode_paused">ভিডিও ডিকোডিং বিরতি</string>
     <string name="player_audio_only_mode">শুধু অডিও মোড</string>

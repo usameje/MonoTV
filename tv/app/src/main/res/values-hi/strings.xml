@@ -22,7 +22,6 @@
     <string name="player_up_next_label">आगे</string>
     <string name="player_season_premiere">सीज़न %1$d प्रीमियर</string>
     <string name="player_next_episode_countdown">अगला एपिसोड (%1$ds)</string>
-    <string name="player_return_to_video">वीडियो पर लौटें</string>
     <string name="player_live_radio">लाइव रेडियो</string>
     <string name="player_video_decode_paused">वीडियो डिकोडिंग रुकी हुई है</string>
     <string name="player_audio_only_mode">केवल ऑडियो मोड</string>

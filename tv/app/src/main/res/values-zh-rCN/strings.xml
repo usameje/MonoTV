@@ -22,7 +22,6 @@
     <string name="player_up_next_label">接下来</string>
     <string name="player_season_premiere">第 %1$d 季首播</string>
     <string name="player_next_episode_countdown">下一集 (%1$d秒)</string>
-    <string name="player_return_to_video">返回视频</string>
     <string name="player_live_radio">直播电台</string>
     <string name="player_video_decode_paused">视频解码已暂停</string>
     <string name="player_audio_only_mode">仅音频模式</string>

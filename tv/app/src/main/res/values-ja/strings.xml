@@ -22,7 +22,6 @@
     <string name="player_up_next_label">次の番組</string>
     <string name="player_season_premiere">シーズン %1$d プレミア</string>
     <string name="player_next_episode_countdown">次のエピソード (%1$d秒)</string>
-    <string name="player_return_to_video">映像に戻る</string>
     <string name="player_live_radio">ライブ・ラジオ</string>
     <string name="player_video_decode_paused">映像デコード一時停止中</string>
     <string name="player_audio_only_mode">音声のみモード</string>

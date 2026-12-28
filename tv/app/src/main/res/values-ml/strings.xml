@@ -22,7 +22,6 @@
     <string name="player_up_next_label">അടുത്തത്</string>
     <string name="player_season_premiere">സീസൺ %1$d പ്രീമിയർ</string>
     <string name="player_next_episode_countdown">അടുത്ത എപ്പിസോഡ് (%1$ds)</string>
-    <string name="player_return_to_video">വീഡിയോയിലേക്ക് മടങ്ങുക</string>
     <string name="player_live_radio">ലൈവ് റേഡിയോ</string>
     <string name="player_video_decode_paused">വീഡിയോ ഡീകോഡിംഗ് താൽക്കാലികമായി നിർത്തി</string>
     <string name="player_audio_only_mode">ഓഡിയോ മാത്രമുള്ള മോഡ്</string>

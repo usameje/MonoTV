@@ -96,7 +96,6 @@
     <string name="player_up_next_label">Up Next</string>
     <string name="player_season_premiere" tools:ignore="PluralsCandidate">Season %1$d Premiere</string>
     <string name="player_next_episode_countdown">Next Episode (%1$ds)</string>
-    <string name="player_return_to_video">Return to Video</string>
     <string name="player_live_radio">LIVE RADIO</string>
     <string name="player_video_decode_paused">Video decode paused</string>
     <string name="player_audio_only_mode">Audio-Only Mode</string>

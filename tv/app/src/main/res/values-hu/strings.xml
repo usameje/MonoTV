@@ -22,7 +22,6 @@
     <string name="player_up_next_label">Következik</string>
     <string name="player_season_premiere">%1$d. évad premier</string>
     <string name="player_next_episode_countdown">Következő epizód (%1$ds)</string>
-    <string name="player_return_to_video">Vissza a videóhoz</string>
     <string name="player_live_radio">ÉLŐ RÁDIÓ</string>
     <string name="player_video_decode_paused">Videódekódolás szüneteltetve</string>
     <string name="player_audio_only_mode">Csak hang mód</string>

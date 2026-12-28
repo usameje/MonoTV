@@ -22,7 +22,6 @@
     <string name="player_up_next_label">Následuje</string>
     <string name="player_season_premiere">Premiéra %1$d. řady</string>
     <string name="player_next_episode_countdown">Další epizoda (%1$ds)</string>
-    <string name="player_return_to_video">Zpět na video</string>
     <string name="player_live_radio">ŽIVÉ RÁDIO</string>
     <string name="player_video_decode_paused">Dekódování videa pozastaveno</string>
     <string name="player_audio_only_mode">Pouze zvuk</string>

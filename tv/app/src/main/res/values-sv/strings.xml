@@ -22,7 +22,6 @@
     <string name="player_up_next_label">Nästa</string>
     <string name="player_season_premiere">Säsong %1$d-premiär</string>
     <string name="player_next_episode_countdown">Nästa avsnitt (%1$ds)</string>
-    <string name="player_return_to_video">Tillbaka till video</string>
     <string name="player_live_radio">LIVERADIO</string>
     <string name="player_video_decode_paused">Videoavkodning pausad</string>
     <string name="player_audio_only_mode">Endast ljud-läge</string>

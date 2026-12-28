@@ -22,7 +22,6 @@
     <string name="player_up_next_label">Sıradaki</string>
     <string name="player_season_premiere">Sezon %1$d Prömiyeri</string>
     <string name="player_next_episode_countdown">Sonraki Bölüm (%1$dsn)</string>
-    <string name="player_return_to_video">Videoya Dön</string>
     <string name="player_live_radio">CANLI RADYO</string>
     <string name="player_video_decode_paused">Video çözme duraklatıldı</string>
     <string name="player_audio_only_mode">Yalnızca Ses Modu</string>
