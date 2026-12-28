@@ -68,13 +68,13 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.files.AudioTags
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.MonoProgressBar
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -376,7 +376,13 @@ private fun AudioMiniThumb(artwork: Bitmap?, logoUrl: String?, size: Int) {
     ) {
         when {
             artwork != null -> Image(artwork.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            !logoUrl.isNullOrBlank() -> AsyncImage(model = logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(3.dp))
+            !logoUrl.isNullOrBlank() -> ChannelLogoTile(
+                logoUrl = logoUrl,
+                modifier = Modifier.fillMaxSize(),
+                imageModifier = Modifier.fillMaxSize().padding(3.dp),
+                fill = Color.Transparent,
+                surface = colors.surfaceVariant,
+            ) { OwnTVIcon(OwnTVIcon.HEADPHONES, tint = colors.onSurfaceMuted, modifier = Modifier.size((size * 0.55f).dp)) }
             else -> OwnTVIcon(OwnTVIcon.HEADPHONES, tint = colors.onSurfaceMuted, modifier = Modifier.size((size * 0.55f).dp))
         }
     }

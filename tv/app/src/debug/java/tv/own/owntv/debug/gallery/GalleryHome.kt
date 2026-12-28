@@ -213,15 +213,14 @@ private class HeroSamples(private val art: GalleryImages, private val rtl: Boole
         title = title.name,
         backdrop = backdrop(title.id),
         description = story,
-        year = title.year,
         rating = title.rating,
-        details = listOf(duration, genre),
+        details = listOfNotNull(title.year, duration, genre),
     )
 
     fun watching(title: Title) = film(title).copy(
         ratingSource = RatingSource.TMDB,
         backdrop = wide(title),
-        details = listOf(duration, genre, if (rtl) "بقي 38 د" else "38m left"),
+        details = listOfNotNull(title.year, duration, if (rtl) "بقي 38 د" else "38m left", genre),
         progress = 0.65f,
     )
 

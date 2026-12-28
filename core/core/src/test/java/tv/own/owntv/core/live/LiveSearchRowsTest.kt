@@ -13,6 +13,7 @@ import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.CustomMember
 import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
+import tv.own.owntv.core.database.dao.LogoName
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 
@@ -28,6 +29,8 @@ class LiveSearchRowsTest {
             flowOf(all.filter { it.sourceId in sourceIds && key in it.name.lowercase() }.sortedBy { it.name }.map(::row))
         override suspend fun byKey(sourceId: Long, parts: List<String>) = all.filter { it.sourceId == sourceId && (it.remoteId ?: it.name) in parts }.map(::row)
         override suspend fun channels(ids: List<Long>) = all.filter { it.id in ids }
+        override fun providerNames(): Flow<List<String>> = emptyFlow()
+        override suspend fun namesOfSharedLogos(many: Int) = emptyList<LogoName>()
         override fun watchedSince(profileId: Long, sourceIds: List<Long>, since: Long) = none
         override fun watchedInCustom(profileId: Long, since: Long): Flow<List<CustomMember>> = emptyFlow()
         override fun inFolder(categoryId: Long, key: String, alpha: Boolean) = none

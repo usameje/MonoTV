@@ -29,12 +29,14 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
+import coil3.request.transformations
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tv.own.owntv.ui.components.mono.rememberFirstScreenPicture
 import tv.own.owntv.ui.shared.theme.MonoRadii
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * A channel logo on its tile.
@@ -46,7 +48,7 @@ import kotlin.math.max
  * Transparency alone is not enough, though: most logos are drawn for a light background, so a
  * dark-ink one (A&E, ABC) then disappears into the dark UI. Each logo's own ink is measured once and
  * the few that would be unreadable get a plate behind them, in the opposite luminance to the surface
- * they sit on. The artwork itself is never recoloured, and the tile never changes size, so a plate
+ * they sit on. A solid badge with its own light and dark parts (TF1's disc) is readable by itself and gets none. The artwork itself is never recoloured, and the tile never changes size, so a plate
  * appearing cannot shift the layout around it.
  *
  * The corners are rounded where the picture is really drawn inside the tile, whatever its proportions. Only a
@@ -72,7 +74,11 @@ fun ChannelLogoTile(
     var loaded by remember(logoUrl) { mutableStateOf<Boolean?>(null) }
     var ink by remember(logoUrl) { mutableIntStateOf(logoUrl?.let(logoInk::get) ?: LOGO_INK_NONE) }
     var picture by remember(logoUrl) { mutableStateOf<Size?>(null) }
+    // Where a small logo in a large empty picture is: the picture is then asked for again, larger and cut.
+    var art by remember(logoUrl) { mutableStateOf(logoUrl?.let(logoArt::get)) }
     var pending by remember(logoUrl) { mutableStateOf<Bitmap?>(null) }
+    // The link of the picture really drawn: another source's when the first did not load (LogoFallback).
+    var drawnUrl by remember(logoUrl) { mutableStateOf(logoUrl) }
     val showLogo = !logoUrl.isNullOrBlank() && loaded != false
     val gatePicture = rememberFirstScreenPicture(if (showLogo) logoUrl else null)
 
@@ -80,13 +86,15 @@ fun ChannelLogoTile(
     // per run — the cache is consulted above before a row ever asks for it again.
     LaunchedEffect(logoUrl, pending) {
         val bitmap = pending ?: return@LaunchedEffect
-        val url = logoUrl ?: return@LaunchedEffect
-        val measured = withContext(Dispatchers.Default) {
-            if (bitmap.isRecycled) LOGO_INK_NONE else bitmap.measureInk()
+        val url = drawnUrl ?: return@LaunchedEffect
+        val (measured, small) = withContext(Dispatchers.Default) {
+            if (bitmap.isRecycled) LOGO_INK_NONE to null else bitmap.measureInk() to bitmap.smallArt()
         }
         // One int per logo, but a catalog can hold six figures of them. Start over rather than grow
         // without limit; re-measuring a logo the user scrolls back to costs a fraction of a frame.
-        if (logoInk.size > MAX_MEASURED_LOGOS) logoInk.clear()
+        if (logoInk.size > MAX_MEASURED_LOGOS) { logoInk.clear(); logoArt.clear() }
+        if (small != null) logoArt[url] = small
+        art = small
         logoInk[url] = measured
         ink = measured
         pending = null
@@ -106,8 +114,10 @@ fun ChannelLogoTile(
     // Hardware bitmaps cannot be read back pixel by pixel. Logo tiles are tiny, so giving up the
     // hardware config costs nothing and is what makes the ink measurement possible at all.
     val platformContext = LocalPlatformContext.current
-    val request = remember(logoUrl, platformContext) {
-        ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(false).build()
+    val request = remember(logoUrl, platformContext, art) {
+        ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(false)
+            .apply { art?.let { size(CUT_PICTURE_SIZE).transformations(LogoArtCut(it)) } }
+            .build()
     }
 
     Box(if (showLogo) modifier else modifier.background(fill), contentAlignment = Alignment.Center) {
@@ -124,10 +134,10 @@ fun ChannelLogoTile(
                             gatePicture?.done()
                             loaded = true
                             picture = Size(state.result.image.width.toFloat(), state.result.image.height.toFloat())
-                            val url = logoUrl
-                            if (url != null && !logoInk.containsKey(url)) {
-                                pending = (state.result.image as? BitmapImage)?.bitmap
-                            }
+                            val url = state.result.request.data as? String ?: logoUrl
+                            drawnUrl = url
+                            val known = url?.let(logoInk::get)
+                            if (known != null) { ink = known; art = url.let(logoArt::get) } else if (url != null) pending = (state.result.image as? BitmapImage)?.bitmap
                         }
                         is AsyncImagePainter.State.Error -> {
                             gatePicture?.done()
@@ -154,11 +164,29 @@ private fun Modifier.logoPlate(color: Color, picture: Size, scale: ContentScale,
 /** Mean ink colour per logo URL, measured once per app run. [LOGO_INK_NONE] means "leave it alone". */
 private val logoInk = ConcurrentHashMap<String, Int>()
 
-/** A logo with nothing to measure: it is left alone. */
+/** The logos that are small in their picture, by URL. */
+private val logoArt = ConcurrentHashMap<String, LogoArt>()
+
+/** How large a picture is read before it is cut to its logo, in pixels: the rest must still be sharp in its tile. */
+private const val CUT_PICTURE_SIZE = 640
+
+/** A logo with nothing to measure, or readable by itself: it is left alone. */
 private const val LOGO_INK_NONE = 0
+
+private const val OPAQUE_ALPHA = 0xFF shl 24
 
 /** Artwork that fills its rectangle: no plate, but round corners. Never an ink, which always has full alpha. */
 private const val LOGO_OPAQUE = 1
+
+/** From this share of its rectangle on, artwork is a solid shape that brings its own background. */
+private const val SOLID_SHARE = 0.7
+
+/** A solid shape is readable by itself when at least this much of it is light and as much dark. */
+private const val OWN_CONTRAST_SHARE = 0.3
+
+// Readable (MIN_CONTRAST) on the dark page from the one luminance up, on the light page from the other down.
+private const val LIGHT_FROM = 0.15f
+private const val DARK_TO = 0.30f
 
 /** Below this contrast ratio between the logo's ink and the surface behind it, the logo gets a plate. */
 private const val MIN_CONTRAST = 3f
@@ -172,7 +200,7 @@ private val DarkPlate = Color(0xFF161C24)
 
 /**
  * The logo's mean colour, weighted by alpha so the transparent surround does not drag every logo
- * towards black. Returns [LOGO_OPAQUE] for artwork that is essentially opaque — such a logo brings
+ * towards black. Returns [LOGO_INK_NONE] for a solid badge readable by itself and [LOGO_OPAQUE] for artwork that is essentially opaque — such a logo brings
  * its own background and is already readable on any surface.
  */
 private fun Bitmap.measureInk(): Int {
@@ -182,6 +210,8 @@ private fun Bitmap.measureInk(): Int {
     var samples = 0
     var opaque = 0
     var alphaSum = 0.0
+    var light = 0.0
+    var dark = 0.0
     var r = 0.0
     var g = 0.0
     var b = 0.0
@@ -198,6 +228,9 @@ private fun Bitmap.measureInk(): Int {
                 r += ((pixel shr 16) and 0xFF).toDouble() * alpha
                 g += ((pixel shr 8) and 0xFF).toDouble() * alpha
                 b += (pixel and 0xFF).toDouble() * alpha
+                val luminance = Color(pixel or OPAQUE_ALPHA).luminance()
+                if (luminance >= LIGHT_FROM) light += alpha
+                if (luminance <= DARK_TO) dark += alpha
             }
             x += stepX
         }
@@ -205,6 +238,7 @@ private fun Bitmap.measureInk(): Int {
     }
     if (samples == 0 || alphaSum == 0.0) return LOGO_INK_NONE
     if (opaque > samples * 0.9) return LOGO_OPAQUE
+    if (opaque >= samples * SOLID_SHARE && min(light, dark) >= alphaSum * OWN_CONTRAST_SHARE) return LOGO_INK_NONE
     return android.graphics.Color.rgb(
         (r / alphaSum).toInt().coerceIn(0, 255),
         (g / alphaSum).toInt().coerceIn(0, 255),

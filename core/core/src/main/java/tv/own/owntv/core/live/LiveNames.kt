@@ -46,7 +46,7 @@ object LiveNames {
     }
 
     private fun parse(raw: String): LiveName {
-        val text = RaisedLetters.mark(Pictographs.clean(PlainLetters.of(BarLookalikes.fold(raw).filterNot(::isInvisible))))
+        val text = RaisedLetters.mark(Pictographs.clean(PlainLetters.of(BarLookalikes.fold(raw.replace(LONE_MARK, "")).filterNot(::isInvisible))))
         val countries = mutableListOf<String>()
         val front = mutableListOf<String>()
         val inOrder = mutableListOf<String>()
@@ -143,6 +143,8 @@ object LiveNames {
     private fun isInvisible(c: Char): Boolean =
         c == '\u00AD' || c == '\u200B' || c == '\u200E' || c == '\u200F' || c in '\u202A'..'\u202E' || c == '\u2060' ||
             c in '\u2066'..'\u2069' || c == '\uFEFF'
+    /** One letter in a circle at the end is a playlist's own mark ("North Ⓖ"), not a letter of the name. */
+    private val LONE_MARK = Regex("""\s+[\u24B6-\u24E9]\s*$""")
     private val SPACES = Regex("""\s+""")
     private val EMPTY_BRACKETS = Regex("""\(\s*\)|\[\s*]""")
     private val RAISED = Regex("${RaisedLetters.OPEN}([^${RaisedLetters.CLOSE}]*)${RaisedLetters.CLOSE}")

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
@@ -51,8 +50,6 @@ import tv.own.owntv.features.downloads.recordingWhen
 import tv.own.owntv.features.home.ChannelPlate
 import tv.own.owntv.features.home.OnNowCard
 import tv.own.owntv.features.home.timeLeftText
-import tv.own.owntv.features.shell.LibraryItem
-import tv.own.owntv.features.shell.restoreIndex
 import tv.own.owntv.features.shell.components.ClearHistoryDialog
 import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -157,15 +154,6 @@ internal fun StageActionRow(
     }
 }
 
-/** Scrolls to [index] unless it is wholly on screen already. */
-private suspend fun LazyListState.showItem(index: Int) {
-    val info = layoutInfo
-    val shown = info.visibleItemsInfo.any {
-        it.index == index && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
-    }
-    if (!shown) scrollToItem(index)
-}
-
 /** What a page says when its list is empty. */
 @Composable
 private fun EmptyNote(title: String, body: String? = null) {
@@ -193,9 +181,6 @@ internal fun FavouritesPage(
     onPlayChannel: (Long) -> Unit,
     onPlayMovie: (Long) -> Unit,
     onOpenSeries: (Long) -> Unit,
-    /** Top-tab shell, after the player: the item to take focus again. */
-    restore: LibraryItem? = null,
-    onRestored: () -> Unit = {},
 ) {
     val counts by vm.favorites.collectAsStateWithLifecycle()
     val lists by vm.favouriteLists.collectAsStateWithLifecycle()
@@ -227,24 +212,6 @@ internal fun FavouritesPage(
 
     val liveRow = rememberLazyListState()
     val vodRow = rememberLazyListState()
-    LaunchedEffect(restore, lists, filter) {
-        val target = restore ?: return@LaunchedEffect
-        if (counts.total > 0 && lists.live.isEmpty() && vodShown.isEmpty()) return@LaunchedEffect
-        // The cards as drawn: the live row, then the films and shows.
-        val liveCards = if (showLive) lists.live.map { MediaType.LIVE to it.id } else emptyList()
-        val cards = liveCards + vodShown.map { (type, item) ->
-            type to ((item as? tv.own.owntv.core.database.entity.MovieEntity)?.id ?: (item as tv.own.owntv.core.database.entity.SeriesEntity).id)
-        }
-        val index = restoreIndex(cards, target.type to target.id)
-        withFrameNanos { }
-        if (index != null) {
-            if (index < liveCards.size) liveRow.showItem(index) else vodRow.showItem(index - liveCards.size)
-        }
-        withFrameNanos { }
-        val item = index?.let { focusOf(cards[it].first, cards[it].second) } ?: segFocus
-        runCatching { item.requestFocus() }
-        onRestored()
-    }
 
     Column(Modifier.fillMaxSize().focusGroup()) {
         PageHead(stringResource(R.string.content_category_favorites)) {
@@ -361,9 +328,6 @@ internal fun HistoryPage(
     onPlayMovie: (Long, Long) -> Unit,
     onPlayEpisode: (Long, Long, Long) -> Unit,
     onOpenSeries: (Long) -> Unit,
-    /** Top-tab shell, after the player: the item to take focus again. */
-    restore: LibraryItem? = null,
-    onRestored: () -> Unit = {},
 ) {
     val counts by vm.history.collectAsStateWithLifecycle()
     val lists by vm.historyLists.collectAsStateWithLifecycle()
@@ -394,27 +358,6 @@ internal fun HistoryPage(
     }
 
     val listState = rememberLazyListState()
-    // History reloads after playback and the played row moves to the top; the list goes with it.
-    var followed by remember { mutableStateOf<Long?>(null) }
-    val followedAt = rows.indexOfFirst { it.id == followed }
-    LaunchedEffect(followedAt) {
-        if (followedAt >= 0) listState.showItem(followedAt)
-    }
-    LaunchedEffect(restore, type, rows.isEmpty()) {
-        val target = restore ?: return@LaunchedEffect
-        if (target.id >= 0 && target.type != type) {
-            tab = target.type
-            return@LaunchedEffect
-        }
-        val index = restoreIndex(rows.map { it.id }, target.id)
-        val row = index?.let { rows[it] }
-        withFrameNanos { }
-        if (index != null) listState.showItem(index)
-        withFrameNanos { }
-        runCatching { (row?.let { focusOf(it.id) } ?: segFocus).requestFocus() }
-        followed = row?.id
-        onRestored()
-    }
 
     Column(Modifier.fillMaxSize().focusGroup()) {
         PageHead(stringResource(R.string.content_category_history)) {
@@ -475,7 +418,6 @@ internal fun HistoryPage(
                         RowAction(stringResource(R.string.settings_customize_remove), OwnTVIcon.CLOSE) {
                             // The removed row takes its focus with it: the next one takes over.
                             val i = rows.indexOf(e)
-                            followed = null
                             vm.removeHistory(e)
                             (rows.getOrNull(i + 1) ?: rows.getOrNull(i - 1))?.let { n -> runCatching { focusOf(n.id).requestFocus() } }
                         },

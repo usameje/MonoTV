@@ -66,6 +66,8 @@ enum class OwnTVIcon {
     QUALITY,
     // The general windows: the end of a recording, something done, the update about to be installed; and the Developer page.
     STOP_CIRCLE, CHECK_CIRCLE, INSTALL, CODE,
+    // What was recorded: a circle with a dot in it.
+    RECORDINGS,
 }
 
 /**

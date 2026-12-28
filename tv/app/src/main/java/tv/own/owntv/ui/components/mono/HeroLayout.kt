@@ -168,7 +168,7 @@ internal fun fullRowHeight(lines: HeroLines): Float {
 }
 
 /** The lowest row top that leaves [PEEK_ALL] of the next row over the hint bar's strip, under any row. */
-private fun peekRowTop(screen: Float, lines: HeroLines): Float =
+internal fun peekRowTop(screen: Float, lines: HeroLines): Float =
     screen - hintRoom(lines.meta) - fullRowHeight(lines) - PEEK_ALL.value
 
 /**

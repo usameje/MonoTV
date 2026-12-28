@@ -1,6 +1,6 @@
 package tv.own.owntv.core.tv
 
-import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.epg.launcherLogoUrl
 import android.annotation.SuppressLint
 import android.content.ContentUris
 import android.content.ContentResolver
@@ -224,7 +224,7 @@ class TvHomeRepository(
 
         // Logos not fitted yet were published with their own URL; fit them in the background and
         // publish the row once more when they are ready. Never while the row above was being written.
-        val arts = recentChannels.mapNotNull { safeLiveArtUri(it.displayLogoUrl) }
+        val arts = recentChannels.mapNotNull { safeLiveArtUri(it.launcherLogoUrl) }
         liveLogoPosterArt.prepare(arts, TvContractCompat.PreviewProgramColumns.ASPECT_RATIO_16_9) {
             if (settings.androidTvHomeEnabled.first()) {
                 mutex.withLock { refreshRecentLiveLocked(profileId, allowBrowsableRequest = false, force = true) }
@@ -546,7 +546,7 @@ class TvHomeRepository(
         customizations: SectionCustomizations,
     ) {
         val label = customizations.itemNames[CustomizeKeys.channel(channel)] ?: channel.name
-        val art = safeLiveArtUri(channel.displayLogoUrl)
+        val art = safeLiveArtUri(channel.launcherLogoUrl)
         val fittedArt = art?.let { liveLogoPosterArt.cached(it, TvContractCompat.PreviewProgramColumns.ASPECT_RATIO_16_9) } ?: art
         val stableKey = launcherPlanner.liveStableKey(channel)
         val stableKeyString = launcherPlanner.liveStableKeyString(channel)

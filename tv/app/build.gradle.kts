@@ -363,6 +363,7 @@ dependencies {
     // Image loading
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.svg) // picons' channel logos
 
     // Dependency injection
     implementation(platform(libs.koin.bom))

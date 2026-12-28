@@ -43,4 +43,18 @@
     <string name="player_next_up_inline">Hierna: %1$s</string>
     <string name="player_subtitle_preview_sample">Voorbeeldtekst ondertiteling</string>
     <string name="player_live_tab_schedule">Programma</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Gezien %1$s</string>
+    <string name="library_history_empty_body">Films, series en kanalen die je bekijkt, verschijnen hier.</string>
+    <string name="library_downloads_empty_title">Nog geen downloads</string>
+    <string name="library_downloads_empty_body">Open een film of aflevering en kies Downloaden.</string>
+    <string name="library_browse_movies">Films doorbladeren</string>
+    <string name="library_free">%1$s GB vrij</string>
+    <string name="library_save_to">Opslaan in</string>
+    <string name="library_add_place">Map of server toevoegen</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 </resources>

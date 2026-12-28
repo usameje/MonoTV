@@ -48,8 +48,7 @@ import tv.own.owntv.core.metadata.CastMember
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.vod.mono.CardFactsRequest
 import tv.own.owntv.features.vod.mono.heroBadges
-import tv.own.owntv.features.vod.mono.monoHeroFacts
-import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
+import tv.own.owntv.features.vod.mono.titleFacts
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.MonoFocusHeader
 import tv.own.owntv.ui.components.mono.focusHeaderHeight
@@ -87,20 +86,23 @@ internal fun detailsFocusContent(
     /** The runtime, or the number of seasons. */
     length: String?,
     facts: DetailsFacts,
-): HeroContent = HeroContent(
-    title = title,
-    backdrop = null,
-    description = facts.overview,
-    rating = rating,
-    ratingSource = ratingSource,
-    details = monoHeroFacts(genres, length, year, stringResource(R.string.details_list_separator)),
-    ageRating = facts.ageRating,
-    logo = logo,
-    // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) ends it.
-    badges = facts.heroBadges(),
-    genresIndex = monoHeroGenresIndex(genres),
-    holdRoom = true,
-)
+): HeroContent {
+    val line = titleFacts(year, length, genres, stringResource(R.string.details_list_separator))
+    return HeroContent(
+        title = title,
+        backdrop = null,
+        description = facts.overview,
+        rating = rating,
+        ratingSource = ratingSource,
+        details = line.line,
+        ageRating = facts.ageRating,
+        logo = logo,
+        // The age rating has its own place after these: quality, CAM, HDR, audio, CC.
+        badges = facts.heroBadges(),
+        genresIndex = line.genresIndex,
+        holdRoom = true,
+    )
+}
 
 /**
  * The rows layer: the compact [header], fixed at the top, and the page's [rows] under it, which scroll.

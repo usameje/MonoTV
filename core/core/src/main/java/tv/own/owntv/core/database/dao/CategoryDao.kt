@@ -31,6 +31,10 @@ interface CategoryDao {
     )
     fun observe(sourceIds: List<Long>, type: MediaType): Flow<List<CategoryEntity>>
 
+    /** Every playlist's categories of one kind, in no order. */
+    @Query("SELECT * FROM categories WHERE mediaType = :type")
+    fun observeAll(type: MediaType): Flow<List<CategoryEntity>>
+
     @Query("SELECT * FROM categories WHERE id = :id")
     suspend fun getById(id: Long): CategoryEntity?
 

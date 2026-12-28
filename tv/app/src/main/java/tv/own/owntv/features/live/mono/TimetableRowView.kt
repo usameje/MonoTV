@@ -127,7 +127,7 @@ internal fun ChannelCell(channel: ChannelEntity?, focused: Boolean, favorite: Bo
             OwnTVIcon(OwnTVIcon.LIVE_TV, colors.onSurfaceMuted, Modifier.size(18.dp))
         }
         LiveChannelNameText(
-            channel, shown.name,
+            channel, shown,
             style = MonoThemeTokens.typography.cardTitle.copy(fontSize = 13.sp, lineHeight = STRIP_LINE, fontWeight = FontWeight.Medium),
             maxLines = 2,
             modifier = Modifier.weight(1f),

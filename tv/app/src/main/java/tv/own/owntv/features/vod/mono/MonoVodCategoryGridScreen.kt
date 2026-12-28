@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -385,6 +386,9 @@ private fun filterSortLabel(rating: RatingFilterOption): String {
     return stringResource(R.string.browse_filter_sort_active, formatRatingThreshold(minimum).westernDigits())
 }
 
+/** Wider than any name but the longest; those end in an ellipsis. */
+private val PILL_MAX_WIDTH = 480.dp
+
 /**
  * The pill of a page's toolbar row: the grid's, the Live page's, and the series page's season and sort pickers.
  * [marked] is the one whose list is on show: its fill is a little lighter. No outline and no colour of its own,
@@ -412,6 +416,8 @@ internal fun MonoVodToolbarPill(
     val fg = if (focused) colors.onFocus else colors.onBackground
     Row(
         modifier
+            // In a row that scrolls the width has no end, and the label would get none of it.
+            .widthIn(max = PILL_MAX_WIDTH)
             .background(bg, MonoThemeTokens.shapes.medium)
             .then(if (marked) Modifier.semantics { selected = true } else Modifier)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)

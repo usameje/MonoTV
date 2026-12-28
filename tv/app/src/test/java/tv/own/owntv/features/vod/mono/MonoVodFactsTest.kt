@@ -16,27 +16,22 @@ class MonoVodFactsTest {
     }
 
     @Test
-    fun heroFacts_keepOrderAndSkipWhatIsUnknown() {
+    fun titleFacts_keepOneOrderAndSkipWhatIsUnknown() {
         assertEquals(
-            listOf("Drama, Crime", "1h 52m", "2025"),
-            monoHeroFacts(listOf("Drama", "Crime", "Thriller"), "1h 52m", "2025", ", "),
+            TitleFacts(listOf("2025", "1h 52m", "Drama, Crime"), genresIndex = 2),
+            titleFacts("2025", "1h 52m", listOf("Drama", "Crime", "Thriller"), ", "),
         )
-        assertEquals(listOf("2025"), monoHeroFacts(emptyList(), null, "2025", ", "))
+        assertEquals(
+            TitleFacts(listOf("2025", "1h 52m", "40m left", "Drama"), genresIndex = 3),
+            titleFacts("2025", "1h 52m", listOf("Drama"), ", ", timeLeft = "40m left"),
+        )
+        assertEquals(TitleFacts(listOf("2025"), genresIndex = null), titleFacts("2025", null, listOf(" "), ", "))
+        assertEquals(TitleFacts(listOf("Drama"), genresIndex = 0), titleFacts(null, " ", listOf("Drama"), ", "))
     }
 
     @Test
-    fun heroFacts_joinGenresWithTheLanguagesSeparator() {
-        assertEquals(
-            listOf("مغامرة، حركة", "2025"),
-            monoHeroFacts(listOf("مغامرة", "حركة"), null, "2025", "، "),
-        )
-    }
-
-    @Test
-    fun heroFacts_genresAreTheItemThatShrinks_onlyWhenThereAreGenres() {
-        assertEquals(0, monoHeroGenresIndex(listOf("Drama")))
-        assertEquals(null, monoHeroGenresIndex(emptyList()))
-        assertEquals(null, monoHeroGenresIndex(listOf(" ")))
+    fun titleFacts_genresAreOneItemInTheLanguagesOwnList() {
+        assertEquals(listOf("2025", "مغامرة، حركة"), titleFacts("2025", null, listOf("مغامرة", "حركة"), "، ").line)
     }
 
     @Test

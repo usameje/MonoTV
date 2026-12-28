@@ -43,4 +43,18 @@
     <string name="player_next_up_inline">Hurrengoa: %1$s</string>
     <string name="player_subtitle_preview_sample">Azpitituluen testu-lagina</string>
     <string name="player_live_tab_schedule">Programazioa</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Ikusita: %1$s</string>
+    <string name="library_history_empty_body">Ikusten dituzun filmak, serieak eta kateak hemen agertuko dira.</string>
+    <string name="library_downloads_empty_title">Ez dago deskargarik oraindik</string>
+    <string name="library_downloads_empty_body">Ireki film edo atal bat eta aukeratu Deskargatu.</string>
+    <string name="library_browse_movies">Arakatu filmak</string>
+    <string name="library_free">%1$s GB libre</string>
+    <string name="library_save_to">Gorde hemen</string>
+    <string name="library_add_place">Gehitu karpeta edo zerbitzaria</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d elementu</item>
+        <item quantity="other">%1$d elementu</item>
+    </plurals>
 </resources>

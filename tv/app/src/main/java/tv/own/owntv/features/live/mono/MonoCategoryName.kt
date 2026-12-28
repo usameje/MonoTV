@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.ui.shared.components.LocalOnFocusFill
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.epg.isolated
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -47,9 +48,14 @@ internal fun MonoCategoryName(
             textAlign = TextAlign.Start,
             modifier = Modifier.weight(1f, fill = false),
         )
-        label.detail?.let { MonoTechBadge(it, Modifier.widthIn(max = BadgeMaxWidth), onFocusFill = onFocusFill) }
+        label.detail?.let { MonoLabelBadge(it, onFocusFill = onFocusFill) }
     }
 }
+
+/** The badge beside a category's or a channel's name, with what the provider wrote in front of it: "FR", "VIP". */
+@Composable
+internal fun MonoLabelBadge(label: String, modifier: Modifier = Modifier, compact: Boolean = false, onFocusFill: Boolean = LocalOnFocusFill.current) =
+    MonoTechBadge(label, modifier.widthIn(max = BadgeMaxWidth), onFocusFill = onFocusFill, compact = compact)
 
 /** What a list entry is called: a category's label, or the name of a built-in list. */
 @Composable

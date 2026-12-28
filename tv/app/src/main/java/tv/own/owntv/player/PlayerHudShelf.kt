@@ -91,6 +91,8 @@ data class HudLiveChannelItem(
     val programmeTitle: String?,
     val progressFraction: Float? = null,
     val playing: Boolean,
+    /** The provider's label that stood in front of the name. */
+    val label: String? = null,
 )
 
 private val EPISODE_CARD_WIDTH = 216.dp

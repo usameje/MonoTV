@@ -43,7 +43,7 @@ class ChannelLogoPixelsTest {
     @Test
     fun aLogoThatFillsItsSquareHasRoundCorners() {
         show { drawColor(Color.Red.toArgb()) }
-        await("the corner is cut off") { at(LEFT + 0.5f, 0.5f) == PAGE && at(LEFT + 89f, 89f) == PAGE }
+        await("the corner is cut off") { at(LEFT + 1f, 45f) == Color.Red && at(LEFT + 0.5f, 0.5f) == PAGE && at(LEFT + 89f, 89f) == PAGE }
         assertEquals("the middle of its side stays", Color.Red, at(LEFT + 1f, 45f))
     }
 
@@ -71,9 +71,20 @@ class ChannelLogoPixelsTest {
     }
 
     @Test
+    fun aSolidBadgeWithItsOwnLightAndDarkGetsNoPlate() {
+        show {
+            drawCircle(90f, 90f, 90f, Paint().apply { color = 0xFF101090.toInt() })
+            drawRect(50f, 30f, 130f, 135f, Paint().apply { color = Color.White.toArgb() })
+        }
+        await("the badge is there") { at(LEFT + 45f, 45f) == Color.White }
+        settle()
+        assertEquals("no box around the disc", PAGE, at(LEFT + 3f, 3f))
+    }
+
+    @Test
     fun fromTheStartEdgeTheCornersAreThePicturesOwn() {
         show(atStart = true) { drawColor(Color.Red.toArgb()) }
-        await("it stands at the left edge, its corner cut") { at(0.5f, 0.5f) == PAGE && at(1f, 45f) == Color.Red }
+        await("it stands at the left edge, its corner cut") { at(1f, 45f) == Color.Red && at(0.5f, 0.5f) == PAGE }
         assertEquals("it ends where the picture does", PAGE, at(92f, 45f))
         assertEquals("round there too", PAGE, at(89f, 0.5f))
     }
@@ -85,6 +96,17 @@ class ChannelLogoPixelsTest {
         await("the plate goes with it") { at(130f, 60f).luminance() > 0.7f }
         assertEquals("the logo's corner lies on it", Color.Black, at(70.5f, 0.5f))
         assertEquals("nothing in the middle's left", PAGE, at(LEFT + 5f, 45f))
+    }
+
+    @Test
+    fun aSmallLogoInALargeWhitePictureFillsItsTile() {
+        val paint = Paint().apply { color = Color.Red.toArgb() }
+        show {
+            drawColor(Color.White.toArgb())
+            drawRect(70f, 70f, 110f, 110f, paint)
+        }
+        await("the logo is as large as its tile lets it") { at(LEFT + 20f, 20f) == Color.Red && at(LEFT + 70f, 70f) == Color.Red }
+        assertEquals("a little white stays around it", Color.White, at(LEFT + 4f, 45f))
     }
 
     private fun show(atStart: Boolean = false, direction: LayoutDirection = LayoutDirection.Ltr, art: Canvas.() -> Unit) {
@@ -108,7 +130,7 @@ class ChannelLogoPixelsTest {
     /** Time for the logo to be measured, which happens beside the test. */
     private fun settle() = repeat(5) { Thread.sleep(50); rule.waitForIdle() }
 
-    /** The colour at a place in dp. */
+    /** The colour at a place in dp, drawn anew: ask for the picture before its cut corner, which looks like no picture. */
     private fun at(x: Float, y: Float): Color {
         val tile = rule.onNodeWithTag("tile").captureToImage().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
         val dp = tile.width / 160f

@@ -42,6 +42,12 @@ class EqualNamesTest {
     }
 
     @Test
+    fun `a label tells two names apart`() {
+        val labelled = listOf(row(1, "PRIME: North 1 HD"), row(2, "North 1 FHD"), row(3, "PRIME: North 1 4K"))
+        assertEquals(setOf(1L, 3L), EqualNames.of(ask(), labelled, setOf("PRIME")).keys)
+    }
+
+    @Test
     fun `a very long list is left alone`() {
         val long = List(EqualNames.MOST_ROWS + 1) { row(it.toLong(), "North 1 HD") }
         assertEquals(emptyMap<Long, EqualName>(), EqualNames.of(ask(), long))

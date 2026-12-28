@@ -111,7 +111,7 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
     val spacing = MonoThemeTokens.spacing
     val hasShelf = if (model.isLive) model.onOpenShelf != null else model.episodes.isNotEmpty()
-    val channelName = cleanLiveChannelTitle(model.opening?.name ?: meta.title)
+    val channel = model.opening?.let { it.shown ?: liveChannelTitle(it.name) } ?: liveChannelTitle(meta.title)
     val logoUrl = model.opening?.logoUrl ?: meta.logoUrl
 
     if (!model.isLive) {
@@ -161,7 +161,8 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     ) {
         if (model.isLive) {
             LiveBottomMetadataBlock(
-                channelName = channelName,
+                channelName = channel.name,
+                label = channel.label,
                 logoUrl = logoUrl,
                 epg = activeEpg,
                 specs = model.specs,
@@ -227,7 +228,7 @@ internal fun BoxScope.HudLiveZapBottomPeekLayer(
     val archiveEpg = archiveNowNextFlow?.collectAsStateWithLifecycle()?.value
     val watchingMs = watchingWallMs?.invoke()
     val activeEpg = if (watchingMs != null) archiveEpg ?: liveEpg else liveEpg
-    val channelName = cleanLiveChannelTitle(zapInfo?.shown?.name ?: zapInfo?.name ?: meta.title)
+    val channel = zapInfo?.let { it.shown ?: liveChannelTitle(it.name) } ?: liveChannelTitle(meta.title)
     val logoUrl = zapInfo?.logoUrl ?: meta.logoUrl
     val spacing = MonoThemeTokens.spacing
 
@@ -244,7 +245,8 @@ internal fun BoxScope.HudLiveZapBottomPeekLayer(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         LiveBottomMetadataBlock(
-            channelName = channelName,
+            channelName = channel.name,
+            label = channel.label,
             logoUrl = logoUrl,
             epg = activeEpg,
             specs = specs,

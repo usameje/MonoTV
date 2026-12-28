@@ -44,4 +44,18 @@
     <string name="player_next_up_inline">داهاتوو: %1$s</string>
     <string name="player_subtitle_preview_sample">نموونەی دەقی ژێرنووس</string>
     <string name="player_live_tab_schedule">خشتە</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">بینراوە: %1$s</string>
+    <string name="library_history_empty_body">ئەو فیلم و زنجیرە و کەناڵانەی سەیریان دەکەیت لێرە دەردەکەون.</string>
+    <string name="library_downloads_empty_title">هێشتا هیچ داگرتنێک نییە</string>
+    <string name="library_downloads_empty_body">فیلمێک یان ئەڵقەیەک بکەرەوە و داگرتن هەڵبژێرە.</string>
+    <string name="library_browse_movies">گەڕان بەناو فیلمەکاندا</string>
+    <string name="library_free">%1$s GB بەتاڵە</string>
+    <string name="library_save_to">پاشەکەوتکردن لە</string>
+    <string name="library_add_place">زیادکردنی بوخچە یان ڕاژەکار</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d بڕگە</item>
+        <item quantity="other">%1$d بڕگە</item>
+    </plurals>
 </resources>

@@ -43,4 +43,20 @@
     <string name="player_next_up_inline">Další: %1$s</string>
     <string name="player_subtitle_preview_sample">Ukázkový text titulků</string>
     <string name="player_live_tab_schedule">Program</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Zhlédnuto: %1$s</string>
+    <string name="library_history_empty_body">Tady se zobrazí filmy, seriály a kanály, které sledujete.</string>
+    <string name="library_downloads_empty_title">Zatím nic staženého</string>
+    <string name="library_downloads_empty_body">Otevřete film nebo epizodu a zvolte Stáhnout.</string>
+    <string name="library_browse_movies">Procházet filmy</string>
+    <string name="library_free">%1$s GB volných</string>
+    <string name="library_save_to">Ukládat do</string>
+    <string name="library_add_place">Přidat složku nebo server</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d položka</item>
+        <item quantity="few">%1$d položky</item>
+        <item quantity="many">%1$d položky</item>
+        <item quantity="other">%1$d položek</item>
+    </plurals>
 </resources>

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.live.ChannelDisplayName
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.live.ChannelQualityBadge
 import tv.own.owntv.features.live.LocalChannelNames
@@ -106,7 +107,7 @@ internal fun LiveChannelTile(
         onLongClick = onLongClick,
         modifier = modifier,
     ) { focused ->
-        CardBody(channel, shown.name, programme, now, focused, logoWidth(width))
+        CardBody(channel, shown, programme, now, focused, logoWidth(width))
         CardMarks(shown.qualityKey, favorite)
     }
 }
@@ -114,7 +115,7 @@ internal fun LiveChannelTile(
 @Composable
 private fun CardBody(
     channel: ChannelEntity,
-    name: String,
+    shown: ChannelDisplayName,
     programme: XtEpgEntry?,
     now: State<Long>,
     focused: Boolean,
@@ -142,7 +143,7 @@ private fun CardBody(
             Spacer(Modifier.height(LOGO_GAP))
         }
         LiveChannelNameText(
-            channel, name,
+            channel, shown,
             style = if (hasLogo) typography.cardTitle.copy(fontSize = CARD_NAME, lineHeight = CARD_LINE) else typography.heading,
             maxLines = if (progress == null) 2 else 1,
             textAlign = TextAlign.Center,

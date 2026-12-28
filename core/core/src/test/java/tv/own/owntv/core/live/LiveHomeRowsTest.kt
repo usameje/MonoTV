@@ -2,6 +2,8 @@ package tv.own.owntv.core.live
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
@@ -17,6 +19,7 @@ import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.CustomMember
 import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
+import tv.own.owntv.core.database.dao.LogoName
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 
@@ -39,8 +42,9 @@ class LiveHomeRowsTest {
 
     /** The lists as the paged queries give them, and how much of each was read. */
     private class Lists(val byKey: Map<LiveKey, List<ChannelEntity>>, val watched: List<LiveRow> = emptyList(), val members: List<CustomMember> = emptyList()) {
-        val read = HashMap<LiveKey, Int>()
-        val sources = ArrayList<Pair<LiveKey, Source>>()
+        // The rows are read by several threads at once.
+        val read = ConcurrentHashMap<LiveKey, Int>()
+        val sources = CopyOnWriteArrayList<Pair<LiveKey, Source>>()
 
         inner class Source(private val key: LiveKey) : PagingSource<Int, ChannelEntity>() {
             override fun getRefreshKey(state: PagingState<Int, ChannelEntity>): Int? = null
@@ -48,7 +52,7 @@ class LiveHomeRowsTest {
                 val all = byKey[key].orEmpty()
                 val from = params.key ?: 0
                 val to = (from + params.loadSize).coerceAtMost(all.size)
-                read[key] = (read[key] ?: 0) + to - from
+                read.merge(key, to - from, Int::plus)
                 return LoadResult.Page(all.subList(from, to), null, to.takeIf { it < all.size })
             }
         }
@@ -57,6 +61,8 @@ class LiveHomeRowsTest {
 
         val dao = object : LiveRowDao {
             private val none: Flow<List<LiveRow>> = emptyFlow()
+            override fun providerNames(): Flow<List<String>> = emptyFlow()
+            override suspend fun namesOfSharedLogos(many: Int) = emptyList<LogoName>()
             override fun watchedSince(profileId: Long, sourceIds: List<Long>, since: Long) = flowOf(watched)
             override fun watchedInCustom(profileId: Long, since: Long) = flowOf(members)
             override fun inFolder(categoryId: Long, key: String, alpha: Boolean) = none
