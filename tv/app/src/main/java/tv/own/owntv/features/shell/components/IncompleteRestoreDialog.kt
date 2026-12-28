@@ -2,6 +2,8 @@ package tv.own.owntv.features.shell.components
 
 import androidx.compose.runtime.Composable
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoNotice
 
 /**
  * Shown at launch when a backup restore was interrupted. A restore spans the database and
@@ -17,10 +19,10 @@ fun IncompleteRestoreDialog(
     description: String,
     onDismiss: () -> Unit,
 ) {
-    tv.own.owntv.ui.stage.StageNotice(
+    MonoNotice(
+        icon = OwnTVIcon.WARNING,
         title = androidx.compose.ui.res.stringResource(R.string.content_restore_incomplete_title),
         body = androidx.compose.ui.res.stringResource(R.string.content_restore_incomplete_message, description),
         onDismiss = onDismiss,
-        eyebrow = null,
     )
 }

@@ -22,6 +22,7 @@ import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoNotice
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -575,7 +576,8 @@ private fun OpenSubtitlesSignInDialog(
 
 @Composable
 private fun ErrorDialog(message: String, onDismiss: () -> Unit) {
-    tv.own.owntv.ui.stage.StageNotice(
+    MonoNotice(
+        icon = OwnTVIcon.WARNING,
         title = stringResource(R.string.settings_open_subtitles),
         body = message,
         ok = stringResource(R.string.settings_close),

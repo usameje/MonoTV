@@ -17,6 +17,7 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.mono.monoCategoryText
 import tv.own.owntv.features.shell.components.RailCategoryMenu
 import tv.own.owntv.ui.components.InAppToastState
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TextInputDialog
@@ -239,6 +240,7 @@ private fun <T : Any> ReorderOverlays(context: MonoBrowseContext<T>) {
         MoveOrderOverlay(
             title = stringResource(R.string.content_move),
             itemNames = move.items,
+            icon = OwnTVIcon.FOLDER,
             activeIndex = move.activeIndex,
             onMove = model::moveCategory,
             onCommit = { end(model::commitCategoryMove) },

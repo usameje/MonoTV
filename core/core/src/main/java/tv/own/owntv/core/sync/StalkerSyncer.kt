@@ -72,7 +72,10 @@ internal class StalkerSyncer(
         // through a fixed six-wide window that learned nothing, which on a strict panel is precisely
         // the burst that earns a 403, and live is the phase everybody syncs.
         withLearnedCeiling(s) { budget ->
-            if (contentTypes.live) syncLive(s, progress, stats, creds, budget)
+            if (contentTypes.live) {
+                syncLive(s, progress, stats, creds, budget)
+                progress.finish(SyncPhase.LIVE)
+            }
             val showsInFilms = contentTypes.series && showsInFilmCatalogue(s, creds) == true
             coroutineScope {
                 if (showsInFilms) {
@@ -83,6 +86,7 @@ internal class StalkerSyncer(
                         if (contentTypes.movies) {
                             val split = VodSplit(keepSeries = false)
                             guardStep("movies", stats) { syncMovies(s, progress, stats, creds, budget, split) }
+                            progress.finish(SyncPhase.MOVIES)
                             guardStep("series", stats) { syncSeriesFromFilms(s, progress, stats, creds, budget, split) }
                             if (split.complete) dropShowOnlyFilmCategories(s)
                         } else {
@@ -90,8 +94,8 @@ internal class StalkerSyncer(
                         }
                     }
                 } else {
-                    if (contentTypes.movies) launch { guardStep("movies", stats) { syncMovies(s, progress, stats, creds, budget) } }
-                    if (contentTypes.series) launch { guardStep("series", stats) { syncSeries(s, progress, stats, creds, budget) } }
+                    if (contentTypes.movies) launch { guardStep("movies", stats) { syncMovies(s, progress, stats, creds, budget) }; progress.finish(SyncPhase.MOVIES) }
+                    if (contentTypes.series) launch { guardStep("series", stats) { syncSeries(s, progress, stats, creds, budget) }; progress.finish(SyncPhase.SERIES) }
                 }
             }
         }

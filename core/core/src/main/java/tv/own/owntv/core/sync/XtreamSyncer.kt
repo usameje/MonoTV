@@ -57,9 +57,9 @@ internal class XtreamSyncer(
         val semaphore = Semaphore(PHASE_CONCURRENCY)
         Log.i(TAG, "Xtream sync scheduling sourceId=${s.id} contentTypes=$contentTypes concurrency=$PHASE_CONCURRENCY hlsSupported=${details?.hlsSupported} maxConnections=${details?.maxConnections} serverTimeZone=${details?.serverTimeZone}")
         coroutineScope {
-            if (contentTypes.live) async { semaphore.withPermit { syncLive(s, progress, stats) } }
-            if (contentTypes.movies) async { semaphore.withPermit { syncMovies(s, progress, stats) } }
-            if (contentTypes.series) async { semaphore.withPermit { syncSeries(s, progress, stats) } }
+            if (contentTypes.live) async { semaphore.withPermit { syncLive(s, progress, stats) }; progress.finish(SyncPhase.LIVE) }
+            if (contentTypes.movies) async { semaphore.withPermit { syncMovies(s, progress, stats) }; progress.finish(SyncPhase.MOVIES) }
+            if (contentTypes.series) async { semaphore.withPermit { syncSeries(s, progress, stats) }; progress.finish(SyncPhase.SERIES) }
         }
     }
 

@@ -1,5 +1,7 @@
 package tv.own.owntv.features.customize
 
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
+import tv.own.owntv.ui.components.mono.MonoNotice
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
@@ -473,10 +475,11 @@ private fun BulkReviewDialog(session: BulkRenameSession) {
 /** Confirm before ↺ Restore original names — the only undo for a bulk apply, so it's not optional. */
 @Composable
 private fun BulkRestoreConfirmDialog(session: BulkRenameSession) {
-    tv.own.owntv.ui.stage.StageConfirm(
+    MonoConfirmDialog(
+        icon = OwnTVIcon.HISTORY,
         title = stringResource(R.string.settings_bulk_rename_restore_title),
         body = stringResource(R.string.settings_bulk_rename_restore_description),
-        confirm = stringResource(R.string.settings_bulk_rename_restore),
+        confirmLabel = stringResource(R.string.settings_bulk_rename_restore),
         onConfirm = { session.confirmRestore() },
         onCancel = { session.backToChoice() },
     )
@@ -485,7 +488,8 @@ private fun BulkRestoreConfirmDialog(session: BulkRenameSession) {
 /** The > [BULK_RENAME_MAX_ROWS] refusal: a clear message, nothing else. */
 @Composable
 private fun BulkRefusedDialog(session: BulkRenameSession) {
-    tv.own.owntv.ui.stage.StageNotice(
+    MonoNotice(
+        icon = OwnTVIcon.WARNING,
         title = stringResource(R.string.settings_bulk_rename_too_many_title),
         body = stringResource(R.string.settings_bulk_rename_too_many_description),
         onDismiss = { session.dismissRefused() },

@@ -271,6 +271,7 @@ private fun LocalSyncOverlays(
     autoSyncFor?.let { device -> LocalAutoSyncSheet(device, onDismiss = onDismissAutoSync) }
     autoSyncRequest?.let { request ->
         MonoConfirmDialog(
+            icon = OwnTVIcon.PHONE,
             title = stringResource(R.string.local_auto_sync_accept_title),
             body = stringResource(R.string.local_auto_sync_accept_body, request.deviceName),
             confirmLabel = stringResource(R.string.local_auto_sync_accept),

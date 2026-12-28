@@ -42,6 +42,7 @@ import tv.own.owntv.features.shell.components.surroundModeLabel
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.player.TrackLanguages
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.ui.findActivity
@@ -1356,10 +1357,11 @@ internal fun VideoPlayerGroupRows(
         )
         Dialog.FFMPEG_AUDIO -> {
             val activity = LocalContext.current.findActivity()
-            tv.own.owntv.ui.stage.StageConfirm(
+            MonoConfirmDialog(
+                icon = OwnTVIcon.REFRESH,
                 title = stringResource(R.string.app_icon_restart_title),
                 body = stringResource(R.string.settings_ffmpeg_audio_restart_message),
-                confirm = stringResource(R.string.app_icon_restart_now),
+                confirmLabel = stringResource(R.string.app_icon_restart_now),
                 onConfirm = {
                     val setting = tv.own.owntv.core.player.FfmpegAudioSetting
                     if (activity != null && setting.save(activity, !setting.active)) {
@@ -1804,10 +1806,11 @@ internal fun VideoPlayerGroupRows(
 /** Acknowledgement popup when picking a below-Balanced live buffer (Low latency, or a low custom value). */
 @Composable
 private fun LiveLatencyWarningDialog(onConfirm: () -> Unit, onCancel: () -> Unit) {
-    tv.own.owntv.ui.stage.StageConfirm(
+    MonoConfirmDialog(
+        icon = OwnTVIcon.WARNING,
         title = stringResource(R.string.settings_low_latency_warning),
         body = stringResource(R.string.settings_low_latency_warning_description),
-        confirm = stringResource(R.string.settings_low_latency_understand),
+        confirmLabel = stringResource(R.string.settings_low_latency_understand),
         onConfirm = onConfirm,
         onCancel = onCancel,
     )
@@ -1818,10 +1821,11 @@ private fun LiveLatencyWarningDialog(onConfirm: () -> Unit, onCancel: () -> Unit
  *  setting, so a mis-press must not wipe choices the user made deliberately. */
 @Composable
 private fun ConfirmResetDialog(title: String, description: String, onConfirm: () -> Unit, onCancel: () -> Unit) {
-    tv.own.owntv.ui.stage.StageConfirm(
+    MonoConfirmDialog(
+        icon = OwnTVIcon.REFRESH,
         title = title,
         body = description,
-        confirm = stringResource(R.string.common_reset),
+        confirmLabel = stringResource(R.string.common_reset),
         onConfirm = onConfirm,
         onCancel = onCancel,
         focusCancel = true,

@@ -21,6 +21,7 @@ import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TextInputDialog
 
 /** A channel and the list it was held in. */
@@ -66,6 +67,7 @@ internal fun LiveChannelMoveOverlays(state: LivePageState) {
             title = stringResource(R.string.content_reorder_channel),
             itemNames = remember(shown.items, names) { shown.items.map { names.of(it).name } },
             activeIndex = shown.activeIndex,
+            icon = OwnTVIcon.LIVE_TV,
             onMove = state.liveVm::move,
             onCommit = {
                 val held = moves.held

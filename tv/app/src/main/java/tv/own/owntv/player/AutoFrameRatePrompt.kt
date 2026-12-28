@@ -12,6 +12,8 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.core.ui.findActivity
 import kotlin.math.roundToInt
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 
 /** How long the mismatched stream must play before the suggestion appears — long enough that it never
  *  interrupts zapping, short enough that the judder is still on screen when it's read. */
@@ -63,7 +65,8 @@ fun AutoFrameRatePrompt(
     }
 
     val (currentHz, targetHz) = offer ?: return
-    tv.own.owntv.ui.stage.StageConfirm(
+    MonoConfirmDialog(
+        icon = OwnTVIcon.VIDEO,
         title = stringResource(R.string.player_frame_rate_prompt_title),
         body = stringResource(
             R.string.player_frame_rate_prompt_description,
@@ -71,10 +74,9 @@ fun AutoFrameRatePrompt(
             currentHz.roundToInt(),
             targetHz.roundToInt(),
         ),
-        cancel = stringResource(R.string.settings_not_now),
-        confirm = stringResource(R.string.player_frame_rate_turn_on),
+        cancelLabel = stringResource(R.string.settings_not_now),
+        confirmLabel = stringResource(R.string.player_frame_rate_turn_on),
         onConfirm = onEnable,
         onCancel = onDismiss,
-        eyebrow = null,
     )
 }

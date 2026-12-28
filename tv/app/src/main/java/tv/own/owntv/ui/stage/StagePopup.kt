@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,53 +108,6 @@ fun StagePopup(
             }
         }
     }
-}
-
-/**
- * A Stage question with two answers: [title], [body], then Cancel and [confirm] (tinted) at the bottom
- * right. Focus starts on Cancel when [focusCancel] — for anything a mis-press must not trigger.
- */
-@Composable
-fun StageConfirm(
-    title: String,
-    body: String?,
-    confirm: String,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier,
-    cancel: String = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_cancel),
-    focusCancel: Boolean = false,
-    eyebrow: String? = LocalPopupEyebrow.current,
-    width: Dp = 760.mpx,
-    /** What Back does, when it is not the same as [cancel] (the resume prompt: Back closes, Start over restarts). */
-    onBack: () -> Unit = onCancel,
-) {
-    val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-    StagePopup(
-        onDismiss = onBack, title = title, body = body, eyebrow = eyebrow, width = width, modifier = modifier,
-        buttons = {
-            StageButton(cancel, onClick = onCancel, height = 56.mpx, textSize = 19, modifier = if (focusCancel) Modifier.focusRequester(first) else Modifier)
-            StageButton(confirm, onClick = onConfirm, height = 56.mpx, textSize = 19, tinted = true, modifier = if (focusCancel) Modifier else Modifier.focusRequester(first))
-        },
-    )
-}
-
-/** A Stage message with one answer: [title], [body] and a tinted [ok] (OK by default) at the bottom right. */
-@Composable
-fun StageNotice(
-    title: String,
-    body: String?,
-    onDismiss: () -> Unit,
-    ok: String = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_ok),
-    eyebrow: String? = LocalPopupEyebrow.current,
-) {
-    val first = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-    StagePopup(
-        onDismiss = onDismiss, title = title, body = body, eyebrow = eyebrow, width = 760.mpx,
-        buttons = { StageButton(ok, onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(first)) },
-    )
 }
 
 @Composable

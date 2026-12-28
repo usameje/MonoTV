@@ -72,8 +72,8 @@ import tv.own.owntv.core.player.ExternalPlayerLauncher
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.stage.StageConfirm
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupButton
 import tv.own.owntv.ui.stage.StagePopupDivider
@@ -473,10 +473,11 @@ internal fun FilesScreen(
         ) { Text(file.name, color = StageColors.Text, style = stageText(20, 500)) }
     }
     pendingDelete?.let { file ->
-        StageConfirm(
+        MonoConfirmDialog(
+            icon = OwnTVIcon.TRASH,
             title = stringResource(R.string.content_downloads_delete_title, file.name),
             body = stringResource(R.string.files_delete_message),
-            confirm = stringResource(R.string.common_delete),
+            confirmLabel = stringResource(R.string.common_delete),
             onConfirm = {
                 pendingDelete = null
                 scope.launch {

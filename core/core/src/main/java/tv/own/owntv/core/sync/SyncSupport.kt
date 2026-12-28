@@ -786,6 +786,16 @@ internal class SyncCounters(
     private var liveProcessed = 0
     private var moviesProcessed = 0
     private var seriesProcessed = 0
+    private var finished = emptySet<SyncPhase>()
+
+    /** [phase] has fully arrived. */
+    fun finish(phase: SyncPhase) {
+        val snapshot = synchronized(lock) {
+            finished = finished + phase
+            snapshotLocked()
+        }
+        onProgress(snapshot)
+    }
 
     fun update(phase: SyncPhase, count: Int): ImportStage {
         val snapshot = synchronized(lock) {
@@ -813,6 +823,7 @@ internal class SyncCounters(
         liveActive = liveActive,
         moviesActive = moviesActive,
         seriesActive = seriesActive,
+        finished = finished,
     )
 }
 

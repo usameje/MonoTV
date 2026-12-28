@@ -41,6 +41,8 @@ data class ImportStage(
      */
     val measuringStream: Int = 0,
     val measuringOf: Int = 0,
+    /** The types that have fully arrived. A playlist file delivers all of them at once, so it never fills this. */
+    val finished: Set<SyncPhase> = emptySet(),
 ) {
     val measuringConnections: Boolean get() = measuringOf > 0
 

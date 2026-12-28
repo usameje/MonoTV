@@ -3,6 +3,7 @@ package tv.own.owntv.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 
 /**
  * Back on a live channel whose saved copy was kept while the user was away: continue from where
@@ -11,13 +12,14 @@ import tv.own.owntv.R
  */
 @Composable
 fun TimeshiftResumeDialog(onResume: () -> Unit, onGoLive: () -> Unit) {
-    tv.own.owntv.ui.stage.StageConfirm(
+    MonoConfirmDialog(
+        icon = OwnTVIcon.HISTORY,
         title = stringResource(R.string.player_timeshift_resume_title),
         body = stringResource(R.string.player_timeshift_resume_message),
-        cancel = stringResource(R.string.player_go_live),
-        confirm = stringResource(R.string.common_resume),
+        cancelLabel = stringResource(R.string.player_go_live),
+        confirmLabel = stringResource(R.string.common_resume),
+        cancelIcon = OwnTVIcon.LIVE_TV,
         onConfirm = onResume,
         onCancel = onGoLive,
-        eyebrow = null,
     )
 }

@@ -203,6 +203,8 @@ class SettingsViewModel(
             val counts: SyncCounts,
             val warnings: List<SyncWarning> = emptyList(),
             val remainder: SyncContentTypes = SyncContentTypes(false, false, false),
+            /** It brought channels but no TV guide. */
+            val offerGuide: Boolean = false,
         ) : ImportState
         data class Failed(val failure: FriendlySyncFailure) : ImportState
     }
@@ -1069,7 +1071,7 @@ class SettingsViewModel(
         SourceImporter.ImportState.Idle -> ImportState.Idle
         SourceImporter.ImportState.Running -> ImportState.Running
         is SourceImporter.ImportState.Success ->
-            ImportState.Success(counts ?: SyncCounts(0, 0, 0, 0), warnings, remainder)
+            ImportState.Success(counts ?: SyncCounts(0, 0, 0, 0), warnings, remainder, offerGuide)
         is SourceImporter.ImportState.Failed -> ImportState.Failed(
             when (val f = failure) {
                 SourceImporter.SetupFailure.InvalidMac -> FriendlySyncFailure.InvalidMac
@@ -1083,6 +1085,10 @@ class SettingsViewModel(
     }
 
     private var importJob: Job? = null
+
+    /** The name of the source being added, for its window. */
+    var importName: String? = null
+        private set
 
     fun addXtream(
         name: String,
@@ -1099,7 +1105,7 @@ class SettingsViewModel(
         preferHls: Boolean = false,
         catchupPreferHls: Boolean = false,
         httpReferer: String = "",
-    ) = runImport {
+    ) = runImport(name) {
         importer.xtream(
             name = name, server = server, username = user, password = pass,
             userAgent = userAgent, epgUrl = epgUrl, autoRefresh = autoRefresh,
@@ -1216,7 +1222,7 @@ class SettingsViewModel(
         httpReferer: String = "",
         login: String = "",
         password: String = "",
-    ) = runImport {
+    ) = runImport(name) {
         importer.stalker(
             name = name, portalUrl = portalUrl, mac = mac,
             serialNumber = serialNumber, deviceId = deviceId, deviceId2 = deviceId2,
@@ -1226,7 +1232,7 @@ class SettingsViewModel(
         )
     }
 
-    fun addM3u(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, isDefault: Boolean = false, httpReferer: String = "", catchupPreferHls: Boolean = false) = runImport {
+    fun addM3u(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, isDefault: Boolean = false, httpReferer: String = "", catchupPreferHls: Boolean = false) = runImport(name) {
         importer.m3u(name, url, userAgent, epgUrl, autoRefresh, makeDefault = isDefault, httpReferer = httpReferer, catchupPreferHls = catchupPreferHls)
     }
 
@@ -1238,16 +1244,21 @@ class SettingsViewModel(
      * [SourceImporter.useProfile] is what keeps this an *add* rather than an onboarding run — without
      * it core would create a second profile for a user who already has one.
      */
-    private fun runImport(block: suspend () -> Unit) {
+    private fun runImport(name: String, block: suspend () -> Unit) {
         importJob?.cancel()
+        importName = name
+        importer.backgroundHandoff = false
         val job = viewModelScope.launch {
             val pid = profileDao.resolveExistingProfileId(settings.activeProfileId.first()) ?: return@launch
             Log.d(TAG, "runImport profile=$pid")
             importer.useProfile(pid)
             block()
-            val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
+            val state = importer.state.value
+            // Nobody is waiting for the answer any more: the playlist's own row shows how it went.
+            if (importer.backgroundHandoff) importer.reset()
+            val done = state as? SourceImporter.ImportState.Success ?: return@launch
             Log.d(TAG, "runImport sync success sourceId=${done.source?.id} profile=$pid")
-            done.source?.let { synced ->
+            done.source?.takeIf { !importer.backgroundHandoff }?.let { synced ->
                 if (synced.useProviderGuide && epgRepository.guideUrl(synced) != null) {
                     pendingEpgSource = synced
                     _epgSync.value = EpgSyncUi.Ask(synced.name)
@@ -1316,8 +1327,15 @@ class SettingsViewModel(
 
     fun resetImport() = importer.reset()
 
+    /** "Continue in background": the import outlives its window, and a late failure keeps the playlist. */
+    fun continueImportInBackground() { importer.backgroundHandoff = true }
+
+    /** The window is open again on an import that was sent to the background. */
+    fun watchImport() { importer.backgroundHandoff = false }
+
     /** Cancelling the job cancels core's import, which runs the same cleanup an outright failure does. */
     fun cancelImport() {
+        importer.backgroundHandoff = false
         importJob?.cancel()
         importJob = null
         importer.reset()
