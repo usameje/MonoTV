@@ -35,6 +35,7 @@ import androidx.paging.compose.itemKey
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.features.library.onUpKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.rememberShownAgainNote
 import tv.own.owntv.ui.theme.mpx
@@ -59,7 +60,7 @@ import tv.own.owntv.core.customize.SpanSelector
  * Category items screen — shows every item (channel/movie/series) in a category, including hidden
  * ones (marked "Hidden"), with hide/show, rename (Live only), reorder controls and span selection.
  *
- * Reached from [CustomizeScreen] by pressing OK on a category name.
+ * Reached from [CategoriesPage], from the panel of a category.
  */
 @Composable
 fun CustomizeItemsScreen(
@@ -470,7 +471,7 @@ private fun ItemRow(
         ),
         modifier = Modifier
             .focusRequester(focusRequester)
-            .then(if (upFocusRequester != null) Modifier.upTo(upFocusRequester) else Modifier)
+            .then(if (upFocusRequester != null) Modifier.onUpKey { runCatching { upFocusRequester.requestFocus() } } else Modifier)
             .focusProperties { right = actionsFocus }
             .onFocusChanged { if (it.isFocused) onRowFocused() },
     )

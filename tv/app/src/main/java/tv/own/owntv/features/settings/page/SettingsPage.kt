@@ -75,7 +75,6 @@ internal fun SettingsPage(
     onEntryHook: ((() -> Boolean)?) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
-    val hints = remember { MonoHintState() }
     val cards = if (state.place == SettingsPlace.SEARCH) searchCards(state.query, cardsOf) else cardsOf(state.place)
     val rows = cards.flatMap { it.rows }
     var rowsFocused by remember { mutableStateOf(false) }
@@ -84,29 +83,32 @@ internal fun SettingsPage(
         onEntryHook { enterPage(state) }
         onDispose { onEntryHook(null) }
     }
+    val explained = if (rowsFocused || state.sheet != null) rows.firstOrNull { it.key == state.row } else null
+    SettingsFrame(explained, modifier, menu = { SettingsMenu(state, onFocusBar) }) { place ->
+        SettingsColumn(state, cards, onFocusBar, place.onFocusChanged { rowsFocused = it.hasFocus })
+    }
+}
+
+/** A menu at the start side, a column of rows beside it, what the focused one does at the end side, and the hint for OK. */
+@Composable
+internal fun SettingsFrame(explained: SettingsRow?, modifier: Modifier, menu: @Composable () -> Unit, column: @Composable (Modifier) -> Unit) {
+    val hints = remember { MonoHintState() }
     CompositionLocalProvider(LocalMonoHint provides hints) {
         BoxWithConstraints(modifier.fillMaxSize()) {
             val spacing = MonoThemeTokens.spacing
             val room = maxWidth - libraryPageStart - spacing.tvSafeHorizontal
             val wide = room >= CARDS_WIDTH * 0.75f + spacing.xxl + EXPLANATION_WIDTH
-            SettingsMenu(state, onFocusBar)
+            menu()
             Row(
                 Modifier
                     .padding(start = libraryPageStart, end = spacing.tvSafeHorizontal, top = rememberLibraryTop(), bottom = rememberHintRoom())
                     .fillMaxSize(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                SettingsColumn(
-                    state, cards, onFocusBar,
-                    Modifier
-                        .weight(1f, fill = false)
-                        .widthIn(max = CARDS_WIDTH)
-                        .fillMaxHeight()
-                        .onFocusChanged { rowsFocused = it.hasFocus },
-                )
+                column(Modifier.weight(1f, fill = false).widthIn(max = CARDS_WIDTH).fillMaxHeight())
                 if (wide) {
                     Box(Modifier.padding(start = spacing.xxl).width(EXPLANATION_WIDTH).fillMaxHeight()) {
-                        if (rowsFocused || state.sheet != null) rows.firstOrNull { it.key == state.row }?.let { SettingsExplanation(it) }
+                        if (explained != null) SettingsExplanation(explained)
                     }
                 }
             }
@@ -167,15 +169,17 @@ private fun SettingsMenu(state: SettingsPageState, onFocusBar: () -> Unit) {
         onOpen = state::show,
         onInto = state::enter,
         onUp = onFocusBar,
-        // The same place as Library's menu: the middle of the screen, ending under the bar.
-        modifier = Modifier
-            .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal)
-            .fillMaxHeight()
-            .padding(vertical = rememberLibraryTop())
-            .wrapContentHeight(Alignment.CenterVertically)
-            .onFocusChanged { if (it.hasFocus) state.inRows = false },
+        modifier = Modifier.settingsMenuPlace().onFocusChanged { if (it.hasFocus) state.inRows = false },
     )
 }
+
+/** The same place as Library's menu: the middle of the screen, ending under the bar. */
+@Composable
+internal fun Modifier.settingsMenuPlace(): Modifier = this
+    .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal)
+    .fillMaxHeight()
+    .padding(vertical = rememberLibraryTop())
+    .wrapContentHeight(Alignment.CenterVertically)
 
 /** The open place's name over its cards; the search has its field in between. */
 @Composable

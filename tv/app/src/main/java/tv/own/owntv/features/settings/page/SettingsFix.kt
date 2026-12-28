@@ -23,6 +23,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 
 @Composable
 internal fun fixCards(env: SettingsEnv): List<SettingsCard> = listOf(
+    serviceCard(env),
     SettingsCard(stringResource(R.string.settings_vp_cat_picture), pictureRows(env)),
     SettingsCard(stringResource(R.string.settings_page_sound), soundRows(env)),
     SettingsCard(stringResource(R.string.settings_vp_cat_player), playerRows(env)),

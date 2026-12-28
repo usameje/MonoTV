@@ -32,7 +32,8 @@ class SettingsRowsTest {
     fun `the rows are the agreed ones`() {
         assertTrue(sources.isNotEmpty())
         val keys = Regex("""(?:key = |toggle\(\s*)"([^"]+)"""").findAll(all).map { it.groupValues[1] }.toList()
-        assertEquals(agreed + untilTried, keys.toSet())
+        // The service check stands at the top of "Fix problems" and is not one of the agreed rows.
+        assertEquals(agreed + untilTried + "services", keys.toSet())
         assertEquals("a key stands for one row", keys.distinct(), keys)
     }
 

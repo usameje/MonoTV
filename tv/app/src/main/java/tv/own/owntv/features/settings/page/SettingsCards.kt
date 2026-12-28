@@ -8,11 +8,14 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,6 +39,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import tv.own.owntv.core.health.ServiceState
 import tv.own.owntv.features.library.onUpKey
 import tv.own.owntv.features.settings.mono.MonoToggle
 import tv.own.owntv.ui.components.edgeScrollSpec
@@ -46,6 +50,7 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val ROW_HEIGHT = 58.dp
 private val FOOT_FADE = 40.dp
+private val DOT = 8.dp
 
 /**
  * The settings of one place: a card for each group of them under a small heading. The focus moves through all the
@@ -71,16 +76,7 @@ internal fun SettingsCards(
         ) {
             cards.forEach { card ->
                 Column(Modifier.fillMaxWidth()) {
-                    if (card.title != null) {
-                        MonoText(
-                            card.title,
-                            style = MonoThemeTokens.typography.meta,
-                            color = MonoThemeTokens.colors.onSurfaceMuted,
-                            modifier = Modifier.padding(start = spacing.lg, bottom = spacing.sm),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
+                    if (card.title != null) SettingsCardHeading(card.title)
                     Column(Modifier.fillMaxWidth().clip(MonoThemeTokens.shapes.large).background(MonoThemeTokens.colors.surface)) {
                         card.rows.forEach { row ->
                             SettingsRowItem(
@@ -98,10 +94,21 @@ internal fun SettingsCards(
     }
 }
 
+/** The small heading over a card. */
+@Composable
+internal fun SettingsCardHeading(text: String, modifier: Modifier = Modifier) = MonoText(
+    text,
+    style = MonoThemeTokens.typography.meta,
+    color = MonoThemeTokens.colors.onSurfaceMuted,
+    modifier = modifier.padding(start = MonoThemeTokens.spacing.lg, bottom = MonoThemeTokens.spacing.sm),
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
+
 /** A setting's line: its name over what it is set to, or its name and a toggle. White with the focus. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SettingsRowItem(row: SettingsRow, modifier: Modifier = Modifier) {
+internal fun SettingsRowItem(row: SettingsRow, modifier: Modifier = Modifier, end: (@Composable (focused: Boolean) -> Unit)? = null) {
     val colors = MonoThemeTokens.colors
     val type = MonoThemeTokens.typography
     val spacing = MonoThemeTokens.spacing
@@ -135,17 +142,34 @@ private fun SettingsRowItem(row: SettingsRow, modifier: Modifier = Modifier) {
                 overflow = TextOverflow.Ellipsis,
             )
             if (!row.value.isNullOrBlank()) {
-                MonoText(
-                    row.value,
-                    style = type.meta,
-                    color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                    if (row.status != null) StatusDot(row.status, focused)
+                    MonoText(
+                        row.value,
+                        style = type.meta,
+                        color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
+        end?.invoke(focused)
         if (toggle != null) MonoToggle(toggle, onFocusSurface = focused)
     }
+}
+
+/** Red, green or grey; the words beside it say the same. */
+@Composable
+private fun StatusDot(status: ServiceState, focused: Boolean) {
+    val colors = MonoThemeTokens.colors
+    val scale = if (focused) colors.ratingScaleOnFocus else colors.ratingScale
+    val color = when (status) {
+        ServiceState.PROBLEM -> scale.poor
+        ServiceState.WORKS -> scale.excellent
+        ServiceState.NOT_SET_UP -> if (focused) colors.onFocusMuted else colors.onSurfaceMuted
+    }
+    Box(Modifier.size(DOT).background(color, CircleShape))
 }
 
 /** What goes on under the lower end of the list fades out; nothing does when the list ends there. */

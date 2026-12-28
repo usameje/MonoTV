@@ -2,7 +2,9 @@ package tv.own.owntv.features.settings.page
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.features.profiles.ProfilesViewModel
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
@@ -24,6 +26,9 @@ internal class SettingsEnv(
     val lock: SettingsLockState,
     val autoStart: AutoStartSettingsState,
     val profiles: ProfileSheets,
+    val services: ServiceCheckViewModel,
+    /** Library's downloads, where space can be made. */
+    val openDownloads: () -> Unit,
 ) {
     /** The row [key] opens [sheet]. */
     fun opens(sheet: SettingsSheet, key: String): () -> Unit = { state.open(sheet, key) }
@@ -33,15 +38,17 @@ internal class SettingsEnv(
 }
 
 @Composable
-internal fun rememberSettingsEnv(state: SettingsPageState): SettingsEnv {
+internal fun rememberSettingsEnv(state: SettingsPageState, openDownloads: () -> Unit): SettingsEnv {
     val vm: SettingsViewModel = koinViewModel()
     val profilesVm: ProfilesViewModel = koinViewModel()
     val languageVm: LanguageSettingsViewModel = koinViewModel()
     val lockVm: SettingsPinViewModel = koinViewModel()
+    val services: ServiceCheckViewModel = koinViewModel()
+    val downloads by rememberUpdatedState(openDownloads)
     val lock = rememberSettingsLockState()
     val autoStart = rememberAutoStartSettingsState()
-    return remember(state, vm, profilesVm, languageVm, lockVm, lock, autoStart) {
-        SettingsEnv(state, vm, profilesVm, languageVm, lockVm, lock, autoStart, ProfileSheets())
+    return remember(state, vm, profilesVm, languageVm, lockVm, lock, autoStart, services) {
+        SettingsEnv(state, vm, profilesVm, languageVm, lockVm, lock, autoStart, ProfileSheets(), services) { downloads() }
     }
 }
 

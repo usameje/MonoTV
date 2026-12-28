@@ -47,6 +47,7 @@ internal fun SettingsSection(
                 sports.pendingTeam.value = team
                 onSelectSection(MainSection.SPORTS)
             },
+            onOpenDownloads = { onSelectSection(MainSection.DOWNLOADS) },
             onEntryHook = { settingsEntry = it },
             modifier = Modifier
                 .fillMaxSize()

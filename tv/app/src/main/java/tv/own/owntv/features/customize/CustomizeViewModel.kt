@@ -4,6 +4,7 @@ package tv.own.owntv.features.customize
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -116,14 +117,6 @@ class CustomizeViewModel(
     private val _section = MutableStateFlow(MediaType.LIVE)
     val section: StateFlow<MediaType> = _section.asStateFlow()
 
-    private val _visibilityFilter = MutableStateFlow(CustomizeVisibilityFilter.ALL)
-    val visibilityFilter: StateFlow<CustomizeVisibilityFilter> = _visibilityFilter.asStateFlow()
-
-    fun setVisibilityFilter(filter: CustomizeVisibilityFilter) {
-        _visibilityFilter.value = filter
-        span.cancel()
-    }
-
     fun selectSection(type: MediaType) {
         _section.value = type
         // A pending range belongs to the section it was started in — switching sections cancels it.
@@ -131,7 +124,11 @@ class CustomizeViewModel(
     }
 
     /** Every category of the selected section in its saved order, hidden ones too. */
-    private val stored: StateFlow<List<CustomizeCatRow>> = combine(_section, ctx) { s, c -> s to c }.flatMapLatest { (type, c) ->
+    private val stored: StateFlow<List<CustomizeCatRow>> = combine(_section, ctx) { s, c -> s to c }
+        .flatMapLatest { (type, c) -> storedOf(type, c) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private fun storedOf(type: MediaType, c: Ctx): Flow<List<CustomizeCatRow>> =
             if (c.profileId < 0) flowOf(emptyList())
             else {
                 val sourceIds = c.sourceIdsFor(type)
@@ -179,11 +176,9 @@ class CustomizeViewModel(
                     customizeOrder(entries, cust.categoryPositions, alphabetical = sort == SettingsRepository.SortMode.ALPHA)
                 }
             }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** The categories on screen: favourites first, as on the home pages, hidden ones where the filter shows them. */
-    val rows: StateFlow<List<CustomizeCatRow>> = combine(stored, _visibilityFilter, ::customizeRows)
+    /** The categories on screen: favourites first, as on the home pages, hidden ones near their place. */
+    val rows: StateFlow<List<CustomizeCatRow>> = stored.map { customizeRows(it, CustomizeVisibilityFilter.ALL) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // --- Span selection (shared machinery, see SpanSelector.kt) ---
@@ -194,16 +189,24 @@ class CustomizeViewModel(
         scope = viewModelScope,
     )
     val rangeAnchorKey: StateFlow<String?> = span.anchorKey
-    val rangeMode: StateFlow<SpanSelector.Mode> = span.mode
-    val rangeEndKey: StateFlow<String?> = span.endKey
 
-    /** Hidden items of the selected section (key → label) so they can be unhidden from here. */
-    val hiddenChannels: StateFlow<Map<String, String>> = combine(ctx, _section) { c, s -> c to s }
-        .flatMapLatest { (c, s) ->
-            if (c.profileId < 0) flowOf(emptyMap())
-            else customize.observe(c.profileId, s).map { it.hiddenItems }
+    /** Everything this profile hides, in all three sections; null while it is read. */
+    val hidden: StateFlow<List<HiddenRow>?> = ctx
+        .flatMapLatest { c ->
+            if (c.profileId < 0) flowOf(emptyList())
+            else combine(HIDDEN_SECTIONS.map { type ->
+                combine(storedOf(type, c), customize.observe(c.profileId, type)) { categories, cust -> hiddenRows(type, categories, cust.hiddenItems) }
+            }) { sections -> sections.flatMap { it } }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun showAgain(row: HiddenRow) {
+        viewModelScope.launch {
+            val profile = ctx.value.profileId
+            if (row.category) customize.setCategoryHidden(profile, row.type, row.key, false)
+            else customize.setItemHidden(profile, row.type, row.key, "", false)
+        }
+    }
 
     /** Whether a category this provider adds on a future resync should be hidden automatically, for
      *  this profile — same across Live/Movies/Series, so it doesn't follow [_section]. */
@@ -363,27 +366,19 @@ class CustomizeViewModel(
         viewModelScope.launch {
             moveMutex.withLock {
                 val order = stored.value
-                val current = customizeRows(order, _visibilityFilter.value)
+                val current = customizeRows(order, CustomizeVisibilityFilter.ALL)
                 val index = current.indexOfFirst { it.key == row.key }
                 if (index < 0) return@withLock
-                val move = customizeMove(order, _visibilityFilter.value, index, index, kind) ?: return@withLock
+                val move = customizeMove(order, CustomizeVisibilityFilter.ALL, index, index, kind) ?: return@withLock
                 customize.saveCategoryMove(ctx.value.profileId, _section.value, move.order, move.carried, move.untouched)
             }
         }
     }
 
 
-
-    fun unhideChannel(key: String) {
-        viewModelScope.launch {
-            customize.setItemHidden(ctx.value.profileId, _section.value, key, "", false)
-        }
-    }
-
     // --- range (span) select: delegated to SpanSelector; persistence stays here. ---
 
     fun beginRange(row: CustomizeCatRow) = span.beginRange(row.key)
-    fun beginMoveRange(row: CustomizeCatRow) = span.beginMoveRange(row.key)
     fun cancelRange() = span.cancel()
     fun keysInRange(endRow: CustomizeCatRow): List<String>? = span.keysInRange(endRow)
 
@@ -401,20 +396,18 @@ class CustomizeViewModel(
         viewModelScope.launch {
             moveMutex.withLock {
                 val order = stored.value
-                val current = customizeRows(order, _visibilityFilter.value)
+                val current = customizeRows(order, CustomizeVisibilityFilter.ALL)
                 val anchorIndex = current.indexOfFirst { it.key == anchorKey }
                 val endIndex = current.indexOfFirst { it.key == endKey }
                 if (anchorIndex < 0 || endIndex < 0) return@withLock
                 span.setEndKey(endKey)
                 val lo = minOf(anchorIndex, endIndex)
                 val hi = maxOf(anchorIndex, endIndex)
-                val move = customizeMove(order, _visibilityFilter.value, lo, hi, kind) ?: return@withLock
+                val move = customizeMove(order, CustomizeVisibilityFilter.ALL, lo, hi, kind) ?: return@withLock
                 customize.saveCategoryMove(ctx.value.profileId, _section.value, move.order, move.carried, move.untouched)
             }
         }
     }
-
-    val rangeSelectedKeys: StateFlow<Set<String>> = span.selectedKeys
 
     // --- bulk rename ---
 
@@ -441,10 +434,8 @@ class CustomizeViewModel(
         },
     )
 
-    fun beginRenameRange(row: CustomizeCatRow) = span.beginRenameRange(row.key)
-
     /**
-     * Ends the RENAME span at [endRow] and opens the bulk flow over the spanned rows' ORIGINAL
+     * Ends the span at [endRow] and opens the bulk flow over the spanned rows' ORIGINAL
      * names. Returns null when no span is active — the caller then opens the single-row rename.
      */
     fun finishRenameRange(endRow: CustomizeCatRow): List<String>? {
@@ -455,7 +446,7 @@ class CustomizeViewModel(
     }
 
     /**
-     * Bulk-renames every category the list shows (the section and the visibility filter in force) —
+     * Bulk-renames every category the list shows (the open section) —
      * the toolbar's Bulk rename / ✨ Auto cleanup, which used to exist for items only; categories had
      * just the long-press span. Works on the ORIGINAL names, like the span.
      */

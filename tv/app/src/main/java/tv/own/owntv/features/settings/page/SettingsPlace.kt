@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import tv.own.owntv.R
+import tv.own.owntv.core.health.ServiceState
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /** The places of the Settings menu: search, then the six groups. Saved by name, so renaming one loses only the open place. */
@@ -36,7 +37,7 @@ data class SettingsStart(val place: SettingsPlace)
 /**
  * One setting. [value] is what it is set to now, under its name; [on] draws a toggle at its end instead, and
  * [onClick] switches it. [help] is the explanation beside the list, with [preview] over it. [words] are its old and
- * technical names, which only the search reads.
+ * technical names, which only the search reads. [status] puts a service's colour before the value, which says it in words.
  */
 @Immutable
 internal data class SettingsRow(
@@ -46,6 +47,7 @@ internal data class SettingsRow(
     val help: String,
     val value: String? = null,
     val on: Boolean? = null,
+    val status: ServiceState? = null,
     val words: String = "",
     @StringRes val okHint: Int = if (on != null) R.string.settings_key_switch else R.string.settings_key_change,
     @StringRes val holdHint: Int? = null,

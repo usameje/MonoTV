@@ -134,4 +134,5 @@
     <string name="settings_verify_mpv_certificates">Check certificates on mpv</string>
     <string name="settings_page_reminder">When a programme starts</string>
     <string name="settings_page_hdr">HDR colours look pale</string>
+    <string name="settings_service_guide_help">Wrong programmes may show under the channels. The update runs in the background, so you can go on watching.</string>
 </resources>

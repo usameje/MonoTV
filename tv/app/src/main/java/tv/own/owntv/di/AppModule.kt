@@ -19,6 +19,7 @@ import tv.own.owntv.features.categorylock.CategoryLockViewModel
 import tv.own.owntv.features.customize.CustomizeItemsViewModel
 import tv.own.owntv.features.customize.CustomizeViewModel
 import tv.own.owntv.features.settings.lock.SettingsPinViewModel
+import tv.own.owntv.features.settings.page.ServiceCheckViewModel
 import tv.own.owntv.features.downloads.DownloadsViewModel
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.features.epg.EpgViewModel
@@ -343,6 +344,7 @@ val appModule = module {
     }
     viewModelOf(::CustomizeViewModel)
     viewModelOf(::SettingsPinViewModel)
+    viewModelOf(::ServiceCheckViewModel)
     viewModelOf(::CustomizeItemsViewModel)
     viewModelOf(::BackupViewModel)
     viewModelOf(::EpgSourcesViewModel)

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.activity.compose.BackHandler
 import tv.own.owntv.R
 import tv.own.owntv.core.sports.FollowedTeam
-import tv.own.owntv.features.customize.CustomizeScreen
+import tv.own.owntv.features.customize.CategoriesPage
 import tv.own.owntv.features.more.MonoErrorLogPane
 import tv.own.owntv.features.settings.DnsSettingsScreen
 import tv.own.owntv.features.settings.EpgSourcesScreen
@@ -51,6 +51,7 @@ internal fun SettingsHome(
     onFocusBar: () -> Unit,
     onBack: () -> Unit,
     onOpenSportsTeam: (FollowedTeam) -> Unit,
+    onOpenDownloads: () -> Unit,
     onEntryHook: ((() -> Boolean)?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -67,7 +68,8 @@ internal fun SettingsHome(
     if (links.addGuide || links.addPlaylist) return
     val sub = state.sub
     if (sub == null) {
-        val env = rememberSettingsEnv(state)
+        val env = rememberSettingsEnv(state, onOpenDownloads)
+        ServiceCheckRun(env.services, state.place)
         SettingsPage(state, { settingsCards(env, it, uiZoomPercent) }, onFocusBar, onBack, modifier, onEntryHook)
         SettingsSheetHost(env, uiZoomPercent, onSetZoom)
         ProfileSheetsHost(env)
@@ -82,6 +84,7 @@ internal fun SettingsHome(
         )
         SettingsSub.GUIDES -> EpgSourcesScreen(onBack = close, modifier = page, startOnAdd = addGuide)
         SettingsSub.SPORTS -> SportsSettingsScreen(onBack = close, onOpenTeam = onOpenSportsTeam, modifier = page)
+        SettingsSub.CATEGORIES -> CategoriesPage(onFocusBar, close, onEntryHook, modifier)
         SettingsSub.ERROR_LOG -> ErrorLogPage(close, onEntryHook, page)
         else -> SimpleSubPage(sub, close, page)
     }
@@ -89,7 +92,6 @@ internal fun SettingsHome(
 
 @Composable
 private fun SimpleSubPage(sub: SettingsSub, onBack: () -> Unit, modifier: Modifier) = when (sub) {
-    SettingsSub.CATEGORIES -> CustomizeScreen(onBack = onBack, modifier = modifier)
     SettingsSub.WEATHER -> WeatherSettingsScreen(onBack = onBack, modifier = modifier)
     SettingsSub.SUBTITLE_STYLE -> SubtitleStylePage(onBack = onBack, modifier = modifier)
     SettingsSub.OPEN_SUBTITLES -> OpenSubtitlesAccountScreen(onBack = onBack, modifier = modifier)

@@ -206,6 +206,12 @@ val dataModule = module {
     single { tv.own.owntv.core.skip.TheIntroDbAccount(get(), get(), get()) }
     // client, metadata, settings — the long-press "Check TheIntroDB" in both apps.
     single { tv.own.owntv.core.skip.TheIntroDbCheck(get(), get(), get()) }
+    // The service check of the settings: asks each service once, only when the page asks.
+    single {
+        tv.own.owntv.core.health.ServiceCheck(
+            tv.own.owntv.core.health.AppServiceProbes(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()),
+        )
+    }
     // Sports Hub: ESPN straight from the device on the shared client (no Worker, no key). Lazy like
     // everything here — none of it exists, let alone fetches, until a sports screen asks (startup zero-work).
     single<tv.own.owntv.core.sports.SportsSource> { tv.own.owntv.core.sports.EspnSportsSource(get()) }
