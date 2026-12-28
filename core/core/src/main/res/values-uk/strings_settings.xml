@@ -1752,7 +1752,6 @@
     <string name="settings_page_tabs_help">Вкладки у верхній панелі.</string>
     <string name="settings_page_sports_help">Команди й ліги, за якими стежите, рахунки та що показує сторінка «Спорт».</string>
     <string name="settings_page_sound">Звук</string>
-    <string name="settings_page_engine">Рушій відтворювача</string>
     <string name="settings_page_motion">Рух не плавний</string>
     <string name="settings_page_motion_help">Узгоджує частоту оновлення телевізора з частотою кадрів відео на весь екран для фільмів, серіалів і ТБ наживо. Екран може на мить стати чорним, коли починається відео.</string>
     <string name="settings_page_hdr">Кольори HDR виглядають блідими</string>

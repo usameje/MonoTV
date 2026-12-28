@@ -122,8 +122,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // default that happens to be right for one app is a trap for every other one.
         tv.own.owntv.core.CoreBuildInfo.releaseRepo = "usameje/MonoTV"
         tv.own.owntv.core.CoreBuildInfo.releaseAssetPrefix = "MonoTV-tv-"
-        // Fixed for this process before any player exists: the setting applies only after a restart.
-        tv.own.owntv.core.player.FfmpegAudioSetting.load(this)
+        // FfmpegAudioSetting is not loaded: the TV has no row for it, and a stored "off" must not count.
         // First thing after the context exists: a crash from here on leaves a trace on disk that the
         // user can export from Settings, instead of being lost with the process.
         tv.own.owntv.core.util.CrashRecorder.diagnostics = { tv.own.owntv.player.LiveDiagnosticsLog.snapshot() }

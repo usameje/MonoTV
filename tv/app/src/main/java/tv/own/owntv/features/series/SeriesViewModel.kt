@@ -1286,7 +1286,7 @@ class SeriesViewModel(
                 startIndex = startIndex,
                 startPositionMs = startPositionMs,
                 userAgent = sourceUa,
-                backendOverride = tv.own.owntv.core.settings.SourceOverrides.vodEngineOf(source),
+                backendOverride = settings.vodEngineOf(source),
             )
             // The show's TMDB details, looked up after playback has started: its title art for the
             // player bar (keyed on the show, so it stays for the whole queue), and its TMDB id, which

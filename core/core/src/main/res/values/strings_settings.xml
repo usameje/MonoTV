@@ -3209,7 +3209,6 @@
     <string name="settings_page_tabs_help">The tabs in the top bar.</string>
     <string name="settings_page_sports_help">Teams and leagues you follow, scores and what the Sports page shows.</string>
     <string name="settings_page_sound">Sound</string>
-    <string name="settings_page_engine">Player engine</string>
     <string name="settings_page_motion">Motion is not smooth</string>
     <string name="settings_page_motion_help">Matches the TV to the frame rate of the video in full screen, for films, series and live TV. The screen may go black for a moment when a video starts.</string>
     <string name="settings_page_hdr">HDR colors look pale</string>

@@ -1751,6 +1751,14 @@ class SettingsRepository(
         }
     }
 
+    /** The Live TV engine [source] asks for; null follows [liveEnginePreference]. Always null where no row offers it. */
+    fun liveEngineOf(source: tv.own.owntv.core.database.entity.SourceEntity?): tv.own.owntv.core.player.EnginePreference? =
+        if (fixed.playlistEngines) SourceOverrides.liveEngineOf(source) else null
+
+    /** The Movies & Series engine [source] asks for; null follows [vodEnginePreference], as [liveEngineOf]. */
+    fun vodEngineOf(source: tv.own.owntv.core.database.entity.SourceEntity?): tv.own.owntv.core.player.EnginePreference? =
+        if (fixed.playlistEngines) SourceOverrides.vodEngineOf(source) else null
+
     /** Measure live fps / bitrate / dropped frames for the stream-info overlay. On (default) = the
      *  overlay shows measured values that ExoPlayer doesn't declare for raw MPEG-TS. Off = a hard
      *  escape hatch: no live measuring runs at all (declared values only), for any low-end TV where

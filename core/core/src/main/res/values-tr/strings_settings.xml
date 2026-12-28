@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">Üst çubuktaki sekmeler.</string>
     <string name="settings_page_sports_help">Takip ettiğiniz takımlar ve ligler, skorlar ve Spor sayfasının gösterdikleri.</string>
     <string name="settings_page_sound">Ses</string>
-    <string name="settings_page_engine">Oynatıcı motoru</string>
     <string name="settings_page_motion">Hareket akıcı değil</string>
     <string name="settings_page_motion_help">Tam ekranda filmler, diziler ve Canlı TV için TV\'yi videonun kare hızına uydurur. Bir video başladığında ekran bir an siyah olabilir.</string>
     <string name="settings_page_hdr">HDR renkleri soluk görünüyor</string>

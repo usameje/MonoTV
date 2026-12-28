@@ -61,7 +61,7 @@ Agreed on 2026-12-23, after the list of 31. It sits at the top of the "Fix probl
 - **Fixed value:** guide kept 7 days, TMDB first with the provider filling gaps, picture fills the screen without cropping, volume 100%, channel numbers shown, seek 10 seconds for films and 30 for live, mini-player and picture-in-picture on, recording starts 1 minute early and ends 3 late.
 - **Automatic:** animations (lighter on weak devices or when the system turns them off), IMDb refresh, buffers, timeouts and reconnects, number of Multiview tiles, update check.
 - **Moved:** catch-up time correction and "this playlist stutters" (replaces latency, pre-buffer and give-up options) to the playlist's page; night mode and volume levelling to the player's audio panel.
-- **Only with the player rewrite:** engine choice, hardware decoding, tunnelled playback, FFmpeg audio. Do not remove these before the new player has proved itself on the owner's channels.
+- **Removed after a 4K and a DTS film had played on the TV:** engine choice (general and per playlist), hardware decoding, software above 1080p, tunnelled playback, FFmpeg audio, passthrough. The TV always uses the defaults, whatever is stored; the choice made in the player for one film or channel stays.
 
 ## Hold-OK panels
 

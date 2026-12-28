@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">تابەکانی ناو شریتی سەرەوە.</string>
     <string name="settings_page_sports_help">ئەو تیم و خولانەی شوێنیان دەکەویت، ئەنجامەکان و ئەوەی پەڕەی وەرزش پیشانی دەدات.</string>
     <string name="settings_page_sound">دەنگ</string>
-    <string name="settings_page_engine">بزوێنەری لێدەر</string>
     <string name="settings_page_motion">جووڵە نەرم نییە</string>
     <string name="settings_page_motion_help">تیڤییەکە لەگەڵ ڕێژەی چوارچێوەی ڤیدیۆکە لە شاشەی تەواودا دەگونجێنێت، بۆ فیلمەکان، زنجیرەکان و تیڤیی ڕاستەوخۆ. لەوانەیە شاشەکە بۆ ساتێک ڕەش ببێت کاتێک ڤیدیۆیەک دەست پێدەکات.</string>
     <string name="settings_page_hdr">ڕەنگەکانی HDR کاڵ دەردەکەون</string>

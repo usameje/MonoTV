@@ -1752,7 +1752,6 @@
     <string name="settings_page_tabs_help">Karty na górnym pasku.</string>
     <string name="settings_page_sports_help">Drużyny i ligi, które obserwujesz, wyniki i to, co pokazuje strona Sport.</string>
     <string name="settings_page_sound">Dźwięk</string>
-    <string name="settings_page_engine">Silnik odtwarzacza</string>
     <string name="settings_page_motion">Ruch nie jest płynny</string>
     <string name="settings_page_motion_help">Dopasowuje telewizor do liczby klatek na sekundę wideo na pełnym ekranie w filmach, serialach i Telewizji na żywo. Ekran może na chwilę zgasnąć przy starcie wideo.</string>
     <string name="settings_page_hdr">Kolory HDR są wyblakłe</string>

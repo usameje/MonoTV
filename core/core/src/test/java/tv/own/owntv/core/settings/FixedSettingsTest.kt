@@ -9,11 +9,15 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import tv.own.owntv.core.model.HomeConfig
 import tv.own.owntv.core.model.HomeRow
+import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.player.EnginePreference
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.metadata.TestContext
@@ -79,6 +83,40 @@ class FixedSettingsTest {
         val again = tv.exportSettings()
         assertEquals("AMBER", again.getString(Keys.ACCENT.name))
         assertEquals(60, again.getInt(Keys.SEEK_STEP_SEC.name))
+    }
+
+    @Test fun `restored engine and decoder choices do not reach the TV, nor does a playlist's own engine`() = runTest {
+        val tv = repository(FixedSettings.TV)
+        val phone = repository(FixedSettings.NONE)
+        val source = SourceEntity(
+            name = "P", type = SourceType.M3U, url = "",
+            liveEnginePreference = EnginePreference.MPV_ONLY.name, vodEnginePreference = EnginePreference.MPV_FIRST.name,
+        )
+        // Written the way the older TV app did it, then restored over it from a backup.
+        phone.setLiveEnginePreference(EnginePreference.MPV_ONLY)
+        phone.setVodEnginePreference(EnginePreference.MPV_ONLY)
+        phone.setHwDecoding(false)
+        phone.setSoftwareDecodeAbove1080p(true)
+        phone.setTunneledPlayback(true)
+        phone.setAudioPassthrough(false)
+        val backup = phone.exportSettings()
+        tv.importSettings(backup)
+
+        assertEquals(EnginePreference.EXO_FIRST, tv.liveEnginePreference.first())
+        assertEquals(EnginePreference.EXO_FIRST, tv.vodEnginePreference.first())
+        assertTrue(tv.hwDecoding.first())
+        assertFalse(tv.softwareDecodeAbove1080p.first())
+        assertFalse(tv.tunneledPlayback.first())
+        assertTrue(tv.audioPassthrough.first())
+        assertNull(tv.liveEngineOf(source))
+        assertNull(tv.vodEngineOf(source))
+
+        assertEquals(EnginePreference.MPV_ONLY, phone.liveEnginePreference.first())
+        assertEquals(EnginePreference.MPV_ONLY, phone.vodEnginePreference.first())
+        assertFalse(phone.hwDecoding.first())
+        assertEquals(EnginePreference.MPV_ONLY, phone.liveEngineOf(source))
+        assertEquals(EnginePreference.MPV_FIRST, phone.vodEngineOf(source))
+        assertEquals(EnginePreference.MPV_ONLY.name, tv.exportSettings().getString(Keys.LIVE_ENGINE.name))
     }
 
     @Test fun `a profile's own size, Home rows and menu order are not read on TV either`() = runTest {

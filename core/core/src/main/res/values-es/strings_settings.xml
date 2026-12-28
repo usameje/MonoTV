@@ -1712,7 +1712,6 @@
     <string name="settings_page_tabs_help">Las pestañas de la barra superior.</string>
     <string name="settings_page_sports_help">Equipos y ligas que sigues, resultados y lo que muestra la página de Deportes.</string>
     <string name="settings_page_sound">Sonido</string>
-    <string name="settings_page_engine">Motor del reproductor</string>
     <string name="settings_page_motion">El movimiento no es fluido</string>
     <string name="settings_page_motion_help">Ajusta la TV a la frecuencia de fotogramas del vídeo a pantalla completa, para películas, series y TV en directo. La pantalla puede quedarse en negro un momento al iniciar un vídeo.</string>
     <string name="settings_page_hdr">Los colores HDR se ven pálidos</string>

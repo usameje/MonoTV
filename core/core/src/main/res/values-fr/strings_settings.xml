@@ -1712,7 +1712,6 @@
     <string name="settings_page_tabs_help">Les onglets de la barre supérieure.</string>
     <string name="settings_page_sports_help">Équipes et ligues suivies, scores et contenu de la page Sports.</string>
     <string name="settings_page_sound">Son</string>
-    <string name="settings_page_engine">Moteur du lecteur</string>
     <string name="settings_page_motion">L’image n’est pas fluide</string>
     <string name="settings_page_motion_help">Aligne la fréquence d’affichage du téléviseur sur celle de la vidéo en plein écran, pour les films, les séries et la TV en direct. L’écran peut devenir noir un instant au lancement d’une vidéo.</string>
     <string name="settings_page_hdr">Les couleurs HDR paraissent pâles</string>

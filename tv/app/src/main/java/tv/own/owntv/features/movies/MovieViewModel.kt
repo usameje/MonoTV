@@ -866,7 +866,7 @@ class MovieViewModel(
                     startPositionMs = startPositionMs,
                     userAgent = sourceUa,
                     httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
-                    backendOverride = SourceOverrides.vodEngineOf(source),
+                    backendOverride = settings.vodEngineOf(source),
                     drmConfig = movie.drmConfig,
                     manifestType = movie.manifestType,
                     // A Stalker create_link URL dies before a long film ends; give the player a way to

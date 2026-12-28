@@ -1712,7 +1712,6 @@
     <string name="settings_page_tabs_help">Os separadores da barra superior.</string>
     <string name="settings_page_sports_help">As equipas e ligas que segue, os resultados e o que a página Desporto mostra.</string>
     <string name="settings_page_sound">Som</string>
-    <string name="settings_page_engine">Motor do reprodutor</string>
     <string name="settings_page_motion">O movimento não é fluido</string>
     <string name="settings_page_motion_help">Sincroniza a TV com a taxa de fotogramas do vídeo em ecrã inteiro, para filmes, séries e TV em direto. O ecrã pode ficar preto por instantes quando um vídeo começa.</string>
     <string name="settings_page_hdr">As cores HDR parecem pálidas</string>

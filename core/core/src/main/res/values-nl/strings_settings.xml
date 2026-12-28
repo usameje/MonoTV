@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">De tabbladen in de bovenbalk.</string>
     <string name="settings_page_sports_help">Teams en competities die je volgt, scores en wat de sportpagina toont.</string>
     <string name="settings_page_sound">Geluid</string>
-    <string name="settings_page_engine">Speler-engine</string>
     <string name="settings_page_motion">Beweging is niet soepel</string>
     <string name="settings_page_motion_help">Past de TV aan op de framesnelheid van de video op volledig scherm, voor films, series en live-tv. Het scherm kan even zwart worden als een video start.</string>
     <string name="settings_page_hdr">HDR-kleuren zien er bleek uit</string>

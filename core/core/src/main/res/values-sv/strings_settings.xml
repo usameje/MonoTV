@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">Flikarna i den övre raden.</string>
     <string name="settings_page_sports_help">Lag och ligor du följer, resultat och vad sportsidan visar.</string>
     <string name="settings_page_sound">Ljud</string>
-    <string name="settings_page_engine">Spelarmotor</string>
     <string name="settings_page_motion">Rörelsen är inte mjuk</string>
     <string name="settings_page_motion_help">Anpassar TV:n till videons bildfrekvens i fullskärm, för filmer, serier och live-tv. Skärmen kan bli svart ett ögonblick när en video startar.</string>
     <string name="settings_page_hdr">HDR-färger ser bleka ut</string>

@@ -1846,7 +1846,7 @@ class LiveViewModel(
             }
             val source = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId) }
             val sourceUa = source?.userAgent
-            val liveOverride = source?.liveEnginePreference?.let { runCatching { tv.own.owntv.core.player.EnginePreference.valueOf(it) }.getOrNull() }
+            val liveOverride = settings.liveEngineOf(source)
             // The archive URL shape decides whether ExoPlayer can take it at all (progressive .ts vs
             // .m3u8 vs an extension-less panel endpoint), so log it redacted — it's the first thing
             // needed when the HUD's engine toggle can't get a catch-up programme playing.
@@ -2062,7 +2062,7 @@ class LiveViewModel(
         }
         if (timeshift.offsetSec.value == null) return null // user jumped back to live meanwhile
         val sourceUa = source.userAgent
-        val liveOverride = source.liveEnginePreference?.let { runCatching { tv.own.owntv.core.player.EnginePreference.valueOf(it) }.getOrNull() }
+        val liveOverride = settings.liveEngineOf(source)
         // Keep the rewind instant semantic. The player HUD formats it with the current
         // localized context, so an in-session locale switch updates an already-visible subtitle.
         tuned(ch)

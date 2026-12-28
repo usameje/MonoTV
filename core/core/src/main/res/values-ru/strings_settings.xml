@@ -1752,7 +1752,6 @@
     <string name="settings_page_tabs_help">Вкладки на верхней панели.</string>
     <string name="settings_page_sports_help">Команды и лиги, за которыми вы следите, счёт и содержимое страницы «Спорт».</string>
     <string name="settings_page_sound">Звук</string>
-    <string name="settings_page_engine">Движок плеера</string>
     <string name="settings_page_motion">Изображение движется рывками</string>
     <string name="settings_page_motion_help">Подстраивает частоту обновления телевизора под частоту кадров видео в полноэкранном режиме — для фильмов, сериалов и прямого эфира. При запуске видео экран может на мгновение погаснуть.</string>
     <string name="settings_page_hdr">Цвета в HDR выглядят бледными</string>

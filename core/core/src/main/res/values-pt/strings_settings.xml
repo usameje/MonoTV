@@ -1712,7 +1712,6 @@
     <string name="settings_page_tabs_help">As abas da barra superior.</string>
     <string name="settings_page_sports_help">Times e ligas que você acompanha, placares e o que a página Esportes mostra.</string>
     <string name="settings_page_sound">Som</string>
-    <string name="settings_page_engine">Mecanismo do player</string>
     <string name="settings_page_motion">A imagem não está fluida</string>
     <string name="settings_page_motion_help">Iguala a taxa de quadros da TV à do vídeo em tela cheia, para filmes, séries e TV ao vivo. A tela pode ficar preta por um instante quando um vídeo começa.</string>
     <string name="settings_page_hdr">As cores HDR estão pálidas</string>

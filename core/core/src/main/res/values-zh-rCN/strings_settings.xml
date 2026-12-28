@@ -1632,7 +1632,6 @@
     <string name="settings_page_tabs_help">顶部栏中的标签页。</string>
     <string name="settings_page_sports_help">你关注的球队和联赛、比分以及体育页面显示的内容。</string>
     <string name="settings_page_sound">声音</string>
-    <string name="settings_page_engine">播放器引擎</string>
     <string name="settings_page_motion">画面不流畅</string>
     <string name="settings_page_motion_help">全屏播放电影、剧集和直播电视时，让电视匹配视频的帧率。视频开始播放时，屏幕可能会短暂黑屏。</string>
     <string name="settings_page_hdr">HDR 颜色偏淡</string>

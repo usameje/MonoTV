@@ -1752,7 +1752,6 @@
     <string name="settings_page_tabs_help">Záložky v horní liště.</string>
     <string name="settings_page_sports_help">Týmy a ligy, které sledujete, skóre a co ukazuje stránka Sport.</string>
     <string name="settings_page_sound">Zvuk</string>
-    <string name="settings_page_engine">Engine přehrávače</string>
     <string name="settings_page_motion">Pohyb není plynulý</string>
     <string name="settings_page_motion_help">Přizpůsobí TV snímkové frekvenci videa na celé obrazovce, a to u filmů, seriálů a živého vysílání. Při spuštění videa může obrazovka na chvíli zčernat.</string>
     <string name="settings_page_hdr">Barvy v HDR jsou vybledlé</string>

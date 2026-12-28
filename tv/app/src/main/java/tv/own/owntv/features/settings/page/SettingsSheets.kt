@@ -5,20 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
-import tv.own.owntv.core.brand.AppRestarter
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.player.AudioOutputWatch
-import tv.own.owntv.core.player.EnginePreference
-import tv.own.owntv.core.player.FfmpegAudioSetting
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.reminder.ReminderSchedule
 import tv.own.owntv.core.settings.SettingsRepository
@@ -27,11 +21,9 @@ import tv.own.owntv.core.timeshift.TimeshiftRules
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.skip.SkipKind
 import tv.own.owntv.core.skip.SkipMode
-import tv.own.owntv.core.ui.findActivity
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.live.reminderLeadText
 import tv.own.owntv.features.settings.TMDB_LANGUAGE_CODES
-import tv.own.owntv.features.settings.engineLabel
 import tv.own.owntv.features.settings.mono.MonoThemeIconPreview
 import tv.own.owntv.features.settings.mono.monoThemeLabelRes
 import tv.own.owntv.features.settings.tmdbLangName
@@ -45,8 +37,6 @@ import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
 import tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
-import tv.own.owntv.ui.components.mono.MonoSidePanelHost
-import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 import java.util.Locale
 
@@ -87,11 +77,6 @@ internal fun SettingsSheetHost(env: SettingsEnv, uiZoomPercent: Int, onSetZoom: 
             externalPlayerSwitches(env), close,
         )
         SettingsSheet.CLEAR_CHOICES -> ClearChoicesSheet(env)
-        SettingsSheet.LIVE_ENGINE -> EngineSheet(env, live = true)
-        SettingsSheet.FILM_ENGINE -> EngineSheet(env, live = false)
-        SettingsSheet.LIVE_ENGINE_PLAYLIST -> PlaylistEngineSheet(env, live = true)
-        SettingsSheet.FILM_ENGINE_PLAYLIST -> PlaylistEngineSheet(env, live = false)
-        SettingsSheet.FFMPEG -> FfmpegSheet(close)
     }
 }
 
@@ -384,94 +369,3 @@ private fun ClearChoicesSheet(env: SettingsEnv) = MonoConfirmDialog(
     onCancel = env.state::close,
     focusCancel = true,
 )
-
-@Composable
-private fun engineChoices(): List<SettingsChoice<EnginePreference?>> = EnginePreference.entries.map { engine ->
-    val label = engineLabel(engine)
-    SettingsChoice(engine, if (engine == EnginePreference.EXO_FIRST) stringResource(R.string.settings_engine_default, label) else label)
-}
-
-@Composable
-private fun EngineSheet(env: SettingsEnv, live: Boolean) {
-    val chosen by (if (live) env.vm.liveEnginePreference else env.vm.vodEnginePreference).collectAsStateWithLifecycle()
-    SettingsChoices(
-        icon = if (live) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES,
-        title = stringResource(if (live) R.string.settings_live_tv_player else R.string.settings_movies_series_player),
-        line = null,
-        choices = engineChoices(),
-        chosen = chosen,
-        onChoose = { engine -> engine?.let { if (live) env.vm.setLiveEnginePreference(it) else env.vm.setVodEnginePreference(it) } },
-        onClose = env.state::close,
-    )
-}
-
-/** First the playlist, then its engine; Back from the engine goes to the playlists. */
-@Composable
-private fun PlaylistEngineSheet(env: SettingsEnv, live: Boolean) {
-    val sources by env.vm.sources.collectAsStateWithLifecycle()
-    var open by remember { mutableStateOf<Long?>(null) }
-    val source = sources.firstOrNull { it.id == open }
-    fun stored(name: String?): EnginePreference? = EnginePreference.entries.firstOrNull { it.name == name }
-    val follow = stringResource(R.string.settings_live_preroll_follow)
-    val icon = if (live) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES
-    val first = remember { FocusRequester() }
-    var last by remember { mutableStateOf<Long?>(null) }
-    // One panel for both steps: a second window would not take the focus to its chosen row.
-    MonoSidePanelHost(
-        title = source?.name ?: stringResource(if (live) R.string.settings_live_engine_per_playlist else R.string.settings_vod_engine_per_playlist),
-        onBack = { if (source == null) env.state.close() else open = null },
-        icon = icon,
-        line = stringResource(
-            when {
-                source == null -> R.string.settings_live_preroll_playlist_picker
-                live -> R.string.settings_live_tv_player
-                else -> R.string.settings_movies_series_player
-            },
-        ),
-        initialFocus = first,
-        focusKey = open,
-    ) {
-        if (source == null) {
-            val playlists = sources.map { item ->
-                val engine = stored(if (live) item.liveEnginePreference else item.vodEnginePreference)
-                SettingsChoice(item.id, item.name, engine?.let { engineLabel(it) } ?: follow)
-            }
-            // No check here: the row that was open only gets the focus back.
-            playlists.forEachIndexed { index, playlist ->
-                val lands = playlist.value == last || (last == null && index == 0)
-                MonoSidePanelItem(
-                    text = playlist.label,
-                    subtitle = playlist.line,
-                    onClick = { last = playlist.value; open = playlist.value },
-                    modifier = if (lands) Modifier.focusRequester(first) else Modifier,
-                )
-            }
-        } else {
-            SettingsChoiceRows(
-                choices = listOf(SettingsChoice<EnginePreference?>(null, follow)) + engineChoices(),
-                chosen = stored(if (live) source.liveEnginePreference else source.vodEnginePreference),
-                first = first,
-            ) {
-                if (live) env.vm.setSourceLiveEngine(source.id, it?.name) else env.vm.setSourceVodEngine(source.id, it?.name)
-                open = null
-            }
-        }
-    }
-}
-
-/** The decoder is chosen when the app starts, so a change starts it again. */
-@Composable
-private fun FfmpegSheet(onClose: () -> Unit) {
-    val activity = LocalContext.current.findActivity()
-    MonoConfirmDialog(
-        icon = OwnTVIcon.REFRESH,
-        title = stringResource(R.string.app_icon_restart_title),
-        body = stringResource(R.string.settings_ffmpeg_audio_restart_message),
-        confirmLabel = stringResource(R.string.app_icon_restart_now),
-        onConfirm = {
-            if (activity != null && FfmpegAudioSetting.save(activity, !FfmpegAudioSetting.active)) AppRestarter.restart(activity) else onClose()
-        },
-        onCancel = onClose,
-        focusCancel = true,
-    )
-}

@@ -1632,7 +1632,6 @@
     <string name="settings_page_tabs_help">頂端列中的分頁。</string>
     <string name="settings_page_sports_help">你關注的球隊與聯盟、比數，以及體育頁面顯示的內容。</string>
     <string name="settings_page_sound">音效</string>
-    <string name="settings_page_engine">播放器引擎</string>
     <string name="settings_page_motion">畫面不流暢</string>
     <string name="settings_page_motion_help">在全螢幕播放電影、影集與電視直播時，讓 TV 配合影片的影格率。影片開始播放時，畫面可能會暫時變黑。</string>
     <string name="settings_page_hdr">HDR 顏色看起來偏淡</string>

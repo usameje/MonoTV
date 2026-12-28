@@ -1854,7 +1854,6 @@
     <string name="settings_page_tabs_help">التبويبات في الشريط العلوي.</string>
     <string name="settings_page_sports_help">الفرق والبطولات التي تتابعها والنتائج وما تعرضه صفحة الرياضة.</string>
     <string name="settings_page_sound">الصوت</string>
-    <string name="settings_page_engine">محرك المشغل</string>
     <string name="settings_page_motion">الحركة غير سلسة</string>
     <string name="settings_page_motion_help">يضبط التلفزيون على معدل إطارات الفيديو في وضع ملء الشاشة، للأفلام والمسلسلات والبث المباشر. قد تسودّ الشاشة لحظة عند بدء الفيديو.</string>
     <string name="settings_page_hdr">ألوان HDR باهتة</string>

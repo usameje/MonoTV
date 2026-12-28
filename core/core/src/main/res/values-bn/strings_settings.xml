@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">উপরের বারের ট্যাবগুলো।</string>
     <string name="settings_page_sports_help">আপনি যে দল ও লিগ ফলো করেন, স্কোর আর স্পোর্টস পেজ কী দেখায়।</string>
     <string name="settings_page_sound">শব্দ</string>
-    <string name="settings_page_engine">প্লেয়ার ইঞ্জিন</string>
     <string name="settings_page_motion">গতি মসৃণ নয়</string>
     <string name="settings_page_motion_help">ফুল স্ক্রিনে সিনেমা, সিরিজ ও লাইভ টিভি দেখার সময় টিভিকে ভিডিওর ফ্রেম রেটের সঙ্গে মেলায়। ভিডিও শুরু হলে স্ক্রিন এক মুহূর্তের জন্য কালো হতে পারে।</string>
     <string name="settings_page_hdr">HDR রং ফিকে দেখায়</string>

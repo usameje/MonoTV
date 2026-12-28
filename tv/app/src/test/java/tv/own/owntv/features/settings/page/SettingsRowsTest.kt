@@ -11,12 +11,6 @@ class SettingsRowsTest {
     private val sources = dir.listFiles().orEmpty().associate { it.name to it.readText() }
     private val all = sources.values.joinToString("\n")
 
-    /** The engine and decoder rows stay until a 4K and a DTS film have been played without them. */
-    private val untilTried = setOf(
-        "live_engine", "film_engine", "live_engine_playlist", "film_engine_playlist",
-        "hardware_decoding", "software_above_1080p", "tunneled", "ffmpeg_audio", "passthrough",
-    )
-
     private val agreed = setOf(
         "profile_\${profile.id}", "profile_add", "profile_history", "profile_downloads", "settings_lock", "settings_lock_menus",
         "playlists", "guides", "guide_time", "categories",
@@ -36,7 +30,7 @@ class SettingsRowsTest {
         val keys = Regex("""(?:key = |toggle\(\s*)"([^"]+)"""").findAll(all).map { it.groupValues[1] }.toList()
         // The service check stands at the top of "Fix problems" and is not one of the agreed rows.
         // "unlock" and "avatar" are there only while Settings is locked.
-        assertEquals(agreed + untilTried + setOf("services", "unlock", "avatar"), keys.toSet())
+        assertEquals(agreed + setOf("services", "unlock", "avatar"), keys.toSet())
         assertEquals("a key stands for one row", keys.distinct(), keys)
     }
 

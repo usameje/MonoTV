@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">Goiko barrako fitxak.</string>
     <string name="settings_page_sports_help">Jarraitzen dituzun taldeak eta ligak, puntuazioak eta Kirolen orriak erakusten duena.</string>
     <string name="settings_page_sound">Soinua</string>
-    <string name="settings_page_engine">Erreproduktorearen motorra</string>
     <string name="settings_page_motion">Mugimendua ez da leuna</string>
     <string name="settings_page_motion_help">Pantaila osoko bideoaren fotograma-abiadurara egokitzen du telebista, filmetan, serieetan eta zuzeneko telebistan. Pantaila beltz geratu daiteke une batez bideoa hasten denean.</string>
     <string name="settings_page_hdr">HDR koloreak zurbil ikusten dira</string>

@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">Fanene i topplinjen.</string>
     <string name="settings_page_sports_help">Lag og ligaer du følger, resultater og hva Sportsiden viser.</string>
     <string name="settings_page_sound">Lyd</string>
-    <string name="settings_page_engine">Avspillermotor</string>
     <string name="settings_page_motion">Bevegelsen er ikke jevn</string>
     <string name="settings_page_motion_help">Tilpasser TV-en til videoens bildefrekvens i fullskjerm, for filmer, serier og Direkte-TV. Skjermen kan bli svart et øyeblikk når en video starter.</string>
     <string name="settings_page_hdr">HDR-fargene ser bleke ut</string>

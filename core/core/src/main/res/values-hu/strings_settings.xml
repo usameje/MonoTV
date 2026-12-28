@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">A felső sáv fülei.</string>
     <string name="settings_page_sports_help">A követett csapatok és ligák, az eredmények, valamint az, hogy mit mutat a Sport oldal.</string>
     <string name="settings_page_sound">Hang</string>
-    <string name="settings_page_engine">Lejátszómotor</string>
     <string name="settings_page_motion">A mozgás nem folyamatos</string>
     <string name="settings_page_motion_help">Teljes képernyőn a TV-t a videó képkockasebességéhez igazítja filmek, sorozatok és élő TV esetén. A képernyő egy pillanatra fekete lehet, amikor egy videó elindul.</string>
     <string name="settings_page_hdr">A HDR-színek fakónak tűnnek</string>

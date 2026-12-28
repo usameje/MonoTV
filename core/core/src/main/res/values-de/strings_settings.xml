@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">Die Tabs in der oberen Leiste.</string>
     <string name="settings_page_sports_help">Teams und Ligen, denen du folgst, Spielstände und was die Sportseite zeigt.</string>
     <string name="settings_page_sound">Ton</string>
-    <string name="settings_page_engine">Player-Engine</string>
     <string name="settings_page_motion">Bewegung ist nicht flüssig</string>
     <string name="settings_page_motion_help">Passt den TV bei Filmen, Serien und Live-TV im Vollbild an die Bildrate des Videos an. Der Bildschirm kann kurz schwarz werden, wenn ein Video startet.</string>
     <string name="settings_page_hdr">HDR-Farben wirken blass</string>

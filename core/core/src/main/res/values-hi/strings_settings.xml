@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">ऊपर की पट्टी के टैब।</string>
     <string name="settings_page_sports_help">आपकी फ़ॉलो की गई टीमें और लीगें, स्कोर और खेल पेज पर क्या दिखता है।</string>
     <string name="settings_page_sound">आवाज़</string>
-    <string name="settings_page_engine">प्लेयर इंजन</string>
     <string name="settings_page_motion">मोशन स्मूद नहीं है</string>
     <string name="settings_page_motion_help">फ़िल्मों, सीरीज़ और लाइव टीवी के लिए फ़ुल स्क्रीन में वीडियो की फ़्रेम रेट से टीवी को मिलाता है। वीडियो शुरू होने पर स्क्रीन पल भर के लिए काली हो सकती है।</string>
     <string name="settings_page_hdr">HDR रंग फीके दिखते हैं</string>

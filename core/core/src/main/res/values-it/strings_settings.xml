@@ -1712,7 +1712,6 @@
     <string name="settings_page_tabs_help">Le schede nella barra in alto.</string>
     <string name="settings_page_sports_help">Squadre e campionati che segui, punteggi e cosa mostra la pagina Sport.</string>
     <string name="settings_page_sound">Audio</string>
-    <string name="settings_page_engine">Motore del player</string>
     <string name="settings_page_motion">Movimento non fluido</string>
     <string name="settings_page_motion_help">Allinea la TV alla frequenza dei fotogrammi del video a schermo intero, per film, serie e TV in diretta. Lo schermo può diventare nero per un attimo quando inizia un video.</string>
     <string name="settings_page_hdr">Colori HDR sbiaditi</string>

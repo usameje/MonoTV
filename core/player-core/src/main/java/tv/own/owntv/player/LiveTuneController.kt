@@ -64,6 +64,9 @@ class LiveTuneController(
         suspend fun enginePin(channel: ChannelEntity): Boolean?
         suspend fun pin(channel: ChannelEntity, onMpv: Boolean)
         suspend fun globalPreference(): EnginePreference
+        /** The engine the playlist asks for; null follows [globalPreference]. */
+        fun playlistPreference(source: SourceEntity?): EnginePreference? =
+            tv.own.owntv.core.settings.SourceOverrides.liveEngineOf(source)
         /** Settings → "Give up on a channel after", in seconds; 0 is Never. */
         suspend fun globalBudgetSecs(): Int
         fun meta(channel: ChannelEntity): MediaMeta
@@ -300,9 +303,7 @@ class LiveTuneController(
         _previewBlocked.value = false
         // What earlier runs learned about the panels decides the route; a tune at launch waits for it.
         LiveStreamQuirks.awaitPersisted()
-        val setting = source?.liveEnginePreference
-            ?.let { name -> EnginePreference.entries.firstOrNull { it.name == name } }
-            ?: host.globalPreference()
+        val setting = host.playlistPreference(source) ?: host.globalPreference()
         val route = LiveRouting.decide(
             setting = setting,
             pin = host.enginePin(channel),
@@ -1381,6 +1382,8 @@ class LiveTuneController(
         // autoplay — is routed and budgeted by the stored settings, never by defaults.
         override suspend fun globalPreference(): EnginePreference =
             PlaybackSettings.await(settings).liveEnginePreference
+
+        override fun playlistPreference(source: SourceEntity?): EnginePreference? = settings.liveEngineOf(source)
 
         override suspend fun globalBudgetSecs(): Int = PlaybackSettings.await(settings).liveTuneTimeoutSecs
 

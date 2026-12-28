@@ -1632,7 +1632,6 @@
     <string name="settings_page_tabs_help">上部バーのタブです。</string>
     <string name="settings_page_sports_help">フォロー中のチームやリーグ、スコア、スポーツページの表示内容です。</string>
     <string name="settings_page_sound">音声</string>
-    <string name="settings_page_engine">プレーヤーエンジン</string>
     <string name="settings_page_motion">動きがなめらかでない</string>
     <string name="settings_page_motion_help">映画やシリーズ、ライブTVを全画面で再生するとき、TVのリフレッシュレートを動画のフレームレートに合わせます。動画の再生開始時に画面が一瞬暗くなることがあります。</string>
     <string name="settings_page_hdr">HDRの色が薄く見える</string>

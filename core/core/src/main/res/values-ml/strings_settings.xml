@@ -1672,7 +1672,6 @@
     <string name="settings_page_tabs_help">മുകളിലെ ബാറിലെ ടാബുകൾ.</string>
     <string name="settings_page_sports_help">നിങ്ങൾ പിന്തുടരുന്ന ടീമുകളും ലീഗുകളും, സ്കോറുകൾ, സ്പോർട്സ് പേജിൽ കാണിക്കുന്നത്.</string>
     <string name="settings_page_sound">ശബ്ദം</string>
-    <string name="settings_page_engine">പ്ലേയർ എൻജിൻ</string>
     <string name="settings_page_motion">ചലനം സുഗമമല്ല</string>
     <string name="settings_page_motion_help">സിനിമകൾ, സീരീസ്, തത്സമയ ടിവി എന്നിവയ്ക്ക് ഫുൾ സ്ക്രീനിൽ ടിവിയെ വീഡിയോയുടെ ഫ്രെയിം റേറ്റുമായി പൊരുത്തപ്പെടുത്തുന്നു. വീഡിയോ ആരംഭിക്കുമ്പോൾ സ്ക്രീൻ ഒരു നിമിഷം കറുത്തേക്കാം.</string>
     <string name="settings_page_hdr">HDR നിറങ്ങൾ വിളറിയതായി തോന്നുന്നു</string>
