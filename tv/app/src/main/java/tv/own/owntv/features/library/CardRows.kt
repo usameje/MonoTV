@@ -67,6 +67,9 @@ internal class CardRowsState {
     val firstRow = FocusRequester()
     var browsing by mutableStateOf(false)
 
+    /** The page's pill had the focus later than its rows. */
+    var onPill = false
+
     /** The row and card with focus last. */
     var focusedRow: String? = null
     var focusedKey by mutableStateOf<String?>(null)
@@ -164,7 +167,10 @@ internal fun <T : Any> CardRows(
                 .fillMaxWidth()
                 .height(height)
                 .softRowsEnd({ state.list.layoutInfo }, background) { true }
-                .onFocusChanged { state.browsing = it.hasFocus }
+                .onFocusChanged {
+                    state.browsing = it.hasFocus
+                    if (it.hasFocus) state.onPill = false
+                }
                 .focusProperties {
                     if (toStart != null) onEnter = { if (requestedFocusDirection in MOVES) state.enter() }
                     onExit = { if (requestedFocusDirection in MOVES && (onUp != null || requestedFocusDirection != FocusDirection.Up)) cancelFocusChange() }

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.library
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,15 +9,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.mono.HeroContent
@@ -28,6 +33,7 @@ import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.rememberRestedTitle
+import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** What a Library page needs of the shell around it. */
@@ -85,11 +91,19 @@ internal fun <T : Any> LibraryRowsPage(
         val layout = rememberLibraryLayout(maxHeight, tool != null)
         PageBackdrop(state, rows, keyOf, layout, content)
         if (rows != null && rows.isEmpty()) {
-            empty(Modifier.align(Alignment.Center).besideMenu(layout), emptyButton)
+            empty(Modifier.align(Alignment.Center).besideMenu(layout).emptyWays(upFrom(tool, pill, host), host.onMenu), emptyButton)
         } else if (rows != null) {
             RowList(state, rows, keyOf, restore, moved.value != null, upFrom(tool, pill, host), host.onMenu, hintHidden, maxHeight - layout.rowTop.dp, card)
         }
-        if (tool != null) LibraryToolRow(tool, pill, layout, onDown = { enter() }, onUp = host.onUp)
+        if (tool != null) LibraryToolRow(tool, pill, layout, onDown = { enter() }, onUp = host.onUp, Modifier.onFocusChanged { if (it.hasFocus) state.onPill = true })
+    }
+    LaunchedEffect(tool == null, rows?.isEmpty()) {
+        if (tool != null || rows == null || !state.onPill) return@LaunchedEffect
+        // What the pill did took it off the page, with the focus: "Clear" with everything gone.
+        state.onPill = false
+        withFrameNanos { }
+        withFrameNanos { }
+        if (!enter()) host.onMenu()
     }
 }
 
@@ -145,3 +159,14 @@ private fun <T : Any> RowList(
 @Composable
 internal fun Modifier.besideMenu(layout: LibraryLayout): Modifier =
     padding(start = layout.start, end = MonoThemeTokens.spacing.tvSafeHorizontal, top = layout.contentTop.dp / 2)
+
+/** The ways out of an empty page's button. */
+@Composable
+internal fun Modifier.emptyWays(onUp: () -> Unit, onMenu: () -> Unit): Modifier {
+    val back = towardsStart()
+    return onUpKey(onUp).focusProperties {
+        onExit = {
+            if (requestedFocusDirection == back) onMenu() else if (requestedFocusDirection in MOVES) cancelFocusChange()
+        }
+    }.focusGroup()
+}

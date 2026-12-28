@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -63,6 +64,12 @@ internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, s
     val pill = remember { FocusRequester() }
     val up = upFrom(sorting, pill, host)
     val hints = remember { MonoHintState() }
+    // Focus comes in on the open place, next to the menu; the files only take it back after the player.
+    val inFolder = LibraryPageHost(host.restoreKey, host.onRestored, setEntry = {}, host.onUp, host.onMenu)
+    DisposableEffect(host.setEntry) {
+        host.setEntry { runCatching { browser.chosenPlace.requestFocus() }.getOrDefault(false) }
+        onDispose { host.setEntry(null) }
+    }
     val added by settings.activeFilePlaces.collectAsStateWithLifecycle(null)
     var inside by remember { mutableStateOf(false) }
     BackHandler(enabled = inside && browser.canGoUp) { browser.goUp() }
@@ -89,7 +96,7 @@ internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, s
                 val covers by settings.onlineCovers.collectAsStateWithLifecycle(false)
                 val pictures = rememberFilePictures(browser.shown, covers)
                 FolderPane(
-                    browser, host, up,
+                    browser, inFolder, up,
                     back = towardsStart(),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 ) { file, folder, focus ->

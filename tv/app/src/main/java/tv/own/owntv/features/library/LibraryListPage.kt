@@ -106,7 +106,7 @@ internal fun <T : Any> LibraryListPage(
                 exits = setOf(towardsStart()),
                 row = row,
             )
-            if (groups != null && groups.isEmpty()) empty(Modifier.align(Alignment.Center).besideMenu(layout), emptyButton)
+            if (groups != null && groups.isEmpty()) empty(Modifier.align(Alignment.Center).besideMenu(layout).emptyWays(host.onUp, host.onMenu), emptyButton)
         }
         MonoHintBar(hints.hint.takeUnless { hintHidden }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
