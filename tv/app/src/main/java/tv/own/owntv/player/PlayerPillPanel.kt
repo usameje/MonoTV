@@ -1,7 +1,6 @@
 package tv.own.owntv.player
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +28,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -104,7 +104,6 @@ internal fun PlayerPillPanel(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .background(shelfBottomScrimBrush(palette))
                     .padding(start = spacing.tvSafeHorizontal, end = spacing.tvSafeHorizontal, top = 24.dp, bottom = spacing.tvSafeVertical),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -117,7 +116,18 @@ internal fun PlayerPillPanel(
                 }
                 Row(
                     // The open list stands outside the row, so focus must be able to leave the row for it.
-                    modifier = Modifier.fillMaxWidth().then(if (open == null) Modifier.trapAllFocusExit() else Modifier).focusGroup(),
+                    modifier = Modifier
+                        .zIndex(-1f)
+                        .fillMaxWidth()
+                        .playerBottomScrim(
+                            palette = palette,
+                            solidFrom = 0.dp,
+                            fade = 100.dp,
+                            bleedX = spacing.tvSafeHorizontal,
+                            bleedBottom = spacing.tvSafeVertical,
+                        )
+                        .then(if (open == null) Modifier.trapAllFocusExit() else Modifier)
+                        .focusGroup(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

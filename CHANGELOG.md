@@ -20,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Names on TV are typed with the app's own keyboard.** The keys for space, delete and clear show only an icon.
 - **App updates on TV** download in the background without interrupting what you watch. When one is ready, a window says what is new and what happens next, then Android's own install screen opens; its Open button brings you back.
 
+### Fixed
+- **The player's tabs and labels on TV are readable over a bright picture:** the bottom of the picture is darker behind the controls, the live tabs and the episodes.
+
 ## [0.3.2] - 2026-12-28
 
 ### Added

@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.StateFlow
@@ -138,16 +137,21 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
         targetValue = if (model.scrubbingVod) 0f else 1f,
         animationSpec = tween(150),
     )
-
-    HudBottomScrim(
-        subtle = model.scrubbingVod,
-        height = if (model.isLive) 316.dp else 230.dp,
-        isLiveFull = model.isLive,
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (model.scrubbingVod) 0.78f else 1f,
+        animationSpec = tween(150),
     )
+
     Column(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
+            .playerBottomScrim(
+                palette = PlayerHudTheme.palette,
+                solidFrom = if (model.isLive) 40.dp else 0.dp,
+                fade = if (model.isLive) 120.dp else 80.dp,
+                strength = { scrimAlpha },
+            )
             .padding(
                 start = spacing.tvSafeHorizontal,
                 end = spacing.tvSafeHorizontal,
@@ -228,11 +232,15 @@ internal fun BoxScope.HudLiveZapBottomPeekLayer(
     val logoUrl = zapInfo?.logoUrl ?: meta.logoUrl
     val spacing = MonoThemeTokens.spacing
 
-    HudBottomScrim(height = 220.dp)
     Column(
         modifier = Modifier
             .align(Alignment.BottomStart)
             .fillMaxWidth()
+            .playerBottomScrim(
+                palette = PlayerHudTheme.palette,
+                solidFrom = 60.dp,
+                fade = 120.dp,
+            )
             .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.tvSafeVertical),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -289,28 +297,6 @@ private fun BoxScope.HudTopScrim(compact: Boolean = false) {
             .fillMaxWidth()
             .height(if (compact) 136.dp else 216.dp)
             .background(topHudScrimBrush(palette)),
-    )
-}
-
-@Composable
-private fun BoxScope.HudBottomScrim(
-    subtle: Boolean = false,
-    height: Dp = 230.dp,
-    isLiveFull: Boolean = false,
-) {
-    val palette = PlayerHudTheme.palette
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (subtle) 0.78f else 1f,
-        animationSpec = tween(150),
-    )
-    val brush = if (isLiveFull) liveBottomHudScrimBrush(palette) else bottomHudScrimBrush(palette)
-    Box(
-        Modifier
-            .align(Alignment.BottomStart)
-            .fillMaxWidth()
-            .height(height)
-            .graphicsLayer { alpha = scrimAlpha }
-            .background(brush),
     )
 }
 

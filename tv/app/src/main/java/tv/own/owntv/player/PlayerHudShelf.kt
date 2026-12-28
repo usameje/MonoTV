@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -257,8 +258,7 @@ private fun VodEpisodesExpandedShelf(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(shelfBottomScrimBrush(palette))
-            .padding(top = 44.dp, bottom = spacing.tvSafeVertical)
+            .padding(top = 44.dp)
             .focusGroup(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -280,53 +280,62 @@ private fun VodEpisodesExpandedShelf(
             )
         }
 
-        Row(
-            modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        Column(
+            modifier = Modifier
+                .zIndex(-1f)
+                .fillMaxWidth()
+                .playerBottomScrim(palette, solidFrom = 0.dp, fade = 100.dp)
+                .padding(bottom = spacing.tvSafeVertical),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            MonoText(
-                text = stringResource(R.string.content_episodes),
-                style = MonoThemeTokens.typography.title,
-                color = palette.ink,
-                maxLines = 1,
-            )
-            if (hasSeasonSwitcher) {
-                SeasonSwitcherPill(
-                    season = selectedSeason,
-                    expanded = seasonPopoverOpen,
-                    onClick = { seasonPopoverOpen = !seasonPopoverOpen },
-                    onUpClose = onClose,
-                    onDownToRow = { focusLastCard() },
-                    modifier = Modifier.focusRequester(seasonPillFocus),
+            Row(
+                modifier = Modifier.padding(horizontal = spacing.tvSafeHorizontal),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                MonoText(
+                    text = stringResource(R.string.content_episodes),
+                    style = MonoThemeTokens.typography.title,
+                    color = palette.ink,
+                    maxLines = 1,
                 )
+                if (hasSeasonSwitcher) {
+                    SeasonSwitcherPill(
+                        season = selectedSeason,
+                        expanded = seasonPopoverOpen,
+                        onClick = { seasonPopoverOpen = !seasonPopoverOpen },
+                        onUpClose = onClose,
+                        onDownToRow = { focusLastCard() },
+                        modifier = Modifier.focusRequester(seasonPillFocus),
+                    )
+                }
             }
-        }
 
-        LazyRow(
-            state = listState,
-            contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal),
-            horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
-            verticalAlignment = Alignment.Top,
-            modifier = Modifier.onPreviewKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionUp && !seasonPopoverOpen) {
-                    if (hasSeasonSwitcher) {
-                        runCatching { seasonPillFocus.requestFocus() }
-                    } else {
-                        onClose()
-                    }
-                    true
-                } else false
-            },
-        ) {
-            itemsIndexed(visibleEpisodes, key = { _, ep -> ep.id }) { idx, ep ->
-                EpisodeShelfCard(
-                    item = ep,
-                    onClick = { onPickEpisode(ep.id); onClose() },
-                    modifier = Modifier
-                        .onFocusChanged { if (it.isFocused) focusedCardIdx = idx }
-                        .then(if (idx == focusedCardIdx) Modifier.focusRequester(initialFocus) else Modifier),
-                )
+            LazyRow(
+                state = listState,
+                contentPadding = PaddingValues(horizontal = spacing.tvSafeHorizontal),
+                horizontalArrangement = Arrangement.spacedBy(CARD_GAP),
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.onPreviewKeyEvent { e ->
+                    if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionUp && !seasonPopoverOpen) {
+                        if (hasSeasonSwitcher) {
+                            runCatching { seasonPillFocus.requestFocus() }
+                        } else {
+                            onClose()
+                        }
+                        true
+                    } else false
+                },
+            ) {
+                itemsIndexed(visibleEpisodes, key = { _, ep -> ep.id }) { idx, ep ->
+                    EpisodeShelfCard(
+                        item = ep,
+                        onClick = { onPickEpisode(ep.id); onClose() },
+                        modifier = Modifier
+                            .onFocusChanged { if (it.isFocused) focusedCardIdx = idx }
+                            .then(if (idx == focusedCardIdx) Modifier.focusRequester(initialFocus) else Modifier),
+                    )
+                }
             }
         }
     }
