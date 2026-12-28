@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.LayoutDirection
@@ -58,6 +59,22 @@ class LibraryInfoHeightTest {
     @Test fun `with everything known`() = check(full)
     @Test fun `without a rating`() = check(full.copy(rating = null))
     @Test fun `without genres`() = check(full.copy(details = listOf("موسمان"), genresIndex = null))
+
+    /** Rating, age, year, length from the start edge, and one dot: between the year and the length. */
+    private fun badgesLead(direction: LayoutDirection) {
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                MonoTheme(MonoFormFactor.TV) { LibraryInfo(full, 0, Modifier.width(400.dp), genresApart = true) }
+            }
+        }
+        val places = listOf(hasTestTag("facts_rating"), hasText("18", substring = true), hasTestTag("fact_0"), hasTestTag("fact_1"))
+            .map { rule.onNode(it and hasAnyAncestor(hasTestTag("facts_line")), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x }
+        assertEquals(if (direction == LayoutDirection.Rtl) places.sortedDescending() else places.sorted(), places)
+        rule.onAllNodes(hasText("·", substring = true), useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test fun `the badges lead the facts together`() = badgesLead(LayoutDirection.Ltr)
+    @Test fun `the badges lead the facts together in Arabic`() = badgesLead(LayoutDirection.Rtl)
 
     /** The year and the length stand whole in the narrowest place under the keyboard, beside the rating's longest name and the age. */
     private fun facts(year: String, length: String, genres: String) {

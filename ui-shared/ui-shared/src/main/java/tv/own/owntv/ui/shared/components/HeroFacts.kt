@@ -31,8 +31,11 @@ import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** Where a hero's rating badge sits: on its own line above the facts (the hubs), or first in the facts line (Details). */
-enum class HeroRatingPlacement { OwnLine, FirstInFacts }
+/**
+ * Where a hero's rating badge sits: on its own line above the facts (the hubs), first in the facts line (Details),
+ * or first with the age badge right beside it (Library, Search).
+ */
+enum class HeroRatingPlacement { OwnLine, FirstInFacts, BesideAge }
 
 /** One item of a hero's facts line, in reading order. */
 sealed interface HeroFactsItem {
@@ -50,7 +53,8 @@ sealed interface HeroFactsItem {
  * (`rating · year · runtime · genres`) and only the fact at [shrinkIndex] (the genres) may be shortened, so
  * runtime and year always show in full; with no such fact nothing shrinks. With [HeroRatingPlacement.OwnLine]
  * the rating is not part of the line; the fact at [shrinkIndex] shrinks, or without one the last fact when
- * nothing follows it. An [ageRating] code without an age ([ageTierOf]) leaves no item, so no dot either.
+ * nothing follows it. [HeroRatingPlacement.BesideAge] is as FirstInFacts, with the age badge after the rating
+ * instead of at the end. An [ageRating] code without an age ([ageTierOf]) leaves no item, so no dot either.
  * [badges] (the card-focus headers) follow the age badge, in their own order.
  */
 fun heroFactsLine(
@@ -66,10 +70,29 @@ fun heroFactsLine(
     val lastShrinks = placement == HeroRatingPlacement.OwnLine && age == null && badges.isEmpty()
     val flexible = shrinkIndex?.takeIf { it in shown.indices } ?: if (lastShrinks) shown.lastIndex else -1
     return buildList {
-        if (hasRating && placement == HeroRatingPlacement.FirstInFacts) add(HeroFactsItem.Rating)
+        val besideAge = placement == HeroRatingPlacement.BesideAge
+        if (hasRating && placement != HeroRatingPlacement.OwnLine) add(HeroFactsItem.Rating)
+        if (besideAge) age?.let { add(HeroFactsItem.Age(it)) }
         shown.forEachIndexed { i, text -> add(HeroFactsItem.Fact(text, i, flexible = i == flexible)) }
-        age?.let { add(HeroFactsItem.Age(it)) }
+        if (!besideAge) age?.let { add(HeroFactsItem.Age(it)) }
         badges.forEach { add(HeroFactsItem.Badge(it, droppable = !it.staysInFacts())) }
+    }
+}
+
+/** What stands between two neighbours of the facts line. */
+internal enum class FactsJoint { Dot, Gap, BadgeGap }
+
+/**
+ * Badges side by side are one group, a small gap apart. A dot leads everything else, except that with
+ * [HeroRatingPlacement.BesideAge] the first fact follows the leading badges after a plain gap.
+ */
+internal fun factsJoint(before: HeroFactsItem, item: HeroFactsItem, placement: HeroRatingPlacement): FactsJoint {
+    val besideAge = placement == HeroRatingPlacement.BesideAge
+    val afterBadge = before is HeroFactsItem.Badge || before is HeroFactsItem.Age || (besideAge && before is HeroFactsItem.Rating)
+    return when {
+        afterBadge && (item is HeroFactsItem.Badge || item is HeroFactsItem.Age) -> FactsJoint.BadgeGap
+        afterBadge && besideAge -> FactsJoint.Gap
+        else -> FactsJoint.Dot
     }
 }
 
@@ -80,8 +103,8 @@ fun heroFactsLine(
  * [facts] (year, runtime or seasons, genres; only what is known) separated by dots, and the [ageRating] as a
  * small filled box. With [HeroRatingPlacement.FirstInFacts] (the Details hero) the rating badge is the first
  * item of that one line, and only the fact at [shrinkIndex] is shortened when the line is too long
- * ([heroFactsLine]). With [badges] (the card-focus headers) the tech badges end the facts line, after the age
- * badge: a line that is too long shortens the genres first, then drops CC, audio and HDR from the end; runtime,
+ * ([heroFactsLine]); [HeroRatingPlacement.BesideAge] (Library, Search) puts the age badge right after it.
+ * With [badges] (the card-focus headers) the tech badges end the facts line, after the age badge: a line that is too long shortens the genres first, then drops CC, audio and HDR from the end; runtime,
  * year, age, CAM and quality always show ([fitFacts]). The facts line keeps its height whatever it shows, so
  * heroes do not jump while loading or when a badge arrives late.
  */
@@ -117,15 +140,14 @@ fun HeroFacts(
         }
         HeroFactsRow(ratingLineHeight(), Modifier.testTag("facts_line")) {
             items.forEachIndexed { position, item ->
-                val afterBadge = item is HeroFactsItem.Badge && items.getOrNull(position - 1).let { it is HeroFactsItem.Badge || it is HeroFactsItem.Age }
+                val joint = items.getOrNull(position - 1)?.let { factsJoint(it, item, ratingPlacement) }
                 val slot = FactsSlot(
                     item = position,
                     flexible = item is HeroFactsItem.Fact && item.flexible,
                     droppable = item is HeroFactsItem.Badge && item.droppable,
-                    gap = if (position == 0) 0.dp else if (afterBadge) spacing.xs else spacing.sm,
+                    gap = if (joint == null) 0.dp else if (joint == FactsJoint.BadgeGap) spacing.xs else spacing.sm,
                 )
-                // The age and the badges are one group, a gap apart: a dot leads only the first of them.
-                if (position > 0 && !afterBadge) {
+                if (joint == FactsJoint.Dot) {
                     val dot = FactsSlot(position, droppable = slot.droppable, gap = spacing.sm)
                     MonoText("·", Modifier.factsSlot(dot), style = style, color = ink, maxLines = 1)
                 }

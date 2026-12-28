@@ -66,8 +66,8 @@ internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modif
 }
 
 /**
- * The short text about a focused card: the title, one line of facts with the rating in it, and [overviewLines] of the
- * description. In a narrow place the title may take more [titleLines], and the genres stand under the facts ([genresApart]).
+ * The short text about a focused card: the title, one line of facts led by the rating and age badges, and
+ * [overviewLines] of the description. In a narrow place the title may take more [titleLines], and the genres stand under the facts ([genresApart]).
  */
 @Composable
 internal fun LibraryInfo(
@@ -89,8 +89,8 @@ internal fun LibraryInfo(
             ratingSource = content.ratingSource,
             facts = facts,
             ageRating = content.ageRating?.takeIf { it.isNotBlank() },
-            ratingPlacement = HeroRatingPlacement.FirstInFacts,
-            // Without genres in the line its last fact gives way, so that the age is always whole.
+            ratingPlacement = HeroRatingPlacement.BesideAge,
+            // Without genres in the line its last fact gives way, so that everything before it is whole.
             shrinkIndex = content.genresIndex?.takeIf { genres == null } ?: facts.lastIndex,
         )
         if (genres != null) {
