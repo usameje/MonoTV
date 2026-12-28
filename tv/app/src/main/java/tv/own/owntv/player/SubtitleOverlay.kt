@@ -39,8 +39,6 @@ import tv.own.owntv.ui.theme.asComposeFamily
 internal fun SubtitleOverlayText(
     line: String,
     modifier: Modifier = Modifier,
-    /** Shrinks text and insets so the same overlay fits the docked mini-player; 1f = full screen. */
-    sizeScale: Float = 1f,
 ) {
     val settings = koinInject<SettingsRepository>()
     // Subtitle appearance — every option left on its own "Default" (and everything, while the
@@ -48,7 +46,7 @@ internal fun SubtitleOverlayText(
     // 45%-black box, centred 56dp above the bottom edge.
     val styleOn by settings.subtitleStyleEnabled.collectAsStateWithLifecycle(initialValue = false)
     // This overlay draws mpv's own subtitle line (polled from the direct render path), so it takes the
-    // mpv size — including in the mini player, where sizeScale then shrinks it to the window.
+    // mpv size.
     val scale by settings.subtitleScaleMpv.collectAsStateWithLifecycle(initialValue = SubtitleStyle.SCALE_DEFAULT)
     val font by settings.subtitleFont.collectAsStateWithLifecycle(initialValue = null)
     val colorHex by settings.subtitleColor.collectAsStateWithLifecycle(initialValue = SubtitleStyle.COLOR_DEFAULT)
@@ -69,18 +67,18 @@ internal fun SubtitleOverlayText(
     val alignment = anchor.alignment()
     val textAlign = anchor.textAlign()
     val tallLines = styleOn && font?.needsTallLines == true
-    val fontSizeSp = 24f * textScale * sizeScale * uiFontCompensation
-    val lineHeightSp = if (tallLines) fontSizeSp * 1.5f else 30f * textScale * sizeScale * uiFontCompensation
-    val baseVerticalPad = 6.dp * sizeScale
+    val fontSizeSp = 24f * textScale * uiFontCompensation
+    val lineHeightSp = if (tallLines) fontSizeSp * 1.5f else 30f * textScale * uiFontCompensation
+    val baseVerticalPad = 6.dp
     val extraVerticalPad = if (boxColor.alpha > 0f && textScale > 1f) baseVerticalPad * (textScale - 1f) else 0.dp
     val innerVerticalPad = baseVerticalPad + extraVerticalPad
-    val baseOuterVerticalPad = (if (anchor.isTop) 40.dp else 56.dp) * sizeScale
+    val baseOuterVerticalPad = (if (anchor.isTop) 40.dp else 56.dp)
     val outerVerticalPad = (baseOuterVerticalPad - extraVerticalPad).coerceAtLeast(0.dp)
     Box(
         modifier = modifier
             .fillMaxSize()
             .padding(
-                horizontal = 40.dp * sizeScale,
+                horizontal = 40.dp,
                 vertical = outerVerticalPad,
             ),
         contentAlignment = alignment,
@@ -103,9 +101,9 @@ internal fun SubtitleOverlayText(
                 textDirection = if (isRtlSubtitle(line)) TextDirection.Rtl else TextDirection.Ltr,
             ),
             modifier = Modifier
-                .widthIn(max = 1100.dp * sizeScale)
+                .widthIn(max = 1100.dp)
                 .background(boxColor, RoundedCornerShape(8.dp))
-                .padding(horizontal = 16.dp * sizeScale, vertical = innerVerticalPad),
+                .padding(horizontal = 16.dp, vertical = innerVerticalPad),
         )
     }
 }

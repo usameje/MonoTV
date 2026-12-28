@@ -50,7 +50,6 @@ internal data class SettingsGroupCountInputs(
     val tunnelingSupported: Boolean,
     val livePreview: Boolean,
     val timeshift: Boolean,
-    val multiview: Boolean,
     val pipSupported: Boolean,
 )
 
@@ -72,7 +71,6 @@ internal fun computeVideoSectionCounts(
     tunnelingSupported: Boolean,
     livePreview: Boolean,
     timeshift: Boolean,
-    multiview: Boolean,
     pipSupported: Boolean,
 ): List<Int> = listOf(
     5 + (if (hasPlaylists) 2 else 0),
@@ -82,7 +80,7 @@ internal fun computeVideoSectionCounts(
     4 + (if (livePreview) 2 else 0) + (if (timeshift) 2 else 0),
     3 + (if (hasPlaylists) 3 else 0),
     2,
-    2 + (if (multiview) 1 else 0) + (if (pipSupported) 1 else 0),
+    if (pipSupported) 1 else 0,
     10,
     3,
     1,
@@ -100,7 +98,6 @@ internal fun computeSettingsGroupCounts(inputs: SettingsGroupCountInputs): Map<S
         tunnelingSupported = inputs.tunnelingSupported,
         livePreview = inputs.livePreview,
         timeshift = inputs.timeshift,
-        multiview = inputs.multiview,
         pipSupported = inputs.pipSupported,
     )
     val diagnostics = computeVideoGroupCount(VideoGroup.DIAGNOSTICS, videoCounts)
@@ -137,7 +134,6 @@ internal fun rememberSettingsGroupCounts(
     val pinLock by pinVm.lock.collectAsStateWithLifecycle()
     val livePreview by settingsVm.livePreviewEnabled.collectAsStateWithLifecycle()
     val timeshift by settingsVm.timeshiftEnabled.collectAsStateWithLifecycle()
-    val multiview by settingsVm.multiviewEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
     return computeSettingsGroupCounts(
         SettingsGroupCountInputs(
@@ -150,7 +146,6 @@ internal fun rememberSettingsGroupCounts(
             tunnelingSupported = settingsVm.tunnelingSupported,
             livePreview = livePreview,
             timeshift = timeshift,
-            multiview = multiview,
             pipSupported = PictureInPicture.supported(),
         ),
     )

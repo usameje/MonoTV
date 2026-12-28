@@ -36,14 +36,12 @@ import tv.own.owntv.ui.components.ToastKind
 
 /** The host's root key handlers and the action behind a remote shortcut. */
 internal class ShellKeys(
-    val onPreviewKey: (KeyEvent) -> Boolean,
     val onKey: (KeyEvent) -> Boolean,
     val onRemoteShortcut: (RemoteShortcutAction) -> Unit,
 )
 
 /**
- * Long-press Back, the remote's shortcuts, the media keys of a docked player and the Back that bubbled
- * up unclaimed. Publishes its handlers as [ShellOverlayState.keys]; the shell's navigation is reached
+ * The remote's shortcuts and the Back that bubbled up unclaimed. Publishes its handlers as [ShellOverlayState.keys]; the shell's navigation is reached
  * through [ShellNavigationHooks].
  */
 @Composable
@@ -66,30 +64,25 @@ internal fun ShellRemoteKeys(
     val player = state.player
     val settingsRepo = koinInject<SettingsRepository>()
     val resumeSettings = settingsRepo
-    val liveCanZap by liveVm.canZap.collectAsStateWithLifecycle()
     val liveOnExo by liveVm.liveOnExo.collectAsStateWithLifecycle()
     val timeshifted by remember(liveVm) {
         liveVm.timeshiftOffsetSec.map { it != null }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(false)
-    val playerRemoteOptions by settingsRepo.playerRemoteOptions.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.settings.PlayerRemoteOptions())
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val liveFavoriteIds by liveVm.favoriteIds.collectAsStateWithLifecycle()
     val playingMovie by movieVm.playingMovie.collectAsStateWithLifecycle()
     val movieFavoriteIds by movieVm.favoriteIds.collectAsStateWithLifecycle()
     val playingSeries by seriesVm.playingSeries.collectAsStateWithLifecycle()
     val seriesFavoriteIds by seriesVm.favoriteIds.collectAsStateWithLifecycle()
-    val dockPlayer = state.playback.dockPlayer
     val expandPlayer = state.playback.expandPlayer
-    val toAudioMode = state.playback.toAudioMode
-    // Whichever engine is on the speaker right now — what the media keys act on while the window is docked.
-    val dockedEngine = if (liveOnExo) liveVm.previewEngine else player
-    // Long-press Back toggles: into the window, and back out to the control you came from.
-    val toggleNowPlayingFocus = {
-        if (state.miniHasFocus) runCatching { state.shellContentFocus.requestFocus() } else state.enterNowPlaying()
-        Unit
-    }
+    // Whichever engine is on the speaker right now.
+    val activeEngine = if (liveOnExo) liveVm.previewEngine else player
     val openShortcutSection: (MainSection) -> Unit = { section ->
-        if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
+        if (playerMode == PlayerMode.FULLSCREEN) {
+            state.playback.exitPlayer()
+            // The item just played is not on the screen being opened, so nothing there waits for it.
+            if (section != selectedSection) state.restoreFocus = false
+        }
         state.hooks?.onShortcutSection?.invoke(section)
         onSelectSection(section)
         // A shortcut may be fired by a control inside the destination being replaced (most notably
@@ -172,23 +165,24 @@ internal fun ShellRemoteKeys(
             RemoteShortcutAction.OPEN_SEARCH -> openShortcutSection(MainSection.SEARCH)
             RemoteShortcutAction.OPEN_SETTINGS -> openShortcutSection(MainSection.SETTINGS)
             RemoteShortcutAction.OPEN_PROFILE_SWITCHER -> {
-                if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
+                if (playerMode == PlayerMode.FULLSCREEN) state.playback.exitPlayer()
                 onSwitchProfile()
             }
             RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> {
-                if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
+                if (playerMode == PlayerMode.FULLSCREEN) state.playback.exitPlayer()
                 if (playlists.size > 1) state.openPlaylistPicker()
             }
             RemoteShortcutAction.CONTINUE_LAST_WATCHED -> state.playback.continueLastWatched()
             RemoteShortcutAction.FOCUS_NOW_PLAYING -> state.enterNowPlaying()
-            RemoteShortcutAction.EXPAND_NOW_PLAYING -> if (playerMode == PlayerMode.MINI || playerMode == PlayerMode.AUDIO) expandPlayer()
-            RemoteShortcutAction.ENTER_MINI_PLAYER -> if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
-            RemoteShortcutAction.ENTER_AUDIO_MODE -> if (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI) toAudioMode()
-            RemoteShortcutAction.PLAY_PAUSE -> if (playerMode != PlayerMode.NONE) dockedEngine.togglePlayPause()
+            RemoteShortcutAction.EXPAND_NOW_PLAYING -> if (playerMode == PlayerMode.AUDIO) expandPlayer()
+            RemoteShortcutAction.PLAY_PAUSE -> if (playerMode != PlayerMode.NONE) activeEngine.togglePlayPause()
             RemoteShortcutAction.RETURN_TO_LIVE -> if (playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV && timeshifted) liveVm.goToLive()
             RemoteShortcutAction.PREVIOUS_CHANNEL -> if (playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV) liveVm.previousChannel()
             RemoteShortcutAction.TOGGLE_FAVORITE -> favoriteByShortcut()
             RemoteShortcutAction.RECORD_OR_DOWNLOAD -> recordOrDownloadByShortcut()
+            // The television has neither; the phone does.
+            RemoteShortcutAction.ENTER_MINI_PLAYER,
+            RemoteShortcutAction.ENTER_AUDIO_MODE,
             RemoteShortcutAction.PAGE_TOWARD_FIRST,
             RemoteShortcutAction.PAGE_TOWARD_LAST,
             RemoteShortcutAction.JUMP_TO_FIRST,
@@ -200,53 +194,12 @@ internal fun ShellRemoteKeys(
             -> Unit
         }
     }
-    // Long-press Back (the second way in). Deliberately timed from the FIRST KeyDown rather than counted from
-    // key repeats: several TVs re-fire KeyDown while a key is held, so a repeat-counting version fires
-    // the long-press the instant Back is touched. Short Back is never consumed, so every existing Back
-    // handler — HUD hide, search clear, dialog dismiss, direct-tune cancel — behaves exactly as before.
     val backDispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-    var backHoldJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    var backLongFired by remember { mutableStateOf(false) }
     var shortcutKeyCode by remember { mutableIntStateOf(android.view.KeyEvent.KEYCODE_UNKNOWN) }
     var shortcutLongFired by remember { mutableStateOf(false) }
     var shortcutHoldJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val longPressBackArmed = isLongPressBackArmed(playerMode, state.showExit, state.showAvatarPicker, state.showPlaylistPicker)
-    // Media keys (the third way in) act on the docked window wherever focus is — but only if nothing nearer
-    // claimed them first, which is why this is a bubbling handler: a focused browse list still gets its
-    // CH+/CH− paging, and the full-screen HUD still owns zapping.
-    val dockedZap: ((Int) -> Unit)? = when {
-        playerMode != PlayerMode.MINI -> null
-        zapSource == MainSection.LIVE_TV && liveCanZap && (liveOnExo || player.isLiveContent) -> liveVm::zap
-        else -> null
-    }
 
-    // Applied by the host's root Box, so they cover its overlays as well as the shell.
-    val onRootPreviewKey: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = preview@{ e ->
-        // Nothing is taken before the shell has registered.
-        if (state.hooks == null) return@preview false
-        if (e.key != Key.Back) return@preview false
-        when (e.type) {
-            KeyEventType.KeyDown -> {
-                if (longPressBackArmed && backHoldJob == null) {
-                    backLongFired = false
-                    backHoldJob = scope.launch {
-                        kotlinx.coroutines.delay(600)
-                        backLongFired = true
-                        toggleNowPlayingFocus()
-                    }
-                }
-                false
-            }
-            KeyEventType.KeyUp -> {
-                backHoldJob?.cancel()
-                backHoldJob = null
-                val fired = backLongFired
-                backLongFired = false
-                fired // consume ONLY when the long-press already acted, so Back isn't run twice
-            }
-            else -> false
-        }
-    }
+    // Applied by the host's root Box, so it covers its overlays as well as the shell.
     val onRootKey: (androidx.compose.ui.input.key.KeyEvent) -> Boolean = key@{ e ->
         if (!state.isShellRegistered) return@key false
         val shortcutKey = e.nativeKeyEvent.keyCode
@@ -304,23 +257,12 @@ internal fun ShellRemoteKeys(
             if (e.type == KeyEventType.KeyUp && !e.nativeKeyEvent.isCanceled) backDispatcher?.onBackPressed()
             return@key backDispatcher != null
         }
-        if (e.type != KeyEventType.KeyDown || playerMode != PlayerMode.MINI) return@key false
-        when (e.key) {
-            Key.MediaPlayPause -> { dockedEngine.togglePlayPause(); true }
-            // PLAY and PAUSE say which one: a toggle turned a PLAY sent while already playing (a
-            // remote, or the system after the television comes back) into a pause.
-            Key.MediaPlay -> { if (!dockedEngine.isPlaying.value) dockedEngine.togglePlayPause(); true }
-            Key.MediaPause -> { if (dockedEngine.isPlaying.value) dockedEngine.togglePlayPause(); true }
-            Key.ChannelUp -> dockedZap?.let { it(tv.own.owntv.player.zapDirection(up = true, playerRemoteOptions)); true } ?: false
-            Key.ChannelDown -> dockedZap?.let { it(tv.own.owntv.player.zapDirection(up = false, playerRemoteOptions)); true } ?: false
-            else -> false
-        }
+        false
     }
 
-    val latest by rememberUpdatedState(ShellKeys(onRootPreviewKey, onRootKey, dispatchRemoteShortcut))
+    val latest by rememberUpdatedState(ShellKeys(onRootKey, dispatchRemoteShortcut))
     state.keys = remember {
         ShellKeys(
-            onPreviewKey = { latest.onPreviewKey(it) },
             onKey = { latest.onKey(it) },
             onRemoteShortcut = { latest.onRemoteShortcut(it) },
         )

@@ -31,9 +31,6 @@ internal data class MorePanelArgs(
     val otherChannelsCount: Int,
     val onToggleBackend: (() -> Unit)?,
     val onOpenDialog: (HudDialog) -> Unit,
-    val onPip: (() -> Unit)?,
-    val onAudioMode: (() -> Unit)?,
-    val onMultiview: (() -> Unit)?,
     val onRecordThis: (() -> Unit)?,
     val onToggleFavorite: (() -> Unit)?,
     val onPreviousChannel: (() -> Unit)?,
@@ -126,20 +123,6 @@ private fun MorePlaybackModesSection(args: MorePanelArgs, sleepLeftMs: Long?) {
         opens = true,
         onClick = { args.onOpenDialog(HudDialog.SLEEP_TIMER) },
     )
-    if (args.onAudioMode != null) {
-        MonoSidePanelItem(
-            text = stringResource(R.string.player_tool_audio_only),
-            icon = OwnTVIcon.HEADPHONES,
-            onClick = { args.onDismiss(); args.onAudioMode.invoke() },
-        )
-    }
-    if (args.onPip != null) {
-        MonoSidePanelItem(
-            text = stringResource(R.string.player_tool_mini),
-            icon = OwnTVIcon.PIP,
-            onClick = { args.onDismiss(); args.onPip.invoke() },
-        )
-    }
     if (args.hasSources) {
         MonoSidePanelItem(
             text = stringResource(R.string.player_tool_sources),
@@ -160,13 +143,6 @@ private fun MorePlaybackModesSection(args: MorePanelArgs, sleepLeftMs: Long?) {
             text = stringResource(R.string.sports_other_channels_count, args.otherChannelsCount).westernDigits(),
             icon = OwnTVIcon.LIST,
             onClick = { args.onDismiss(); args.onOtherChannels.invoke() },
-        )
-    }
-    if (args.onMultiview != null) {
-        MonoSidePanelItem(
-            text = stringResource(R.string.multiview_button),
-            icon = OwnTVIcon.MULTIVIEW,
-            onClick = { args.onDismiss(); args.onMultiview.invoke() },
         )
     }
     if (args.onRecordThis != null) {

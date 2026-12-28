@@ -473,7 +473,6 @@ class PlayerHudChromeTest {
                                 archiveLabel = false,
                                 onRecordThis = {},
                                 recordingThis = false,
-                                onMultiview = null,
                                 onMore = {},
                                 onOpenShelf = {},
                             )

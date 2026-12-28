@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -143,7 +142,6 @@ internal fun ShellOverlayHost(
     ) {
         Box(
             modifier = Modifier.fillMaxSize()
-                .onPreviewKeyEvent { e -> state.keys.onPreviewKey(e) }
                 .onKeyEvent { e -> state.keys.onKey(e) },
         ) {
             // Before the shell, which calls into it from its first composition.
@@ -156,10 +154,8 @@ internal fun ShellOverlayHost(
             ShellStartupEffects(state, activeProfileId, pendingDeepLink, onDeepLinkConsumed, onSelectSection, onStartupSettled)
 
             // Over the shell, in this order: what follows later draws on top.
-            ShellMultiview(state, directTuneEnabled)
             ShellAudioHud(state)
-            // The player surface and its overlays. No video surface in Audio Mode, and none while
-            // Multiview is up: the player's stream was stopped when the grid opened.
+            // The player surface and its overlays. No video surface while music plays.
             ShellPlayerOverlay(state, activeProfileId, onSelectSection)
 
             // The Settings PIN before a long-press change, when the Settings lock asks for it.

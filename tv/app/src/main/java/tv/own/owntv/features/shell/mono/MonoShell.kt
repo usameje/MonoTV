@@ -302,7 +302,7 @@ internal fun MonoShell(
                 false
             },
     ) {
-        // Hidden while the player is fullscreen; it stays behind the docked mini-player.
+        // Hidden while the player is fullscreen.
         if (shouldShowBrowseContent(playerMode)) {
             // Above everything, so it is what Android finds first when the focused item disappears. It
             // shows nothing and passes Up to the bar; the other keys only ask the screen to take focus.
@@ -335,8 +335,7 @@ internal fun MonoShell(
                     .fillMaxSize()
                     .background(MonoThemeTokens.colors.background)
                     .onFocusChanged { focus.browse = it.hasFocus }
-                    // One group with a restorer: coming back from the mini player lands on the control left.
-                    .focusRequester(host.shellContentFocus)
+                    // One group with a restorer: coming back lands on the control left.
                     .focusRestorer()
                     .focusGroup(),
             ) {
@@ -369,7 +368,7 @@ internal fun MonoShell(
                             enterScreen()
                         },
                         onDown = { fromIcon ->
-                            if (fromIcon && (playerMode == PlayerMode.AUDIO || playerMode == PlayerMode.MINI)) {
+                            if (fromIcon && playerMode == PlayerMode.AUDIO) {
                                 focus.held = false
                                 host.enterNowPlaying()
                             } else if (!fromIcon && monoTabOf(shellVm.selectedSection.value) == MonoTab.LIBRARY) {

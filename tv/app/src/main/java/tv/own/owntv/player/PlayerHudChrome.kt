@@ -93,7 +93,6 @@ internal data class HudControlsModel(
     val onGoToLive: (() -> Unit)?,
     val onScrubLive: ((Int) -> Unit)?,
     val onRecordThis: (() -> Unit)?,
-    val onMultiview: (() -> Unit)?,
     val onOpenDialog: (HudDialog) -> Unit,
     val onOpenShelf: (() -> Unit)?,
     val scrubbingVod: Boolean = false,
@@ -354,7 +353,6 @@ private fun HudActionRowBlock(model: HudControlsModel) {
             archiveLabel = model.catchupOpensArchive,
             onRecordThis = model.onRecordThis,
             recordingThis = model.recordingThis,
-            onMultiview = model.onMultiview,
             onMore = { model.onOpenDialog(HudDialog.MORE) },
             onOpenShelf = model.onOpenShelf,
         )

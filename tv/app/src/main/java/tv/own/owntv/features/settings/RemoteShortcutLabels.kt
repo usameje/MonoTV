@@ -8,6 +8,10 @@ import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedInteger
 
+/** What a remote button can be given here. The television has no mini player and no audio only; the phone does. */
+internal val TvRemoteActions: List<RemoteShortcutAction> = RemoteShortcutAction.entries
+    .filterNot { it == RemoteShortcutAction.ENTER_MINI_PLAYER || it == RemoteShortcutAction.ENTER_AUDIO_MODE }
+
 @Composable
 internal fun remoteButtonLabel(keyCode: Int): String = when {
     keyCode in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 ->

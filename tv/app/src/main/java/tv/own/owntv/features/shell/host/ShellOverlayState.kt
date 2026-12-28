@@ -8,9 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
-import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.features.multiview.MultiviewState
 import tv.own.owntv.player.MediaKind
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.ui.components.InAppToastState
@@ -44,16 +42,13 @@ internal interface ShellHostScope {
     /** Audio Mode's now-playing bar for the shell's top cluster, or null outside Audio Mode. */
     val audioBarContent: (@Composable () -> Unit)?
 
-    /** The browse UI's way back from the mini player. The shell attaches it. */
-    val shellContentFocus: FocusRequester
-
     /** The player's mode changes. */
     val playback: ShellPlayback
 
     /** One-shot: set when leaving the player so the returning browse screen re-focuses the item you played. */
     var restoreFocus: Boolean
 
-    /** OK on the rail's Now Playing item moves focus INTO the window; it navigates nowhere. */
+    /** Moves focus to the music bar; it navigates nowhere. */
     fun enterNowPlaying()
     fun openExitDialog()
     fun openAvatarPicker()
@@ -116,38 +111,22 @@ internal class ShellOverlayState(
         toast.show(message, kind = kind)
     }
 
-    var multiview by mutableStateOf<MultiviewState?>(null)
-    var multiviewPickFor by mutableStateOf<Int?>(null)
     var showChannelList by mutableStateOf(false)
     var showHistoryList by mutableStateOf(false)
     var showSubtitleSearch by mutableStateOf(false)
     var showLocalSubPicker by mutableStateOf(false)
     var showFolderSubs by mutableStateOf(false)
     var showSubFolderPicker by mutableStateOf(false)
-    val miniEntryFocus = FocusRequester()
-    override val shellContentFocus = FocusRequester()
-    var miniHasFocus by mutableStateOf(false)
     override var restoreFocus by mutableStateOf(false)
 
     /** Set by [ShellPlaybackEffects], composed before anything that reads it. */
     override lateinit var playback: ShellPlayback
 
-    /** Set by [ShellMultiview], which holds what building a grid needs. */
-    var newGrid: ((ChannelEntity?) -> Unit)? = null
-
-    fun openMultiview(first: ChannelEntity?) {
-        newGrid?.invoke(first)
-    }
-
     /** Set by [ShellRemoteKeys], composed before anything that reads it. */
     lateinit var keys: ShellKeys
 
     override fun enterNowPlaying() {
-        when (playerMode) {
-            PlayerMode.MINI -> runCatching { miniEntryFocus.requestFocus() }
-            PlayerMode.AUDIO -> runCatching { audioEntryFocus.requestFocus() }
-            else -> Unit
-        }
+        if (playerMode == PlayerMode.AUDIO) runCatching { audioEntryFocus.requestFocus() }
     }
 
     private var hooksProvider by mutableStateOf<(() -> ShellNavigationHooks)?>(null)
@@ -208,14 +187,6 @@ internal fun resolveBackAction(
     else -> BackAction.FOCUS_CHROME
 }
 
-/** Long-press Back reaches the mini player only when no dialog of the shell's is up. */
-internal fun isLongPressBackArmed(
-    playerMode: PlayerMode,
-    showExit: Boolean,
-    showAvatarPicker: Boolean,
-    showPlaylistPicker: Boolean,
-): Boolean = playerMode == PlayerMode.MINI && !showExit && !showAvatarPicker && !showPlaylistPicker
-
 /** The playlist being watched, so core's background catalogue drain can step aside. */
 internal fun resolveWatchingSourceId(
     playerMode: PlayerMode,
@@ -238,13 +209,9 @@ internal fun resolveWatchingSourceId(
 internal fun shouldShowBrowseContent(playerMode: PlayerMode): Boolean =
     playerMode != PlayerMode.FULLSCREEN && playerMode != PlayerMode.AUDIO_HUD
 
-/** Where the mini player's (or audio bar's) expand goes. */
+/** Where the music bar's expand goes. */
 internal fun resolveExpandMode(zapSource: MainSection?, mediaKind: MediaKind): PlayerMode =
     if (zapSource == MainSection.FILES && mediaKind == MediaKind.AUDIO) PlayerMode.AUDIO_HUD else PlayerMode.FULLSCREEN
-
-/** Opening content while docked keeps it docked; the mini player just swaps streams. */
-internal fun resolveOpenFullscreenMode(current: PlayerMode): PlayerMode =
-    if (current == PlayerMode.MINI) PlayerMode.MINI else PlayerMode.FULLSCREEN
 
 /** The Back actions the host's own handler takes. */
 internal val HostBackActions = setOf(

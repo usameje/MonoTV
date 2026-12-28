@@ -391,9 +391,6 @@ class PlayerHudLiveBottomAndLtrTest {
                                     otherChannelsCount = 0,
                                     onToggleBackend = null,
                                     onOpenDialog = {},
-                                    onPip = null,
-                                    onAudioMode = null,
-                                    onMultiview = null,
                                     onRecordThis = null,
                                     onToggleFavorite = null,
                                     onPreviousChannel = null,
@@ -515,7 +512,6 @@ class PlayerHudLiveBottomAndLtrTest {
         onGoToLive = null,
         onScrubLive = null,
         onRecordThis = null,
-        onMultiview = null,
         onOpenDialog = {},
         onOpenShelf = {},
     )
@@ -548,7 +544,6 @@ class PlayerHudLiveBottomAndLtrTest {
         onGoToLive = null,
         onScrubLive = null,
         onRecordThis = null,
-        onMultiview = null,
         onOpenDialog = {},
         onOpenShelf = null,
     )

@@ -230,7 +230,7 @@ internal fun VodActionRow(
 /**
  * Circular Live TV action row directly below the slim white timeline:
  * `[Play/Pause (catch-up/timeshift only)]` · `[Go Live]` · `Subtitles (CC)` · `Audio` ·
- * `Guide / Archive` · `[Record / Multiview]` · `More ⋯`
+ * `Guide / Archive` · `[Record]` · `More ⋯`
  */
 @Composable
 internal fun LiveActionRow(
@@ -246,7 +246,6 @@ internal fun LiveActionRow(
     archiveLabel: Boolean,
     onRecordThis: (() -> Unit)?,
     recordingThis: Boolean,
-    onMultiview: (() -> Unit)?,
     onMore: () -> Unit,
     onOpenShelf: (() -> Unit)?,
 ) {
@@ -306,7 +305,15 @@ internal fun LiveActionRow(
                 onClick = onGuideOrArchive,
             )
         }
-        LiveSecondaryIconAction(onRecordThis, recordingThis, onMultiview) { focusedCaption = it }
+        if (onRecordThis != null) {
+            HudCircleIconAction(
+                icon = if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
+                caption = stringResource(if (recordingThis) R.string.recording_stop else R.string.recording_record),
+                onFocusedCaption = { focusedCaption = it },
+                activeTint = PlayerHudAccents.LivePulseRed.takeIf { recordingThis },
+                onClick = onRecordThis,
+            )
+        }
         HudCircleIconAction(
             icon = OwnTVIcon.MORE,
             caption = stringResource(R.string.common_nav_more),
@@ -315,30 +322,6 @@ internal fun LiveActionRow(
         )
         Spacer(Modifier.weight(1f))
         FocusedActionCaption(focusedCaption)
-    }
-}
-
-@Composable
-private fun LiveSecondaryIconAction(
-    onRecordThis: (() -> Unit)?,
-    recordingThis: Boolean,
-    onMultiview: (() -> Unit)?,
-    onFocusedCaption: (String) -> Unit,
-) {
-    when {
-        onRecordThis != null -> HudCircleIconAction(
-            icon = if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
-            caption = stringResource(if (recordingThis) R.string.recording_stop else R.string.recording_record),
-            onFocusedCaption = onFocusedCaption,
-            activeTint = PlayerHudAccents.LivePulseRed.takeIf { recordingThis },
-            onClick = onRecordThis,
-        )
-        onMultiview != null -> HudCircleIconAction(
-            icon = OwnTVIcon.MULTIVIEW,
-            caption = stringResource(R.string.multiview_button),
-            onFocusedCaption = onFocusedCaption,
-            onClick = onMultiview,
-        )
     }
 }
 

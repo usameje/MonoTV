@@ -57,7 +57,7 @@ private const val SECTION_STREAMING = 3
 private const val SECTION_LIVE = 4
 private const val SECTION_LIVE_TUNING = 5
 private const val SECTION_CONTROLS = 6
-private const val SECTION_MULTIVIEW = 7
+private const val SECTION_PIP = 7
 internal const val SECTION_SOUND = 8
 private const val SECTION_LANGUAGES = 9
 private const val SECTION_RESUME = 10
@@ -72,7 +72,7 @@ internal enum class VideoGroup(val titleRes: Int, val parts: List<Pair<Int, List
     PICTURE(R.string.settings_vp_cat_picture, listOf(R.string.settings_vp_cat_picture to listOf(SECTION_PICTURE), R.string.settings_vp_cat_frame_rate to listOf(SECTION_FRAME_RATE))),
     SOUND(R.string.settings_group_sound_subtitles, listOf(R.string.settings_vp_section_sound to listOf(SECTION_SOUND), R.string.settings_vp_cat_languages to listOf(SECTION_LANGUAGES))),
     LIVE(R.string.settings_live_tv, listOf(R.string.settings_live_tv to listOf(SECTION_LIVE), R.string.settings_vp_cat_live_tuning to listOf(SECTION_LIVE_TUNING))),
-    WATCHING(R.string.settings_group_watching_recording, listOf(R.string.settings_vp_cat_controls_resume to listOf(SECTION_CONTROLS, SECTION_RESUME), R.string.settings_vp_cat_multiview to listOf(SECTION_MULTIVIEW))),
+    WATCHING(R.string.settings_group_watching_recording, listOf(R.string.settings_vp_cat_controls_resume to listOf(SECTION_CONTROLS, SECTION_RESUME, SECTION_PIP))),
     DIAGNOSTICS(R.string.settings_group_app, listOf(R.string.settings_diagnostics to listOf(SECTION_DIAGNOSTICS))),
 }
 
@@ -96,13 +96,11 @@ internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
     val sources by vm.sources.collectAsStateWithLifecycle()
     val livePreview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
     val timeshift by vm.timeshiftEnabled.collectAsStateWithLifecycle()
-    val multiview by vm.multiviewEnabled.collectAsStateWithLifecycle()
     return tv.own.owntv.features.shell.components.computeVideoSectionCounts(
         hasPlaylists = sources.isNotEmpty(),
         tunnelingSupported = vm.tunnelingSupported,
         livePreview = livePreview,
         timeshift = timeshift,
-        multiview = multiview,
         pipSupported = tv.own.owntv.features.pip.PictureInPicture.supported(),
     )
 }
@@ -178,10 +176,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_tune_timeout_sources", SECTION_LIVE_TUNING, OwnTVIcon.LIVE_TV, R.string.settings_live_tune_timeout_per_playlist, R.string.settings_live_tune_timeout_per_playlist_description),
     VideoQuickRef("vp_seek_step", SECTION_CONTROLS, OwnTVIcon.FORWARD, R.string.settings_seek_step, R.string.settings_seek_step_description),
     VideoQuickRef("vp_rewind_step", SECTION_CONTROLS, OwnTVIcon.REWIND, R.string.settings_live_rewind_step, R.string.settings_live_rewind_step_description),
-    VideoQuickRef("vp_multiview", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview, R.string.settings_multiview_description),
-    VideoQuickRef("vp_multiview_tiles", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview_tiles_max, R.string.settings_multiview_description),
-    VideoQuickRef("vp_mini", SECTION_MULTIVIEW, OwnTVIcon.PIP, R.string.settings_mini_player_root, R.string.settings_mini_player_root_description),
-    VideoQuickRef("vp_pip", SECTION_MULTIVIEW, OwnTVIcon.PIP, R.string.settings_pip_on_leave, R.string.settings_pip_on_leave_description),
+    VideoQuickRef("vp_pip", SECTION_PIP, OwnTVIcon.PIP, R.string.settings_pip_on_leave, R.string.settings_pip_on_leave_description),
     VideoQuickRef("vp_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_default_volume, R.string.settings_default_volume_description),
     VideoQuickRef("vp_reset_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_reset_saved_volume, R.string.settings_reset_saved_volume_description),
     VideoQuickRef("vp_surround", SECTION_SOUND, OwnTVIcon.AUDIO, R.string.settings_surround_sound),
@@ -256,23 +251,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.tunneledPlayback.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setTunneledPlayback(!on) }
         }
-        "vp_multiview" -> {
-            val on by vm.multiviewEnabled.collectAsStateWithLifecycle()
-            toggle(onOff(on), on) { vm.setMultiviewEnabled(!on) }
-        }
         "vp_pip" -> {
             val pip = org.koin.compose.koinInject<tv.own.owntv.features.pip.PictureInPicture>()
             val on by pip.enabled.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { pip.setEnabled(!on) }
-        }
-        "vp_multiview_tiles" -> {
-            // The ceiling is picked in a dialog, so this one links back to the row rather than
-            // cycling the number in place — [dialogForQuickKey] already routes it there.
-            val tiles by vm.multiviewTiles.collectAsStateWithLifecycle()
-            link(
-                stringResource(R.string.settings_multiview_tiles_max_value, tiles),
-                tiles > tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES,
-            )
         }
         "vp_afr", "vp_afr_live" -> {
             val live = key == "vp_afr_live"
@@ -473,7 +455,6 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.detailedDiagnostics.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setDetailedDiagnostics(!on) }
         }
-        // vp_mini has no value of its own — the mini player row is a screen, nothing else.
         else -> null
     }
 }
@@ -544,8 +525,6 @@ internal fun VideoPlayerGroupRows(
     group: VideoGroup,
     /** The page's scroll, held still while a popup opens and closes over it. */
     scrollState: androidx.compose.foundation.ScrollState,
-    /** Open the Mini player popup straight away — the settings search lists that setting by name. */
-    openMiniPlayer: Boolean = false,
     /** Arriving from a Quick pin or a search result: the row to put the cursor on. */
     focusRowKey: String? = null,
     /** False when other rows come first on the page (App), so the first heading keeps its 18 px gap. */
@@ -596,9 +575,6 @@ internal fun VideoPlayerGroupRows(
     val hdr by vm.preferSdr.collectAsStateWithLifecycle()
     val autoFrameRateFilms by vm.autoFrameRateFilms.collectAsStateWithLifecycle()
     val autoFrameRateLive by vm.autoFrameRateLive.collectAsStateWithLifecycle()
-    val multiviewEnabled by vm.multiviewEnabled.collectAsStateWithLifecycle()
-    val multiviewTiles by vm.multiviewTiles.collectAsStateWithLifecycle()
-    val multiviewWarningAccepted by vm.multiviewWarningAccepted.collectAsStateWithLifecycle()
     val surroundMode by vm.surroundMode.collectAsStateWithLifecycle()
     val audioPassthrough by vm.audioPassthrough.collectAsStateWithLifecycle()
     val nightMode by vm.nightMode.collectAsStateWithLifecycle()
@@ -651,17 +627,6 @@ internal fun VideoPlayerGroupRows(
             if (runCatching { rowReturnFocus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
         }
     }
-    // Kick focus into the group; the group's onEnter (below) decides the actual target.
-    //
-    // NOT when returning from the Mini player sub-screen. Requesting focus here would win the race
-    // against the scroll-restore effect below, which then snapped the list back to the top one frame
-    // later and left the highlight on a row that had scrolled off screen. That effect already does
-    // the two steps in the right order — scroll first, then focus the pending return row — so on this
-    // one entry it is left to do the whole job.
-    LaunchedEffect(Unit) {
-        if (openMiniPlayer) dialog = Dialog.MINI_PLAYER
-    }
-
     // Dialog-close focus return: closing a picker refocuses the row that opened it. The restore
     // request crosses INTO this screen's focus group from the dialog, so the group's onEnter
     // intercepts it — it consults dialogReturn first (and clears it) instead of hijacking.
@@ -671,8 +636,6 @@ internal fun VideoPlayerGroupRows(
     // visibly jump/scroll-animate when a scrim picker opens or closes over it (same fix as the
     // Settings root list — Compose resets the scrollable's offset when a scrim dialog tears down).
     var savedScroll by remember { mutableIntStateOf(0) }
-    // The tile count the warning is being asked about, so "Use 4 anyway" knows which number it meant.
-    var pendingTiles by remember { mutableIntStateOf(tv.own.owntv.core.live.MAX_MULTIVIEW_TILES) }
     val anyDialogOpen = dialog != Dialog.NONE || lowWarning != null
     LaunchedEffect(dialog, lowWarning) {
         if (dialog != Dialog.NONE) {
@@ -1163,38 +1126,7 @@ internal fun VideoPlayerGroupRows(
             onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_REWIND_STEP },
         )
                     }
-                    SECTION_MULTIVIEW -> {
-        KeyedSettingRow(
-            quickKey = "vp_multiview",
-            icon = OwnTVIcon.LIST_GRID,
-            title = stringResource(R.string.settings_multiview),
-            desc = stringResource(R.string.settings_multiview_description),
-            value = SettingValue.Switch(multiviewEnabled),
-            onClick = { vm.setMultiviewEnabled(!multiviewEnabled) },
-        )
-        if (multiviewEnabled) {
-            KeyedSettingRow(
-                quickKey = "vp_multiview_tiles",
-                icon = OwnTVIcon.LIST_GRID,
-                title = stringResource(R.string.settings_multiview_tiles_max),
-                desc = stringResource(R.string.settings_multiview_description),
-                // "Max 4", not "4": the number is the ceiling, and the grid opens with two and grows
-                // only when the user asks. A bare number read as "every grid is this big", which is
-                // what it used to be and what made watching two channels impossible.
-                value = SettingValue.Choice(stringResource(R.string.settings_multiview_tiles_max_value, multiviewTiles)),
-                modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.MULTIVIEW_TILES)),
-                onClick = { savedScroll = scrollState.value; dialog = Dialog.MULTIVIEW_TILES },
-            )
-        }
-        KeyedSettingRow(
-            quickKey = "vp_mini",
-            icon = OwnTVIcon.PIP,
-            title = stringResource(R.string.settings_mini_player_root),
-            desc = stringResource(R.string.settings_mini_player_root_description),
-            value = SettingValue.Opens(null),
-            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.MINI_PLAYER)),
-            onClick = { savedScroll = scrollState.value; dialog = Dialog.MINI_PLAYER },
-        )
+                    SECTION_PIP -> {
         val pip = org.koin.compose.koinInject<tv.own.owntv.features.pip.PictureInPicture>()
         if (pip.supported) {
             val pipOn by pip.enabled.collectAsStateWithLifecycle()
@@ -1740,7 +1672,6 @@ internal fun VideoPlayerGroupRows(
             },
             onDismiss = { dialog = Dialog.LIVE_PREROLL_SOURCES }, // back one level, to the playlist list
         )
-        Dialog.MINI_PLAYER -> MiniPlayerSettingsDialog(onDismiss = { dialog = Dialog.NONE })
         Dialog.EXTERNAL_PLAYER -> ExternalPlayerDialog(
             live = externalLive, movies = externalMovies, series = externalSeries,
             onToggle = { section, enabled -> vm.setExternalPlayer(section, enabled) },
@@ -1859,32 +1790,6 @@ internal fun VideoPlayerGroupRows(
             onEnable = { vm.setAutoFrameRate(dialog == Dialog.AFR_LIVE_WARNING, true); dialog = Dialog.NONE },
             onDismiss = { dialog = Dialog.NONE },
         )
-        Dialog.MULTIVIEW_TILES -> run {
-            MultiviewTilesDialog(
-                current = multiviewTiles,
-                onPick = { tiles ->
-                    // Above two tiles the warning is asked once, here and nowhere else: a tile
-                    // that then fails already explains itself, so the user is not asked twice.
-                    if (tiles > tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES && !multiviewWarningAccepted) {
-                        pendingTiles = tiles
-                        dialog = Dialog.MULTIVIEW_WARNING
-                    } else {
-                        vm.setMultiviewTiles(tiles)
-                        dialog = Dialog.NONE
-                    }
-                },
-                onDismiss = { dialog = Dialog.NONE },
-            )
-        }
-        Dialog.MULTIVIEW_WARNING -> run {
-            MultiviewWarningDialog(
-                onUseAnyway = { vm.setMultiviewTiles(pendingTiles, acceptWarning = true); dialog = Dialog.NONE },
-                onKeepTwo = {
-                    vm.setMultiviewTiles(tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES)
-                    dialog = Dialog.NONE
-                },
-            )
-        }
         Dialog.NONE -> Unit
     }
 
@@ -1927,7 +1832,6 @@ private fun ConfirmResetDialog(title: String, description: String, onConfirm: ()
 private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     "vp_afr" -> Dialog.AFR_WARNING
     "vp_afr_live" -> Dialog.AFR_LIVE_WARNING
-    "vp_multiview_tiles" -> Dialog.MULTIVIEW_TILES
     "vp_live_engine" -> Dialog.LIVE_ENGINE
     "vp_live_engine_sources" -> Dialog.LIVE_ENGINE_SOURCES
     "vp_vod_engine" -> Dialog.VOD_ENGINE
@@ -1959,11 +1863,10 @@ private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     "vp_reset_audio_delay" -> Dialog.RESET_SAVED_AUDIO_DELAY
     "vp_sub_style" -> Dialog.SUB_STYLE
     "vp_sub_lang" -> Dialog.SUB_LANG
-    "vp_mini" -> Dialog.MINI_PLAYER
     else -> null
 }
 
-private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_LIVE_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY, MINI_PLAYER, MULTIVIEW_TILES, MULTIVIEW_WARNING }
+private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_LIVE_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY }
 
 /** "Auto" for 0, else seconds ("60s") — the film buffer and network timeout choices. */
 @Composable

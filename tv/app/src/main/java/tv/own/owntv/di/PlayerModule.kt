@@ -18,12 +18,9 @@ val playerModule = module {
     single { ownTVPlayer() } bind PlaybackEngine::class
     // ExoPlayer engine for the fast Live preview pane (mpv stays the full/fullscreen player).
     single { livePreviewEngine(fastStart = true) }
-    // Multiview's engines. The `single` above stays exactly what it was — the one long-lived engine
-    // behind the Live preview pane and promoted fullscreen playback. The pool builds its own, one per
-    // tile, and is the only thing that owns more than one at a time.
+    // Core's PlaybackEngines asks for the phone app's multiview pool; nothing here takes an engine from it.
     single { tv.own.owntv.player.LiveEnginePool { livePreviewEngine(fastStart = true) } }
-    // Every engine above, so Home / the screensaver / memory pressure reach all of them in one call —
-    // the Multiview pool included, which the hand-kept list in MainActivity used to miss.
+    // Every engine above, so Home / the screensaver / memory pressure reach all of them in one call.
     single {
         tv.own.owntv.player.PlaybackEngines(
             context = androidContext(),

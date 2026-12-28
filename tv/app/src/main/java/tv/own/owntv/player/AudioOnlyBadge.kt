@@ -34,40 +34,36 @@ import tv.own.owntv.ui.components.OwnTVIcon
  * path (4K drops to a slideshow). That is why this is mounted only while
  * [PlaybackEngine.audioOnlyMedia] is true: an item with no video has no scan-out to lose, so the
  * invariant holds by construction.
- *
- * [compact] drops the text for the docked mini-player, where a sentence would be unreadable anyway.
  */
 @Composable
-fun AudioOnlyBadge(modifier: Modifier = Modifier, compact: Boolean = false) {
+fun AudioOnlyBadge(modifier: Modifier = Modifier) {
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color.White.copy(alpha = 0.06f))
-                .padding(horizontal = if (compact) 14.dp else 36.dp, vertical = if (compact) 14.dp else 28.dp),
+                .padding(horizontal = 36.dp, vertical = 28.dp),
         ) {
             OwnTVIcon(
                 icon = OwnTVIcon.AUDIO,
                 tint = tv.own.owntv.ui.theme.stageAccent.accent,
-                modifier = Modifier.size(if (compact) 30.dp else 52.dp),
+                modifier = Modifier.size(52.dp),
             )
-            if (!compact) {
-                Text(
-                    text = stringResource(R.string.player_audio_only_title),
-                    style = tv.own.owntv.ui.theme.stageText(40, 600),
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = stringResource(R.string.player_audio_only_body),
-                    style = tv.own.owntv.ui.theme.stageText(25, 400),
-                    color = Color.White.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(0.9f),
-                )
-            }
+            Text(
+                text = stringResource(R.string.player_audio_only_title),
+                style = tv.own.owntv.ui.theme.stageText(40, 600),
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.player_audio_only_body),
+                style = tv.own.owntv.ui.theme.stageText(25, 400),
+                color = Color.White.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(0.9f),
+            )
         }
     }
 }

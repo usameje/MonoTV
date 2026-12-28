@@ -27,7 +27,6 @@ class ShellOverlayPolicyTest {
         val expected = mapOf(
             PlayerMode.NONE to BackAction.FOCUS_CHROME,
             PlayerMode.FULLSCREEN to BackAction.EXIT_PLAYER,
-            PlayerMode.MINI to BackAction.FOCUS_CHROME,
             PlayerMode.AUDIO to BackAction.FOCUS_CHROME,
             PlayerMode.AUDIO_HUD to BackAction.MINIMIZE_AUDIO,
         )
@@ -65,7 +64,7 @@ class ShellOverlayPolicyTest {
             BackAction.OPEN_EXIT_DIALOG,
             back(PlayerMode.NONE, section = MainSection.MOVIES, searchReturn = MainSection.MOVIES, chrome = true),
         )
-        assertEquals(BackAction.OPEN_EXIT_DIALOG, back(PlayerMode.MINI, chrome = true))
+        assertEquals(BackAction.OPEN_EXIT_DIALOG, back(PlayerMode.NONE, chrome = true))
     }
 
     /** Exactly one of the two Back handlers is enabled, and it is the one that owns the winner. */
@@ -90,18 +89,7 @@ class ShellOverlayPolicyTest {
         assertEquals(BackAction.MINIMIZE_AUDIO, host(PlayerMode.AUDIO_HUD, keeps = true))
         assertEquals(BackAction.EXIT_PLAYER, host(PlayerMode.AUDIO_HUD, keeps = false))
         assertEquals(BackAction.EXIT_PLAYER, host(PlayerMode.FULLSCREEN, keeps = true))
-        assertNull(host(PlayerMode.MINI, keeps = true))
         assertNull(host(PlayerMode.AUDIO, keeps = true))
-    }
-
-    @Test
-    fun longPressBackOnlyForTheMiniPlayerWithNoDialog() {
-        for (mode in PlayerMode.entries) {
-            assertEquals("$mode", mode == PlayerMode.MINI, isLongPressBackArmed(mode, false, false, false))
-        }
-        assertFalse(isLongPressBackArmed(PlayerMode.MINI, true, false, false))
-        assertFalse(isLongPressBackArmed(PlayerMode.MINI, false, true, false))
-        assertFalse(isLongPressBackArmed(PlayerMode.MINI, false, false, true))
     }
 
     @Test
@@ -109,7 +97,7 @@ class ShellOverlayPolicyTest {
         fun source(mode: PlayerMode, zap: MainSection?) = resolveWatchingSourceId(mode, zap, 1L, 2L, 3L)
         assertNull(source(PlayerMode.NONE, MainSection.LIVE_TV))
         assertEquals(1L, source(PlayerMode.FULLSCREEN, MainSection.LIVE_TV))
-        assertEquals(2L, source(PlayerMode.MINI, MainSection.MOVIES))
+        assertEquals(2L, source(PlayerMode.FULLSCREEN, MainSection.MOVIES))
         assertEquals(3L, source(PlayerMode.AUDIO, MainSection.SERIES))
         assertNull(source(PlayerMode.FULLSCREEN, MainSection.FILES))
         assertNull(source(PlayerMode.FULLSCREEN, null))
@@ -124,14 +112,10 @@ class ShellOverlayPolicyTest {
     }
 
     @Test
-    fun expandAndOpenModes() {
+    fun expandModes() {
         assertEquals(PlayerMode.AUDIO_HUD, resolveExpandMode(MainSection.FILES, MediaKind.AUDIO))
         assertEquals(PlayerMode.FULLSCREEN, resolveExpandMode(MainSection.FILES, MediaKind.VIDEO))
         assertEquals(PlayerMode.FULLSCREEN, resolveExpandMode(MainSection.LIVE_TV, MediaKind.AUDIO))
-        for (mode in PlayerMode.entries) {
-            val expected = if (mode == PlayerMode.MINI) PlayerMode.MINI else PlayerMode.FULLSCREEN
-            assertEquals("$mode", expected, resolveOpenFullscreenMode(mode))
-        }
     }
 
     @Test
