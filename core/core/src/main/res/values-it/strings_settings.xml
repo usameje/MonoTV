@@ -1191,7 +1191,7 @@
     <string name="local_sync_received_items">Elementi ricevuti: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">I tuoi dati sono stati inviati</string>
     <string name="local_sync_failed">Sincronizzazione non riuscita</string>
-    <string name="local_sync_error_unreachable">Impossibile raggiungere questo dispositivo. Su di esso apri MonoTV → Altro → Sincronizzazione locale e attiva la Modalità sincronizzazione. Entrambi devono essere sulla stessa rete Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Impossibile raggiungere questo dispositivo. Su di esso apri MonoTV → Sincronizzazione locale e attiva la Modalità sincronizzazione. Entrambi devono essere sulla stessa rete Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">L\'altro dispositivo ha rifiutato. Il PIN potrebbe essere errato, oppure ha dimenticato questo dispositivo.</string>
     <string name="local_sync_error_bad_payload">Non è stato possibile leggere ciò che è arrivato. Se hai usato una password, verifica che sia la stessa su entrambi i dispositivi.</string>
     <string name="local_sync_error_unknown">Qualcosa è andato storto. Riprova.</string>
@@ -1686,17 +1686,11 @@
     <string name="settings_verify_mpv_certificates">Verifica i certificati in mpv</string>
     <string name="settings_tier_built_in">Chiave integrata</string>
     <string name="settings_page_profile">Profilo</string>
-    <string name="settings_page_profile_line">Profili, cosa conservano e blocco</string>
     <string name="settings_page_playlists">Playlist e guida</string>
-    <string name="settings_page_playlists_line">Playlist, sorgenti della guida, categorie</string>
     <string name="settings_page_look">Aspetto</string>
-    <string name="settings_page_look_line">Tema, dimensioni schermo e meteo</string>
     <string name="settings_page_watching">Visione</string>
-    <string name="settings_page_watching_line">Prossimo episodio, lingue, promemoria</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Lingua, avvio e schede visibili</string>
     <string name="settings_page_fix">Risolvi problemi</string>
-    <string name="settings_page_fix_line">Immagine, audio, rete e registro degli errori</string>
     <string name="settings_page_current">Lingua attuale</string>
     <string name="settings_page_profile_in_use">Il profilo in uso</string>
     <string name="settings_page_guide">Guida TV</string>
@@ -1715,7 +1709,7 @@
     <string name="settings_page_info_language">Lingua delle informazioni sui film</string>
     <string name="settings_page_startup">Si apre con</string>
     <string name="settings_page_tabs">Schede visibili</string>
-    <string name="settings_page_tabs_help">Le schede nella barra in alto. Cerca e Altro restano sempre.</string>
+    <string name="settings_page_tabs_help">Le schede nella barra in alto.</string>
     <string name="settings_page_sports_help">Squadre e campionati che segui, punteggi e cosa mostra la pagina Sport.</string>
     <string name="settings_page_sound">Audio</string>
     <string name="settings_page_engine">Motore del player</string>

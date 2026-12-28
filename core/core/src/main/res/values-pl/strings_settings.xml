@@ -1212,7 +1212,7 @@
     <string name="local_sync_received_items">Odebrane elementy: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Twoje dane zostały wysłane</string>
     <string name="local_sync_failed">Synchronizacja nie powiodła się</string>
-    <string name="local_sync_error_unreachable">Nie udało się połączyć z tym urządzeniem. Otwórz na nim MonoTV → Więcej → Synchronizacja lokalna i włącz Tryb synchronizacji. Oba urządzenia muszą być w tej samej sieci Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Nie udało się połączyć z tym urządzeniem. Otwórz na nim MonoTV → Synchronizacja lokalna i włącz Tryb synchronizacji. Oba urządzenia muszą być w tej samej sieci Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">Drugie urządzenie odmówiło. PIN może być błędny albo urządzenie zapomniało to połączenie.</string>
     <string name="local_sync_error_bad_payload">Nie udało się odczytać tego, co przyszło. Jeśli użyto hasła, sprawdź, czy jest takie samo na obu urządzeniach.</string>
     <string name="local_sync_error_unknown">Coś poszło nie tak. Spróbuj ponownie.</string>
@@ -1726,17 +1726,11 @@
     <string name="settings_verify_mpv_certificates">Sprawdzaj certyfikaty w mpv</string>
     <string name="settings_tier_built_in">Wbudowany klucz</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profile, co zachowują, i blokada</string>
     <string name="settings_page_playlists">Playlisty i program</string>
-    <string name="settings_page_playlists_line">Playlisty, źródła programu, kategorie</string>
     <string name="settings_page_look">Wygląd</string>
-    <string name="settings_page_look_line">Motyw, rozmiar wyświetlania i pogoda</string>
     <string name="settings_page_watching">Oglądanie</string>
-    <string name="settings_page_watching_line">Następny odcinek, języki, przypomnienia</string>
     <string name="settings_page_app">Aplikacja</string>
-    <string name="settings_page_app_line">Język, uruchamianie i widoczne karty</string>
     <string name="settings_page_fix">Rozwiązywanie problemów</string>
-    <string name="settings_page_fix_line">Obraz, dźwięk, sieć i dziennik błędów</string>
     <string name="settings_page_current">Bieżący język</string>
     <string name="settings_page_profile_in_use">Używany profil</string>
     <string name="settings_page_guide">Program TV</string>
@@ -1755,7 +1749,7 @@
     <string name="settings_page_info_language">Język informacji o filmach</string>
     <string name="settings_page_startup">Uruchamianie aplikacji</string>
     <string name="settings_page_tabs">Widoczne karty</string>
-    <string name="settings_page_tabs_help">Karty na górnym pasku. Wyszukiwanie i Więcej są zawsze widoczne.</string>
+    <string name="settings_page_tabs_help">Karty na górnym pasku.</string>
     <string name="settings_page_sports_help">Drużyny i ligi, które obserwujesz, wyniki i to, co pokazuje strona Sport.</string>
     <string name="settings_page_sound">Dźwięk</string>
     <string name="settings_page_engine">Silnik odtwarzacza</string>

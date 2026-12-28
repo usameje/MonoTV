@@ -16,23 +16,20 @@ import tv.own.owntv.core.health.ServiceState
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /** The places of the Settings menu: search, then the six groups. Saved by name, so renaming one loses only the open place. */
-enum class SettingsPlace(@StringRes val title: Int, @StringRes val line: Int, val icon: OwnTVIcon) {
-    SEARCH(R.string.common_search, R.string.settings_search_empty_hint, OwnTVIcon.SEARCH),
-    PROFILE(R.string.settings_page_profile, R.string.settings_page_profile_line, OwnTVIcon.PERSON),
-    PLAYLISTS(R.string.settings_page_playlists, R.string.settings_page_playlists_line, OwnTVIcon.PLAYLIST),
-    LOOK(R.string.settings_page_look, R.string.settings_page_look_line, OwnTVIcon.PALETTE),
-    WATCHING(R.string.settings_page_watching, R.string.settings_page_watching_line, OwnTVIcon.PLAY_CIRCLE),
-    APP(R.string.settings_page_app, R.string.settings_page_app_line, OwnTVIcon.GRID),
-    FIX(R.string.settings_page_fix, R.string.settings_page_fix_line, OwnTVIcon.GEAR),
+enum class SettingsPlace(@StringRes val title: Int, val icon: OwnTVIcon) {
+    SEARCH(R.string.common_search, OwnTVIcon.SEARCH),
+    PROFILE(R.string.settings_page_profile, OwnTVIcon.PERSON),
+    PLAYLISTS(R.string.settings_page_playlists, OwnTVIcon.PLAYLIST),
+    LOOK(R.string.settings_page_look, OwnTVIcon.PALETTE),
+    WATCHING(R.string.settings_page_watching, OwnTVIcon.PLAY_CIRCLE),
+    APP(R.string.settings_page_app, OwnTVIcon.GRID),
+    FIX(R.string.settings_page_fix, OwnTVIcon.GEAR),
     ;
 
     companion object {
         val groups: List<SettingsPlace> = entries - SEARCH
     }
 }
-
-/** What More, or a link to one setting, asks Settings to open: a group, or the search. */
-data class SettingsStart(val place: SettingsPlace)
 
 /**
  * One setting. [value] is what it is set to now, under its name; [on] draws a toggle at its end instead, and
@@ -83,6 +80,7 @@ internal enum class SettingsSheet {
 /** The settings that have a whole page of their own. */
 internal enum class SettingsSub {
     PLAYLISTS, GUIDES, CATEGORIES, WEATHER, SUBTITLE_STYLE, SPORTS, OPEN_SUBTITLES, PROXY, DNS, TMDB, ERROR_LOG,
+    BACKUP, LOCAL_SYNC, ABOUT, DEVELOPER,
 }
 
 /** Where the user is in Settings. It outlives the player, a page of its own and a change of language. */
@@ -110,6 +108,10 @@ internal class SettingsPageState(
 
     /** The rows are waiting for the focus: [row] when it is there, else the first. */
     var wantsRows by mutableStateOf(false)
+
+    /** Just opened: the menu is waiting for the focus. */
+    var wantsMenu = false
+    val header = FocusRequester()
     val menu = FocusRequester()
     val search = FocusRequester()
     private val requesters = HashMap<String, FocusRequester>()
@@ -160,6 +162,13 @@ internal class SettingsPageState(
         wantsRows = true
     }
 
+    /** Back on the page, at the first row of [to]. */
+    fun closeInto(to: SettingsPlace) {
+        show(to)
+        row = null
+        close()
+    }
+
     companion object {
         val Saver: Saver<SettingsPageState, Any> = listSaver<SettingsPageState, String?>(
             save = { listOf(it.place.name, it.query, it.row, it.sheet?.name, it.sub?.name, it.row.takeIf { _ -> it.inRows }) },
@@ -177,7 +186,7 @@ internal class SettingsPageState(
 }
 
 @Composable
-internal fun rememberSettingsPageState(start: SettingsStart?): SettingsPageState =
+internal fun rememberSettingsPageState(start: SettingsPlace? = null): SettingsPageState =
     rememberSaveable(saver = SettingsPageState.Saver) {
-        SettingsPageState(place = start?.place ?: SettingsPlace.PROFILE).apply { wantsRows = true }
+        SettingsPageState(place = start ?: SettingsPlace.PROFILE).apply { if (start != null) wantsRows = true else wantsMenu = true }
     }

@@ -40,6 +40,10 @@ Approved by the owner on 2026-12-23. The count of 114 is from before the old int
 | 30 | Fix problems | Error log | with detailed logging |
 | 31 | Fix problems | Own TMDB key | optional |
 
+The person icon in the bar opens this page directly; there is no page in front of it. The profile stands over the menu, and OK on it goes to the profiles.
+
+Not counted in the 31, from the old More page: the playlist on show (Playlists and guide, only with more than one), Backup and Local sync (App, "Keep it safe"), the developer page (App, only in debug builds). While Settings is locked, the menu shows a row for the PIN and only the rows that never asked for it: switch profile, choose its picture, the playlist on show, About, error log.
+
 Version and updates move to About, on the Profile page. Search in settings stays and also finds a row by its old or technical name.
 
 ## Service check

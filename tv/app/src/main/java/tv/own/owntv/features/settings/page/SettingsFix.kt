@@ -202,14 +202,7 @@ private fun networkRows(env: SettingsEnv): List<SettingsRow> {
 private fun logRows(env: SettingsEnv): List<SettingsRow> {
     val detailed by env.vm.detailedDiagnostics.collectAsStateWithLifecycle()
     return listOf(
-        SettingsRow(
-            key = "error_log",
-            icon = OwnTVIcon.INFO,
-            title = stringResource(R.string.settings_playback_error_log),
-            help = stringResource(R.string.settings_page_error_log_help),
-            okHint = R.string.settings_key_open,
-            onClick = env.opens(SettingsSub.ERROR_LOG, "error_log"),
-        ),
+        errorLogRow(env),
         SettingsRow(
             key = "detailed_log",
             icon = OwnTVIcon.CODE,

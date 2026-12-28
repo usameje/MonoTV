@@ -2279,7 +2279,7 @@
     <!-- Translators: Title of the sheet shown when a sync failed. -->
     <string name="local_sync_failed">Sync failed</string>
     <!-- Translators: Failure reason: the other device did not answer. -->
-    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → More → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
     <!-- Translators: Failure reason: wrong PIN, or the pairing was removed on the other device. -->
     <string name="local_sync_error_unauthorized">The other device refused. The PIN may be wrong, or it may have forgotten this device.</string>
     <!-- Translators: Failure reason: what arrived could not be read. -->
@@ -3183,17 +3183,11 @@
 
     <!-- The TV's Settings page: its six places, and rows named after what the user sees or hears. -->
     <string name="settings_page_profile">Profile</string>
-    <string name="settings_page_profile_line">Profiles, what they keep, and the lock</string>
     <string name="settings_page_playlists">Playlists and guide</string>
-    <string name="settings_page_playlists_line">Playlists, guide sources, categories</string>
     <string name="settings_page_look">Look</string>
-    <string name="settings_page_look_line">Theme, display size and weather</string>
     <string name="settings_page_watching">Watching</string>
-    <string name="settings_page_watching_line">Next episode, languages, reminders</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Language, start and visible tabs</string>
     <string name="settings_page_fix">Fix problems</string>
-    <string name="settings_page_fix_line">Picture, sound, network and error log</string>
     <string name="settings_page_current">Current language</string>
     <string name="settings_page_profile_in_use">The profile in use</string>
     <string name="settings_page_guide">TV guide</string>
@@ -3212,7 +3206,7 @@
     <string name="settings_page_info_language">Language of film information</string>
     <string name="settings_page_startup">Opens with</string>
     <string name="settings_page_tabs">Visible tabs</string>
-    <string name="settings_page_tabs_help">The tabs in the top bar. Search and More always stay.</string>
+    <string name="settings_page_tabs_help">The tabs in the top bar.</string>
     <string name="settings_page_sports_help">Teams and leagues you follow, scores and what the Sports page shows.</string>
     <string name="settings_page_sound">Sound</string>
     <string name="settings_page_engine">Player engine</string>

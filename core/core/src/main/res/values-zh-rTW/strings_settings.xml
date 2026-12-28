@@ -1149,7 +1149,7 @@
     <string name="local_sync_received_items">已接收的項目: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">你的資料已傳送</string>
     <string name="local_sync_failed">同步失敗</string>
-    <string name="local_sync_error_unreachable">無法連線到該裝置。請在那部裝置上開啟 MonoTV → 更多 → 本機同步，並開啟同步模式。兩部裝置必須連線同一個 Wi-Fi。</string>
+    <string name="local_sync_error_unreachable">無法連線到該裝置。請在那部裝置上開啟 MonoTV → 本機同步，並開啟同步模式。兩部裝置必須連線同一個 Wi-Fi。</string>
     <string name="local_sync_error_unauthorized">另一部裝置拒絕了連線。可能是 PIN 碼不對，或它已忘記本機。</string>
     <string name="local_sync_error_bad_payload">無法讀取收到的內容。如果使用了密碼，請確認兩部裝置上的密碼相同。</string>
     <string name="local_sync_error_unknown">發生問題，請再試一次。</string>
@@ -1606,17 +1606,11 @@
     <string name="settings_verify_mpv_certificates">在 mpv 中驗證憑證</string>
     <string name="settings_tier_built_in">內建金鑰</string>
     <string name="settings_page_profile">使用者檔案</string>
-    <string name="settings_page_profile_line">使用者檔案、各檔案儲存的內容與鎖定</string>
     <string name="settings_page_playlists">播放清單與節目表</string>
-    <string name="settings_page_playlists_line">播放清單、節目表來源、類別</string>
     <string name="settings_page_look">外觀</string>
-    <string name="settings_page_look_line">主題、顯示大小與天氣</string>
     <string name="settings_page_watching">觀看</string>
-    <string name="settings_page_watching_line">下一集、語言、提醒</string>
     <string name="settings_page_app">應用程式</string>
-    <string name="settings_page_app_line">語言、啟動與顯示的分頁</string>
     <string name="settings_page_fix">排解問題</string>
-    <string name="settings_page_fix_line">畫面、音效、網路與錯誤記錄</string>
     <string name="settings_page_current">目前的語言</string>
     <string name="settings_page_profile_in_use">使用中的使用者檔案</string>
     <string name="settings_page_guide">TV 節目表</string>
@@ -1635,7 +1629,7 @@
     <string name="settings_page_info_language">電影資訊的語言</string>
     <string name="settings_page_startup">啟動時開啟</string>
     <string name="settings_page_tabs">顯示的分頁</string>
-    <string name="settings_page_tabs_help">頂端列中的分頁。搜尋與更多一律會保留。</string>
+    <string name="settings_page_tabs_help">頂端列中的分頁。</string>
     <string name="settings_page_sports_help">你關注的球隊與聯盟、比數，以及體育頁面顯示的內容。</string>
     <string name="settings_page_sound">音效</string>
     <string name="settings_page_engine">播放器引擎</string>

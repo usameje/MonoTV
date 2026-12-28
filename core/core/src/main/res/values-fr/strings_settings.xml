@@ -1191,7 +1191,7 @@
     <string name="local_sync_received_items">Éléments reçus : <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Vos données ont été envoyées</string>
     <string name="local_sync_failed">Échec de la synchronisation</string>
-    <string name="local_sync_error_unreachable">Impossible de joindre cet appareil. Sur celui-ci, ouvrez MonoTV → Plus → Synchronisation locale et activez le mode synchronisation. Les deux appareils doivent être sur le même Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Impossible de joindre cet appareil. Sur celui-ci, ouvrez MonoTV → Synchronisation locale et activez le mode synchronisation. Les deux appareils doivent être sur le même Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">L\'autre appareil a refusé. Le code PIN est peut-être erroné, ou il a oublié cet appareil.</string>
     <string name="local_sync_error_bad_payload">Impossible de lire ce qui est arrivé. Si vous avez utilisé un mot de passe, vérifiez qu\'il est identique sur les deux appareils.</string>
     <string name="local_sync_error_unknown">Une erreur s\'est produite. Réessayez.</string>
@@ -1686,17 +1686,11 @@
     <string name="settings_verify_mpv_certificates">Vérifier les certificats dans mpv</string>
     <string name="settings_tier_built_in">Clé intégrée</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profils, données conservées et verrouillage</string>
     <string name="settings_page_playlists">Playlists et guide</string>
-    <string name="settings_page_playlists_line">Playlists, sources du guide, catégories</string>
     <string name="settings_page_look">Apparence</string>
-    <string name="settings_page_look_line">Thème, taille de l’affichage et météo</string>
     <string name="settings_page_watching">Lecture</string>
-    <string name="settings_page_watching_line">Épisode suivant, langues, rappels</string>
     <string name="settings_page_app">Application</string>
-    <string name="settings_page_app_line">Langue, démarrage et onglets visibles</string>
     <string name="settings_page_fix">Dépannage</string>
-    <string name="settings_page_fix_line">Image, son, réseau et journal des erreurs</string>
     <string name="settings_page_current">Langue actuelle</string>
     <string name="settings_page_profile_in_use">Le profil utilisé</string>
     <string name="settings_page_guide">Guide TV</string>
@@ -1715,7 +1709,7 @@
     <string name="settings_page_info_language">Langue des informations sur les films</string>
     <string name="settings_page_startup">S’ouvre sur</string>
     <string name="settings_page_tabs">Onglets visibles</string>
-    <string name="settings_page_tabs_help">Les onglets de la barre supérieure. Recherche et Plus restent toujours visibles.</string>
+    <string name="settings_page_tabs_help">Les onglets de la barre supérieure.</string>
     <string name="settings_page_sports_help">Équipes et ligues suivies, scores et contenu de la page Sports.</string>
     <string name="settings_page_sound">Son</string>
     <string name="settings_page_engine">Moteur du lecteur</string>

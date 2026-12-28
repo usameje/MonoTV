@@ -1229,7 +1229,7 @@
     <string name="local_sync_received_items">Jasotako elementuak: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Zure datuak bidali dira</string>
     <string name="local_sync_failed">Sinkronizazioak huts egin du</string>
-    <string name="local_sync_error_unreachable">Gailu hori ezin izan da atzitu. Bertan, ireki MonoTV → Gehiago → Tokiko sinkronizazioa eta aktibatu Sinkronizazio modua. Bi gailuak Wi-Fi sare berean egon behar dute.</string>
+    <string name="local_sync_error_unreachable">Gailu hori ezin izan da atzitu. Bertan, ireki MonoTV → Tokiko sinkronizazioa eta aktibatu Sinkronizazio modua. Bi gailuak Wi-Fi sare berean egon behar dute.</string>
     <string name="local_sync_error_unauthorized">Beste gailuak ukatu egin du. Baliteke PINa okerra izatea, edo gailu hau ahaztu izana.</string>
     <string name="local_sync_error_bad_payload">Iritsi dena ezin izan da irakurri. Pasahitz bat erabili baduzu, egiaztatu bi gailuetan berdina dela.</string>
     <string name="local_sync_error_unknown">Zerbait gaizki atera da. Saiatu berriro.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">Egiaztatu ziurtagiriak mpv-n</string>
     <string name="settings_tier_built_in">Gako integratua</string>
     <string name="settings_page_profile">Profila</string>
-    <string name="settings_page_profile_line">Profilak, zer gordetzen duten eta blokeoa</string>
     <string name="settings_page_playlists">Erreprodukzio-zerrendak eta gida</string>
-    <string name="settings_page_playlists_line">Erreprodukzio-zerrendak, gidaren iturburuak, kategoriak</string>
     <string name="settings_page_look">Itxura</string>
-    <string name="settings_page_look_line">Gaia, pantailaren tamaina eta eguraldia</string>
     <string name="settings_page_watching">Ikustea</string>
-    <string name="settings_page_watching_line">Hurrengo atala, hizkuntzak, gogorarazpenak</string>
     <string name="settings_page_app">Aplikazioa</string>
-    <string name="settings_page_app_line">Hizkuntza, abioa eta fitxa ikusgaiak</string>
     <string name="settings_page_fix">Arazoak konpondu</string>
-    <string name="settings_page_fix_line">Irudia, soinua, sarea eta errore-egunkaria</string>
     <string name="settings_page_current">Uneko hizkuntza</string>
     <string name="settings_page_profile_in_use">Erabiltzen ari den profila</string>
     <string name="settings_page_guide">TV gida</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">Filmen informazioaren hizkuntza</string>
     <string name="settings_page_startup">Honela irekitzen da</string>
     <string name="settings_page_tabs">Fitxa ikusgaiak</string>
-    <string name="settings_page_tabs_help">Goiko barrako fitxak. Bilaketa eta Gehiago beti egoten dira.</string>
+    <string name="settings_page_tabs_help">Goiko barrako fitxak.</string>
     <string name="settings_page_sports_help">Jarraitzen dituzun taldeak eta ligak, puntuazioak eta Kirolen orriak erakusten duena.</string>
     <string name="settings_page_sound">Soinua</string>
     <string name="settings_page_engine">Erreproduktorearen motorra</string>

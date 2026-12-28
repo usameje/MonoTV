@@ -26,6 +26,8 @@ class SettingsRowsTest {
         "language", "info_language", "startup", "start_on_boot", "start_on_wake", "tabs", "sports", "open_subtitles",
         "frame_rate", "prefer_sdr", "max_quality", "surround", "audio_delay", "external_player", "clear_choices",
         "proxy", "dns", "tmdb_key", "error_log", "detailed_log",
+        // From the old More page.
+        "playlist_in_use", "backup", "local_sync", "about", "developer",
     )
 
     @Test
@@ -33,7 +35,8 @@ class SettingsRowsTest {
         assertTrue(sources.isNotEmpty())
         val keys = Regex("""(?:key = |toggle\(\s*)"([^"]+)"""").findAll(all).map { it.groupValues[1] }.toList()
         // The service check stands at the top of "Fix problems" and is not one of the agreed rows.
-        assertEquals(agreed + untilTried + "services", keys.toSet())
+        // "unlock" and "avatar" are there only while Settings is locked.
+        assertEquals(agreed + untilTried + setOf("services", "unlock", "avatar"), keys.toSet())
         assertEquals("a key stands for one row", keys.distinct(), keys)
     }
 
@@ -58,6 +61,24 @@ class SettingsRowsTest {
         entries("SettingsSub").forEach { sub ->
             assertTrue("$sub is not drawn", "SettingsSub.$sub ->" in home)
             assertTrue("$sub is never opened", Regex("""opens\(SettingsSub\.$sub\b""").containsMatchIn(all))
+        }
+    }
+
+    /** Locked, the page has only the rows that never asked for the PIN, and nothing else of it is made. */
+    @Test
+    fun `a locked page shows no setting`() {
+        assertEquals(setOf(SettingsSub.ERROR_LOG, SettingsSub.ABOUT), OPEN_SUBS)
+        val locked = sources.getValue("SettingsOpen.kt").substringAfter("fun lockedCards(").substringBefore("\n}\n")
+        assertEquals(
+            setOf("unlockRow", "avatarRow", "aboutRow", "playlistInUseRow", "errorLogRow"),
+            Regex("""(\w+(?:Rows?|Cards))\(env""").findAll(locked).map { it.groupValues[1] }.toSet(),
+        )
+        val home = sources.getValue("SettingsHome.kt")
+        assertTrue("state.sub?.takeIf { !gate.locked || it in OPEN_SUBS }" in home)
+        val lockedAt = home.indexOf("if (gate.locked) {")
+        val gone = home.indexOf("return\n", lockedAt)
+        for (open in listOf("ServiceCheckRun(", "settingsCards(", "SettingsSheetHost(", "ProfileSheetsHost(")) {
+            assertTrue(open, lockedAt in 0 until gone && gone < home.indexOf(open))
         }
     }
 

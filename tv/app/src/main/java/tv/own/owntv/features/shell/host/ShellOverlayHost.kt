@@ -182,8 +182,6 @@ internal fun ShellOverlayHost(
                     StagePlaylistMenu(
                         playlists = playlists,
                         activeId = activePlaylistId,
-                        pillLabel = playlistLabel,
-                        pillBounds = state.playlistPillBounds,
                         onSelect = onSelectPlaylist,
                         onResync = { shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists }) },
                         onDismiss = { state.showPlaylistPicker = false },

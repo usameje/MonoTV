@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">Items received: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Your data was sent</string>
     <string name="local_sync_failed">Sync failed</string>
-    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → More → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">The other device refused. The PIN may be wrong, or it may have forgotten this device.</string>
     <string name="local_sync_error_bad_payload">What arrived could not be read. If you used a password, check it is the same on both devices.</string>
     <string name="local_sync_error_unknown">Something went wrong. Try again.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">پشکنینی بڕوانامەکان لە mpv</string>
     <string name="settings_tier_built_in">کلیلی ناوەکی</string>
     <string name="settings_page_profile">پرۆفایل</string>
-    <string name="settings_page_profile_line">پرۆفایلەکان، ئەوەی هەڵدەگرن و قفڵەکە</string>
     <string name="settings_page_playlists">لیستەکانی پەخش و ڕێنما</string>
-    <string name="settings_page_playlists_line">لیستەکانی پەخش، سەرچاوەکانی ڕێنما، پۆلەکان</string>
     <string name="settings_page_look">ڕووکار</string>
-    <string name="settings_page_look_line">تەم، قەبارەی پیشاندان و کەشوهەوا</string>
     <string name="settings_page_watching">سەیرکردن</string>
-    <string name="settings_page_watching_line">ئەڵقەی داهاتوو، زمانەکان، بیرخستنەوەکان</string>
     <string name="settings_page_app">ئەپ</string>
-    <string name="settings_page_app_line">زمان، دەستپێکردن و تابەکانی دیار</string>
     <string name="settings_page_fix">چارەسەرکردنی کێشەکان</string>
-    <string name="settings_page_fix_line">وێنە، دەنگ، تۆڕ و لۆگی هەڵە</string>
     <string name="settings_page_current">زمانی ئێستا</string>
     <string name="settings_page_profile_in_use">پرۆفایلی چالاک</string>
     <string name="settings_page_guide">ڕێنمای تیڤی</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">زمانی زانیاریی فیلم</string>
     <string name="settings_page_startup">دەکرێتەوە بە</string>
     <string name="settings_page_tabs">تابەکانی دیار</string>
-    <string name="settings_page_tabs_help">تابەکانی ناو شریتی سەرەوە. گەڕان و زیاتر هەمیشە دەمێننەوە.</string>
+    <string name="settings_page_tabs_help">تابەکانی ناو شریتی سەرەوە.</string>
     <string name="settings_page_sports_help">ئەو تیم و خولانەی شوێنیان دەکەویت، ئەنجامەکان و ئەوەی پەڕەی وەرزش پیشانی دەدات.</string>
     <string name="settings_page_sound">دەنگ</string>
     <string name="settings_page_engine">بزوێنەری لێدەر</string>

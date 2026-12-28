@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">Alınan öğeler: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Verileriniz gönderildi</string>
     <string name="local_sync_failed">Eşitleme başarısız oldu</string>
-    <string name="local_sync_error_unreachable">Bu cihaza ulaşılamadı. O cihazda MonoTV → Daha fazla → Yerel eşitleme yolunu açıp Eşitleme modunu açın. Her iki cihaz da aynı Wi-Fi ağında olmalıdır.</string>
+    <string name="local_sync_error_unreachable">Bu cihaza ulaşılamadı. O cihazda MonoTV → Yerel eşitleme yolunu açıp Eşitleme modunu açın. Her iki cihaz da aynı Wi-Fi ağında olmalıdır.</string>
     <string name="local_sync_error_unauthorized">Diğer cihaz reddetti. PIN yanlış olabilir ya da bu cihazı unutmuş olabilir.</string>
     <string name="local_sync_error_bad_payload">Gelen veri okunamadı. Parola kullandıysanız her iki cihazda da aynı olduğunu kontrol edin.</string>
     <string name="local_sync_error_unknown">Bir şeyler ters gitti. Tekrar deneyin.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">mpv sertifikalarını doğrula</string>
     <string name="settings_tier_built_in">Yerleşik anahtar</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profiller, neleri sakladıkları ve kilit</string>
     <string name="settings_page_playlists">Oynatma listeleri ve rehber</string>
-    <string name="settings_page_playlists_line">Oynatma listeleri, rehber kaynakları, kategoriler</string>
     <string name="settings_page_look">Görünüm</string>
-    <string name="settings_page_look_line">Tema, ekran boyutu ve hava durumu</string>
     <string name="settings_page_watching">İzleme</string>
-    <string name="settings_page_watching_line">Sonraki bölüm, diller, hatırlatıcılar</string>
     <string name="settings_page_app">Uygulama</string>
-    <string name="settings_page_app_line">Dil, başlangıç ve görünen sekmeler</string>
     <string name="settings_page_fix">Sorunları gider</string>
-    <string name="settings_page_fix_line">Görüntü, ses, ağ ve hata günlüğü</string>
     <string name="settings_page_current">Geçerli dil</string>
     <string name="settings_page_profile_in_use">Kullanılan profil</string>
     <string name="settings_page_guide">TV rehberi</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">Film bilgilerinin dili</string>
     <string name="settings_page_startup">Şununla açılır</string>
     <string name="settings_page_tabs">Görünen sekmeler</string>
-    <string name="settings_page_tabs_help">Üst çubuktaki sekmeler. Arama ve Diğer her zaman kalır.</string>
+    <string name="settings_page_tabs_help">Üst çubuktaki sekmeler.</string>
     <string name="settings_page_sports_help">Takip ettiğiniz takımlar ve ligler, skorlar ve Spor sayfasının gösterdikleri.</string>
     <string name="settings_page_sound">Ses</string>
     <string name="settings_page_engine">Oynatıcı motoru</string>

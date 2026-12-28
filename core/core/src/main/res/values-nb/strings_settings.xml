@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">Mottatte elementer: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Dataene dine ble sendt</string>
     <string name="local_sync_failed">Synkroniseringen mislyktes</string>
-    <string name="local_sync_error_unreachable">Enheten kunne ikke nås. Åpne MonoTV → Mer → Lokal synkronisering på den og slå på Synkroniseringsmodus. Begge enhetene må være på samme Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Enheten kunne ikke nås. Åpne MonoTV → Lokal synkronisering på den og slå på Synkroniseringsmodus. Begge enhetene må være på samme Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">Den andre enheten avviste. PIN-koden kan være feil, eller den kan ha glemt denne enheten.</string>
     <string name="local_sync_error_bad_payload">Det som kom, kunne ikke leses. Hvis du brukte et passord, sjekk at det er likt på begge enhetene.</string>
     <string name="local_sync_error_unknown">Noe gikk galt. Prøv igjen.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">Kontroller sertifikater i mpv</string>
     <string name="settings_tier_built_in">Innebygd nøkkel</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profiler, hva de lagrer, og låsen</string>
     <string name="settings_page_playlists">Spillelister og guide</string>
-    <string name="settings_page_playlists_line">Spillelister, guidekilder, kategorier</string>
     <string name="settings_page_look">Utseende</string>
-    <string name="settings_page_look_line">Tema, visningsstørrelse og vær</string>
     <string name="settings_page_watching">Avspilling</string>
-    <string name="settings_page_watching_line">Neste episode, språk, påminnelser</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Språk, oppstart og synlige faner</string>
     <string name="settings_page_fix">Fiks problemer</string>
-    <string name="settings_page_fix_line">Bilde, lyd, nettverk og feillogg</string>
     <string name="settings_page_current">Gjeldende språk</string>
     <string name="settings_page_profile_in_use">Profilen som brukes</string>
     <string name="settings_page_guide">TV-guide</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">Språk for filminformasjon</string>
     <string name="settings_page_startup">Åpnes med</string>
     <string name="settings_page_tabs">Synlige faner</string>
-    <string name="settings_page_tabs_help">Fanene i topplinjen. Søk og Mer er alltid med.</string>
+    <string name="settings_page_tabs_help">Fanene i topplinjen.</string>
     <string name="settings_page_sports_help">Lag og ligaer du følger, resultater og hva Sportsiden viser.</string>
     <string name="settings_page_sound">Lyd</string>
     <string name="settings_page_engine">Avspillermotor</string>

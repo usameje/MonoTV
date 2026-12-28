@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">Mottagna objekt: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Dina data skickades</string>
     <string name="local_sync_failed">Synkroniseringen misslyckades</string>
-    <string name="local_sync_error_unreachable">Enheten gick inte att nå. Öppna MonoTV → Mer → Lokal synkronisering på den och slå på Synkroniseringsläge. Båda enheterna måste vara på samma Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Enheten gick inte att nå. Öppna MonoTV → Lokal synkronisering på den och slå på Synkroniseringsläge. Båda enheterna måste vara på samma Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">Den andra enheten nekade. PIN-koden kan vara fel, eller så har den glömt den här enheten.</string>
     <string name="local_sync_error_bad_payload">Det som kom fram gick inte att läsa. Om du använde ett lösenord, kontrollera att det är samma på båda enheterna.</string>
     <string name="local_sync_error_unknown">Något gick fel. Försök igen.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">Verifiera certifikat i mpv</string>
     <string name="settings_tier_built_in">Inbyggd nyckel</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profiler, vad de sparar och låset</string>
     <string name="settings_page_playlists">Spellistor och guide</string>
-    <string name="settings_page_playlists_line">Spellistor, guidekällor, kategorier</string>
     <string name="settings_page_look">Utseende</string>
-    <string name="settings_page_look_line">Tema, visningsstorlek och väder</string>
     <string name="settings_page_watching">Uppspelning</string>
-    <string name="settings_page_watching_line">Nästa avsnitt, språk, påminnelser</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Språk, start och synliga flikar</string>
     <string name="settings_page_fix">Åtgärda problem</string>
-    <string name="settings_page_fix_line">Bild, ljud, nätverk och fellogg</string>
     <string name="settings_page_current">Aktuellt språk</string>
     <string name="settings_page_profile_in_use">Aktiv profil</string>
     <string name="settings_page_guide">TV-guide</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">Språk för filminformation</string>
     <string name="settings_page_startup">Öppnas med</string>
     <string name="settings_page_tabs">Synliga flikar</string>
-    <string name="settings_page_tabs_help">Flikarna i den övre raden. Sök och Mer finns alltid kvar.</string>
+    <string name="settings_page_tabs_help">Flikarna i den övre raden.</string>
     <string name="settings_page_sports_help">Lag och ligor du följer, resultat och vad sportsidan visar.</string>
     <string name="settings_page_sound">Ljud</string>
     <string name="settings_page_engine">Spelarmotor</string>

@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">प्राप्त आइटम: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">आपका डेटा भेज दिया गया</string>
     <string name="local_sync_failed">सिंक विफल</string>
-    <string name="local_sync_error_unreachable">इस डिवाइस तक नहीं पहुँचा जा सका। उस पर MonoTV → अधिक → लोकल सिंक खोलें और सिंक मोड चालू करें। दोनों डिवाइस एक ही वाई-फ़ाई पर होने चाहिए।</string>
+    <string name="local_sync_error_unreachable">इस डिवाइस तक नहीं पहुँचा जा सका। उस पर MonoTV → लोकल सिंक खोलें और सिंक मोड चालू करें। दोनों डिवाइस एक ही वाई-फ़ाई पर होने चाहिए।</string>
     <string name="local_sync_error_unauthorized">दूसरे डिवाइस ने मना कर दिया। पिन ग़लत हो सकता है, या उसने इस डिवाइस को भुला दिया है।</string>
     <string name="local_sync_error_bad_payload">जो आया उसे पढ़ा नहीं जा सका। अगर आपने पासवर्ड लगाया है, तो देखें कि वह दोनों डिवाइस पर एक जैसा है।</string>
     <string name="local_sync_error_unknown">कुछ ग़लत हो गया। दोबारा कोशिश करें।</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">mpv में प्रमाणपत्र जाँचें</string>
     <string name="settings_tier_built_in">अंतर्निहित कुंजी</string>
     <string name="settings_page_profile">प्रोफ़ाइल</string>
-    <string name="settings_page_profile_line">प्रोफ़ाइल, उनमें क्या सहेजा जाता है और लॉक</string>
     <string name="settings_page_playlists">प्लेलिस्ट और गाइड</string>
-    <string name="settings_page_playlists_line">प्लेलिस्ट, गाइड स्रोत और श्रेणियाँ</string>
     <string name="settings_page_look">दिखावट</string>
-    <string name="settings_page_look_line">थीम, डिस्प्ले आकार और मौसम</string>
     <string name="settings_page_watching">देखना</string>
-    <string name="settings_page_watching_line">अगला एपिसोड, भाषाएँ और रिमाइंडर</string>
     <string name="settings_page_app">ऐप</string>
-    <string name="settings_page_app_line">भाषा, शुरुआत और दिखने वाले टैब</string>
     <string name="settings_page_fix">समस्याएँ ठीक करें</string>
-    <string name="settings_page_fix_line">तस्वीर, आवाज़, नेटवर्क और त्रुटि लॉग</string>
     <string name="settings_page_current">मौजूदा भाषा</string>
     <string name="settings_page_profile_in_use">चालू प्रोफ़ाइल</string>
     <string name="settings_page_guide">टीवी गाइड</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">फ़िल्म जानकारी की भाषा</string>
     <string name="settings_page_startup">इसके साथ खुलता है</string>
     <string name="settings_page_tabs">दिखने वाले टैब</string>
-    <string name="settings_page_tabs_help">ऊपर की पट्टी के टैब। खोज और अधिक हमेशा रहते हैं।</string>
+    <string name="settings_page_tabs_help">ऊपर की पट्टी के टैब।</string>
     <string name="settings_page_sports_help">आपकी फ़ॉलो की गई टीमें और लीगें, स्कोर और खेल पेज पर क्या दिखता है।</string>
     <string name="settings_page_sound">आवाज़</string>
     <string name="settings_page_engine">प्लेयर इंजन</string>

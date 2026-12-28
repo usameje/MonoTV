@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">Fogadott elemek: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Az adatai elküldve</string>
     <string name="local_sync_failed">A szinkronizálás sikertelen</string>
-    <string name="local_sync_error_unreachable">Ez az eszköz nem érhető el. Nyissa meg rajta a MonoTV → Továbbiak → Helyi szinkronizálás menüpontot, és kapcsolja be a Szinkronizálási módot. Mindkét eszköznek ugyanazon a Wi-Fi-n kell lennie.</string>
+    <string name="local_sync_error_unreachable">Ez az eszköz nem érhető el. Nyissa meg rajta a MonoTV → Helyi szinkronizálás menüpontot, és kapcsolja be a Szinkronizálási módot. Mindkét eszköznek ugyanazon a Wi-Fi-n kell lennie.</string>
     <string name="local_sync_error_unauthorized">A másik eszköz elutasította. Lehet, hogy a PIN hibás, vagy elfelejtette ezt az eszközt.</string>
     <string name="local_sync_error_bad_payload">A beérkezett adatokat nem sikerült beolvasni. Ha jelszót használt, ellenőrizze, hogy mindkét eszközön ugyanaz-e.</string>
     <string name="local_sync_error_unknown">Valami hiba történt. Próbálja újra.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">Tanúsítványok ellenőrzése az mpv-ben</string>
     <string name="settings_tier_built_in">Beépített kulcs</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profilok, a tárolt adatok és a zár</string>
     <string name="settings_page_playlists">Lejátszási listák és műsorújság</string>
-    <string name="settings_page_playlists_line">Lejátszási listák, műsorújság-források, kategóriák</string>
     <string name="settings_page_look">Megjelenés</string>
-    <string name="settings_page_look_line">Téma, megjelenítési méret és időjárás</string>
     <string name="settings_page_watching">Nézés</string>
-    <string name="settings_page_watching_line">Következő epizód, nyelvek, emlékeztetők</string>
     <string name="settings_page_app">Alkalmazás</string>
-    <string name="settings_page_app_line">Nyelv, indítás és látható fülek</string>
     <string name="settings_page_fix">Hibaelhárítás</string>
-    <string name="settings_page_fix_line">Kép, hang, hálózat és hibanapló</string>
     <string name="settings_page_current">Jelenlegi nyelv</string>
     <string name="settings_page_profile_in_use">A használatban lévő profil</string>
     <string name="settings_page_guide">TV-műsorújság</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">A filmadatok nyelve</string>
     <string name="settings_page_startup">Ezzel indul</string>
     <string name="settings_page_tabs">Látható fülek</string>
-    <string name="settings_page_tabs_help">A felső sáv fülei. A Keresés és a Több mindig ott marad.</string>
+    <string name="settings_page_tabs_help">A felső sáv fülei.</string>
     <string name="settings_page_sports_help">A követett csapatok és ligák, az eredmények, valamint az, hogy mit mutat a Sport oldal.</string>
     <string name="settings_page_sound">Hang</string>
     <string name="settings_page_engine">Lejátszómotor</string>

@@ -1191,7 +1191,7 @@
     <string name="local_sync_received_items">Elementos recibidos: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Se enviaron tus datos</string>
     <string name="local_sync_failed">Falló la sincronización</string>
-    <string name="local_sync_error_unreachable">No se pudo contactar con este dispositivo. En él, abre MonoTV → Más → Sincronización local y activa el Modo de sincronización. Ambos deben estar en la misma red Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">No se pudo contactar con este dispositivo. En él, abre MonoTV → Sincronización local y activa el Modo de sincronización. Ambos deben estar en la misma red Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">El otro dispositivo rechazó la conexión. Puede que el PIN esté mal o que haya olvidado este dispositivo.</string>
     <string name="local_sync_error_bad_payload">No se pudo leer lo que llegó. Si usaste una contraseña, verifica que sea la misma en ambos dispositivos.</string>
     <string name="local_sync_error_unknown">Algo salió mal. Inténtalo de nuevo.</string>
@@ -1686,17 +1686,11 @@
     <string name="settings_verify_mpv_certificates">Verificar certificados en mpv</string>
     <string name="settings_tier_built_in">Clave integrada</string>
     <string name="settings_page_profile">Perfil</string>
-    <string name="settings_page_profile_line">Perfiles, qué guardan y el bloqueo</string>
     <string name="settings_page_playlists">Listas y guía</string>
-    <string name="settings_page_playlists_line">Listas de reproducción, fuentes de la guía y categorías</string>
     <string name="settings_page_look">Aspecto</string>
-    <string name="settings_page_look_line">Tema, tamaño de pantalla y clima</string>
     <string name="settings_page_watching">Reproducción</string>
-    <string name="settings_page_watching_line">Siguiente episodio, idiomas y recordatorios</string>
     <string name="settings_page_app">Aplicación</string>
-    <string name="settings_page_app_line">Idioma, inicio y pestañas visibles</string>
     <string name="settings_page_fix">Solucionar problemas</string>
-    <string name="settings_page_fix_line">Imagen, sonido, red y registro de errores</string>
     <string name="settings_page_current">Idioma actual</string>
     <string name="settings_page_profile_in_use">El perfil en uso</string>
     <string name="settings_page_guide">Guía de TV</string>
@@ -1715,7 +1709,7 @@
     <string name="settings_page_info_language">Idioma de la información de las películas</string>
     <string name="settings_page_startup">Se abre con</string>
     <string name="settings_page_tabs">Pestañas visibles</string>
-    <string name="settings_page_tabs_help">Las pestañas de la barra superior. Búsqueda y Más siempre permanecen.</string>
+    <string name="settings_page_tabs_help">Las pestañas de la barra superior.</string>
     <string name="settings_page_sports_help">Equipos y ligas que sigues, marcadores y lo que muestra la página de Deportes.</string>
     <string name="settings_page_sound">Sonido</string>
     <string name="settings_page_engine">Motor del reproductor</string>

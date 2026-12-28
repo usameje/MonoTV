@@ -1212,7 +1212,7 @@
     <string name="local_sync_received_items">Отримано елементів: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Ваші дані надіслано</string>
     <string name="local_sync_failed">Не вдалося синхронізувати</string>
-    <string name="local_sync_error_unreachable">Не вдалося зв’язатися з цим пристроєм. На ньому відкрийте MonoTV → Ще → Локальна синхронізація й увімкніть режим синхронізації. Обидва пристрої мають бути в тій самій мережі Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Не вдалося зв’язатися з цим пристроєм. На ньому відкрийте MonoTV → Локальна синхронізація й увімкніть режим синхронізації. Обидва пристрої мають бути в тій самій мережі Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">Інший пристрій відмовив. Можливо, PIN-код неправильний або він забув цей пристрій.</string>
     <string name="local_sync_error_bad_payload">Те, що надійшло, не вдалося прочитати. Якщо ви використовували пароль, переконайтеся, що він однаковий на обох пристроях.</string>
     <string name="local_sync_error_unknown">Щось пішло не так. Спробуйте ще раз.</string>
@@ -1726,17 +1726,11 @@
     <string name="settings_verify_mpv_certificates">Перевіряти сертифікати в mpv</string>
     <string name="settings_tier_built_in">Вбудований ключ</string>
     <string name="settings_page_profile">Профіль</string>
-    <string name="settings_page_profile_line">Профілі, їхні дані та блокування</string>
     <string name="settings_page_playlists">Плейлісти й програма передач</string>
-    <string name="settings_page_playlists_line">Плейлісти, джерела програми передач, категорії</string>
     <string name="settings_page_look">Вигляд</string>
-    <string name="settings_page_look_line">Тема, розмір відображення й погода</string>
     <string name="settings_page_watching">Перегляд</string>
-    <string name="settings_page_watching_line">Наступний епізод, мови, нагадування</string>
     <string name="settings_page_app">Застосунок</string>
-    <string name="settings_page_app_line">Мова, запуск і видимі вкладки</string>
     <string name="settings_page_fix">Виправлення проблем</string>
-    <string name="settings_page_fix_line">Зображення, звук, мережа й журнал помилок</string>
     <string name="settings_page_current">Поточна мова</string>
     <string name="settings_page_profile_in_use">Активний профіль</string>
     <string name="settings_page_guide">Програма передач</string>
@@ -1755,7 +1749,7 @@
     <string name="settings_page_info_language">Мова відомостей про фільми</string>
     <string name="settings_page_startup">Відкривати на</string>
     <string name="settings_page_tabs">Видимі вкладки</string>
-    <string name="settings_page_tabs_help">Вкладки у верхній панелі. «Пошук» і «Більше» завжди залишаються.</string>
+    <string name="settings_page_tabs_help">Вкладки у верхній панелі.</string>
     <string name="settings_page_sports_help">Команди й ліги, за якими стежите, рахунки та що показує сторінка «Спорт».</string>
     <string name="settings_page_sound">Звук</string>
     <string name="settings_page_engine">Рушій відтворювача</string>

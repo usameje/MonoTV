@@ -1273,7 +1273,7 @@
     <string name="local_sync_received_items">عناصر مستلمة: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">تم إرسال بياناتك</string>
     <string name="local_sync_failed">فشلت المزامنة</string>
-    <string name="local_sync_error_unreachable">تعذّر الوصول إلى هذا الجهاز. افتح عليه MonoTV ← المزيد ← المزامنة المحلية وفعّل وضع المزامنة. يجب أن يكون الجهازان على نفس شبكة الواي فاي.</string>
+    <string name="local_sync_error_unreachable">تعذّر الوصول إلى هذا الجهاز. افتح عليه MonoTV ← المزامنة المحلية وفعّل وضع المزامنة. يجب أن يكون الجهازان على نفس شبكة الواي فاي.</string>
     <string name="local_sync_error_unauthorized">رفض الجهاز الآخر الاتصال. قد يكون رمز PIN خاطئًا أو ربما نسي هذا الجهاز.</string>
     <string name="local_sync_error_bad_payload">تعذّرت قراءة ما وصل. إذا استخدمت كلمة مرور، فتأكد من أنها نفسها على الجهازين.</string>
     <string name="local_sync_error_unknown">حدث خطأ ما. حاول مرة أخرى.</string>
@@ -1828,17 +1828,11 @@
     <string name="settings_verify_mpv_certificates">التحقق من الشهادات في mpv</string>
     <string name="settings_tier_built_in">مفتاح مدمج</string>
     <string name="settings_page_profile">الملف الشخصي</string>
-    <string name="settings_page_profile_line">الملفات الشخصية وما تحفظه والقفل</string>
     <string name="settings_page_playlists">القوائم والدليل</string>
-    <string name="settings_page_playlists_line">قوائم التشغيل ومصادر الدليل والتصنيفات</string>
     <string name="settings_page_look">المظهر</string>
-    <string name="settings_page_look_line">السمة وحجم العرض والطقس</string>
     <string name="settings_page_watching">المشاهدة</string>
-    <string name="settings_page_watching_line">الحلقة التالية واللغات والتذكيرات</string>
     <string name="settings_page_app">التطبيق</string>
-    <string name="settings_page_app_line">اللغة والبدء والتبويبات الظاهرة</string>
     <string name="settings_page_fix">إصلاح المشاكل</string>
-    <string name="settings_page_fix_line">الصورة والصوت والشبكة وسجل الأخطاء</string>
     <string name="settings_page_current">اللغة الحالية</string>
     <string name="settings_page_profile_in_use">الملف الشخصي المستخدم الآن</string>
     <string name="settings_page_guide">دليل البرامج</string>
@@ -1857,7 +1851,7 @@
     <string name="settings_page_info_language">لغة معلومات الأفلام</string>
     <string name="settings_page_startup">يفتح على</string>
     <string name="settings_page_tabs">التبويبات الظاهرة</string>
-    <string name="settings_page_tabs_help">التبويبات في الشريط العلوي. يبقى البحث والمزيد ظاهرين دائمًا.</string>
+    <string name="settings_page_tabs_help">التبويبات في الشريط العلوي.</string>
     <string name="settings_page_sports_help">الفرق والبطولات التي تتابعها والنتائج وما تعرضه صفحة الرياضة.</string>
     <string name="settings_page_sound">الصوت</string>
     <string name="settings_page_engine">محرك المشغل</string>

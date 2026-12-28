@@ -1191,7 +1191,7 @@
     <string name="local_sync_received_items">Itens recebidos: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Os seus dados foram enviados</string>
     <string name="local_sync_failed">A sincronização falhou</string>
-    <string name="local_sync_error_unreachable">Não foi possível contactar este dispositivo. Nele, abra MonoTV → Mais → Sincronização local e ligue o Modo de sincronização. Ambos têm de estar na mesma rede Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Não foi possível contactar este dispositivo. Nele, abra MonoTV → Sincronização local e ligue o Modo de sincronização. Ambos têm de estar na mesma rede Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">O outro dispositivo recusou. O PIN pode estar errado ou pode ter esquecido este dispositivo.</string>
     <string name="local_sync_error_bad_payload">Não foi possível ler o que chegou. Se usou uma palavra-passe, verifique se é a mesma nos dois dispositivos.</string>
     <string name="local_sync_error_unknown">Algo correu mal. Tente novamente.</string>
@@ -1686,17 +1686,11 @@
     <string name="settings_verify_mpv_certificates">Verificar certificados no mpv</string>
     <string name="settings_tier_built_in">Chave integrada</string>
     <string name="settings_page_profile">Perfil</string>
-    <string name="settings_page_profile_line">Perfis, o que guardam e o bloqueio</string>
     <string name="settings_page_playlists">Listas e guia</string>
-    <string name="settings_page_playlists_line">Listas, origens do guia, categorias</string>
     <string name="settings_page_look">Aspeto</string>
-    <string name="settings_page_look_line">Tema, tamanho da visualização e meteorologia</string>
     <string name="settings_page_watching">Reprodução</string>
-    <string name="settings_page_watching_line">Episódio seguinte, idiomas, lembretes</string>
     <string name="settings_page_app">Aplicação</string>
-    <string name="settings_page_app_line">Idioma, arranque e separadores visíveis</string>
     <string name="settings_page_fix">Resolver problemas</string>
-    <string name="settings_page_fix_line">Imagem, som, rede e registo de erros</string>
     <string name="settings_page_current">Idioma atual</string>
     <string name="settings_page_profile_in_use">O perfil em uso</string>
     <string name="settings_page_guide">Guia de TV</string>
@@ -1715,7 +1709,7 @@
     <string name="settings_page_info_language">Idioma das informações dos filmes</string>
     <string name="settings_page_startup">Abre com</string>
     <string name="settings_page_tabs">Separadores visíveis</string>
-    <string name="settings_page_tabs_help">Os separadores da barra superior. Pesquisa e Mais ficam sempre.</string>
+    <string name="settings_page_tabs_help">Os separadores da barra superior.</string>
     <string name="settings_page_sports_help">As equipas e ligas que segue, os resultados e o que a página Desporto mostra.</string>
     <string name="settings_page_sound">Som</string>
     <string name="settings_page_engine">Motor do reprodutor</string>

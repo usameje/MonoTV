@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">পাওয়া আইটেম: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">আপনার ডেটা পাঠানো হয়েছে</string>
     <string name="local_sync_failed">সিঙ্ক ব্যর্থ</string>
-    <string name="local_sync_error_unreachable">এই ডিভাইসে পৌঁছানো যায়নি। সেটিতে MonoTV → আরও → লোকাল সিঙ্ক খুলে সিঙ্ক মোড চালু করুন। দুটি ডিভাইসই একই ওয়াই-ফাইতে থাকতে হবে।</string>
+    <string name="local_sync_error_unreachable">এই ডিভাইসে পৌঁছানো যায়নি। সেটিতে MonoTV → লোকাল সিঙ্ক খুলে সিঙ্ক মোড চালু করুন। দুটি ডিভাইসই একই ওয়াই-ফাইতে থাকতে হবে।</string>
     <string name="local_sync_error_unauthorized">অন্য ডিভাইসটি প্রত্যাখ্যান করেছে। পিন ভুল হতে পারে, বা সেটি এই ডিভাইসটি ভুলে গেছে।</string>
     <string name="local_sync_error_bad_payload">যা এসেছে তা পড়া যায়নি। পাসওয়ার্ড ব্যবহার করে থাকলে দেখুন সেটি দুটি ডিভাইসেই এক কিনা।</string>
     <string name="local_sync_error_unknown">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">mpv-তে সার্টিফিকেট যাচাই করুন</string>
     <string name="settings_tier_built_in">অন্তর্নির্মিত কী</string>
     <string name="settings_page_profile">প্রোফাইল</string>
-    <string name="settings_page_profile_line">প্রোফাইল, সেগুলোতে কী থাকে ও লক</string>
     <string name="settings_page_playlists">প্লেলিস্ট ও গাইড</string>
-    <string name="settings_page_playlists_line">প্লেলিস্ট, গাইডের উৎস, বিভাগ</string>
     <string name="settings_page_look">চেহারা</string>
-    <string name="settings_page_look_line">থিম, ডিসপ্লের আকার ও আবহাওয়া</string>
     <string name="settings_page_watching">দেখা</string>
-    <string name="settings_page_watching_line">পরের পর্ব, ভাষা, রিমাইন্ডার</string>
     <string name="settings_page_app">অ্যাপ</string>
-    <string name="settings_page_app_line">ভাষা, চালুর সময় ও দৃশ্যমান ট্যাব</string>
     <string name="settings_page_fix">সমস্যা সমাধান</string>
-    <string name="settings_page_fix_line">ছবি, শব্দ, নেটওয়ার্ক ও ত্রুটির লগ</string>
     <string name="settings_page_current">বর্তমান ভাষা</string>
     <string name="settings_page_profile_in_use">ব্যবহৃত প্রোফাইল</string>
     <string name="settings_page_guide">টিভি গাইড</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">সিনেমার তথ্যের ভাষা</string>
     <string name="settings_page_startup">যা দিয়ে খুলবে</string>
     <string name="settings_page_tabs">দৃশ্যমান ট্যাব</string>
-    <string name="settings_page_tabs_help">উপরের বারের ট্যাবগুলো। সার্চ ও আরও সবসময় থাকে।</string>
+    <string name="settings_page_tabs_help">উপরের বারের ট্যাবগুলো।</string>
     <string name="settings_page_sports_help">আপনি যে দল ও লিগ ফলো করেন, স্কোর আর স্পোর্টস পেজ কী দেখায়।</string>
     <string name="settings_page_sound">শব্দ</string>
     <string name="settings_page_engine">প্লেয়ার ইঞ্জিন</string>

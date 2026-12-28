@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">Ontvangen items: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Je gegevens zijn verstuurd</string>
     <string name="local_sync_failed">Synchroniseren mislukt</string>
-    <string name="local_sync_error_unreachable">Dit apparaat was niet bereikbaar. Open daarop MonoTV → Meer → Lokaal synchroniseren en zet Synchronisatiemodus aan. Beide apparaten moeten op hetzelfde wifinetwerk zitten.</string>
+    <string name="local_sync_error_unreachable">Dit apparaat was niet bereikbaar. Open daarop MonoTV → Lokaal synchroniseren en zet Synchronisatiemodus aan. Beide apparaten moeten op hetzelfde wifinetwerk zitten.</string>
     <string name="local_sync_error_unauthorized">Het andere apparaat weigerde. De pincode klopt mogelijk niet, of het is dit apparaat vergeten.</string>
     <string name="local_sync_error_bad_payload">Wat binnenkwam kon niet worden gelezen. Als je een wachtwoord gebruikte, controleer of het op beide apparaten hetzelfde is.</string>
     <string name="local_sync_error_unknown">Er is iets misgegaan. Probeer het opnieuw.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">Certificaten controleren in mpv</string>
     <string name="settings_tier_built_in">Ingebouwde sleutel</string>
     <string name="settings_page_profile">Profiel</string>
-    <string name="settings_page_profile_line">Profielen, wat ze bewaren en de vergrendeling</string>
     <string name="settings_page_playlists">Afspeellijsten en gids</string>
-    <string name="settings_page_playlists_line">Afspeellijsten, gidsbronnen, categorieën</string>
     <string name="settings_page_look">Weergave</string>
-    <string name="settings_page_look_line">Thema, weergavegrootte en weer</string>
     <string name="settings_page_watching">Kijken</string>
-    <string name="settings_page_watching_line">Volgende aflevering, talen, herinneringen</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Taal, opstarten en zichtbare tabbladen</string>
     <string name="settings_page_fix">Problemen oplossen</string>
-    <string name="settings_page_fix_line">Beeld, geluid, netwerk en foutenlogboek</string>
     <string name="settings_page_current">Huidige taal</string>
     <string name="settings_page_profile_in_use">Het profiel in gebruik</string>
     <string name="settings_page_guide">TV-gids</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">Taal van filminformatie</string>
     <string name="settings_page_startup">Opent met</string>
     <string name="settings_page_tabs">Zichtbare tabbladen</string>
-    <string name="settings_page_tabs_help">De tabbladen in de bovenbalk. Zoeken en Meer blijven altijd staan.</string>
+    <string name="settings_page_tabs_help">De tabbladen in de bovenbalk.</string>
     <string name="settings_page_sports_help">Teams en competities die je volgt, scores en wat de sportpagina toont.</string>
     <string name="settings_page_sound">Geluid</string>
     <string name="settings_page_engine">Speler-engine</string>

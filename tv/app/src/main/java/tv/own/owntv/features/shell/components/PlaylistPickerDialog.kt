@@ -4,16 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,16 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.koin.compose.koinInject
 import tv.own.owntv.R
@@ -56,14 +46,12 @@ import tv.own.owntv.ui.stage.color
 import java.text.NumberFormat
 
 /**
- * Near-opaque Mono playlist switcher anchored beside the item that opened it.
+ * Near-opaque Mono playlist switcher at the end side.
  */
 @Composable
 fun StagePlaylistMenu(
     playlists: List<SourceEntity>,
     activeId: Long,
-    pillLabel: String,
-    pillBounds: Rect?,
     onSelect: (Long) -> Unit,
     onResync: () -> Unit,
     onDismiss: () -> Unit,
@@ -83,8 +71,6 @@ fun StagePlaylistMenu(
         playlists = playlists,
         counts = counts,
         activeId = activeId,
-        pillLabel = pillLabel,
-        pillBounds = pillBounds,
         selectedFocus = selectedFocus,
         onSelect = onSelect,
         onResync = onResync,
@@ -97,34 +83,17 @@ private fun PlaylistPickerOverlay(
     playlists: List<SourceEntity>,
     counts: Map<Long, Int>,
     activeId: Long,
-    pillLabel: String,
-    pillBounds: Rect?,
     selectedFocus: FocusRequester,
     onSelect: (Long) -> Unit,
     onResync: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val screen = LocalWindowInfo.current.containerSize.width
-    val density = LocalDensity.current
-    val beside = pillBounds != null && (pillBounds.center.x > screen / 2f) == rtl
-    val menuTop = 58.dp
     Box(Modifier.fillMaxSize().background(colors.scrim)) {
-        if (pillBounds != null && !beside) {
-            HighlightedPlaylistPill(pillLabel, pillBounds)
-        }
-        val panelPadding = if (beside && pillBounds != null) {
-            val startDp = with(density) { (if (rtl) screen - pillBounds.left else pillBounds.right).toDp() } + 14.dp
-            val topDp = with(density) { pillBounds.top.toDp() }
-            Modifier.padding(start = startDp, top = topDp, bottom = 16.dp)
-        } else {
-            Modifier.padding(top = menuTop, end = 56.dp, bottom = 16.dp)
-        }
         MonoMenuPanel(
             Modifier
-                .align(if (beside) Alignment.TopStart else Alignment.TopEnd)
-                .then(panelPadding)
+                .align(Alignment.TopEnd)
+                .padding(top = 58.dp, end = 56.dp, bottom = 16.dp)
                 .width(344.dp)
                 .trapAllFocusExit()
                 .focusGroup(),
@@ -178,34 +147,6 @@ private fun PlaylistMenuList(
                 modifier = if (current) Modifier.focusRequester(selectedFocus) else Modifier,
             )
         }
-    }
-}
-
-@Composable
-private fun HighlightedPlaylistPill(label: String, bounds: Rect) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    val density = LocalDensity.current
-    Row(
-        Modifier
-            .offset { IntOffset(bounds.left.toInt(), bounds.top.toInt()) }
-            .width(with(density) { bounds.width.toDp() })
-            .height(34.dp)
-            .background(colors.focusFill, MonoThemeTokens.shapes.medium)
-            .padding(horizontal = spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OwnTVIcon(OwnTVIcon.LAYERS, colors.onFocus, Modifier.size(16.dp))
-        MonoText(
-            text = label,
-            style = MonoThemeTokens.typography.button,
-            color = colors.onFocus,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        OwnTVIcon(OwnTVIcon.CHEVRON_DOWN, colors.onFocus, Modifier.size(16.dp))
     }
 }
 

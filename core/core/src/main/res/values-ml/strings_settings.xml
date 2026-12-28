@@ -1170,7 +1170,7 @@
     <string name="local_sync_received_items">ലഭിച്ച ഇനങ്ങൾ: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">നിങ്ങളുടെ ഡാറ്റ അയച്ചു</string>
     <string name="local_sync_failed">സമന്വയം പരാജയപ്പെട്ടു</string>
-    <string name="local_sync_error_unreachable">ഈ ഉപകരണത്തിലേക്ക് എത്താനായില്ല. അതിൽ MonoTV → കൂടുതൽ → ലോക്കൽ സമന്വയം തുറന്ന് സമന്വയ മോഡ് ഓണാക്കുക. രണ്ട് ഉപകരണങ്ങളും ഒരേ വൈ-ഫൈയിൽ ആയിരിക്കണം.</string>
+    <string name="local_sync_error_unreachable">ഈ ഉപകരണത്തിലേക്ക് എത്താനായില്ല. അതിൽ MonoTV → ലോക്കൽ സമന്വയം തുറന്ന് സമന്വയ മോഡ് ഓണാക്കുക. രണ്ട് ഉപകരണങ്ങളും ഒരേ വൈ-ഫൈയിൽ ആയിരിക്കണം.</string>
     <string name="local_sync_error_unauthorized">മറ്റേ ഉപകരണം നിരസിച്ചു. പിൻ തെറ്റായിരിക്കാം, അല്ലെങ്കിൽ അത് ഈ ഉപകരണം മറന്നിരിക്കാം.</string>
     <string name="local_sync_error_bad_payload">വന്നത് വായിക്കാൻ കഴിഞ്ഞില്ല. പാസ്‌വേഡ് ഉപയോഗിച്ചെങ്കിൽ, രണ്ട് ഉപകരണങ്ങളിലും ഒന്നുതന്നെയാണോ എന്ന് പരിശോധിക്കുക.</string>
     <string name="local_sync_error_unknown">എന്തോ കുഴപ്പം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.</string>
@@ -1646,17 +1646,11 @@
     <string name="settings_verify_mpv_certificates">mpv-യിൽ സർട്ടിഫിക്കറ്റുകൾ പരിശോധിക്കുക</string>
     <string name="settings_tier_built_in">അന്തർനിർമ്മിത കീ</string>
     <string name="settings_page_profile">പ്രൊഫൈൽ</string>
-    <string name="settings_page_profile_line">പ്രൊഫൈലുകൾ, അവ സൂക്ഷിക്കുന്ന വിവരങ്ങൾ, ലോക്ക്</string>
     <string name="settings_page_playlists">പ്ലേലിസ്റ്റുകളും ഗൈഡും</string>
-    <string name="settings_page_playlists_line">പ്ലേലിസ്റ്റുകൾ, ഗൈഡ് ഉറവിടങ്ങൾ, വിഭാഗങ്ങൾ</string>
     <string name="settings_page_look">രൂപഭാവം</string>
-    <string name="settings_page_look_line">തീം, പ്രദർശന വലുപ്പം, കാലാവസ്ഥ</string>
     <string name="settings_page_watching">കാണൽ</string>
-    <string name="settings_page_watching_line">അടുത്ത എപ്പിസോഡ്, ഭാഷകൾ, ഓർമ്മപ്പെടുത്തലുകൾ</string>
     <string name="settings_page_app">ആപ്പ്</string>
-    <string name="settings_page_app_line">ഭാഷ, ആരംഭിക്കൽ, ദൃശ്യമാകുന്ന ടാബുകൾ</string>
     <string name="settings_page_fix">പ്രശ്നങ്ങൾ പരിഹരിക്കുക</string>
-    <string name="settings_page_fix_line">ചിത്രം, ശബ്ദം, നെറ്റ്വർക്ക്, പിശക് ലോഗ്</string>
     <string name="settings_page_current">നിലവിലെ ഭാഷ</string>
     <string name="settings_page_profile_in_use">ഉപയോഗത്തിലുള്ള പ്രൊഫൈൽ</string>
     <string name="settings_page_guide">ടിവി ഗൈഡ്</string>
@@ -1675,7 +1669,7 @@
     <string name="settings_page_info_language">സിനിമ വിവരങ്ങളുടെ ഭാഷ</string>
     <string name="settings_page_startup">തുറക്കുന്നത്</string>
     <string name="settings_page_tabs">ദൃശ്യമാകുന്ന ടാബുകൾ</string>
-    <string name="settings_page_tabs_help">മുകളിലെ ബാറിലെ ടാബുകൾ. തിരയൽ, കൂടുതൽ എപ്പോഴും ഉണ്ടാകും.</string>
+    <string name="settings_page_tabs_help">മുകളിലെ ബാറിലെ ടാബുകൾ.</string>
     <string name="settings_page_sports_help">നിങ്ങൾ പിന്തുടരുന്ന ടീമുകളും ലീഗുകളും, സ്കോറുകൾ, സ്പോർട്സ് പേജിൽ കാണിക്കുന്നത്.</string>
     <string name="settings_page_sound">ശബ്ദം</string>
     <string name="settings_page_engine">പ്ലേയർ എൻജിൻ</string>

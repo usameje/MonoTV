@@ -67,7 +67,7 @@ internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
         onClick = env.opens(SettingsSub.CATEGORIES, "categories"),
     )
     return listOf(
-        SettingsCard(null, listOf(playlists)),
+        SettingsCard(null, listOfNotNull(playlistInUseRow(env), playlists)),
         SettingsCard(stringResource(R.string.settings_page_guide), listOf(guides, offset)),
         SettingsCard(null, listOf(categories)),
     )
@@ -245,10 +245,12 @@ private fun reminderRows(env: SettingsEnv): List<SettingsRow> {
 }
 
 @Composable
-internal fun appCards(env: SettingsEnv): List<SettingsCard> = listOf(
+internal fun appCards(env: SettingsEnv): List<SettingsCard> = listOfNotNull(
     SettingsCard(stringResource(R.string.settings_language), languageRows(env)),
     SettingsCard(stringResource(R.string.settings_app_startup), startRows(env)),
     SettingsCard(null, partRows(env)),
+    SettingsCard(stringResource(R.string.more_group_keep_safe), keepSafeRows(env)),
+    developerRow(env)?.let { SettingsCard(null, listOf(it)) },
 )
 
 @Composable

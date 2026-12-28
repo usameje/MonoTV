@@ -45,6 +45,7 @@ import tv.own.owntv.features.library.successorOf
 import tv.own.owntv.ui.components.mono.LocalMonoHint
 import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.SIDE_MENU_WIDTH
 import tv.own.owntv.ui.components.mono.SideMenu
 import tv.own.owntv.ui.components.mono.SideMenuItem
 import tv.own.owntv.ui.components.mono.hintBarPlace
@@ -73,18 +74,23 @@ internal fun SettingsPage(
     modifier: Modifier = Modifier,
     /** The page's own way in for the shell; false while there is nothing to focus. */
     onEntryHook: ((() -> Boolean)?) -> Unit = {},
+    places: List<SettingsPlace> = SettingsPlace.entries,
+    /** The profile over the menu. */
+    who: SettingsWho? = null,
 ) {
-    BackHandler(onBack = onBack)
     val cards = if (state.place == SettingsPlace.SEARCH) searchCards(state.query, cardsOf) else cardsOf(state.place)
     val rows = cards.flatMap { it.rows }
     var rowsFocused by remember { mutableStateOf(false) }
+    // From the rows to the menu, and from there out: one step at a time.
+    BackHandler { if (!rowsFocused || !runCatching { state.menu.requestFocus() }.getOrDefault(false)) onBack() }
+    MenuFocus(state)
     RowFocus(state, rows.map { it.key })
     androidx.compose.runtime.DisposableEffect(Unit) {
         onEntryHook { enterPage(state) }
         onDispose { onEntryHook(null) }
     }
     val explained = if (rowsFocused || state.sheet != null) rows.firstOrNull { it.key == state.row } else null
-    SettingsFrame(explained, modifier, menu = { SettingsMenu(state, onFocusBar) }) { place ->
+    SettingsFrame(explained, modifier, menu = { SettingsMenu(state, places, who, onFocusBar) }) { place ->
         SettingsColumn(state, cards, onFocusBar, place.onFocusChanged { rowsFocused = it.hasFocus })
     }
 }
@@ -125,6 +131,16 @@ private fun enterPage(state: SettingsPageState): Boolean {
     return runCatching { state.menu.requestFocus() }.getOrDefault(false)
 }
 
+/** Settings was just opened: the focus goes on the open place in the menu. */
+@Composable
+private fun MenuFocus(state: SettingsPageState) = LaunchedEffect(Unit) {
+    repeat(ROW_FRAMES) {
+        if (!state.wantsMenu || state.wantsRows) return@LaunchedEffect
+        withFrameNanos { }
+        if (runCatching { state.menu.requestFocus() }.getOrDefault(false)) state.wantsMenu = false
+    }
+}
+
 /** Brings the focus into the rows when the page wants it there, and to a neighbour when its row goes away. */
 @Composable
 private fun RowFocus(state: SettingsPageState, keys: List<String>) {
@@ -161,16 +177,39 @@ private fun RowFocus(state: SettingsPageState, keys: List<String>) {
 }
 
 @Composable
-private fun SettingsMenu(state: SettingsPageState, onFocusBar: () -> Unit) {
-    SideMenu(
-        items = SettingsPlace.entries.map { SideMenuItem(it, stringResource(it.title), it.icon) },
-        open = state.place,
-        openRow = state.menu,
-        onOpen = state::show,
-        onInto = state::enter,
-        onUp = onFocusBar,
-        modifier = Modifier.settingsMenuPlace().onFocusChanged { if (it.hasFocus) state.inRows = false },
-    )
+private fun SettingsMenu(state: SettingsPageState, places: List<SettingsPlace>, who: SettingsWho?, onFocusBar: () -> Unit) {
+    Column(
+        Modifier.settingsMenuPlace().width(SIDE_MENU_WIDTH).onFocusChanged { if (it.hasFocus) state.inRows = false },
+        verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
+    ) {
+        if (who != null) ProfileRow(who, Modifier.focusRequester(state.header).profileKeys(state, onFocusBar))
+        SideMenu(
+            items = places.map { SideMenuItem(it, stringResource(it.title), it.icon) },
+            open = state.place,
+            openRow = state.menu,
+            onOpen = state::show,
+            onInto = state::enter,
+            onUp = { if (who == null || !runCatching { state.header.requestFocus() }.getOrDefault(false)) onFocusBar() },
+            modifier = Modifier.weight(1f, fill = false),
+        )
+    }
+}
+
+/** The profile's keys, as an item of the menu has them. */
+@Composable
+private fun Modifier.profileKeys(state: SettingsPageState, onFocusBar: () -> Unit): Modifier {
+    val back = towardsStart()
+    return onPreviewKeyEvent { e ->
+        val action: () -> Unit = when (e.key) {
+            Key.DirectionUp -> onFocusBar
+            Key.DirectionDown -> ({ runCatching { state.menu.requestFocus() } })
+            Key.DirectionLeft -> ({ if (back != FocusDirection.Left) state.enter(state.place) })
+            Key.DirectionRight -> ({ if (back != FocusDirection.Right) state.enter(state.place) })
+            else -> return@onPreviewKeyEvent false
+        }
+        if (e.type == KeyEventType.KeyDown) action()
+        true
+    }
 }
 
 /** The same place as Library's menu: the middle of the screen, ending under the bar. */

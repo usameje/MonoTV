@@ -1149,7 +1149,7 @@
     <string name="local_sync_received_items">受け取った項目: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">データを送信しました</string>
     <string name="local_sync_failed">同期に失敗しました</string>
-    <string name="local_sync_error_unreachable">その端末に接続できませんでした。その端末で MonoTV → その他 → ローカル同期 を開き、同期モードをオンにしてください。両方が同じ Wi-Fi に接続している必要があります。</string>
+    <string name="local_sync_error_unreachable">その端末に接続できませんでした。その端末で MonoTV → ローカル同期 を開き、同期モードをオンにしてください。両方が同じ Wi-Fi に接続している必要があります。</string>
     <string name="local_sync_error_unauthorized">もう一方の端末に拒否されました。PIN が違うか、この端末を削除した可能性があります。</string>
     <string name="local_sync_error_bad_payload">受け取った内容を読み取れませんでした。パスワードを使った場合は、両方の端末で同じか確認してください。</string>
     <string name="local_sync_error_unknown">問題が発生しました。もう一度お試しください。</string>
@@ -1606,17 +1606,11 @@
     <string name="settings_verify_mpv_certificates">mpv で証明書を検証</string>
     <string name="settings_tier_built_in">内蔵キー</string>
     <string name="settings_page_profile">プロフィール</string>
-    <string name="settings_page_profile_line">プロフィール、保存内容、ロック</string>
     <string name="settings_page_playlists">プレイリストと番組表</string>
-    <string name="settings_page_playlists_line">プレイリスト、番組表のソース、カテゴリ</string>
     <string name="settings_page_look">外観</string>
-    <string name="settings_page_look_line">テーマ、表示サイズ、天気</string>
     <string name="settings_page_watching">視聴</string>
-    <string name="settings_page_watching_line">次のエピソード、言語、リマインダー</string>
     <string name="settings_page_app">アプリ</string>
-    <string name="settings_page_app_line">言語、起動時の画面、表示するタブ</string>
     <string name="settings_page_fix">問題を解決</string>
-    <string name="settings_page_fix_line">映像、音声、ネットワーク、エラーログ</string>
     <string name="settings_page_current">現在の言語</string>
     <string name="settings_page_profile_in_use">使用中のプロフィール</string>
     <string name="settings_page_guide">TV番組表</string>
@@ -1635,7 +1629,7 @@
     <string name="settings_page_info_language">映画情報の言語</string>
     <string name="settings_page_startup">起動時の画面</string>
     <string name="settings_page_tabs">表示するタブ</string>
-    <string name="settings_page_tabs_help">上部バーのタブです。検索とその他は常に表示されます。</string>
+    <string name="settings_page_tabs_help">上部バーのタブです。</string>
     <string name="settings_page_sports_help">フォロー中のチームやリーグ、スコア、スポーツページの表示内容です。</string>
     <string name="settings_page_sound">音声</string>
     <string name="settings_page_engine">プレーヤーエンジン</string>
