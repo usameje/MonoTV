@@ -66,7 +66,7 @@ internal val DETAILS_ICON_BUTTON = 44.dp
  * The facts under the hero's text, from the hub hero's parts: [HeroFacts] fed by [titleFacts]. In the
  * Details hero ([ratingFirst]) the rating badge leads the one facts line, `rating · year · length · genres`,
  * and only the genres are shortened when the line is too long; elsewhere (the "More" overlay) the rating
- * keeps its own line, as on the hub. The age box and the other badges stay in the tech badge group.
+ * keeps its own line, as on the hub, and the [badges] end the facts line. The hero has them in its end column.
  */
 @Composable
 internal fun DetailsHeroFacts(
@@ -78,6 +78,7 @@ internal fun DetailsHeroFacts(
     year: String?,
     modifier: Modifier = Modifier,
     ratingFirst: Boolean = false,
+    badges: List<TechBadge> = emptyList(),
 ) {
     val line = titleFacts(year, length, genres, stringResource(R.string.details_list_separator))
     HeroFacts(
@@ -87,6 +88,7 @@ internal fun DetailsHeroFacts(
         modifier = modifier,
         ratingPlacement = if (ratingFirst) HeroRatingPlacement.FirstInFacts else HeroRatingPlacement.OwnLine,
         shrinkIndex = line.genresIndex,
+        badges = badges,
     )
 }
 
