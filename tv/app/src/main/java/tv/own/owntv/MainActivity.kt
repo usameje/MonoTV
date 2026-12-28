@@ -128,6 +128,13 @@ open class MainActivity : ComponentActivity() {
         super.attachBaseContext(tv.own.owntv.core.i18n.AppLocale.wrap(newBase, tag))
     }
 
+    /** Null until [onCreate]: before that, [attachBaseContext] has just set the right language. */
+    private var language: tv.own.owntv.core.i18n.ActivityLanguage? = null
+
+    /** The language can change while this activity lives, and dialogs read their texts from here. */
+    override fun getResources(): android.content.res.Resources =
+        super.getResources().let { own -> language?.resources(own) ?: own }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -218,6 +225,7 @@ open class MainActivity : ComponentActivity() {
         // postSplashScreenTheme (Theme.OwnTV), so the activity ends up in the same theme as before.
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        language = tv.own.owntv.core.i18n.ActivityLanguage(baseContext, localeStore)
         tv.own.owntv.features.pip.PictureInPictureWindow.attach(this, get())
         // The window only pauses the activity, so onStop's relock never runs while it is open: going into
         // it is leaving the app, and a channel from a category the PIN opened stops there too.
@@ -325,8 +333,8 @@ open class MainActivity : ComponentActivity() {
             val profiles = (profileState as? tv.own.owntv.features.profiles.ProfileLoadState.Loaded)?.profiles.orEmpty()
             val profilesLoaded = profileState is tv.own.owntv.features.profiles.ProfileLoadState.Loaded
             // Activity-scoped gate/session state: configuration-only retention through the Activity's
-            // ViewModelStore. Survives recreation (font scale, dark mode, a script-family language
-            // switch) but is cleared on process death — an authentication result must never be restored
+            // ViewModelStore. Survives recreation (font scale, the device language)
+            // but is cleared on process death — an authentication result must never be restored
             // after a kill-and-restore, so there is deliberately no SavedStateHandle / rememberSaveable
             // (see docs/internationalization.md, "The profile gate: configuration-only retention").
             val gateSession: ProfileGateSessionViewModel = koinViewModel()
@@ -434,10 +442,7 @@ open class MainActivity : ComponentActivity() {
                     LocalBackground provides background,
                     LocalInAppToast provides toast,
                 ) {
-                    // Wrap the shell in the locale locals (LocalResources/LocalContext/
-                    // LocalConfiguration/LocalLayoutDirection) for the currently selected locale, and
-                    // trigger the single documented Activity.recreate() across a script-family switch.
-                    // Same-script switches apply instantly here. See docs/internationalization.md 0b.
+                    // Texts, resources and reading direction of the chosen language; it changes in place.
                     tv.own.owntv.core.i18n.LocalizedContent(localeStore) {
                     MonoShellTheme(themeId = monoTheme ?: MonoThemeId.MIDNIGHT) {
                     tv.own.owntv.features.vod.mono.HeldKeyResets()
