@@ -19,6 +19,7 @@ import tv.own.owntv.core.live.livePagingSource
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SettingsRepository.LiveView
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.vod.mono.monoPickerItems
 
 /** Which view the page shows: the one asked for while this visit lasts, else the one the profile chose last. */
 @Stable
@@ -66,6 +67,7 @@ internal class LivePageViewModel(
     val view = LiveViewChoice()
     val equalNames = LiveEqualNames(rows)
     val places = LivePlaces()
+    val scope = LiveListScope()
     val home = LiveHome(
         LiveHomeRows(rows) { ask ->
             livePagingSource(
@@ -91,6 +93,7 @@ internal class LivePageViewModel(
             return
         }
         openedFromTabs(view, places)
+        scope.forget()
         search.end()
     }
 
@@ -106,6 +109,7 @@ internal class LivePageViewModel(
             view.opened(guideAsked = false)
             home.clear()
             search.end()
+            scope.forget()
             places.forget()
             viewModelScope.launch { start() }
         }
@@ -117,6 +121,23 @@ internal class LivePageViewModel(
         places.start(guideSaved = settings.livePageView.first() == LiveView.GUIDE)
     }
 }
+
+/** Whether the category list shows the favourites alone: Favourites was opened, and what was chosen in it since. */
+@Stable
+internal class LiveListScope {
+    /** Null while nothing in Live said so: then the list on show does. */
+    private var asked by mutableStateOf<Boolean?>(null)
+
+    fun favourites(shown: LiveKey): Boolean = asked ?: (shown == LiveKey.Favorites)
+
+    fun set(favourites: Boolean) { asked = favourites }
+
+    fun forget() { asked = null }
+}
+
+/** What the category list shows: every category, or with [favourites] the favourite channels and the favourite categories. */
+internal fun liveListItems(items: List<LiveRailItem>, favourites: Boolean): List<LiveRailItem> =
+    if (favourites) items.filter { it.key == LiveKey.Favorites || it.favourite } else monoPickerItems(liveListOrder(items))
 
 /** The category list's order: Catch-up comes after All channels, then the user's categories. */
 internal fun liveListOrder(items: List<LiveRailItem>): List<LiveRailItem> {

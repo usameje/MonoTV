@@ -90,11 +90,10 @@ class TimetableCellsTest {
     fun `the start side comes from later to now in a few steps, with and without a guide`() {
         for (guide in listOf(cells(programme(-10, 30), programme(30, 60), programme(60, 120)), cells(), cells(programme(-60, -10)), cells(programme(60, 120)))) {
             val time = TimetableTime(now).apply { goTo(now + 90 * minute, now) }
-            val steps = TimetableSteps(1, 0, button = false)
             var count = 0
             while (true) {
                 val later = LiveSteps.placeOf(time.cursorMs, guide.at(time.cursorMs)?.programme, now) == CursorPlace.LATER
-                if (steps.step(TimetablePlace.Row(0), GridMove.START, later, 0) == TimetableStep.Start) break
+                if (timetableStep(rows = 1, from = 0, GridMove.START, later) == TimetableStep.Start) break
                 time.step(guide, forward = false, now)
                 assertTrue("never before now", time.cursorMs >= now)
                 assertTrue("gets there", ++count < 10)
@@ -191,11 +190,10 @@ class TimetableCellsTest {
             val time = TimetableTime(now)
             forward(time, guide, 3, since)
             val pressed = now + since + 10
-            val steps = TimetableSteps(1, 0, button = false)
             var count = 0
             while (true) {
                 val later = LiveSteps.placeOf(time.cursorMs, guide.at(time.cursorMs)?.programme, pressed) == CursorPlace.LATER
-                if (steps.step(TimetablePlace.Row(0), GridMove.START, later, 0) == TimetableStep.Start) break
+                if (timetableStep(rows = 1, from = 0, GridMove.START, later) == TimetableStep.Start) break
                 time.step(guide, forward = false, pressed)
                 assertTrue("never before now", time.cursorMs >= pressed)
                 assertTrue("gets there", ++count < 10)

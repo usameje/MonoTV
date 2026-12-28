@@ -55,11 +55,14 @@ import tv.own.owntv.core.live.LiveHomeRow
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.vod.mono.canBeManaged
+import tv.own.owntv.features.vod.mono.categoryHint
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.components.mono.SeeAllCard
 import tv.own.owntv.ui.components.mono.StartAlignedBringIntoViewSpec
+import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.components.mono.softRowsEnd
 import tv.own.owntv.ui.shared.components.ratingLineHeight
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -166,7 +169,8 @@ private fun HomeRow(state: LivePageState, row: LiveHomeRow, item: LiveRailItem?,
     val equal = remember(row.equal) { mutableStateOf(row.equal) }
     Column(Modifier.fillMaxWidth().height(measures.row)) {
         MonoCategoryName(
-            item?.let { monoCategoryLabel(it) } ?: CategoryLabel(""),
+            if (row.key == LiveKey.Favorites) CategoryLabel(stringResource(R.string.home_row_favorite_channels))
+            else item?.let { monoCategoryLabel(it) } ?: CategoryLabel(""),
             MonoThemeTokens.typography.heading,
             MonoThemeTokens.colors.onBackground,
             Modifier.height(measures.title).padding(horizontal = edge).semantics { heading() },
@@ -186,8 +190,11 @@ private fun HomeRow(state: LivePageState, row: LiveHomeRow, item: LiveRailItem?,
                 item(key = SEE_ALL_CARD, contentType = HomeCard.SEE_ALL) {
                     val at = row.channels.size
                     SeeAllCard(
-                        SeeAll(stringResource(R.string.home_see_all), width, CardSizes.liveChannelHeight, onClick = { state.openList(row.key) }),
-                        Modifier.focusRequester(cards.requester(at)).onFocusChanged { if (it.isFocused) cards.seeAllFocused(at) },
+                        SeeAll(
+                            stringResource(R.string.home_see_all), width, CardSizes.liveChannelHeight,
+                            onClick = { state.openList(row.key) }, onLongClick = { state.rowMenu(row.key) },
+                        ),
+                        Modifier.keyHint(categoryHint(item?.canBeManaged == true)).focusRequester(cards.requester(at)).onFocusChanged { if (it.isFocused) cards.seeAllFocused(at) },
                     )
                 }
             }
@@ -243,7 +250,7 @@ private fun Modifier.homeKeys(state: LivePageState): Modifier {
             Key.DirectionUp -> GridMove.UP
             Key.DirectionDown -> GridMove.DOWN
             Key.Menu -> {
-                if (e.type == KeyEventType.KeyDown) state.home.channel()?.let(state::menu)
+                if (e.type == KeyEventType.KeyDown) state.home.channel()?.let(state::menu) ?: state.page.home.memory.list?.let(state::rowMenu)
                 return@onPreviewKeyEvent true
             }
             else -> when (e.key.horizontalDirection(layoutDirection)) {

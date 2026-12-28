@@ -36,7 +36,11 @@ internal fun LiveCategoryMenus(
     val move by liveVm.categoryMoveState.collectAsStateWithLifecycle()
     SideEffect { overlay.categoryListShown = move != null }
     // The menu stays until the move list is loaded, and is gone in the frame that opens.
-    LaunchedEffect(move != null) { if (move != null) overlay.categoryMenuFor = null }
+    LaunchedEffect(move != null) {
+        if (move == null) return@LaunchedEffect
+        overlay.categoryMenuFor = null
+        overlay.optionsFor = null
+    }
     val hide = { key: LiveKey -> liveVm.hideCategory(key); onHidden() }
     overlay.categoryMenuFor?.takeIf { move == null }?.let { LiveCategoryMenu(it, liveVm, lockVm, overlay, sortMode, hide) }
     move?.let { shown ->
@@ -47,6 +51,7 @@ internal fun LiveCategoryMenus(
             onMove = liveVm::moveCategory,
             onCommit = liveVm::commitCategoryMove,
             onCancel = liveVm::cancelCategoryMove,
+            reach = shown::groupOf,
         )
     }
     CategoryLockPrompts(
@@ -78,7 +83,7 @@ private fun LiveCategoryMenu(
         categoryName = label.name.westernDigits(),
         badge = label.detail,
         canHide = item.canBeManaged,
-        canMove = item.canBeManaged,
+        canMove = item.canBeManaged && !overlay.categoryMenuOnHome,
         onHide = { guarded(SealedCategoryAction.HIDE, onHide) },
         // The PIN panel takes the menu's place; without one the menu waits for the list.
         onMove = { if (item.sealed) guarded(SealedCategoryAction.MOVE, liveVm::enterCategoryMoveMode) else liveVm.enterCategoryMoveMode(item.key) },
@@ -91,6 +96,8 @@ private fun LiveCategoryMenu(
         // A built-in list is in the menu for its order alone.
         locked = item.locked.takeIf { item.canBeManaged },
         onToggleLock = { lockVm.toggleLock(MediaType.LIVE, item.key); close() },
+        favourite = item.favourite.takeIf { item.canBeManaged && !item.sealed },
+        onToggleFavourite = { liveVm.setCategoryFavourite(item.key, !item.favourite); close() },
         sortValue = stringResource(
             if (sortMode == SettingsRepository.SortMode.ALPHA) R.string.content_epg_sort_alpha else R.string.content_epg_sort_provider,
         ),

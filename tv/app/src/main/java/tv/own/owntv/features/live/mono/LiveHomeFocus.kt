@@ -117,9 +117,13 @@ internal class LiveHome(private val reader: LiveHomeRows) {
 
     /** Keeps the rows as the lists are. Nothing of a locked category is in them, also while the PIN has it open. */
     suspend fun follow(asks: Flow<LiveAsks>, rail: Flow<List<LiveRailItem>>) {
-        val lists = rail.map { items -> items.filterNot { it.locked }.map { it.key } }.distinctUntilChanged()
-        combine(asks.map { it.allClosed() }.distinctUntilChanged(), lists, ::Pair).collectLatest { (ask, there) ->
-            if (ask.profileId >= 0) reader.of(ask, there, System.currentTimeMillis()).collect { rows = it }
+        val lists = rail.map { items ->
+            val open = items.filterNot { it.locked }
+            open.map { it.key } to open.filter { it.favourite }.map { it.key }
+        }.distinctUntilChanged()
+        combine(asks.map { it.allClosed() }.distinctUntilChanged(), lists, ::Pair).collectLatest { (ask, open) ->
+            val (there, favourites) = open
+            if (ask.profileId >= 0) reader.of(ask, there, System.currentTimeMillis(), favourites).collect { rows = it }
         }
     }
 

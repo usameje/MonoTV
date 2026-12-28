@@ -23,6 +23,7 @@ internal object CustomizationJson {
                 customCategories = o.optJSONArray("customCats").toCustomCategories(),
                 movedFromOrigin = o.optJSONObject("movedFrom").toStringMap(),
                 lockedCategories = o.optJSONArray("lockedCats").toStringSet(),
+                favouriteCategories = o.optJSONArray("favCats").toStringSet(),
             )
         }.getOrDefault(SectionCustomizations())
     }
@@ -37,6 +38,7 @@ internal object CustomizationJson {
         put("epgShift", JSONObject(c.epgShifts as Map<*, *>))
         put("movedFrom", JSONObject(c.movedFromOrigin as Map<*, *>))
         put("lockedCats", JSONArray(c.lockedCategories.toList()))
+        put("favCats", JSONArray(c.favouriteCategories.toList()))
         put(
             "customCats",
             JSONArray(c.customCategories.map {

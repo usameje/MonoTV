@@ -36,8 +36,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.home.ContinueRowFocus
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoFavouriteMark
+import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.components.mono.restoreFocusWhenPlaced
 import tv.own.owntv.ui.shared.components.MonoCountBadge
 import tv.own.owntv.ui.shared.components.MonoTechBadge
@@ -53,13 +56,15 @@ internal class MonoCategoriesUi(
     val allLabelRes: Int,
     val allCount: Int,
     val categoryCounts: Map<Long, Int>,
-    val returnCardKey: Any?,
 )
 
-/** The strip's chips after `All categories`: All, then the first provider categories. Favorites live in My List, History in Library. */
+/**
+ * The strip's chips after `All categories`: All, the favourite categories, then the provider's first ones. Favorites
+ * live in My List, History in Library.
+ */
 internal fun quickCategories(railItems: List<LiveRailItem>): List<LiveRailItem> =
     railItems.filter { it.key == LiveKey.All } +
-        railItems.filter { it.key is LiveKey.Folder && !it.sealed }.take(12)
+        railItems.filter { (it.key is LiveKey.Folder || it.favourite) && !it.sealed }.take(12)
 
 /**
  * Scrolls a focused chip only as far as it takes to show it with [insetPx] of room: nothing while it is
@@ -84,32 +89,34 @@ private class MinimalScrollBringIntoViewSpec(private val insetPx: Float) : Bring
     override fun hashCode(): Int = insetPx.hashCode()
 }
 
-/** The quick-access chips: `All categories`, then All and the first provider categories.
+/** The quick-access chips: `All categories`, then [quickCategories]. [focus] keeps the place of a chip that was moved or hidden.
  * The space to the next row's title belongs to this row, as in ContentRow. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MonoVodCategoriesStrip(
     ui: MonoCategoriesUi,
+    focus: ContinueRowFocus,
     onOpenAllCategories: () -> Unit,
     onOpenCategory: (LiveKey, Any) -> Unit,
-    onRestored: () -> Unit,
+    onLongPressCategory: (LiveRailItem) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
     val quickItems = remember(ui.railItems) { quickCategories(ui.railItems) }
     val insetPx = with(LocalDensity.current) { spacing.tvSafeHorizontal.toPx() }
     val bringIntoViewSpec = remember(insetPx) { MinimalScrollBringIntoViewSpec(insetPx) }
-    // The chip focus returns to (null: nothing pending): the row scrolls to it, it asks for focus when placed.
-    val target = ui.returnCardKey
     val listState = rememberLazyListState()
+    // The chip focus returns to (null: nothing pending): the row scrolls to it, it asks for focus when placed.
+    val keys = remember(quickItems) { listOf(CARD_ALL_CATEGORIES) + quickItems.map { it.key.toString() } }
+    val (target, onRestored) = focus.track(keys, listState)
     val restoreRequester = remember { FocusRequester() }
     fun returning(cardKey: Any) = Modifier.restoreFocusWhenPlaced(target != null && target == cardKey, restoreRequester, onRestored)
     if (target != null) {
-        LaunchedEffect(target, quickItems) {
-            val at = if (target == CARD_ALL_CATEGORIES) 0 else quickItems.indexOfFirst { it.key.toString() == target }.takeIf { it >= 0 }?.plus(1)
-            if (at != null) runCatching { listState.scrollToItem(at) }
+        LaunchedEffect(target, keys) {
+            val at = keys.indexOf(target)
+            if (at >= 0) runCatching { listState.scrollToItem(at) }
         }
     }
-    Column(Modifier.fillMaxWidth().padding(bottom = spacing.rowGap)) {
+    Column(focus.rowModifier.fillMaxWidth().padding(bottom = spacing.rowGap)) {
         MonoText(
             text = stringResource(R.string.content_category_browser_title),
             style = MonoThemeTokens.typography.heading,
@@ -130,7 +137,7 @@ internal fun MonoVodCategoriesStrip(
                         icon = OwnTVIcon.LIST,
                         count = null,
                         onClick = onOpenAllCategories,
-                        modifier = returning(CARD_ALL_CATEGORIES).onFocusChanged { if (it.isFocused) VodPerf.tileFocused(CARD_ALL_CATEGORIES) },
+                        modifier = returning(CARD_ALL_CATEGORIES).onFocusChanged { if (it.isFocused) { focus.onCardFocused(CARD_ALL_CATEGORIES); VodPerf.tileFocused(CARD_ALL_CATEGORIES) } },
                     )
                 }
                 items(quickItems, key = { it.key.toString() }, contentType = { "mono_cat_tile" }) { item ->
@@ -145,9 +152,13 @@ internal fun MonoVodCategoriesStrip(
                         label = category.name,
                         badge = category.detail,
                         icon = item.icon,
+                        favourite = item.favourite,
                         count = count,
                         onClick = { onOpenCategory(item.key, cardKey) },
-                        modifier = returning(cardKey).onFocusChanged { if (it.isFocused) VodPerf.tileFocused(VodPerf.tileKey(item.key)) },
+                        onLongClick = if (item.canBeManaged) ({ onLongPressCategory(item) }) else null,
+                        modifier = returning(cardKey)
+                            .keyHint(categoryHint(item.canBeManaged))
+                            .onFocusChanged { if (it.isFocused) { focus.onCardFocused(cardKey); VodPerf.tileFocused(VodPerf.tileKey(item.key)) } },
                     )
                 }
             }
@@ -163,6 +174,8 @@ private fun CategoryQuickTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     badge: String? = null,
+    favourite: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -174,12 +187,13 @@ private fun CategoryQuickTile(
         modifier
             .height(44.dp)
             .background(bg, MonoThemeTokens.shapes.medium)
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .combinedClickable(interactionSource = interaction, indication = null, onLongClick = onLongClick, onClick = onClick)
             .padding(horizontal = spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) OwnTVIcon(icon, fg, Modifier.size(16.dp))
+        if (favourite) MonoFavouriteMark(onFocusFill = focused)
+        else if (icon != null) OwnTVIcon(icon, fg, Modifier.size(16.dp))
         MonoText(
             text = label,
             style = MonoThemeTokens.typography.button.copy(

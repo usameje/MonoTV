@@ -67,7 +67,7 @@ class LivePageMeasuresTest {
             val under = underPills(zoom) - RULER - LiveGuideMetrics.RowGap.value
             val table = (under - hintRoom(META)).toInt()
             return categoryRowsFit(table, (under - spacing.tvSafeVertical.value).toInt(), row = 44, gap = 4, arrow = 12) to
-                WholeRows(table, row = 44, gap = 4, rows = 100, last = 0).fit
+                WholeRows(table, row = 44, gap = 4, rows = 100).fit
         }
         assertEquals("at the normal zoom", 6 to 6, categories(100))
         // Room for 6 rows and 40 dp more: the 7th and its arrow would need 60.
@@ -85,7 +85,7 @@ class LivePageMeasuresTest {
     @Test
     fun `six whole channels of the timetable at the normal zoom`() {
         val room = underPills(100) - hintRoom(META) - RULER - LiveGuideMetrics.RowGap.value
-        assertEquals(6, WholeRows(room.toInt(), row = 44, gap = 4, rows = 100, last = 0).fit)
+        assertEquals(6, WholeRows(room.toInt(), row = 44, gap = 4, rows = 100).fit)
     }
 
     @Test

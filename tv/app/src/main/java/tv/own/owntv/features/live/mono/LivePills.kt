@@ -4,41 +4,37 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.focus.FocusRequester
 import kotlin.math.abs
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.LiveRailItem
 
 /** The pills above the cards and the guide, from the start side: Home, the lists, then what works on them. */
-internal enum class LivePill { HOME, CATEGORY, FAVORITES, RECENT, DAY, GUIDE, SEARCH }
+internal enum class LivePill { HOME, CATEGORY, FAVORITES, DAY, GUIDE, SEARCH }
 
 /** What the pill row shows and where its keys lead. */
 internal object LivePills {
-    /** Favourites and Recently watched stand there only while [lists] has them, the category pill not in the [guide]: its list is always open there. The day is the guide's alone. */
+    /** Favourites stands there only while [lists] has it. The day is the [guide]'s alone. */
     fun shown(lists: Collection<LiveKey>, guide: Boolean): List<LivePill> = LivePill.entries.filter {
         when (it) {
-            LivePill.CATEGORY -> !guide
             LivePill.DAY -> guide
             LivePill.FAVORITES -> LiveKey.Favorites in lists
-            LivePill.RECENT -> LiveKey.History in lists
             else -> true
         }
     }
 
-    /** The pill of the list on show. */
+    /** The pill of the list on show. Recently watched is opened from Home and has none of its own: the category pill names it. */
     fun of(key: LiveKey): LivePill = when (key) {
         LiveKey.Favorites -> LivePill.FAVORITES
-        LiveKey.History -> LivePill.RECENT
         else -> LivePill.CATEGORY
     }
 
-    /** The pill to go to in the guide while the list [key] is on show: its own one, else Home. */
-    fun inGuide(key: LiveKey): LivePill = of(key).takeIf { it != LivePill.CATEGORY } ?: LivePill.HOME
-
-    /** The way out of the timetable leads to the category list [rows] beside it, not to a pill: a hidden category's neighbour is there too. */
-    fun ownRow(key: LiveKey, rows: List<LiveKey>): Boolean = key in rows || (rows.isNotEmpty() && of(key) == LivePill.CATEGORY)
+    /** The way out of the timetable leads to the category list [rows] beside it, not to a pill: a hidden category's neighbour is there too, but nothing for Recently watched. */
+    fun ownRow(key: LiveKey, rows: List<LiveKey>): Boolean = key in rows || (rows.isNotEmpty() && key != LiveKey.History && of(key) == LivePill.CATEGORY)
 
     /** The category pill opens the guide itself: on Home, when the lists open in the guide. */
     fun categoriesInGuide(atHome: Boolean, guideView: Boolean): Boolean = atHome && guideView
 
-    /** The row of the guide's category list to go to for the list [chosen] last: its own, else the first; null without any. */
-    fun guideRow(chosen: LiveKey, rows: List<LiveKey>): LiveKey? = chosen.takeIf { it in rows } ?: rows.firstOrNull()
+    /** The row of the guide's category list to go to for the list [chosen] last: its own, else the first that is not closed; null without any. */
+    fun guideRow(chosen: LiveKey, rows: List<LiveRailItem>): LiveKey? =
+        (rows.firstOrNull { it.key == chosen } ?: rows.firstOrNull { !it.sealed } ?: rows.firstOrNull())?.key
 
     /** One step along the row; null at its end. */
     fun beside(pill: LivePill, shown: List<LivePill>, towardsEnd: Boolean): LivePill? =
@@ -88,8 +84,8 @@ internal class LivePillFocus {
 
     fun requester(pill: LivePill): FocusRequester = requesters.getValue(pill)
 
-    /** Focus to [pill], or to the category pill when that one is not there; in the guide, which has none, to Home. */
-    fun request(pill: LivePill): Boolean = ask(pill) || (pill != LivePill.CATEGORY && ask(LivePill.CATEGORY)) || ask(LivePill.HOME)
+    /** Focus to [pill], or to the category pill when that one is not there. */
+    fun request(pill: LivePill): Boolean = ask(pill) || ask(LivePill.CATEGORY)
 
     fun placed(pill: LivePill, centre: Float) { centres[pill] = centre }
 

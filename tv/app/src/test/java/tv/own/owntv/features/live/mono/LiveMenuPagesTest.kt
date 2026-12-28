@@ -81,14 +81,14 @@ class LiveMenuPagesTest {
 
     @Test
     fun noPageHasMoreThanFiveRows_everyActionIsThereOnce_hideIsLast() {
-        for (time in LiveMenuTime.entries) for (bits in 0 until 128) {
+        for (time in LiveMenuTime.entries) for (bits in 0 until 256) {
             fun bit(at: Int) = bits shr at and 1 == 1
             // Recently watched has no order of its own, and only the user's own categories have a way out.
             val recent = bit(0)
             val move = bit(1) && !recent
             val facts = LiveMenuFacts(
                 time, hasProgramme = bit(2), canReplay = bit(3), catchup = bit(4), recording = bit(5),
-                inRecent = recent, canMove = move, inOwnCategory = move && bit(6),
+                inRecent = recent, canMove = move, inOwnCategory = move && bit(6), onHome = bit(7),
             )
             val pages = liveMenuPages(facts)
             val all = pages.all()
@@ -100,6 +100,19 @@ class LiveMenuPagesTest {
             assertEquals(bit(5), STOP_RECORDING in all)
             assertEquals(!bit(5), all.containsAll(listOf(RECORD_NOW, SCHEDULE)))
         }
+    }
+
+    @Test
+    fun onHomeNothingIsPutInOrder() {
+        val home = card.copy(canMove = true, onHome = true)
+        assertEquals(row(MOVE_TO_CATEGORY), liveMenuPages(home).more[0][0])
+        assertEquals("the first page is the one of every list", liveMenuPages(card).first, liveMenuPages(home).first)
+        val overlay = MonoLiveOverlayState()
+        val channel = ChannelEntity(id = 1, sourceId = 1, remoteId = "1", name = "One", streamUrl = "")
+        overlay.openOptions(channel, null, LiveKey.Folder(1), onHome = true)
+        assertTrue(overlay.optionsOnHome)
+        overlay.openOptions(channel, null, LiveKey.Folder(1))
+        assertFalse(overlay.optionsOnHome)
     }
 
     @Test

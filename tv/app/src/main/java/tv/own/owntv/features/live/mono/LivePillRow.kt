@@ -35,6 +35,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.epg.guideDayLabel
 import tv.own.owntv.features.epg.localMidnight
 import tv.own.owntv.features.vod.mono.MonoVodToolbarPill
@@ -47,7 +48,7 @@ private val QUERY_MAX_WIDTH = 200.dp
 
 /**
  * The one row above the cards and the guide: at the start Home, the category pill (it opens the picker, or on Home the
- * guide when that is the view used last; not in the guide), Favourites and Recently watched, at the end the day (in the guide),
+ * guide when that is the view used last; in the guide it leads to the list of every category), Favourites, at the end the day (in the guide),
  * the switch between the two views and `Search`. The pill of what is on show is marked, wherever focus is.
  */
 @Composable
@@ -56,8 +57,9 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
     val items by state.liveVm.railItems.collectAsStateWithLifecycle()
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     val query = state.page.search.query.takeIf { state.atSearch }.orEmpty()
+    val favourites = state.guide && state.page.scope.favourites(selectedKey)
     val shown = remember(items, state.guide) { LivePills.shown(items.map { it.key }, state.guide) }
-    val marked = if (state.atList) LivePills.of(selectedKey) else state.ownPill
+    val marked = if (favourites) LivePill.FAVORITES else if (state.atList) LivePills.of(selectedKey) else state.ownPill
     ShownPillsEffect(state.pills, shown)
     Row(
         modifier
@@ -75,9 +77,6 @@ internal fun LivePillRow(state: LivePageState, modifier: Modifier = Modifier) {
             if (LivePill.CATEGORY in shown) CategoryPill(state, marked == LivePill.CATEGORY, Modifier.weight(1f, fill = false).fillMaxHeight())
             if (LivePill.FAVORITES in shown) {
                 Pill(state, LivePill.FAVORITES, stringResource(R.string.content_category_favorites), OwnTVIcon.FAVORITE, marked)
-            }
-            if (LivePill.RECENT in shown) {
-                Pill(state, LivePill.RECENT, stringResource(R.string.content_category_recently_watched), OwnTVIcon.HISTORY, marked)
             }
         }
         Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
@@ -117,20 +116,22 @@ private fun DayPill(state: LivePageState) {
     )
 }
 
-/** The category on show with its size; only `Categories` while anything else is on show. */
+/** The category on show with its size; only `Categories` while anything else is on show, and in the guide, whose list names it, but for Recently watched. */
 @Composable
 private fun CategoryPill(state: LivePageState, marked: Boolean, modifier: Modifier) {
     val sealed by state.liveVm.selectedSealed.collectAsStateWithLifecycle()
     val count by state.liveVm.count.collectAsStateWithLifecycle()
-    val category = if (marked) selectedLabel(state) else CategoryLabel(stringResource(R.string.content_category_browser_title))
+    val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
+    val named = marked && (!state.guide || selectedKey == LiveKey.History)
+    val category = if (named) selectedLabel(state) else CategoryLabel(stringResource(R.string.content_category_browser_title))
     MonoVodToolbarPill(
         label = category.name.westernDigits(),
         badge = category.detail,
         icon = OwnTVIcon.LIST,
         // It opens nothing over the page when it leads to the guide.
-        trailingIcon = OwnTVIcon.CHEVRON_DOWN.takeUnless { state.categoriesInGuide },
+        trailingIcon = OwnTVIcon.CHEVRON_DOWN.takeUnless { state.guide || state.categoriesInGuide },
         // How many channels a closed category holds is the lock's business.
-        count = count.takeIf { marked && !sealed && it > 0 },
+        count = count.takeIf { named && !sealed && it > 0 },
         onClick = { state.press(LivePill.CATEGORY) },
         onLongClick = { if (marked) state.liveVm.railItems.value.firstOrNull { it.key == state.key }?.let(state::categoryMenu) },
         marked = marked,

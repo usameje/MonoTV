@@ -44,7 +44,7 @@ class LiveSearchTest {
 
     /** Channels in memory; the search reads by these three only. */
     private fun dao(channels: List<ChannelEntity>): LiveRowDao {
-        fun row(c: ChannelEntity) = LiveRow(c.id, c.sourceId, c.categoryId, c.remoteId, c.name, c.providerName, null)
+        fun row(c: ChannelEntity) = LiveRow(c.id, c.sourceId, c.categoryId, c.remoteId, c.name, c.providerName)
         return Proxy.newProxyInstance(LiveRowDao::class.java.classLoader, arrayOf(LiveRowDao::class.java)) { _, method, args ->
             when (method.name) {
                 "inAll" -> flowOf(channels.filter { (args[2] as String) in it.name.lowercase() }.map(::row))

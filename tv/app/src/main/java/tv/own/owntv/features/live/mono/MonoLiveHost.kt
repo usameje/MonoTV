@@ -17,7 +17,6 @@ internal data class MonoLiveHost(
     val onFocusBar: () -> Unit,
     val isOffline: Boolean,
     val onAddPlaylist: () -> Unit,
-    val onAddEpg: () -> Unit,
     /** The section asked for is the TV guide: a remote shortcut, or the start-up choice. */
     val guideAsked: Boolean,
     val onGuideClosed: () -> Unit,
@@ -30,6 +29,10 @@ internal class MonoLiveOverlayState {
 
     /** The list [optionsFor] was held in, on Home that of its row; null in a search. */
     var optionsList: LiveKey? = null
+        private set
+
+    /** [optionsFor] was held on Home. */
+    var optionsOnHome = false
         private set
 
     /** [optionsFor] was held in Recently watched: in Home's row, among the cards or in the guide. */
@@ -46,6 +49,15 @@ internal class MonoLiveOverlayState {
     var offsetEpgFor by mutableStateOf<ChannelEntity?>(null)
     var categoryMenuFor by mutableStateOf<LiveRailItem?>(null)
 
+    /** [categoryMenuFor] was held at its row on Home. */
+    var categoryMenuOnHome = false
+        private set
+
+    fun openCategoryMenu(item: LiveRailItem, onHome: Boolean = false) {
+        categoryMenuOnHome = onHome
+        categoryMenuFor = item
+    }
+
     /** The list a category is moved in is on screen. */
     var categoryListShown by mutableStateOf(false)
     var dayPickerOpen by mutableStateOf(false)
@@ -56,15 +68,20 @@ internal class MonoLiveOverlayState {
     var searchOpen by mutableStateOf(false)
     var pickerOpen by mutableStateOf(false)
 
-    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?) {
+    /** The picker shows the favourites alone. */
+    var pickerFavourites by mutableStateOf(false)
+        private set
+
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?, list: LiveKey?, onHome: Boolean = false) {
         optionsList = list
+        optionsOnHome = onHome
         optionsFor = channel to programme
     }
 
     /** Chosen in the picker with OK, and opened once the panel is gone. */
     private var picked: LiveRailItem? = null
 
-    fun openPicker() { picked = null; pickerOpen = true }
+    fun openPicker(favourites: Boolean = false) { picked = null; pickerFavourites = favourites; pickerOpen = true }
 
     /** OK in the picker. Back only closes it, and nothing is picked. */
     fun pick(item: LiveRailItem) { picked = item; pickerOpen = false }

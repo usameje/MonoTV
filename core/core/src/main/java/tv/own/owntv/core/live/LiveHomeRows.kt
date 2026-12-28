@@ -22,18 +22,21 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 data class LiveHomeRow(val key: LiveKey, val channels: List<ChannelEntity>, val equal: Map<Long, EqualName> = emptyMap())
 
 /**
- * Reads the rows of the Live page's Home: Favourites, Recently watched, then the categories watched most. Each row
+ * Reads the rows of the Live page's Home: Favourites, Recently watched, the first favourite categories, then the
+ * categories watched most, so that with favourites the page is no longer than without. Each row
  * reads only the first channels of its list, with the query of that list itself ([open]).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveHomeRows(private val dao: LiveRowDao, private val open: (LiveListAsk) -> PagingSource<Int, ChannelEntity>) {
 
-    /** The rows, all at once, and again when one changes. [lists] are the lists there are, without locked categories. */
-    fun of(asks: LiveAsks, lists: List<LiveKey>, nowMs: Long): Flow<List<LiveHomeRow>> {
+    /** The rows, all at once, and again when one changes. [lists] are the lists there are, without locked categories; [favourites] the favourite categories among them, in their order. */
+    fun of(asks: LiveAsks, lists: List<LiveKey>, nowMs: Long, favourites: List<LiveKey> = emptyList()): Flow<List<LiveHomeRow>> {
+        val first = favourites.take(MOST_FAVOURITES)
         val since = nowMs - WATCHED_WITHIN_MS
         val watched = dao.watchedSince(asks.profileId, asks.sourceIds.ifEmpty { listOf(-1L) }, since)
         return combine(watched, dao.watchedInCustom(asks.profileId, since)) { rows, members ->
-            listOf(LiveKey.Favorites, LiveKey.History).filter { it in lists } + mostWatched(asks, lists, rows, members)
+            listOf(LiveKey.Favorites, LiveKey.History).filter { it in lists } + first +
+                mostWatched(asks, lists - first.toSet(), rows, members).take(MOST_CATEGORIES - first.size)
         }.distinctUntilChanged().flatMapLatest { keys ->
             if (keys.isEmpty()) flowOf(emptyList())
             else combine(keys.map { row(asks.of(it)) }) { rows -> rows.filter { it.channels.isNotEmpty() } }
@@ -79,6 +82,9 @@ class LiveHomeRows(private val dao: LiveRowDao, private val open: (LiveListAsk) 
     companion object {
         const val ROW_SIZE = 20
         const val MOST_CATEGORIES = 4
+
+        /** Of [MOST_CATEGORIES], how many can be favourites. */
+        const val MOST_FAVOURITES = 3
         const val LEAST_WATCHED = 2
         const val WATCHED_WITHIN_MS = 30L * 24 * 60 * 60 * 1000
         private const val BLOCK = 100

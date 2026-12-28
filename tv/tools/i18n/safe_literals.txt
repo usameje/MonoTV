@@ -186,10 +186,9 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_card
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveChannelGrid.kt	live_heading
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveEqualNames.kt	· $word
+1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveEqualNames.kt	·
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\0
 1	regex	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuideEffects.kt	\\s+
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuidePane.kt	no_guide_row
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveGuidePane.kt	timetable_row
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/LiveHero.kt	·
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/LiveHomePane.kt	\0
@@ -221,7 +220,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	remind
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveMenus.kt	watch
 1	empty	app/src/main/java/tv/own/owntv/features/live/mono/MonoLiveScreen.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/live/mono/NoGuideRow.kt	no_guide_card
 1	technical	app/src/main/java/tv/own/owntv/features/live/mono/TimetableStrip.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	${i}_${e.atMs}
 1	technical	app/src/main/java/tv/own/owntv/features/more/MonoErrorLogPane.kt	dMMM

@@ -145,6 +145,8 @@ data class SectionCustomizations(
      *  on the rail with a lock; see [CategoryLockView] for what they hide until the PIN opens them.
      *  The lock follows the key, so a renamed or re-added provider group comes back unlocked. */
     val lockedCategories: Set<String> = emptySet(),
+    /** Favourite categories (stable keys, custom ids included); they lead the category list. */
+    val favouriteCategories: Set<String> = emptySet(),
     /** Derived, never stored: the locked categories the PIN has not opened this session, hidden or
      *  not. [CategoryLockView] folds them into [hiddenCategories]. */
     val sealedCategories: Set<String> = emptySet(),
@@ -171,7 +173,7 @@ data class SectionCustomizations(
         get() = hiddenCategories.isEmpty() && hiddenItems.isEmpty() && categoryNames.isEmpty() &&
             itemNames.isEmpty() && categoryPositions.isEmpty() && epgMatches.isEmpty() &&
             epgShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty() &&
-            lockedCategories.isEmpty()
+            lockedCategories.isEmpty() && favouriteCategories.isEmpty()
 }
 
 /**
@@ -226,6 +228,12 @@ class CustomizationStore(private val context: Context, private val locks: Catego
             it.copy(lockedCategories = if (locked) it.lockedCategories + catKey else it.lockedCategories - catKey)
         }
 
+    /** Favourite categories lead the category list ([favouritesFirst]). */
+    suspend fun setCategoryFavourite(profileId: Long, type: MediaType, catKey: String, favourite: Boolean) =
+        update(profileId, type) {
+            it.copy(favouriteCategories = if (favourite) it.favouriteCategories + catKey else it.favouriteCategories - catKey)
+        }
+
     /** Drops every category lock of the profile, in every section — removing the PIN does this. */
     suspend fun clearCategoryLocks(profileId: Long) {
         MediaType.entries.forEach { type -> update(profileId, type) { it.copy(lockedCategories = emptySet()) } }
@@ -260,11 +268,16 @@ class CustomizationStore(private val context: Context, private val locks: Catego
         }
 
     /** Saves a category move: [onScreen] is the list as the move left it, [carried] the categories the
-     *  user moved. Positions of categories not on screen (another playlist's) are kept. */
-    suspend fun saveCategoryMove(profileId: Long, type: MediaType, onScreen: List<String>, carried: Collection<String>) =
-        update(profileId, type) {
-            it.copy(categoryPositions = mergeCategoryPositions(it.categoryPositions, onScreen, carried.toSet()))
-        }
+     *  user moved. Positions of categories not on screen (another playlist's) and of the [untouched] are kept. */
+    suspend fun saveCategoryMove(
+        profileId: Long,
+        type: MediaType,
+        onScreen: List<String>,
+        carried: Collection<String>,
+        untouched: Set<String> = emptySet(),
+    ) = update(profileId, type) {
+        it.copy(categoryPositions = mergeCategoryPositions(it.categoryPositions, onScreen, carried.toSet(), untouched))
+    }
 
     /** Manually map an item to an EPG channel id (null/blank clears the override → auto-match). */
     suspend fun setEpgMatch(profileId: Long, type: MediaType, itemKey: String, epgChannelId: String?) =
@@ -334,6 +347,7 @@ class CustomizationStore(private val context: Context, private val locks: Catego
                 customCategories = it.customCategories.filterNot { c -> c.id == id },
                 hiddenCategories = it.hiddenCategories - id,
                 lockedCategories = it.lockedCategories - id,
+                favouriteCategories = it.favouriteCategories - id,
                 categoryNames = it.categoryNames - id,
                 categoryPositions = it.categoryPositions - id,
                 movedFromOrigin = it.movedFromOrigin - restoreOriginItemKeys,
@@ -384,8 +398,13 @@ class CustomizationStore(private val context: Context, private val locks: Catego
  * rail shows one. The categories on screen take their positions from the move; every other category
  * (another playlist's) keeps the position it had.
  */
-fun mergeCategoryPositions(stored: Map<String, Int>, onScreen: List<String>, carried: Set<String>): Map<String, Int> =
-    stored.filterKeys { it !in onScreen } + pinnedAfterMove(onScreen, stored.keys, carried)
+fun mergeCategoryPositions(
+    stored: Map<String, Int>,
+    onScreen: List<String>,
+    carried: Set<String>,
+    untouched: Set<String> = emptySet(),
+): Map<String, Int> =
+    stored.filterKeys { it !in onScreen || it in untouched } + pinnedAfterMove(onScreen, stored.keys, carried).filterKeys { it !in untouched }
 
 /** One rail entry after customizations are applied: a provider folder ([categoryId] set) or a user
  *  custom combined category ([customId] set). */
@@ -397,6 +416,7 @@ data class CustomizedCategory(
     /** Behind the Customize PIN; [sealed] while this session has not opened it (see [withLocks]). */
     val locked: Boolean = false,
     val sealed: Boolean = false,
+    val favourite: Boolean = false,
 )
 
 /**
@@ -427,6 +447,7 @@ fun List<CategoryEntity>.applyCustomizationsWithCustoms(
             customId = cc.id,
             locked = cc.id in c.lockedCategories,
             sealed = cc.id in c.sealedCategories,
+            favourite = cc.id in c.favouriteCategories,
         )
     } + visibleCats.map { cat ->
         val key = CustomizeKeys.category(cat)
@@ -436,6 +457,7 @@ fun List<CategoryEntity>.applyCustomizationsWithCustoms(
             categoryId = cat.id,
             locked = key in c.lockedCategories,
             sealed = key in c.sealedCategories,
+            favourite = key in c.favouriteCategories,
         )
     }
     val (pinned, rest) = entries.partition { it.key in c.categoryPositions }

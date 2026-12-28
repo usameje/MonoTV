@@ -29,7 +29,7 @@ Words used here: **list** = one category, Favourites, Recently watched or All ch
 | Page state (tv) | `LivePageKey`, `LivePageViewModel`, `LiveGridItems`, `LiveNowInfo`, `LiveHomeRows`, `LiveSearch`, `LiveFocusMemory`, `LiveGridSteps`, `LivePreviewPolicy` | ~1,100 |
 | Page UI (tv) | `MonoLiveScreen` (rewritten), `LiveHero`, `LivePillRow`, `LivePills`, `LiveHomeContent`, `LiveChannelGrid`, `LiveChannelCard`, `LiveStates` | ~1,500 |
 | Panels | `LiveChannelPanel`, `LiveMorePanels`, `LiveCategoryPanel`, `LiveGuidePanels` (match, review, offset, day, sort) | ~1,000 |
-| Guide (built, stage 6 part 1) | `LiveGuidePane`, `LiveGuideEffects`, `LiveGuideMetrics`, `LiveCategoryList`, `NoGuideRow`, `Timetable…` (`ViewModel`, `Loader`, `Time`, `Cells`, `Steps`, `Focus`, `RowView`, `Strip`, `Ruler`); core: `LiveRowDao`, `LiveGuideGroups` | ~2,000 |
+| Guide (built, stage 6 part 1) | `LiveGuidePane`, `LiveGuideEffects`, `LiveGuideMetrics`, `LiveCategoryList`, `Timetable…` (`ViewModel`, `Loader`, `Time`, `Cells`, `Steps`, `Focus`, `RowView`, `Strip`, `Ruler`); core: `LiveRowDao`, `LiveListAsk` | ~2,000 |
 | Day sheet | `LiveDaySheet` | ~350 |
 
 Every file stays at or under 600 lines and every function at or under 60. The grid maths in `MonoLiveHost.kt` (window, cursor step, px per minute) and its tests move to the timetable unchanged.
@@ -95,7 +95,7 @@ A card without a guide centres its logo and name in the whole card. A card witho
 - **Every row has the same height** (44 dp, more only with a larger font). What is about the focused programme stands in the hero.
 - **A gap** in a channel's guide is a quiet empty cell without a sentence.
 - **A row whose guide comes from its provider** shows quiet empty cells first and fills when the answer is there.
-- **Channels without a guide** (nobody to ask, or the provider answered with nothing) are cards in one row after the last channel; the row fades softly at its ends. If no channel has a guide, a line and `Add EPG` (or `Match guide`, when some guide is stored) stand over that row, and there is no timetable.
+- **Channels without a guide** (nobody to ask, or the provider answered with nothing) keep their place in the list; their timetable row says "No guide" and nothing else, also when no channel of the list has a guide (owner, 2026-12-27).
 - **The view is remembered** per profile in the settings store (`live_page_view`), channels at first. "Go to channel", "start on TV Guide" and "Go to day" count for that visit alone and are not saved.
 
 In Arabic the list is at the right and time runs right to left; each range is a text of its own.
@@ -190,7 +190,7 @@ One cleaning for all three, only for showing. A name the **user** typed is shown
 
 A heading keeps its shape test on the provider's name (3.1); only its title is cleaned. Nothing is written. The stored name, search key, guide matching and Customize stay as they are. Results are cached by name.
 
-**Two channels of one list with the same shown name** (owner, 2026-12-23): the provider's own quality word stands after the name as small, muted plain text (`North 1 · HD`), in the cards, the timetable and the row without a guide, until they are measured and their badges differ (`EqualNames`). It is worked out once per list from its ids and names, one light query away from the main thread; a list of more than 8,000 channels is left as it is. A name the user typed gets no word.
+**Two channels of one list with the same shown name** (owner, 2026-12-23): the provider's own quality word stands after the name as small, muted plain text (`North 1 · HD`), in the cards and the timetable, until they are measured and their badges differ (`EqualNames`). It is worked out once per list from its ids and names, one light query away from the main thread; a list of more than 8,000 channels is left as it is. A name the user typed gets no word.
 
 ### 3.3 Labels of categories — `CategoryLabels`
 
@@ -234,7 +234,7 @@ They are never merged. **Layout:** the name starts at the start side of the inte
 | "North News" on the channel North News | hidden |
 | "No information", 1 h | hidden |
 
-- In the timetable, a programme failing 2 or 3 is a gap; a channel with no good programme left counts as "without a guide", unless its provider can be asked for a short guide (Xtream, Stalker) and has not just answered "nothing" (owner, second round of the guide). Decided from ids, guide keys and the answers already there (`LiveGuideGrouping`), when the list is opened; a channel does not change sides while the user walks. Deciding asks no provider.
+- In the timetable, a programme failing 2 or 3 is a gap; a channel with no good programme left says "No guide" in its row, unless its provider can be asked for a short guide (Xtream, Stalker) and has not just answered "nothing". Every channel keeps its place in the list (owner, 2026-12-27).
 - **Record now** takes its end time from the running programme. With an implausible one it uses the existing no-guide length instead of recording for 19 hours (approved).
 - **Durations:** 60 minutes and more use the existing strings `home_duration_hours_minutes`, `home_duration_hours` and `home_time_left`, already translated into all 27 other languages (British English falls back to English).
 - **Age:** `ageTierOf` in the timetable, the day sheet and the programme details. Unknown codes show no badge.
@@ -346,7 +346,7 @@ One mark only: the 2 dp accent outline, with the card's small lift. No white blo
 | Grid card | play | next row, over headings; Up on row 1: the nearest pill | card; Start on the first: category pill | channel panel | page of rows | category pill |
 | Guide: category list | open; a locked one asks the PIN | the next row; Up on the first: the nearest pill | End: the row used last | category panel | – | tabs |
 | Guide: timetable cell | now or a gap: play; past with archive: catch-up; future: panel (remind, record) | channel; Up on the first: the nearest pill | programme; Start on now or earlier: the category list | channel and programme panel | page of rows | another time: now; then the chosen category in the list, for Favourites and Recently watched their pill |
-| Guide: "without a guide" row | play | Up: last channel | card; Start on the first: the category list | channel panel | page of rows | as from a timetable cell |
+| Guide: a channel that says "No guide" | play | Up/Down: the channel beside it; Start: the category list | channel panel | page of rows | as from a timetable cell |
 | Side panel | row | rows | – | – | – | close, or the parent panel |
 
 - **In the guide** there is no category pill: the list is always open, its chosen row lit. Down from the pills at the start side goes to the list too, from `Channels` and `Search` to the timetable. Back never switches the view; only the pill does.
@@ -474,8 +474,6 @@ The mobile app's copies of the check stay; it can move to the gate in its own ta
 | Headings | One filtered query per sync, kept as an id set |
 | Hundreds of categories | One query for the list, one for all counts; labels computed once per change |
 | Timetable | One batch read for the visible rows (`GuideReader.slice`) once scrolling rests, only for rows not read yet. The providers' short guides last (`TimetableLoader.followShort`): only for rows on screen whose stored guide has ended or never was, 500 ms after that read, one request at a time, given up when the rows move, each answer kept 5 minutes. A failed request is no answer "nothing". Nothing is read while the cards are on show |
-| Timetable: the "without a guide" row | Can hold thousands of channels: a lazy row over the id list, reading channels in pages as they scroll in |
-| Timetable: who has a guide | Per list its ids and guide keys, then one light query for every 400 keys |
 | Start-up | Today the old guide is preloaded 1.2 s after start, for up to thousands of channels. The new page does not need it, so it is skipped with the new UI |
 | Logos | Decoded at the drawn size (96 x 52 dp), no crossfade while scrolling |
 | Focus moves | Only the two cards involved redraw; preview, hero and list do not |
@@ -717,7 +715,7 @@ The alternative without a migration is a list of playlist ids in the app setting
 | 3 | Migration 63 → 64 (`sources.useProviderGuide`, default 1), in stage 7 only |
 | 4 | Switch off = only that playlist's own guide is hidden |
 | 5 | A programme longer than 8 hours is not believed |
-| 6 | Timetable: one shared row at the end for channels without a guide, loaded lazily |
+| 6 | Timetable: a channel without a guide keeps its place and says so in its row (changed 2026-12-27) |
 | 7 | Live opens on Home after an app start, or in the guide when that is the saved view (2026-12-23); "Remember last category" off by default (section 4) |
 | 8 | No "Recently added" |
 | 9 | Headings: half-or-more rule, minimum of 8 entries (below it only a strong frame, 3.1), refresh after every change named in 3.1. If Customize does not list heading entries, stop and report |

@@ -101,10 +101,29 @@ class VodMenuPagesTest {
 
     @Test
     fun aCategoryHasOnePage() {
-        val live = categoryMenuRows(sorts = true, canMove = true, canHide = true, canLock = true, restores = true)
-        assertEquals(CategoryMenuRow.entries.toList(), live)
-        assertTrue(live.size <= PANEL_PAGE_ROWS)
-        assertEquals("a built-in list", listOf(CategoryMenuRow.SORT), categoryMenuRows(sorts = true, canMove = false, canHide = false, canLock = false, restores = false))
-        assertFalse(CategoryMenuRow.SORT in categoryMenuRows(sorts = false, canMove = true, canHide = true, canLock = true, restores = true))
+        val live = categoryMenuRows(canFavourite = false, sorts = true, canMove = true, canHide = true, canLock = true, restores = true)
+        assertEquals(CategoryMenuRow.entries.filter { it != CategoryMenuRow.FAVOURITE }, live.first)
+        assertFalse(live.hasMore)
+        assertTrue(live.first.size <= PANEL_PAGE_ROWS)
+        val builtIn = categoryMenuRows(canFavourite = false, sorts = true, canMove = false, canHide = false, canLock = false, restores = false)
+        assertEquals("a built-in list", listOf(CategoryMenuRow.SORT), builtIn.first)
+        assertFalse(builtIn.hasMore)
+        val noSort = categoryMenuRows(canFavourite = false, sorts = false, canMove = true, canHide = true, canLock = true, restores = true)
+        assertFalse(CategoryMenuRow.SORT in noSort.first + noSort.more.flatten())
+    }
+
+    @Test
+    fun aCategoryWithEveryRowRespectsThePageLimit() {
+        val pages = categoryMenuRows(canFavourite = true, sorts = true, canMove = true, canHide = true, canLock = true, restores = true)
+        assertTrue(pages.first.size + (if (pages.hasMore) 1 else 0) <= PANEL_PAGE_ROWS)
+        assertTrue(pages.more.all { it.size <= PANEL_PAGE_ROWS })
+        assertTrue(pages.more.flatten().size <= PANEL_PAGE_ROWS)
+        assertEquals("nothing is lost", CategoryMenuRow.entries.toList(), pages.first + pages.more.flatten())
+        val before = categoryMenuRows(canFavourite = true, sorts = true, canMove = true, canHide = true, canLock = true, restores = false)
+        assertEquals("the same first page before Restore joins", pages.first, before.first)
+        assertEquals(listOf(listOf(CategoryMenuRow.HIDE, CategoryMenuRow.LOCK)), before.more)
+        val film = categoryMenuRows(canFavourite = true, sorts = false, canMove = true, canHide = true, canLock = true, restores = true)
+        assertEquals("films and series keep one page", CategoryMenuRow.entries - CategoryMenuRow.SORT, film.first)
+        assertFalse(film.hasMore)
     }
 }

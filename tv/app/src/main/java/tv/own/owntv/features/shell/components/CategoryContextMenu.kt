@@ -13,16 +13,31 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.components.mono.MonoMenuHeader
 import tv.own.owntv.ui.components.mono.MonoOptionsPanel
+import tv.own.owntv.ui.components.mono.PANEL_PAGE_ROWS
 import tv.own.owntv.ui.components.mono.PanelAction
+import tv.own.owntv.ui.components.mono.PanelPages
 import tv.own.owntv.ui.components.mono.panelPages
 
 /** What the hold-OK menu of a category can hold; Back closes it, so there is no "Cancel". */
-internal enum class CategoryMenuRow { SORT, MOVE, HIDE, LOCK, RESTORE }
+internal enum class CategoryMenuRow { FAVOURITE, SORT, MOVE, HIDE, LOCK, RESTORE }
 
-/** One page: [sorts] is Live's "Sort channels". */
-internal fun categoryMenuRows(sorts: Boolean, canMove: Boolean, canHide: Boolean, canLock: Boolean, restores: Boolean): List<CategoryMenuRow> =
-    CategoryMenuRow.entries.filter {
+private val ON_SECOND_PAGE = setOf(CategoryMenuRow.HIDE, CategoryMenuRow.LOCK, CategoryMenuRow.RESTORE)
+
+/**
+ * One page while everything fits, else [ON_SECOND_PAGE] goes behind "More options". "Restore" joins an open
+ * menu a moment later, so its place is always counted: the pages must not change under the focus.
+ */
+internal fun categoryMenuRows(
+    canFavourite: Boolean,
+    sorts: Boolean,
+    canMove: Boolean,
+    canHide: Boolean,
+    canLock: Boolean,
+    restores: Boolean,
+): PanelPages<CategoryMenuRow> {
+    val rows = CategoryMenuRow.entries.filter {
         when (it) {
+            CategoryMenuRow.FAVOURITE -> canFavourite
             CategoryMenuRow.SORT -> sorts
             CategoryMenuRow.MOVE -> canMove
             CategoryMenuRow.HIDE -> canHide
@@ -30,6 +45,10 @@ internal fun categoryMenuRows(sorts: Boolean, canMove: Boolean, canHide: Boolean
             CategoryMenuRow.RESTORE -> restores
         }
     }
+    if ((rows + CategoryMenuRow.RESTORE).distinct().size <= PANEL_PAGE_ROWS) return PanelPages(rows)
+    val (second, first) = rows.partition { it in ON_SECOND_PAGE }
+    return panelPages(first, listOf(second))
+}
 
 /** The hold-OK panel of a category, and the question "Restore" asks before it runs. */
 @Composable
@@ -46,6 +65,9 @@ fun CategoryContextMenu(
     onReset: () -> Unit = {},
     locked: Boolean? = null,
     onToggleLock: () -> Unit = {},
+    /** Whether it is a favourite; null leaves the row out. */
+    favourite: Boolean? = null,
+    onToggleFavourite: () -> Unit = {},
     /** Live's "Sort channels", with the order in use; null leaves it out. */
     sortValue: String? = null,
     onSort: () -> Unit = {},
@@ -72,11 +94,16 @@ fun CategoryContextMenu(
         return
     }
     val rows = categoryMenuRows(
+        canFavourite = favourite != null,
         sorts = sortValue != null, canMove = canMove, canHide = canHide, canLock = locked != null,
         restores = resetLabel != null && resetLines.isNotEmpty(),
     )
-    val actions = rows.map { row ->
+    val actions = (rows.first + rows.more.flatten()).associateWith { row ->
         when (row) {
+            CategoryMenuRow.FAVOURITE -> row.action(
+                stringResource(if (favourite == true) R.string.content_remove_favourite else R.string.content_add_favourite),
+                OwnTVIcon.FAVORITE,
+            ) { onToggleFavourite() }
             CategoryMenuRow.SORT -> row.action(stringResource(R.string.live_sort_channels_title), OwnTVIcon.SORT, sortValue, onSort)
             CategoryMenuRow.MOVE -> row.action(stringResource(R.string.content_move), OwnTVIcon.MOVE) { gate.run(onMove) }
             CategoryMenuRow.HIDE -> row.action(stringResource(R.string.common_hide), OwnTVIcon.EYE_OFF) { gate.run(onHide) }
@@ -93,7 +120,7 @@ fun CategoryContextMenu(
     }
     MonoOptionsPanel(
         title = categoryName,
-        pages = panelPages(actions, emptyList()),
+        pages = rows.map(actions::getValue),
         onDismiss = onDismiss,
         startKey = startRow?.name,
         header = badge?.let { { MonoMenuHeader(title = categoryName, badge = it) } },

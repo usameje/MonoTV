@@ -139,4 +139,28 @@ class LivePageRulesTest {
         job.cancel()
         scope.cancel()
     }
+
+    @Test
+    fun `Favourites lists the favourite channels and the favourite categories alone`() {
+        val news = LiveRailItem(LiveKey.Folder(1), "News", favourite = true)
+        val sports = LiveRailItem(LiveKey.Folder(2), "Sports")
+        val own = LiveRailItem(LiveKey.Custom("a"), "Mine", favourite = true)
+        val rail = listOf(LiveRailItem(LiveKey.Favorites), LiveRailItem(LiveKey.History), LiveRailItem(LiveKey.All), news, own, sports)
+        assertEquals(listOf(LiveKey.Favorites, news.key, own.key), liveListItems(rail, favourites = true).map { it.key })
+        assertEquals(listOf(LiveKey.All, news.key, own.key, sports.key), liveListItems(rail, favourites = false).map { it.key })
+        assertEquals("no favourite category yet", listOf(LiveKey.Favorites), liveListItems(rail - news - own, favourites = true).map { it.key })
+    }
+
+    @Test
+    fun `the list stays on the favourites until something else is opened`() {
+        val scope = LiveListScope()
+        assertTrue("started on Favourites", scope.favourites(LiveKey.Favorites))
+        assertFalse(scope.favourites(LiveKey.Folder(1)))
+        scope.set(favourites = true)
+        assertTrue("a favourite category chosen in it", scope.favourites(LiveKey.Folder(1)))
+        scope.set(favourites = false)
+        assertFalse("every category again, though its channels still show", scope.favourites(LiveKey.Favorites))
+        scope.forget()
+        assertTrue(scope.favourites(LiveKey.Favorites))
+    }
 }

@@ -18,6 +18,7 @@ import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.epg.isolated
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.control
 
 /** Country and tags always fit; only a playlist's very long name can reach this, and the name keeps room beside it. */
 private val BadgeMaxWidth = 112.dp
@@ -38,7 +39,8 @@ internal fun MonoCategoryName(
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         MonoText(
             text = label.name.westernDigits(),
-            style = style,
+            // On the badge's centre line, not on the higher one of running text.
+            style = style.control(),
             color = color,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

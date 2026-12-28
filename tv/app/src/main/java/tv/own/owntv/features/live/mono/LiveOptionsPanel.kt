@@ -81,6 +81,7 @@ internal fun MonoLiveOptionsMenu(
     inRecent: Boolean,
     /** The list the channel was held in; null in a search. */
     list: LiveKey?,
+    onHome: Boolean,
     calls: LiveOptionsCalls,
 ) {
     val target = LiveOptionsTarget(liveVm, epgVm, channel, programme, nowMs, isFavorite)
@@ -97,6 +98,7 @@ internal fun MonoLiveOptionsMenu(
             inRecent = inRecent,
             canMove = list?.hasOwnOrder == true,
             inOwnCategory = list is LiveKey.Custom,
+            onHome = onHome,
         ),
     )
     val gate: MenuChangeGate = koinInject()

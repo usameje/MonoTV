@@ -89,6 +89,7 @@ internal class MonoHubActions<T>(
     val onLongPressContinue: (T) -> Unit,
     val onOpenCategoryPicker: (String, Any) -> Unit,
     val onOpenGrid: (LiveKey, String, Any) -> Unit,
+    val onLongPressCategory: (LiveRailItem) -> Unit,
     val onConsumedReturnTarget: () -> Unit,
 )
 
@@ -390,11 +391,11 @@ private fun <T : Any> CategoriesRow(context: HubRowContext<T>) {
             allLabelRes = ui.allLabelRes,
             allCount = ui.allCount,
             categoryCounts = ui.categoryCounts,
-            returnCardKey = ui.restoreCardKey.takeIf { ui.restoreRowKey == HUB_ROW_CATEGORIES },
         ),
+        focus = context.focus.row(HUB_ROW_CATEGORIES),
         onOpenAllCategories = { context.actions.onOpenCategoryPicker(HUB_ROW_CATEGORIES, CARD_ALL_CATEGORIES) },
         onOpenCategory = { key, cardKey -> context.actions.onOpenGrid(key, HUB_ROW_CATEGORIES, cardKey) },
-        onRestored = context.actions.onConsumedReturnTarget,
+        onLongPressCategory = context.actions.onLongPressCategory,
     )
 }
 

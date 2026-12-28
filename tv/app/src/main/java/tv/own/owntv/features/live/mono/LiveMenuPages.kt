@@ -38,6 +38,8 @@ internal data class LiveMenuFacts(
     val canMove: Boolean = false,
     /** Held in one of the user's own categories. */
     val inOwnCategory: Boolean = false,
+    /** Held on Home, where nothing is put in order: that is done in the lists and in Settings. */
+    val onHome: Boolean = false,
 )
 
 /** The provider's categories, the user's own and Favourites; the other lists are worked out and cannot be put in order. */
@@ -63,11 +65,14 @@ internal fun liveMenuPages(facts: LiveMenuFacts): PanelPages<PanelRow<LiveMenuRo
         if (facts.inRecent) PanelRow(LiveMenuRow.REMOVE_RECENT) else record,
     )
     val moves = listOfNotNull(
-        LiveMenuRow.CHANGE_PLACE.takeIf { facts.canMove },
+        LiveMenuRow.CHANGE_PLACE.takeIf { facts.canMove && !facts.onHome },
         LiveMenuRow.MOVE_TO_CATEGORY.takeIf { facts.canMove },
         LiveMenuRow.REMOVE_FROM_CATEGORY.takeIf { facts.inOwnCategory },
     )
-    val watching = listOfNotNull(PanelRow(LiveMenuRow.CATCHUP_JUMP).takeIf { facts.catchup }, record.takeIf { facts.inRecent })
+    val watching = listOfNotNull(
+        PanelRow(LiveMenuRow.CATCHUP_JUMP).takeIf { facts.catchup },
+        record.takeIf { facts.inRecent },
+    )
     val setUp = listOfNotNull(
         joined(LiveMenuRow.MOVE, moves),
         PanelRow(LiveMenuRow.RENAME),

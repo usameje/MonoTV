@@ -120,4 +120,120 @@ class CategoryOrderingTest {
         assertEquals(listOf("News", "Adult", "Movies", "Sports"), bottom.items)
         assertEquals(3, bottom.activeIndex)
     }
+
+    @Test
+    fun `favourites lead and both groups keep their order, also A-Z`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        assertEquals(
+            listOf("News", "Movies", "Sports", "Adult"),
+            cats.railCategories(c, kids = false).map { it.displayName },
+        )
+        assertEquals(
+            listOf("Movies", "News", "Adult", "Sports"),
+            cats.railCategories(c, kids = false, alphabetical = true).map { it.displayName },
+        )
+    }
+
+    @Test
+    fun `a move stays in its group, stepped and shifted`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(1), keyOf(4)))
+        val stored = cats.categoriesInOrder(c, kids = false)
+        val movies = CategoryMove.begin(stored, keyOf(4))!!
+        assertEquals(listOf("Sports", "Movies", "News", "Adult"), movies.items)
+        assertNull(movies.moved(MoveKind.DOWN))
+        val up = movies.moved(MoveKind.UP)!!
+        assertEquals(listOf("Movies", "Sports", "News", "Adult"), up.items)
+        assertEquals(0, up.activeIndex)
+        assertNull(up.moved(MoveKind.UP))
+
+        val news = CategoryMove.begin(stored, keyOf(2))!!
+        assertNull(news.moved(MoveKind.UP))
+        val bottom = news.moved(MoveKind.BOTTOM)!!
+        assertEquals(listOf("Sports", "Movies", "Adult", "News"), bottom.items)
+        assertEquals(3, bottom.activeIndex)
+
+        assertNull(movies.shifted(1, 2))
+        assertNull(movies.shifted(1, 4))
+        assertNull(movies.shifted(-1, 0))
+        assertNull(movies.shifted(1, 1))
+        val shifted = movies.shifted(1, 0)!!
+        assertEquals(listOf("Movies", "Sports", "News", "Adult"), shifted.items)
+        assertEquals(0, shifted.activeIndex)
+        assertEquals(keyOf(4), shifted.targetKey)
+        assertEquals(setOf(keyOf(4)), shifted.carried)
+        val restShifted = news.shifted(2, 3)!!
+        assertEquals(listOf("Sports", "Movies", "Adult", "News"), restShifted.items)
+        assertEquals(3, restShifted.activeIndex)
+        assertEquals(keyOf(2), restShifted.targetKey)
+    }
+
+    @Test
+    fun `committing a move of a non-favourite or a favourite reproduces the rail`() {
+        val base = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        val stored = cats.categoriesInOrder(base, kids = false)
+        val nonFavourite = CategoryMove.begin(stored, keyOf(3))!!.moved(MoveKind.UP)!!
+        val afterNonFavourite = base.copy(
+            categoryPositions = pinnedAfterMove(nonFavourite.keys, emptySet(), nonFavourite.carried),
+        )
+        assertEquals(
+            nonFavourite.items,
+            cats.railCategories(afterNonFavourite, kids = false).map { it.displayName },
+        )
+        val favourite = CategoryMove.begin(stored, keyOf(4))!!.moved(MoveKind.UP)!!
+        val afterFavourite = base.copy(
+            categoryPositions = pinnedAfterMove(favourite.keys, emptySet(), favourite.carried),
+        )
+        assertEquals(
+            favourite.items,
+            cats.railCategories(afterFavourite, kids = false).map { it.displayName },
+        )
+    }
+
+    @Test
+    fun `a block moves together inside its group, and is saved as shown`() {
+        val many = (1L..7L).map { cat(it, "C$it") }
+        fun key(id: Long) = CustomizeKeys.category(many.first { it.id == id })
+        val c = SectionCustomizations(favouriteCategories = setOf(key(2), key(4), key(7)))
+        // On screen: C2 C4 C7 | C1 C3 C5 C6
+        val start = CategoryMove.begin(many.categoriesInOrder(c, kids = false), key(2))!!
+        fun check(lo: Int, hi: Int, kind: MoveKind, vararg ids: Int) {
+            val move = start.blockMoved(lo, hi, kind)!!
+            assertEquals(ids.map { "C$it" }, move.items)
+            val saved = c.copy(categoryPositions = pinnedAfterMove(move.keys, emptySet(), move.carried))
+            assertEquals(move.items, many.railCategories(saved, kids = false).map { it.displayName })
+        }
+        check(1, 2, MoveKind.UP, 4, 7, 2, 1, 3, 5, 6)
+        check(0, 1, MoveKind.BOTTOM, 7, 2, 4, 1, 3, 5, 6)
+        check(2, 2, MoveKind.TOP, 7, 2, 4, 1, 3, 5, 6)
+        check(3, 4, MoveKind.DOWN, 2, 4, 7, 5, 1, 3, 6)
+        check(5, 6, MoveKind.TOP, 2, 4, 7, 5, 6, 1, 3)
+        check(2, 4, MoveKind.UP, 2, 7, 4, 1, 3, 5, 6)
+        assertNull(start.blockMoved(3, 4, MoveKind.UP))
+        assertNull(start.blockMoved(0, 7, MoveKind.UP))
+    }
+
+    @Test
+    fun `several categories carried in one go are all saved`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        val move = CategoryMove.begin(cats.categoriesInOrder(c, kids = false), keyOf(4))!!.shifted(1, 0)!!.shifted(3, 2)!!
+        assertEquals(listOf("Movies", "News", "Adult", "Sports"), move.items)
+        assertEquals(0..1, move.groupOf(1))
+        assertEquals(2..3, move.groupOf(2))
+        val saved = c.copy(categoryPositions = pinnedAfterMove(move.keys, emptySet(), move.carried))
+        assertEquals(move.items, cats.railCategories(saved, kids = false).map { it.displayName })
+    }
+
+    @Test
+    fun `removing the mark puts the category back where it stood`() {
+        val c = SectionCustomizations(favouriteCategories = setOf(keyOf(2), keyOf(4)))
+        val stored = cats.categoriesInOrder(c, kids = false)
+        val move = CategoryMove.begin(stored, keyOf(4))!!.moved(MoveKind.UP)!!
+        assertEquals(listOf(keyOf(1), keyOf(4), keyOf(2), keyOf(3)), move.keys)
+        val committed = c.copy(categoryPositions = pinnedAfterMove(move.keys, emptySet(), move.carried))
+        val unmarked = committed.copy(favouriteCategories = emptySet())
+        assertEquals(
+            listOf("Sports", "Movies", "News", "Adult"),
+            cats.railCategories(unmarked, kids = false).map { it.displayName },
+        )
+    }
 }

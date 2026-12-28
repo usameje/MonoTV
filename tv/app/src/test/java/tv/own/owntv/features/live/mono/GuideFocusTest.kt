@@ -34,7 +34,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -51,7 +50,7 @@ import tv.own.owntv.features.vod.mono.categoryRows
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
 
-/** The pills and the category list of the guide with real focus: it always has a place, though the category pill is gone. */
+/** The pills and the category list of the guide with real focus: it always has a place, and the category pill never goes. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w960dp-h540dp-xhdpi", application = Application::class)
 class GuideFocusTest {
@@ -101,7 +100,7 @@ class GuideFocusTest {
     /** Back at the present time, as the page does it. */
     private fun back(): LiveExit = rule.runOnIdle {
         LiveSteps.onBack(pills.hasFocus, CursorPlace.NOW, inCategories = categories.hasFocus, ownRow = LivePills.ownRow(key, categories.shown)).also {
-            if (it == LiveExit.CATEGORIES) categories.request() else if (it == LiveExit.PILLS) pills.request(LivePills.inGuide(key))
+            if (it == LiveExit.CATEGORIES) categories.request() else if (it == LiveExit.PILLS) pills.request(LivePills.of(key))
         }
     }.also { rule.waitForIdle() }
 
@@ -114,7 +113,7 @@ class GuideFocusTest {
         rule.onNodeWithTag("row 30").assertIsFocused().assertIsSelected()
         assertEquals(LiveExit.TABS, back())
         // Lists without a row there: their pill, and no row is lit.
-        for ((list, pill) in listOf(LiveKey.Favorites to LivePill.FAVORITES, LiveKey.History to LivePill.RECENT)) {
+        for ((list, pill) in listOf(LiveKey.Favorites to LivePill.FAVORITES, LiveKey.History to LivePill.CATEGORY)) {
             rule.runOnIdle { key = list; timetable.requestFocus() }
             rule.waitForIdle()
             rule.onAllNodes(isSelected()).assertCountEquals(0)
@@ -148,9 +147,7 @@ class GuideFocusTest {
         rule.runOnIdle { assertTrue(pills.request(LivePill.CATEGORY)); assertTrue(pills.settled) }
         rule.runOnIdle { guide = true }
         rule.waitForIdle()
-        rule.onAllNodesWithTag(LivePill.CATEGORY.name).assertCountEquals(0)
-        rule.onNodeWithTag(LivePill.HOME.name).assertIsFocused()
-        rule.runOnIdle { assertFalse("only until the guide has a place", pills.settled) }
+        rule.onNodeWithTag(LivePill.CATEGORY.name).assertIsFocused()
         rule.runOnIdle { categories.request() }
         rule.waitForIdle()
         rule.onNodeWithTag("row 30").assertIsFocused()
@@ -169,19 +166,33 @@ class GuideFocusTest {
     fun `switching the views in Arabic`() = switching(LayoutDirection.Rtl)
 
     @Test
-    fun `whatever asks for a pill that is not there gets Home`() {
+    fun `whatever asks for a pill that is not there gets the categories`() {
         rows = emptyList()
         show()
         rule.runOnIdle { lists = emptyList() }
         rule.waitForIdle()
-        for (pill in listOf(LivePill.CATEGORY, LivePill.FAVORITES, LivePill.RECENT)) {
-            rule.runOnIdle { timetable.requestFocus(); assertTrue("$pill", pills.request(pill)) }
-            rule.onNodeWithTag(LivePill.HOME.name).assertIsFocused()
-        }
+        rule.runOnIdle { timetable.requestFocus(); assertTrue(pills.request(LivePill.FAVORITES)) }
+        rule.onNodeWithTag(LivePill.CATEGORY.name).assertIsFocused()
         rule.runOnIdle { timetable.requestFocus() }
         assertEquals("without a category", LiveExit.PILLS, back())
-        rule.onNodeWithTag(LivePill.HOME.name).assertIsFocused()
+        rule.onNodeWithTag(LivePill.CATEGORY.name).assertIsFocused()
         // Up from the start of the page: a pill that stands there.
         rule.runOnIdle { assertEquals(LivePill.HOME, pills.nearest(0f)) }
+    }
+
+    @Test
+    fun `the list changes to the favourites and back, and the focus goes into it`() {
+        show()
+        val favourites = listOf(LiveKey.Favorites, LiveKey.Folder(7), LiveKey.Folder(20))
+        rule.runOnIdle { categories.show(25); pills.request(LivePill.FAVORITES) }
+        rule.waitForIdle()
+        rule.runOnIdle { rows = favourites; key = LiveKey.Favorites; categories.request(LiveKey.Favorites) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("row 0").assertIsFocused().assertIsSelected()
+        rule.onAllNodesWithTag("row 3").assertCountEquals(0)
+        rule.runOnIdle { rows = keys; key = LivePills.guideRow(key, keys.map { LiveRailItem(it) })!!; categories.request(key) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("row 0").assertIsFocused().assertIsSelected()
+        rule.onNodeWithTag(LivePill.CATEGORY.name).assertExists()
     }
 }

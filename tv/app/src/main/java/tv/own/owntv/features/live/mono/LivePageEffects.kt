@@ -88,7 +88,7 @@ private fun HomeAskedEffect(state: LivePageState) {
     LaunchedEffect(state) { snapshotFlow { state.page.homeAsked }.drop(1).collect { state.homeFromTabs() } }
 }
 
-/** Down from the tabs lands on the category pill, or on that of Home or the search when they are on show; in the guide on that of the list, else on Home. */
+/** Down from the tabs lands on the category pill, or on that of the list or page on show when it has one of its own. */
 @Composable
 private fun EntryHookEffect(state: LivePageState) {
     val register = state.calls.onEntryHook
@@ -228,7 +228,7 @@ private fun AfterModalEffect(state: LivePageState, modal: Boolean) {
         when (origin) {
             ModalOrigin.PILL -> if (state.overlay.dayPicked) state.enterCards() else state.toPill(state.pills.last)
             // Only now is the panel's window gone, so nothing takes the focus back from the list.
-            ModalOrigin.PICKER -> state.overlay.takePicked()?.let(state::open) ?: state.pickerCancelled()
+            ModalOrigin.PICKER -> state.overlay.takePicked()?.let { state.open(it, state.overlay.pickerFavourites) } ?: state.pickerCancelled()
             ModalOrigin.CATEGORIES -> state.toCategories(state.categories.last)
             ModalOrigin.LIST -> state.enter(GridTarget.of(state.page.memory.at(state.key)))
             ModalOrigin.SEARCH -> state.searchClosed()

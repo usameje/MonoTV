@@ -61,6 +61,14 @@ class MonoBrowseLogicTest {
     }
 
     @Test
+    fun `the strip starts with the favourite categories, the user's own too, and no closed one`() {
+        val rail = rail(LiveKey.Favorites, LiveKey.History, LiveKey.All) +
+            LiveRailItem(LiveKey.Custom("a"), favourite = true) + LiveRailItem(LiveKey.Folder(9), favourite = true, sealed = true) +
+            LiveRailItem(LiveKey.Folder(7), favourite = true) + rail(LiveKey.Custom("b"), LiveKey.Folder(1))
+        assertEquals(listOf(LiveKey.All, LiveKey.Custom("a"), LiveKey.Folder(7), LiveKey.Folder(1)), quickCategories(rail).map { it.key })
+    }
+
+    @Test
     fun `the picker drops Favorites and History but keeps custom categories`() {
         val rail = rail(LiveKey.All, LiveKey.Favorites, LiveKey.History, LiveKey.Custom("c"), LiveKey.Folder(1))
         assertEquals(listOf(LiveKey.All, LiveKey.Custom("c"), LiveKey.Folder(1)), monoPickerItems(rail).map { it.key })

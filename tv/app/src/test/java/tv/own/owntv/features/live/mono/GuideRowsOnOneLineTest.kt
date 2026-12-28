@@ -53,7 +53,7 @@ import tv.own.owntv.ui.shared.theme.MonoTheme
 class GuideRowsOnOneLineTest {
     @get:Rule val rule = createComposeRule()
 
-    private data class Case(val zoom: Int, val font: Float, val withoutGuide: Boolean = false)
+    private data class Case(val zoom: Int, val font: Float)
 
     private var case by mutableStateOf(Case(100, 1f))
     private val categories = LiveCategoryFocus()
@@ -79,12 +79,10 @@ class GuideRowsOnOneLineTest {
                             }
                         }
                         Box(Modifier.weight(1f).fillMaxHeight().padding(bottom = rememberHintRoom())) {
-                            val last = LiveGuideMetrics.noGuideHeight().takeIf { case.withoutGuide }
-                            TimetableFrame(CHANNELS, last, ruler = { Box(it.testTag("ruler")) }) { rows ->
+                            TimetableFrame(CHANNELS, ruler = { Box(it.testTag("ruler")) }) { rows ->
                                 SideEffect { whole = rows }
                                 TimetableRows(table, rows, Modifier) {
                                     items(CHANNELS) { Box(Modifier.testTag("channel").fillMaxWidth().height(rowHeight)) }
-                                    if (last != null) item { Box(Modifier.fillMaxWidth().height(last)) }
                                 }
                             }
                         }
@@ -117,16 +115,15 @@ class GuideRowsOnOneLineTest {
     }
 
     private fun checkAll() {
-        for (zoom in listOf(50, 75, 90, 95, 100, 105, 110, 125, 150)) for (font in listOf(1f, 1.2f, 1.4f)) for (without in listOf(false, true)) {
-            case = Case(zoom, font, without)
+        for (zoom in listOf(50, 75, 90, 95, 100, 105, 110, 125, 150)) for (font in listOf(1f, 1.2f, 1.4f)) {
+            case = Case(zoom, font)
             rule.waitForIdle()
             for (at in listOf(0, 1, 5, 6, 7, 20, CATEGORIES - 1, CATEGORIES - 2, 3, 0)) {
                 rule.runOnIdle { categories.show(at) }
                 rule.waitForIdle()
                 assertOnOneLine("$case, category $at")
             }
-            // To the timetable's end, the row "Without a guide" included.
-            val end = rule.runOnIdle { whole!!.firstFor(if (without) CHANNELS else CHANNELS - 1, 0) }
+            val end = rule.runOnIdle { whole!!.firstFor(CHANNELS - 1, 0) }
             rule.runOnIdle { table.requestScrollToItem(end) }
             rule.waitForIdle()
             if (boxes("channel").isNotEmpty()) assertOnOneLine("$case, at the end of the timetable")

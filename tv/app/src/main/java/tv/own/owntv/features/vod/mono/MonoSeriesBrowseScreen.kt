@@ -124,6 +124,7 @@ private class SeriesBrowseModel(
 
     override suspend fun categoryRestorePlan(key: LiveKey) = vm.categoryRestorePlan(key)
     override fun hideCategory(key: LiveKey) = vm.hideCategory(key)
+    override fun setCategoryFavourite(key: LiveKey, favourite: Boolean) = vm.setCategoryFavourite(key, favourite)
     override fun enterCategoryMoveMode(key: LiveKey) = vm.enterCategoryMoveMode(key)
     override fun restoreCategory(key: LiveKey) = vm.restoreCategory(key)
     override fun moveCategory(from: Int, to: Int) = vm.moveCategory(from, to)

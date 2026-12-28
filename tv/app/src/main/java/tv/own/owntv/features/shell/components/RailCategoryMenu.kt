@@ -26,6 +26,7 @@ internal fun RailCategoryMenu(
     name: String,
     restorePlan: suspend (LiveKey) -> CategoryRestorePlan,
     onHide: (LiveKey) -> Unit,
+    onFavourite: (LiveKey, Boolean) -> Unit,
     onMove: (LiveKey) -> Unit,
     onRestore: (LiveKey) -> Unit,
     onToggleLock: (LiveKey) -> Unit,
@@ -58,6 +59,8 @@ internal fun RailCategoryMenu(
             else -> null
         },
         onToggleLock = { onToggleLock(item.key); onClose() },
+        favourite = item.favourite.takeIf { real && !item.sealed },
+        onToggleFavourite = { onFavourite(item.key, !item.favourite); onClose() },
         badge = badge,
     )
 }

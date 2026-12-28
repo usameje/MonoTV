@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -24,7 +25,7 @@ class TimetableLoaderTest {
 
     private fun programme(id: Long, start: Long, stop: Long) = EpgProgrammeEntity(sourceId = 1, epgChannelId = "g$id", startMs = start, stopMs = stop, title = "Show")
 
-    private inner class FakeReads(val guideEnds: Long? = now + hour, val short: Boolean = true, val answerMs: Long = 0) : TimetableReads {
+    private inner class FakeReads(val guideEnds: Long? = now + hour, val short: Boolean = true, val answerMs: Long = 0, val fillable: Boolean = true) : TimetableReads {
         var mostAtOnce = 0
         private var atOnce = 0
         val channelReads = ArrayList<List<Long>>()
@@ -47,6 +48,8 @@ class TimetableLoaderTest {
             try { delay(answerMs) } finally { atOnce-- }
             return if (!short) emptyList() else listOf(programme(channel.id, now - hour, now + hour))
         }
+
+        override suspend fun mayFill() = { _: ChannelEntity -> fillable }
     }
 
     private val ids = LongArray(20_000) { it + 1L }
@@ -194,12 +197,33 @@ class TimetableLoaderTest {
     }
 
     @Test
-    fun `cards read their channels and no guide`() = runBlocking {
-        val reads = FakeReads()
-        val job = launch { TimetableLoader(reads, settleMs = 1).followCards(MutableStateFlow(at(0))) }
-        settle()
-        assertEquals(1, reads.channelReads.size)
-        assertEquals(0, reads.guideReads.size)
-        job.cancelAndJoin()
+    fun `a row says it has no guide as soon as nobody can have one`() =
+        following(FakeReads(guideEnds = null, short = false, fillable = false)) { _, loader, _ ->
+            assertFalse("not before its guide was read", loader.row(1).noGuide)
+            settle()
+            assertTrue(loader.row(1).noGuide)
+        }
+
+    @Test
+    fun `a row whose provider can be asked says nothing before the answer`() =
+        following(FakeReads(guideEnds = null, short = false)) { reads, loader, screen ->
+            settle()
+            assertFalse(loader.row(1).noGuide)
+            rest()
+            assertTrue("it answered with nothing", loader.row(1).noGuide)
+            loader.again()
+            screen.value = at(0, loader.turn)
+            delay(90)
+            assertTrue("no blink while it is read again", reads.guideReads.size == 2 && loader.row(1).noGuide)
+        }
+
+    @Test
+    fun `a row with programmes never says it has none`() {
+        for (reads in listOf(FakeReads(), FakeReads(guideEnds = null))) following(reads) { _, loader, _ ->
+            settle()
+            assertFalse(loader.row(1).noGuide)
+            rest()
+            assertFalse(loader.row(1).noGuide)
+        }
     }
 }

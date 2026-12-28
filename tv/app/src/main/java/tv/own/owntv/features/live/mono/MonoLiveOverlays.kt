@@ -38,7 +38,8 @@ internal fun MonoLiveOverlaysHost(
     onHidden: () -> Unit,
 ) {
     val move by liveVm.moveState.collectAsStateWithLifecycle()
-    overlay.optionsFor?.takeIf { move == null }?.let { (ch, prog) ->
+    val categoryMove by liveVm.categoryMoveState.collectAsStateWithLifecycle()
+    overlay.optionsFor?.takeIf { move == null && categoryMove == null }?.let { (ch, prog) ->
         MonoLiveOptionsMenu(
             liveVm = liveVm,
             epgVm = epgVm,
@@ -48,6 +49,7 @@ internal fun MonoLiveOverlaysHost(
             isFavorite = ch.id in favoriteIds,
             inRecent = overlay.optionsInRecent,
             list = overlay.optionsList,
+            onHome = overlay.optionsOnHome,
             calls = LiveOptionsCalls(
                 onWatchChannel = { onWatchChannel(ch) },
                 onWatchFromStart = { p -> onWatchCatchup(ch, p) },
@@ -162,13 +164,14 @@ private fun LiveCategoryPicker(state: LivePageState) {
     val overlay = state.overlay
     val selectedKey by state.liveVm.selectedKey.collectAsStateWithLifecycle()
     MonoVodCategoryPicker(
-        entries = rememberCategoryEntries(state),
+        entries = rememberCategoryEntries(state, overlay.pickerFavourites),
         selectedKey = selectedKey,
         onSelect = overlay::pick,
         onLongPress = state::categoryMenu,
         onDismiss = { overlay.pickerOpen = false },
         menuOpen = overlay.categoryMenuFor != null || overlay.sortPickerOpen || overlay.categoryListShown,
         hasMenu = { it.hasLiveMenu },
+        title = stringResource(if (overlay.pickerFavourites) R.string.content_category_favorites else R.string.browse_all_categories),
     )
 }
 

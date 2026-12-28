@@ -152,7 +152,8 @@ class LiveCardPlacesTest {
         show("North 1", logo = logo())
         val name = text(0, "North")
         val word = text(0, "HD")
-        assertTrue("right behind it", word.left - name.right in 0f..10f)
+        val dot = text(0, "·")
+        assertTrue("right behind it, the dot between them", dot.left - name.right in 0f..10f && word.left - dot.right in 0f..10f)
         assertEquals("on its line", name.center.y, word.center.y, 6f)
         assertEquals("the pair in the middle", card(0).center.x, (name.left + word.right) / 2, 1.5f)
     }

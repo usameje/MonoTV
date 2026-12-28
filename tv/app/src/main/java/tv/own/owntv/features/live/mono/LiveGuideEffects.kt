@@ -45,8 +45,8 @@ internal fun EnterGuideEffect(state: LivePageState) {
         val gone = entry.key != state.key
         if (!gone && (content == LiveContent.LOADING || state.contentKey != entry.key)) return@LaunchedEffect
         if (!gone && content == LiveContent.CARDS && list?.key != entry.key) return@LaunchedEffect
-        val place = if (gone || content != LiveContent.CARDS) null else list?.groups?.placeFor(entry.target)
-        val entered = place != null && table.arrive(place)
+        val row = if (gone || content != LiveContent.CARDS) null else list?.channels?.rowFor(entry.target)
+        val entered = row != null && table.arrive(row)
         table.entering = null
         if (!entered && !(content.hasButton && state.ask(state.stateButton))) state.stayOutside()
         if (state.calls.restoreFocus) state.calls.onRestored()
@@ -60,7 +60,7 @@ internal fun GuideAfterPlayerEffect(state: LivePageState) {
     LaunchedEffect(state.calls.restoreFocus, list?.key, state.content) {
         if (!state.calls.restoreFocus || state.content == LiveContent.LOADING || state.contentKey != state.key) return@LaunchedEffect
         if (state.content == LiveContent.CARDS && list?.key != state.key) return@LaunchedEffect
-        val spot = list?.groups?.let { state.page.memory.afterPlayer(state.key, state.liveVm.previewChannel.value?.id, it::placeOf) }
+        val spot = list?.channels?.let { state.page.memory.afterPlayer(state.key, state.liveVm.previewChannel.value?.id, it::placeOf) }
         state.enter(GridTarget.of(spot))
         if (state.table.entering == null) state.calls.onRestored()
     }
@@ -68,14 +68,10 @@ internal fun GuideAfterPlayerEffect(state: LivePageState) {
 
 /** The channel focus will enter in the guide, before it was there. */
 internal fun LivePageState.guideCandidate(): ChannelEntity? {
-    val groups = timetable.list?.takeIf { it.key == key }?.groups ?: return null
-    val spot = page.memory.next(key, afterPlayer = calls.restoreFocus, liveVm.previewChannel.value?.id, groups::placeOf)
-    val id = when (val place = groups.placeFor(GridTarget.of(spot))) {
-        is TimetablePlace.Row -> groups.withGuide[place.index]
-        is TimetablePlace.Card -> groups.withoutGuide[place.index]
-        else -> return null
-    }
-    return timetable.loader.row(id).channel
+    val channels = timetable.list?.takeIf { it.key == key }?.channels ?: return null
+    val spot = page.memory.next(key, afterPlayer = calls.restoreFocus, liveVm.previewChannel.value?.id, channels::placeOf)
+    val row = channels.rowFor(GridTarget.of(spot)) ?: return null
+    return timetable.loader.row(channels.ids[row]).channel
 }
 
 /** The hero tells of the programme focus is on: at once, and what it is about after a short rest. */
@@ -108,12 +104,9 @@ internal fun TimetableEffects(state: LivePageState) {
     LaunchedEffect(state) { vm.follow(state.liveVm.listAsk, state.epgVm.cacheRevision) }
     LaunchedEffect(state) { snapshotFlow { state.slot.now.value }.collect { vm.time.tick(System.currentTimeMillis()) } }
     LaunchedEffect(state) {
-        vm.loader.follow(snapshotFlow { table.rows.onScreen(vm.list?.groups?.withGuide, vm) })
+        vm.loader.follow(snapshotFlow { table.rows.onScreen(vm.list?.channels?.ids, vm) })
     }
     LaunchedEffect(state) { vm.loader.followShort(System::currentTimeMillis) }
-    LaunchedEffect(state) {
-        vm.loader.followCards(snapshotFlow { table.cards.onScreen(vm.list?.groups?.withoutGuide, vm) })
-    }
     LaunchedEffect(state) {
         snapshotFlow { table.stop }.collectLatest { stop ->
             val key = vm.list?.key ?: return@collectLatest
@@ -122,14 +115,14 @@ internal fun TimetableEffects(state: LivePageState) {
     }
     RestedRowEffect(state)
     DisposableEffect(state) { onDispose { vm.firstRow = table.rows.firstVisibleItemIndex } }
-    LaunchedEffect(vm.list) { vm.list?.let { LivePerf.rowsShown(it.key, it.groups.ids.size) } }
+    LaunchedEffect(vm.list) { vm.list?.let { LivePerf.rowsShown(it.key, it.channels.ids.size) } }
 }
 
 private val NO_ROWS = LongArray(0)
 
 private fun LazyListState.onScreen(ids: LongArray?, vm: TimetableViewModel): RowsOnScreen {
     val shown = layoutInfo.visibleItemsInfo
-    // The row of cards after the last channel is not one of them.
+    // Just after the list became shorter the old rows are still on screen.
     val last = minOf(shown.lastOrNull()?.index ?: -1, (ids?.size ?: 0) - 1)
     return RowsOnScreen(ids ?: NO_ROWS, shown.firstOrNull()?.index ?: 0, last, vm.loader.turn, vm.time.window)
 }
@@ -140,7 +133,7 @@ private fun RestedRowEffect(state: LivePageState) {
     val vm = state.timetable
     LaunchedEffect(state) {
         snapshotFlow {
-            val id = state.table.stop?.id?.takeIf { state.table.place is TimetablePlace.Row }
+            val id = state.table.stop?.id
             Triple(id, id?.let { vm.loader.row(it).cells != null }, vm.loader.turn)
         }.collectLatest { (id, read) ->
             if (id == null || read != true) return@collectLatest

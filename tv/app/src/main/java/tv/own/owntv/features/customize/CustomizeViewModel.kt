@@ -21,10 +21,8 @@ import kotlinx.coroutines.sync.withLock
 import tv.own.owntv.core.customize.BulkRenameSession
 import tv.own.owntv.core.customize.MoveKind
 import tv.own.owntv.core.customize.SpanSelector
-import tv.own.owntv.core.customize.moveBlock
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
-import tv.own.owntv.core.customize.placePinned
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ContentOrderDao
 import tv.own.owntv.core.database.entity.ContentOrderEntity
@@ -46,6 +44,7 @@ data class CustomizeCatRow(
     val hidden: Boolean,
     val renamed: Boolean,
     val providerName: String? = null,
+    val favourite: Boolean = false,
 )
 
 enum class CustomizeVisibilityFilter {
@@ -131,10 +130,8 @@ class CustomizeViewModel(
         span.cancel()
     }
 
-    /** Categories of the selected section, in their customized order, including hidden ones. */
-    val rows: StateFlow<List<CustomizeCatRow>> = combine(_section, ctx, _visibilityFilter) { s, c, filter ->
-        Triple(s, c, filter)
-    }.flatMapLatest { (type, c, filter) ->
+    /** Every category of the selected section in its saved order, hidden ones too. */
+    private val stored: StateFlow<List<CustomizeCatRow>> = combine(_section, ctx) { s, c -> s to c }.flatMapLatest { (type, c) ->
             if (c.profileId < 0) flowOf(emptyList())
             else {
                 val sourceIds = c.sourceIdsFor(type)
@@ -143,7 +140,8 @@ class CustomizeViewModel(
                     customize.observe(c.profileId, type),
                     sourceDao.observeForProfile(c.profileId),
                     profileDao.observeById(c.profileId),
-                ) { cats, cust, sources, profile ->
+                    sortOf(type),
+                ) { cats, cust, sources, profile, sort ->
                     val providerNames = sources.associate { it.id to it.name }.takeIf { sourceIds.size > 1 }
                     // Provider folders + the user's custom combined categories in ONE list, so
                     // hide/rename/reorder apply uniformly (their keys share the CustomizeKeys
@@ -163,6 +161,7 @@ class CustomizeViewModel(
                             hidden = cc.id in cust.hiddenCategories,
                             renamed = cc.id in cust.categoryNames,
                             providerName = "Custom",
+                            favourite = cc.id in cust.favouriteCategories,
                         )
                     } + visibleProviderCategories.map { cat ->
                         val key = CustomizeKeys.category(cat)
@@ -174,15 +173,17 @@ class CustomizeViewModel(
                             hidden = key in cust.hiddenCategories,
                             renamed = key in cust.categoryNames,
                             providerName = providerNames?.get(cat.sourceId),
+                            favourite = key in cust.favouriteCategories,
                         )
                     }
-                    // A moved category keeps its position; the rest stay in playlist order around it.
-                    val (pinned, rest) = entries.partition { it.key in cust.categoryPositions }
-                    placePinned(rest, pinned.map { it to cust.categoryPositions.getValue(it.key) })
-                        .filter { filter.accepts(it.hidden) }
+                    customizeOrder(entries, cust.categoryPositions, alphabetical = sort == SettingsRepository.SortMode.ALPHA)
                 }
             }
         }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The categories on screen: favourites first, as on the home pages, hidden ones where the filter shows them. */
+    val rows: StateFlow<List<CustomizeCatRow>> = combine(stored, _visibilityFilter, ::customizeRows)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // --- Span selection (shared machinery, see SpanSelector.kt) ---
@@ -218,16 +219,18 @@ class CustomizeViewModel(
 
     // --- Sort (reuses SettingsRepository.SortMode — the same per-section value Browse uses) ---
 
+    private fun sortOf(type: MediaType) = when (type) {
+        MediaType.LIVE -> settings.sortLive
+        MediaType.MOVIE -> settings.sortMovies
+        MediaType.SERIES -> settings.sortSeries
+        MediaType.EPISODE -> flowOf(SettingsRepository.SortMode.PLAYLIST)
+    }
+
     /** Current sort mode for the selected section, for the Sort pill in the header strip. */
     val currentSort: StateFlow<SettingsRepository.SortMode> = combine(ctx, _section) { c, s -> c to s }
         .flatMapLatest { (c, s) ->
             if (c.profileId < 0) flowOf(SettingsRepository.SortMode.PLAYLIST)
-            else when (s) {
-                MediaType.LIVE -> settings.sortLive
-                MediaType.MOVIE -> settings.sortMovies
-                MediaType.SERIES -> settings.sortSeries
-                MediaType.EPISODE -> flowOf(SettingsRepository.SortMode.PLAYLIST)
-            }
+            else sortOf(s)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsRepository.SortMode.PLAYLIST)
 
@@ -359,11 +362,12 @@ class CustomizeViewModel(
     private fun moveSingle(row: CustomizeCatRow, kind: MoveKind) {
         viewModelScope.launch {
             moveMutex.withLock {
-                val current = rows.value
+                val order = stored.value
+                val current = customizeRows(order, _visibilityFilter.value)
                 val index = current.indexOfFirst { it.key == row.key }
                 if (index < 0) return@withLock
-                val reordered = moveBlock(current, index, index, kind) ?: return@withLock
-                customize.saveCategoryMove(ctx.value.profileId, _section.value, reordered.map { it.key }, setOf(row.key))
+                val move = customizeMove(order, _visibilityFilter.value, index, index, kind) ?: return@withLock
+                customize.saveCategoryMove(ctx.value.profileId, _section.value, move.order, move.carried, move.untouched)
             }
         }
     }
@@ -396,15 +400,16 @@ class CustomizeViewModel(
         val endKey = span.endKey.value ?: endRow.key
         viewModelScope.launch {
             moveMutex.withLock {
-                val current = rows.value
+                val order = stored.value
+                val current = customizeRows(order, _visibilityFilter.value)
                 val anchorIndex = current.indexOfFirst { it.key == anchorKey }
                 val endIndex = current.indexOfFirst { it.key == endKey }
                 if (anchorIndex < 0 || endIndex < 0) return@withLock
                 span.setEndKey(endKey)
                 val lo = minOf(anchorIndex, endIndex)
                 val hi = maxOf(anchorIndex, endIndex)
-                val reordered = moveBlock(current, lo, hi, kind) ?: return@withLock
-                customize.saveCategoryMove(ctx.value.profileId, _section.value, reordered.map { it.key }, current.subList(lo, hi + 1).map { it.key })
+                val move = customizeMove(order, _visibilityFilter.value, lo, hi, kind) ?: return@withLock
+                customize.saveCategoryMove(ctx.value.profileId, _section.value, move.order, move.carried, move.untouched)
             }
         }
     }

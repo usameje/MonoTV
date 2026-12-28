@@ -234,13 +234,16 @@ private fun <T : Any> ReorderOverlays(context: MonoBrowseContext<T>) {
         )
     }
     categoryMove?.let { move ->
+        // The menu it was opened from ends with it, and is not there again after the move.
+        val end = { finish: () -> Unit -> context.dialogs.contextCategory = null; finish() }
         MoveOrderOverlay(
             title = stringResource(R.string.content_move),
             itemNames = move.items,
             activeIndex = move.activeIndex,
             onMove = model::moveCategory,
-            onCommit = model::commitCategoryMove,
-            onCancel = model::cancelCategoryMove,
+            onCommit = { end(model::commitCategoryMove) },
+            onCancel = { end(model::cancelCategoryMove) },
+            reach = move::groupOf,
         )
     }
 }
@@ -260,6 +263,7 @@ private fun <T : Any> CategoryMenuOverlays(context: MonoBrowseContext<T>, toast:
             badge = label.detail,
             restorePlan = model::categoryRestorePlan,
             onHide = hide,
+            onFavourite = model::setCategoryFavourite,
             onMove = model::enterCategoryMoveMode,
             onRestore = model::restoreCategory,
             onToggleLock = { lockVm.toggleLock(model.mediaType, it) },

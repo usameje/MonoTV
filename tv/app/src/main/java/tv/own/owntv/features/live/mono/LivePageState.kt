@@ -35,7 +35,7 @@ import tv.own.owntv.features.live.OkAction
 import tv.own.owntv.features.live.lockBetween
 import tv.own.owntv.features.live.okAction
 import tv.own.owntv.features.vod.mono.GridFit
-import tv.own.owntv.features.vod.mono.monoPickerItems
+import tv.own.owntv.features.vod.mono.canBeManaged
 
 /** The clock by the minute. Only what shows a time reads it. */
 @Composable
@@ -143,14 +143,17 @@ internal class LivePageState(
     val homeExits = LiveStateExits(above = { toPill(pills.nearest(home.share())) }, start = { toPill() })
 
     /** The pill of what is on show, where Back and the way to the start lead. */
-    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else if (guide) LivePills.inGuide(key) else LivePill.CATEGORY
+    val ownPill: LivePill get() = if (atHome) LivePill.HOME else if (atSearch) LivePill.SEARCH else if (inFavourites) LivePill.FAVORITES else LivePills.of(key)
+
+    /** The category list beside the timetable shows the favourites alone. */
+    private val inFavourites: Boolean get() = guide && page.scope.favourites(key)
 
     /** In the guide, the way out of the timetable leads to the category list and not to a pill. */
     val ownRow: Boolean get() = guide && LivePills.ownRow(key, if (content == LiveContent.NO_PLAYLIST) emptyList() else categories.shown)
 
     /** From a message's button: in the guide the category list stands beside it. */
     val messageExits = LiveStateExits(
-        above = { toPill(if (guide) pills.nearest(LiveGuideMetrics.timetableShare(0.5f, paneWidth)) else ownPill) },
+        above = { toPill(if (guide) pills.nearest(LiveGuideMetrics.timetableShare(paneWidth)) else ownPill) },
         start = { if (guide && content != LiveContent.NO_PLAYLIST) toCategories() else toPill() },
     )
 
@@ -185,9 +188,8 @@ internal class LivePageState(
     fun press(pill: LivePill) {
         when (pill) {
             LivePill.HOME -> goHome()
-            LivePill.CATEGORY -> if (categoriesInGuide) openGuideCategories() else if (!guide) openPicker(fromButton = false)
-            LivePill.FAVORITES -> openList(LiveKey.Favorites)
-            LivePill.RECENT -> openList(LiveKey.History)
+            LivePill.CATEGORY -> if (categoriesInGuide || guide) openGuideCategories() else openPicker(fromButton = false)
+            LivePill.FAVORITES -> openFavourites()
             LivePill.DAY -> { overlay.dayPicked = false; overlay.dayPickerOpen = true }
             LivePill.GUIDE -> switchView()
             LivePill.SEARCH -> overlay.searchOpen = true
@@ -209,6 +211,7 @@ internal class LivePageState(
         leaveLists()
         listed.cards.reset()
         page.places.toHome()
+        page.scope.forget()
         page.search.end()
     }
 
@@ -260,9 +263,20 @@ internal class LivePageState(
         page.search.end()
     }
 
-    private fun openPicker(fromButton: Boolean) {
+    private fun openPicker(fromButton: Boolean, favourites: Boolean = false) {
         pickedFromButton = fromButton
-        overlay.openPicker()
+        overlay.openPicker(favourites)
+    }
+
+    /** `Favourites`: the favourite channels. With favourite categories too, the list to choose from: beside the timetable, or in the picker. */
+    private fun openFavourites() {
+        val choice = liveVm.railItems.value.any { it.favourite }
+        if (choice && !page.view.guide) return openPicker(fromButton = false, favourites = true)
+        openList(LiveKey.Favorites)
+        if (choice) {
+            table.entering = null
+            toCategories(LiveKey.Favorites)
+        }
     }
 
     /** OK on the button of Home's message: as on the category pill. */
@@ -271,26 +285,34 @@ internal class LivePageState(
     /** `Categories` on Home opens the guide, whose category list is always open, and not the picker. */
     val categoriesInGuide: Boolean get() = LivePills.categoriesInGuide(atHome, page.view.guide)
 
-    /** From Home to the guide's category list, on the row of the list chosen last, else on the first. */
+    /** From Home or another list to the guide's category list, on the row of the category chosen last. After Favourites or Recently watched the first one opens, so that the channels are those of a category in the list. */
     private fun openGuideCategories() {
-        val rows = if (liveVm.noPlaylist.value) emptyList() else monoPickerItems(liveListOrder(liveVm.railItems.value)).map { it.key }
-        // What was pressed goes with Home, and the list has no row to focus before it is drawn.
-        pills.hold()
+        val rows = if (liveVm.noPlaylist.value) emptyList() else liveListItems(liveVm.railItems.value, favourites = false)
+        // The button of Home's message goes with Home, and the list has no row to focus before it is drawn.
+        if (!pills.hasFocus) pills.hold()
         leaveLists()
         toList()
+        page.scope.set(favourites = false)
         val row = LivePills.guideRow(key, rows)
+        if (row != null && row != key) railItem(row)?.let { first ->
+            forgetClosing(first)
+            liveVm.select(first.key)
+        }
         // Without a category: to the message's button, or the pills keep the focus.
         if (row != null) toCategories(row) else await(LiveEntry(key, GridTarget()))
     }
 
     /** The picker closed and nothing was chosen. */
-    fun pickerCancelled() { if (!pickedFromButton || !ask(stateButton)) toPill(LivePill.CATEGORY) }
+    fun pickerCancelled() { if (!pickedFromButton || !ask(stateButton)) toPill(if (overlay.pickerFavourites) LivePill.FAVORITES else LivePill.CATEGORY) }
 
-    fun openList(key: LiveKey) { liveVm.railItems.value.firstOrNull { it.key == key }?.let(::open) }
+    fun openList(key: LiveKey) { railItem(key)?.let { open(it) } }
+
+    /** OK in the category list beside the timetable, which goes on showing what it shows. */
+    fun openBeside(item: LiveRailItem) = open(item, inFavourites)
 
     /** Hold OK on a category: its menu. */
     fun categoryMenu(item: LiveRailItem) {
-        if (item.hasLiveMenu) overlay.categoryMenuFor = item
+        if (item.hasLiveMenu) overlay.openCategoryMenu(item)
     }
 
     /** Into the chosen list, on the card or the row focus was on last; to the message's button when there are none. */
@@ -315,12 +337,13 @@ internal class LivePageState(
     fun stayInPills() { if (!pills.settled) toPill(if (atList) LivePills.of(key) else ownPill) }
 
     /** A list was chosen with OK: its first card, also when it is the one already open. */
-    fun open(item: LiveRailItem) {
+    fun open(item: LiveRailItem, favourites: Boolean = item.key == LiveKey.Favorites) {
         LivePerf.categoryChosen(item.key)
         page.memory.restart(item.key)
         forgetClosing(item)
         // The list first: what follows the page never hears of the one left behind.
         liveVm.select(item.key)
+        page.scope.set(favourites)
         toList()
         home.leave()
         pinFromButton = false
@@ -376,8 +399,15 @@ internal class LivePageState(
 
     fun menu(channel: ChannelEntity) = openOptions(channel, null)
 
-    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?) =
-        overlay.openOptions(channel, programme, page.places.now?.let { heldIn(it, key, page.home.memory.list) })
+    fun openOptions(channel: ChannelEntity, programme: EpgProgrammeEntity?) {
+        val list = page.places.now?.let { heldIn(it, key, page.home.memory.list) }
+        overlay.openOptions(channel, programme, list, onHome = atHome)
+    }
+
+    private fun railItem(key: LiveKey?): LiveRailItem? = liveVm.railItems.value.firstOrNull { it.key == key }
+
+    /** Hold OK on the end of Home's row: the menu of its category, without Move. */
+    fun rowMenu(row: LiveKey) { railItem(row)?.takeIf { it.canBeManaged }?.let { overlay.openCategoryMenu(it, onHome = true) } }
 
     /** The held channel stands at [place] of [list] now, which may be far from where the cards are read. */
     fun channelMoved(list: LiveKey, channelId: Long, place: Int) {
@@ -413,6 +443,7 @@ internal class LivePageState(
     fun reveal(entry: LiveEntry, atStart: Boolean) {
         leaveLists()
         toList()
+        page.scope.forget()
         if (!atStart) page.view.ask(if (host.guideAsked) LiveView.GUIDE else LiveView.LIST)
         entry.target.channelId?.let { page.memory.note(entry.key, it, entry.target.index) }
         await(entry)
@@ -422,17 +453,11 @@ internal class LivePageState(
     private fun spot(): LiveSpot? = page.memory.at(liveVm.selectedKey.value) ?: hero.channel?.takeIf { atList }?.let { shown -> placeOf(shown.id)?.let { LiveSpot(shown.id, it) } }
 
     private fun placeOf(channelId: Long): Int? =
-        if (guide) timetable.list?.takeIf { it.key == key }?.groups?.placeOf(channelId) else port.rows?.indexOf(channelId)
+        if (guide) timetable.list?.takeIf { it.key == key }?.channels?.placeOf(channelId) else port.rows?.indexOf(channelId)
 
-    /** Back leaves another time first; a card without a guide stands at no time. */
+    /** Back leaves another time first. */
     fun timePlace(nowMs: Long): CursorPlace =
-        if (guide && table.active && table.place is TimetablePlace.Row) table.cursorPlace(nowMs) else CursorPlace.NOW
-
-    /** "Match guide" of a list without any: for the channel used last, else the first. */
-    fun matchGuide() {
-        val id = page.memory.at(key)?.channelId ?: timetable.list?.groups?.ids?.firstOrNull() ?: return
-        scope.launch { overlay.matchEpgFor = timetable.loader.row(id).channel ?: timetable.around(id).firstOrNull { it.id == id } }
-    }
+        if (guide && table.active) table.cursorPlace(nowMs) else CursorPlace.NOW
 
     private companion object {
         const val UNLOCK_WAIT_MS = 1_000L
