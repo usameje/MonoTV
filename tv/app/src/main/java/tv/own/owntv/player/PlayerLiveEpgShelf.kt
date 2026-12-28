@@ -58,6 +58,7 @@ import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.format.rememberMinuteClock
 import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -433,7 +434,9 @@ private fun LiveChannelShelfCard(
                     color = if (focused || item.playing) palette.ink else palette.inkSubtle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                item.label?.let { MonoTechBadge(it, compact = true, light = true) }
             }
             if (!programme.isNullOrBlank()) {
                 MonoText(

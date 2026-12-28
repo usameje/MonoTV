@@ -26,6 +26,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.live.ChannelNamesInside
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.OkAction
 import tv.own.owntv.features.live.okAction
@@ -101,6 +102,12 @@ internal fun MonoLiveScreen(monoLive: MonoLiveHost, calls: LivePageCalls, modifi
 /** The hero, the tabs and the pills, always the same, and Home, a search or the view on show below them. */
 @Composable
 private fun BoxScope.LiveFrame(state: LivePageState, monoLive: MonoLiveHost, height: Dp) {
+    val title = if (state.atHome || state.atSearch) null else selectedLabel(state)
+    ChannelNamesInside(title) { LiveFrameContent(state, monoLive, height) }
+}
+
+@Composable
+private fun BoxScope.LiveFrameContent(state: LivePageState, monoLive: MonoLiveHost, height: Dp) {
     val spacing = MonoThemeTokens.spacing
     val hints = remember { MonoHintState() }
     val top = height * TOP_PILLS

@@ -47,6 +47,7 @@ import androidx.paging.filter
 import androidx.paging.map
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
+import tv.own.owntv.core.live.LiveLabels
 import tv.own.owntv.features.customize.MoveTarget
 import tv.own.owntv.core.customize.CategoryRestorePlan
 import tv.own.owntv.core.customize.planCategoryRestore
@@ -585,7 +586,7 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, SectionCustomizations())
 
     /** What the screens call this profile's channels. */
-    val channelNames: StateFlow<ChannelNames> = custom.map { it.itemNames }.distinctUntilChanged().map(::ChannelNames)
+    val channelNames: StateFlow<ChannelNames> = combine(custom.map { it.itemNames }.distinctUntilChanged(), LiveLabels.words, ::ChannelNames)
         .stateIn(viewModelScope, SharingStarted.Eagerly, ChannelNames())
 
     /** The playlists' divider rows, by channel id: titles in a list, never a channel to focus, play, count or zap to. */
@@ -1584,7 +1585,7 @@ class LiveViewModel(
             if (tuned.id == currentChannel.id) {
                 return tv.own.owntv.player.DirectTuneResult.Found(
                     tv.own.owntv.player.DirectTuneChannelInfo(
-                        tuned.number, tuned.name, tuned.displayLogoUrl, restarted = false,
+                        tuned.number, tuned.name, tuned.displayLogoUrl, restarted = false, shown = channelNames.value.of(tuned),
                     ),
                 )
             }
@@ -1595,7 +1596,7 @@ class LiveViewModel(
 
             return tv.own.owntv.player.DirectTuneResult.Found(
                 tv.own.owntv.player.DirectTuneChannelInfo(
-                    tuned.number, tuned.name, tuned.displayLogoUrl, restarted = true,
+                    tuned.number, tuned.name, tuned.displayLogoUrl, restarted = true, shown = channelNames.value.of(tuned),
                 ),
             )
         } catch (e: kotlinx.coroutines.CancellationException) {

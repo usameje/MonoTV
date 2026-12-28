@@ -29,6 +29,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
+import coil3.request.transformations
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tv.own.owntv.ui.components.mono.rememberFirstScreenPicture
@@ -73,6 +74,8 @@ fun ChannelLogoTile(
     var loaded by remember(logoUrl) { mutableStateOf<Boolean?>(null) }
     var ink by remember(logoUrl) { mutableIntStateOf(logoUrl?.let(logoInk::get) ?: LOGO_INK_NONE) }
     var picture by remember(logoUrl) { mutableStateOf<Size?>(null) }
+    // Where a small logo in a large empty picture is: the picture is then asked for again, larger and cut.
+    var art by remember(logoUrl) { mutableStateOf(logoUrl?.let(logoArt::get)) }
     var pending by remember(logoUrl) { mutableStateOf<Bitmap?>(null) }
     // The link of the picture really drawn: another source's when the first did not load (LogoFallback).
     var drawnUrl by remember(logoUrl) { mutableStateOf(logoUrl) }
@@ -84,12 +87,14 @@ fun ChannelLogoTile(
     LaunchedEffect(logoUrl, pending) {
         val bitmap = pending ?: return@LaunchedEffect
         val url = drawnUrl ?: return@LaunchedEffect
-        val measured = withContext(Dispatchers.Default) {
-            if (bitmap.isRecycled) LOGO_INK_NONE else bitmap.measureInk()
+        val (measured, small) = withContext(Dispatchers.Default) {
+            if (bitmap.isRecycled) LOGO_INK_NONE to null else bitmap.measureInk() to bitmap.smallArt()
         }
         // One int per logo, but a catalog can hold six figures of them. Start over rather than grow
         // without limit; re-measuring a logo the user scrolls back to costs a fraction of a frame.
-        if (logoInk.size > MAX_MEASURED_LOGOS) logoInk.clear()
+        if (logoInk.size > MAX_MEASURED_LOGOS) { logoInk.clear(); logoArt.clear() }
+        if (small != null) logoArt[url] = small
+        art = small
         logoInk[url] = measured
         ink = measured
         pending = null
@@ -109,8 +114,10 @@ fun ChannelLogoTile(
     // Hardware bitmaps cannot be read back pixel by pixel. Logo tiles are tiny, so giving up the
     // hardware config costs nothing and is what makes the ink measurement possible at all.
     val platformContext = LocalPlatformContext.current
-    val request = remember(logoUrl, platformContext) {
-        ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(false).build()
+    val request = remember(logoUrl, platformContext, art) {
+        ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(false)
+            .apply { art?.let { size(CUT_PICTURE_SIZE).transformations(LogoArtCut(it)) } }
+            .build()
     }
 
     Box(if (showLogo) modifier else modifier.background(fill), contentAlignment = Alignment.Center) {
@@ -130,7 +137,7 @@ fun ChannelLogoTile(
                             val url = state.result.request.data as? String ?: logoUrl
                             drawnUrl = url
                             val known = url?.let(logoInk::get)
-                            if (known != null) ink = known else if (url != null) pending = (state.result.image as? BitmapImage)?.bitmap
+                            if (known != null) { ink = known; art = url.let(logoArt::get) } else if (url != null) pending = (state.result.image as? BitmapImage)?.bitmap
                         }
                         is AsyncImagePainter.State.Error -> {
                             gatePicture?.done()
@@ -156,6 +163,12 @@ private fun Modifier.logoPlate(color: Color, picture: Size, scale: ContentScale,
 
 /** Mean ink colour per logo URL, measured once per app run. [LOGO_INK_NONE] means "leave it alone". */
 private val logoInk = ConcurrentHashMap<String, Int>()
+
+/** The logos that are small in their picture, by URL. */
+private val logoArt = ConcurrentHashMap<String, LogoArt>()
+
+/** How large a picture is read before it is cut to its logo, in pixels: the rest must still be sharp in its tile. */
+private const val CUT_PICTURE_SIZE = 640
 
 /** A logo with nothing to measure, or readable by itself: it is left alone. */
 private const val LOGO_INK_NONE = 0

@@ -110,6 +110,7 @@ private fun HeroName(channel: ChannelEntity) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
+        shown.label?.let { MonoLabelBadge(it) }
         ChannelQualityRoom(shown.qualityKey, Alignment.CenterStart)
     }
 }

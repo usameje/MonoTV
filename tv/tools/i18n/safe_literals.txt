@@ -1069,6 +1069,7 @@
 2	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	i.imgur.com
 1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	raw.githubusercontent.com
 1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	upload.wikimedia.org
+1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoMargins.kt	LogoArtCut-$art
 1	empty	app/src/main/java/tv/own/owntv/ui/components/NumberInputDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVAvatar.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	${REC_LETTERS}M15.9 6.2h2.4v2.4h-2.4zM17.1 7.4h.01

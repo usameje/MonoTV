@@ -11,6 +11,7 @@ import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.CustomMember
 import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
+import tv.own.owntv.core.database.dao.LogoName
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 
@@ -27,6 +28,8 @@ class LiveListAskTest {
         override fun inHistory(profileId: Long, sourceIds: List<Long>, key: String) = list("history key=$key")
         override fun inCustom(profileId: Long, contextKey: String, sourceIds: List<Long>, alpha: Boolean) = list("custom alpha=$alpha")
         override fun foundInCustom(key: String, profileId: Long, contextKey: String, sourceIds: List<Long>) = list("custom key=$key")
+        override fun providerNames() = flowOf(emptyList<String>())
+        override suspend fun namesOfSharedLogos(many: Int) = emptyList<LogoName>()
         override fun watchedSince(profileId: Long, sourceIds: List<Long>, since: Long) = list("watched")
         override fun watchedInCustom(profileId: Long, since: Long) = flowOf(emptyList<CustomMember>())
         override suspend fun byKey(sourceId: Long, parts: List<String>): List<LiveRow> = emptyList()

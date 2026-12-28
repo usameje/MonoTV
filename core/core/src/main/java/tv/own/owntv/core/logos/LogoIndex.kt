@@ -23,29 +23,46 @@ class LogoIndex private constructor(
     private val removedPicons = removed.filter { it.startsWith(PICONS) }.mapTo(HashSet()) { it.removePrefix(PICONS).trim() }
 
     /**
-     * iptv-org's logo for exactly this name in one of [countries], else for exactly this guide id with this name (its
-     * country need not be known), else for a brand with one logo everywhere; null when unsure. "ITV 1 +1" is ITV 1 an
-     * hour later: with no logo of its own it has ITV 1's. An event link ("beIN 2 (EVENT ONLY)") has its brand's.
-     * A label in front ("GOLD: ITV 1") counts only when nothing is found with it.
+     * iptv-org's logo for exactly this name in the first of [places] that has it, else for exactly this guide id with
+     * this name (its country need not be known), else for a brand with one logo everywhere, else for the name written a
+     * little differently ([LogoKeys.looseNamesOf]) in one of [places]; null when unsure. In a [LogoPlace.wide] one a
+     * short name counts only when no other channel of the world has it: "ETV" is another channel in each country.
      */
-    fun iptvOrg(name: LiveName, countries: Set<String>, epgId: String?): String? =
-        LogoKeys.namesOf(name.name).firstNotNullOfOrNull { iptvOrg(LogoKeys.fold(it), countries, epgId) }
-
-    private fun iptvOrg(fold: String, countries: Set<String>, epgId: String?): String? {
-        if (fold.isEmpty()) return null
-        val byName = countries.mapNotNull { text("n|$it|$fold") }.distinct()
-        val record = when {
-            byName.size == 1 && byName[0] != AMBIGUOUS -> byName[0]
-            else -> epgId?.let { text("i|" + it.trim().lowercase().substringBefore('@')) }
-                ?.takeIf { it.substringAfter('\t') == fold }
-                ?: if (byName.isEmpty()) text("b|$fold") else null
+    fun iptvOrg(name: LiveName, places: List<LogoPlace>, epgId: String?): String? {
+        var known = false
+        fun inPlaces(names: (String) -> List<String>): String? {
+            for (place in places) for (fold in names(place.name).map(LogoKeys::fold)) {
+                val records = if (fold.isEmpty() || place.wide && fold.length <= SHORT && text("o|$fold") == null) emptyList() else place.countries.mapNotNull { text("n|$it|$fold") }.distinct()
+                known = known || records.isNotEmpty()
+                if (records.size == 1 && records[0] != AMBIGUOUS) logo(records[0])?.let { return it }
+            }
+            return null
         }
-        return record?.substringBefore('\t')?.takeIf { it.isNotEmpty() && it !in removedUrls }
+        inPlaces(LogoKeys::namesOf)?.let { return it }
+        val folds = LogoKeys.namesOf(name.name).map(LogoKeys::fold).filter { it.isNotEmpty() }
+        val byId = epgId?.let { text("i|" + it.trim().lowercase().substringBefore('@')) }
+        if (byId != null && byId.substringAfter('\t') in folds) logo(byId)?.let { return it }
+        if (!known) folds.firstNotNullOfOrNull { fold -> text("b|$fold")?.let(::logo) }?.let { return it }
+        return inPlaces(LogoKeys::looseNamesOf)
     }
 
+    private fun logo(record: String): String? = record.substringBefore('\t').takeIf { it.isNotEmpty() && it !in removedUrls }
+
+    /** The countries [word], already folded, stands for as a [kind] of word; empty for any other word. */
+    internal fun countriesOf(kind: String, word: String): Set<String> =
+        if (word.isEmpty()) emptySet() else text("$kind|$word")?.split(' ')?.toSet().orEmpty()
+
     /** The picons logo for exactly this name, unless the channel is known to be from another country. */
-    fun picon(name: LiveName, countries: Set<String>): String? {
-        val record = text("p|" + LogoKeys.fold(name.name)) ?: return null
+    fun picon(name: LiveName, countries: Set<String>): String? =
+        LogoKeys.namesOf(name.name).firstNotNullOfOrNull { picon(LogoKeys.fold(it), countries) }
+
+    /** Whether [name] is one channel's and not just a word: "COMEDY" is a picons logo too, of no known country. */
+    fun knowsPicon(name: LiveName): Boolean = LogoKeys.namesOf(name.name).map(LogoKeys::fold).any { fold ->
+        text("p|$fold")?.let { fold.length > SHORT || it.substringAfter('\t').isNotEmpty() } == true
+    }
+
+    private fun picon(fold: String, countries: Set<String>): String? {
+        val record = text("p|$fold") ?: return null
         val file = record.substringBefore('\t')
         val country = record.substringAfter('\t')
         if (country.isNotEmpty() && countries.isNotEmpty() && country !in countries) return null
@@ -64,6 +81,7 @@ class LogoIndex private constructor(
     companion object {
         private const val IPTV_ORG = "iptv-org:"
         private const val PICONS = "picons:"
+        private const val SHORT = 7
         private const val AMBIGUOUS = "\t?"
         internal const val MAGIC = 0x4D4C4F47
 

@@ -36,12 +36,26 @@ private const val SLOTS =
         "UNION ALL SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN :alpha THEN nk END, mp, so, nm) - 1 AS slot, 1 AS grp, 0 AS tie FROM base WHERE pos IS NULL) " +
         "SELECT $ROW FROM channels c INNER JOIN slots sl ON sl.id = c.id ORDER BY sl.slot, sl.grp, sl.tie"
 
+/** A provider's picture and the name of a channel that has it. */
+data class LogoName(val logo: String, val name: String)
+
 /**
  * The lists of the Live page as light rows, all at once and in the order of the paged ones in [ChannelDao] and
  * [CustomCategoryDao]. The timetable has a row for each, and reads whole channels only for the rows on screen.
  */
 @Dao
 interface LiveRowDao {
+    /** All the provider's names, for [tv.own.owntv.core.live.LiveLabels]. */
+    @Query("SELECT DISTINCT COALESCE(providerName, name) FROM channels")
+    fun providerNames(): Flow<List<String>>
+
+    /** The pictures at least [many] channels have, with those channels' names, for [tv.own.owntv.core.logos.ChannelLogos]. */
+    @Query(
+        "SELECT DISTINCT logoUrl AS logo, COALESCE(providerName, name) AS name FROM channels WHERE logoUrl IN " +
+            "(SELECT logoUrl FROM channels WHERE logoUrl != '' GROUP BY logoUrl HAVING COUNT(*) >= :many)",
+    )
+    suspend fun namesOfSharedLogos(many: Int): List<LogoName>
+
     @Query(
         "SELECT $ROW FROM channels c WHERE c.categoryId = :categoryId AND $FOUND " +
             "ORDER BY CASE WHEN :alpha THEN c.nameKey END, CASE WHEN :alpha THEN 0 ELSE c.sortOrder END, c.name",

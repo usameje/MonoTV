@@ -123,9 +123,11 @@ internal fun rememberHudLiveChannels(
             val rawTitle = entry?.title ?: nowPlaying[ch.id]
             val progTitle = rawTitle?.let(::cleanEpgProgrammeTitle)?.takeIf { it.isNotBlank() }
             val progFrac = activeLiveProgrammeProgress(entry, nowMs)
+            val shown = names.of(ch)
             HudLiveChannelItem(
                 id = ch.id,
-                name = names.of(ch).name,
+                name = shown.name,
+                label = shown.label,
                 logoUrl = ch.displayLogoUrl,
                 programmeTitle = progTitle,
                 progressFraction = progFrac,

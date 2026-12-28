@@ -23,6 +23,8 @@ import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 import tv.own.owntv.core.database.dao.CategoryDao
+import tv.own.owntv.core.database.dao.LiveRowDao
+import tv.own.owntv.core.live.LiveLabels
 import tv.own.owntv.core.logos.ChannelLogos
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.util.Perf
@@ -146,7 +148,9 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             openIndex = { assets.open("channel_logos.bin") },
             openRemoved = { assets.open("channel_logos_removed.txt") },
             categories = { GlobalContext.get().get<CategoryDao>().observeAll(MediaType.LIVE) },
+            sharedNames = { GlobalContext.get().get<LiveRowDao>().namesOfSharedLogos(it) },
         )
+        LiveLabels.start(appScope) { GlobalContext.get().get<LiveRowDao>().providerNames() }
         Perf.stamp("koin-started")
         // Auto start on wake-up: a force stop ends the wake listener, so the next app start brings it back.
         tv.own.owntv.features.autostart.AutoStart.onAppStarted(this)

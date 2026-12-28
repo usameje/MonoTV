@@ -56,6 +56,22 @@ class ChannelDisplayNameTest {
     }
 
     @Test
+    fun aLabelStandsBesideTheNameUnlessTheCategorySaysIt() {
+        val labels = setOf("PRIME", "TR VIP")
+        val prime = channel.copy(name = "FR| PRIME: North 1 HD")
+        val names = ChannelNames(labels = labels)
+        assertEquals(ChannelDisplayName("North 1", "7:LIVE:a", "PRIME"), names.of(prime))
+        assertEquals("TR VIP", names.of(channel.copy(name = "TR VIP: North 1")).label)
+        assertEquals("not a label", ChannelDisplayName("Heroes: North", "7:LIVE:a"), names.of(channel.copy(name = "Heroes: North")))
+        assertEquals("the title says it", null, names.inside(CategoryLabel("Prime Channels", "FR")).of(prime).label)
+        assertEquals("the title's badge says it", null, names.inside(CategoryLabel("Channels", "FR PRIME")).of(prime).label)
+        assertEquals("only as a word", "PRIME", names.inside(CategoryLabel("Primetime")).of(prime).label)
+        assertEquals("PRIME", names.inside(CategoryLabel("France", "FR")).of(prime).label)
+        val typed = ChannelNames(mapOf("7:a" to "PRIME: mine"), labels)
+        assertEquals("as typed", ChannelDisplayName("PRIME: mine", "7:LIVE:a"), typed.of(prime))
+    }
+
+    @Test
     fun twentyThousandNamesAreCleanedInAMoment() {
         val started = System.nanoTime()
         repeat(20_000) { ChannelDisplayName.of("DE| 8K: ⚽ North Sports $it ᴴᴰ FHD") }

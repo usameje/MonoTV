@@ -43,6 +43,13 @@ class LiveNamesTest {
     }
 
     @Test
+    fun oneCircledLetterAtTheEndIsAMark() {
+        name("North 1 Ⓖ", "North 1")
+        name("DE| North Ⓨ ", "North")
+        name("Ⓝorth", "North")
+    }
+
+    @Test
     fun aBrandNeverPutsAChannelFirst() {
         fun version(id: Long, name: String) = ChannelVersion(
             ChannelEntity(id = id, sourceId = 1, name = name, streamUrl = "x"), name, emptyList(), ChannelFacets.of(name).qualityRank, null, null,

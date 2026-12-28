@@ -16,7 +16,7 @@ object LogoCountries {
         return if (end.length == 2 && end.all { it in 'a'..'z' }) setOf(LONG[end] ?: end) else emptySet()
     }
 
-    private val ARABIC = "ae bh dj dz eg iq jo km kw lb ly ma mr om ps qa sa sd so sy tn ye ar".split(' ')
+    internal val ARABIC = "ae bh dj dz eg iq jo km kw lb ly ma mr om ps qa sa sd so sy tn ye ar".split(' ').toSet()
 
     private val LONG = mapOf(
         "gb" to "uk", "usa" to "us", "ger" to "de", "deu" to "de", "fra" to "fr", "ita" to "it", "esp" to "es",

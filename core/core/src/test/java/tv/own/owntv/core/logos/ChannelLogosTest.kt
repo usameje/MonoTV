@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.database.dao.LogoName
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.EpgLogoStore
 import tv.own.owntv.core.epg.displayLogoUrl
@@ -24,10 +25,15 @@ class ChannelLogosTest {
         "i|dazn1.de" to "http://i/dazn1\tdazn1", "n|uk|itv1" to "http://i/itv1\titv1", "i|itv1.uk" to "http://i/itv1\titv1",
         "n|uk|4" to "http://i/four\t4", "n|uk|4plus1" to "http://i/four1\t4plus1",
         "b|newsy" to "http://i/news\tnewsy", "n|pl|newsy" to "http://i/newspl\tnewsy", "n|it|newsy" to "\t?",
+        "c|egypt" to "eg", "c|مصر" to "eg", "c|austria" to "at", "l|hindi" to "in", "a|gha" to "gh", "a|afr" to "gh ng za",
+        "n|eg|dmc" to "http://i/dmc\tdmc", "n|gh|joynews" to "http://i/joy\tjoynews", "n|in|zeetv" to "http://i/zee\tzeetv",
+        "n|ng|etv" to "http://i/etv\tetv", "n|ng|roktv" to "http://i/rok\troktv", "o|roktv" to "", "n|za|magicafrica" to "http://i/magic\tmagicafrica",
+        "n|at|servus" to "http://i/servus\tservus", "n|jo|roya" to "http://i/roya\troya",
+        "p|huntandfish" to "hunt.light.svg\t", "p|comedy" to "comedy.light.svg\t",
         "p|sat1" to "sat1.light.svg\tde", "p|bare" to "bare.default.svg\t",
     )
 
-    private fun use(removed: Set<String> = emptySet(), categories: Map<Long, List<String>> = emptyMap()) {
+    private fun use(removed: Set<String> = emptySet(), categories: Map<Long, String> = emptyMap()) {
         ChannelLogos.lookup = ChannelLogos.Lookup(LogoIndex.read(file(entries).inputStream(), removed), categories)
     }
 
@@ -37,6 +43,7 @@ class ChannelLogosTest {
     @After
     fun reset() {
         ChannelLogos.lookup = null
+        ChannelLogos.shared = emptySet()
         EpgLogoStore.icons = emptyMap()
     }
 
@@ -91,7 +98,7 @@ class ChannelLogosTest {
 
     @Test
     fun `a provider's label in front is no part of the name, but the country still counts`() {
-        use(categories = mapOf(7L to listOf("UK")))
+        use(categories = mapOf(7L to "UK| ENTERTAINMENT"))
         assertEquals("http://i/itv1", channel("GOLD: ITV 1", category = 7).displayLogoUrl)
         assertEquals("http://i/itv1", channel("UK| VIP: ITV 1 +1 HD").displayLogoUrl)
         assertEquals(PROVIDER, channel("GOLD: ITV 1").displayLogoUrl)
@@ -100,10 +107,55 @@ class ChannelLogosTest {
     }
 
     @Test
+    fun `the country can be written in many ways`() {
+        use(categories = mapOf(1L to "مــصر", 2L to "AFR| VIP", 3L to "ASIA| HINDI", 4L to "AR| JORDAN", 5L to "روتانا"))
+        assertEquals("http://i/dmc", channel("EGYPT DMC").displayLogoUrl)
+        assertEquals("http://i/dmc", channel("DMC", category = 1).displayLogoUrl)
+        assertEquals("http://i/servus", channel("Servus Austria").displayLogoUrl)
+        assertEquals("http://i/sat1", channel("DE- SAT 1").displayLogoUrl)
+        assertEquals("http://i/joy", channel("GHA: JOY NEWS").displayLogoUrl)
+        assertEquals("http://i/magic", channel("Magic Africa", category = 2).displayLogoUrl)
+        assertEquals("http://i/zee", channel("Zee TV", category = 3).displayLogoUrl)
+        assertEquals("http://i/zee", channel("HINDI: Zee TV").displayLogoUrl)
+        assertEquals("http://i/roya", channel("BE: Roya", category = 4).displayLogoUrl)
+        assertEquals("http://i/roya", channel("Roya", category = 5).displayLogoUrl)
+        assertEquals(PROVIDER, channel("FR- SAT 1").displayLogoUrl)
+        assertEquals(PROVIDER, channel("EGYPT SAT 1").displayLogoUrl)
+    }
+
+    @Test
+    fun `in a whole region a short name counts only when no other channel has it`() {
+        use(categories = mapOf(2L to "AFR| VIP"))
+        assertEquals("http://i/rok", channel("ROK TV", category = 2).displayLogoUrl)
+        assertEquals(PROVIDER, channel("ETV", category = 2).displayLogoUrl)
+        assertEquals("http://i/etv", channel("NG| ETV", category = 2).displayLogoUrl)
+    }
+
+    @Test
+    fun `a note at the end and the word TV may differ`() {
+        use()
+        assertEquals("http://i/sat1", channel("DE| SAT 1 HD (Backup)").displayLogoUrl)
+        assertEquals("http://i/roya", channel("AR| ROYA TV LQ").displayLogoUrl)
+        assertEquals("http://i/zee", channel("IN| Zee").displayLogoUrl)
+        assertEquals(PROVIDER, channel("DE| SAT 1 Gold").displayLogoUrl)
+    }
+
+    @Test
+    fun `where many channels have one picture of the provider's, picons leads`() {
+        use()
+        ChannelLogos.shared = ChannelLogos.sharedOf((1..5).map { LogoName(PROVIDER, "PRIME: Channel $it") } + (1..5).map { LogoName("http://provider/own", "North " + listOf("HD", "SD", "4K", "FHD", "UHD")[it - 1]) })
+        assertEquals(setOf(PROVIDER), ChannelLogos.shared)
+        assertEquals("${PICONS}hunt.light.svg", channel("PRIME: Hunt & Fish").displayLogoUrl)
+        assertEquals("http://provider/own", channel("PRIME: Hunt & Fish", logo = "http://provider/own").displayLogoUrl)
+        assertEquals(PROVIDER, channel("ZINA: Comedy").displayLogoUrl)
+    }
+
+    @Test
     fun `an event link has its brand's logo, a real channel's number stays`() {
         use()
         assertEquals("http://i/news", channel("4K| NEWSY (EVENT ONLY)").displayLogoUrl)
         assertEquals("http://i/news", channel("NEWSY 2 (EVENT ONLY) 4K").displayLogoUrl)
+        assertEquals("http://i/news", channel("NEWSY 3 [Live Event]").displayLogoUrl)
         assertEquals(PROVIDER, channel("NEWSY 2 4K").displayLogoUrl)
         assertEquals(PROVIDER, channel("Nobody (EVENT ONLY)").displayLogoUrl)
     }
@@ -120,7 +172,7 @@ class ChannelLogosTest {
 
     @Test
     fun `the country also comes from the category, the guide id or the provider's own name`() {
-        use(categories = mapOf(7L to listOf("DE")))
+        use(categories = mapOf(7L to "DE| VOLLPROGRAMM"))
         assertEquals("http://i/sat1", channel("SAT 1", category = 7).displayLogoUrl)
         assertEquals("http://i/sat1", channel("SAT 1", epgId = "whatever.de").displayLogoUrl)
         assertEquals("http://i/sat1", channel("SAT 1", provider = "DE| SAT 1 HD").displayLogoUrl)

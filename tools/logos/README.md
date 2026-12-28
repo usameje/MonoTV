@@ -11,11 +11,13 @@ iptv-org lists a channel once, with its feeds and the area each one is sent to. 
 **Newer links:** in an empty folder outside the repo, with `SHA` a commit of [picons](https://github.com/picons/picons):
 
 ```sh
-for f in channels logos feeds regions cities; do curl -O https://iptv-org.github.io/api/$f.json; done
+for f in channels logos feeds regions cities languages countries; do curl -O https://iptv-org.github.io/api/$f.json; done
 curl -o tree.json "https://api.github.com/repos/picons/picons/git/trees/$SHA?recursive=1"
 curl -O "https://raw.githubusercontent.com/picons/picons/$SHA/build-source/utf8snp.index"
 R=/path/to/MonoTV
-python3 $R/tools/logos/build_index.py channels.json logos.json feeds.json regions.json cities.json tree.json utf8snp.index $SHA \
+java -Dstdout.encoding=UTF-8 $R/tools/logos/CountryNames.java > countries.tsv
+python3 $R/tools/logos/build_index.py channels.json logos.json feeds.json regions.json cities.json languages.json countries.json countries.tsv \
+  tree.json utf8snp.index $SHA \
   $R/tv/app/src/main/assets/channel_logos.bin $R/tv/app/src/test/resources/logo_key_samples.tsv
 ```
 

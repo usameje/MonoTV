@@ -163,6 +163,7 @@ internal fun LiveBottomMetadataBlock(
     matchLine: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     specs: List<String> = emptyList(),
+    label: String? = null,
 ) {
     val cleanChannel = cleanLiveChannelTitle(channelName)
     val nowProg = epg?.now
@@ -181,6 +182,7 @@ internal fun LiveBottomMetadataBlock(
         LiveBottomLeadColumn(
             logoUrl = logoUrl,
             channelName = cleanChannel,
+            label = label,
             programmeTitle = programmeTitle,
             behind = behind,
             timeshiftOffsetSec = timeshiftOffsetSec,
@@ -201,6 +203,7 @@ internal fun LiveBottomMetadataBlock(
 private fun LiveBottomLeadColumn(
     logoUrl: String?,
     channelName: String,
+    label: String?,
     programmeTitle: String?,
     behind: Boolean,
     timeshiftOffsetSec: Int?,
@@ -214,6 +217,7 @@ private fun LiveBottomLeadColumn(
         LiveBottomChannelRow(
             logoUrl = logoUrl,
             channelName = channelName,
+            label = label,
             hasProgramme = hasProgramme,
             behind = behind,
             timeshiftOffsetSec = timeshiftOffsetSec,
@@ -239,6 +243,7 @@ private fun LiveBottomLeadColumn(
 private fun LiveBottomChannelRow(
     logoUrl: String?,
     channelName: String,
+    label: String?,
     hasProgramme: Boolean,
     behind: Boolean,
     timeshiftOffsetSec: Int?,
@@ -267,6 +272,7 @@ private fun LiveBottomChannelRow(
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
+        label?.let { MonoTechBadge(it, light = true) }
         if (behind && timeshiftOffsetSec != null) {
             MonoText(
                 text = stringResource(R.string.player_live_offset, mmss(timeshiftOffsetSec)).westernDigits(),

@@ -98,6 +98,17 @@ class ChannelLogoPixelsTest {
         assertEquals("nothing in the middle's left", PAGE, at(LEFT + 5f, 45f))
     }
 
+    @Test
+    fun aSmallLogoInALargeWhitePictureFillsItsTile() {
+        val paint = Paint().apply { color = Color.Red.toArgb() }
+        show {
+            drawColor(Color.White.toArgb())
+            drawRect(70f, 70f, 110f, 110f, paint)
+        }
+        await("the logo is as large as its tile lets it") { at(LEFT + 20f, 20f) == Color.Red && at(LEFT + 70f, 70f) == Color.Red }
+        assertEquals("a little white stays around it", Color.White, at(LEFT + 4f, 45f))
+    }
+
     private fun show(atStart: Boolean = false, direction: LayoutDirection = LayoutDirection.Ltr, art: Canvas.() -> Unit) {
         val picture = Bitmap.createBitmap(180, 180, Bitmap.Config.ARGB_8888).apply { Canvas(this).art() }
         val file = files.newFile("logo.png").apply { outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
