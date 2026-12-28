@@ -200,7 +200,7 @@ val dataModule = module {
         val client = get<tv.own.owntv.core.skip.TheIntroDbClient>()
         val settings = get<tv.own.owntv.core.settings.SettingsRepository>()
         tv.own.owntv.core.skip.SkipSegmentRepository(lookup = { key, durationMs ->
-            client.media(key.tmdbId, key.season, key.episode, durationMs, settings.currentTheIntroDbApiKey())
+            client.media(key.tmdbId, key.season, key.episode, durationMs, settings.theIntroDbApiKeyInUse())
         })
     }
     single { tv.own.owntv.core.skip.TheIntroDbAccount(get(), get(), get()) }

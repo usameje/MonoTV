@@ -3,18 +3,19 @@ package tv.own.owntv.core.di
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import tv.own.owntv.core.i18n.LocaleStore
+import tv.own.owntv.core.settings.FixedSettings
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.UiZoom
 
 /**
  * The bindings core owns, so any app built on core gets them by including one module rather than
  * re-declaring them. Everything a TV/phone shell owns stays in that app's own modules. [defaultUiZoom] is
- * the app's UI zoom while the user has chosen none.
+ * the app's UI zoom while the user has chosen none, [fixedSettings] the settings it has no row for.
  */
-fun coreModule(defaultUiZoom: Int = UiZoom.DEFAULT) = module {
+fun coreModule(defaultUiZoom: Int = UiZoom.DEFAULT, fixedSettings: FixedSettings = FixedSettings.NONE) = module {
     // The single locale authority (SharedPreferences-backed; see LocaleStore). Registered first so the
     // SettingsRepository binding below resolves it. The same instance observes the in-process StateFlow
     // for the picker and the named non-Compose renderers.
     single { LocaleStore.from(androidContext()) }
-    single { SettingsRepository(androidContext(), get(), defaultUiZoom) }
+    single { SettingsRepository(androidContext(), get(), defaultUiZoom, fixedSettings) }
 }

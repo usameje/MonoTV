@@ -51,7 +51,7 @@ class TheIntroDbCheck(
     }
 
     private suspend fun ask(title: String, tmdbId: Int, season: Int?, episode: Int?): Result {
-        val key = settings.currentTheIntroDbApiKey().ifBlank { null }
+        val key = settings.theIntroDbApiKeyInUse().ifBlank { null }
         val (lookup, _) = client.media(tmdbId, season, episode, null, key)
         return when (lookup) {
             is TheIntroDbClient.Lookup.Found -> Result.Answered(
