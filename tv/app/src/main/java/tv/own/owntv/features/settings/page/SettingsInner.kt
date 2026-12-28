@@ -272,7 +272,7 @@ internal fun SettingsInnerRow(
     if (acting) {
         val later = actions.map { action ->
             if (action.repeats) action
-            else action.copy(onClick = { chosen = action.onClick }, onLongClick = action.onLongClick?.let { hold -> { chosen = hold } })
+            else StageAction(action.icon, action.label, { chosen = action.onClick }, action.onLongClick?.let { hold -> { chosen = hold } }, action.danger)
         }
         SettingsActions(icon, title, null, later) { acting = false }
     }

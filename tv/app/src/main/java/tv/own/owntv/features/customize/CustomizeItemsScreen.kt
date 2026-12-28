@@ -108,6 +108,8 @@ fun CustomizeItemsScreen(
     val scope = rememberCoroutineScope()
     var listPaneFocused by remember { mutableStateOf(false) }
     var focusedItemIndex by remember { mutableIntStateOf(0) }
+    var focusedItemKey by remember { mutableStateOf<String?>(null) }
+    var pendingMove by remember { mutableStateOf<Pair<String, MoveKind>?>(null) }
     var renaming by remember { mutableStateOf<CustomizeItemRow?>(null) }
     var showFilterPicker by remember { mutableStateOf(false) }
     // The item whose Hide button was clicked to close a range — opens the Show/Hide/Cancel prompt.
@@ -123,10 +125,11 @@ fun CustomizeItemsScreen(
     val rowFocusers = remember { mutableMapOf<String, FocusRequester>() }
     /** The item whose actions are open in the panel. */
     var acting by remember { mutableStateOf<String?>(null) }
+    val anyDialogOpen = acting != null || showFilterPicker || renaming != null || rangeEnd != null || movingItem != null || creatingCategory
     // Focus the row that opened a dialog (rename / move) when it closes (a dialog close can land
     // focus on the screen's first focusable otherwise).
     var dialogReturn by tv.own.owntv.ui.components.rememberDialogFocusRestore(
-        anyDialogOpen = acting != null || showFilterPicker || renaming != null || rangeEnd != null || movingItem != null || creatingCategory,
+        anyDialogOpen = anyDialogOpen,
     )
     // Focus the first row once the screen opens (rows arrive via paging, so wait for them).
     var firstLanding by remember { mutableStateOf(true) }
@@ -143,17 +146,22 @@ fun CustomizeItemsScreen(
             // owner while Paging is empty (and the first row takes over later if data arrives).
             kotlinx.coroutines.delay(60)
             runCatching { backFocus.requestFocus() }
-        } else if (!firstLanding && focusedItemIndex >= items.itemCount) {
-            // The focused row left the list (removed from this category): its actions must not stay
-            // in the panel, and focus must not stay on them.
-            kotlinx.coroutines.delay(60)
-            if (items.itemCount == 0) {
-                runCatching { backFocus.requestFocus() }
-            } else {
-                items[items.itemCount - 1]?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
-            }
         }
     }
+
+    RecoverItemListFocus(
+        items = items,
+        listState = listState,
+        rowFocusers = rowFocusers,
+        backFocus = backFocus,
+        firstLanding = firstLanding,
+        anyDialogOpen = anyDialogOpen,
+        focusedItemIndex = focusedItemIndex,
+        focusedItemKey = focusedItemKey,
+        pendingMove = pendingMove,
+        onClearFocusedKey = { focusedItemKey = null },
+        onClearPendingMove = { pendingMove = null },
+    )
 
     // Customize › the category. Its tool row above the list, the items as rows and the panel
     // with the focused item's actions and the span help.
@@ -176,12 +184,12 @@ fun CustomizeItemsScreen(
             if (!isLive) {
                 MonoActionPill(
                     stringResource(R.string.settings_customize_rename_items),
-                    onClick = { dialogReturn = renameItemsFocus; vm.bulkRenameAll(autocleanup = false) },
+                    onClick = { focusedItemKey = null; pendingMove = null; dialogReturn = renameItemsFocus; vm.bulkRenameAll(autocleanup = false) },
                     icon = OwnTVIcon.PENCIL, modifier = Modifier.focusRequester(renameItemsFocus),
                 )
                 MonoActionPill(
                     stringResource(R.string.settings_bulk_rename_auto_cleanup),
-                    onClick = { dialogReturn = autoCleanupFocus; vm.bulkRenameAll(autocleanup = true) },
+                    onClick = { focusedItemKey = null; pendingMove = null; dialogReturn = autoCleanupFocus; vm.bulkRenameAll(autocleanup = true) },
                     icon = OwnTVIcon.SPARKLE, modifier = Modifier.focusRequester(autoCleanupFocus),
                 )
             }
@@ -196,7 +204,7 @@ fun CustomizeItemsScreen(
                         },
                     ),
                 ),
-                onClick = { dialogReturn = filterFocus; showFilterPicker = true },
+                onClick = { focusedItemKey = null; pendingMove = null; dialogReturn = filterFocus; showFilterPicker = true },
                 icon = OwnTVIcon.EYE_OFF,
                 modifier = Modifier.focusRequester(filterFocus).focusRequester(backFocus),
             )
@@ -235,6 +243,9 @@ fun CustomizeItemsScreen(
                             lastIndex = { items.itemCount - 1 },
                             currentTargetIndex = { focusedItemIndex },
                             onJumpToIndex = { idx ->
+                                focusedItemIndex = idx
+                                focusedItemKey = null
+                                pendingMove = null
                                 scope.jumpLazyListTo(listState, idx) {
                                     items[idx]?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
                                 }
@@ -260,7 +271,7 @@ fun CustomizeItemsScreen(
                             modifier = Modifier
                                 .focusRequester(remember(row.key) { rowFocusers.getOrPut(row.key) { FocusRequester() } })
                                 .then(if (index == 0) Modifier.onUpKey { runCatching { backFocus.requestFocus() } } else Modifier)
-                                .onFocusChanged { if (it.isFocused) focusedItemIndex = index },
+                                .onFocusChanged { if (it.isFocused) { focusedItemIndex = index; focusedItemKey = row.key } },
                         ) {
                             dialogReturn = rowFocusers[row.key]
                             when {
@@ -285,19 +296,23 @@ fun CustomizeItemsScreen(
         } else {
             val all = rangeAnchorKey != null
             val move = { kind: MoveKind ->
+                pendingMove = key to kind
                 // While several are chosen the whole block moves, not this row.
                 if (all) vm.moveRange(row, kind)
                 else if (kind == MoveKind.UP || kind == MoveKind.DOWN) vm.move(row, up = kind == MoveKind.UP)
                 else vm.moveToEdge(row, top = kind == MoveKind.TOP)
+                if (kind == MoveKind.TOP || kind == MoveKind.BOTTOM) {
+                    scope.jumpLazyListTo(listState, moveFallbackIndex(kind, focusedItemIndex, items.itemCount))
+                }
             }
             val actions = moveActions(move) + if (all) emptyList() else listOfNotNull(
                 // Channels are renamed one by one; films and series as a whole category, from the buttons over the list.
                 if (isLive) StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_customize_rename), { renaming = row }) else null,
-                StageAction(OwnTVIcon.FOLDER, stringResource(R.string.settings_customize_move_to), { movingItem = row }),
-                if (catInfo?.isCustom == true) StageAction(OwnTVIcon.CLOSE, stringResource(R.string.content_remove_from_category), { vm.removeFromCategory(row) }) else null,
+                StageAction(OwnTVIcon.FOLDER, stringResource(R.string.settings_customize_move_to), { pendingMove = null; movingItem = row }),
+                if (catInfo?.isCustom == true) StageAction(OwnTVIcon.CLOSE, stringResource(R.string.content_remove_from_category), { pendingMove = null; vm.removeFromCategory(row) }) else null,
                 StageAction(
                     OwnTVIcon.EYE_OFF, stringResource(if (row.hidden) R.string.common_show else R.string.common_hide),
-                    { vm.setItemHidden(row, !row.hidden); if (row.hidden) shownAgain() },
+                    { pendingMove = null; vm.setItemHidden(row, !row.hidden); if (row.hidden) shownAgain() },
                 ),
                 StageAction(OwnTVIcon.LAYERS, stringResource(R.string.settings_customize_span_move), { vm.beginMoveRange(row) }),
                 if (isLive) StageAction(OwnTVIcon.LAYERS, stringResource(R.string.settings_customize_span_rename), { vm.beginRenameRange(row) }) else null,
@@ -431,4 +446,102 @@ private fun ItemRow(
         help = SettingHelp(row.displayName, about),
         modifier = modifier.then(chosen),
     )
+}
+
+/** Keeps focus on the moved row (scrolling the list with it) or recovers focus when the focused row leaves the list. */
+@Composable
+private fun RecoverItemListFocus(
+    items: androidx.paging.compose.LazyPagingItems<CustomizeItemRow>,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    rowFocusers: Map<String, FocusRequester>,
+    backFocus: FocusRequester,
+    firstLanding: Boolean,
+    anyDialogOpen: Boolean,
+    focusedItemIndex: Int,
+    focusedItemKey: String?,
+    pendingMove: Pair<String, MoveKind>?,
+    onClearFocusedKey: () -> Unit,
+    onClearPendingMove: () -> Unit,
+) {
+    val snapshot = items.itemSnapshotList
+    LaunchedEffect(snapshot, anyDialogOpen) {
+        if (firstLanding) return@LaunchedEffect
+        val move = pendingMove
+        if (anyDialogOpen) {
+            if (move != null && items.itemCount > 0) {
+                val loadedIdx = snapshot.items.indexOfFirst { it.key == move.first }
+                if (loadedIdx >= 0) {
+                    val idx = snapshot.placeholdersBefore + loadedIdx
+                    if (!isIndexVisible(listState, idx)) runCatching { listState.scrollToItem(idx) }
+                }
+            }
+            return@LaunchedEffect
+        }
+        val key = focusedItemKey ?: move?.first ?: return@LaunchedEffect
+        val loadedIdx = snapshot.items.indexOfFirst { it.key == key }
+        if (loadedIdx >= 0) {
+            val idx = snapshot.placeholdersBefore + loadedIdx
+            if (move?.first == key || !isIndexVisible(listState, idx)) {
+                if (!isIndexVisible(listState, idx)) runCatching { listState.scrollToItem(idx) }
+                requestFocusWithRetry { rowFocusers[key]?.let { runCatching { it.requestFocus() }.getOrDefault(false) } == true }
+                if (move?.first == key) onClearPendingMove()
+            }
+            return@LaunchedEffect
+        }
+        if (items.itemCount == 0) {
+            onClearFocusedKey()
+            onClearPendingMove()
+            requestFocusWithRetry { runCatching { backFocus.requestFocus() }.getOrDefault(false) }
+            return@LaunchedEffect
+        }
+        if (move?.first == key) {
+            runCatching { listState.scrollToItem(moveFallbackIndex(move.second, focusedItemIndex, items.itemCount)) }
+            requestFocusWithRetry {
+                rowFocusers[key]?.let { runCatching { it.requestFocus() }.getOrDefault(false) } == true ||
+                    focusFirstVisible(listState, items, rowFocusers)
+            }
+            onClearPendingMove()
+        } else {
+            val fallbackIdx = focusedItemIndex.coerceAtMost(items.itemCount - 1)
+            if (!isIndexVisible(listState, fallbackIdx)) runCatching { listState.scrollToItem(fallbackIdx) }
+            requestFocusWithRetry {
+                val idx = focusedItemIndex.coerceAtMost(items.itemCount - 1)
+                idx >= 0 && items[idx]?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() }.getOrDefault(false) } == true
+            }
+        }
+    }
+}
+
+private fun moveFallbackIndex(kind: MoveKind, currentIndex: Int, itemCount: Int): Int {
+    val last = (itemCount - 1).coerceAtLeast(0)
+    return when (kind) {
+        MoveKind.TOP -> 0
+        MoveKind.BOTTOM -> last
+        MoveKind.UP -> (currentIndex - 1).coerceAtLeast(0)
+        MoveKind.DOWN -> (currentIndex + 1).coerceAtMost(last)
+    }
+}
+
+private fun isIndexVisible(listState: androidx.compose.foundation.lazy.LazyListState, index: Int): Boolean =
+    listState.layoutInfo.visibleItemsInfo.any { it.index == index }
+
+private fun focusFirstVisible(
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    items: androidx.paging.compose.LazyPagingItems<CustomizeItemRow>,
+    rowFocusers: Map<String, FocusRequester>,
+): Boolean {
+    for (info in listState.layoutInfo.visibleItemsInfo) {
+        if (info.index in 0 until items.itemCount) {
+            val requester = items[info.index]?.let { rowFocusers[it.key] }
+            if (requester != null && runCatching { requester.requestFocus() }.getOrDefault(false)) return true
+        }
+    }
+    return false
+}
+
+private suspend fun requestFocusWithRetry(focus: () -> Boolean) {
+    repeat(10) {
+        androidx.compose.runtime.withFrameNanos { }
+        if (focus()) return
+    }
 }

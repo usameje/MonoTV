@@ -37,6 +37,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageAction
 import tv.own.owntv.features.settings.StageFullPage
@@ -59,6 +60,8 @@ class SettingsInnerPageTest {
     private val first = FocusRequester()
     private var moved = 0
     private var deleted = 0
+    private var window by mutableStateOf(false)
+    private var picked = ""
 
     private fun show(direction: LayoutDirection) {
         rule.setContent {
@@ -75,9 +78,10 @@ class SettingsInnerPageTest {
                                 StageSettingsHeading("more", null)
                                 SettingsInnerRow(
                                     OwnTVIcon.PLAYLIST, "subject", null, null, {},
-                                    actions = listOf(StageAction(OwnTVIcon.CHEVRON_UP, "move", { moved++ }, repeats = true), StageAction(OwnTVIcon.TRASH, "delete", { deleted++ })),
+                                    actions = listOf(StageAction(OwnTVIcon.CHEVRON_UP, "move", { moved++ }, repeats = true), StageAction(OwnTVIcon.TRASH, "delete", { deleted++ }), StageAction(OwnTVIcon.CLOCK, "window", { window = true })),
                                 )
                             }
+                            if (window) PickerDialog("window", listOf("a" to "first", "b" to "second"), "a", { picked = it; window = false }, { window = false })
                         }
                     }
                 }
@@ -134,6 +138,17 @@ class SettingsInnerPageTest {
         assertEquals(1, deleted)
         rule.onAllNodes(hasText("delete", substring = true)).assertCountEquals(0)
         row("subject").assertIsFocused()
+    }
+
+    @Test fun `a window opened from the panel keeps the focus`() {
+        show(LayoutDirection.Ltr)
+        press(Key.DirectionDown, 2)
+        press(Key.DirectionCenter)
+        press(Key.DirectionDown, 2)
+        press(Key.DirectionCenter)
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertEquals("b", picked)
     }
 
     @Test fun `values that were beside each other are a list in the panel`() {

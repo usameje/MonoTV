@@ -85,13 +85,15 @@ fun SportsSettingsScreen(
             parents = emptyList(), title = stringResource(R.string.sports_title), count = "",
             onBack = onBack, modifier = modifier, rowsFocus = rowsFocus,
         ) { MainRows(vm, c, shown, { if (it == from) Modifier.focusRequester(fromFocus) else Modifier }) { from = null; page = it } }
-        SportsSettingsPage.LEAGUES -> StageFullPage(
-            parents = emptyList(), title = sport?.let { sportLabel(it) } ?: stringResource(page.titleRes), count = "",
-            onBack = { if (sport == null) main() else { from = sport; sport = null } }, modifier = modifier, rowsFocus = rowsFocus,
-        ) {
-            val open = sport
-            if (open == null) SportRows(vm, c, { if (it == from) Modifier.focusRequester(fromFocus) else Modifier }) { from = null; sport = it }
-            else LeagueRows(vm, c, open)
+        SportsSettingsPage.LEAGUES -> key(sport) {
+            StageFullPage(
+                parents = emptyList(), title = sport?.let { sportLabel(it) } ?: stringResource(page.titleRes), count = "",
+                onBack = { if (sport == null) main() else { from = sport; sport = null } }, modifier = modifier, rowsFocus = rowsFocus,
+            ) {
+                val open = sport
+                if (open == null) SportRows(vm, c, { if (it == from) Modifier.focusRequester(fromFocus) else Modifier }) { from = null; sport = it }
+                else LeagueRows(vm, c, open)
+            }
         }
         else -> StageFullPage(
             parents = emptyList(), title = stringResource(page.titleRes), count = "",
@@ -357,9 +359,15 @@ private fun PlaylistRows(vm: SportsSettingsViewModel, c: SportsConfig) {
 @Composable
 private fun TeamRows(vm: SportsSettingsViewModel, c: SportsConfig, onOpenTeam: (FollowedTeam) -> Unit) {
     var query by remember { mutableStateOf("") }
+    val searchFocus = remember { FocusRequester() }
+    val teamFocusers = remember { mutableMapOf<String, FocusRequester>() }
+    val suggestionFocusers = remember { mutableMapOf<String, FocusRequester>() }
+    var pendingTeam by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    var pendingSuggestion by remember { mutableStateOf<Pair<String, Int>?>(null) }
     val searchTitle = stringResource(R.string.sports_search_teams)
     StageSearchFieldRow(
         label = searchTitle, query = query, onQueryChange = { query = it },
+        modifier = Modifier.focusRequester(searchFocus),
         help = settingHelp(null, searchTitle, null, null, pinnable = false), placeholder = searchTitle,
     )
     val found by produceState(emptyList<FollowedTeam>(), query) { value = vm.searchTeams(query) }
@@ -369,31 +377,44 @@ private fun TeamRows(vm: SportsSettingsViewModel, c: SportsConfig, onOpenTeam: (
     }
     if (c.teams.isNotEmpty()) {
         StageSettingsHeading(stringResource(R.string.sports_my_teams), c.teams.size)
-        c.teams.forEach { t ->
-            // A team with a page: OK opens it, Hold OK stops following. Athletes have none: OK stops following.
-            if (hasTeamPages(t.sport)) {
-                val value = SettingValue.Opens(stringResource(R.string.sports_team_page))
-                SettingsInnerRow(
-                    OwnTVIcon.STAR, t.name, t.leagueName ?: sportLabel(t.sport), SettingValue.Opens(null), { onOpenTeam(t) },
-                    help = SettingHelp(t.name, stringResource(R.string.sports_team_page)),
-                    onHold = { vm.toggleTeam(t) }, holdHint = R.string.sports_hint_follow_unfollow,
-                )
-            } else {
-                Row(OwnTVIcon.STAR, t.name, (t.leagueName ?: sportLabel(t.sport)), SettingValue.Switch(true)) { vm.toggleTeam(t) }
+        c.teams.forEachIndexed { index, t ->
+            key(t.key) {
+                val requester = remember(t.key) { teamFocusers.getOrPut(t.key) { FocusRequester() } }
+                // A team with a page: OK opens it, Hold OK stops following. Athletes have none: OK stops following.
+                if (hasTeamPages(t.sport)) {
+                    val value = SettingValue.Opens(stringResource(R.string.sports_team_page))
+                    SettingsInnerRow(
+                        OwnTVIcon.STAR, t.name, t.leagueName ?: sportLabel(t.sport), SettingValue.Opens(null), { onOpenTeam(t) },
+                        modifier = Modifier.focusRequester(requester),
+                        help = SettingHelp(t.name, stringResource(R.string.sports_team_page)),
+                        onHold = { pendingTeam = t.key to index; vm.toggleTeam(t) }, holdHint = R.string.sports_hint_follow_unfollow,
+                    )
+                } else {
+                    Row(OwnTVIcon.STAR, t.name, (t.leagueName ?: sportLabel(t.sport)), SettingValue.Switch(true), Modifier.focusRequester(requester)) {
+                        pendingTeam = t.key to index; vm.toggleTeam(t)
+                    }
+                }
             }
         }
     }
     val suggestions = vm.suggestions(c)
     if (suggestions.isNotEmpty()) {
         StageSettingsHeading(stringResource(R.string.sports_suggested), suggestions.size)
-        suggestions.forEach { s ->
-            val line = if (s.team != null) pluralStringResource(R.plurals.sports_watched_matches, s.plays, s.plays) else stringResource(R.string.sports_league_label)
-            Row(OwnTVIcon.STAR, s.name, line, SettingValue.Action(stringResource(R.string.sports_follow))) {
-                val team = s.team
-                if (team != null) vm.toggleTeam(team) else vm.toggleLeague(s.key)
+        suggestions.forEachIndexed { index, s ->
+            key(s.key) {
+                val requester = remember(s.key) { suggestionFocusers.getOrPut(s.key) { FocusRequester() } }
+                val line = if (s.team != null) pluralStringResource(R.plurals.sports_watched_matches, s.plays, s.plays) else stringResource(R.string.sports_league_label)
+                Row(OwnTVIcon.STAR, s.name, line, SettingValue.Action(stringResource(R.string.sports_follow)), Modifier.focusRequester(requester)) {
+                    pendingSuggestion = s.key to index
+                    val team = s.team
+                    if (team != null) vm.toggleTeam(team) else vm.toggleLeague(s.key)
+                }
             }
         }
     }
+    RecoverSectionFocus(c.teams.map { it.key }, pendingTeam, teamFocusers, searchFocus) { pendingTeam = null }
+    val suggestionFallback = c.teams.lastOrNull()?.let { teamFocusers[it.key] } ?: searchFocus
+    RecoverSectionFocus(suggestions.map { it.key }, pendingSuggestion, suggestionFocusers, suggestionFallback) { pendingSuggestion = null }
 }
 
 /** Goal alerts on the TV: the in-player toast only (no background alerts on a television). */
@@ -421,14 +442,48 @@ private fun CodeRows(codes: List<String>, chosen: Set<String>, label: @Composabl
 /** Remembered channels: "Bundesliga → Sky Sport Bundesliga 1"; OK forgets it. */
 @Composable
 private fun RememberedRows(vm: SportsSettingsViewModel, c: SportsConfig) {
-    if (c.rememberedChannels.isEmpty()) {
-        SettingsFact(OwnTVIcon.PLAYLIST, stringResource(R.string.sports_remembered_channels), 0.toString())
-        return
-    }
-    c.rememberedChannels.forEach { (key, ch) ->
-        val name = SportsCatalog.league(key)?.name ?: key.substringAfter('/')
-        Row(OwnTVIcon.PLAYLIST, name, ch.name, SettingValue.Action(stringResource(R.string.common_delete))) {
-            vm.update { it.copy(rememberedChannels = it.rememberedChannels - key) }
+    val entries = c.rememberedChannels.entries.toList()
+    val keys = entries.map { it.key }
+    val focusers = remember { mutableMapOf<String, FocusRequester>() }
+    val emptyFocus = remember { FocusRequester() }
+    var pending by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    if (entries.isEmpty()) {
+        SettingsFact(
+            OwnTVIcon.PLAYLIST, stringResource(R.string.sports_remembered_channels), 0.toString(),
+            modifier = Modifier.focusRequester(emptyFocus),
+        )
+    } else {
+        entries.forEachIndexed { index, (key, ch) ->
+            key(key) {
+                val name = SportsCatalog.league(key)?.name ?: key.substringAfter('/')
+                val requester = remember(key) { focusers.getOrPut(key) { FocusRequester() } }
+                Row(OwnTVIcon.PLAYLIST, name, ch.name, SettingValue.Action(stringResource(R.string.common_delete)), Modifier.focusRequester(requester)) {
+                    pending = key to index
+                    vm.update { it.copy(rememberedChannels = it.rememberedChannels - key) }
+                }
+            }
         }
+    }
+    RecoverSectionFocus(keys, pending, focusers, emptyFocus) { pending = null }
+}
+
+/** Moves focus to the neighbor (or [fallback]) once a removed [pending] key leaves [keys]. */
+@Composable
+private fun RecoverSectionFocus(
+    keys: List<String>,
+    pending: Pair<String, Int>?,
+    focusers: Map<String, FocusRequester>,
+    fallback: FocusRequester,
+    onDone: () -> Unit,
+) {
+    androidx.compose.runtime.LaunchedEffect(keys, pending) {
+        val (removedKey, index) = pending ?: return@LaunchedEffect
+        if (removedKey in keys) return@LaunchedEffect
+        val target = keys.getOrNull(index.coerceAtMost(keys.lastIndex))?.let { focusers[it] } ?: fallback
+        for (attempt in 0 until 10) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (runCatching { target.requestFocus() }.getOrDefault(false)) break
+        }
+        onDone()
     }
 }

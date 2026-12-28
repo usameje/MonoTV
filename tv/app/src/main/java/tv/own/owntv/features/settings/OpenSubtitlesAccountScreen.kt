@@ -29,6 +29,9 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.format.localizedInteger
+import androidx.compose.foundation.rememberScrollState
+import tv.own.owntv.ui.components.rememberDialogFocusRestore
+import tv.own.owntv.ui.components.restoreAfterDialogClose
 
 /**
  * Languages the OpenSubtitles search can be restricted to (ISO 639-1, the codes their API expects).
@@ -92,7 +95,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
     var showDeleteSubs by remember { mutableStateOf(false) }
     var showLangPicker by remember { mutableStateOf(false) }
     var showApiAccess by remember { mutableStateOf(false) }
-    var apiWasOpen by remember { mutableStateOf(false) }
     val apiRowFocus = remember { FocusRequester() }
     var showRemoteSetup by remember { mutableStateOf(false) }
     // Which door opened Remote: the sign-in chooser (credentials + advanced) or the standalone
@@ -133,7 +135,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
         // at the delay above, so the payload would silently never be applied.
         pendingRemote = null
     }
-    var langPickerWasOpen by remember { mutableStateOf(false) }
     val langRowFocus = remember { FocusRequester() }
     // Returning from the Delete-subtitles screen should land back on the row that opened it,
     // not the first row (Sign out / Sign in).
@@ -147,17 +148,30 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
     }
     val firstFocus = remember { FocusRequester() }
     val deleteFocus = remember { FocusRequester() }
-    // Entry focus once, on first composition (keying on `state` stole focus on every refresh).
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(60)
-        runCatching { firstFocus.requestFocus() }
+    val scrollState = rememberScrollState()
+    val anyDialogOpen = showSetupChooser || showSignIn || showApiAccess || showRemoteSetup || pendingRemote != null || showLangPicker || error != null
+    val dialogFocus = rememberDialogFocusRestore(anyDialogOpen, scrollState)
+    LaunchedEffect(error) {
+        if (error != null && dialogFocus.value == null) dialogFocus.value = firstFocus
     }
-    // Returning from Delete subtitles lands back on the row that opened it.
-    LaunchedEffect(showDeleteSubs) {
-        if (!showDeleteSubs && returnedFromDelete) {
+    // Entry focus once, or back on Delete subtitles after returning from it (keying on `state` stole focus on every refresh).
+    LaunchedEffect(Unit) {
+        val target = if (returnedFromDelete) {
             returnedFromDelete = false
-            kotlinx.coroutines.delay(60)
-            runCatching { deleteFocus.requestFocus() }
+            deleteFocus
+        } else {
+            firstFocus
+        }
+        if (!anyDialogOpen) restoreAfterDialogClose(target)
+    }
+    // Sign-out/sign-in swaps the top account row; re-focus it without stealing focus on in-place SignedIn refreshes.
+    val stateKind = state.javaClass
+    var prevStateKind by remember { mutableStateOf(stateKind) }
+    LaunchedEffect(stateKind) {
+        val changed = stateKind != prevStateKind
+        prevStateKind = stateKind
+        if (changed && state !is OpenSubtitlesViewModel.UiState.Busy && !anyDialogOpen) {
+            restoreAfterDialogClose(firstFocus)
         }
     }
     val deleteVm: DeleteSubtitlesViewModel = koinViewModel()
@@ -179,6 +193,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
         count = "",
         onBack = onBack,
         modifier = modifier,
+        scroll = scrollState,
         rowsFocus = firstFocus,
     ) {
         val accountTitle = stringResource(R.string.player_subtitles_account)
@@ -230,7 +245,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     title = advTitle,
                     desc = stringResource(R.string.settings_line_os_advanced),
                     value = SettingValue.Opens(connection),
-                    onClick = { showApiAccess = true },
+                    onClick = { dialogFocus.value = apiRowFocus; showApiAccess = true },
                     modifier = Modifier.focusRequester(apiRowFocus),
                     help = SettingHelp(advTitle, stringResource(R.string.settings_open_subtitles_api_key_description), hints = listOf(ok to stringResource(R.string.settings_key_open), back to content)),
                 )
@@ -244,7 +259,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     title = signIn,
                     desc = stringResource(R.string.settings_signed_out),
                     value = SettingValue.Opens(null),
-                    onClick = { showSetupChooser = true },
+                    onClick = { dialogFocus.value = firstFocus; showSetupChooser = true },
                     modifier = Modifier.focusRequester(firstFocus),
                     help = SettingHelp(accountTitle, connect, hints = listOf(ok to signIn, back to content)),
                 )
@@ -274,7 +289,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                 title = langTitle,
                 desc = stringResource(R.string.settings_line_os_search_language),
                 value = SettingValue.Choice(searchLanguageName),
-                onClick = { showLangPicker = true },
+                onClick = { dialogFocus.value = langRowFocus; showLangPicker = true },
                 modifier = Modifier.focusRequester(langRowFocus),
                 help = SettingHelp(langTitle, stringResource(R.string.player_subtitles_search_language_description), hints = listOf(ok to stringResource(R.string.settings_key_change), back to content)),
             )
@@ -350,14 +365,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             onDismiss = { showApiAccess = false },
         )
     }
-    LaunchedEffect(showApiAccess) {
-        if (showApiAccess) apiWasOpen = true
-        else if (apiWasOpen && !showRemoteSetup) {
-            apiWasOpen = false
-            kotlinx.coroutines.delay(80)
-            runCatching { apiRowFocus.requestFocus() }
-        }
-    }
 
     if (showRemoteSetup) {
         CompanionKeyDialog(
@@ -383,17 +390,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             },
             onDismiss = { showLangPicker = false },
         )
-    }
-    // Return focus to the language row after the dialog closes instead of letting it fall to the first
-    // row (same pattern as MetadataSettingsScreen). Gated so it can't steal entry focus on first compose.
-    LaunchedEffect(showLangPicker) {
-        if (showLangPicker) {
-            langPickerWasOpen = true
-        } else if (langPickerWasOpen) {
-            langPickerWasOpen = false
-            kotlinx.coroutines.delay(80)
-            runCatching { langRowFocus.requestFocus() }
-        }
     }
 
     error?.let { err ->

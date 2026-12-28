@@ -63,6 +63,8 @@ import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.DayStepperDialog
 import tv.own.owntv.ui.components.StorageBrowser
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import androidx.compose.foundation.rememberScrollState
+import tv.own.owntv.ui.components.rememberDialogFocusRestore
 
 private enum class SourceKind { XTREAM, M3U, STALKER, WEBDAV, SMB }
 
@@ -223,6 +225,15 @@ fun AddSourceScreen(
     var sourceTest by remember { mutableStateOf<SourceTestUi?>(null) }
     // True while the "this stops playback and takes a while" confirmation is up.
     var confirmMeasure by remember { mutableStateOf(false) }
+    val scrollState = rememberScrollState()
+    val dialogFocus = rememberDialogFocusRestore(
+        showFileBrowser || showUaPresetPicker || showAutoRefreshPicker || showManualDaysPicker || sourceTest != null || confirmMeasure,
+        scrollState,
+    )
+    val fileRowFocus = remember { FocusRequester() }
+    val uaPresetRowFocus = remember { FocusRequester() }
+    val autoRefreshRowFocus = remember { FocusRequester() }
+    val testRowFocus = remember { FocusRequester() }
     // Cancelling this closes the probe's streams — it releases them in a `finally` — so Skip hands
     // the provider's connections straight back instead of leaving them held.
     var measureJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -523,6 +534,7 @@ fun AddSourceScreen(
         title = pageTitle,
         count = "",
         onBack = onBack,
+        scroll = scrollState,
         rowsFocus = firstFocus,
         settingsRoot = false,
     ) {
@@ -599,8 +611,8 @@ fun AddSourceScreen(
                     title = fileTitle,
                     desc = picked?.let { stringResource(R.string.setup_local_file_prefix, it) } ?: stringResource(R.string.settings_line_local_file),
                     value = SettingValue.Opens(null),
-                    onClick = { showFileBrowser = true },
-                    modifier = toSubmit,
+                    onClick = { dialogFocus.value = fileRowFocus; showFileBrowser = true },
+                    modifier = toSubmit.focusRequester(fileRowFocus),
                     help = help(fileTitle, stringResource(R.string.setup_local_file_choose), openKeys),
                 )
             }
@@ -625,8 +637,8 @@ fun AddSourceScreen(
                     title = presetTitle,
                     desc = MAG_USER_AGENTS.firstOrNull { it.userAgent == userAgent }?.let { stringResource(it.labelRes) },
                     value = SettingValue.Opens(null),
-                    onClick = { showUaPresetPicker = true },
-                    modifier = toSubmit,
+                    onClick = { dialogFocus.value = uaPresetRowFocus; showUaPresetPicker = true },
+                    modifier = toSubmit.focusRequester(uaPresetRowFocus),
                     help = help(presetTitle, stringResource(R.string.setup_device_model_preset_title), openKeys),
                 )
             }
@@ -641,8 +653,8 @@ fun AddSourceScreen(
             title = refreshTitle,
             desc = stringResource(R.string.setup_auto_refresh_description),
             value = SettingValue.Choice(playlistAutoRefreshLabel(autoRefresh)),
-            onClick = { showAutoRefreshPicker = true },
-            modifier = toSubmit,
+            onClick = { dialogFocus.value = autoRefreshRowFocus; showAutoRefreshPicker = true },
+            modifier = toSubmit.focusRequester(autoRefreshRowFocus),
             help = help(refreshTitle, stringResource(R.string.setup_auto_refresh_description), changeKeys),
         )
         if (showDefaultToggle) {
@@ -664,9 +676,9 @@ fun AddSourceScreen(
             title = testTitle,
             desc = null,
             value = null,
-            onClick = { if (sourceTest == null && canTest) runSourceTest() },
+            onClick = { if (sourceTest == null && canTest) { dialogFocus.value = testRowFocus; runSourceTest() } },
             enabled = canTest,
-            modifier = toSubmit,
+            modifier = toSubmit.focusRequester(testRowFocus),
             help = help(testTitle, stringResource(R.string.setup_byo_source_description), listOf(ok to testTitle, back to parent)),
         )
         // Every Xtream source, add and edit: support is only known after a sync, so the choice is never hidden.
@@ -799,6 +811,17 @@ fun AddSourceScreen(
               onDismiss = { showManualDaysPicker = false },
           )
       }
+      sourceTest?.let { state ->
+          val closeTest = { measureJob?.cancel(); measureJob = null; sourceTest = null }
+          SourceTestDialog(
+              state = state,
+              onDismiss = closeTest,
+              // Editing only: an unsaved playlist has nowhere to keep the answer.
+              onRetest = if (initial != null) { { confirmMeasure = true } } else null,
+              onSkip = closeTest,
+              refocusKey = !confirmMeasure,
+          )
+      }
       if (confirmMeasure) {
           tv.own.owntv.features.settings.ConfirmDialog(
               title = stringResource(R.string.settings_sources_probe_title),
@@ -806,15 +829,6 @@ fun AddSourceScreen(
               onConfirm = { confirmMeasure = false; runConnectionMeasurement() },
               onDismiss = { confirmMeasure = false },
               confirmLabel = R.string.settings_sources_retest,
-          )
-      }
-      sourceTest?.let { state ->
-          SourceTestDialog(
-              state = state,
-              onDismiss = { sourceTest = null },
-              // Editing only: an unsaved playlist has nowhere to keep the answer.
-              onRetest = if (initial != null) { { confirmMeasure = true } } else null,
-              onSkip = { measureJob?.cancel(); measureJob = null; sourceTest = null },
           )
       }
     }

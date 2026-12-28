@@ -56,7 +56,7 @@ internal fun EpgSourceForm(
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     // Both pickers open from rows further down the form; closing one returns focus to its row.
     val scrollState = rememberScrollState()
-    val dialogFocus = rememberDialogFocusRestore(showPlaylistPicker || showAutoRefreshPicker, scrollState)
+    val dialogFocus = rememberDialogFocusRestore(showPlaylistPicker || showAutoRefreshPicker || showManualDays, scrollState)
     val autoRefreshRowFocus = remember { FocusRequester() }
     val fillFocus = remember { FocusRequester() }
 

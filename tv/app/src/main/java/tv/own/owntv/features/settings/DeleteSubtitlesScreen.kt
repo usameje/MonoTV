@@ -21,6 +21,7 @@ import androidx.compose.ui.res.pluralStringResource
 import tv.own.owntv.features.settings.page.SettingsFact
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.restoreAfterDialogClose
 
 /**
  * Settings → OpenSubtitles account → Delete subtitles. A Movies/Series toggle at
@@ -43,6 +44,12 @@ fun DeleteSubtitlesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val dialogFocus = rememberDialogFocusRestore(showDeleteAll || confirmDelete != null, scrollState)
     val deleteAllFocus = remember { FocusRequester() }
     val total = items.values.sumOf { it.size }
+    // Removing the last subtitle detaches Delete all asynchronously; put focus on the empty-state rows once the list empties.
+    LaunchedEffect(total == 0, items.isNotEmpty(), showDeleteAll || confirmDelete != null) {
+        if (total == 0 && items.isNotEmpty() && !showDeleteAll && confirmDelete == null) {
+            restoreAfterDialogClose(rowsFocus)
+        }
+    }
     StageFullPage(
         parents = emptyList(),
         settingsRoot = false,
@@ -62,7 +69,7 @@ fun DeleteSubtitlesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
         items.forEach { (section, files) ->
-            SubtitleFiles(section, files) { item -> dialogFocus.value = if (total > 1) deleteAllFocus else rowsFocus; confirmDelete = item }
+            SubtitleFiles(section, files) { item, rowFocus -> dialogFocus.value = rowFocus; confirmDelete = item }
         }
     }
 
@@ -74,7 +81,11 @@ fun DeleteSubtitlesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 item.languageName ?: item.language ?: item.fileName,
                 item.displayTitle(),
             ),
-            onConfirm = { vm.deleteOne(item); confirmDelete = null },
+            onConfirm = {
+                dialogFocus.value = if (total > 1) deleteAllFocus else rowsFocus
+                vm.deleteOne(item)
+                confirmDelete = null
+            },
             onDismiss = { confirmDelete = null },
         )
     }
@@ -103,7 +114,7 @@ fun DeleteSubtitlesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
 /** The files of one section under its name; OK on one asks before it goes. */
 @Composable
-private fun SubtitleFiles(section: DeleteSubtitlesViewModel.Section, files: List<LinkedSubtitle>, onDelete: (LinkedSubtitle) -> Unit) {
+private fun SubtitleFiles(section: DeleteSubtitlesViewModel.Section, files: List<LinkedSubtitle>, onDelete: (LinkedSubtitle, FocusRequester) -> Unit) {
     val name = stringResource(if (section == DeleteSubtitlesViewModel.Section.MOVIES) R.string.settings_movies else R.string.settings_series)
     StageSettingsHeading(name, null)
     if (files.isEmpty()) {
@@ -114,13 +125,15 @@ private fun SubtitleFiles(section: DeleteSubtitlesViewModel.Section, files: List
     val separator = dotSeparator()
     files.forEach { item ->
         key(item.cacheId, item.contentKey) {
+            val rowFocus = remember { FocusRequester() }
             val title = item.displayTitle()
             StageSettingRow(
                 icon = OwnTVIcon.SUBTITLE,
                 title = title,
                 desc = listOfNotNull(item.languageName ?: item.language, item.releaseName).joinToString(separator),
                 value = null,
-                onClick = { onDelete(item) },
+                onClick = { onDelete(item, rowFocus) },
+                modifier = Modifier.focusRequester(rowFocus),
                 help = SettingHelp(title, help),
             )
         }

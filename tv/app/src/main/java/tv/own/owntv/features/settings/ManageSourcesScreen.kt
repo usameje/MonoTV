@@ -103,8 +103,11 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     // Whenever the list view is showing (no add form / edit form / delete dialog on top), restore
     // focus inside the list — not on "Add Source" as before, which is what pushed focus out of the
     // menu. contextId/contextFocus decide the specific row; firstRowFocus is the empty-list fallback.
-    LaunchedEffect(showAdd, editingSource, confirmDelete) {
-        if (showAdd || editingSource != null || confirmDelete != null) return@LaunchedEffect
+    val overlayOpen = showAdd || editingSource != null || confirmDelete != null ||
+        resyncChoice != null || problemsOf != null || nameCleanup != null ||
+        sourceTest != null || confirmRetest != null
+    LaunchedEffect(overlayOpen) {
+        if (overlayOpen) return@LaunchedEffect
         kotlinx.coroutines.delay(120)
         val targetId = contextId
         if (targetId != null && sources.any { it.id == targetId }) {
@@ -347,6 +350,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                 onToggleIgnoreLimit = { src?.let { vm.setIgnoreConnectionLimit(it, !it.ignoreConnectionLimit) } },
                 providerGuide = src?.useProviderGuide,
                 onToggleProviderGuide = { src?.let { vm.setUseProviderGuide(it, !it.useProviderGuide) } },
+                refocusKey = confirmRetest == null,
             )
         }
 
@@ -546,13 +550,16 @@ internal fun SourceTestDialog(
     /** The playlist's "Use the provider's guide"; null hides the button (no saved playlist). */
     providerGuide: Boolean? = null,
     onToggleProviderGuide: () -> Unit = {},
+    /** False while a confirmation dialog covers this popup; returning to true restores focus. */
+    refocusKey: Boolean = true,
 ) {
     val focus = remember { FocusRequester() }
     // Keyed on *which* button carries the requester, not on first composition: while measuring it is
     // Skip, then OK replaces it — a one-shot request left focus on a node that no longer existed, so
     // the finished dialog could not be dismissed. A frame is waited for so the replacement exists.
     val measuring = state is SourceTestUi.Measuring
-    LaunchedEffect(measuring) {
+    LaunchedEffect(measuring, refocusKey) {
+        if (!refocusKey) return@LaunchedEffect
         withFrameNanos { }
         kotlinx.coroutines.delay(60)
         runCatching { focus.requestFocus() }

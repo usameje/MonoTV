@@ -82,3 +82,12 @@ After hiding something, a short message says where to show it again.
 - **A stored value of a removed row must be ignored on TV**, also after a backup is restored or a local sync. Otherwise the user is stuck with a value they cannot change. `RemovedOldInterfaceSettingsTest` shows the pattern.
 - Mobile reads the same keys. Remove the row on TV only; the key stays in `core/`.
 - Before removing: check that Display size alone makes text large enough, and that the focus frame is clear in all six themes.
+
+## Inner pages (28 December 2026)
+Every page opened from Settings uses one frame, `SettingsInnerPage` in `features/settings/page/SettingsInner.kt`: the menu stays, the rows stand in group cards with the value under the name, the explanation is at the end side and the hints at the bottom. Back returns to the row the page was opened from.
+
+- A row with several actions opens them in a panel at the end side on OK. A move keeps the panel open.
+- A row with a few values opens a list in the same panel, no copies of a switch.
+- About is an entry of the side menu. Developer has a line of explanation for every row; the component gallery is removed.
+- Slow audio and subtitle language lists: the names are made once, in core.
+- Questions such as "Delete?" stay in the app's shared window in the middle, as everywhere else.

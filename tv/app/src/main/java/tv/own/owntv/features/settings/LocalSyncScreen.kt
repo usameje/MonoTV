@@ -33,6 +33,9 @@ import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.shared.format.westernDigits
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.withFrameNanos
 
 /**
  * Settings → App → Local sync. The television's half of swapping data with the phone over the home Wi-Fi.
@@ -57,12 +60,12 @@ fun LocalSyncScreen(
     val connectFocus = remember { FocusRequester() }
     var autoSyncFor by remember { mutableStateOf<PairedDevice?>(null) }
     var actionsFor by remember { mutableStateOf<PairedDevice?>(null) }
+    var openedId by remember { mutableStateOf<String?>(null) }
     val scrollState = rememberScrollState()
     LaunchedEffect(Unit) { restoreAfterDialogClose(firstFocus, scrollState, 0) }
-    val stepFocus = rememberDialogFocusRestore(
-        anyDialogOpen = vm.step != null || autoSyncFor != null || actionsFor != null || autoSyncRequests.isNotEmpty(),
-        scrollState = scrollState,
-    )
+    val anyDialogOpen = vm.step != null || autoSyncFor != null || actionsFor != null || autoSyncRequests.isNotEmpty()
+    val stepFocus = rememberDialogFocusRestore(anyDialogOpen, scrollState)
+    UnpairFocusGuard(paired, openedId, anyDialogOpen, stepFocus, firstFocus) { openedId = null }
     DisposableEffect(Unit) { onDispose { vm.stopHosting() } }
     BackHandler { if (vm.step != null) vm.cancel() else onBack() }
 
@@ -78,8 +81,8 @@ fun LocalSyncScreen(
             onBeginPairing = { stepFocus.value = connectFocus; vm.beginPairing() },
             onToggleListenAlways = { autoSyncVm.setListenAlways(!listenAlways) },
         )
-        LocalSyncMessages(vm)
-        PairedDevices(paired, agreements, turnedOff, autoEvents) { device, row -> stepFocus.value = row; actionsFor = device }
+        LocalSyncMessages(vm, firstFocus)
+        PairedDevices(paired, agreements, turnedOff, autoEvents) { device, row -> openedId = device.id; stepFocus.value = row; actionsFor = device }
     }
     actionsFor?.let { device ->
         SettingsActions(
@@ -87,12 +90,31 @@ fun LocalSyncScreen(
             listOf(
                 StageAction(OwnTVIcon.REFRESH, stringResource(R.string.settings_sync_now), { vm.chooseDevice(device) }),
                 StageAction(OwnTVIcon.CLOCK, stringResource(R.string.local_auto_sync_title), { autoSyncFor = device }),
-                StageAction(OwnTVIcon.CLOSE, stringResource(R.string.more_sync_unpair), { vm.unpair(device) }, danger = true),
+                StageAction(OwnTVIcon.CLOSE, stringResource(R.string.more_sync_unpair), { openedId = null; stepFocus.value = firstFocus; vm.unpair(device) }, danger = true),
             ),
             onClose = { actionsFor = null },
         )
     }
     LocalSyncOverlays(vm, autoSyncFor, { autoSyncFor = null }, autoSyncRequests.firstOrNull())
+}
+
+/** If a paired device is unpaired after its row opened a panel or sync step, put focus back on the first row. */
+@Composable
+private fun UnpairFocusGuard(
+    paired: List<PairedDevice>,
+    openedId: String?,
+    anyDialogOpen: Boolean,
+    stepFocus: MutableState<FocusRequester?>,
+    fallback: FocusRequester,
+    onCleared: () -> Unit,
+) {
+    LaunchedEffect(paired) {
+        if (openedId != null && paired.none { it.id == openedId }) {
+            onCleared()
+            if (anyDialogOpen) stepFocus.value = fallback
+            else restoreAfterDialogClose(fallback)
+        }
+    }
 }
 
 /** The PIN and the picture the phone scans, beside the list as long as this TV can be found. */
@@ -139,11 +161,20 @@ private fun LocalSyncRows(
 }
 
 @Composable
-private fun LocalSyncMessages(vm: LocalSyncViewModel) {
+private fun LocalSyncMessages(vm: LocalSyncViewModel, firstFocus: FocusRequester) {
+    var dismissed by remember { mutableStateOf(false) }
+    // Close goes away with the error; the focus goes back to the first row.
+    LaunchedEffect(dismissed) {
+        if (dismissed) {
+            withFrameNanos { }
+            runCatching { firstFocus.requestFocus() }
+            dismissed = false
+        }
+    }
     if (vm.busy) StageSettingsNote(stringResource(R.string.local_sync_working), null)
     vm.error?.let { failure ->
         StageSettingsNote(stringResource(failure.messageRes()), null)
-        StageSettingRow(OwnTVIcon.CLOSE, stringResource(R.string.settings_close), null, null, vm::dismissError)
+        StageSettingRow(OwnTVIcon.CLOSE, stringResource(R.string.settings_close), null, null, { dismissed = true; vm.dismissError() })
     }
 }
 
@@ -161,15 +192,17 @@ private fun PairedDevices(
     val codes = shortCodes(paired)
     val sep = stringResource(R.string.content_epg_bits_separator)
     paired.forEach { device ->
-        val rowFocus = remember(device.id) { FocusRequester() }
-        val name = codes[device.id]?.let { stringResource(R.string.local_sync_device_with_code, device.name, it) } ?: device.name
-        val synced = lastSyncedText(device.lastSyncAt).takeUnless { device.lastSyncAt <= 0 && (agreements[device.id]?.lastSuccessAt ?: 0) > 0 }
-        val auto = autoSyncLine(device, agreements[device.id], turnedOff[device.id], autoEvents[device.id])
-        StageSettingRow(
-            OwnTVIcon.PHONE, name, listOfNotNull(synced, auto).joinToString(sep), SettingValue.Opens(null), { onOpen(device, rowFocus) },
-            Modifier.focusRequester(rowFocus),
-            help = SettingHelp(name, listOfNotNull(synced, auto, device.address.takeIf { it.isNotBlank() }).joinToString("\n").westernDigits()),
-        )
+        key(device.id) {
+            val rowFocus = remember { FocusRequester() }
+            val name = codes[device.id]?.let { stringResource(R.string.local_sync_device_with_code, device.name, it) } ?: device.name
+            val synced = lastSyncedText(device.lastSyncAt).takeUnless { device.lastSyncAt <= 0 && (agreements[device.id]?.lastSuccessAt ?: 0) > 0 }
+            val auto = autoSyncLine(device, agreements[device.id], turnedOff[device.id], autoEvents[device.id])
+            StageSettingRow(
+                OwnTVIcon.PHONE, name, listOfNotNull(synced, auto).joinToString(sep), SettingValue.Opens(null), { onOpen(device, rowFocus) },
+                Modifier.focusRequester(rowFocus),
+                help = SettingHelp(name, listOfNotNull(synced, auto, device.address.takeIf { it.isNotBlank() }).joinToString("\n").westernDigits()),
+            )
+        }
     }
 }
 

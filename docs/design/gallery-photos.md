@@ -1,5 +1,7 @@
 # Photos in the component gallery
 
+> The gallery and its photos were removed from the app on 28 December 2026. This page is kept as a record.
+
 Debug builds only (`tv/app/src/debug/res/drawable-nodpi/`). All are CC0 1.0 (public domain dedication,
 http://creativecommons.org/publicdomain/zero/1.0/), as stated on their Wikimedia Commons pages, checked
 on 2026-12-16. Each was cropped to 1920x1080 and recompressed as JPEG.
