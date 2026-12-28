@@ -37,6 +37,7 @@ enum class TechBadgeTone { Normal, Warning }
  * its shape with a contrasting `onFocus` tint and `onFocus` ink (§3), so it never melts into the fill.
  * [onPicture] is for a badge that lies on artwork: `badgeOnPicture`, translucent, with `onBackground` ink.
  * [light] is the player's look over the video: a white, slightly see-through box with dark `onFocus` ink.
+ * [fill] replaces the box colour of a normal badge, as [ink] does its text colour.
  * [compact] is for the corner of a small card: the same box a quarter smaller, [compactBadgeHeight] tall.
  */
 @Composable
@@ -50,14 +51,16 @@ fun MonoTechBadge(
     onPicture: Boolean = false,
     compact: Boolean = false,
     light: Boolean = false,
+    fill: Color = Color.Unspecified,
 ) {
     val scale = if (compact) COMPACT_SCALE else 1f
     val meta = MonoThemeTokens.typography.meta
-    val (fill, textInk) = techBadgeColors(MonoThemeTokens.colors, tone, onFocusFill, ink, onPicture, light)
+    val (toneFill, textInk) = techBadgeColors(MonoThemeTokens.colors, tone, onFocusFill, ink, onPicture, light)
+    val box = if (fill.isSpecified && tone == TechBadgeTone.Normal) fill else toneFill
     Box(
         modifier = modifier
             .height(ratingLineHeight() * scale)
-            .background(fill, MonoThemeTokens.shapes.small)
+            .background(box, MonoThemeTokens.shapes.small)
             .padding(horizontal = 6.dp * scale),
         contentAlignment = Alignment.Center,
     ) {

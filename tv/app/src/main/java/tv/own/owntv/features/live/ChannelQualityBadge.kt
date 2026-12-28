@@ -15,11 +15,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import tv.own.owntv.core.home.mono.VideoResolutionEntity
 import tv.own.owntv.core.live.ChannelQuality
 import tv.own.owntv.ui.shared.components.MonoTechBadge
+import tv.own.owntv.ui.shared.theme.MonoColors
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.ownTvTween
 
 /**
@@ -43,8 +46,15 @@ internal fun ChannelQualityBadge(qualityKey: String?, modifier: Modifier = Modif
     val shown = remember { Animatable(if (quality != null) 1f else 0f) }
     val fade = ownTvTween<Float>(FADE_MS)
     LaunchedEffect(quality != null) { if (quality != null) shown.animateTo(1f, fade) else shown.snapTo(0f) }
-    if (quality != null) MonoTechBadge(quality, modifier.graphicsLayer { alpha = shown.value }, compact = compact, ink = Color.White, onPicture = true)
+    if (quality != null) {
+        val fill = channelBadgeFill(MonoThemeTokens.colors)
+        MonoTechBadge(quality, modifier.graphicsLayer { alpha = shown.value }, compact = compact, ink = Color.White, fill = fill)
+    }
 }
+
+/** A step lighter than `badgeOnPicture`, so the box stands out on a card, and still dark enough for white text. */
+internal fun channelBadgeFill(colors: MonoColors): Color =
+    colors.onBackground.copy(alpha = 0.30f).compositeOver(colors.background).copy(alpha = 0.75f)
 
 /** [ChannelQualityBadge] with the widest badge's room kept free from the start, so its text beside it never moves. */
 @Composable
