@@ -31,7 +31,6 @@
     <string name="search_filter_all">All</string>
     <string name="search_filter_with_count">%1$s · %2$s</string>
     <string name="search_programmes_on_now">Programmes on now</string>
-    <string name="search_section_heading_with_count">%1$s · %2$s</string>
     <string name="search_edit_field_cd">Edit search text</string>
     <string name="search_filter_on_now">On now</string>
     <string name="search_keyboard_layout_title">Keyboard layout</string>
@@ -110,4 +109,18 @@
     <string name="player_next_up_inline">Next: %1$s</string>
     <string name="player_subtitle_preview_sample">Sample subtitle text</string>
     <string name="player_live_tab_schedule">Schedule</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Watched %1$s</string>
+    <string name="library_history_empty_body">Films, shows and channels you watch appear here.</string>
+    <string name="library_downloads_empty_title">No downloads yet</string>
+    <string name="library_downloads_empty_body">Open a film or an episode and choose Download.</string>
+    <string name="library_browse_movies">Browse movies</string>
+    <string name="library_free">%1$s GB free</string>
+    <string name="library_save_to">Save to</string>
+    <string name="library_add_place">Add a folder or server</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 </resources>

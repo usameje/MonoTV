@@ -4,8 +4,6 @@ import tv.own.owntv.ui.components.restoreAfterDialogClose
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.animateScrollBy
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -40,7 +38,6 @@ import tv.own.owntv.ui.components.mono.HERO_LOGO_WIDTH_FRACTION
 import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.components.mono.HeroBodyText
-import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.details.DetailsAudio
 import tv.own.owntv.ui.shared.details.DetailsSection
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -55,7 +52,6 @@ import java.util.Locale
 internal class DetailsMoreContent(
     val title: String,
     val logoUrl: String?,
-    val badges: List<TechBadge>,
     val overview: String?,
     val genres: List<String>,
     val sections: List<DetailsSection>,
@@ -67,7 +63,7 @@ private const val SCROLL_STEP_PX = 180f
 /**
  * The full-screen "More" page, the one full-screen overlay the spec allows besides the player: drawn in
  * the page's own window over its backdrop (the page dims it; no second picture), never a side panel.
- * Start column: title, facts, badges, the full overview, genres and OK. End column: one section per field
+ * Start column: title, facts with the badges, the full overview, genres and OK. End column: one section per field
  * we really have. OK is the only focus target: Up/Down scroll the columns, Left/Right do nothing, OK and
  * Back close it (the page returns focus to "More").
  */
@@ -109,8 +105,6 @@ internal fun DetailsMoreOverlay(content: DetailsMoreContent, onClose: () -> Unit
                 ) {
                     Spacer(Modifier.height(spacing.xs))
                     content.factsLine()
-                    // One badge tall even empty, as on the hero: an age rating arriving late moves nothing.
-                    Box(Modifier.heightIn(min = tv.own.owntv.ui.shared.components.ratingLineHeight())) { DetailsTechBadges(content.badges) }
                     content.overview?.let { Body(it) }
                     if (content.genres.isNotEmpty()) {
                         Section(stringResource(R.string.details_section_genres), content.genres.joinToString(listSeparator()))

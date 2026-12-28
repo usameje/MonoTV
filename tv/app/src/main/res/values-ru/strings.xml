@@ -43,4 +43,20 @@
     <string name="player_next_up_inline">Далее: %1$s</string>
     <string name="player_subtitle_preview_sample">Пример текста субтитров</string>
     <string name="player_live_tab_schedule">Программа</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Просмотрено: %1$s</string>
+    <string name="library_history_empty_body">Здесь появятся фильмы, сериалы и каналы, которые вы смотрите.</string>
+    <string name="library_downloads_empty_title">Пока нет загрузок</string>
+    <string name="library_downloads_empty_body">Откройте фильм или серию и выберите «Скачать».</string>
+    <string name="library_browse_movies">Выбрать фильм</string>
+    <string name="library_free">%1$s ГБ свободно</string>
+    <string name="library_save_to">Сохранять в</string>
+    <string name="library_add_place">Добавить папку или сервер</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d элемент</item>
+        <item quantity="few">%1$d элемента</item>
+        <item quantity="many">%1$d элементов</item>
+        <item quantity="other">%1$d элемента</item>
+    </plurals>
 </resources>

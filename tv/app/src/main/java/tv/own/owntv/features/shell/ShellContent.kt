@@ -20,7 +20,6 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.features.downloads.DownloadsScreen
 import tv.own.owntv.features.home.HomeViewModel
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
@@ -30,8 +29,6 @@ import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.host.ShellHostScope
-import tv.own.owntv.player.PlaybackEngine
-import tv.own.owntv.player.playLocalFiles
 
 /**
  * What the screens of a shell need and keep, whichever navigation is around them: their view models, the
@@ -66,16 +63,14 @@ internal class ShellContentState(
     // The Live page's entry hook, the guide's included.
     var guideEntry by mutableStateOf<(() -> Boolean)?>(null)
     var vodEntry by mutableStateOf<(() -> Boolean)?>(null)
-    var downloadsEntry by mutableStateOf<(() -> Boolean)?>(null)
-    var filesEntry by mutableStateOf<(() -> Boolean)?>(null)
-    var filesLastPlayed by mutableStateOf<String?>(null)
     var searchEntry by mutableStateOf<(() -> Boolean)?>(null)
     var moreEntry by mutableStateOf<(() -> Boolean)?>(null)
     var sportsEntry by mutableStateOf<(() -> Boolean)?>(null)
 
-    // Top-tab shell: Favourites and History, their entry hook, and the item played or opened there.
-    var libraryEntry by mutableStateOf<(() -> Boolean)?>(null)
-    var libraryItem by mutableStateOf<LibraryItem?>(null)
+    // The Library: what moves focus into its open page, and the item last played or opened there.
+    private var libraryEntry by mutableStateOf<(() -> Boolean)?>(null)
+    val setLibraryEntry: ((() -> Boolean)?) -> Unit = { libraryEntry = it }
+    var libraryKey by mutableStateOf<String?>(null)
 
     // More's and Library's play and open actions: the paths Home uses, so the engine ladder, resume and
     // Continue all apply.
@@ -102,8 +97,7 @@ internal class ShellContentState(
         MainSection.HOME -> homeEntry
         MainSection.EPG, MainSection.LIVE_TV -> guideEntry
         MainSection.MOVIES, MainSection.SERIES -> vodEntry
-        MainSection.DOWNLOADS -> if (shellVm.libraryPage.value != null) libraryEntry else downloadsEntry
-        MainSection.FILES -> filesEntry
+        MainSection.DOWNLOADS, MainSection.FILES -> libraryEntry
         MainSection.SEARCH -> searchEntry
         MainSection.MORE -> moreEntry
         MainSection.SPORTS -> sportsEntry
@@ -197,14 +191,16 @@ internal fun ShellContentEffects(
         if (selectedSection != MainSection.LIVE_TV && selectedSection != MainSection.EPG && playerMode == PlayerMode.NONE) liveVm.stopPreview()
     }
 
-    // Movies and Series read their Continue watching row from this same feed, but do not reload it on
-    // every tab focus: they load it once per profile and playlist, again when the player closes (when a
-    // resume point may have moved), and otherwise follow HomeViewModel's own resume-point observer.
+    // Movies and Series read their Continue watching row from this same feed, and Search its Trending row,
+    // but they do not reload it on every tab focus: they load it once per profile and playlist, again when
+    // the player closes (when a resume point may have moved), and otherwise follow HomeViewModel's own
+    // resume-point observer.
     val feedLoad = remember { FeedLoadMemo() }
     LaunchedEffect(selectedSection, playerMode, activeProfileId, activePlaylistId) {
         val profileOk = activeProfileId?.let { it >= 0 } == true
         val key = activeProfileId to activePlaylistId
-        val hubTab = selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES
+        val hubTab = selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES ||
+            selectedSection == MainSection.SEARCH
         val playerClosed = feedLoad.lastPlayerMode != PlayerMode.NONE && playerMode == PlayerMode.NONE
         feedLoad.lastPlayerMode = playerMode
         if (!profileOk || playerMode != PlayerMode.NONE) return@LaunchedEffect
@@ -251,11 +247,6 @@ internal fun ShellContent(
     /** A full-bleed details page sits over this screen: the hero's trailer must not run under it. */
     detailsFullBleed: Boolean = false,
 ) = with(state) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val player = koinInject<PlaybackEngine>()
-    val remoteFiles = koinInject<tv.own.owntv.core.files.RemoteFiles>()
-    val gate = koinInject<tv.own.owntv.core.categorylock.PlaybackGate>()
-    val fileCategories = koinInject<tv.own.owntv.core.categorylock.FileCategories>()
     var playerMode by shellVm.playerMode
     // One-shot: set when leaving the player so the returning browse screen re-focuses the item you played.
     var restoreFocus by host::restoreFocus
@@ -339,23 +330,7 @@ internal fun ShellContent(
                 detailsFullBleed = detailsFullBleed,
             )
 
-            selectedSection == MainSection.SEARCH -> SearchScreen(
-                vm = searchVm,
-                liveVm = liveVm,
-                previewEnabled = playerMode == PlayerMode.NONE,
-                // Movies and Series open detached above Search without switching tabs; channels reveal in Live TV.
-                onOpenSeries = { series -> openDetachedSeries(series) },
-                onGoToChannel = { ch ->
-                    restoreFocus = false
-                    liveVm.revealChannel(ch)
-                    searchReturn = MainSection.LIVE_TV
-                    onSelectSection(MainSection.LIVE_TV)
-                },
-                onGoToMovie = { movie -> openDetachedMovie(movie) },
-                onChildFocused = { onContentFocused() },
-                onEntryHook = { searchEntry = it },
-                modifier = Modifier.fillMaxSize(),
-            )
+            selectedSection == MainSection.SEARCH -> SearchScreen(state, onContentFocused)
 
             (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.EPG) && monoLive != null -> tv.own.owntv.features.live.mono.MonoLiveScreen(
                 monoLive = monoLive,
@@ -390,58 +365,6 @@ internal fun ShellContent(
                 modifier = Modifier.fillMaxSize(),
             )
 
-            selectedSection == MainSection.DOWNLOADS -> DownloadsScreen(
-                onFullscreen = { openFullscreen() },
-                onChildFocused = { onContentFocused() },
-                onOpenGuide = { onSelectSection(MainSection.EPG) },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                onEntryHook = { downloadsEntry = it },
-                contentStart = contentStart,
-                modifier = Modifier.fillMaxSize(),
-            )
-
-            selectedSection == MainSection.FILES -> tv.own.owntv.features.files.FilesScreen(
-                contentStart = contentStart,
-                active = playerMode != PlayerMode.FULLSCREEN,
-                restoreFocus = restoreFocus,
-                lastPlayedPath = filesLastPlayed,
-                onRestored = { restoreFocus = false },
-                onChildFocused = { onContentFocused() },
-                onEntryHook = { filesEntry = it },
-                player = player,
-                onPlayWebdav = { server, listing, entries, file, position, profile ->
-                    scope.launch {
-                        fileCategories.whenAllowed(gate, entries, file) { queue ->
-                            val headers = remoteFiles.webdavHeaders(server)
-                            openFullscreen(MainSection.FILES)
-                            liveVm.stopPreview()
-                            player.playLocalFiles(context, listing, queue, file, position, profile, headers) { subtitle ->
-                                remoteFiles.webdavSidecar(server, subtitle, java.io.File(context.cacheDir, "webdav_subtitles"))
-                            }
-                            if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
-                                player.enterAudioOnly()
-                                playerMode = PlayerMode.AUDIO_HUD
-                            }
-                        }
-                    }
-                },
-                onPlay = { listing, entries, file, position, profile ->
-                    scope.launch {
-                        fileCategories.whenAllowed(gate, entries, file) { queue ->
-                            filesLastPlayed = file.location
-                            openFullscreen(MainSection.FILES)
-                            liveVm.stopPreview()
-                            player.playLocalFiles(context, listing, queue, file, position, profile)
-                            if (file.kind == tv.own.owntv.core.files.LocalFileKind.AUDIO) {
-                                player.enterAudioOnly()
-                                playerMode = PlayerMode.AUDIO_HUD
-                            }
-                        }
-                    }
-                },
-            )
-
             selectedSection == MainSection.SPORTS -> tv.own.owntv.features.sports.SportsScreen(
                 onPlayChannel = { ch, zap -> scope.launch { if (liveVm.ensurePlayingByIdAsync(ch.id, zap)) openFullscreen(MainSection.LIVE_TV) } },
                 onAddPlaylist = { onSelectSection(MainSection.SETTINGS) },
@@ -452,17 +375,4 @@ internal fun ShellContent(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-}
-
-/** Runs [play] when the category lock and the profile allow [file], with those of [entries] they allow too: a download or a recording keeps its category in Files. */
-private suspend fun tv.own.owntv.core.categorylock.FileCategories.whenAllowed(
-    gate: tv.own.owntv.core.categorylock.PlaybackGate,
-    entries: List<tv.own.owntv.core.files.LocalFile>,
-    file: tv.own.owntv.core.files.LocalFile,
-    play: suspend (queue: List<tv.own.owntv.core.files.LocalFile>) -> Unit,
-) {
-    val categories = ofPaths(entries.map { it.location } + file.location)
-    gate.run(categories[file.location] ?: tv.own.owntv.core.customize.ItemCategory.Found(null)) {
-        play(entries.filter { e -> categories[e.location]?.let { gate.allows(it) } != false })
-    }
 }

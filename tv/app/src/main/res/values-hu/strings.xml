@@ -43,4 +43,18 @@
     <string name="player_next_up_inline">Következő: %1$s</string>
     <string name="player_subtitle_preview_sample">Mintafelirat szövege</string>
     <string name="player_live_tab_schedule">Műsor</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Megtekintve: %1$s</string>
+    <string name="library_history_empty_body">Az általad megnézett filmek, műsorok és csatornák itt jelennek meg.</string>
+    <string name="library_downloads_empty_title">Még nincs letöltés</string>
+    <string name="library_downloads_empty_body">Nyiss meg egy filmet vagy epizódot, és válaszd a Letöltés lehetőséget.</string>
+    <string name="library_browse_movies">Filmek böngészése</string>
+    <string name="library_free">%1$s GB szabad</string>
+    <string name="library_save_to">Mentés ide</string>
+    <string name="library_add_place">Mappa vagy szerver hozzáadása</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d elem</item>
+        <item quantity="other">%1$d elem</item>
+    </plurals>
 </resources>

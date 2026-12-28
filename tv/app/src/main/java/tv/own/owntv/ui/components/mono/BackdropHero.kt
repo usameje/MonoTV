@@ -111,12 +111,11 @@ data class HeroContent(
     /** A wide picture. Never a portrait poster: without one the page colour shows. */
     val backdrop: Any?,
     val description: String? = null,
-    val year: String? = null,
     val rating: Double? = null,
     val ratingSource: RatingSource = RatingSource.PROVIDER,
-    /** What follows the rating: duration, genre, times, time left. Only what is known. */
+    /** The facts line: a title's `titleFacts`, or a channel's times. Only what is known. */
     val details: List<String> = emptyList(),
-    /** The age rating code as stored; shown as an age ("+12") in a small box at the end of the facts line. */
+    /** The age rating code as stored; shown as an age ("+12") in a small box, over a focused card at the end of the badges. */
     val ageRating: String? = null,
     /** 0 to 1, for what is partly watched or on air. */
     val progress: Float? = null,
@@ -124,10 +123,7 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
-    /**
-     * Quality, HDR, audio and subtitle badges (`MonoTechBadge`): at the end of the facts line in card focus,
-     * on their own line under the facts in a hero with buttons.
-     */
+    /** Quality, HDR, audio and subtitle badges (`MonoTechBadge`), beside the rating. */
     val badges: List<TechBadge> = emptyList(),
     /** Which of [details] is the genres, the one shortened when the facts line is too long. */
     val genresIndex: Int? = null,
@@ -163,7 +159,7 @@ private fun HeroContent.toPicture(): Picture {
  * each decoded at screen size. [rowTop] is where the row under the text begins, for the bottom gradient.
  * [footer] is given what is on screen at that moment.
  */
-private class BackdropTransitionState(
+internal class BackdropTransitionState(
     initial: HeroContent,
 ) {
     var picture by mutableStateOf(initial.toPicture())
@@ -175,7 +171,7 @@ private class BackdropTransitionState(
 }
 
 @Composable
-private fun rememberBackdropTransition(content: HeroContent): BackdropTransitionState {
+internal fun rememberBackdropTransition(content: HeroContent): BackdropTransitionState {
     val state = remember { BackdropTransitionState(content) }
     val animate = animationsOn
     val gate = LocalFirstScreenGate.current
@@ -553,7 +549,7 @@ private fun BackdropImage(
  * open artwork side vibrant (0% wash) while holding >= 4.5:1 contrast behind text and rows.
  */
 @Composable
-private fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): Modifier {
+internal fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): Modifier {
     val safe = MonoThemeTokens.spacing.tvSafeHorizontal
     val scrimEdge = DARK_CINEMATIC_SCRIM
     return drawWithCache {

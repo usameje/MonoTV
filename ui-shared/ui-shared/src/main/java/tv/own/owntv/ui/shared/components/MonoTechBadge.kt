@@ -39,6 +39,7 @@ enum class TechBadgeTone { Normal, Warning }
  * [light] is the player's look over the video: a white, slightly see-through box with dark `onFocus` ink.
  * [fill] replaces the box colour of a normal badge, as [ink] does its text colour.
  * [compact] is for the corner of a small card: the same box a quarter smaller, [compactBadgeHeight] tall.
+ * [height] is for a badge beside another kind: a hero's badges are as tall as its rating chip ([HeroFacts]).
  */
 @Composable
 fun MonoTechBadge(
@@ -52,6 +53,7 @@ fun MonoTechBadge(
     compact: Boolean = false,
     light: Boolean = false,
     fill: Color = Color.Unspecified,
+    height: Dp = if (compact) compactBadgeHeight() else ratingLineHeight(),
 ) {
     val scale = if (compact) COMPACT_SCALE else 1f
     val meta = MonoThemeTokens.typography.meta
@@ -59,7 +61,7 @@ fun MonoTechBadge(
     val box = if (fill.isSpecified && tone == TechBadgeTone.Normal) fill else toneFill
     Box(
         modifier = modifier
-            .height(ratingLineHeight() * scale)
+            .height(height)
             .background(box, MonoThemeTokens.shapes.small)
             .padding(horizontal = 6.dp * scale),
         contentAlignment = Alignment.Center,
@@ -117,9 +119,10 @@ internal const val LIGHT_FILL_ALPHA = 0.85f
 
 /** One badge of a resolved line: an age badge as [AgeRatingBox], any other by its text and tone. */
 @Composable
-fun MonoTechBadge(badge: TechBadge, modifier: Modifier = Modifier) {
+fun MonoTechBadge(badge: TechBadge, modifier: Modifier = Modifier, height: Dp = ratingLineHeight()) {
     val tier = badge.ageTier
-    if (tier != null) AgeRatingBox(tier, Color.Unspecified, modifier) else MonoTechBadge(badge.text, modifier, badge.tone)
+    if (tier != null) AgeRatingBox(tier, Color.Unspecified, modifier, height)
+    else MonoTechBadge(badge.text, modifier, badge.tone, height = height)
 }
 
 /** A badge with its tone, as the details resolver hands them out; [ageTier] marks the age badge. */

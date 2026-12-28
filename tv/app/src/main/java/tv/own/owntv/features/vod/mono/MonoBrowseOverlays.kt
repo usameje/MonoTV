@@ -67,17 +67,8 @@ internal fun <T : Any> MonoBrowseOverlays(context: MonoBrowseContext<T>, toast: 
     BrowsePickers(context)
     BrowseItemMenu(context, toast)
     MoveToCategoryOverlays(context)
-    TmdbNameOverlay(context, toast)
-    context.dialogs.trailer?.let { (title, key) ->
-        // The app's own trailer player: each stored key in turn, then the error toast when none plays.
-        val cantPlay = stringResource(R.string.player_trailer_blocked_title)
-        val close = { context.dialogs.trailer = null }
-        MonoTrailerScreen(
-            videoKey = key, title = title,
-            onFailed = { toast.show(cantPlay, kind = ToastKind.ERROR); close() },
-            onExit = close,
-        )
-    }
+    context.dialogs.tmdbNameItem?.let { TmdbNameOverlay(context.model, it, toast) { context.dialogs.tmdbNameItem = null } }
+    context.dialogs.trailer?.let { TrailerOverlay(it, toast) { context.dialogs.trailer = null } }
     ReorderOverlays(context)
     CategoryMenuOverlays(context, toast)
 }
@@ -197,18 +188,26 @@ private fun <T : Any> MoveToCategoryOverlays(context: MonoBrowseContext<T>) {
     }
 }
 
+/** The app's own trailer player for a title and its stored key, then the error toast when it does not play. */
 @Composable
-private fun <T : Any> TmdbNameOverlay(context: MonoBrowseContext<T>, toast: InAppToastState) {
-    val model = context.model
-    val dialogs = context.dialogs
-    val item = dialogs.tmdbNameItem ?: return
+internal fun TrailerOverlay(trailer: Pair<String, String>, toast: InAppToastState, onClose: () -> Unit) {
+    val cantPlay = stringResource(R.string.player_trailer_blocked_title)
+    MonoTrailerScreen(
+        videoKey = trailer.second, title = trailer.first,
+        onFailed = { toast.show(cantPlay, kind = ToastKind.ERROR); onClose() },
+        onExit = onClose,
+    )
+}
+
+/** "Set name for TMDB" for [item]. */
+@Composable
+internal fun <T : Any> TmdbNameOverlay(model: MonoVodModel<T>, item: T, toast: InAppToastState, onClose: () -> Unit) {
     val researching = stringResource(R.string.content_researching_tmdb)
-    val close = { dialogs.tmdbNameItem = null }
     TmdbNameWindow(
         load = { model.tmdbName(item) },
-        onSave = { title, year -> close(); model.setTmdbName(item, title, year); toast.show(researching) },
-        onClear = { close(); model.clearTmdbName(item); toast.show(researching) },
-        onDismiss = close,
+        onSave = { title, year -> onClose(); model.setTmdbName(item, title, year); toast.show(researching) },
+        onClear = { onClose(); model.clearTmdbName(item); toast.show(researching) },
+        onDismiss = onClose,
     )
 }
 

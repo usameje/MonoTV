@@ -223,7 +223,6 @@ private fun MovieDetailsOverlayHost(
 private fun movieMoreContent(ui: MovieDetailsUi) = DetailsMoreContent(
     title = ui.title,
     logoUrl = ui.logoUrl,
-    badges = ui.facts.badges,
     overview = ui.facts.overview,
     genres = ui.genres,
     sections = ui.facts.sections,
@@ -234,6 +233,7 @@ private fun movieMoreContent(ui: MovieDetailsUi) = DetailsMoreContent(
             ratingSource = ui.ratingSource,
             length = ui.facts.runtimeSecs?.let { vodRuntime(it) },
             year = ui.year,
+            badges = ui.facts.badges,
         )
     },
 )

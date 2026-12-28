@@ -42,6 +42,8 @@ internal val TvIconSetPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.PLAYLIST to "M4 7h12M4 12h12M4 17h6M15.75 14.36Q14.8 13.8 14.8 14.9L14.8 19.5Q14.8 20.6 15.75 20.04L19.65 17.76Q20.6 17.2 19.65 16.64Z",
     // A bulb: the light around the picture.
     OwnTVIcon.GLOW to "M9 17.5c0-2-3-3.7-3-7.5a6 6 0 0 1 12 0c0 3.8-3 5.5-3 7.5zM10 21h4",
+    // A record button; its dot is in TvGlyphSolids.
+    OwnTVIcon.RECORDINGS to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z",
     // Waves to both sides of a dot: on the air.
     OwnTVIcon.LIVE_DOT to "M12 12h.01M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4",
     // A row inside the corners of a frame.
@@ -56,5 +58,6 @@ internal val TvIconSetPaths: Map<OwnTVIcon, String> = mapOf(
 
 /** The one solid part inside an outline: the small screen of picture in picture. */
 internal val TvGlyphSolids: Map<OwnTVIcon, String> = mapOf(
+    OwnTVIcon.RECORDINGS to "M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z",
     OwnTVIcon.PIP to "M11.9 11H17.3A1.4 1.4 0 0 1 18.7 12.4V15.3A1.4 1.4 0 0 1 17.3 16.7H11.9A1.4 1.4 0 0 1 10.5 15.3V12.4A1.4 1.4 0 0 1 11.9 11Z",
 )

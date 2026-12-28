@@ -18,7 +18,8 @@ Written 2026-12-23 for the next coding agent. Read `AGENTS.md` first; its rules 
 | General windows (exit, text input, move, reminder, update, ...) | Old content in the colours of the new popups, a stopgap |
 | Player | New: controls, the two small panels, the one channel list, error screens, next-episode card. The television has no mini player, Multiview or audio only. The music player is old |
 | First-run setup, adding a playlist, profile management | Old |
-| Library with Files, Downloads and Recordings; Sports; Customize | Old |
+| Library: My List, History, Downloads, Recordings, Files | New |
+| Sports; Customize | Old |
 
 Jellyfin and the old dock interface are removed. **Mobile** still has its old interface; it only has to build and pass its checks until its turn comes.
 
@@ -56,7 +57,7 @@ Paths are under `src/main/java/tv/own/owntv/` of each module.
 | Player engines | `core/player-core/…/player/`: `OwnTVPlayer.kt` (6,480 lines), `LivePreviewEngine.kt` (4,327) |
 | Shared look: colours, type, badges, side panel | `ui-shared/ui-shared/…/ui/shared/` |
 | TV shell, tabs, global windows | `tv/app/…/features/shell/mono/`, `features/shell/host/` |
-| TV pages | `tv/app/…/features/`: `home/foryou`, `live/mono`, `vod/mono`, `details`, `search`, `more` (Profile and Library pages), `settings`, `setup`, `profiles`, `epg`, `files`, `downloads` |
+| TV pages | `tv/app/…/features/`: `home/foryou`, `live/mono`, `vod/mono`, `details`, `search`, `library`, `more` (Profile page), `settings`, `setup`, `profiles`, `epg`, `files`, `downloads` |
 | TV components: new / old | `ui/components/mono/` / `ui/components/`, `ui/stage/` (`StagePopup.kt`) |
 | Player on screen | `tv/app/…/player/` (`PlayerHud.kt`, `PlayerHudChrome.kt`) |
 | Logo and icons | `brand/` (read `brand/README.md`) |
@@ -86,7 +87,7 @@ Nothing here is started unless `git branch` or an open PR says so. Every page re
 2. **TV guide part 2:** one day button, automatic matching with review, catch-up for older days, cancel a recording. The Hold-OK panel, the programme menu and the day page already have code to cancel one, so check on the TV what is missing. Then **external guide sources**: only ones whose owner clearly allows use in a free app, downloaded by the app directly, no scraping, no hosting; and the user's own XMLTV address. An uncertain match shows no guide: none is better than a wrong one.
 3. **Player rewrite.** ExoPlayer first for live, films and series, with the FFmpeg audio decoder on for formats like DTS; mpv as a hidden fallback, each use logged with its reason. One player interface that does not know which engine runs. Split `OwnTVPlayer.kt`, `LivePreviewEngine.kt` and the HUD files. Then Usame tries it on real channels and films, 4K and DTS above all; only that result decides whether mpv goes. This replaces ROADMAP task 26.
 4. **First-run setup and profiles.** After adding a playlist, the user chooses which categories to load; the rest is never downloaded or stored. A clear Skip loads everything. Group by prefix (AR, DE, US) only when the provider's prefixes are clear and repeated, otherwise a plain list in the provider's order; categories without a prefix go under "Other categories"; no groups for a short list. Profiles get the 20 approved expression avatars in the theme's colour (`docs/design/avatars/`); an own picture stays possible.
-5. **Library**, including Files and Downloads. *Placing those two here is a proposal, not decided.*
+5. **Library**, including Files, Downloads and Recordings, and **Search**: rebuilt in `features/library/` and `features/search/`, which share their cards and rows; Usame still has to try both on the TV.
 6. **Settings, from 114 rows to 31**, with one page for fixing problems and a service check page. The approved list: `docs/design/settings-31.md`. The service check page was agreed after that list and is described in the same file. Player options go only after the new player has proved itself.
 7. **Performance measurements**, one round for all pages, right after the last page rewrite and before the core move; not earlier. Method: `docs/live-rewrite-plan.md`, "The one measuring round", and `docs/vod-performance.md`. An obvious slow spot in the code may be fixed earlier, without measuring.
 8. **Core move, then filter, sort and versions.**

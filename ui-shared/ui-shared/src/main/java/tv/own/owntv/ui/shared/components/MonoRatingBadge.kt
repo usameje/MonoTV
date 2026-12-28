@@ -61,6 +61,10 @@ fun TextStyle.centeredInLine(): TextStyle = copy(
 @Composable
 fun ratingLineHeight(): Dp = with(LocalDensity.current) { MonoThemeTokens.typography.meta.lineHeight.toDp() }
 
+/** The rating chip's height: one facts line plus 2dp either side. A line of badges keeps it without a rating too. */
+@Composable
+internal fun ratingChipHeight(): Dp = ratingLineHeight() + 4.dp
+
 /**
  * The one rating badge, text only (no logos). As a chip it is a small translucent rounded box, no
  * border: a score gauge (full track, then an arc from 12 o'clock to score/10 in the score's colour),
@@ -98,10 +102,10 @@ fun MonoRatingBadge(
     }
     // 1.2 times the height of a capital letter; the three parts share one centre line.
     val gauge = with(LocalDensity.current) { (meta.fontSize.toDp() * 0.72f * 1.2f).coerceAtLeast(12.dp) }
-    // The chip is one facts line plus 2dp either side; ring, score and source sit on its centre line.
+    // Ring, score and source sit on the chip's centre line.
     Row(
         modifier
-            .height(ratingLineHeight() + 4.dp)
+            .height(ratingChipHeight())
             .background(colors.onBackground.copy(alpha = 0.12f), MonoThemeTokens.shapes.small)
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -191,7 +195,7 @@ private fun CenterGuidePanel(backdrop: Color, rtl: Boolean) {
                 MonoRatingBadge(score, source, Modifier.centerGuides())
             }
             // The facts line: age box, dot and text share the line's centre.
-            HeroFacts(8.2, RatingSource.IMDB, listOf("Drama", "2025"), ageRating = "16", modifier = Modifier.centerGuides())
+            HeroFacts(8.2, RatingSource.IMDB, listOf("2025", "Drama"), ageRating = "16", modifier = Modifier.centerGuides())
             HeroFacts(null, RatingSource.IMDB, emptyList(), ageRating = "PG-13", modifier = Modifier.centerGuides())
         }
     }

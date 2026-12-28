@@ -139,7 +139,7 @@ class HeroRows internal constructor(
 
 /** Scrolls the list so that what asked starts at its top. */
 @OptIn(ExperimentalFoundationApi::class)
-private val PinToTop = object : BringIntoViewSpec {
+internal val PinToTop = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) = offset
 }
 
@@ -255,13 +255,13 @@ private fun BrowseBack(state: HeroPageState, onBackFromRows: (() -> Unit)?) {
  * A scrolling list brings the focused item into view, which leaves its row's title wherever it was.
  * This asks for the whole row instead.
  */
-private class WholeInViewNode : Modifier.Node(), BringIntoViewModifierNode {
+internal class WholeInViewNode : Modifier.Node(), BringIntoViewModifierNode {
     override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
         bringIntoView()
     }
 }
 
-private object WholeInViewElement : ModifierNodeElement<WholeInViewNode>() {
+internal object WholeInViewElement : ModifierNodeElement<WholeInViewNode>() {
     override fun create() = WholeInViewNode()
 
     override fun update(node: WholeInViewNode) = Unit

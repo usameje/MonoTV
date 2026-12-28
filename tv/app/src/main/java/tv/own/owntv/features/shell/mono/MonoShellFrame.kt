@@ -24,15 +24,15 @@ private const val BAR_FADE_MS = 200
 /** Who has focus, as far as the bar's rules need to know. */
 internal class MonoFocus {
     /**
-     * True while the user is on the bar (or Library's pills) by intent: the screens may not take focus
+     * True while the user is on the bar (or Library's menu) by intent: the screens may not take focus
      * then, however late they load. Down, the icons and whatever opens a screen by itself let go.
      */
     var held = false
     var bar = false
-    var pills = false
+    var menu = false
 
-    /** Focus was last held on a Library pill, not on the bar. */
-    var onPills = false
+    /** Focus was last held on Library's menu, not on the bar. */
+    var onMenu = false
     var browse = false
 
     /** Up is down on the remote, so a focus move now is the user's way to the bar. */

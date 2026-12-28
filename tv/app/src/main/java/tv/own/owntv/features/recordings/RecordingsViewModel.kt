@@ -60,7 +60,8 @@ class RecordingsViewModel(
     private val fileCategories: FileCategories,
 ) : ViewModel() {
 
-    val rows: StateFlow<List<RecordingEntity>> = settings.activeProfileId
+    /** Null until the first answer. */
+    val rows: StateFlow<List<RecordingEntity>?> = settings.activeProfileId
         .flatMapLatest { pid ->
             if (pid < 0) flowOf(emptyList())
             else recordings.observe(pid).withoutSealed(
@@ -69,7 +70,7 @@ class RecordingsViewModel(
                 ::channelCategory,
             )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The programmes set to record every showing, kept out of view like recordings while their channel is locked. */
     val seriesRules: StateFlow<List<SeriesRecording>> = settings.activeProfileId
@@ -95,7 +96,7 @@ class RecordingsViewModel(
      */
     /** Paths of finished recordings whose file is gone (drive formatted, swapped or unplugged). */
     val missingFiles: StateFlow<Set<String>> = rows
-        .map { list -> list.filter { it.status == RecordingStatus.COMPLETED }.map { it.filePath }.filterNot { tv.own.owntv.core.download.RemoteFileRelay.isRemote(it) } }
+        .map { list -> list.orEmpty().filter { it.status == RecordingStatus.COMPLETED }.map { it.filePath }.filterNot { tv.own.owntv.core.download.RemoteFileRelay.isRemote(it) } }
         .missingFiles(appContext)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 

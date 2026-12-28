@@ -29,8 +29,7 @@ import tv.own.owntv.ui.components.mono.HeroBodyText
 import tv.own.owntv.ui.shared.components.HeroFacts
 import tv.own.owntv.ui.shared.components.HeroRatingPlacement
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
-import tv.own.owntv.features.vod.mono.monoHeroFacts
-import tv.own.owntv.features.vod.mono.monoHeroGenresIndex
+import tv.own.owntv.features.vod.mono.titleFacts
 import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.components.RatingSource
 import tv.own.owntv.ui.shared.components.TechBadge
@@ -64,10 +63,10 @@ internal fun DetailsIconButton(
 internal val DETAILS_ICON_BUTTON = 44.dp
 
 /**
- * The facts under the hero's text, from the hub hero's parts: [HeroFacts] fed by [monoHeroFacts]. In the
- * Details hero ([ratingFirst]) the rating badge leads the one facts line, `rating · genres · length · year`,
+ * The facts under the hero's text, from the hub hero's parts: [HeroFacts] fed by [titleFacts]. In the
+ * Details hero ([ratingFirst]) the rating badge leads the one facts line, `rating · year · length · genres`,
  * and only the genres are shortened when the line is too long; elsewhere (the "More" overlay) the rating
- * keeps its own line, as on the hub. The age box and the other badges stay in the tech badge group.
+ * stands with the [badges] on a line above the facts, as on the hub. The hero has them in its end column.
  */
 @Composable
 internal fun DetailsHeroFacts(
@@ -79,14 +78,17 @@ internal fun DetailsHeroFacts(
     year: String?,
     modifier: Modifier = Modifier,
     ratingFirst: Boolean = false,
+    badges: List<TechBadge> = emptyList(),
 ) {
+    val line = titleFacts(year, length, genres, stringResource(R.string.details_list_separator))
     HeroFacts(
         rating = positiveRatingOrNull(rating),
         ratingSource = ratingSource,
-        facts = monoHeroFacts(genres, length, year, stringResource(R.string.details_list_separator)),
+        facts = line.line,
         modifier = modifier,
         ratingPlacement = if (ratingFirst) HeroRatingPlacement.FirstInFacts else HeroRatingPlacement.OwnLine,
-        shrinkIndex = monoHeroGenresIndex(genres),
+        shrinkIndex = line.genresIndex,
+        badges = badges,
     )
 }
 

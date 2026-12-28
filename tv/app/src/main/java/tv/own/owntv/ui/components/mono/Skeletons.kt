@@ -56,28 +56,6 @@ fun ArtworkSkeleton(width: Dp, height: Dp, modifier: Modifier = Modifier) = Box(
 fun LandscapeSkeleton(modifier: Modifier = Modifier) =
     MediaSkeleton(CardSizes.landscapeWidth, CardSizes.landscapeHeight, rated = false, modifier)
 
-@Composable
-fun ChannelSkeleton(modifier: Modifier = Modifier) {
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    Column(
-        modifier
-            .size(CardSizes.channelWidth, CardSizes.channelHeight)
-            .background(colors.surface, MonoThemeTokens.shapes.medium)
-            .padding(spacing.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            Bone(CardSizes.channelLogoWidth, CardSizes.channelLogoHeight)
-        }
-        Spacer(Modifier.height(spacing.xs))
-        TextBone(0.6f, Alignment.Center)
-        TextBone(0.8f, Alignment.Center)
-        Spacer(Modifier.height(spacing.sm))
-        Box(Modifier.fillMaxWidth().height(spacing.xs).background(colors.surfaceVariant, MonoThemeTokens.shapes.circle))
-    }
-}
-
 /** A row as [ContentRow] lays it out: its title's place, then [count] cards. */
 @Composable
 fun RowSkeleton(count: Int, modifier: Modifier = Modifier, card: @Composable () -> Unit) {

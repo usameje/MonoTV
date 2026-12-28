@@ -21,6 +21,8 @@ import tv.own.owntv.core.backup.UserDataWriter
 import tv.own.owntv.core.companion.CompanionServerState
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
+import tv.own.owntv.core.customize.TitleRules
+import tv.own.owntv.core.customize.titleRules
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.ContentOrderDao
@@ -61,6 +63,8 @@ data class FavouriteLists(
     val movies: List<MovieEntity> = emptyList(),
     val series: List<SeriesEntity> = emptyList(),
     val now: Long = 0L,
+    /** False until the lists were read once: nothing to show yet, which is not an empty list. */
+    val loaded: Boolean = false,
 )
 
 /**
@@ -78,12 +82,17 @@ data class HistoryEntry(
     val watchedAt: Long,
     val positionMs: Long,
     val durationMs: Long,
+    /** The film or show itself, under the user's own name for it. */
+    val movie: MovieEntity? = null,
+    val series: SeriesEntity? = null,
 )
 
 data class HistoryLists(
     val live: List<HistoryEntry> = emptyList(),
     val movies: List<HistoryEntry> = emptyList(),
     val series: List<HistoryEntry> = emptyList(),
+    /** False until the lists were read once. */
+    val loaded: Boolean = false,
 )
 
 /** A favourite being moved in More › Favourites: the type's whole list and where the moving one is. */
@@ -155,17 +164,32 @@ class MoreCountsViewModel(
         sealed + AdultCategoryClassifier.hiddenCategoryIds(categories, emptySet(), isKidsProfile = kids)
     }.distinctUntilChanged()
 
+    /** The user's own names and hidden titles, with the categories [closed] keeps off. */
+    private val rules: Flow<TitleLists> = ctx.flatMapLatest { c ->
+        if (c.profileId < 0) flowOf(TitleLists())
+        else combine(closed, customize.observe(c.profileId, MediaType.MOVIE), customize.observe(c.profileId, MediaType.SERIES)) { shut, films, shows ->
+            TitleLists(shut[MediaType.LIVE].orEmpty(), films.titleRules(shut[MediaType.MOVIE].orEmpty()), shows.titleRules(shut[MediaType.SERIES].orEmpty()))
+        }
+    }.distinctUntilChanged()
+
     /** Rebuilt whenever the favourite counts change, so starring or removing shows at once, and when a playlist's guide is switched. */
-    val favouriteLists: StateFlow<FavouriteLists> = combine(ctx, favorites, reload, closed, guide.hiddenGuides) { c, _, _, v, _ -> c to v }
-        .flatMapLatest { (c, v) -> flow { emit(loadFavourites(c, Sealed(v))) } }
+    val favouriteLists: StateFlow<FavouriteLists> = combine(ctx, favorites, reload, rules, guide.hiddenGuides) { c, _, _, v, _ -> c to v }
+        .flatMapLatest { (c, v) -> flow { emit(loadFavourites(c, v)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavouriteLists())
 
-    val historyLists: StateFlow<HistoryLists> = combine(ctx, history, closed) { c, _, v -> c to v }
-        .flatMapLatest { (c, v) -> flow { emit(loadHistory(c, Sealed(v))) } }
+    val historyLists: StateFlow<HistoryLists> = combine(ctx, history, rules) { c, _, v -> c to v }
+        .flatMapLatest { (c, v) -> flow { emit(loadHistory(c, v)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryLists())
 
-    private class Sealed(private val closed: Map<MediaType, Set<Long>>) {
-        fun holds(type: MediaType, categoryId: Long?) = categoryId != null && closed[type]?.contains(categoryId) == true
+    /** What the lists leave out and rename; null rules leave every title as it is. */
+    private data class TitleLists(
+        val closedLive: Set<Long> = emptySet(),
+        val films: TitleRules? = null,
+        val shows: TitleRules? = null,
+    ) {
+        fun live(categoryId: Long?) = categoryId == null || categoryId !in closedLive
+        fun movies(all: List<MovieEntity>) = films?.let { r -> all.filter { r.shows(it) }.map { r.named(it) } } ?: all
+        fun series(all: List<SeriesEntity>) = shows?.let { r -> all.filter { r.shows(it) }.map { r.named(it) } } ?: all
     }
 
     private val _move = MutableStateFlow<FavouriteMove?>(null)
@@ -173,11 +197,11 @@ class MoreCountsViewModel(
 
     private fun ids(c: ActiveProfileSources, type: MediaType) = c.sourceIdsFor(type).ifEmpty { listOf(-1L) }
 
-    private suspend fun loadFavourites(c: ActiveProfileSources, sealed: Sealed): FavouriteLists {
+    private suspend fun loadFavourites(c: ActiveProfileSources, rules: TitleLists): FavouriteLists {
         if (c.profileId < 0) return FavouriteLists()
         val key = ContentOrderEntity.FAV_CONTEXT
         val live = channelDao.snapshotFavoritesManual(c.profileId, key, ids(c, MediaType.LIVE), LIST_LIMIT)
-            .filterNot { sealed.holds(MediaType.LIVE, it.categoryId) }
+            .filter { rules.live(it.categoryId) }
         val now = System.currentTimeMillis()
         val onNow = if (live.isEmpty()) emptyMap() else guide.onNow(
             channels = live,
@@ -190,43 +214,40 @@ class MoreCountsViewModel(
         return FavouriteLists(
             live = live,
             onNow = onNow,
-            movies = movieDao.snapshotFavoritesManual(c.profileId, key, ids(c, MediaType.MOVIE), LIST_LIMIT)
-                .filterNot { sealed.holds(MediaType.MOVIE, it.categoryId) },
-            series = seriesDao.snapshotFavoritesManual(c.profileId, key, ids(c, MediaType.SERIES), LIST_LIMIT)
-                .filterNot { sealed.holds(MediaType.SERIES, it.categoryId) },
+            movies = rules.movies(movieDao.snapshotFavoritesManual(c.profileId, key, ids(c, MediaType.MOVIE), LIST_LIMIT)),
+            series = rules.series(seriesDao.snapshotFavoritesManual(c.profileId, key, ids(c, MediaType.SERIES), LIST_LIMIT)),
             now = now,
+            loaded = true,
         )
     }
 
-    private suspend fun loadHistory(c: ActiveProfileSources, sealed: Sealed): HistoryLists {
+    private suspend fun loadHistory(c: ActiveProfileSources, rules: TitleLists): HistoryLists {
         val pid = c.profileId
         if (pid < 0) return HistoryLists()
         fun watched(type: MediaType) = suspend { historyDao.getForProfileType(pid, type).associate { it.itemId to it.watchedAt } }
         val live = channelDao.recentlyWatchedWithTimestampFiltered(pid, ids(c, MediaType.LIVE), LIST_LIMIT).first()
-            .filterNot { sealed.holds(MediaType.LIVE, it.channel.categoryId) }.map {
+            .filter { rules.live(it.channel.categoryId) }.map {
             HistoryEntry(MediaType.LIVE, it.channel.id, it.channel.name, null, it.channel, null, null, it.watchedAt, 0L, 0L)
         }
         val movieAt = watched(MediaType.MOVIE)()
         val movieProgress = progressDao.getForProfileType(pid, MediaType.MOVIE).associateBy { it.itemId }
-        val movies = movieDao.recentlyWatchedSnapshot(pid, ids(c, MediaType.MOVIE), LIST_LIMIT)
-            .filterNot { sealed.holds(MediaType.MOVIE, it.categoryId) }.map { m ->
+        val movies = rules.movies(movieDao.recentlyWatchedSnapshot(pid, ids(c, MediaType.MOVIE), LIST_LIMIT)).map { m ->
             val p = movieProgress[m.id]
             HistoryEntry(
                 MediaType.MOVIE, m.id, m.name, m.backdropUrl ?: m.posterUrl, null, m.year ?: m.parsedYear, null,
-                movieAt[m.id] ?: 0L, p?.positionMs ?: 0L, p?.durationMs ?: 0L,
+                movieAt[m.id] ?: 0L, p?.positionMs ?: 0L, p?.durationMs ?: 0L, movie = m,
             )
         }
         val seriesAt = watched(MediaType.SERIES)()
-        val series = seriesDao.recentlyWatchedSnapshot(pid, ids(c, MediaType.SERIES), LIST_LIMIT)
-            .filterNot { sealed.holds(MediaType.SERIES, it.categoryId) }.map { s ->
+        val series = rules.series(seriesDao.recentlyWatchedSnapshot(pid, ids(c, MediaType.SERIES), LIST_LIMIT)).map { s ->
             val episode = progressDao.lastWatchedEpisodeId(pid, s.id)?.let { seriesDao.getEpisodeById(it) }
             val p = episode?.let { progressDao.get(pid, MediaType.EPISODE, it.id) }
             HistoryEntry(
                 MediaType.SERIES, s.id, s.name, s.backdropUrl ?: s.posterUrl, null, s.year ?: s.parsedYear, episode,
-                seriesAt[s.id] ?: 0L, p?.positionMs ?: 0L, p?.durationMs ?: 0L,
+                seriesAt[s.id] ?: 0L, p?.positionMs ?: 0L, p?.durationMs ?: 0L, series = s,
             )
         }
-        return HistoryLists(live, movies, series)
+        return HistoryLists(live, movies, series, loaded = true)
     }
 
     fun removeFavourite(type: MediaType, id: Long) {

@@ -1,8 +1,6 @@
 package tv.own.owntv.ui.components.mono
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -15,15 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.components.HeroFacts
-import tv.own.owntv.ui.shared.components.MonoTechBadge
 import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * The focused title's heading: logo or title in its fixed slot, then [HeroFacts] (rating badge; genres,
- * runtime, year). In [cardFocus] (the hub's and the grid's hero over a focused card, the Details rows'
- * header) the age box and the [HeroContent.badges] end that same line, so the overview under it always has
- * the same room; a hero with buttons draws the badges on their own line and the age box elsewhere.
+ * The focused title's heading: logo or title in its fixed slot, then [HeroFacts]: the rating and the
+ * [HeroContent.badges] side by side on one line, under it the text (year, runtime, genres). In [cardFocus]
+ * (the hub's and the grid's hero over a focused card, the Details rows' header) the age box ends the
+ * badges; a hero with buttons draws it elsewhere.
  */
 @Composable
 internal fun HeroTitleAndFacts(content: HeroContent, titleSlot: Dp, logoMaxWidth: Dp, cardFocus: Boolean) {
@@ -39,18 +36,12 @@ internal fun HeroTitleAndFacts(content: HeroContent, titleSlot: Dp, logoMaxWidth
     HeroFacts(
         rating = positiveRatingOrNull(content.rating),
         ratingSource = content.ratingSource,
-        facts = content.details + listOfNotNull(content.year),
+        facts = content.details,
         ageRating = content.ageRating?.takeIf { it.isNotBlank() && cardFocus },
         shrinkIndex = content.genresIndex,
-        badges = if (cardFocus) content.badges else emptyList(),
+        badges = content.badges,
         holdRatingRoom = cardFocus && content.holdRoom,
     )
-    if (!cardFocus && content.badges.isNotEmpty()) {
-        Spacer(Modifier.height(MonoThemeTokens.spacing.sm))
-        Row(horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            content.badges.forEach { MonoTechBadge(it) }
-        }
-    }
 }
 
 /**
