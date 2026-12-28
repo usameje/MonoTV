@@ -33,10 +33,11 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.core.live.ChannelNames
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.features.live.channelNamesInside
 import tv.own.owntv.features.shell.host.PlayerListMove
 import tv.own.owntv.features.shell.host.PlayerListPane
 import tv.own.owntv.features.shell.host.builtInListTitles
@@ -137,12 +138,13 @@ private fun ChannelPane(
         delay(REST_MS)
         focused?.let(onRestOnChannel)
     }
+    val names = channelNamesInside(list.title)
     MonoSideList(
         title = list.title,
         subtitle = channelCount(channels.size),
         keys = remember { channels.map { it.id } },
         entryIndex = entry,
-        row = { index -> channelRow(channels[index], list, nowMs) },
+        row = { index -> channelRow(channels[index], names, list, nowMs) },
         onClick = { onWatch(channels[it]) },
         modifier = modifier,
         paging = paging,
@@ -156,12 +158,12 @@ private fun ChannelPane(
 }
 
 @Composable
-private fun channelRow(channel: ChannelEntity, list: PlayerListChannels, nowMs: Long): SideListRow {
+private fun channelRow(channel: ChannelEntity, names: ChannelNames, list: PlayerListChannels, nowMs: Long): SideListRow {
     val programme = list.programmes[channel.id]
     val airing = programme?.takeIf { it.stopMs > it.startMs && nowMs in it.startMs until it.stopMs }
     val left = airing?.let { programmeMinutesRemaining(it.stopMs, nowMs).toInt() }?.takeIf { it in 1..600 }
     return SideListRow(
-        name = CategoryLabel(LocalChannelNames.current.of(channel).name),
+        name = names.of(channel).let { CategoryLabel(it.name, it.label) },
         channel = true,
         logoUrl = channel.displayLogoUrl,
         line = programme?.title?.let(::cleanEpgProgrammeTitle),

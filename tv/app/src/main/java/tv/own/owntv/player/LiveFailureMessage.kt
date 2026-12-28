@@ -106,7 +106,7 @@ internal fun LiveFailureMessage(
         FailedLogo(channel.logoUrl)
         channel.name?.let {
             Spacer(Modifier.height(spacing.ml))
-            MonoQuietChannelName(it.name, measuredQuality(it.qualityKey))
+            MonoQuietChannelName(it.name, measuredQuality(it.qualityKey), label = it.label)
         }
         FailureText(
             stringResource(LiveFailurePolicy.headline(failure.note)),

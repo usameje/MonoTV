@@ -55,6 +55,8 @@ import tv.own.owntv.core.live.LiveHomeRow
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.serialize
 import tv.own.owntv.features.live.LiveRailItem
+import tv.own.owntv.features.live.LocalChannelNames
+import tv.own.owntv.features.live.channelNamesInside
 import tv.own.owntv.features.vod.mono.canBeManaged
 import tv.own.owntv.features.vod.mono.categoryHint
 import tv.own.owntv.ui.components.chNavPaging
@@ -167,10 +169,11 @@ private fun HomeRow(state: LivePageState, row: LiveHomeRow, item: LiveRailItem?,
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val start = with(LocalDensity.current) { edge.toPx() }
     val equal = remember(row.equal) { mutableStateOf(row.equal) }
+    val title = if (row.key == LiveKey.Favorites) CategoryLabel(stringResource(R.string.home_row_favorite_channels))
+    else item?.let { monoCategoryLabel(it) } ?: CategoryLabel("")
     Column(Modifier.fillMaxWidth().height(measures.row)) {
         MonoCategoryName(
-            if (row.key == LiveKey.Favorites) CategoryLabel(stringResource(R.string.home_row_favorite_channels))
-            else item?.let { monoCategoryLabel(it) } ?: CategoryLabel(""),
+            title,
             MonoThemeTokens.typography.heading,
             MonoThemeTokens.colors.onBackground,
             Modifier.height(measures.title).padding(horizontal = edge).semantics { heading() },
@@ -178,6 +181,7 @@ private fun HomeRow(state: LivePageState, row: LiveHomeRow, item: LiveRailItem?,
         CompositionLocalProvider(
             LocalBringIntoViewSpec provides remember(start, rtl) { StartAlignedBringIntoViewSpec(start, rtl) },
             LocalEqualNames provides equal,
+            LocalChannelNames provides channelNamesInside(title),
         ) {
             LazyRow(
                 state = cards.state,

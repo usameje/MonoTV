@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Channel logos on TV** come from the public iptv-org list first, when the name and country match. The country comes from the channel's or its category's name, and small differences in writing do not matter. The provider's logo is next, then the picons collection, then the channel's name. A missing or broken picture gives way to the next source by itself. A "+1" channel has the logo of its channel, and a coloured badge that is readable by itself gets no white box. A general picture the provider gave many channels comes after a channel's own picons logo, and a small logo in a large empty picture fills its place.
+- **Provider labels on TV are badges:** a word like "VIP:" that a provider puts in front of many channel names is a small badge beside the clean name. Inside a category whose title already says it, the badge is left out. A colon that belongs to a real name stays.
+
 ### Changed
 - **New Library on TV:** My List, History, Downloads, Recordings and Files are pages of one design, chosen from a menu at the side. Films and series are posters without text; the title, facts and description of the one you are on stand above the rows, over its picture. History also holds the channels you watched, Downloads shows progress on the poster and pauses or resumes with OK, and holding OK opens every other action.
 - **One order for a title's facts on TV:** Films and series show the year, the length or seasons and the genres in this order on every page. The badges stand side by side: rating and quality on their own line above the facts, rating and age at the start of the line in Library and Search. They all have one height, and For you shows the quality as well. Genres are one list with commas, and a dot stands only between two different facts.

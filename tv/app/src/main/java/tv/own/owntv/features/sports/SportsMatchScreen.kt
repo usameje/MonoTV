@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.ChannelQuality
 import tv.own.owntv.features.live.measuredQuality
 import tv.own.owntv.features.shell.belowShellTop
@@ -620,7 +621,7 @@ internal fun qualityLabel(q: tv.own.owntv.core.sports.MinQuality): String = stri
 internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier = Modifier) {
     StageRow(onClick = onClick, onLongClick = onHold, height = 90.mpx, modifier = modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
         ChannelLogoTile(
-            logoUrl = o.channel.logoUrl,
+            logoUrl = o.channel.displayLogoUrl,
             modifier = Modifier.size(69.mpx, 42.mpx).background(stageStillBack, RoundedCornerShape(10.mpx)),
             fill = Color.Transparent,
         ) {}

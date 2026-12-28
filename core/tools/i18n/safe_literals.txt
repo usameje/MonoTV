@@ -1161,6 +1161,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	JOIN sources ON sources.id = categories.sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	ORDER BY sources.createdAt ASC, categories.sortOrder ASC, categories.name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE id = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE mediaType = :type
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE sourceId = :sourceId AND mediaType = :type AND remoteId IN (:remoteIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT COUNT(*) FROM categories WHERE sourceId IN (:sourceIds) AND mediaType = :type
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT categories.* FROM categories
@@ -1569,6 +1570,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/HistoryDao.kt	h.watchedAt AS at, 0 AS positionMs, 0 AS durationMs
 1	protocol	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	$sourceId:${remoteId ?: name}
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	(:key = '' OR c.nameKey LIKE '%' || :key || '%')
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	(SELECT logoUrl FROM channels WHERE logoUrl != '' GROUP BY logoUrl HAVING COUNT(*) >= :many)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	CASE WHEN :alpha THEN 0 ELSE c.sortOrder END, c.name
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	INNER JOIN custom_category_members m ON m.itemId = c.id AND m.profileId = :profileId AND m.mediaType = 'LIVE' AND m.contextKey = :contextKey
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	INNER JOIN watch_history h ON h.itemId = m.itemId AND h.mediaType = 'LIVE' AND h.profileId = m.profileId
@@ -1584,6 +1586,8 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.sourceId = :sourceId AND (c.remoteId IN (:parts) OR (c.remoteId IS NULL AND c.name IN (:parts)))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT $ROW FROM channels c WHERE c.sourceId IN (:sourceIds) AND (NOT :catchupOnly OR c.catchup = 1) AND $FOUND
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT * FROM channels WHERE id IN (:ids)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT DISTINCT COALESCE(providerName, name) FROM channels
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT DISTINCT logoUrl AS logo, COALESCE(providerName, name) AS name FROM channels WHERE logoUrl IN
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	SELECT m.contextKey AS contextKey, m.itemId AS itemId FROM custom_category_members m
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	UNION ALL SELECT id, ROW_NUMBER() OVER (ORDER BY CASE WHEN :alpha THEN nk END, mp, so, nm) - 1 AS slot, 1 AS grp, 0 AS tie FROM base WHERE pos IS NULL)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/LiveRowDao.kt	WHERE c.categoryId = :categoryId),
@@ -2910,8 +2914,13 @@
 2	preference-key	core/src/main/java/tv/own/owntv/core/live/LiveKey.kt	FOLDER:
 1	preference-key	core/src/main/java/tv/own/owntv/core/live/LiveKey.kt	FOLDER:$id
 2	preference-key	core/src/main/java/tv/own/owntv/core/live/LiveKey.kt	HIST
+1	empty	core/src/main/java/tv/own/owntv/core/live/LiveLabels.kt	\0
+1	regex	core/src/main/java/tv/own/owntv/core/live/LiveLabels.kt	:|])
+1	regex	core/src/main/java/tv/own/owntv/core/live/LiveLabels.kt	@|\\svs?\\.?\\s|\\bPPV\\b
+1	regex	core/src/main/java/tv/own/owntv/core/live/LiveLabels.kt	\\p{L}[\\p{L}\\p{N} +&.-]{0,14}?
+1	regex	core/src/main/java/tv/own/owntv/core/live/LiveLabels.kt	^(?:($WORD)\\s*[:|]|\\[\\s*($WORD)\\s*]|\\(\\s*($WORD)\\s*\\))\\s*(?=\\S)
 3	empty	core/src/main/java/tv/own/owntv/core/live/LiveListAsk.kt	\0
-10	empty	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\0
+11	empty	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	$1
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	$LOOSE|4K|HD|HDR(?:10)?|[56]0\\s?FPS
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	${RaisedLetters.OPEN}([^${RaisedLetters.CLOSE}]*)${RaisedLetters.CLOSE}
@@ -2946,6 +2955,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	[$ROUND][$MARKS]*
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\(\\s*\\)|\\[\\s*]
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\s+
+1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\s+[\\u24B6-\\u24E9]\\s*$
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\x{1F3C0}\\x{1F3D0}\\x{1F3BE}\\x{1F3B1}\\x{1F3C8}\\x{1F3C9}\\x{1F94E}\\x{1F30D}-\\x{1F310}\\x{1F315}\\x{1F518}\\x{1F534}\\x{1F535}\\x{1F7E0}-\\x{1F7E4}
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{2500}-\\x{27BF}\\x{27F0}-\\x{27FF}\\x{2900}-\\x{297F}
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveNames.kt	\\x{26BD}\\x{26BE}\\x{26AA}\\x{26AB}\\x{25CB}\\x{25CF}\\x{25C9}\\x{25CE}\\x{25EF}\\x{2B55}\\x{23FA}
@@ -2993,6 +3003,75 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	WatchSession
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch close sourceId=$sourceId watching=${_watching.value}
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch open sourceId=$sourceId watching=${_watching.value}
+1	technical	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	#
+1	log	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	ChannelLogos
+1	log	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	Live categories not read
+1	log	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	Logo index not read
+1	log	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	Shared logos not read
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ae bh dj dz eg iq jo km kw lb ly ma mr om ps qa sa sd so sy tn ye ar
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ar
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ara
+2	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	de
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	deu
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	es
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	esp
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	fr
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	fra
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	gb
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ger
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	it
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ita
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	nl
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	nld
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	pl
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	pol
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	se
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	swe
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	tr
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	tur
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	uk
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	us
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	usa
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	$kind|$word
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	?
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	b|$fold
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	https://raw.githubusercontent.com/picons/picons/${text("sha")}/build-source/logos/
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	iptv-org:
+2	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	i|
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	not a logo index
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	n|$it|$fold
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	o|$fold
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	picons:
+2	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	p|$fold
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	sha
+2	empty	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	$plain Channel
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	$plain TV
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	&
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	+
+1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\\s*(?:\\([^)]*\\)|\\[[^\\]]*]|\\*[^*]*\\*|(?<=\\s)LQ)\\s*$
+1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\\s*\\d{0,2}\\s*[\\[(](?:[^\\])]*\\s)?(?:events?|ppv)(?:\\s[^\\])]*)?[])]$
+1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\\s+(?:TV|Channel)$
+1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\\s\\+\\s?\\d{1,2}\\s?h?$
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	and
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	eight
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	five
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	four
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	nine
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	one
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	plus
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	seven
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	six
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	ten
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	three
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	two
+3	empty	core/src/main/java/tv/own/owntv/core/logos/LogoPlaces.kt	\0
+1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoPlaces.kt	[^\\p{L}\\p{M}\\p{N}\\u0640]+
+1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoPlaces.kt	^([A-Z]{2})(?:\\s?-\\s?|\\s)(?=\\S)
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoPlaces.kt	a
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoPlaces.kt	c
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoPlaces.kt	l
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	add_to_multiview
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	catchup
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	check_theintrodb

@@ -87,8 +87,9 @@ internal class LiveResults(val query: String, private val dao: LiveRowDao, paren
         val lists = rail.map { items -> matchingCategories(items, query) to lockedOf(items) }.distinctUntilChanged()
         combine(channels, lists, ::Pair).flowOn(Dispatchers.Default).collect { (found, categories) ->
             locked = categories.second
-            answer = LiveAnswer(categories.first, found.second)
+            // Before the answer: who sees the answer can zap through what is held.
             held.value = Held(found.second.ids, found.first)
+            answer = LiveAnswer(categories.first, found.second)
         }
     }
 

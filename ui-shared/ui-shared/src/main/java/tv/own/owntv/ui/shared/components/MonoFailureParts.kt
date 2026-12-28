@@ -97,7 +97,7 @@ private fun Modifier.keepSize(): Modifier {
 
 /** A channel's [name] in quiet text and its [quality] right after it, both on one centre line in every script. */
 @Composable
-fun MonoQuietChannelName(name: String, quality: String?, modifier: Modifier = Modifier) = Row(
+fun MonoQuietChannelName(name: String, quality: String?, modifier: Modifier = Modifier, label: String? = null) = Row(
     modifier,
     horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
     verticalAlignment = Alignment.CenterVertically,
@@ -112,5 +112,6 @@ fun MonoQuietChannelName(name: String, quality: String?, modifier: Modifier = Mo
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
+    label?.let { MonoTechBadge(it, ink = muted) }
     quality?.let { MonoTechBadge(it, ink = muted) }
 }

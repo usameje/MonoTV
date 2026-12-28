@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import tv.own.owntv.core.live.ChannelDisplayName
 import tv.own.owntv.core.live.LiveNames
 import tv.own.owntv.core.metadata.TitleNormalizer
 
@@ -31,6 +32,10 @@ internal fun cleanLiveChannelTitle(raw: String?): String {
     cleaned = stripTrailingRawTag(cleaned)
     return cleaned.ifBlank { trimmed }
 }
+
+/** What the live player calls a channel it only knows by the provider's [raw] name: the clean title, and its label apart. */
+internal fun liveChannelTitle(raw: String?): ChannelDisplayName =
+    ChannelDisplayName.of(raw.orEmpty()).let { it.copy(name = cleanLiveChannelTitle(it.name)) }
 
 /**
  * Cleans EPG programme titles by stripping IPTV provider prefixes (`F:`, `UK:`, `AR:`, `RAW:`) and

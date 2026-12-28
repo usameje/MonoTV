@@ -1,0 +1,4 @@
+# Channel logos the app must never show, one per line. Takes effect with the next build of the app;
+# channel_logos.bin does not have to be built again.
+#   iptv-org:<channel id>   as on https://iptv-org.github.io, for example iptv-org:Example.us
+#   picons:<logo name>      the file name in picons before the first dot, for example picons:example

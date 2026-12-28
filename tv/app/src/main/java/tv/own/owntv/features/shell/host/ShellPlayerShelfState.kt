@@ -14,6 +14,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
+import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.epg.EpgViewModel
@@ -122,10 +123,12 @@ internal fun rememberHudLiveChannels(
             val rawTitle = entry?.title ?: nowPlaying[ch.id]
             val progTitle = rawTitle?.let(::cleanEpgProgrammeTitle)?.takeIf { it.isNotBlank() }
             val progFrac = activeLiveProgrammeProgress(entry, nowMs)
+            val shown = names.of(ch)
             HudLiveChannelItem(
                 id = ch.id,
-                name = names.of(ch).name,
-                logoUrl = ch.logoUrl,
+                name = shown.name,
+                label = shown.label,
+                logoUrl = ch.displayLogoUrl,
                 programmeTitle = progTitle,
                 progressFraction = progFrac,
                 playing = ch.id == playingId,
@@ -184,7 +187,7 @@ internal fun rememberHudLiveEpgShelfData(
     return remember(playingChannel, names, nowNext, scheduleItems, loading, liveChannelsById, rawById) {
         HudLiveEpgShelfData(
             channelName = names.of(playingChannel).name,
-            channelLogoUrl = playingChannel.logoUrl,
+            channelLogoUrl = playingChannel.displayLogoUrl,
             nowNext = nowNext,
             channelId = playingChannel.id,
             schedule = scheduleItems,

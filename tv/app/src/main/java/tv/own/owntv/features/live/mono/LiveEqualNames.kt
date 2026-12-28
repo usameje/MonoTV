@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LastBaseline
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.database.dao.LiveRowDao
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.live.ChannelDisplayName
 import tv.own.owntv.core.live.EqualName
 import tv.own.owntv.core.live.EqualNames
 import tv.own.owntv.core.live.LiveListAsk
@@ -73,25 +75,28 @@ private fun equalWord(channel: ChannelEntity): String? {
 }
 
 /**
- * A channel's [name]; where the list has an equal one, the provider's quality word goes with it, small and muted:
- * right behind it after a dot, or with [wordBelow] on a line of its own under it, so a long name keeps its middle.
+ * A channel's name with the provider's label as a badge right after it. Where the list has an equal name, the provider's
+ * quality word goes with it, small and muted: behind it after a dot, or with [wordBelow] on a line of its own under it,
+ * so a long name keeps its middle.
  */
 @Composable
 internal fun LiveChannelNameText(
-    channel: ChannelEntity, name: String, style: TextStyle, maxLines: Int, modifier: Modifier = Modifier,
+    channel: ChannelEntity, shown: ChannelDisplayName, style: TextStyle, maxLines: Int, modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Unspecified, wordBelow: Boolean = false,
 ) {
     val word = equalWord(channel)
-    val text = name.westernDigits()
+    val text = shown.name.westernDigits()
+    val label = shown.label
     val color = MonoThemeTokens.colors.onBackground
-    if (word == null) return MonoText(text, modifier, style, color, maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
+    if (word == null && label == null) return MonoText(text, modifier, style, color, maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
     val small = MonoThemeTokens.typography.meta.copy(fontSize = WORD_SIZE)
     val muted = MonoThemeTokens.colors.onSurfaceMuted
     val centred = textAlign == TextAlign.Center
-    if (wordBelow) return Column(modifier) {
-        MonoText(text, Modifier.fillMaxWidth(), style, color, maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
+    if (word != null && wordBelow) return Column(modifier) {
+        NameAndLabel(text, label, style, color, maxLines, textAlign, Modifier.fillMaxWidth())
         MonoText(word, Modifier.fillMaxWidth(), small.copy(lineHeight = LIVE_WORD_LINE), muted, maxLines = 1, textAlign = textAlign)
     }
+    if (word == null) return NameAndLabel(text, label, style, color, maxLines, textAlign, modifier)
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs, if (centred) Alignment.CenterHorizontally else Alignment.Start),
@@ -104,7 +109,19 @@ internal fun LiveChannelNameText(
         val wordStyle = if (centred) small.copy(lineHeight = LIVE_WORD_LINE) else small
         MonoText("·", Modifier.alignBy { it[LastBaseline] }, wordStyle, muted, maxLines = 1)
         MonoText(word, Modifier.alignBy { it[LastBaseline] }, wordStyle, muted, maxLines = 1)
+        label?.let { MonoLabelBadge(it, Modifier.align(Alignment.CenterVertically), compact = true) }
     }
+}
+
+/** Where room is short the name is cut, not the badge. */
+@Composable
+private fun NameAndLabel(text: String, label: String?, style: TextStyle, color: Color, maxLines: Int, textAlign: TextAlign, modifier: Modifier) = Row(
+    modifier,
+    horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs, if (textAlign == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    MonoText(text, Modifier.weight(1f, fill = false), style, color, maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign)
+    label?.let { MonoLabelBadge(it, compact = true) }
 }
 
 private val WORD_SIZE = 11.sp
