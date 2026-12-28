@@ -552,7 +552,6 @@
     <string name="settings_sync_now">ഇപ്പോൾ സമന്വയിപ്പിക്കുക</string>
     <string name="settings_syncing_guide">ടിവി ഗൈഡ് സമന്വയിപ്പിക്കുന്നു…</string>
     <string name="settings_connecting">കണക്റ്റ് ചെയ്യുന്നു…</string>
-    <string name="settings_run_background">പശ്ചാത്തലത്തിൽ പ്രവർത്തിപ്പിക്കുക</string>
     <string name="settings_guide_synced">ടിവി ഗൈഡ് സമന്വയിപ്പിച്ചു</string>
     <string name="settings_guide_sync_failed">ടിവി ഗൈഡ് സമന്വയിപ്പിക്കൽ പരാജയപ്പെട്ടു</string>
     <string name="settings_restore_remote_title">മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് പുനഃസ്ഥാപിക്കുക</string>
@@ -678,9 +677,6 @@
     <string name="settings_sources_title">ഉറവിടങ്ങൾ</string>
     <string name="settings_sources_empty">ഇതുവരെ ഉറവിടങ്ങളൊന്നുമില്ല. ഒരു M3U അല്ലെങ്കിൽ Xtream ഉറവിടം ചേർക്കുക.</string>
     <string name="settings_sources_add">ഉറവിടം ചേർക്കുക</string>
-    <string name="settings_sources_import_failed">ഇമ്പോർട്ട് പരാജയപ്പെട്ടു</string>
-    <string name="settings_sources_importing">കാറ്റലോഗ് ഇമ്പോർട്ട് ചെയ്യുന്നു…</string>
-    <string name="settings_sources_preparing">കാറ്റലോഗ് തയ്യാറാക്കുന്നു</string>
     <string name="settings_sources_deleting">ഇല്ലാതാക്കുന്നു…</string>
     <string name="settings_sources_resync">വീണ്ടും സമന്വയിപ്പിക്കുക</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” ഇല്ലാതാക്കണോ?</string>
@@ -727,8 +723,6 @@
     <string name="settings_sources_edit">തിരുത്തുക</string>
     <string name="settings_sources_delete">ഇല്ലാതാക്കുക</string>
     <string name="settings_sources_cancel">റദ്ദാക്കുക</string>
-    <string name="settings_sources_try_again">വീണ്ടും ശ്രമിക്കുക</string>
-    <string name="settings_sources_import_title">ഇമ്പോർട്ട് പൂർത്തിയായി</string>
     <string name="settings_sources_resync_title_full">“<xliff:g id="name">%1$s</xliff:g>” വീണ്ടും സമന്വയിപ്പിക്കുക</string>
     <string name="settings_sources_resync_now_full">ഇപ്പോൾ വീണ്ടും സമന്വയിപ്പിക്കുക</string>
     <string name="settings_sources_resync_remove_full">വീണ്ടും സമന്വയിപ്പിച്ച് ലഭ്യമല്ലാത്ത ശീർഷകങ്ങൾ നീക്കംചെയ്യുക</string>

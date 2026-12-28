@@ -127,7 +127,6 @@
     <string name="update_not_enough_space">Nicht genügend freier Speicher für das Update. Gib etwa <xliff:g id="size">%1$s</xliff:g> frei und versuche es erneut.</string>
     <string name="update_damaged_download">Das Update wurde nicht vollständig heruntergeladen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="update_install_rejected">Das Installationsprogramm des Systems hat das Update abgelehnt: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g> ist bereit (du verwendest v<xliff:g id="current">%2$s</xliff:g>).</string>
     <string name="recovery_title">MonoTV konnte seine Datenbank nicht öffnen</string>
     <string name="recovery_data_safe_full">Ihre Profile, Wiedergabelisten, Favoriten und Ihr Wiedergabeverlauf wurden NICHT gelöscht — das Upgrade der Datenbank ist fehlgeschlagen, und die Daten befinden sich weiterhin auf diesem Gerät.\n\nBitte melden Sie dies, damit der Fehler behoben werden kann, und fügen Sie die nachstehende Meldung bei.</string>
     <string name="recovery_retry">Erneut versuchen</string>
@@ -549,5 +548,4 @@
     <string name="sports_broadcasts_espn">Laut ESPN (nur USA)</string>
     <string name="sports_broadcasts_find_first">Mit „Sender suchen“ siehst du die Sender in deinem Programm, die dieses Spiel zeigen.</string>
     <string name="sports_broadcasts_none">Keine angegeben</string>
-    <string name="sports_move_instructions">▲/▼ zum Auswählen · OK zum Aufnehmen oder Ablegen · Zum Schluss Speichern</string>
 </resources>

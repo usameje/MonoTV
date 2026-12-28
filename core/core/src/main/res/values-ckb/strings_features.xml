@@ -174,7 +174,6 @@
     <string name="update_not_enough_space">بۆ نوێکردنەوە بۆشایی پێویست نییە. نزیکەی <xliff:g id="size">%1$s</xliff:g> بەتاڵ بکەرەوە و دووبارە هەوڵ بدەرەوە.</string>
     <string name="update_damaged_download">نوێکردنەوەکە نە\'کرا بە تەواوی دابگیرێت. پەیوەندییەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.</string>
     <string name="update_install_rejected">دامەزرێنەری سیستەم نوێکردنەوەکەی ڕەت کردەوە: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g> ئامادەیە (وەشانی ئێستات v<xliff:g id="current">%2$s</xliff:g>ـە).</string>
     <string name="recovery_title">MonoTV نەیتوانی بنکەدراوەکەی بکاتەوە</string>
     <string name="recovery_data_safe_full">پرۆفایلەکانت, لیستەکانی لێدانت, دڵخوازەکان و مێژوو نەسڕاونەتەوە — ئەمە شکستی بەرزکردنەوەی وەشانی بنکەدراوەیە, و داتاکان هێشتا لەسەر ئەم ئامێرەن.\n\nتکایە ڕاپۆرتی ئەمە بنێرە تا چاک بکرێت, و پەیامی خوارەوەش لەگەڵیدا بنێرە.</string>
     <string name="recovery_retry">دووبارە هەوڵ بدەرەوە</string>
@@ -548,6 +547,5 @@
     <string name="sports_broadcasts_espn">لە ESPN (تەنها ویلایەتە یەکگرتووەکان)</string>
     <string name="sports_broadcasts_find_first">دۆزینەوەی کەناڵەکان بەکاربهێنە بۆ لیستکردنی ئەو کەناڵانەی ڕێبەری پەخشەکەت کە ئەم یارییە پیشان دەدەن.</string>
     <string name="sports_broadcasts_none">هیچیان لیست نەکراوە</string>
-    <string name="sports_move_instructions">▲/▼ بۆ هەڵبژاردن · OK بۆ هەڵگرتن یان دانان · پاش تەواوبوون پاشەکەوت بکە</string>
     <string name="profiles_protected_edit">ئەمە قفڵی پڕۆفایل یان قفڵی ڕێکخستنی هەیە. یەکێک لە پینەکان بنووسە بۆ گۆڕینی.</string>
 </resources>

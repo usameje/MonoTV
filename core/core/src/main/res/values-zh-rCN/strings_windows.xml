@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">正在进行的下载和录制会在后台继续。</string>
+    <string name="window_source_adding">正在添加 <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">您可以立即开始观看，其余内容会在后台完成。</string>
+    <string name="window_continue_background">在后台继续</string>
+    <string name="window_row_waiting">等待中</string>
+    <string name="window_source_ready">源已就绪</string>
+    <string name="window_start_watching">开始观看</string>
+    <string name="window_source_failed">无法添加源</string>
+    <string name="window_day">日期</string>
+    <string name="window_hour">小时</string>
+    <string name="window_minute">分钟</string>
+    <string name="window_schedule_length">即使没有电视节目指南，也会录制 <xliff:g id="value">%1$s</xliff:g>。</string>
+    <string name="window_schedule_next_day">次日结束。即使没有电视节目指南，也会录制 <xliff:g id="value">%1$s</xliff:g>。</string>
+    <string name="window_move_line">用上下方向键移动，然后按 OK 保存。</string>
+    <string name="window_move_category_line">选择分类后会立即移过去。</string>
+    <string name="window_move_category_both">在两个分类中都会显示</string>
+    <string name="window_download_folder_line">新的下载和录制会保存到这里。</string>
+    <string name="window_new_category_line">输入名称，然后把想要的内容移进去。</string>
+    <string name="window_tmdb_line">输入正确的名称以获取匹配的图片和详细信息。</string>
+    <string name="window_time_line">左右键调整当前行的值。按住可加快速度。</string>
+    <string name="window_update_ready">新更新已就绪</string>
+    <string name="window_update_versions">版本 <xliff:g id="value">%1$s</xliff:g>。您当前使用的是 <xliff:g id="value">%2$s</xliff:g>。</string>
+    <string name="window_update_closing">MonoTV 将关闭以进行安装</string>
+    <string name="window_update_takes">安装大约需要半分钟。</string>
+    <string name="window_update_step_install">在下一屏选择“安装”。</string>
+    <string name="window_update_step_wait">等待“打开”出现。</string>
+    <string name="window_update_step_open">按“打开”返回 MonoTV。</string>
+    <string name="window_update_downloading">正在下载更新</string>
+    <string name="window_update_downloading_line">您可以继续观看。准备好后我们会通知您。</string>
+    <string name="window_update_latest">您已是最新版本</string>
+    <string name="window_update_failed">更新失败</string>
+</resources>

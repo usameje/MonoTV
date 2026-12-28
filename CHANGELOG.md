@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Windows on TV have one look:** an icon, a title and a short line that explains what the window does, for leaving the app, reminders, adding and syncing a source, scheduling a recording, catch-up times, moving channels and categories, choosing folders and typing names.
+- **One set of icons** in the TV app, with the same line everywhere.
+- **Names on TV are typed with the app's own keyboard.** The keys for space, delete and clear show only an icon.
+- **App updates on TV** download in the background without interrupting what you watch. When one is ready, a window says what is new and what happens next, then Android's own install screen opens; its Open button brings you back.
+
 ## [0.3.2] - 2026-12-28
 
 ### Added

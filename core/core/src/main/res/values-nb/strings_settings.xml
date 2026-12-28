@@ -552,7 +552,6 @@
     <string name="settings_sync_now">Synkroniser nå</string>
     <string name="settings_syncing_guide">Synkroniserer programoversikten…</string>
     <string name="settings_connecting">Kobler til…</string>
-    <string name="settings_run_background">Kjør i bakgrunnen</string>
     <string name="settings_guide_synced">Programoversikten er synkronisert</string>
     <string name="settings_guide_sync_failed">Synkronisering av programoversikten mislyktes</string>
     <string name="settings_restore_remote_title">Gjenopprett fra en annen enhet</string>
@@ -678,9 +677,6 @@
     <string name="settings_sources_title">Kilder</string>
     <string name="settings_sources_empty">Ingen kilder ennå. Legg til en M3U- eller Xtream-kilde.</string>
     <string name="settings_sources_add">Legg til kilde</string>
-    <string name="settings_sources_import_failed">Importeringen mislyktes</string>
-    <string name="settings_sources_importing">Importerer katalogen…</string>
-    <string name="settings_sources_preparing">Klargjør katalogen</string>
     <string name="settings_sources_deleting">SLETTER…</string>
     <string name="settings_sources_resync">Synkroniser på nytt</string>
     <string name="settings_sources_delete_title">Slette «<xliff:g id="name">%1$s</xliff:g>»?</string>
@@ -727,8 +723,6 @@
     <string name="settings_sources_edit">Rediger</string>
     <string name="settings_sources_delete">Slett</string>
     <string name="settings_sources_cancel">Avbryt</string>
-    <string name="settings_sources_try_again">Prøv igjen</string>
-    <string name="settings_sources_import_title">Importeringen er fullført</string>
     <string name="settings_sources_resync_title_full">Synkroniser «<xliff:g id="name">%1$s</xliff:g>» på nytt</string>
     <string name="settings_sources_resync_now_full">Synkroniser på nytt nå</string>
     <string name="settings_sources_resync_remove_full">Synkroniser på nytt og fjern titler som mangler</string>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">A folyamatban lévő letöltések és felvételek a háttérben folytatódnak.</string>
+    <string name="window_source_adding"><xliff:g id="value">%1$s</xliff:g> hozzáadása</string>
+    <string name="window_source_adding_line">Most már elkezdheted a nézést; a többi a háttérben fejeződik be.</string>
+    <string name="window_continue_background">Folytatás a háttérben</string>
+    <string name="window_row_waiting">Várakozás</string>
+    <string name="window_source_ready">A forrás kész</string>
+    <string name="window_start_watching">Nézés indítása</string>
+    <string name="window_source_failed">Nem sikerült hozzáadni a forrást</string>
+    <string name="window_day">Nap</string>
+    <string name="window_hour">Óra</string>
+    <string name="window_minute">Perc</string>
+    <string name="window_schedule_length"><xliff:g id="value">%1$s</xliff:g> hosszan rögzít, TV-műsorújság nélkül is.</string>
+    <string name="window_schedule_next_day">Másnap ér véget. <xliff:g id="value">%1$s</xliff:g> hosszan rögzít, TV-műsorújság nélkül is.</string>
+    <string name="window_move_line">A fel és le nyíllal mozgasd, majd nyomd meg az OK gombot a mentéshez.</string>
+    <string name="window_move_category_line">Válassz kategóriát, és azonnal odakerül.</string>
+    <string name="window_move_category_both">Mindkét kategóriában megjelenik</string>
+    <string name="window_download_folder_line">Az új letöltések és felvételek ide kerülnek.</string>
+    <string name="window_new_category_line">Írj be egy nevet, majd mozgasd át ide, amit szeretnél.</string>
+    <string name="window_tmdb_line">Írd be a megfelelő nevet a hozzá illő kép és adatok lekéréséhez.</string>
+    <string name="window_time_line">A bal és jobb nyíl módosítja az értéket. Tartsd nyomva a gyorsabb haladáshoz.</string>
+    <string name="window_update_ready">Új frissítés készen áll</string>
+    <string name="window_update_versions">Verzió: <xliff:g id="value">%1$s</xliff:g>. Nálad: <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">A MonoTV bezáródik a telepítéshez</string>
+    <string name="window_update_takes">A telepítés körülbelül fél percet vesz igénybe.</string>
+    <string name="window_update_step_install">A következő képernyőn válaszd a „Telepítés” lehetőséget.</string>
+    <string name="window_update_step_wait">Várj, amíg meg nem jelenik a „Megnyitás”.</string>
+    <string name="window_update_step_open">Nyomd meg a „Megnyitás” gombot, hogy visszatérj a MonoTV-be.</string>
+    <string name="window_update_downloading">A frissítés letöltése</string>
+    <string name="window_update_downloading_line">Nézheted tovább. Szólunk, amikor kész.</string>
+    <string name="window_update_latest">A legújabb verziót használod</string>
+    <string name="window_update_failed">A frissítés nem sikerült</string>
+</resources>

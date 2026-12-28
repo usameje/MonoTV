@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Devam eden indirmeler ve kayıtlar arka planda sürer.</string>
+    <string name="window_source_adding"><xliff:g id="value">%1$s</xliff:g> ekleniyor</string>
+    <string name="window_source_adding_line">Hemen izlemeye başlayabilirsiniz; gerisi arka planda tamamlanır.</string>
+    <string name="window_continue_background">Arka planda devam et</string>
+    <string name="window_row_waiting">Bekleniyor</string>
+    <string name="window_source_ready">Kaynak hazır</string>
+    <string name="window_start_watching">İzlemeye başla</string>
+    <string name="window_source_failed">Kaynak eklenemedi</string>
+    <string name="window_day">Gün</string>
+    <string name="window_hour">Saat</string>
+    <string name="window_minute">Dakika</string>
+    <string name="window_schedule_length">TV rehberi olmasa bile <xliff:g id="value">%1$s</xliff:g> boyunca kayıt yapar.</string>
+    <string name="window_schedule_next_day">Ertesi gün biter. TV rehberi olmasa bile <xliff:g id="value">%1$s</xliff:g> boyunca kayıt yapar.</string>
+    <string name="window_move_line">Yukarı ve aşağı oklarla taşıyın, ardından kaydetmek için OK tuşuna basın.</string>
+    <string name="window_move_category_line">Bir kategori seçin, hemen oraya taşınır.</string>
+    <string name="window_move_category_both">Her iki kategoride de görünür</string>
+    <string name="window_download_folder_line">Yeni indirmeler ve kayıtlar buraya kaydedilir.</string>
+    <string name="window_new_category_line">Bir ad yazın, ardından istediklerinizi içine taşıyın.</string>
+    <string name="window_tmdb_line">Eşleşen görseli ve ayrıntıları getirmek için doğru adı yazın.</string>
+    <string name="window_time_line">Sol ve sağ, satırdaki değeri değiştirir. Daha hızlı gitmek için basılı tutun.</string>
+    <string name="window_update_ready">Yeni bir güncelleme hazır</string>
+    <string name="window_update_versions">Sürüm <xliff:g id="value">%1$s</xliff:g>. Sizde <xliff:g id="value">%2$s</xliff:g> var.</string>
+    <string name="window_update_closing">MonoTV kurulum için kapanacak</string>
+    <string name="window_update_takes">Kurulum yaklaşık yarım dakika sürer.</string>
+    <string name="window_update_step_install">Sonraki ekranda “Yükle” seçeneğini seçin.</string>
+    <string name="window_update_step_wait">“Aç” görünene kadar bekleyin.</string>
+    <string name="window_update_step_open">MonoTV\'ye dönmek için “Aç”a basın.</string>
+    <string name="window_update_downloading">Güncelleme indiriliyor</string>
+    <string name="window_update_downloading_line">İzlemeye devam edebilirsiniz. Hazır olduğunda size haber vereceğiz.</string>
+    <string name="window_update_latest">En son sürümü kullanıyorsunuz</string>
+    <string name="window_update_failed">Güncelleme başarısız oldu</string>
+</resources>

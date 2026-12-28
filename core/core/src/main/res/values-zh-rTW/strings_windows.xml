@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">進行中的下載與錄影會在背景繼續。</string>
+    <string name="window_source_adding">正在新增 <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">您現在就能開始觀看，其餘部分會在背景完成。</string>
+    <string name="window_continue_background">在背景繼續</string>
+    <string name="window_row_waiting">等待中</string>
+    <string name="window_source_ready">來源已就緒</string>
+    <string name="window_start_watching">開始觀看</string>
+    <string name="window_source_failed">無法新增來源</string>
+    <string name="window_day">日期</string>
+    <string name="window_hour">時</string>
+    <string name="window_minute">分</string>
+    <string name="window_schedule_length">即使沒有電視節目表，也會錄影 <xliff:g id="value">%1$s</xliff:g>。</string>
+    <string name="window_schedule_next_day">隔天結束。即使沒有電視節目表，也會錄影 <xliff:g id="value">%1$s</xliff:g>。</string>
+    <string name="window_move_line">使用上下方向鍵移動，然後按 OK 儲存。</string>
+    <string name="window_move_category_line">選擇分類後，項目會立即移至該分類。</string>
+    <string name="window_move_category_both">兩個分類皆會顯示</string>
+    <string name="window_download_folder_line">新的下載與錄影會儲存在這裡。</string>
+    <string name="window_new_category_line">輸入名稱，再將您想要的項目移入。</string>
+    <string name="window_tmdb_line">輸入正確的名稱，以取得符合的圖片與詳細資料。</string>
+    <string name="window_time_line">左右鍵可變更數值，按住可加快速度。</string>
+    <string name="window_update_ready">新的更新已就緒</string>
+    <string name="window_update_versions">版本 <xliff:g id="value">%1$s</xliff:g>。您目前使用的是 <xliff:g id="value">%2$s</xliff:g>。</string>
+    <string name="window_update_closing">MonoTV 將關閉以進行安裝</string>
+    <string name="window_update_takes">安裝約需半分鐘。</string>
+    <string name="window_update_step_install">在下一個畫面選擇「安裝」。</string>
+    <string name="window_update_step_wait">等待「開啟」出現。</string>
+    <string name="window_update_step_open">按「開啟」即可返回 MonoTV。</string>
+    <string name="window_update_downloading">正在下載更新</string>
+    <string name="window_update_downloading_line">您可以繼續觀看，準備好時我們會通知您。</string>
+    <string name="window_update_latest">您使用的是最新版本</string>
+    <string name="window_update_failed">更新未成功</string>
+</resources>

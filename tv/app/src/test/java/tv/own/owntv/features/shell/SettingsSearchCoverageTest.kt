@@ -153,7 +153,7 @@ class SettingsSearchCoverageTest {
         "settings_delete_subtitles", "settings_remote_shortcuts_capture_title", "settings_epg_sources_fill_playlist",
         "settings_sources_resync_title_full", "settings_sources_resync_now_full", "settings_sources_resync_remove_full",
         "settings_sources_test_title", "player_subtitles_sign_in_title", "settings_open_subtitles_setup_title",
-        "settings_record_watching_warning_title",
+        "settings_record_watching_warning_title", "window_source_ready",
     )
 
     @Test

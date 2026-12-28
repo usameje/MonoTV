@@ -555,7 +555,6 @@
     <string name="settings_sync_now">Sincronizza ora</string>
     <string name="settings_syncing_guide">Sincronizzazione della guida ai programmi…</string>
     <string name="settings_connecting">Connessione…</string>
-    <string name="settings_run_background">Esegui in background</string>
     <string name="settings_guide_synced">Guida ai programmi sincronizzata</string>
     <string name="settings_guide_sync_failed">Sincronizzazione della guida ai programmi non riuscita</string>
     <string name="settings_restore_remote_title">Ripristina da un altro dispositivo</string>
@@ -683,9 +682,6 @@
     <string name="settings_sources_title">Fonti</string>
     <string name="settings_sources_empty">Non ci sono ancora fonti. Aggiungi una fonte M3U o Xtream.</string>
     <string name="settings_sources_add">Aggiungi fonte</string>
-    <string name="settings_sources_import_failed">Importazione non riuscita</string>
-    <string name="settings_sources_importing">Importazione del catalogo in corso…</string>
-    <string name="settings_sources_preparing">Preparazione del catalogo</string>
     <string name="settings_sources_deleting">ELIMINAZIONE…</string>
     <string name="settings_sources_resync">Risincronizza</string>
     <string name="settings_sources_delete_title">Eliminare “<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -732,8 +728,6 @@
     <string name="settings_sources_edit">Modifica</string>
     <string name="settings_sources_delete">Elimina</string>
     <string name="settings_sources_cancel">Annulla</string>
-    <string name="settings_sources_try_again">Riprova</string>
-    <string name="settings_sources_import_title">Importazione completata</string>
     <string name="settings_sources_resync_title_full">Risincronizza “<xliff:g id="name">%1$s</xliff:g>”</string>
     <string name="settings_sources_resync_now_full">Risincronizza ora</string>
     <string name="settings_sources_resync_remove_full">Risincronizza e rimuovi i titoli mancanti</string>

@@ -127,7 +127,6 @@
     <string name="update_not_enough_space">আপডেটের জন্য যথেষ্ট স্টোরেজ নেই। প্রায় <xliff:g id="size">%1$s</xliff:g> খালি করে আবার চেষ্টা করুন।</string>
     <string name="update_damaged_download">আপডেটটি সম্পূর্ণ ডাউনলোড হয়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="update_install_rejected">সিস্টেম ইনস্টলার আপডেটটি প্রত্যাখ্যান করেছে: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g> প্রস্তুত (আপনার কাছে v<xliff:g id="current">%2$s</xliff:g> আছে)।</string>
     <string name="recovery_title">MonoTV এর ডেটাবেস খুলতে পারেনি</string>
     <string name="recovery_data_safe_full">আপনার প্রোফাইলগুলো, প্লেলিস্টগুলো, পছন্দেরগুলো ও ইতিহাস মোটেও মোছা হয়নি — এটি ডেটাবেস আপগ্রেড ব্যর্থ হওয়ার ঘটনা, এবং ডেটা এখনও এই ডিভাইসেই রয়েছে।\n\nঅনুগ্রহ করে সমস্যাটি জানান, যাতে এটি ঠিক করা যায়, এবং নিচের বার্তাটি সঙ্গে দিন।</string>
     <string name="recovery_retry">আবার চেষ্টা করুন</string>
@@ -549,5 +548,4 @@
     <string name="sports_broadcasts_espn">ESPN থেকে (শুধু যুক্তরাষ্ট্র)</string>
     <string name="sports_broadcasts_find_first">এই ম্যাচ দেখানো গাইডের চ্যানেল দেখতে চ্যানেল খুঁজুন ব্যবহার করুন।</string>
     <string name="sports_broadcasts_none">কিছু নেই</string>
-    <string name="sports_move_instructions">▲/▼ বাছুন · OK তুলুন বা রাখুন · শেষে সংরক্ষণ করুন</string>
 </resources>

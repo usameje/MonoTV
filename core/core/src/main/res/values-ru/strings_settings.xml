@@ -558,7 +558,6 @@
     <string name="settings_sync_now">Синхронизировать сейчас</string>
     <string name="settings_syncing_guide">Синхронизация программы передач…</string>
     <string name="settings_connecting">Подключение…</string>
-    <string name="settings_run_background">Выполнять в фоне</string>
     <string name="settings_guide_synced">Программа передач синхронизирована</string>
     <string name="settings_guide_sync_failed">Не удалось синхронизировать программу передач</string>
     <string name="settings_restore_remote_title">Восстановление с другого устройства</string>
@@ -688,9 +687,6 @@
     <string name="settings_sources_title">Источники</string>
     <string name="settings_sources_empty">Источников пока нет. Добавьте источник M3U или Xtream.</string>
     <string name="settings_sources_add">Добавить источник</string>
-    <string name="settings_sources_import_failed">Не удалось выполнить импорт</string>
-    <string name="settings_sources_importing">Импорт каталога…</string>
-    <string name="settings_sources_preparing">Подготовка каталога</string>
     <string name="settings_sources_deleting">УДАЛЕНИЕ…</string>
     <string name="settings_sources_resync">Повторная синхронизация</string>
     <string name="settings_sources_delete_title">Удалить «<xliff:g id="name">%1$s</xliff:g>»?</string>
@@ -737,8 +733,6 @@
     <string name="settings_sources_edit">Изменить</string>
     <string name="settings_sources_delete">Удалить</string>
     <string name="settings_sources_cancel">Отмена</string>
-    <string name="settings_sources_try_again">Повторить</string>
-    <string name="settings_sources_import_title">Импорт завершён</string>
     <string name="settings_sources_resync_title_full">Повторно синхронизировать «<xliff:g id="name">%1$s</xliff:g>»</string>
     <string name="settings_sources_resync_now_full">Повторно синхронизировать сейчас</string>
     <string name="settings_sources_resync_remove_full">Повторно синхронизировать и удалить отсутствующие материалы</string>

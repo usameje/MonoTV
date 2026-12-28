@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Probíhající stahování a nahrávání budou pokračovat na pozadí.</string>
+    <string name="window_source_adding">Přidávání <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">Můžete se hned začít dívat; zbytek se dokončí na pozadí.</string>
+    <string name="window_continue_background">Pokračovat na pozadí</string>
+    <string name="window_row_waiting">Čeká se</string>
+    <string name="window_source_ready">Zdroj je připraven</string>
+    <string name="window_start_watching">Začít sledovat</string>
+    <string name="window_source_failed">Zdroj se nepodařilo přidat</string>
+    <string name="window_day">Den</string>
+    <string name="window_hour">Hodina</string>
+    <string name="window_minute">Minuta</string>
+    <string name="window_schedule_length">Nahrává po dobu <xliff:g id="value">%1$s</xliff:g>, i bez TV průvodce.</string>
+    <string name="window_schedule_next_day">Končí následující den. Nahrává po dobu <xliff:g id="value">%1$s</xliff:g>, i bez TV průvodce.</string>
+    <string name="window_move_line">Přesuňte ho šipkami nahoru a dolů, pak pro uložení stiskněte OK.</string>
+    <string name="window_move_category_line">Vyberte kategorii a položka se tam hned přesune.</string>
+    <string name="window_move_category_both">Zobrazí se v obou kategoriích</string>
+    <string name="window_download_folder_line">Sem se ukládají nová stahování a nahrávky.</string>
+    <string name="window_new_category_line">Zadejte název a pak do ní přesuňte, co chcete.</string>
+    <string name="window_tmdb_line">Zadejte správný název, aby se načetl odpovídající obrázek a podrobnosti.</string>
+    <string name="window_time_line">Vlevo a vpravo měníte hodnotu. Podržením zrychlíte.</string>
+    <string name="window_update_ready">Nová aktualizace je připravena</string>
+    <string name="window_update_versions">Verze <xliff:g id="value">%1$s</xliff:g>. Máte <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">MonoTV se zavře kvůli instalaci</string>
+    <string name="window_update_takes">Instalace trvá asi půl minuty.</string>
+    <string name="window_update_step_install">Na další obrazovce zvolte „Instalovat“.</string>
+    <string name="window_update_step_wait">Počkejte, dokud se neobjeví „Otevřít“.</string>
+    <string name="window_update_step_open">Stiskněte „Otevřít“ a vraťte se do MonoTV.</string>
+    <string name="window_update_downloading">Stahuje se aktualizace</string>
+    <string name="window_update_downloading_line">Můžete se dál dívat. Až bude hotovo, dáme vám vědět.</string>
+    <string name="window_update_latest">Máte nejnovější verzi</string>
+    <string name="window_update_failed">Aktualizace se nezdařila</string>
+</resources>

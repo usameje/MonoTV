@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Lopende downloads en opnamen gaan op de achtergrond verder.</string>
+    <string name="window_source_adding"><xliff:g id="value">%1$s</xliff:g> toevoegen</string>
+    <string name="window_source_adding_line">Je kunt nu al kijken. De rest wordt op de achtergrond afgerond.</string>
+    <string name="window_continue_background">Doorgaan op de achtergrond</string>
+    <string name="window_row_waiting">Wachten</string>
+    <string name="window_source_ready">Bron is klaar</string>
+    <string name="window_start_watching">Beginnen met kijken</string>
+    <string name="window_source_failed">Kon de bron niet toevoegen</string>
+    <string name="window_day">Dag</string>
+    <string name="window_hour">Uur</string>
+    <string name="window_minute">Minuut</string>
+    <string name="window_schedule_length">Neemt <xliff:g id="value">%1$s</xliff:g> op, zelfs zonder tv-gids.</string>
+    <string name="window_schedule_next_day">Eindigt de volgende dag. Neemt <xliff:g id="value">%1$s</xliff:g> op, zelfs zonder tv-gids.</string>
+    <string name="window_move_line">Verplaats met de pijltjes omhoog en omlaag en druk op OK om op te slaan.</string>
+    <string name="window_move_category_line">Kies een categorie en het item gaat er meteen naartoe.</string>
+    <string name="window_move_category_both">Het verschijnt in beide categorieën</string>
+    <string name="window_download_folder_line">Nieuwe downloads en opnamen worden hier opgeslagen.</string>
+    <string name="window_new_category_line">Typ een naam en verplaats er wat je wilt naartoe.</string>
+    <string name="window_tmdb_line">Typ de juiste naam om de bijbehorende afbeelding en details op te halen.</string>
+    <string name="window_time_line">Links en rechts wijzigen de waarde. Houd ingedrukt om sneller te gaan.</string>
+    <string name="window_update_ready">Er is een nieuwe update klaar</string>
+    <string name="window_update_versions">Versie <xliff:g id="value">%1$s</xliff:g>. Je hebt <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">MonoTV wordt gesloten om te installeren</string>
+    <string name="window_update_takes">Installeren duurt ongeveer een halve minuut.</string>
+    <string name="window_update_step_install">Kies “Installeren” op het volgende scherm.</string>
+    <string name="window_update_step_wait">Wacht tot “Openen” verschijnt.</string>
+    <string name="window_update_step_open">Druk op “Openen” om terug te keren naar MonoTV.</string>
+    <string name="window_update_downloading">De update downloaden</string>
+    <string name="window_update_downloading_line">Je kunt blijven kijken. We laten je weten wanneer de update klaar is.</string>
+    <string name="window_update_latest">Je hebt de nieuwste versie</string>
+    <string name="window_update_failed">De update is mislukt</string>
+</resources>

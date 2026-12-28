@@ -153,6 +153,7 @@ internal fun MonoSearchEntry(
             onSubmit = onConfirm,
             endsWithIme = true,
             icon = icon,
+            typedInto = true,
         )
         MonoEntryKeys(entry, keys, confirmLabel, onConfirm, onDismiss, results)
     }

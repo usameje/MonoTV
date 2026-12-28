@@ -40,7 +40,7 @@
     <!-- Translators: Under Set TMDB name. The window has a title field and a year field. -->
     <string name="window_tmdb_line">Type the right name to fetch the matching picture and details.</string>
     <!-- Translators: Under Choose exact time; the rows are day, hour and minute. -->
-    <string name="window_time_line">Left and right change a row. Hold to go faster.</string>
+    <string name="window_time_line">Left and right change the value. Hold to go faster.</string>
     <!-- Translators: Title of the window that offers to install a downloaded update. -->
     <string name="window_update_ready">A new update is ready</string>
     <!-- Translators: %1$s is the new version, %2$s the installed one. -->

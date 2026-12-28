@@ -175,7 +175,6 @@
     <string name="update_not_enough_space">Ez dago biltegiratze libre nahikorik eguneraketarako. Askatu gutxi gorabehera <xliff:g id="size">%1$s</xliff:g> eta saiatu berriro.</string>
     <string name="update_damaged_download">Eguneraketa ez da guztiz deskargatu. Egiaztatu konexioa eta saiatu berriro.</string>
     <string name="update_install_rejected">Sistemaren instalatzaileak eguneraketa baztertu du: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g> prest dago (v<xliff:g id="current">%2$s</xliff:g> duzu).</string>
     <string name="recovery_title">MonoTVk ezin izan du bere datu-basea ireki</string>
     <string name="recovery_data_safe_full">Zure profilak, erreprodukzio-zerrendak, gogokoak eta historia EZ dira ezabatu — datu-baseen bertsio-berritzeak huts egin du, eta datuak gailu honetan daude oraindik.\n\nInformatu hau konpon dadin, eta sartu beheko mezua.</string>
     <string name="recovery_retry">Saiatu berriro</string>
@@ -549,5 +548,4 @@
     <string name="sports_broadcasts_espn">ESPNtik (Estatu Batuak soilik)</string>
     <string name="sports_broadcasts_find_first">Erabili Bilatu kateak partida hau ematen duten gidako kateak ikusteko.</string>
     <string name="sports_broadcasts_none">Bat ere ez</string>
-    <string name="sports_move_instructions">▲/▼ aukeratzeko · OK hartzeko edo uzteko · Amaitzean Gorde</string>
 </resources>

@@ -552,7 +552,6 @@
     <string name="settings_sync_now">अभी सिंक करें</string>
     <string name="settings_syncing_guide">टीवी गाइड सिंक किया जा रहा है…</string>
     <string name="settings_connecting">कनेक्ट किया जा रहा है…</string>
-    <string name="settings_run_background">पृष्ठभूमि में चलाएँ</string>
     <string name="settings_guide_synced">टीवी गाइड सिंक हो गया</string>
     <string name="settings_guide_sync_failed">टीवी गाइड सिंक नहीं हो सका</string>
     <string name="settings_restore_remote_title">किसी दूसरे डिवाइस से रीस्टोर करें</string>
@@ -678,9 +677,6 @@
     <string name="settings_sources_title">स्रोत</string>
     <string name="settings_sources_empty">अभी कोई स्रोत नहीं है। एक M3U या Xtream स्रोत जोड़ें।</string>
     <string name="settings_sources_add">स्रोत जोड़ें</string>
-    <string name="settings_sources_import_failed">इंपोर्ट नहीं हो सका</string>
-    <string name="settings_sources_importing">कैटलॉग इंपोर्ट किया जा रहा है…</string>
-    <string name="settings_sources_preparing">कैटलॉग तैयार किया जा रहा है</string>
     <string name="settings_sources_deleting">हटाया जा रहा है…</string>
     <string name="settings_sources_resync">रीसिंक करें</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” हटाएँ?</string>
@@ -727,8 +723,6 @@
     <string name="settings_sources_edit">संपादित करें</string>
     <string name="settings_sources_delete">हटाएँ</string>
     <string name="settings_sources_cancel">रद्द करें</string>
-    <string name="settings_sources_try_again">फिर कोशिश करें</string>
-    <string name="settings_sources_import_title">इंपोर्ट पूरा हुआ</string>
     <string name="settings_sources_resync_title_full">“<xliff:g id="name">%1$s</xliff:g>” को रीसिंक करें</string>
     <string name="settings_sources_resync_now_full">अभी रीसिंक करें</string>
     <string name="settings_sources_resync_remove_full">रीसिंक करें और अनुपलब्ध शीर्षक हटाएँ</string>

@@ -39,7 +39,7 @@ class SearchKeyboardStateTest {
     fun `text from the system keyboard stays and our keys go on from it`() {
         val entry = SearchEntry("")
         entry.press(SearchKey.CharKey("n"))
-        entry.text = "news"
+        entry.type("news")
         assertEquals("news", entry.result)
         entry.press(SearchKey.ActionKey(SearchKeyAction.SPACE))
         assertEquals("news", entry.result)

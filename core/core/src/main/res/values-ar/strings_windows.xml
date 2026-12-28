@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">التنزيلات والتسجيلات الجارية تستمر في الخلفية.</string>
+    <string name="window_source_adding">جارٍ إضافة <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">يمكنك بدء المشاهدة الآن، والباقي يكتمل في الخلفية.</string>
+    <string name="window_continue_background">متابعة في الخلفية</string>
+    <string name="window_row_waiting">في الانتظار</string>
+    <string name="window_source_ready">المصدر جاهز</string>
+    <string name="window_start_watching">ابدأ المشاهدة</string>
+    <string name="window_source_failed">تعذّرت إضافة المصدر</string>
+    <string name="window_day">اليوم</string>
+    <string name="window_hour">الساعة</string>
+    <string name="window_minute">الدقيقة</string>
+    <string name="window_schedule_length">مدة التسجيل <xliff:g id="value">%1$s</xliff:g>، حتى لو لم يكن للقناة دليل برامج.</string>
+    <string name="window_schedule_next_day">ينتهي في اليوم التالي. مدة التسجيل <xliff:g id="value">%1$s</xliff:g>، حتى لو لم يكن للقناة دليل برامج.</string>
+    <string name="window_move_line">حرّكه بالسهمين، ثم اضغط OK للحفظ.</string>
+    <string name="window_move_category_line">اختر الفئة، فيتم النقل إليها فورًا.</string>
+    <string name="window_move_category_both">يظهر في الفئتين معًا</string>
+    <string name="window_download_folder_line">هنا تُحفظ التنزيلات والتسجيلات الجديدة.</string>
+    <string name="window_new_category_line">اكتب اسمًا، ثم انقل إليها ما تريد.</string>
+    <string name="window_tmdb_line">اكتب الاسم الصحيح لجلب الصورة والمعلومات المناسبة.</string>
+    <string name="window_time_line">غيّر القيمة بالسهمين يمينًا ويسارًا. الضغط المطوّل أسرع.</string>
+    <string name="window_update_ready">تحديث جديد جاهز</string>
+    <string name="window_update_versions">الإصدار <xliff:g id="value">%1$s</xliff:g>، ولديك <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">سيُغلق MonoTV للتثبيت</string>
+    <string name="window_update_takes">يستغرق التثبيت نحو نصف دقيقة.</string>
+    <string name="window_update_step_install">اختر «تثبيت» في الشاشة التالية.</string>
+    <string name="window_update_step_wait">انتظر حتى يظهر زر «فتح».</string>
+    <string name="window_update_step_open">اضغط «فتح» للعودة إلى MonoTV.</string>
+    <string name="window_update_downloading">جارٍ تنزيل التحديث</string>
+    <string name="window_update_downloading_line">يمكنك متابعة المشاهدة، وسنخبرك عندما يجهز.</string>
+    <string name="window_update_latest">لديك أحدث إصدار</string>
+    <string name="window_update_failed">تعذّر التحديث</string>
+</resources>

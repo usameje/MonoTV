@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Nedlastinger og opptak som pågår, fortsetter i bakgrunnen.</string>
+    <string name="window_source_adding">Legger til <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">Du kan begynne å se nå. Resten fullføres i bakgrunnen.</string>
+    <string name="window_continue_background">Fortsett i bakgrunnen</string>
+    <string name="window_row_waiting">Venter</string>
+    <string name="window_source_ready">Kilden er klar</string>
+    <string name="window_start_watching">Begynn å se</string>
+    <string name="window_source_failed">Kunne ikke legge til kilden</string>
+    <string name="window_day">Dag</string>
+    <string name="window_hour">Time</string>
+    <string name="window_minute">Minutt</string>
+    <string name="window_schedule_length">Tar opp i <xliff:g id="value">%1$s</xliff:g>, selv uten en TV-guide.</string>
+    <string name="window_schedule_next_day">Slutter neste dag. Tar opp i <xliff:g id="value">%1$s</xliff:g>, selv uten en TV-guide.</string>
+    <string name="window_move_line">Flytt med opp- og nedpilene, og trykk på OK for å lagre.</string>
+    <string name="window_move_category_line">Velg en kategori, så flyttes det dit med en gang.</string>
+    <string name="window_move_category_both">Vises i begge kategoriene</string>
+    <string name="window_download_folder_line">Nye nedlastinger og opptak lagres her.</string>
+    <string name="window_new_category_line">Skriv inn et navn, og flytt det du vil inn i den.</string>
+    <string name="window_tmdb_line">Skriv inn riktig navn for å hente riktig bilde og detaljer.</string>
+    <string name="window_time_line">Venstre og høyre endrer verdien. Hold inne for å gå raskere.</string>
+    <string name="window_update_ready">En ny oppdatering er klar</string>
+    <string name="window_update_versions">Versjon <xliff:g id="value">%1$s</xliff:g>. Du har <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">MonoTV lukkes for å installere</string>
+    <string name="window_update_takes">Installasjonen tar omtrent et halvt minutt.</string>
+    <string name="window_update_step_install">Velg «Installer» på neste skjerm.</string>
+    <string name="window_update_step_wait">Vent til «Åpne» vises.</string>
+    <string name="window_update_step_open">Trykk på «Åpne» for å gå tilbake til MonoTV.</string>
+    <string name="window_update_downloading">Laster ned oppdateringen</string>
+    <string name="window_update_downloading_line">Du kan fortsette å se. Vi sier fra når den er klar.</string>
+    <string name="window_update_latest">Du har den nyeste versjonen</string>
+    <string name="window_update_failed">Oppdateringen fungerte ikke</string>
+</resources>

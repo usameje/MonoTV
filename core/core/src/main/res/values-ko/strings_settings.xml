@@ -549,7 +549,6 @@
     <string name="settings_sync_now">지금 동기화</string>
     <string name="settings_syncing_guide">TV 편성표 동기화 중…</string>
     <string name="settings_connecting">연결 중…</string>
-    <string name="settings_run_background">백그라운드에서 실행</string>
     <string name="settings_guide_synced">TV 편성표가 동기화됨</string>
     <string name="settings_guide_sync_failed">TV 편성표 동기화 실패</string>
     <string name="settings_restore_remote_title">다른 기기에서 복원</string>
@@ -673,9 +672,6 @@
     <string name="settings_sources_title">소스</string>
     <string name="settings_sources_empty">아직 소스가 없습니다. M3U 또는 Xtream 소스를 추가하세요.</string>
     <string name="settings_sources_add">소스 추가</string>
-    <string name="settings_sources_import_failed">가져오기 실패</string>
-    <string name="settings_sources_importing">카탈로그 가져오는 중…</string>
-    <string name="settings_sources_preparing">카탈로그 준비 중</string>
     <string name="settings_sources_deleting">삭제 중…</string>
     <string name="settings_sources_resync">다시 동기화</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>”을(를) 삭제하시겠습니까?</string>
@@ -722,8 +718,6 @@
     <string name="settings_sources_edit">수정</string>
     <string name="settings_sources_delete">삭제</string>
     <string name="settings_sources_cancel">취소</string>
-    <string name="settings_sources_try_again">다시 시도</string>
-    <string name="settings_sources_import_title">가져오기 완료</string>
     <string name="settings_sources_resync_title_full">“<xliff:g id="name">%1$s</xliff:g>” 다시 동기화</string>
     <string name="settings_sources_resync_now_full">지금 다시 동기화</string>
     <string name="settings_sources_resync_remove_full">다시 동기화하고 누락된 콘텐츠 삭제</string>

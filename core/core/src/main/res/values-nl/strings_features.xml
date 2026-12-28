@@ -127,7 +127,6 @@
     <string name="update_not_enough_space">Onvoldoende vrije opslag voor de update. Maak ongeveer <xliff:g id="size">%1$s</xliff:g> vrij en probeer het opnieuw.</string>
     <string name="update_damaged_download">De update is niet volledig gedownload. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="update_install_rejected">Het installatieprogramma van het systeem heeft de update geweigerd: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="update_ready">MonoTV v<xliff:g id="available">%1$s</xliff:g> staat klaar (je hebt v<xliff:g id="current">%2$s</xliff:g>).</string>
     <string name="recovery_title">MonoTV kon de database niet openen</string>
     <string name="recovery_data_safe_full">Je profielen, afspeellijsten, favorieten en kijkgeschiedenis zijn NIET verwijderd — dit is een mislukte database-upgrade en de gegevens staan nog steeds op dit apparaat.\n\nMeld dit zodat het kan worden opgelost en voeg het onderstaande bericht toe.</string>
     <string name="recovery_retry">Opnieuw proberen</string>
@@ -549,5 +548,4 @@
     <string name="sports_broadcasts_espn">Van ESPN (alleen Verenigde Staten)</string>
     <string name="sports_broadcasts_find_first">Gebruik Zenders zoeken om de zenders in je gids te zien die deze wedstrijd uitzenden.</string>
     <string name="sports_broadcasts_none">Geen vermeld</string>
-    <string name="sports_move_instructions">▲/▼ om te kiezen · OK om op te pakken of neer te zetten · Opslaan als je klaar bent</string>
 </resources>

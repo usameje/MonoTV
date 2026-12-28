@@ -42,7 +42,7 @@ internal fun yearDigits(typed: String): String = typed.filter(Char::isDigit).tak
 
 /**
  * "Set TMDB name": the exact title and an optional year beside it. Our keyboard types into the field that had the
- * focus last, which is outlined. Clear, when a name is set, goes back to the automatic match.
+ * focus last, which has the lighter fill. Clear, when a name is set, goes back to the automatic match.
  */
 @Composable
 internal fun TmdbNameWindow(

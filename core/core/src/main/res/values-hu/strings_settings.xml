@@ -591,7 +591,6 @@
     <string name="settings_sync_now">Szinkronizálás most</string>
     <string name="settings_syncing_guide">Műsorújság szinkronizálása…</string>
     <string name="settings_connecting">Csatlakozás…</string>
-    <string name="settings_run_background">Futtatás a háttérben</string>
     <string name="settings_guide_synced">A műsorújság szinkronizálva</string>
     <string name="settings_guide_sync_failed">A műsorújság szinkronizálása nem sikerült</string>
     <string name="settings_restore_remote_title">Visszaállítás másik eszközről</string>
@@ -717,9 +716,6 @@
     <string name="settings_sources_title">Források</string>
     <string name="settings_sources_empty">Még nincs forrás. Adj hozzá egy M3U- vagy Xtream-forrást.</string>
     <string name="settings_sources_add">Forrás hozzáadása</string>
-    <string name="settings_sources_import_failed">Az importálás nem sikerült</string>
-    <string name="settings_sources_importing">Katalógus importálása…</string>
-    <string name="settings_sources_preparing">Katalógus előkészítése</string>
     <string name="settings_sources_deleting">TÖRLÉS…</string>
     <string name="settings_sources_resync">Újraszinkronizálás</string>
     <string name="settings_sources_delete_title">Törlöd ezt: „<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -766,8 +762,6 @@
     <string name="settings_sources_edit">Szerkesztés</string>
     <string name="settings_sources_delete">Törlés</string>
     <string name="settings_sources_cancel">Mégse</string>
-    <string name="settings_sources_try_again">Próbáld újra</string>
-    <string name="settings_sources_import_title">Az importálás kész</string>
     <string name="settings_sources_resync_title_full">„<xliff:g id="name">%1$s</xliff:g>” újraszinkronizálása</string>
     <string name="settings_sources_resync_now_full">Újraszinkronizálás most</string>
     <string name="settings_sources_resync_remove_full">Újraszinkronizálás és a hiányzó címek eltávolítása</string>

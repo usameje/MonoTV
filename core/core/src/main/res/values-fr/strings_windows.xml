@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="window_exit_line">Les téléchargements et enregistrements en cours continuent en arrière-plan.</string>
+    <string name="window_source_adding">Ajout de <xliff:g id="value">%1$s</xliff:g></string>
+    <string name="window_source_adding_line">Vous pouvez commencer à regarder maintenant ; le reste se termine en arrière-plan.</string>
+    <string name="window_continue_background">Continuer en arrière-plan</string>
+    <string name="window_row_waiting">En attente</string>
+    <string name="window_source_ready">Source prête</string>
+    <string name="window_start_watching">Commencer à regarder</string>
+    <string name="window_source_failed">Impossible d’ajouter la source</string>
+    <string name="window_day">Jour</string>
+    <string name="window_hour">Heure</string>
+    <string name="window_minute">Minute</string>
+    <string name="window_schedule_length">L’enregistrement dure <xliff:g id="value">%1$s</xliff:g>, même sans guide TV.</string>
+    <string name="window_schedule_next_day">Se termine le lendemain. L’enregistrement dure <xliff:g id="value">%1$s</xliff:g>, même sans guide TV.</string>
+    <string name="window_move_line">Déplacez-le avec les flèches haut et bas, puis appuyez sur OK pour enregistrer.</string>
+    <string name="window_move_category_line">Choisissez une catégorie et l’élément s’y déplace immédiatement.</string>
+    <string name="window_move_category_both">S’affiche dans les deux catégories</string>
+    <string name="window_download_folder_line">Les nouveaux téléchargements et enregistrements sont sauvegardés ici.</string>
+    <string name="window_new_category_line">Saisissez un nom, puis déplacez ce que vous voulez dedans.</string>
+    <string name="window_tmdb_line">Saisissez le bon nom pour récupérer l’image et les détails correspondants.</string>
+    <string name="window_time_line">Les flèches gauche et droite changent la valeur. Maintenez appuyé pour aller plus vite.</string>
+    <string name="window_update_ready">Une nouvelle mise à jour est prête</string>
+    <string name="window_update_versions">Version <xliff:g id="value">%1$s</xliff:g>. Vous avez la <xliff:g id="value">%2$s</xliff:g>.</string>
+    <string name="window_update_closing">MonoTV va se fermer pour l’installation</string>
+    <string name="window_update_takes">L’installation prend environ une demi-minute.</string>
+    <string name="window_update_step_install">Choisissez « Installer » sur l’écran suivant.</string>
+    <string name="window_update_step_wait">Attendez que « Ouvrir » apparaisse.</string>
+    <string name="window_update_step_open">Appuyez sur « Ouvrir » pour revenir à MonoTV.</string>
+    <string name="window_update_downloading">Téléchargement de la mise à jour</string>
+    <string name="window_update_downloading_line">Vous pouvez continuer à regarder. Nous vous préviendrons quand elle sera prête.</string>
+    <string name="window_update_latest">Vous avez la dernière version</string>
+    <string name="window_update_failed">La mise à jour n’a pas fonctionné</string>
+</resources>

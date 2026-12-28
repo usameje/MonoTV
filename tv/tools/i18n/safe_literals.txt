@@ -1083,9 +1083,6 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M7 6.7Q7 4.5 8.89 5.63L17.27 10.66Q19.5 12 17.27 13.34L8.89 18.37Q7 19.5 7 17.3Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M9 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3.6 12.7Q3 12 3.6 11.3ZM12.5 10l4 4M16.5 10l-4 4
 1	empty	app/src/main/java/tv/own/owntv/ui/components/StorageBrowser.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	tnum
-1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▲
-1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▼
 1	locale	app/src/main/java/tv/own/owntv/ui/components/TrackOptionText.kt	und
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M11.9 11H17.3A1.4 1.4 0 0 1 18.7 12.4V15.3A1.4 1.4 0 0 1 17.3 16.7H11.9A1.4 1.4 0 0 1 10.5 15.3V12.4A1.4 1.4 0 0 1 11.9 11Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M12 12h.01M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4

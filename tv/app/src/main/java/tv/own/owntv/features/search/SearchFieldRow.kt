@@ -89,6 +89,7 @@ internal fun SearchFieldRow(
     onSubmit: (() -> Unit)? = null,
     endsWithIme: Boolean = false,
     icon: OwnTVIcon = OwnTVIcon.SEARCH,
+    typedInto: Boolean? = null,
 ) {
     val spacing = MonoThemeTokens.spacing
     val voiceAvailable = VoiceSearch.isAvailable(LocalContext.current)
@@ -109,6 +110,7 @@ internal fun SearchFieldRow(
             onSubmit = onSubmit,
             endsWithIme = endsWithIme,
             icon = icon,
+            typedInto = typedInto,
         )
         if (voiceAvailable) {
             VoiceSearchButton(
@@ -140,8 +142,11 @@ internal fun MonoSearchField(
     icon: OwnTVIcon = OwnTVIcon.SEARCH,
     keyboardType: KeyboardType = KeyboardType.Unspecified,
     endsWithIme: Boolean = false,
-    /** Outlined as the one of several fields our keyboard types into. */
-    typedInto: Boolean = false,
+    /**
+     * In a window: whether our keyboard types into this field. It shows as a lighter fill, as an outline means the
+     * focus only. Null on a page.
+     */
+    typedInto: Boolean? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -159,7 +164,8 @@ internal fun MonoSearchField(
     val fill = when {
         editing -> colors.surface
         pillFocused -> colors.focusFill
-        else -> colors.surfaceVariant
+        typedInto == null -> colors.surfaceVariant
+        else -> if (typedInto) colors.buttonFill else colors.keyFill
     }
     val contentColor = if (pillFocused && !editing) colors.onFocus else colors.onBackground
     val secondaryColor = if (pillFocused && !editing) colors.onFocusMuted else colors.onSurfaceMuted
@@ -169,7 +175,7 @@ internal fun MonoSearchField(
         modifier
             .heightIn(min = FIELD_MIN_HEIGHT)
             .background(fill, shape)
-            .editingAccentBorder(editing || typedInto, shape, colors.accent)
+            .editingAccentBorder(editing, shape, colors.accent)
             .focusRequester(pillFocus)
             .focusProperties {
                 down = focusDown

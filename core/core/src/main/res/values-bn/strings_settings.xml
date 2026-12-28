@@ -552,7 +552,6 @@
     <string name="settings_sync_now">এখনই সিঙ্ক করুন</string>
     <string name="settings_syncing_guide">টিভি নির্দেশিকা সিঙ্ক হচ্ছে…</string>
     <string name="settings_connecting">সংযোগ করা হচ্ছে…</string>
-    <string name="settings_run_background">পটভূমিতে চালান</string>
     <string name="settings_guide_synced">টিভি নির্দেশিকা সিঙ্ক হয়েছে</string>
     <string name="settings_guide_sync_failed">টিভি নির্দেশিকা সিঙ্ক করা যায়নি</string>
     <string name="settings_restore_remote_title">অন্য ডিভাইস থেকে পুনরুদ্ধার করুন</string>
@@ -678,9 +677,6 @@
     <string name="settings_sources_title">উৎসগুলো</string>
     <string name="settings_sources_empty">এখনো কোনো উৎস নেই। একটি M3U বা Xtream উৎস যোগ করুন।</string>
     <string name="settings_sources_add">উৎস যোগ করুন</string>
-    <string name="settings_sources_import_failed">ইমপোর্ট করা যায়নি</string>
-    <string name="settings_sources_importing">ক্যাটালগ ইমপোর্ট করা হচ্ছে…</string>
-    <string name="settings_sources_preparing">ক্যাটালগ প্রস্তুত করা হচ্ছে</string>
     <string name="settings_sources_deleting">মুছে ফেলা হচ্ছে…</string>
     <string name="settings_sources_resync">পুনরায় সিঙ্ক করুন</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” মুছবেন?</string>
@@ -727,8 +723,6 @@
     <string name="settings_sources_edit">সম্পাদনা করুন</string>
     <string name="settings_sources_delete">মুছুন</string>
     <string name="settings_sources_cancel">বাতিল করুন</string>
-    <string name="settings_sources_try_again">আবার চেষ্টা করুন</string>
-    <string name="settings_sources_import_title">ইমপোর্ট সম্পন্ন হয়েছে</string>
     <string name="settings_sources_resync_title_full">“<xliff:g id="name">%1$s</xliff:g>” পুনরায় সিঙ্ক করুন</string>
     <string name="settings_sources_resync_now_full">এখনই পুনরায় সিঙ্ক করুন</string>
     <string name="settings_sources_resync_remove_full">পুনরায় সিঙ্ক করে অনুপস্থিত শিরোনাম সরান</string>
