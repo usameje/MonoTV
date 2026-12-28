@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.live.SHORT_GUIDE_KEPT_MS
 import tv.own.owntv.core.parser.XtEpgEntry
 
 /**
@@ -52,9 +54,21 @@ internal class LiveNowPlaying(
         refresh(loaded.filter { ch -> ch.id !in known || known[ch.id]?.let { it.stopMs <= nowMs } == true })
     }
 
-    /** Whether the programme on air on [channelId] is known; one that has ended is not. */
-    fun airing(channelId: Long, nowMs: Long = System.currentTimeMillis()): Boolean =
-        synchronized(cache) { cache[channelId] }?.let { it.stopMs > nowMs } == true
+    /** When a channel's guide last had nothing on air, so its provider is not asked at every look. */
+    private val nothingAt = ConcurrentHashMap<Long, Long>()
+
+    /**
+     * Whether to ask for the programme on air on [channelId]: not while one is known (one that has ended is
+     * not), nor for a few minutes after the answer was nothing.
+     */
+    fun shouldAsk(channelId: Long, nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (synchronized(cache) { cache[channelId] }?.let { it.stopMs > nowMs } == true) return false
+        return nothingAt[channelId]?.let { nowMs - it >= SHORT_GUIDE_KEPT_MS } != false
+    }
+
+    fun foundNothing(channelId: Long, nowMs: Long = System.currentTimeMillis()) {
+        nothingAt[channelId] = nowMs
+    }
 
     /**
      * Records a freshly resolved programme for [channelId] (e.g. from `LiveViewModel.nowNext` or
@@ -100,6 +114,7 @@ internal class LiveNowPlaying(
     /** Forget every resolved title: the guide data or the offset moved underneath them. */
     fun clear() {
         synchronized(cache) { cache.clear() }
+        nothingAt.clear()
         found.value = emptyMap()
     }
 

@@ -206,10 +206,18 @@ class PlayerLiveEpgShelfTest {
     @Test
     fun liveNowPlaying_anEndedProgrammeIsNotKnownAnyMore() = runTest {
         val board = LiveNowPlaying(TestScope(StandardTestDispatcher(testScheduler))) { emptyMap() }
-        assertFalse(board.airing(10L, nowMs = 1_500L))
+        assertTrue(board.shouldAsk(10L, nowMs = 1_500L))
         board.put(10L, XtEpgEntry("News", null, 1_000L, 2_000L))
-        assertTrue(board.airing(10L, nowMs = 1_500L))
-        assertFalse(board.airing(10L, nowMs = 2_500L))
+        assertFalse(board.shouldAsk(10L, nowMs = 1_500L))
+        assertTrue(board.shouldAsk(10L, nowMs = 2_500L))
+    }
+
+    @Test
+    fun liveNowPlaying_aChannelWithoutAGuideIsNotAskedAboutEveryMinute() = runTest {
+        val board = LiveNowPlaying(TestScope(StandardTestDispatcher(testScheduler))) { emptyMap() }
+        board.foundNothing(10L, nowMs = 0L)
+        assertFalse(board.shouldAsk(10L, nowMs = 60_000L))
+        assertTrue(board.shouldAsk(10L, nowMs = 5 * 60_000L))
     }
 
     @Test
