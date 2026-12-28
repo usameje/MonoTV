@@ -367,4 +367,5 @@
     </plurals>
     <string name="content_sort_highest_rated">高評価順</string>
     <string name="content_sort_highest_rated_hint">評価の高い順。投票数が少ない作品は除外されます</string>
+    <string name="files_app_storage">アプリのファイル</string>
 </resources>

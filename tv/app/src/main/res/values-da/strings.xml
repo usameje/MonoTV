@@ -57,4 +57,7 @@
         <item quantity="one">%1$d element</item>
         <item quantity="other">%1$d elementer</item>
     </plurals>
+    <string name="library_files_hidden">Dine filer er skjult</string>
+    <string name="library_files_hidden_help">Giv adgang til lageret for at se videoer og musik på denne enhed og på USB-drev.</string>
+    <string name="library_files_allow">Giv adgang</string>
 </resources>

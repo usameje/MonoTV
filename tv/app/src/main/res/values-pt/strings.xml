@@ -58,4 +58,7 @@
         <item quantity="many">%1$d itens</item>
         <item quantity="other">%1$d itens</item>
     </plurals>
+    <string name="library_files_hidden">Seus arquivos estão ocultos</string>
+    <string name="library_files_hidden_help">Permita o acesso ao armazenamento para ver os vídeos e as músicas deste dispositivo e dos drives USB.</string>
+    <string name="library_files_allow">Permitir acesso</string>
 </resources>

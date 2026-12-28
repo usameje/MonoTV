@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">Högst betyg</string>
     <string name="content_sort_highest_rated_hint">Högst betyg först; titlar med få röster utelämnas</string>
+    <string name="files_app_storage">Appens filer</string>
 </resources>

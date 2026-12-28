@@ -58,4 +58,7 @@
         <item quantity="one">%1$d بڕگە</item>
         <item quantity="other">%1$d بڕگە</item>
     </plurals>
+    <string name="library_files_hidden">فایلەکانت شاراوەن</string>
+    <string name="library_files_hidden_help">ڕێگە بە دەستگەیشتن بە بیرگە بدە بۆ بینینی ڤیدیۆ و مۆسیقای سەر ئەم ئامێرە و درایڤەکانی USB.</string>
+    <string name="library_files_allow">ڕێگەدان</string>
 </resources>

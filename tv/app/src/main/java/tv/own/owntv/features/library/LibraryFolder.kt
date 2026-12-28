@@ -50,6 +50,9 @@ internal class LoadedFolder(
     val listing: FileListing?,
     val files: List<LocalFile>,
 ) {
+    /** Nothing was read: the app may not see this place yet. */
+    val locked: Boolean get() = (place as? DevicePlace)?.locked == true
+
     /** The way to it, by name. */
     val path: List<String> get() = listOf(place.name) + at.trail
 }
@@ -59,7 +62,7 @@ internal fun DevicePlace.at(trail: List<String>): File = trail.fold(folder) { fo
 internal suspend fun loadFolder(at: OpenFolder, place: LibraryPlace, sort: Pair<FileSort, Boolean>, remote: RemoteFiles): LoadedFolder {
     val listing = try {
         when (place) {
-            is DevicePlace -> LocalFiles.list(place.at(at.trail))
+            is DevicePlace -> if (place.locked) null else LocalFiles.list(place.at(at.trail))
             is ServerPlace -> remote.webdav(place.server, place.path + at.trail)
         }
     } catch (_: IOException) {

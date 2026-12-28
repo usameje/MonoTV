@@ -459,4 +459,5 @@
         <item quantity="many">إضافة <xliff:g id="count">%1$d</xliff:g> مجلدًا</item>
         <item quantity="other">إضافة <xliff:g id="count">%1$d</xliff:g> مجلد</item>
     </plurals>
+    <string name="files_app_storage">ملفات التطبيق</string>
 </resources>

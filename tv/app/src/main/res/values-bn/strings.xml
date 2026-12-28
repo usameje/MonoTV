@@ -57,4 +57,7 @@
         <item quantity="one">%1$dটি আইটেম</item>
         <item quantity="other">%1$dটি আইটেম</item>
     </plurals>
+    <string name="library_files_hidden">আপনার ফাইলগুলি লুকানো আছে</string>
+    <string name="library_files_hidden_help">এই ডিভাইস ও USB ড্রাইভের ভিডিও এবং গান দেখতে স্টোরেজ অ্যাক্সেসের অনুমতি দিন।</string>
+    <string name="library_files_allow">অনুমতি দিন</string>
 </resources>

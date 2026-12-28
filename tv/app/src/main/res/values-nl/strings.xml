@@ -57,4 +57,7 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="library_files_hidden">Je bestanden zijn verborgen</string>
+    <string name="library_files_hidden_help">Geef toegang tot de opslag om de video’s en muziek op dit apparaat en op USB-schijven te zien.</string>
+    <string name="library_files_allow">Toegang geven</string>
 </resources>

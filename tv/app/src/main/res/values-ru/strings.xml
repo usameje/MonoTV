@@ -59,4 +59,7 @@
         <item quantity="many">%1$d элементов</item>
         <item quantity="other">%1$d элемента</item>
     </plurals>
+    <string name="library_files_hidden">Ваши файлы скрыты</string>
+    <string name="library_files_hidden_help">Разрешите доступ к хранилищу, чтобы видеть видео и музыку на этом устройстве и на USB-накопителях.</string>
+    <string name="library_files_allow">Разрешить доступ</string>
 </resources>

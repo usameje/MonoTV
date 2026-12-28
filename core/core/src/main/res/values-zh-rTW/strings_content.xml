@@ -367,4 +367,5 @@
     </plurals>
     <string name="content_sort_highest_rated">評分最高</string>
     <string name="content_sort_highest_rated_hint">評分最高者優先；投票數較少的作品會被排除</string>
+    <string name="files_app_storage">應用程式檔案</string>
 </resources>

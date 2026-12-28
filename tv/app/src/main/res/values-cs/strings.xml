@@ -59,4 +59,7 @@
         <item quantity="many">%1$d položky</item>
         <item quantity="other">%1$d položek</item>
     </plurals>
+    <string name="library_files_hidden">Vaše soubory jsou skryté</string>
+    <string name="library_files_hidden_help">Povolte přístup k úložišti, abyste viděli videa a hudbu v tomto zařízení a na USB discích.</string>
+    <string name="library_files_allow">Povolit přístup</string>
 </resources>

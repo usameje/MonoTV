@@ -572,28 +572,19 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	▲ ▼
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	◀ ▶
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/ServiceCheckViewModel.kt	service_check
-8	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	\0
+6	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	VLC MX Player
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	audio_delay
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	clear_choices
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	detailed_log
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	dns
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	external_player
-2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	ffmpeg_audio
-2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	film_engine
-2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	film_engine_playlist
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	frame_rate
-1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	hardware_decoding
-2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	live_engine
-2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	live_engine_playlist
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	max_quality
-1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	passthrough
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	prefer_sdr
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	proxy
-1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	software_above_1080p
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	surround
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	tmdb_key
-1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	tunneled
 4	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsGroups.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsGroups.kt	TMDB
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsGroups.kt	TheIntroDB

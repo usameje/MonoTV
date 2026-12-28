@@ -57,4 +57,7 @@
         <item quantity="one">%1$d elem</item>
         <item quantity="other">%1$d elem</item>
     </plurals>
+    <string name="library_files_hidden">A fájljaid rejtve vannak</string>
+    <string name="library_files_hidden_help">Engedélyezd a tárhely elérését, hogy lásd az eszközön és az USB-meghajtókon lévő videókat és zenéket.</string>
+    <string name="library_files_allow">Hozzáférés engedélyezése</string>
 </resources>

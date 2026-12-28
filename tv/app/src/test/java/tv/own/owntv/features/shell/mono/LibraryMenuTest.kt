@@ -124,7 +124,7 @@ class LibraryMenuTest {
     @Composable
     private fun PlacesAndFiles(host: LibraryPageHost) {
         val chosen = remember { FocusRequester() }
-        val places = remember { LibraryPlaces(listOf("disk", "stick").map { DevicePlace(File("/$it"), it) }, access = true) }
+        val places = remember { LibraryPlaces(listOf("disk", "stick").map { DevicePlace(File("/$it"), it) }) }
         DisposableEffect(host) {
             host.setEntry { chosen.requestFocus() }
             onDispose { }

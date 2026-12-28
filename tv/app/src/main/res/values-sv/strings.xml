@@ -57,4 +57,7 @@
         <item quantity="one">%1$d objekt</item>
         <item quantity="other">%1$d objekt</item>
     </plurals>
+    <string name="library_files_hidden">Dina filer är dolda</string>
+    <string name="library_files_hidden_help">Ge åtkomst till lagringen för att se videor och musik på den här enheten och på USB-enheter.</string>
+    <string name="library_files_allow">Ge åtkomst</string>
 </resources>

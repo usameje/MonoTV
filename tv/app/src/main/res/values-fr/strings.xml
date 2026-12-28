@@ -58,4 +58,7 @@
         <item quantity="many">%1$d éléments</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
+    <string name="library_files_hidden">Vos fichiers sont masqués</string>
+    <string name="library_files_hidden_help">Autorisez l’accès au stockage pour voir les vidéos et la musique de cet appareil et des clés USB.</string>
+    <string name="library_files_allow">Autoriser l’accès</string>
 </resources>

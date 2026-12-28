@@ -75,6 +75,9 @@ internal class FilesBrowser(
     val chosenPlace = FocusRequester()
     val retryButton = FocusRequester()
 
+    /** Whether the focus is on the button that asks for the permission; it goes when the files come. */
+    var asking = false
+
     val canGoUp: Boolean get() = at?.trail?.isNotEmpty() == true
 
     suspend fun followSaved() = settings.filesFolder.collect { saved = OpenFolderPath(it) }
@@ -82,6 +85,7 @@ internal class FilesBrowser(
     suspend fun load(request: FolderRequest) {
         val before = shown
         val folder = loadFolder(request.at, request.place, request.sort, remote)
+        if (before?.locked == true && !folder.locked && asking) await()
         if (before?.at != folder.at) list = spot.list(folder.at)
         else if (before.sort != folder.sort) list = spot.freshList(folder.at)
         shown = folder

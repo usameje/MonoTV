@@ -122,4 +122,7 @@
         <item quantity="many">%1$d عنصرًا</item>
         <item quantity="other">%1$d عنصر</item>
     </plurals>
+    <string name="library_files_hidden">ملفاتك مخفية</string>
+    <string name="library_files_hidden_help">اسمح بالوصول إلى التخزين لرؤية الفيديوهات والموسيقى على هذا الجهاز وعلى أقراص USB.</string>
+    <string name="library_files_allow">السماح بالوصول</string>
 </resources>

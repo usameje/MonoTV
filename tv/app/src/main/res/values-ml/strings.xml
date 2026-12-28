@@ -57,4 +57,7 @@
         <item quantity="one">%1$d ഇനം</item>
         <item quantity="other">%1$d ഇനങ്ങൾ</item>
     </plurals>
+    <string name="library_files_hidden">നിങ്ങളുടെ ഫയലുകൾ മറഞ്ഞിരിക്കുന്നു</string>
+    <string name="library_files_hidden_help">ഈ ഉപകരണത്തിലെയും USB ഡ്രൈവുകളിലെയും വീഡിയോകളും സംഗീതവും കാണാൻ സ്റ്റോറേജ് ആക്സസ് അനുവദിക്കുക.</string>
+    <string name="library_files_allow">ആക്സസ് അനുവദിക്കുക</string>
 </resources>

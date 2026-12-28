@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">Hoogst beoordeeld</string>
     <string name="content_sort_highest_rated_hint">Hoogst beoordeeld eerst; titels met weinig stemmen worden weggelaten</string>
+    <string name="files_app_storage">App-bestanden</string>
 </resources>

@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">بەرزترین هەڵسەنگاندن</string>
     <string name="content_sort_highest_rated_hint">بەرزترین هەڵسەنگاندن یەکەم؛ ناونیشانی دەنگی کەم لادەبرێن</string>
+    <string name="files_app_storage">فایلەکانی ئەپ</string>
 </resources>

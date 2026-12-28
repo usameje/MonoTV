@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">Best vurdert</string>
     <string name="content_sort_highest_rated_hint">Best vurdert først; titler med få stemmer utelates</string>
+    <string name="files_app_storage">Appens filer</string>
 </resources>

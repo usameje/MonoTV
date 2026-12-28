@@ -421,4 +421,5 @@
     </plurals>
     <string name="content_sort_highest_rated">С высоким рейтингом</string>
     <string name="content_sort_highest_rated_hint">Сначала с самым высоким рейтингом; названия с малым числом голосов не показываются</string>
+    <string name="files_app_storage">Файлы приложения</string>
 </resources>

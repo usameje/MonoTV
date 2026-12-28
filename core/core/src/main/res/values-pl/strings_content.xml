@@ -421,4 +421,5 @@
     </plurals>
     <string name="content_sort_highest_rated">Najwyżej oceniane</string>
     <string name="content_sort_highest_rated_hint">Najwyżej oceniane na początku; tytuły z małą liczbą głosów są pomijane</string>
+    <string name="files_app_storage">Pliki aplikacji</string>
 </resources>

@@ -57,4 +57,7 @@
         <item quantity="one">%1$d öğe</item>
         <item quantity="other">%1$d öğe</item>
     </plurals>
+    <string name="library_files_hidden">Dosyalarınız gizli</string>
+    <string name="library_files_hidden_help">Bu cihazdaki ve USB sürücülerdeki videoları ve müzikleri görmek için depolama erişimine izin verin.</string>
+    <string name="library_files_allow">Erişime izin ver</string>
 </resources>

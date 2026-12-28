@@ -27,6 +27,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.shared.components.MonoProgressBar
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -71,7 +72,7 @@ internal fun LibraryListItem(
         Column(Modifier.weight(1f)) {
             MonoText(title, style = type.label, color = if (focused) colors.onFocus else colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (line.isNotEmpty()) {
-                MonoText(line, style = type.meta, color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                MonoText(line.westernDigits(), style = type.meta, color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Status(status, focused)
@@ -84,7 +85,7 @@ private fun RowScope.Status(status: RowStatus, focused: Boolean) {
     val spacing = MonoThemeTokens.spacing
     val color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
     val words = @Composable {
-        status.text?.let { MonoText(it, style = MonoThemeTokens.typography.meta, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        status.text?.let { MonoText(it.westernDigits(), style = MonoThemeTokens.typography.meta, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis) }
     }
     if (status.progress != null) {
         Column(Modifier.width(STATUS_WIDTH).padding(end = spacing.sm)) {

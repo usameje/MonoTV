@@ -37,7 +37,15 @@ internal sealed interface LibraryPlace {
     val name: String
 }
 
-internal data class DevicePlace(val folder: File, override val name: String, val drive: Boolean = false) : LibraryPlace {
+internal enum class DevicePlaceKind { DRIVE, APP, FOLDER }
+
+/** [locked] while Android keeps its files from the app: it stands in the list, and asks for the permission. */
+internal data class DevicePlace(
+    val folder: File,
+    override val name: String,
+    val kind: DevicePlaceKind = DevicePlaceKind.FOLDER,
+    val locked: Boolean = false,
+) : LibraryPlace {
     override val key = "device:${folder.path}"
 }
 
@@ -45,8 +53,8 @@ internal data class ServerPlace(val server: DownloadServerProfile, val path: Lis
     override val key = "server:${server.id}:${path.joinToString("/")}"
 }
 
-/** Files' places; [access] is false while the app may only read its own folder. */
-internal data class LibraryPlaces(val all: List<LibraryPlace>, val access: Boolean)
+/** Files' places. */
+internal data class LibraryPlaces(val all: List<LibraryPlace>)
 
 /** An open folder: the [place] it is in and the names of the folders below it. */
 internal data class OpenFolder(val place: String, val trail: List<String> = emptyList())
@@ -78,15 +86,24 @@ internal fun rememberLibraryPlaces(settings: SettingsRepository, refresh: Int): 
     val storage by produceState<Pair<Boolean, List<StorageAccess.StorageRoot>>?>(null, refresh) {
         value = withContext(Dispatchers.IO) {
             val access = StorageAccess.hasStorageAccess(context)
-            access to StorageAccess.storageRoots(context).filter { access || it.kind == StorageAccess.RootKind.APP }
+            access to StorageAccess.storageRoots(context)
         }
     }
     val (access, roots) = storage ?: return null
     val folders = added ?: return null
-    val drives = roots.map { DevicePlace(it.file, it.label(), drive = true) }
+    val drives = drivePlaces(roots.map { it to it.label() }, access)
     return remember(drives, folders, servers, access) {
         val onDevice = folders.of(FilePlaceKind.DEVICE).filter { access && it.location.startsWith('/') }.map { DevicePlace(File(it.location), it.name) }
-        LibraryPlaces((drives + onDevice + serverPlaces(folders, servers)).distinctBy { it.key }, access)
+        LibraryPlaces((drives + onDevice + serverPlaces(folders, servers)).distinctBy { it.key })
+    }
+}
+
+/** Each drive by its name. Without [access] this device stays, locked, and the app's own folder; USB drives come with the permission. */
+internal fun drivePlaces(roots: List<Pair<StorageAccess.StorageRoot, String>>, access: Boolean): List<DevicePlace> = roots.mapNotNull { (root, name) ->
+    when (root.kind) {
+        StorageAccess.RootKind.APP -> DevicePlace(root.file, name, DevicePlaceKind.APP)
+        StorageAccess.RootKind.INTERNAL -> DevicePlace(root.file, name, DevicePlaceKind.DRIVE, locked = !access)
+        StorageAccess.RootKind.REMOVABLE -> DevicePlace(root.file, name, DevicePlaceKind.DRIVE).takeIf { access }
     }
 }
 
@@ -94,17 +111,21 @@ internal fun rememberLibraryPlaces(settings: SettingsRepository, refresh: Int): 
 private fun StorageAccess.StorageRoot.label(): String = when (kind) {
     StorageAccess.RootKind.INTERNAL -> stringResource(R.string.download_to_device)
     StorageAccess.RootKind.REMOVABLE -> volumeName ?: stringResource(R.string.content_storage_removable)
-    StorageAccess.RootKind.APP -> stringResource(R.string.content_storage_app)
+    StorageAccess.RootKind.APP -> stringResource(R.string.files_app_storage)
 }
 
 private val LibraryPlace.icon: OwnTVIcon
     get() = when (this) {
-        is DevicePlace -> if (drive) OwnTVIcon.LIVE_TV else OwnTVIcon.FOLDER
+        is DevicePlace -> when (kind) {
+            DevicePlaceKind.DRIVE -> OwnTVIcon.LIVE_TV
+            DevicePlaceKind.APP -> OwnTVIcon.TILES
+            DevicePlaceKind.FOLDER -> OwnTVIcon.FOLDER
+        }
         is ServerPlace -> OwnTVIcon.NETWORK
     }
 
 /**
- * The places at the page's start side, with adding one below them and, without it, access to the whole device. The
+ * The places at the page's start side, with adding one below them. The
  * open place holds [chosen], where focus comes in; it leaves towards the files, back to the menu, or up.
  */
 @Composable
@@ -117,7 +138,6 @@ internal fun PlaceList(
     onUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val all = places?.all.orEmpty()
     val target = all.firstOrNull { it.key == open } ?: all.firstOrNull()
     Column(
@@ -133,9 +153,6 @@ internal fun PlaceList(
         all.forEachIndexed { index, place ->
             val top = if (index == 0) Modifier.onUpKey(onUp) else Modifier
             SideMenuRow(place.name, place.icon, place.key == open, { onOpen(place) }, if (place == target) top.focusRequester(chosen) else top)
-        }
-        if (places?.access == false) {
-            SideMenuRow(stringResource(R.string.setup_grant_storage_access), OwnTVIcon.LOCK, false, { StorageAccess.openStoragePermissionSettings(context) })
         }
         val alone = if (target == null) Modifier.onUpKey(onUp).focusRequester(chosen) else Modifier
         SideMenuRow(stringResource(R.string.library_add_place), OwnTVIcon.ADD, false, onAdd, alone)

@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">Beste Bewertung</string>
     <string name="content_sort_highest_rated_hint">Beste Bewertung zuerst; Titel mit wenigen Stimmen werden ausgeblendet</string>
+    <string name="files_app_storage">App-Dateien</string>
 </resources>

@@ -123,4 +123,7 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="library_files_hidden">Your files are hidden</string>
+    <string name="library_files_hidden_help">Allow storage access to see the videos and music on this device and on USB drives.</string>
+    <string name="library_files_allow">Allow access</string>
 </resources>

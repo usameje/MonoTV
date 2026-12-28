@@ -57,4 +57,7 @@
         <item quantity="one">%1$d elementu</item>
         <item quantity="other">%1$d elementu</item>
     </plurals>
+    <string name="library_files_hidden">Zure fitxategiak ezkutuan daude</string>
+    <string name="library_files_hidden_help">Baimendu biltegiratzerako sarbidea gailu honetako eta USB unitateetako bideoak eta musika ikusteko.</string>
+    <string name="library_files_allow">Baimendu sarbidea</string>
 </resources>

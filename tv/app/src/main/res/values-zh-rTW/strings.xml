@@ -56,4 +56,7 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d 個項目</item>
     </plurals>
+    <string name="library_files_hidden">您的檔案已隱藏</string>
+    <string name="library_files_hidden_help">請允許存取儲存空間，以查看此裝置和 USB 隨身碟上的影片和音樂。</string>
+    <string name="library_files_allow">允許存取</string>
 </resources>
