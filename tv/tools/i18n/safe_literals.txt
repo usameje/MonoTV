@@ -94,13 +94,10 @@
 1	url	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	https://server/dav
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadDestinationDialogs.kt	••••••••
-1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	\0
-1	file-path	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	/
-1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	content://
-1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	d_${it.id}
-1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	hdr_$labelRes
-1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	jm
-1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	primary
+1	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadText.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadText.kt	content://
+1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadText.kt	jm
+1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadText.kt	primary
 1	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadsViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideDay.kt	EEEdMMM
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideVideo.kt	· $nowTitle
@@ -115,24 +112,9 @@
 1	technical	app/src/main/java/tv/own/owntv/features/epg/ProgrammeDayPage.kt	◀ ▶
 1	empty	app/src/main/java/tv/own/owntv/features/epg/ReminderPrompt.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/ReminderPrompt.kt	·
-1	empty	app/src/main/java/tv/own/owntv/features/files/FilePlacesPanel.kt	\0
 2	file-path	app/src/main/java/tv/own/owntv/features/files/FilePlacesPanel.kt	/
 1	url	app/src/main/java/tv/own/owntv/features/files/FilePlacesPanel.kt	://
 1	compiler	app/src/main/java/tv/own/owntv/features/files/FilesMediaPreview.kt	DEPRECATION
-2	empty	app/src/main/java/tv/own/owntv/features/files/FilesScreen.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/files/FilesScreen.kt	device:${shown?.path}
-4	empty	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	$UP${it.name}
-2	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	$key|grid
-2	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	$key|list
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	/
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	WEBDAV:$shownIndex:${shownTrail.joinToString("/")}
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	root:
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	root:$index
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	root:$rootIndex
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	up:
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	‹
-1	technical	app/src/main/java/tv/own/owntv/features/files/RemoteFilesPane.kt	›
 1	performance	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	home-data
 1	technical	app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt	w1280
 1	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouContinue.kt	film:$playId
@@ -146,6 +128,50 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	series:$seriesId
 1	protocol	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouRows.kt	trending:${item.stableKey}
 2	technical	app/src/main/java/tv/own/owntv/features/home/foryou/ForYouViewModel.kt	w1280
+1	technical	app/src/main/java/tv/own/owntv/features/library/DownloadOptions.kt	folder
+1	technical	app/src/main/java/tv/own/owntv/features/library/DownloadOptions.kt	servers
+1	technical	app/src/main/java/tv/own/owntv/features/library/DownloadOptions.kt	watching
+1	technical	app/src/main/java/tv/own/owntv/features/library/HistoryPage.kt	details
+1	technical	app/src/main/java/tv/own/owntv/features/library/HistoryPage.kt	remove
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryCards.kt	channel:${channel.id}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryCards.kt	film:${movie.id}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryCards.kt	show:${series.id}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryDownloadsPage.kt	delete
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryDownloadsPage.kt	download:${download.id}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryDownloadsPage.kt	external
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryDownloadsPage.kt	ready
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryDownloadsPage.kt	step
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryDownloadsPage.kt	waiting
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFileOptions.kt	/
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFileOptions.kt	again
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFileOptions.kt	delete
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFileOptions.kt	down:$down
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFileOptions.kt	download
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFileOptions.kt	external
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFileOptions.kt	play
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFilePlayer.kt	webdav_subtitles
+1	empty	app/src/main/java/tv/own/owntv/features/library/LibraryFilesPage.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFilesPage.kt	files
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFilesPage.kt	‹
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryFilesPage.kt	›
+1	empty	app/src/main/java/tv/own/owntv/features/library/LibraryInfo.kt	\0
+1	empty	app/src/main/java/tv/own/owntv/features/library/LibraryListPage.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryListPage.kt	title:${group.key}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryPlaces.kt	/
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryPlaces.kt	device:${folder.path}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryPlaces.kt	server:${server.id}:${path.joinToString("/")}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryRecordingsPage.kt	cancel
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryRecordingsPage.kt	delete
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryRecordingsPage.kt	recording:${recording.id}
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryRecordingsPage.kt	retry
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryRecordingsPage.kt	series
+1	technical	app/src/main/java/tv/own/owntv/features/library/LibraryRecordingsPage.kt	series:${series.rule.id}
+2	technical	app/src/main/java/tv/own/owntv/features/library/LibraryRecordingsPage.kt	stop
+1	technical	app/src/main/java/tv/own/owntv/features/library/MyListPage.kt	channels
+1	technical	app/src/main/java/tv/own/owntv/features/library/MyListPage.kt	films
+1	technical	app/src/main/java/tv/own/owntv/features/library/MyListPage.kt	move
+1	technical	app/src/main/java/tv/own/owntv/features/library/MyListPage.kt	remove
+1	technical	app/src/main/java/tv/own/owntv/features/library/MyListPage.kt	shows
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	EEEHm
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	Hm
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	exact
@@ -253,10 +279,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	jpg
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	png
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	webp
-1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	r_${it.id}
-1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	rhdr_$labelRes
-1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	rhdr_series
-1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	rs_${it.rule.id}
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M11 6l6 6M17 6l-6 6
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M13.7 6l6 6M19.7 6l-6 6
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0z
@@ -667,7 +689,6 @@
 5	empty	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	\0
-1	file-path	app/src/main/java/tv/own/owntv/features/shell/ShellContent.kt	webdav_subtitles
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellDetailsReturn.kt	\0
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome
@@ -1093,6 +1114,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM11 8.67Q10 8 10 9.2L10 14.8Q10 16 11 15.33L15 12.67Q16 12 15 11.33Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM8 12.3l2.8 2.8 5.4-5.8
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM9.2 9.2h5.6v5.6H9.2z
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M4 5v14M20 12H9M13.5 7L8.5 12l5 5
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M4 7h12M4 12h12M4 17h6M15.75 14.36Q14.8 13.8 14.8 14.9L14.8 19.5Q14.8 20.6 15.75 20.04L19.65 17.76Q20.6 17.2 19.65 16.64Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M4 7h16M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M6 7l.8 11.2A2 2 0 0 0 8.8 20h6.4a2 2 0 0 0 2-1.8L18 7
@@ -1108,6 +1130,7 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M6.64 5.64Q5 4.5 5 6.5L5 17.5Q5 19.5 6.64 18.36L14.16 13.14Q15.8 12 14.16 10.86ZM19 5v14
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M8.2 2.4v.5M2 8.6h.5M3.8 4.2l.3.3M12.6 4.2l-.3.3M5.9 10.6A3 3 0 1 1 11 7.5M9 21h8.3a3.7 3.7 0 0 0 .4-7.4a5 5 0 0 0-9.5 1a3.2 3.2 0 0 0 .8 6.4z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5
+1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M9 17.5c0-2-3-3.7-3-7.5a6 6 0 0 1 12 0c0 3.8-3 5.5-3 7.5zM10 21h4
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M9 21h6M12 17v4M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17H5a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 5 3.5zM12 6.5v7M9 10.7l3 3 3-3
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TvIconSetPaths.kt	M9 8.5H15A2 2 0 0 1 17 10.5V13.5A2 2 0 0 1 15 15.5H9A2 2 0 0 1 7 13.5V10.5A2 2 0 0 1 9 8.5ZM3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2

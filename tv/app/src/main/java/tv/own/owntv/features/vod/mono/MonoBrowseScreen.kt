@@ -147,7 +147,7 @@ internal fun <T : Any> MonoBrowseScreen(
 }
 
 @Composable
-private fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> {
+internal fun <T : Any> monoCardTraits(model: MonoVodModel<T>): MonoCardTraits<T> {
     val cachedPosters = model.cachedPosters.collectAsStateWithLifecycle()
     val artwork = model.artwork.collectAsStateWithLifecycle()
     val marks = model.marks.collectAsStateWithLifecycle()
@@ -293,7 +293,7 @@ private fun <T : Any> gridHero(context: MonoBrowseContext<T>): MonoVodHeroInfo? 
 }
 
 @Composable
-private fun <T : Any> headerTexts(model: MonoVodModel<T>, item: T): MonoHeaderTexts {
+internal fun <T : Any> headerTexts(model: MonoVodModel<T>, item: T): MonoHeaderTexts {
     val mode by model.metadataMode.collectAsStateWithLifecycle()
     val counts = model.seasonCounts.collectAsStateWithLifecycle()
     val seasons by remember(counts, model.id(item)) { derivedStateOf { counts.value[model.id(item)] } }

@@ -43,4 +43,18 @@
     <string name="player_next_up_inline">അടുത്തത്: %1$s</string>
     <string name="player_subtitle_preview_sample">മാതൃക സബ്ടൈറ്റിൽ വാചകം</string>
     <string name="player_live_tab_schedule">ഷെഡ്യൂൾ</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">%1$s-ന് കണ്ടു</string>
+    <string name="library_history_empty_body">നിങ്ങൾ കാണുന്ന സിനിമകളും ഷോകളും ചാനലുകളും ഇവിടെ ദൃശ്യമാകും.</string>
+    <string name="library_downloads_empty_title">ഇതുവരെ ഡൗൺലോഡുകളൊന്നുമില്ല</string>
+    <string name="library_downloads_empty_body">ഒരു സിനിമയോ എപ്പിസോഡോ തുറന്ന് ഡൗൺലോഡ് തിരഞ്ഞെടുക്കുക.</string>
+    <string name="library_browse_movies">സിനിമകൾ ബ്രൗസ് ചെയ്യുക</string>
+    <string name="library_free">%1$s GB ഒഴിവുണ്ട്</string>
+    <string name="library_save_to">സേവ് ചെയ്യുന്ന ഇടം</string>
+    <string name="library_add_place">ഒരു ഫോൾഡറോ സെർവറോ ചേർക്കുക</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d ഇനം</item>
+        <item quantity="other">%1$d ഇനങ്ങൾ</item>
+    </plurals>
 </resources>

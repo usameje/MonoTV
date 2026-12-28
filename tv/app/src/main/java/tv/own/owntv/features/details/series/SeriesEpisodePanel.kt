@@ -187,7 +187,6 @@ internal fun episodeMoreContent(series: SeriesEntity, ui: SeriesDetailsUi, episo
     return DetailsMoreContent(
         title = episodeTitle(series, ui, episodes, episode),
         logoUrl = null,
-        badges = ui.facts.badges.filter { it.ageTier != null } + listOfNotNull(quality?.let { TechBadge(it) }),
         overview = episodeOverview(ui, episodes, episode),
         genres = emptyList(),
         sections = buildList {
@@ -197,7 +196,10 @@ internal fun episodeMoreContent(series: SeriesEntity, ui: SeriesDetailsUi, episo
         factsLine = {
             Column {
                 EpisodeTitleLine(episode.code, ui.title, MonoThemeTokens.typography.heading, MonoThemeTokens.colors.onBackground)
-                DetailsHeroFacts(genres = emptyList(), rating = meta?.rating, ratingSource = RatingSource.TMDB, length = length, year = airDate)
+                DetailsHeroFacts(
+                    genres = emptyList(), rating = meta?.rating, ratingSource = RatingSource.TMDB, length = length, year = airDate,
+                    badges = ui.facts.badges.filter { it.ageTier != null } + listOfNotNull(quality?.let { TechBadge(it) }),
+                )
             }
         },
     )

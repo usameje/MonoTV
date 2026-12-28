@@ -218,8 +218,8 @@ private fun EpisodeHeader(series: SeriesEntity, ui: SeriesDetailsUi, episodes: S
     val title = episodeTitle(series, ui, episodes, episode)
     val overview = episodeOverview(ui, episodes, episode)
     val facts = listOfNotNull(
-        episodes.lengthSecs(episode)?.let { vodRuntime(it) },
         rememberEpisodeAirDate(episode, episodes.metaOf(episode)),
+        episodes.lengthSecs(episode)?.let { vodRuntime(it) },
     )
     DetailsCompactHeader { logoMaxWidth: Dp, modifier: Modifier ->
         Column(modifier) {

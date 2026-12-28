@@ -1,9 +1,7 @@
 package tv.own.owntv.features.files
 
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -37,8 +35,6 @@ import tv.own.owntv.ui.stage.StagePopupCheck
 import tv.own.owntv.ui.stage.StagePopupIcon
 import tv.own.owntv.ui.stage.StagePopupLabel
 import tv.own.owntv.ui.stage.StagePopupOption
-import tv.own.owntv.ui.stage.StageTab
-import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -55,32 +51,6 @@ internal fun FilePlaceKind.label(): String = stringResource(
 private fun FilePlaceKind.icon(): OwnTVIcon = when (this) {
     FilePlaceKind.DEVICE -> OwnTVIcon.FOLDER
     FilePlaceKind.WEBDAV -> OwnTVIcon.NETWORK
-}
-
-/**
- * Files' tabs — only when a second kind exists — and Manage folders at the row's right end. The row sits
- * under the title, clear of the shell's clock in the screen's top right. A tab lives in a different layout per kind, so [tabFocus] (held by
- * the screen, which outlives the switch) puts focus back on the chosen tab once the new layout is there.
- */
-@Composable
-internal fun FilesTabs(
-    tabs: List<FilePlaceKind>,
-    selected: FilePlaceKind,
-    onSelect: (FilePlaceKind) -> Unit,
-    onManage: () -> Unit,
-    tabFocus: Map<FilePlaceKind, FocusRequester>,
-) {
-    Row(
-        Modifier.fillMaxWidth().focusGroup(),
-        horizontalArrangement = Arrangement.spacedBy(22.mpx),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        if (tabs.size > 1) tabs.forEach { kind ->
-            StageTab(kind.label(), "", kind == selected, { onSelect(kind) }, Modifier.focusRequester(tabFocus.getValue(kind)))
-        }
-        Spacer(Modifier.weight(1f))
-        StageTool(stringResource(R.string.files_manage), onManage, icon = OwnTVIcon.SETTINGS, modifier = Modifier.padding(bottom = 4.mpx))
-    }
 }
 
 /**

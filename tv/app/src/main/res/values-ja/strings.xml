@@ -43,4 +43,17 @@
     <string name="player_next_up_inline">次: %1$s</string>
     <string name="player_subtitle_preview_sample">字幕プレビューテキスト</string>
     <string name="player_live_tab_schedule">番組表</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">%1$s に視聴</string>
+    <string name="library_history_empty_body">視聴した映画、番組、チャンネルがここに表示されます。</string>
+    <string name="library_downloads_empty_title">ダウンロードはまだありません</string>
+    <string name="library_downloads_empty_body">映画またはエピソードを開き、[ダウンロード] を選択してください。</string>
+    <string name="library_browse_movies">映画を探す</string>
+    <string name="library_free">%1$s GB 空き</string>
+    <string name="library_save_to">保存先</string>
+    <string name="library_add_place">フォルダまたはサーバーを追加</string>
+    <plurals name="library_item_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
 </resources>

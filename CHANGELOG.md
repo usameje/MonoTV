@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- **New Library on TV:** My List, History, Downloads, Recordings and Files are pages of one design, chosen from a menu at the side. Films and series are posters without text; the title, facts and description of the one you are on stand above the rows, over its picture. History also holds the channels you watched, Downloads shows progress on the poster and pauses or resumes with OK, and holding OK opens every other action.
+- **One order for a title's facts on TV:** Films and series show the year, the length or seasons and the genres in this order on every page. The badges stand side by side: rating and quality on their own line above the facts, rating and age at the start of the line in Library and Search. Genres are one list with commas, and a dot stands only between two different facts.
+- **Files on TV** is one list: your folders and servers at the side, the open folder beside them. Back goes up a folder, OK continues a video where you left it, and holding OK offers starting over, another app, downloading and deleting.
 - **Windows on TV have one look:** an icon, a title and a short line that explains what the window does, for leaving the app, reminders, adding and syncing a source, scheduling a recording, catch-up times, moving channels and categories, choosing folders and typing names.
 - **One set of icons** in the TV app, with the same line everywhere.
 - **Names on TV are typed with the app's own keyboard.** The keys for space, delete and clear show only an icon.

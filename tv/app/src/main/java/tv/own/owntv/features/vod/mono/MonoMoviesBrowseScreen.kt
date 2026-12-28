@@ -86,7 +86,7 @@ internal fun ContinueFeedFromHome(
     }
 }
 
-private class MovieBrowseModel(
+internal class MovieBrowseModel(
     private val vm: MovieViewModel,
     private val hub: MonoVodHubViewModel,
 ) : MonoVodModel<MovieEntity> {
@@ -215,6 +215,7 @@ internal fun buildMovieHeroInfo(
     val duration = movieLength(movie, cache)
     val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson) }
     val providerPlot = movie.plot?.takeIf { it.isNotBlank() }
+    val line = titleFacts(year, duration, genres, stringResource(R.string.details_list_separator))
     return MonoVodHeroInfo(
         id = movie.id,
         title = title,
@@ -223,14 +224,13 @@ internal fun buildMovieHeroInfo(
         posterFallbackUrl = monoCardImages(posterUrl, MetadataImages.poster(cache?.posterPath)).first,
         // The logo is the title drawn: not over a name the user gave.
         logoUrl = if (movie.ownName == null) MetadataImages.logo(cache?.logoPath) else null,
-        year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, duration, year, stringResource(R.string.details_list_separator)),
+        details = line.line,
         ageRating = cache?.certification,
         overview = pickOverview(providerPlot, cache?.overview?.takeIf { metadataMode.enrich }, language, tmdbWins),
         badges = monoHeroBadges(movie.name, cache?.certification, rememberMovieQualityRank(movie), movie.advertisedCapabilities, movie.subtitleLang),
-        genresIndex = monoHeroGenresIndex(genres),
+        genresIndex = line.genresIndex,
     )
 }
 
@@ -259,18 +259,19 @@ internal fun movieHubHeroContent(
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
     val plot = movie.plot?.takeIf { it.isNotBlank() }
     val year = if (tmdbWins) facts?.year ?: movie.year else movie.year ?: facts?.year
+    val line = titleFacts(year?.toString(), lengthLabel, parseJsonArray(facts?.genresJson), listSeparator)
     return HeroContent(
         title = movie.cardTitle(),
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: movie.backdropUrl?.takeIf { it.isNotBlank() },
         description = pickOverview(plot, facts?.overview?.takeIf { mode.enrich }, language, tmdbWins),
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), lengthLabel, year?.toString(), listSeparator),
+        details = line.line,
         ageRating = facts?.certification,
         logo = art?.logoUrl.takeIf { movie.ownName == null },
         posterFallback = monoCardImages(movie.posterUrl, art?.posterUrl).first,
         badges = monoHeroBadges(movie.name, facts?.certification, qualityRank, movie.advertisedCapabilities, movie.subtitleLang),
-        genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
+        genresIndex = line.genresIndex,
         id = MetadataRepository.movieLocalKey(movie),
         holdRoom = true,
     )

@@ -43,4 +43,17 @@
     <string name="player_next_up_inline">다음: %1$s</string>
     <string name="player_subtitle_preview_sample">자막 미리보기 텍스트</string>
     <string name="player_live_tab_schedule">편성표</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">%1$s에 시청</string>
+    <string name="library_history_empty_body">시청한 영화, 프로그램, 채널이 여기에 표시됩니다.</string>
+    <string name="library_downloads_empty_title">아직 다운로드 없음</string>
+    <string name="library_downloads_empty_body">영화 또는 에피소드를 열고 다운로드를 선택하세요.</string>
+    <string name="library_browse_movies">영화 찾아보기</string>
+    <string name="library_free">%1$sGB 여유</string>
+    <string name="library_save_to">저장 위치</string>
+    <string name="library_add_place">폴더 또는 서버 추가</string>
+    <plurals name="library_item_count">
+        <item quantity="other">%1$d개 항목</item>
+    </plurals>
 </resources>

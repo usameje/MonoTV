@@ -43,4 +43,18 @@
     <string name="player_next_up_inline">Næste: %1$s</string>
     <string name="player_subtitle_preview_sample">Eksempel på undertekst</string>
     <string name="player_live_tab_schedule">Program</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Set: %1$s</string>
+    <string name="library_history_empty_body">Film, serier og kanaler, du ser, vises her.</string>
+    <string name="library_downloads_empty_title">Ingen downloads endnu</string>
+    <string name="library_downloads_empty_body">Åbn en film eller et afsnit, og vælg Download.</string>
+    <string name="library_browse_movies">Gennemse film</string>
+    <string name="library_free">%1$s GB ledig</string>
+    <string name="library_save_to">Gem i</string>
+    <string name="library_add_place">Tilføj en mappe eller server</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d element</item>
+        <item quantity="other">%1$d elementer</item>
+    </plurals>
 </resources>

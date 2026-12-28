@@ -23,7 +23,7 @@ internal fun monoTabOf(section: MainSection): MonoTab? = when (section) {
     MainSection.SEARCH, MainSection.MORE, MainSection.SETTINGS -> null
 }
 
-/** Library's pages, in pill order. Favourites and History have no [MainSection] and are always there. */
+/** Library's pages, in menu order. Those without a [MainSection] are always there. */
 internal fun libraryPages(visible: Set<MainSection>): List<LibraryPage> =
     LibraryPage.entries.filter { it.section == null || it.section in visible }
 
@@ -31,7 +31,7 @@ internal fun libraryPages(visible: Set<MainSection>): List<LibraryPage> =
 internal fun libraryPageFor(last: LibraryPage, visible: Set<MainSection>): LibraryPage =
     if (last in libraryPages(visible)) last else LibraryPage.FAVOURITES
 
-/** The page Library is showing, if it is showing one. [extra] is Favourites or History, over [section]. */
+/** The page Library is showing, if it is showing one. [extra] is one without a section of its own, over [section]. */
 internal fun currentLibraryPage(section: MainSection, extra: LibraryPage?): LibraryPage? =
     extra ?: LibraryPage.of(section)
 
@@ -86,13 +86,13 @@ internal fun barMayTakeFocus(barHasFocus: Boolean, userOnBar: Boolean, movingUp:
 internal fun tabOpens(tab: MonoTab, current: MonoTab?): Boolean = tab != current || tab == MonoTab.LIVE
 
 /** Where a key goes while focus is parked, unseen. */
-internal enum class ParkedKey { BAR, PILLS, PAGE, NOTHING }
+internal enum class ParkedKey { BAR, MENU, PAGE, NOTHING }
 
-/** Someone who was on the bar or Library's pills goes back there: the key was meant for those, not for the page. */
-internal fun parkedKey(up: Boolean, move: Boolean, userOnBar: Boolean, onPills: Boolean): ParkedKey = when {
+/** Someone who was on the bar or Library's menu goes back there: the key was meant for that, not for the page. */
+internal fun parkedKey(up: Boolean, move: Boolean, userOnBar: Boolean, onMenu: Boolean): ParkedKey = when {
     up -> ParkedKey.BAR
     !move -> ParkedKey.NOTHING
-    userOnBar -> if (onPills) ParkedKey.PILLS else ParkedKey.BAR
+    userOnBar -> if (onMenu) ParkedKey.MENU else ParkedKey.BAR
     else -> ParkedKey.PAGE
 }
 

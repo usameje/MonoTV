@@ -43,4 +43,18 @@
     <string name="player_next_up_inline">পরবর্তী: %1$s</string>
     <string name="player_subtitle_preview_sample">নমুনা সাবটাইটেল টেক্সট</string>
     <string name="player_live_tab_schedule">সময়সূচী</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">দেখা হয়েছে: %1$s</string>
+    <string name="library_history_empty_body">আপনি যে সিনেমা, শো ও চ্যানেল দেখেন সেগুলো এখানে দেখা যাবে।</string>
+    <string name="library_downloads_empty_title">এখনও কোনো ডাউনলোড নেই</string>
+    <string name="library_downloads_empty_body">কোনো সিনেমা বা পর্ব খুলে ডাউনলোড বেছে নিন।</string>
+    <string name="library_browse_movies">সিনেমা ব্রাউজ করুন</string>
+    <string name="library_free">%1$s GB খালি</string>
+    <string name="library_save_to">এখানে সেভ করুন</string>
+    <string name="library_add_place">ফোল্ডার বা সার্ভার যোগ করুন</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$dটি আইটেম</item>
+        <item quantity="other">%1$dটি আইটেম</item>
+    </plurals>
 </resources>
