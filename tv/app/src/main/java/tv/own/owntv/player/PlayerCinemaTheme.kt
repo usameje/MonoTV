@@ -223,16 +223,14 @@ internal fun PlayerLtr(content: @Composable () -> Unit) {
 }
 
 /**
- * Lighter, borderless [MonoColors] overlay for `Subtitle style` so the playing video stays clearly
- * visible behind the panel while focused rows keep crisp dark `onFocus` ink on both label and value.
+ * [MonoColors] for `Subtitle style`: the same dark panel surface as the other player panels, with a light
+ * scrim so the subtitle being styled stays visible on the video behind it.
  */
 internal fun subtitleStyleOverlayMonoColors(colors: MonoColors): MonoColors {
     val base = playerOverlayMonoColors(colors)
     val palette = playerHudPalette(colors)
     return base.copy(
         scrim = palette.scrimBase.copy(alpha = SUBTITLE_STYLE_SCRIM_ALPHA),
-        popupSurface = palette.hudControlSurface,
-        popupSurfaceBare = palette.hudControlSurface,
         popupBorder = Color.Transparent,
         onFocus = palette.onFocus,
         onFocusMuted = palette.onFocus,

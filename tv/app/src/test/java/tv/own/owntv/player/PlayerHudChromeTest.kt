@@ -23,6 +23,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +53,14 @@ class PlayerHudChromeTest {
         assertEquals(OwnTVIcon.VOLUME_HIGH, volumeIcon(50))
         assertEquals(OwnTVIcon.VOLUME_HIGH, volumeIcon(100))
         assertEquals(OwnTVIcon.VOLUME_HIGH, volumeIcon(150))
+    }
+
+    @Test
+    fun controls_areNotDrawnBehindAnOpenList() {
+        assertTrue(hudControlsShown(controlsVisible = true, hasError = false, inert = false))
+        assertFalse(hudControlsShown(controlsVisible = true, hasError = false, inert = true))
+        assertFalse(hudControlsShown(controlsVisible = true, hasError = true, inert = false))
+        assertFalse(hudControlsShown(controlsVisible = false, hasError = false, inert = false))
     }
 
     @Test

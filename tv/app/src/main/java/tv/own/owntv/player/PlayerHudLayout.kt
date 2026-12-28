@@ -233,14 +233,13 @@ private fun isEpisodeTitleSeparator(ch: Char): Boolean =
     ch == '-' || ch == '–' || ch == '—' || ch == ':' || ch == '|' || ch == '·' || ch == '•' || ch == '.' || ch == '/' || ch == ','
 
 /**
- * Deduplicated stream quality, dynamic range, codec, frame-rate, and audio badge items for
- * rendering with [tv.own.owntv.ui.shared.components.MonoTechBadge], excluding aspect-ratio chips
+ * Deduplicated stream quality, dynamic range, standard frame-rate, and surround channel badge items
+ * for rendering with [tv.own.owntv.ui.shared.components.MonoTechBadge], excluding aspect-ratio chips
  * and internal playback engine prefix tags.
  */
 internal fun formatTechSpecs(
     chips: List<String>,
     videoRes: String?,
-    fpsChip: String? = null,
     excludeBackend: String? = null,
     streamInfo: List<StreamInfoRow> = emptyList(),
     videoFps: Float? = null,
@@ -249,6 +248,5 @@ internal fun formatTechSpecs(
     chips = chips,
     videoRes = videoRes,
     videoFps = videoFps,
-    fpsChip = fpsChip,
     excludeBackend = excludeBackend,
 )

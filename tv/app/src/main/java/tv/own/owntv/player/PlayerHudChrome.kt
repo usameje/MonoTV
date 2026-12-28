@@ -187,6 +187,10 @@ internal fun BoxScope.HudControlsLayer(model: HudControlsModel) {
     }
 }
 
+/** The controls are drawn while they are up and nothing stands over the player ([inert]: the channel list, a search). */
+internal fun hudControlsShown(controlsVisible: Boolean, hasError: Boolean, inert: Boolean): Boolean =
+    controlsVisible && !hasError && !inert
+
 /** True when Live TV channel zapping should show ONLY the bottom Live metadata + timeline peek. */
 internal fun shouldShowLiveZapPeek(
     isLive: Boolean,

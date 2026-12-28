@@ -162,8 +162,8 @@ internal fun VodSeekTimestampPill(timestamp: String, modifier: Modifier = Modifi
  * - Catch-up/timeshift channels get a focusable scrub bar with ticks, gaps, and scrub bubble.
  * - Live TV with EPG shows elapsed time on the left, programme progress bar, and remaining duration
  *   on the right (while `Up Next` sits cleanly above the right edge in [LiveBottomMetadataBlock]).
- * - Live TV without EPG still renders the theme-colored progress track filled to the live edge
- *   (or timeshift position if active) so the HUD layout stays consistent above the action row.
+ * - Live TV without EPG still renders the empty theme-colored progress track (or timeshift
+ *   progress if active) so the HUD layout stays consistent above the action row.
  */
 @Composable
 internal fun LiveMonoTimeline(
@@ -198,9 +198,15 @@ internal fun LiveMonoTimeline(
         val progress = when {
             currentProg != null -> programmeProgress(currentProg.startMs, currentProg.stopMs, nowMs)
             offsetSec != null && offsetSec > 1 -> offsetFrac(offsetSec)
-            else -> 1f
+            else -> 0f
         }
-        LiveStaticTimelineRow(startCap = elapsedCap, progress = progress, endCap = endCap, endCapIsTimer = endCapIsTimer)
+        LiveStaticTimelineRow(
+            startCap = elapsedCap,
+            progress = progress,
+            endCap = endCap,
+            endCapIsTimer = endCapIsTimer,
+            showThumb = progress > 0f,
+        )
     }
 }
 
@@ -216,7 +222,7 @@ internal fun LiveZapProgressBar(
     val progress = when {
         currentProg != null -> programmeProgress(currentProg.startMs, currentProg.stopMs, nowMs)
         offsetSec != null && offsetSec > 1 -> offsetFrac(offsetSec)
-        else -> 1f
+        else -> 0f
     }
     Box(
         modifier = modifier
@@ -239,6 +245,7 @@ private fun LiveStaticTimelineRow(
     progress: Float,
     endCap: String,
     endCapIsTimer: Boolean,
+    showThumb: Boolean,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -259,7 +266,7 @@ private fun LiveStaticTimelineRow(
                 height = BAR_HEIGHT_RESTING,
                 alwaysLtr = true,
             )
-            CinemaTimelineThumb(progress, focused = false)
+            if (showThumb) CinemaTimelineThumb(progress, focused = false)
         }
         if (endCapIsTimer) TimelineCap(endCap) else LiveNextCap(endCap)
     }

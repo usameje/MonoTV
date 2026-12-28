@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -436,8 +435,7 @@ fun PlayerHud(
                 RecordingBadge(modifier = Modifier.align(Alignment.TopEnd))
             }
 
-            val fpsChip = videoFps?.takeIf { it > 0f }?.let { stringResource(R.string.player_badge_fps, it.roundToInt()) }
-            val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, fpsChip, backendLabel, streamInfoRows, videoFps)
+            val specs = if (openingChannel) emptyList() else formatTechSpecs(streamChips, videoRes, backendLabel, streamInfoRows, videoFps)
 
             if (menuOrShelfOpen && error == null) {
                 if (!isLive) {
@@ -455,7 +453,7 @@ fun PlayerHud(
                         modifier = Modifier.align(Alignment.BottomStart),
                     )
                 }
-            } else if (controlsVisible && error == null) {
+            } else if (hudControlsShown(controlsVisible, hasError = error != null, inert = inert)) {
                 HudControlsLayer(
                     HudControlsModel(
                         player = player,

@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -229,17 +231,25 @@ private fun CountingButton(seconds: () -> Int, onClick: () -> Unit, modifier: Mo
         progressFrac = frac,
         onClick = onClick,
         modifier = modifier,
+        widestText = stringResource(R.string.player_next_episode_countdown, 30).westernDigits(),
     )
 }
 
 @Composable
-private fun NextActionButton(text: String, progressFrac: Float?, onClick: () -> Unit, modifier: Modifier) {
+private fun NextActionButton(
+    text: String,
+    progressFrac: Float?,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    widestText: String? = null,
+) {
     val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val shape = MonoThemeTokens.shapes.medium
     val baseBg = if (focused) colors.focusFill else colors.buttonFill
     val ink = if (focused) colors.onFocus else VideoChrome.Ink
+    val textStyle = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold)
     Row(
         modifier = modifier
             .height(48.dp)
@@ -256,12 +266,23 @@ private fun NextActionButton(text: String, progressFrac: Float?, onClick: () -> 
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         OwnTVIcon(OwnTVIcon.PLAY, tint = ink, filled = true, modifier = Modifier.size(16.dp))
-        MonoText(
-            text = text,
-            style = MonoThemeTokens.typography.button.copy(fontWeight = FontWeight.SemiBold),
-            color = ink,
-            maxLines = 1,
-        )
+        Box(contentAlignment = Alignment.Center) {
+            if (widestText != null) {
+                MonoText(
+                    text = widestText,
+                    style = textStyle,
+                    color = ink,
+                    maxLines = 1,
+                    modifier = Modifier.alpha(0f).clearAndSetSemantics {},
+                )
+            }
+            MonoText(
+                text = text,
+                style = textStyle,
+                color = ink,
+                maxLines = 1,
+            )
+        }
     }
 }
 

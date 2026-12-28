@@ -30,8 +30,16 @@ internal class ShortGuides {
         answers[channelId] = Answer(nowMs, rows.orEmpty(), failed = rows == null)
     }
 
+    /** The guide offset of one channel, or of all, moved: what was kept is on the old clock. */
+    fun forget(channelId: Long) { answers.remove(channelId) }
+    fun forgetAll() = answers.clear()
+
     /** What was kept and is not too old; null when the provider may be asked. */
     fun fresh(channelId: Long, nowMs: Long): List<EpgProgrammeEntity>? = answer(channelId, nowMs)?.rows
+
+    /** What the last answer, however old, says is on at [nowMs]. */
+    fun airing(channelId: Long, nowMs: Long): EpgProgrammeEntity? =
+        answers[channelId]?.rows?.firstOrNull { nowMs in it.startMs until it.stopMs }
 
     /** The provider did answer, with nothing to show from [nowMs] on. */
     fun saidNothing(channelId: Long, nowMs: Long): Boolean = answer(channelId, nowMs)

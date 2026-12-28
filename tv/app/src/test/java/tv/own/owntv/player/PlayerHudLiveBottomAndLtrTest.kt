@@ -423,7 +423,7 @@ class PlayerHudLiveBottomAndLtrTest {
                 }
             }
         }
-        rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(1f, 0f..1f))).assertIsDisplayed()
+        rule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(0f, 0f..1f))).assertIsDisplayed()
     }
 
     @Test
