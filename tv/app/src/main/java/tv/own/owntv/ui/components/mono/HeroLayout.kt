@@ -150,12 +150,12 @@ private fun browseUnder(): Float = HERO_PROGRESS_TOP_GAP.value + HERO_PROGRESS_H
 private const val BROWSE_ROW_TOP_FRACTION = 0.47f
 
 /**
- * Where the rows stand in state 3 when nothing is made room for: the category grid's rows never start above it,
- * so it counts with the grid's poster.
+ * Where the rows stand in state 3 when nothing is made room for, on a page whose portrait cards are [poster] tall.
+ * The category grid's rows never start above its own.
  */
-internal fun browseRestTop(screen: Float, lines: HeroLines): Float = min(
+internal fun browseRestTop(screen: Float, lines: HeroLines, poster: Float = CardSizes.homePosterHeight.value): Float = min(
     max(screen * BROWSE_ROW_TOP_FRACTION, browseMinRowTop(screen, lines)),
-    screen - focusedRowHeight(lines, CardSizes.gridPosterHeight.value) - hintRoom(lines.meta),
+    screen - focusedRowHeight(lines, poster) - hintRoom(lines.meta),
 )
 
 /** The tallest row of a page as it takes its place: title, card, a landscape card's caption, and the gap under it. */
@@ -239,7 +239,7 @@ internal fun rememberHeroLines(): HeroLines {
  */
 internal fun heroLayoutUnderBar(screen: Float, lines: HeroLines, below: Float): HeroLayout {
     val base = heroLayout(screen, lines)
-    val restTop = browseRestTop(screen, lines)
+    val restTop = browseRestTop(screen, lines, CardSizes.gridPosterHeight.value)
     val spacing = MonoSpacing()
     val textTop = heroBarHeight(lines) + spacing.heroBarGap.value
     val toRows = spacing.rowGap.value

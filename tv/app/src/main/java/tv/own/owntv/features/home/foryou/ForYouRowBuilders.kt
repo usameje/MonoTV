@@ -126,6 +126,7 @@ internal fun NewMoviesRow(
         initialFocusedKey = initialFocusedKey,
         focusedCardRequester = focusedCardRequester,
         onItemFocused = onItemFocused,
+        cardGap = CardSizes.homePosterGap,
     ) { movie ->
         val metaKey = movieMetaKey(movie.id)
         val poster = choosePortraitPosterUrl(
@@ -172,6 +173,7 @@ internal fun NewSeriesRow(
         initialFocusedKey = initialFocusedKey,
         focusedCardRequester = focusedCardRequester,
         onItemFocused = onItemFocused,
+        cardGap = CardSizes.homePosterGap,
     ) { series ->
         val metaKey = seriesMetaKey(series.id)
         val poster = choosePortraitPosterUrl(
@@ -213,6 +215,7 @@ internal fun TrendingRow(
         initialFocusedKey = initialFocusedKey,
         focusedCardRequester = focusedCardRequester,
         onItemFocused = onItemFocused,
+        cardGap = CardSizes.homePosterGap,
     ) { item ->
         TrendingPosterCard(
             item, trendingExtras[item.stableKey], cachedArtwork, panelMeta,

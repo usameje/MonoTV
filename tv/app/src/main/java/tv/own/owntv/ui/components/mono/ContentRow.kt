@@ -115,6 +115,8 @@ fun <T> ContentRow(
     onRestored: () -> Unit = LocalRowRestore.current?.onRestored ?: {},
     startPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
     endPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
+    /** Between two cards; a row of posters has [CardSizes.homePosterGap]. */
+    cardGap: Dp = MonoThemeTokens.spacing.lg,
     itemContent: @Composable (T) -> Unit,
 ) {
     val spacing = MonoThemeTokens.spacing
@@ -177,7 +179,7 @@ fun <T> ContentRow(
                     // The space to the next row's title belongs to the row: pages add none.
                     bottom = spacing.rowGap,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(cardGap),
             ) {
                 items(shown, key = key, contentType = { RowContent.CARD }) {
                     Box(Modifier.remembered(key(it))) { itemContent(it) }

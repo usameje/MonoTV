@@ -188,6 +188,7 @@ internal fun DetailsRelatedRow(
         onItemFocused = { key -> (key as? Long)?.let(onFocused) },
         restoreKey = restoreId,
         onRestored = onRestored,
+        cardGap = CardSizes.homePosterGap,
     ) { card ->
         CardFactsRequest(card.id, card.needsFacts) { onNeedsFacts(card.id) }
         PosterCard(

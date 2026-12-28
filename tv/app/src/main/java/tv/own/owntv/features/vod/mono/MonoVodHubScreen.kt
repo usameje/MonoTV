@@ -423,6 +423,7 @@ private fun <T : Any> MonoVodPosterRow(
         restoreKey = restoreKey,
         onRestored = onRestored,
         initialFocusedKey = context.ui.restoreCardKey.takeIf { context.ui.restoreRowKey == rowKey },
+        cardGap = CardSizes.homePosterGap,
     ) { item -> HubCard(context, rowKey, item) }
 }
 

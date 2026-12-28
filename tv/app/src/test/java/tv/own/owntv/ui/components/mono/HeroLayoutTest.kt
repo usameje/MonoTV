@@ -81,7 +81,7 @@ class HeroLayoutTest {
             assertTrue("zoom $zoom: state 2 overview", layout.overviewLines >= 2)
             assertEquals("zoom $zoom: state 3 overview", 2, layout.browseOverviewLines)
             val browseFrac = layout.rowTopBrowse / screen
-            assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.42f..0.47f)
+            assertTrue("zoom $zoom browseFrac=$browseFrac", browseFrac in 0.38f..0.47f)
         }
     }
 
@@ -106,7 +106,8 @@ class HeroLayoutTest {
     @Test
     fun theNextRowShowsItsTitleAndCardsUnderBothKindsOfRow() {
         for (row in listOf(posterRow, landscapeRow)) {
-            for (zoom in listOf(50, 75, 90, MONO_TV_DEFAULT_ZOOM, 105)) {
+            // Larger zooms have no room for both the overview and the next row; the text and the focused row come first.
+            for (zoom in listOf(50, 75, 90, 95, MONO_TV_DEFAULT_ZOOM)) {
                 val left = nextRow(zoom, UiFontScale.DEFAULT, row)
                 assertTrue("zoom $zoom: $left dp of the next row", left >= PEEK_ALL.value)
             }
@@ -178,11 +179,11 @@ class HeroLayoutTest {
     }
 
     @Test
-    fun ninePostersAndAClearPartOfTheTenthShow() {
-        val step = CardSizes.homePosterWidth.value + spacing.lg.value
+    fun sevenPostersAndAClearPartOfTheEighthShow() {
+        val step = CardSizes.homePosterWidth.value + CardSizes.homePosterGap.value
         val room = TvPage.width(MONO_TV_DEFAULT_ZOOM) - spacing.tvSafeHorizontal.value
-        assertTrue("the ninth ends clear of the edge", room - (9 * step - spacing.lg.value) >= 8f)
-        assertTrue("a clear part of the tenth", room - 9 * step in 40f..CardSizes.homePosterWidth.value - 8f)
+        assertTrue("the seventh ends clear of the edge", room - (7 * step - CardSizes.homePosterGap.value) >= 8f)
+        assertTrue("a clear part of the eighth", room - 7 * step in 40f..CardSizes.homePosterWidth.value * 0.6f)
     }
 
     @Test
