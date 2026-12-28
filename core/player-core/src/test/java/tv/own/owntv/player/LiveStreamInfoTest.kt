@@ -165,6 +165,15 @@ class LiveStreamInfoTest {
     }
 
     @Test
+    fun `the badge is there before the exact rate, which alone drives the display`() {
+        val info = newInfo()
+        repeat(20) { info.ptsRate.add(it * 40_000L) }
+        val undeclared = Format.Builder().setWidth(1280).setHeight(720).build()
+        assertEquals(listOf("16:9", "720p", "25 FPS"), info.buildStreamChips(undeclared, null))
+        assertNull(info.displayFps(undeclared))
+    }
+
+    @Test
     fun `a stalling channel shows no rate instead of a wrong one`() {
         val info = newInfo()
         repeat(200) { info.ptsRate.add(it * 35_714L) }

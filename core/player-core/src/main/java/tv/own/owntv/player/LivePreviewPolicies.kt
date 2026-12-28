@@ -416,6 +416,10 @@ internal object LivePreviewPolicies {
 
     /** Then no steady rate is coming: about a minute of trying. */
     const val FPS_GIVE_UP_ATTEMPTS = 30
+
+    /** The badge's early reading: looked for often, for as long as a slow first picture may take. */
+    const val QUICK_FPS_TICK_MS = 200L
+    const val QUICK_FPS_ATTEMPTS = 50
 }
 
 /**

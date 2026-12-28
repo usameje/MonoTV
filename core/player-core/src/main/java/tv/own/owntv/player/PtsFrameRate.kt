@@ -40,16 +40,32 @@ class PtsFrameRate {
     /** The rate, snapped to a standard one when it is that close; null until [MIN_SPAN_US] of video is in. */
     @Synchronized
     fun rate(): Float? {
-        if (count == 0) return null
-        val window = gaps.copyOf(count).also { it.sort() }
-        val median = window[count / 2]
-        // Within a quarter of the median: a dropped frame (twice the gap) stays out; the alternating
-        // 1501/1502-tick gaps of 59.94 stay in.
-        val steady = window.filter { it * 4 >= median * 3 && it * 4 <= median * 5 }
+        val steady = steadyGaps()
         if (steady.sum() < MIN_SPAN_US) return null
         val raw = (1_000_000.0 / steady.average()).toFloat()
         val nearest = STANDARD_RATES.minByOrNull { abs(it - raw) } ?: return raw
         return if (abs(nearest - raw) <= nearest * SNAP_FRACTION) nearest else raw
+    }
+
+    /**
+     * The whole-number rate for a badge, after about half a second: too early to tell 59.94 from 60, which
+     * read the same on screen, so never for the display mode. Null when it is not clearly a standard rate.
+     */
+    @Synchronized
+    fun quickRate(): Float? {
+        val steady = steadyGaps()
+        if (steady.sum() < QUICK_SPAN_US) return null
+        val raw = (1_000_000.0 / steady.average()).toFloat()
+        return FpsSample.nearestStandardRate(raw)?.takeIf { abs(it - raw) <= it * QUICK_FRACTION }
+    }
+
+    /** The gaps within a quarter of the median: a dropped frame (twice the gap) stays out; the alternating
+     *  1501/1502-tick gaps of 59.94 stay in. */
+    private fun steadyGaps(): List<Long> {
+        if (count == 0) return emptyList()
+        val window = gaps.copyOf(count).also { it.sort() }
+        val median = window[count / 2]
+        return window.filter { it * 4 >= median * 3 && it * 4 <= median * 5 }
     }
 
     @Synchronized
@@ -67,6 +83,9 @@ class PtsFrameRate {
          * 0.025 %, a quarter of the 0.1 % between 59.94 and 60. One second could not tell them apart.
          */
         const val MIN_SPAN_US = 4_000_000L
+        /** Whole-millisecond stamps are off by 0.2 % at most over this span; 24 and 25 are 4 % apart. */
+        const val QUICK_SPAN_US = 500_000L
+        const val QUICK_FRACTION = 0.01f
         /** Longer than any real frame interval (5 fps); a bigger gap is a jump, not a frame. */
         const val MAX_GAP_US = 200_000L
         const val NONE = Long.MIN_VALUE

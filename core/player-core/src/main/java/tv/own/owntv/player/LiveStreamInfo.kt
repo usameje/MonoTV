@@ -16,6 +16,8 @@ import tv.own.owntv.player.LivePreviewPolicies.FPS_BASELINE_MS
 import tv.own.owntv.player.LivePreviewPolicies.FPS_GIVE_UP_ATTEMPTS
 import tv.own.owntv.player.LivePreviewPolicies.FPS_MAX_ATTEMPTS
 import tv.own.owntv.player.LivePreviewPolicies.FPS_TICK_MS
+import tv.own.owntv.player.LivePreviewPolicies.QUICK_FPS_ATTEMPTS
+import tv.own.owntv.player.LivePreviewPolicies.QUICK_FPS_TICK_MS
 
 @OptIn(UnstableApi::class)
 internal class LiveStreamInfo(
@@ -54,14 +56,28 @@ internal class LiveStreamInfo(
         }
     }
 
+    /** Puts the badge up as soon as [PtsFrameRate.quickRate] knows it, seconds before the exact rate. */
+    private var quickAttempts = 0
+    private val quickFpsBadge: Runnable = Runnable {
+        quickAttempts++
+        if (ptsRate.quickRate() != null) {
+            updateStreamChips()
+        } else if (quickAttempts < QUICK_FPS_ATTEMPTS) {
+            mainHandler().postDelayed(quickFpsBadge, QUICK_FPS_TICK_MS)
+        }
+    }
+
     fun restartFpsMeasurement() {
-        mainHandler().removeCallbacks(fpsFastRefresh)
+        cancelFpsRefresh()
+        quickAttempts = 0
+        mainHandler().postDelayed(quickFpsBadge, QUICK_FPS_TICK_MS)
         fpsSample.resetWindow() // keeps the old reading visible until replaced
         fpsAttempts = 0
         mainHandler().postDelayed(fpsFastRefresh, FPS_BASELINE_MS)
     }
 
     fun cancelFpsRefresh() {
+        mainHandler().removeCallbacks(quickFpsBadge)
         mainHandler().removeCallbacks(fpsFastRefresh)
     }
 
@@ -89,7 +105,7 @@ internal class LiveStreamInfo(
                     codec = f.sampleMimeType?.substringAfterLast('/')?.let { mimeName(it) },
                     width = f.width.takeIf { it > 0 },
                     height = f.height.takeIf { it > 0 },
-                    fps = displayFps(f)?.toDouble(),
+                    fps = badgeFps(f)?.toDouble(),
                 ),
             )
             when (f.colorInfo?.colorTransfer) {
@@ -175,7 +191,7 @@ internal class LiveStreamInfo(
         videoFormat?.let { f ->
             if (f.width > 0 && f.height > 0) aspectLabel(f.width, f.height)?.let { chips += it }
             qualityLabel(f.width, f.height)?.let { chips += it }
-            displayFps(f)?.let { chips += "${Math.round(it)} FPS" }
+            badgeFps(f)?.let { chips += "${Math.round(it)} FPS" }
             f.bitrate.takeIf { it > 0 }?.let { chips += "%.1f Mbps".format(Locale.ROOT, it / 1_000_000.0) }
         }
         audioFormat?.let { f ->
@@ -185,6 +201,10 @@ internal class LiveStreamInfo(
     }
 
     fun displayFps(f: Format) = f.frameRate.takeIf { it > 0 } ?: fpsSample.lastFps
+
+    /** [displayFps], or the early whole-number rate until that one is measured. For texts only: the display
+     *  mode follows [videoFps], which waits for the exact rate. */
+    private fun badgeFps(f: Format) = displayFps(f) ?: ptsRate.quickRate()
 
     fun ensureFpsMeasurement() {
         // Always measured, whatever "Measured stream stats" says: raw MPEG-TS almost never declares
