@@ -171,13 +171,13 @@ def world_brand_entries(channels, best):
         by_name = [c for c in with_logo if own_fold(c["name"]) == name]
         logos = collections.Counter(best[c["id"]] for c in by_name or with_logo)
         if logos and len(theirs) >= OF_ONE_COMPANY * len(companies):
-            found[name] = (top, len({c["country"] for c in theirs}), logos.most_common(1)[0][0])
-    wide = {(top, name) for name, (top, countries, _) in found.items() if countries >= 3}
+            found[name] = (top, len({c["country"] for c in theirs}), logos.most_common(1)[0][0], bool(by_name))
+    wide = {(top, name) for name, (top, countries, _, _) in found.items() if countries >= 3}
     parts = lambda name: (name[:n] for n in range(3, len(name)))
     return {
-        "b|" + name: f"{url}\t{name}" for name, (top, countries, url) in found.items()
+        "b|" + name: f"{url}\t{name}" for name, (top, countries, url, own_name) in found.items()
         if countries >= 3 or countries == 2 and any((top, part) in wide for part in parts(name))
-        or len(name) >= 3 and len(begun[(top, name)]) >= 3
+        or own_name and len(name) >= 3 and len(begun[(top, name)]) >= 3
     }
 
 

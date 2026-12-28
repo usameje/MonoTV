@@ -30,11 +30,13 @@ class LogoIndex private constructor(
      */
     fun iptvOrg(name: LiveName, places: List<LogoPlace>, epgId: String?): String? {
         var known = false
+        // A channel listed under a longer name, but with no logo: a shorter name is another channel's.
+        var listed = 0
         fun inPlaces(names: (String) -> List<String>): String? {
-            for (place in places) for (fold in names(place.name).map(LogoKeys::fold)) {
+            for (place in places) if (place.name.length >= listed) for (fold in names(place.name).map(LogoKeys::fold)) {
                 val records = if (fold.isEmpty() || place.wide && fold.length <= SHORT && text("o|$fold") == null) emptyList() else place.countries.mapNotNull { text("n|$it|$fold") }.distinct()
                 known = known || records.isNotEmpty()
-                if (records.size == 1 && records[0] != AMBIGUOUS) logo(records[0])?.let { return it }
+                if (records.size == 1 && records[0] != AMBIGUOUS) logo(records[0])?.let { return it } ?: run { listed = maxOf(listed, place.name.length) }
             }
             return null
         }

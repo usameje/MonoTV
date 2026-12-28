@@ -25,9 +25,10 @@ class ChannelLogosTest {
         "i|dazn1.de" to "http://i/dazn1\tdazn1", "n|uk|itv1" to "http://i/itv1\titv1", "i|itv1.uk" to "http://i/itv1\titv1",
         "n|uk|4" to "http://i/four\t4", "n|uk|4plus1" to "http://i/four1\t4plus1",
         "b|newsy" to "http://i/news\tnewsy", "n|pl|newsy" to "http://i/newspl\tnewsy", "n|it|newsy" to "\t?",
-        "c|egypt" to "eg", "c|مصر" to "eg", "c|austria" to "at", "l|hindi" to "in", "a|gha" to "gh", "a|afr" to "gh ng za",
+        "c|egypt" to "eg", "c|ghana" to "gh", "c|مصر" to "eg", "c|austria" to "at", "l|hindi" to "in", "a|gha" to "gh", "a|afr" to "gh ng za",
         "n|eg|dmc" to "http://i/dmc\tdmc", "n|gh|joynews" to "http://i/joy\tjoynews", "n|in|zeetv" to "http://i/zee\tzeetv",
         "n|ng|etv" to "http://i/etv\tetv", "n|ng|roktv" to "http://i/rok\troktv", "o|roktv" to "", "n|za|magicafrica" to "http://i/magic\tmagicafrica",
+        "n|gh|weekly" to "http://i/weekly\tweekly", "n|gh|ghanaweekly" to "http://i/ghw\tghanaweekly", "n|gh|daily" to "http://i/daily\tdaily", "n|gh|ghanadaily" to "\tghanadaily",
         "n|at|servus" to "http://i/servus\tservus", "n|jo|roya" to "http://i/roya\troya",
         "p|huntandfish" to "hunt.light.svg\t", "p|comedy" to "comedy.light.svg\t",
         "p|sat1" to "sat1.light.svg\tde", "p|bare" to "bare.default.svg\t",
@@ -148,6 +149,14 @@ class ChannelLogosTest {
         assertEquals("${PICONS}hunt.light.svg", channel("PRIME: Hunt & Fish").displayLogoUrl)
         assertEquals("http://provider/own", channel("PRIME: Hunt & Fish", logo = "http://provider/own").displayLogoUrl)
         assertEquals(PROVIDER, channel("ZINA: Comedy").displayLogoUrl)
+    }
+
+    @Test
+    fun `a country's name can belong to the channel's`() {
+        use()
+        assertEquals("http://i/ghw", channel("Ghana Weekly").displayLogoUrl)
+        assertEquals("http://i/weekly", channel("Weekly Ghana").displayLogoUrl)
+        assertEquals("listed without a logo", PROVIDER, channel("Ghana Daily").displayLogoUrl)
     }
 
     @Test

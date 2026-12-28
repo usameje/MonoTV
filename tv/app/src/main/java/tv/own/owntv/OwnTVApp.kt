@@ -150,7 +150,13 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             categories = { GlobalContext.get().get<CategoryDao>().observeAll(MediaType.LIVE) },
             sharedNames = { GlobalContext.get().get<LiveRowDao>().namesOfSharedLogos(it) },
         )
-        LiveLabels.start(appScope) { GlobalContext.get().get<LiveRowDao>().providerNames() }
+        val labels = lazy { getSharedPreferences("live_labels", MODE_PRIVATE) }
+        LiveLabels.start(
+            scope = appScope,
+            saved = { labels.value.getStringSet("words", null).orEmpty().toSet() },
+            save = { labels.value.edit().putStringSet("words", it).apply() },
+            names = { GlobalContext.get().get<LiveRowDao>().providerNames() },
+        )
         Perf.stamp("koin-started")
         // Auto start on wake-up: a force stop ends the wake listener, so the next app start brings it back.
         tv.own.owntv.features.autostart.AutoStart.onAppStarted(this)

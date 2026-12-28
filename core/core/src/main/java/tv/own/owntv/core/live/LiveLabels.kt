@@ -22,11 +22,17 @@ object LiveLabels {
     /** The labels of the playlists, in capitals. */
     val words: StateFlow<Set<String>> get() = found
 
-    /** [names]: all the provider's names, again whenever the channels change. */
-    fun start(scope: CoroutineScope, names: () -> Flow<List<String>>) {
+    /**
+     * [names]: all the provider's names, again whenever the channels change. Reading them takes a moment, so the labels
+     * found last time ([saved], kept with [save]) count until then: no name changes under the user's eyes.
+     */
+    fun start(scope: CoroutineScope, saved: () -> Set<String>, save: (Set<String>) -> Unit, names: () -> Flow<List<String>>) {
         scope.launch(Dispatchers.Default) {
+            found.value = saved()
             names().distinctUntilChanged().conflate().collect {
-                found.value = of(it)
+                val now = of(it)
+                if (now != found.value) save(now)
+                found.value = now
                 delay(REST_MS)
             }
         }

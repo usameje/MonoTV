@@ -46,11 +46,13 @@ class LogoPlaces(private val index: LogoIndex) {
         }
         val bare = LogoKeys.withoutLabel(all) ?: all
         if (bare != all) label(all.substringBefore(':')).let { add(it, bare, wide = it.size > MANY) }
-        CODE_IN_FRONT.find(bare)?.let { add(LogoCountries.of(listOf(it.groupValues[1]), null), bare.substring(it.range.last + 1)) }
+        // The country can belong to the name: "Iran Press" is no "Press" from Iran, so the whole name is asked first.
+        fun addBoth(countries: Set<String>?, rest: String) { add(countries, bare); add(countries, rest) }
+        CODE_IN_FRONT.find(bare)?.let { addBoth(LogoCountries.of(listOf(it.groupValues[1]), null), bare.substring(it.range.last + 1)) }
         val words = bare.split(' ')
         for (count in 1..minOf(LONGEST_IN_NAME, words.size - 1)) {
-            add(countryAt(words, 0, count)?.let(::setOf), words.drop(count).joinToString(" "))
-            add(countryAt(words, words.size - count, count)?.let(::setOf), words.dropLast(count).joinToString(" "))
+            addBoth(countryAt(words, 0, count)?.let(::setOf), words.drop(count).joinToString(" "))
+            addBoth(countryAt(words, words.size - count, count)?.let(::setOf), words.dropLast(count).joinToString(" "))
         }
         add(category?.named)
         add(category?.code, wide = category?.wide == true)
