@@ -31,17 +31,17 @@ import tv.own.owntv.ui.shared.theme.MonoTheme
 class HeroFactsOrderTest {
     @get:Rule val rule = createComposeRule()
 
-    private val facts = listOf("Adventure, Action", "1h 52m", "2025")
+    private val facts = listOf("2025", "1h 52m", "Adventure, Action")
 
     @Test
     fun ratingFirst_leadsTheLine_genresShrink() {
-        val line = heroFactsLine(true, facts, null, HeroRatingPlacement.FirstInFacts, shrinkIndex = 0)
+        val line = heroFactsLine(true, facts, null, HeroRatingPlacement.FirstInFacts, shrinkIndex = 2)
         assertEquals(
             listOf(
                 HeroFactsItem.Rating,
-                HeroFactsItem.Fact("Adventure, Action", 0, flexible = true),
+                HeroFactsItem.Fact("2025", 0, flexible = false),
                 HeroFactsItem.Fact("1h 52m", 1, flexible = false),
-                HeroFactsItem.Fact("2025", 2, flexible = false),
+                HeroFactsItem.Fact("Adventure, Action", 2, flexible = true),
             ),
             line,
         )
@@ -49,11 +49,11 @@ class HeroFactsOrderTest {
 
     @Test
     fun ratingFirst_withoutGenres_nothingShrinks_andNoRatingMeansNoRatingItem() {
-        val noGenres = heroFactsLine(true, listOf("1h 52m", "2025"), null, HeroRatingPlacement.FirstInFacts, shrinkIndex = null)
+        val noGenres = heroFactsLine(true, listOf("2025", "1h 52m"), null, HeroRatingPlacement.FirstInFacts, shrinkIndex = null)
         assertEquals(HeroFactsItem.Rating, noGenres.first())
         assertTrue(noGenres.filterIsInstance<HeroFactsItem.Fact>().none { it.flexible })
-        val noRating = heroFactsLine(false, facts, null, HeroRatingPlacement.FirstInFacts, shrinkIndex = 0)
-        assertEquals(HeroFactsItem.Fact("Adventure, Action", 0, flexible = true), noRating.first())
+        val noRating = heroFactsLine(false, facts, null, HeroRatingPlacement.FirstInFacts, shrinkIndex = 2)
+        assertEquals(HeroFactsItem.Fact("2025", 0, flexible = false), noRating.first())
     }
 
     @Test
@@ -68,28 +68,28 @@ class HeroFactsOrderTest {
         assertEquals(line, heroFactsLine(true, facts, "NR", HeroRatingPlacement.OwnLine))
     }
 
-    @Test fun rendered_ltr_ratingBeforeGenres() = assertRatingLeads(LayoutDirection.Ltr)
+    @Test fun rendered_ltr_ratingBeforeYearBeforeGenres() = assertRatingLeads(LayoutDirection.Ltr)
 
-    @Test fun rendered_rtl_ratingBeforeGenres() = assertRatingLeads(LayoutDirection.Rtl)
+    @Test fun rendered_rtl_ratingBeforeYearBeforeGenres() = assertRatingLeads(LayoutDirection.Rtl)
 
     @Test
     fun rendered_narrow_genresEllipsize_runtimeAndYearKeepTheirWidth() {
         val (wide, narrow) = render(LayoutDirection.Ltr, listOf(900.dp, 230.dp))
-        assertTrue("genres shrink: wide=${wide.mapValues { it.value.w }} narrow=${narrow.mapValues { it.value.w }}", narrow.getValue("fact_0").w < wide.getValue("fact_0").w)
+        assertTrue("genres shrink: wide=${wide.mapValues { it.value.w }} narrow=${narrow.mapValues { it.value.w }}", narrow.getValue("fact_2").w < wide.getValue("fact_2").w)
         assertEquals(wide.getValue("fact_1").w, narrow.getValue("fact_1").w, 0.5f)
-        assertEquals(wide.getValue("fact_2").w, narrow.getValue("fact_2").w, 0.5f)
+        assertEquals(wide.getValue("fact_0").w, narrow.getValue("fact_0").w, 0.5f)
         assertEquals(wide.getValue("facts_rating").w, narrow.getValue("facts_rating").w, 0.5f)
     }
 
     private fun assertRatingLeads(direction: LayoutDirection) {
         val b = render(direction, listOf(900.dp)).single()
         val rating = b.getValue("facts_rating")
-        val genres = b.getValue("fact_0")
-        val year = b.getValue("fact_2")
+        val year = b.getValue("fact_0")
+        val genres = b.getValue("fact_2")
         if (direction == LayoutDirection.Ltr) {
-            assertTrue(rating.right <= genres.left && genres.right <= year.left)
+            assertTrue(rating.right <= year.left && year.right <= genres.left)
         } else {
-            assertTrue(rating.left >= genres.right && genres.left >= year.right)
+            assertTrue(rating.left >= year.right && year.left >= genres.right)
         }
     }
 
@@ -103,7 +103,7 @@ class HeroFactsOrderTest {
                             Box(Modifier.width(w)) {
                                 HeroFacts(
                                     8.2, RatingSource.IMDB, facts,
-                                    ratingPlacement = HeroRatingPlacement.FirstInFacts, shrinkIndex = 0,
+                                    ratingPlacement = HeroRatingPlacement.FirstInFacts, shrinkIndex = 2,
                                 )
                             }
                         }

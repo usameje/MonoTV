@@ -179,7 +179,7 @@ private fun ResultRows(
         height = height,
         modifier = Modifier.focusRequester(focus.results),
         startPadding = MonoThemeTokens.spacing.md,
-        toStart = focus.keyboard.keyboardGroupFocus,
+        toStart = { runCatching { focus.keyboard.keyboardGroupFocus.requestFocus() } },
     ) { ResultCard(it, look) }
 }
 

@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import tv.own.owntv.ui.components.mono.HeroBodyText
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.StillBackdropLayers
@@ -37,13 +38,14 @@ internal val HeroContent.linesApart: LinesApart
 
 private val NOTHING = HeroContent(title = "", backdrop = null)
 
-/** The focused title's picture over the whole screen, behind the bar and the pills too, and its [LibraryInfo]. */
+/** The focused title's picture over the whole screen, behind the bar and the menu too, and its [LibraryInfo]. */
 @Composable
 internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modifier: Modifier = Modifier) {
     val colors = MonoThemeTokens.colors
+    val spacing = MonoThemeTokens.spacing
     val transition = rememberBackdropTransition(content ?: NOTHING)
     BoxWithConstraints(modifier.fillMaxSize().background(colors.background)) {
-        val textWidth = heroTextWidth(maxWidth)
+        val textWidth = min(heroTextWidth(maxWidth), maxWidth - layout.start - spacing.tvSafeHorizontal)
         StillBackdropLayers(
             picture = transition.picture,
             incoming = transition.incoming,
@@ -52,12 +54,12 @@ internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modif
             background = colors.background,
             onLoaded = { transition.loaded = it },
         )
-        Box(Modifier.fillMaxSize().heroBackdropScrim(colors.background, textWidth, layout.rowTop.dp))
+        Box(Modifier.fillMaxSize().heroBackdropScrim(colors.background, layout.start - spacing.tvSafeHorizontal + textWidth, layout.rowTop.dp))
         LibraryInfo(
             content = transition.words,
             overviewLines = layout.overviewLines,
             modifier = Modifier
-                .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal, top = layout.contentTop.dp)
+                .padding(start = layout.start, top = layout.contentTop.dp)
                 .width(textWidth)
                 .graphicsLayer {
                     alpha = transition.wordsAlpha.value
@@ -89,7 +91,7 @@ internal fun LibraryInfo(
         HeroFacts(
             rating = content.rating?.takeIf { it > 0.0 },
             ratingSource = content.ratingSource,
-            facts = (if (genres == null) content.details else content.details - genres) + listOfNotNull(content.year),
+            facts = if (genres == null) content.details else content.details - genres,
             ageRating = content.ageRating?.takeIf { it.isNotBlank() },
             ratingPlacement = if (apart != null) HeroRatingPlacement.OwnLine else HeroRatingPlacement.FirstInFacts,
             shrinkIndex = content.genresIndex.takeIf { genres == null },

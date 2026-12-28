@@ -63,7 +63,7 @@ class MonoNavRulesTest {
     }
 
     @Test
-    fun `Library's pills are Favourites, History and Recordings, and what is visible`() {
+    fun `Library's menu has Favourites, History and Recordings, and what is visible`() {
         assertEquals(
             listOf(LibraryPage.FAVOURITES, LibraryPage.HISTORY, LibraryPage.DOWNLOADS, LibraryPage.RECORDINGS, LibraryPage.FILES),
             libraryPages(all),
@@ -157,11 +157,11 @@ class MonoNavRulesTest {
 
     @Test
     fun `a key while focus is parked goes back to where the user was, never past the bar into the page`() {
-        assertEquals(ParkedKey.BAR, parkedKey(up = false, move = true, userOnBar = true, onPills = false))
-        assertEquals(ParkedKey.PILLS, parkedKey(up = false, move = true, userOnBar = true, onPills = true))
-        assertEquals(ParkedKey.PAGE, parkedKey(up = false, move = true, userOnBar = false, onPills = false))
-        assertEquals(ParkedKey.BAR, parkedKey(up = true, move = false, userOnBar = false, onPills = false))
-        assertEquals("OK", ParkedKey.NOTHING, parkedKey(up = false, move = false, userOnBar = true, onPills = false))
+        assertEquals(ParkedKey.BAR, parkedKey(up = false, move = true, userOnBar = true, onMenu = false))
+        assertEquals(ParkedKey.MENU, parkedKey(up = false, move = true, userOnBar = true, onMenu = true))
+        assertEquals(ParkedKey.PAGE, parkedKey(up = false, move = true, userOnBar = false, onMenu = false))
+        assertEquals(ParkedKey.BAR, parkedKey(up = true, move = false, userOnBar = false, onMenu = false))
+        assertEquals("OK", ParkedKey.NOTHING, parkedKey(up = false, move = false, userOnBar = true, onMenu = false))
     }
 
     @Test

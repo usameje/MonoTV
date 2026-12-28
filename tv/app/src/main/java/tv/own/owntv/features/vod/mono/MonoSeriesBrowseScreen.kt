@@ -177,6 +177,7 @@ internal fun buildSeriesHeroInfo(
     val year = (if (tmdbWins) cache?.year ?: series.year else series.year ?: cache?.year)?.toString()
     val genres = remember(cache?.genresJson) { parseJsonArray(cache?.genresJson) }
     val providerPlot = series.plot?.takeIf { it.isNotBlank() }
+    val line = titleFacts(year, seasonCountLabel(storedSeasons), genres, stringResource(R.string.details_list_separator))
     return MonoVodHeroInfo(
         id = series.id,
         title = title,
@@ -185,14 +186,13 @@ internal fun buildSeriesHeroInfo(
         posterFallbackUrl = monoCardImages(posterUrl, MetadataImages.poster(cache?.posterPath)).first,
         // The logo is the title drawn: not over a name the user gave.
         logoUrl = if (series.ownName == null) MetadataImages.logo(cache?.logoPath) else null,
-        year = null,
         rating = rating?.takeIf { it > 0.0 && it <= 10.0 },
         ratingSource = ratingSource,
-        details = monoHeroFacts(genres, seasonCountLabel(storedSeasons), year, stringResource(R.string.details_list_separator)),
+        details = line.line,
         ageRating = cache?.certification,
         overview = pickOverview(providerPlot, cache?.overview?.takeIf { metadataMode.enrich }, language, tmdbWins),
         badges = monoHeroBadges(series.name, cache?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
-        genresIndex = monoHeroGenresIndex(genres),
+        genresIndex = line.genresIndex,
     )
 }
 
@@ -211,18 +211,19 @@ internal fun seriesHubHeroContent(
     val tmdbWins = mode == MetadataMode.TMDB_ONLY
     val plot = series.plot?.takeIf { it.isNotBlank() }
     val year = if (tmdbWins) facts?.year ?: series.year else series.year ?: facts?.year
+    val line = titleFacts(year?.toString(), seasonsLabel, parseJsonArray(facts?.genresJson), listSeparator)
     return HeroContent(
         title = series.cardTitle(),
         backdrop = art?.heroBackdropUrl ?: art?.backdropUrl ?: series.backdropUrl?.takeIf { it.isNotBlank() },
         description = pickOverview(plot, facts?.overview?.takeIf { mode.enrich }, language, tmdbWins),
         rating = rating,
         ratingSource = ratingSource,
-        details = monoHeroFacts(parseJsonArray(facts?.genresJson), seasonsLabel, year?.toString(), listSeparator),
+        details = line.line,
         ageRating = facts?.certification,
         logo = art?.logoUrl.takeIf { series.ownName == null },
         posterFallback = monoCardImages(series.posterUrl, art?.posterUrl).first,
         badges = monoHeroBadges(series.name, facts?.certification, series.qualityRank, series.advertisedCapabilities, series.subtitleLang),
-        genresIndex = monoHeroGenresIndex(parseJsonArray(facts?.genresJson)),
+        genresIndex = line.genresIndex,
         id = MetadataRepository.seriesLocalKey(series),
         holdRoom = true,
     )

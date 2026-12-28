@@ -31,8 +31,8 @@ class LibraryInfoHeightTest {
     @get:Rule val rule = createComposeRule()
 
     private val full = HeroContent(
-        title = "The Old Quarter", backdrop = null, year = "2025", rating = 9.0, ratingSource = RatingSource.IMDB,
-        details = listOf("جريمة، دراما", "موسمان"), genresIndex = 0, ageRating = "18",
+        title = "The Old Quarter", backdrop = null, rating = 9.0, ratingSource = RatingSource.IMDB,
+        details = listOf("2025", "موسمان", "جريمة، دراما"), genresIndex = 2, ageRating = "18",
         description = "حكاية حي قديم تتغير فيه الحياة في ليلة واحدة، ويظهر سر عائلة منسي منذ سنوات طويلة. ".repeat(6),
     )
 

@@ -47,7 +47,7 @@ sealed interface HeroFactsItem {
 
 /**
  * The facts line's items in order. With [HeroRatingPlacement.FirstInFacts] the rating leads the line
- * (`rating · genres · runtime · year`) and only the fact at [shrinkIndex] (the genres) may be shortened, so
+ * (`rating · year · runtime · genres`) and only the fact at [shrinkIndex] (the genres) may be shortened, so
  * runtime and year always show in full; with no such fact nothing shrinks. With [HeroRatingPlacement.OwnLine]
  * the rating is not part of the line; the fact at [shrinkIndex] shrinks, or without one the last fact when
  * nothing follows it. An [ageRating] code without an age ([ageTierOf]) leaves no item, so no dot either.
@@ -77,7 +77,7 @@ fun heroFactsLine(
  * What sits under every hero's title, in one order (like Prime Video), with the title's gap in front
  * (12dp, then 8dp and so on, from the spacing tokens). By default ([HeroRatingPlacement.OwnLine], the hubs)
  * the rating badge on its own line (left out, with no gap, when there is no rating), then one facts line:
- * [facts] (genre, runtime or seasons, year; only what is known) separated by dots, and the [ageRating] as a
+ * [facts] (year, runtime or seasons, genres; only what is known) separated by dots, and the [ageRating] as a
  * small filled box. With [HeroRatingPlacement.FirstInFacts] (the Details hero) the rating badge is the first
  * item of that one line, and only the fact at [shrinkIndex] is shortened when the line is too long
  * ([heroFactsLine]). With [badges] (the card-focus headers) the tech badges end the facts line, after the age
@@ -164,7 +164,7 @@ private fun HeroModePreview(modeA: Boolean, rtl: Boolean, backdrop: Color) {
             MonoText(if (rtl) "الحي القديم" else "The Old Quarter", style = type.title, color = colors.onBackground, maxLines = 1)
             HeroFacts(
                 8.2, RatingSource.IMDB,
-                if (rtl) listOf("دراما", "ساعة ونصف", "٢٠٢٥") else listOf("Drama", "1h 52m", "2025"),
+                if (rtl) listOf("٢٠٢٥", "ساعة ونصف", "دراما") else listOf("2025", "1h 52m", "Drama"),
                 ageRating = "16",
             )
             Spacer(Modifier.height(MonoThemeTokens.spacing.heroFactsToOverview))

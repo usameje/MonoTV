@@ -33,10 +33,10 @@ class RatingInFactsFitTest {
     @get:Rule val rule = createComposeRule()
 
     @Test @Config(qualifiers = "de-rDE-w960dp-h540dp-xhdpi")
-    fun german() = runtimeAndYearStay(listOf("Science-Fiction & Fantasy, Action & Abenteuer", "2 Std. 05 Min.", "2025"), LayoutDirection.Ltr)
+    fun german() = runtimeAndYearStay(listOf("2025", "2 Std. 05 Min.", "Science-Fiction & Fantasy, Action & Abenteuer"), LayoutDirection.Ltr)
 
     @Test @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabic() = runtimeAndYearStay(listOf("خيال علمي وفانتازيا، حركة ومغامرة", "ساعتان و5 دقائق", "2025"), LayoutDirection.Rtl)
+    fun arabic() = runtimeAndYearStay(listOf("2025", "ساعتان و5 دقائق", "خيال علمي وفانتازيا، حركة ومغامرة"), LayoutDirection.Rtl)
 
     private fun runtimeAndYearStay(facts: List<String>, direction: LayoutDirection) {
         val cases = RatingSource.entries.flatMap { source -> listOf(1f, 1.3f).flatMap { font -> listOf(DETAILS_COLUMN, 900.dp).map { Triple(source, font, it) } } }
@@ -47,7 +47,7 @@ class RatingInFactsFitTest {
                     cases.forEach { (source, font, width) ->
                         CompositionLocalProvider(LocalLayoutDirection provides direction, LocalDensity provides Density(density.density, font)) {
                             Box(Modifier.width(width)) {
-                                HeroFacts(8.2, source, facts, ratingPlacement = HeroRatingPlacement.FirstInFacts, shrinkIndex = 0)
+                                HeroFacts(8.2, source, facts, ratingPlacement = HeroRatingPlacement.FirstInFacts, shrinkIndex = 2)
                             }
                         }
                     }
@@ -58,12 +58,12 @@ class RatingInFactsFitTest {
         cases.forEachIndexed { i, case ->
             if (case.third != DETAILS_COLUMN) return@forEachIndexed
             val line = bounds("facts_line", i)
-            for (tag in listOf("facts_rating", "fact_1", "fact_2")) {
+            for (tag in listOf("facts_rating", "fact_0", "fact_1")) {
                 val item = bounds(tag, i)
                 assertTrue("$case $tag inside", item.left >= line.left - 0.5.dp && item.right <= line.right + 0.5.dp)
                 assertEquals("$case $tag full width", bounds(tag, i + 1).w, item.w, 0.5f)
             }
-            assertTrue("$case genres still readable", bounds("fact_0", i).w >= 24f)
+            assertTrue("$case genres still readable", bounds("fact_2", i).w >= 24f)
         }
     }
 

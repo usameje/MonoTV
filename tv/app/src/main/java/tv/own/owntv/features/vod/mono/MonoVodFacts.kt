@@ -141,17 +141,27 @@ internal class MonoVodFacts<T : Any>(
     }
 }
 
-/**
- * The facts line of a hero: genre, length, year, with only what is known. The age rating is shown apart.
- * Genres are joined by [separator], the app language's list separator (`details_list_separator`: ", ", in
- * Arabic "، "), never a fixed Latin comma.
- */
-internal fun monoHeroFacts(genres: List<String>, length: String?, year: String?, separator: String): List<String> =
-    listOfNotNull(genres.take(2).joinToString(separator), length, year).filter { it.isNotBlank() }
+/** A title's facts line, and which of its items is the genres (the one a too-long line shortens; null without any). */
+internal data class TitleFacts(val line: List<String>, val genresIndex: Int?)
 
-/** Which of [monoHeroFacts]' items is the genres (the one a too-long line shortens), or null when there are none. */
-internal fun monoHeroGenresIndex(genres: List<String>): Int? =
-    if (genres.take(2).any { it.isNotBlank() }) 0 else null
+/**
+ * The one order of a title's facts, on every page: year, length (or seasons), what is left of it, genres; only
+ * what is known. The age rating is shown apart, after them. The genres are one item, joined by [separator], the
+ * app language's list separator (`details_list_separator`: ", ", in Arabic "، "): the line's dot only stands
+ * between two different facts.
+ */
+internal fun titleFacts(
+    year: String?,
+    length: String?,
+    genres: List<String>,
+    separator: String,
+    timeLeft: String? = null,
+): TitleFacts {
+    val before = listOfNotNull(year, length, timeLeft).filter { it.isNotBlank() }
+    val shown = genres.filter { it.isNotBlank() }.take(2)
+    return if (shown.isEmpty()) TitleFacts(before, null)
+    else TitleFacts(before + shown.joinToString(separator), before.size)
+}
 
 /** A hero's badge line from merged facts: CAM / quality, HDR, audio, CC; the age rating has its own place. */
 internal fun DetailsFacts.heroBadges(): List<TechBadge> = if (ageRating != null) badges.drop(1) else badges

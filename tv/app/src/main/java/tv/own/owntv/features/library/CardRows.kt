@@ -33,9 +33,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import tv.own.owntv.features.home.ContinueRowFocus
 import tv.own.owntv.ui.components.mono.CardSizes
 import tv.own.owntv.ui.components.mono.ContentRow
@@ -45,6 +43,7 @@ import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.SeeAll
 import tv.own.owntv.ui.components.mono.WholeInViewElement
 import tv.own.owntv.ui.components.mono.softRowsEnd
+import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** A titled row of cards; it is only made with at least one of [items]. */
@@ -131,8 +130,8 @@ internal fun <T> LostRows(state: CardRowsState, rows: List<LibraryRow<T>>?, movi
 
 /**
  * The rows of a page of cards, for [height]: the focused one stands at the top with its title, the next one looks in.
- * Up from the first row calls [onUp]; without one the focus search finds the way. [toStart] is what stands before the
- * rows and takes the focus from a first card.
+ * Up from the first row calls [onUp]; without one the focus search finds the way. [toStart] takes the focus from a first
+ * card to what stands before the rows.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -146,7 +145,7 @@ internal fun <T : Any> CardRows(
     height: Dp,
     modifier: Modifier = Modifier,
     startPadding: Dp = MonoThemeTokens.spacing.tvSafeHorizontal,
-    toStart: FocusRequester? = null,
+    toStart: (() -> Unit)? = null,
     card: @Composable (T) -> Unit,
 ) {
     LaunchedEffect(state.browsing, restore?.rowIndex) {
@@ -155,8 +154,7 @@ internal fun <T : Any> CardRows(
         if (row != null) runCatching { state.list.scrollToItem(row) } else if (!state.browsing) state.list.scrollToItem(0)
     }
     val background = MonoThemeTokens.colors.background
-    val before = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Right else FocusDirection.Left
-    val ways = setOfNotNull(before.takeIf { toStart != null }, FocusDirection.Up.takeIf { onUp == null })
+    val before = towardsStart()
     CompositionLocalProvider(LocalBringIntoViewSpec provides PinToTop) {
         LazyColumn(
             state = state.list,
@@ -169,16 +167,17 @@ internal fun <T : Any> CardRows(
                 .onFocusChanged { state.browsing = it.hasFocus }
                 .focusProperties {
                     if (toStart != null) onEnter = { if (requestedFocusDirection in MOVES) state.enter() }
-                    onExit = { if (requestedFocusDirection in MOVES && requestedFocusDirection !in ways) cancelFocusChange() }
+                    onExit = { if (requestedFocusDirection in MOVES && (onUp != null || requestedFocusDirection != FocusDirection.Up)) cancelFocusChange() }
                 }
                 .focusGroup(),
         ) {
             itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
                 val up = onUp?.let { Modifier.onUpKey(it) } ?: Modifier
-                val first = if (index > 0) Modifier else Modifier.focusRequester(state.firstRow).then(up).focusGroup()
-                Box(first.then(WholeInViewElement)) {
+                val first = if (index > 0) Modifier else Modifier.focusRequester(state.firstRow).then(up)
+                val leave = Modifier.focusProperties { onExit = { if (toStart != null && requestedFocusDirection == before) toStart() } }.focusGroup()
+                Box(first.then(leave).then(WholeInViewElement)) {
                     CompositionLocalProvider(LocalRowRestore provides restore?.takeIf { it.rowKey == row.key }) {
-                        CardRow(state, row, keyOf, moving, startPadding, toStart, card)
+                        CardRow(state, row, keyOf, moving, startPadding, card)
                     }
                 }
             }
@@ -193,7 +192,6 @@ private fun <T : Any> CardRow(
     keyOf: (T) -> String,
     moving: Boolean,
     startPadding: Dp,
-    toStart: FocusRequester?,
     card: @Composable (T) -> Unit,
 ) {
     val list = rememberLazyListState()
@@ -218,10 +216,8 @@ private fun <T : Any> CardRow(
         onRestored = done,
         startPadding = startPadding,
         cardGap = row.gap ?: MonoThemeTokens.spacing.lg,
-    ) { item ->
-        val first = toStart != null && item == row.items.first()
-        Box(if (first) Modifier.focusProperties { start = toStart } else Modifier) { card(item) }
-    }
+        itemContent = card,
+    )
 }
 
 /** The keys that move the focus, unlike a call that asks for it. */

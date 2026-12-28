@@ -90,7 +90,6 @@ internal data class MonoVodHeroInfo(
     val backdropUrl: String? = null,
     val posterFallbackUrl: String? = null,
     val logoUrl: String? = null,
-    val year: String? = null,
     val rating: Double? = null,
     val ratingSource: RatingSource = RatingSource.PROVIDER,
     val details: List<String> = emptyList(),
@@ -98,14 +97,11 @@ internal data class MonoVodHeroInfo(
     val overview: String? = null,
     /** Quality, CAM, HDR, audio and CC badges ([monoHeroBadges]), as Details shows them. */
     val badges: List<TechBadge> = emptyList(),
-    /** Which of [details] is the genres ([monoHeroGenresIndex]). */
+    /** Which of [details] is the genres ([TitleFacts]). */
     val genresIndex: Int? = null,
 )
 
-/**
- * The hub hero's content for this title, so Level 2 draws it with the hub's own `BackdropHero`. The year
- * is already in [MonoVodHeroInfo.details], so it is not passed again.
- */
+/** The hub hero's content for this title, so Level 2 draws it with the hub's own `BackdropHero`. */
 internal fun MonoVodHeroInfo.toHeroContent(): HeroContent = HeroContent(
     title = title,
     backdrop = backdropUrl?.takeIf { it.isNotBlank() },

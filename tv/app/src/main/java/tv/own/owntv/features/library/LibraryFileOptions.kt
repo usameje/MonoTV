@@ -49,14 +49,14 @@ internal fun rememberFileProgress(settings: SettingsRepository): FileProgress {
     return remember(profile, saved) { FileProgress(profile, saved, store) }
 }
 
-/** The page's pill, the order the files are in, and its panel; true while that is open. */
+/** The page's pill, the order the files are in, and its panel. Null until the order is known. */
 @Composable
-internal fun fileSortTool(sort: Pair<FileSort, Boolean>?, settings: SettingsRepository, tools: LibraryTools): Boolean {
+internal fun fileSortTool(sort: Pair<FileSort, Boolean>?, settings: SettingsRepository): LibraryTool? {
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
-    LibraryToolEffect(tools, sort?.let { stringResource(it.first.labelRes) }, OwnTVIcon.SORT) { open = true }
-    if (!open || sort == null) return false
-    val (by, descending) = sort
+    val (by, descending) = sort ?: return null
+    val tool = LibraryTool(stringResource(by.labelRes), OwnTVIcon.SORT, busy = open) { open = true }
+    if (!open) return tool
     val choose = { next: FileSort, down: Boolean ->
         open = false
         scope.launch { settings.setFilesSort(next, down) }
@@ -67,7 +67,7 @@ internal fun fileSortTool(sort: Pair<FileSort, Boolean>?, settings: SettingsRepo
         PanelAction("down:$down", stringResource(label), icon = null, checked = down == descending) { choose(by, down) }
     }
     MonoOptionsPanel(stringResource(R.string.content_epg_sort_button, stringResource(by.labelRes)), PanelPages(kinds + directions), onDismiss = { open = false })
-    return true
+    return tool
 }
 
 /** What hold OK offers for [file], and the questions that follow. */

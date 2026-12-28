@@ -6,26 +6,27 @@ import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.ShellContentState
 
 /**
- * The [page] of the Library that is open, under the shell's bar and pills. [tools] takes the page's own pill; [onUp]
- * moves focus to the pills.
+ * The [page] of the Library that is open, under the shell's bar and beside its menu; [onUp] moves focus to
+ * the one, [onMenu] to the other.
  */
 @Composable
-internal fun LibraryScreen(state: ShellContentState, page: LibraryPage, tools: LibraryTools, onUp: () -> Unit) {
+internal fun LibraryScreen(state: ShellContentState, page: LibraryPage, onUp: () -> Unit, onMenu: () -> Unit) {
     val shell = state.host
     val host = LibraryPageHost(
         restoreKey = if (shell.restoreFocus) state.libraryKey.orEmpty() else null,
         onRestored = { shell.restoreFocus = false },
         setEntry = state.setLibraryEntry,
         onUp = onUp,
+        onMenu = onMenu,
     )
     when (page) {
         LibraryPage.FAVOURITES -> MyListPage(host, rememberTitleCards(state.movieVm, state.seriesVm), onOpen = state::openTitle)
         LibraryPage.HISTORY -> HistoryPage(
-            host, rememberTitleCards(state.movieVm, state.seriesVm), tools, onPlay = state::playWatched, onOpen = state::openTitle,
+            host, rememberTitleCards(state.movieVm, state.seriesVm), onPlay = state::playWatched, onOpen = state::openTitle,
         )
-        LibraryPage.DOWNLOADS -> LibraryDownloadsPage(state, host, tools)
+        LibraryPage.DOWNLOADS -> LibraryDownloadsPage(state, host)
         LibraryPage.RECORDINGS -> LibraryRecordingsPage(state, host)
-        LibraryPage.FILES -> LibraryFilesPage(state, host, tools)
+        LibraryPage.FILES -> LibraryFilesPage(state, host)
     }
 }
 

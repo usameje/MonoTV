@@ -28,6 +28,7 @@ import tv.own.owntv.ui.components.mono.RowRestore
 import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.rememberRestedTitle
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** What a Library page needs of the shell around it. */
 @Stable
@@ -37,12 +38,14 @@ internal class LibraryPageHost(
     val onRestored: () -> Unit,
     /** Takes what moves focus into the page; it answers false while there is nothing to focus. */
     val setEntry: ((() -> Boolean)?) -> Unit,
-    /** Focus goes up out of the page, to the pills. */
+    /** Focus goes up out of the page, to the bar. */
     val onUp: () -> Unit,
+    /** Focus goes to the menu: back towards the start, or because the page has nothing to take it. */
+    val onMenu: () -> Unit,
 )
 
 /**
- * A Library page of cards: the focused card's picture and [content] over [rows], one row's title and cards at the top
+ * A Library page of cards: the focused card's picture and [content] over [rows], beside the menu: one row's title and cards at the top
  * and the next one looking in. [rows] is null while loading; without any row [empty] stands in the middle, with a
  * requester for its button. A card that leaves hands focus to its neighbour, one that changes rows keeps it.
  */
@@ -55,10 +58,13 @@ internal fun <T : Any> LibraryRowsPage(
     /** A menu or window is open over the page: the hint bar is away. */
     hintHidden: Boolean,
     empty: @Composable (Modifier, FocusRequester) -> Unit,
+    /** The page's own pill, over the cards. */
+    tool: LibraryTool? = null,
     card: @Composable (T) -> Unit,
 ) {
     val state = remember { CardRowsState() }
     val emptyButton = remember { FocusRequester() }
+    val pill = remember { FocusRequester() }
     val shown by rememberUpdatedState(rows)
     val enter: () -> Boolean = {
         when {
@@ -73,16 +79,17 @@ internal fun <T : Any> LibraryRowsPage(
     }
     val moved = rememberMovedCard(state, rows, keyOf)
     val restore = pageRestore(rows, keyOf, host.restoreKey, host.onRestored, moved, enter)
-    RestoreGiveUp(pending = host.restoreKey != null) { if (!enter()) host.onUp(); host.onRestored() }
-    LostRows(state, rows, moved.value != null) { if (!enter()) host.onUp() }
+    RestoreGiveUp(pending = host.restoreKey != null) { if (!enter()) host.onMenu(); host.onRestored() }
+    LostRows(state, rows, moved.value != null) { if (!enter()) host.onMenu() }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val layout = rememberLibraryLayout(maxHeight)
+        val layout = rememberLibraryLayout(maxHeight, tool != null)
         PageBackdrop(state, rows, keyOf, layout, content)
         if (rows != null && rows.isEmpty()) {
-            empty(Modifier.align(Alignment.Center).padding(top = layout.contentTop.dp / 2), emptyButton)
+            empty(Modifier.align(Alignment.Center).besideMenu(layout), emptyButton)
         } else if (rows != null) {
-            RowList(state, rows, keyOf, restore, moved.value != null, host.onUp, hintHidden, maxHeight - layout.rowTop.dp, card)
+            RowList(state, rows, keyOf, restore, moved.value != null, upFrom(tool, pill, host), host.onMenu, hintHidden, maxHeight - layout.rowTop.dp, card)
         }
+        if (tool != null) LibraryToolRow(tool, pill, layout, onDown = { enter() }, onUp = host.onUp)
     }
 }
 
@@ -112,6 +119,7 @@ private fun <T : Any> RowList(
     restore: RowRestore?,
     moving: Boolean,
     onUp: () -> Unit,
+    onMenu: () -> Unit,
     hintHidden: Boolean,
     /** From the first row's title to the end of the screen. */
     room: Dp,
@@ -119,13 +127,21 @@ private fun <T : Any> RowList(
 ) {
     val hints = remember { MonoHintState() }
     val strip = rememberHintRoom()
+    val lead = MonoThemeTokens.spacing.lg
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalMonoHint provides hints) {
             CardRows(
                 state, rows, keyOf, restore, moving, onUp, height = room - strip,
-                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = strip), card = card,
+                // What scrolls away ends here, before the menu.
+                modifier = Modifier.align(Alignment.BottomStart).padding(start = libraryPageStart - lead, bottom = strip),
+                startPadding = lead, toStart = onMenu, card = card,
             )
         }
         MonoHintBar(hints.hint.takeUnless { hintHidden }, Modifier.align(Alignment.BottomEnd).hintBarPlace())
     }
 }
+
+/** The middle of what the menu leaves of the page. */
+@Composable
+internal fun Modifier.besideMenu(layout: LibraryLayout): Modifier =
+    padding(start = layout.start, end = MonoThemeTokens.spacing.tvSafeHorizontal, top = layout.contentTop.dp / 2)

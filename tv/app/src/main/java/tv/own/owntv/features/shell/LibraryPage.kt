@@ -2,7 +2,7 @@ package tv.own.owntv.features.shell
 
 import tv.own.owntv.core.nav.MainSection
 
-/** The top-tab shell's Library pages, in pill order. [section] is null for those [MainSection] has none for. */
+/** The top-tab shell's Library pages, in menu order. [section] is null for those [MainSection] has none for. */
 internal enum class LibraryPage(val section: MainSection?) {
     FAVOURITES(null),
     HISTORY(null),
