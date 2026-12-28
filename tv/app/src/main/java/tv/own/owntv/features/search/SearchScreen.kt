@@ -41,8 +41,8 @@ import tv.own.owntv.features.library.FilmCard
 import tv.own.owntv.features.library.LibraryInfo
 import tv.own.owntv.features.library.ShowCard
 import tv.own.owntv.features.library.TitleCards
-import tv.own.owntv.features.library.genres
 import tv.own.owntv.features.library.libraryInfoHeight
+import tv.own.owntv.features.library.linesApart
 import tv.own.owntv.features.library.rememberTitleCards
 import tv.own.owntv.features.library.titleCardContent
 import tv.own.owntv.features.live.mono.rememberLiveMinute
@@ -228,9 +228,9 @@ private fun SearchInfo(content: HeroContent) = BoxWithConstraints(Modifier.fillM
     val wanted = remember(content.title, style, constraints.maxWidth) {
         measurer.measure(content.title, style, maxLines = MAX_TITLE_LINES, constraints = Constraints(maxWidth = constraints.maxWidth)).lineCount
     }
-    val apart = content.genres != null
+    val apart = content.linesApart
     fun fits(title: Int, overview: Int) = libraryInfoHeight(lines, overview, title, apart) <= maxHeight.value
     val title = (wanted downTo 1).firstOrNull { fits(it, 0) } ?: return@BoxWithConstraints
     val overview = (MAX_OVERVIEW_LINES downTo 0).first { fits(title, it) }
-    LibraryInfo(content, overview, titleLines = title, genresApart = apart)
+    LibraryInfo(content, overview, titleLines = title, apart = apart)
 }

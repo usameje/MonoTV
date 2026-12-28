@@ -29,7 +29,11 @@ import tv.own.owntv.ui.shared.components.HeroRatingPlacement
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-internal val HeroContent.genres: String? get() = genresIndex?.let(details::getOrNull)
+private val HeroContent.genres: String? get() = genresIndex?.let(details::getOrNull)
+
+/** What a narrow [LibraryInfo] puts on lines of their own for this title. */
+internal val HeroContent.linesApart: LinesApart
+    get() = LinesApart(rating = (rating ?: 0.0) > 0.0, genres = genres != null)
 
 private val NOTHING = HeroContent(title = "", backdrop = null)
 
@@ -65,7 +69,8 @@ internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modif
 
 /**
  * The short text about a focused card: the title, one line of facts with the rating in it, and [overviewLines] of the
- * description. In a narrow place the title may take more [titleLines] and the genres stand under the facts ([genresApart]).
+ * description. In a narrow place the title may take more [titleLines], and with [apart] the rating stands over the facts and the
+ * genres under them, with a wider gap to the description.
  */
 @Composable
 internal fun LibraryInfo(
@@ -73,10 +78,10 @@ internal fun LibraryInfo(
     overviewLines: Int,
     modifier: Modifier = Modifier,
     titleLines: Int = 1,
-    genresApart: Boolean = false,
+    apart: LinesApart? = null,
 ) {
     val spacing = MonoThemeTokens.spacing
-    val genres = if (genresApart) content.genres else null
+    val genres = if (apart?.genres == true) content.genres else null
     val overview = remember(content.description) { collapseWhitespace(content.description) }
     Column(modifier, horizontalAlignment = Alignment.Start) {
         MonoText(content.title, style = MonoThemeTokens.typography.title, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
@@ -86,18 +91,18 @@ internal fun LibraryInfo(
             ratingSource = content.ratingSource,
             facts = (if (genres == null) content.details else content.details - genres) + listOfNotNull(content.year),
             ageRating = content.ageRating?.takeIf { it.isNotBlank() },
-            ratingPlacement = HeroRatingPlacement.FirstInFacts,
+            ratingPlacement = if (apart != null) HeroRatingPlacement.OwnLine else HeroRatingPlacement.FirstInFacts,
             shrinkIndex = content.genresIndex.takeIf { genres == null },
         )
         if (genres != null) {
-            Spacer(Modifier.height(spacing.xs))
+            Spacer(Modifier.height(spacing.sm))
             MonoText(
                 genres, style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         if (overviewLines > 0 && overview.isNotBlank()) {
-            Spacer(Modifier.height(spacing.sm))
+            Spacer(Modifier.height(if (apart != null) spacing.lg else spacing.sm))
             HeroBodyText(overview, maxLines = overviewLines)
         }
     }
