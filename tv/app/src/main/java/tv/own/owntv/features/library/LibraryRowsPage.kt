@@ -88,6 +88,9 @@ internal class LibraryRowsState {
     /** The row and card with focus last. */
     var focusedRow: String? = null
     var focusedKey by mutableStateOf<String?>(null)
+
+    /** See [rememberMovedCard]. */
+    var moved: MutableState<String?>? = null
     private val rows = HashMap<String, ContinueRowFocus>()
 
     fun focusOf(row: String) = rows.getOrPut(row) { ContinueRowFocus(toNeighbour = true) }
@@ -151,13 +154,12 @@ internal fun <T : Any> LibraryRowsPage(
 /** The key of a focused card that went to another row, until it has the focus there again. */
 @Composable
 private fun <T> rememberMovedCard(state: LibraryRowsState, rows: List<LibraryRow<T>>?, keyOf: (T) -> String): MutableState<String?> {
-    val moved = remember { mutableStateOf<String?>(null) }
-    // Seen while composing, before the card leaves its old row and takes the focus with it.
-    remember(rows) {
+    // Seen while composing, before the card leaves its old row and takes the focus with it. One still on its way stays.
+    return remember(rows) {
         val to = rows?.rowOf(state.focusedKey, keyOf)
-        if (state.browsing && to != null && rows[to].key != state.focusedRow) moved.value = state.focusedKey
+        val moves = state.browsing && to != null && rows[to].key != state.focusedRow
+        mutableStateOf(if (moves) state.focusedKey else state.moved?.value).also { state.moved = it }
     }
-    return moved
 }
 
 private fun <T> pageRestore(
