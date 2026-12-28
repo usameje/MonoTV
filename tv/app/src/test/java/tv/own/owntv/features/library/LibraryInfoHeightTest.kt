@@ -67,7 +67,7 @@ class LibraryInfoHeightTest {
                 MonoTheme(MonoFormFactor.TV) { LibraryInfo(full, 0, Modifier.width(400.dp), genresApart = true) }
             }
         }
-        val places = listOf(hasTestTag("facts_rating"), hasText("18", substring = true), hasTestTag("fact_0"), hasTestTag("fact_1"))
+        val places = listOf(hasTestTag("facts_rating"), hasTestTag("age_box"), hasTestTag("fact_0"), hasTestTag("fact_1"))
             .map { rule.onNode(it and hasAnyAncestor(hasTestTag("facts_line")), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x }
         assertEquals(if (direction == LayoutDirection.Rtl) places.sortedDescending() else places.sorted(), places)
         rule.onAllNodes(hasText("·", substring = true), useUnmergedTree = true).assertCountEquals(1)
