@@ -23,9 +23,13 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.details.titleRating
 import tv.own.owntv.ui.format.vodRuntime
+import tv.own.owntv.features.vod.mono.monoHeroBadges
+import tv.own.owntv.features.vod.mono.rememberEpisodeQualityRank
+import tv.own.owntv.features.vod.mono.rememberMovieQualityRank
 import tv.own.owntv.features.vod.mono.titleFacts
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.shared.components.RatingSource
+import tv.own.owntv.ui.shared.components.TechBadge
 import tv.own.owntv.ui.shared.details.resolveDetailsTitle
 import tv.own.owntv.ui.shared.format.formatClock
 
@@ -55,6 +59,15 @@ internal fun trendingOverviewCandidates(
     val tmdb = listOf(panelOverview, extrasOverview, snapshotOverview)
     return if (tmdbWins) tmdb + providerPlot else listOf(providerPlot) + tmdb
 }
+
+/** The badges the Movies hub shows for [movie]: quality, HDR, audio, CC. The age rating has its own place. */
+@Composable
+private fun qualityBadges(movie: MovieEntity): List<TechBadge> =
+    monoHeroBadges(movie.name, null, rememberMovieQualityRank(movie), movie.advertisedCapabilities, movie.subtitleLang)
+
+/** The badges the Series hub shows for [series]; an episode being watched brings its own [rank]. */
+private fun qualityBadges(series: SeriesEntity, rank: Int = series.qualityRank): List<TechBadge> =
+    monoHeroBadges(series.name, null, rank, series.advertisedCapabilities, series.subtitleLang)
 
 @Composable
 internal fun slideHeroContent(
@@ -133,6 +146,10 @@ internal fun trendingHeroContent(
         genresIndex = facts.genresIndex,
         logo = panel?.logoUrl ?: extras?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification ?: extras?.certification,
+        badges = when (item) {
+            is TrendingHomeItem.Movie -> qualityBadges(item.movie)
+            is TrendingHomeItem.Series -> qualityBadges(item.series)
+        },
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: MetadataImages.poster(snap.posterPath)
             ?: providerPoster?.takeIf { it.isNotBlank() },
@@ -168,6 +185,7 @@ internal fun movieHeroContent(
         genresIndex = facts.genresIndex,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
+        badges = qualityBadges(movie),
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: movie.posterUrl?.takeIf { it.isNotBlank() },
     )
@@ -195,6 +213,7 @@ internal fun seriesHeroContent(
         genresIndex = facts.genresIndex,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
+        badges = qualityBadges(series),
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: series.posterUrl?.takeIf { it.isNotBlank() },
     )
@@ -236,6 +255,11 @@ internal fun continueHeroContent(
         progress = progress,
         logo = panel?.logoUrl ?: cached?.logoUrl,
         ageRating = panel?.certification,
+        badges = when (val watched = panel?.watched) {
+            is WatchedTitle.Movie -> qualityBadges(watched.movie)
+            is WatchedTitle.Episode -> qualityBadges(watched.series, rememberEpisodeQualityRank(watched.series, watched.episode))
+            null -> emptyList()
+        },
         posterFallback = panel?.posterUrl?.takeIf { it.isNotBlank() }
             ?: item.posterUrl?.takeIf { it.isNotBlank() },
     )

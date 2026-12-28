@@ -56,7 +56,7 @@ internal fun VodOptionsPanel(ui: VodOptionsUi, railItems: List<LiveRailItem>, ca
             trailer = ui.trailerKey != null,
             continueCard = callbacks.continueCard,
             downloads = downloads,
-            canMove = ui.list.hasOwnOrder,
+            canMove = callbacks.inList && ui.list.hasOwnOrder,
             enrich = ui.enrich,
         ),
     )

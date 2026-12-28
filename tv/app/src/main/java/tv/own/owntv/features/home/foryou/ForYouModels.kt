@@ -1,6 +1,7 @@
 package tv.own.owntv.features.home.foryou
 
 import androidx.compose.runtime.Immutable
+import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.home.TrendingHomeItem
@@ -33,9 +34,18 @@ data class PanelMetadata(
     val certification: String? = null,
     /** The slide's YouTube trailer key ("trailer" button data), best key first when several. */
     val trailerKey: String? = null,
+    /** The catalogue title behind a Continue watching card, whose badges are read from it. */
+    val watched: WatchedTitle? = null,
     val metadataResolved: Boolean = false,
 ) {
     val tmdbWins: Boolean get() = mode.tmdbWins
+}
+
+/** What a Continue watching card plays, as the catalogue has it. */
+@Immutable
+sealed interface WatchedTitle {
+    data class Movie(val movie: MovieEntity) : WatchedTitle
+    data class Episode(val series: SeriesEntity, val episode: EpisodeEntity) : WatchedTitle
 }
 
 internal fun needsFullPanelMetadata(

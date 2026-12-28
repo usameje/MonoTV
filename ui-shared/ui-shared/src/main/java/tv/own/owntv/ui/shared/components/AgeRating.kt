@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import java.util.Locale
 import tv.own.owntv.ui.shared.R
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -52,7 +53,12 @@ fun ageTierLabel(tier: Int): String = "+$tier"
 
 /** The age badge ("+12", see [ageTierOf]): the app's one badge, [MonoTechBadge], read out as "Suitable from age 12". */
 @Composable
-fun AgeRatingBox(tier: Int, ink: Color = MonoThemeTokens.colors.onSurfaceMuted, modifier: Modifier = Modifier) {
+fun AgeRatingBox(
+    tier: Int,
+    ink: Color = MonoThemeTokens.colors.onSurfaceMuted,
+    modifier: Modifier = Modifier,
+    height: Dp = ratingLineHeight(),
+) {
     val spoken = stringResource(R.string.age_rating_suitable_from, tier.toString())
     Box(modifier.semantics { contentDescription = spoken }) {
         MonoTechBadge(
@@ -61,6 +67,7 @@ fun AgeRatingBox(tier: Int, ink: Color = MonoThemeTokens.colors.onSurfaceMuted, 
             ink = ink,
             // Read out once, as the sentence: the "+12" itself stays silent.
             textModifier = Modifier.testTag("age_text").clearAndSetSemantics {},
+            height = height,
         )
     }
 }

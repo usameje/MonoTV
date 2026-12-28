@@ -431,7 +431,10 @@ class ForYouViewModel(
         val localRating = localImdbRating(movie) ?: initialLocalRating
         val mode = settings.metadataConfig().mode
         if (cache != null) {
-            publishCache(key, cache, movie.durationSecs, movie.rating, localRating, providerPlot = movie.plot, stored = movie.effectiveRatingX10 to movie.ratingSource)
+            publishCache(
+                key, cache, movie.durationSecs, movie.rating, localRating, providerPlot = movie.plot,
+                stored = movie.effectiveRatingX10 to movie.ratingSource, watched = WatchedTitle.Movie(movie),
+            )
         } else {
             publishResolvedPanel(
                 key,
@@ -447,6 +450,7 @@ class ForYouViewModel(
                     storedRatingX10 = movie.effectiveRatingX10,
                     storedRatingSource = movie.ratingSource,
                     durationSecs = movie.durationSecs,
+                    watched = WatchedTitle.Movie(movie),
                 ),
             )
         }
@@ -488,6 +492,7 @@ class ForYouViewModel(
             durationSecs = episode.durationSecs,
             genres = parseGenres(showCache?.genresJson),
             trailerKey = showCache?.trailerKey,
+            watched = WatchedTitle.Episode(series, episode),
         )
         publishResolvedPanel(key, panel)
         if (panel.backdropUrl != null || panel.logoUrl != null) {
@@ -591,6 +596,7 @@ class ForYouViewModel(
         providerPlot: String? = null,
         /** The stored rating and its source, for the same case. */
         stored: Pair<Int?, String>? = null,
+        watched: WatchedTitle? = null,
     ) {
         val config = settings.metadataConfig()
         val backdrop = MetadataImages.backdrop(cache.backdropPath)
@@ -616,6 +622,7 @@ class ForYouViewModel(
             genres = parseGenres(cache.genresJson),
             certification = cache.certification?.takeIf { it.isNotBlank() },
             trailerKey = cache.trailerKey,
+            watched = watched,
         )
         publishResolvedPanel(key, panel)
         if (backdrop != null || logo != null) {

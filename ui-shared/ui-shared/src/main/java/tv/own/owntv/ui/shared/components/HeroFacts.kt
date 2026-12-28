@@ -106,7 +106,7 @@ internal fun factsJoint(before: HeroFactsItem, item: HeroFactsItem, placement: H
  * What sits under every hero's title, in one order (like Prime Video), with the title's gap in front
  * (12dp, then 8dp and so on, from the spacing tokens). By default ([HeroRatingPlacement.OwnLine]) the badges stand
  * side by side on their own line ([heroBadgesLine]: rating, [badges], [ageRating]; left out, with no gap, when there
- * is none), then one line of text [facts] (year, runtime or seasons, genres; only what is known) separated by dots.
+ * is none; all as tall as the rating), then one line of text [facts] (year, runtime or seasons, genres; only what is known) separated by dots.
  * With [HeroRatingPlacement.FirstInFacts] (the Details hero) the rating badge is the first item of that one line, and
  * with [HeroRatingPlacement.BesideAge] (Library, Search) the age badge comes right after it; these take no [badges].
  * Only the fact at [shrinkIndex] is shortened when the line is too long ([heroFactsLine]). Both lines keep their
@@ -184,8 +184,8 @@ private fun FactsItem(item: HeroFactsItem, rating: Double?, source: RatingSource
             overflow = TextOverflow.Ellipsis,
             textDirection = TextDirection.Content,
         )
-        is HeroFactsItem.Age -> AgeRatingBox(item.tier, ink, modifier)
-        is HeroFactsItem.Badge -> MonoTechBadge(item.badge, modifier.testTag("facts_badge_${item.badge.text}"))
+        is HeroFactsItem.Age -> AgeRatingBox(item.tier, ink, modifier, ratingChipHeight())
+        is HeroFactsItem.Badge -> MonoTechBadge(item.badge, modifier.testTag("facts_badge_${item.badge.text}"), ratingChipHeight())
     }
 }
 

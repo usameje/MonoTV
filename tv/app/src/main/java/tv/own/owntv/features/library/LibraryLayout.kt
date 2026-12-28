@@ -49,11 +49,12 @@ internal fun libraryTop(lines: HeroLines): Float = topBarEnd(lines) + MonoSpacin
 private fun topBarEnd(lines: HeroLines): Float =
     maxOf(heroBarHeight(lines), MonoSpacing().tvSafeVertical.value + lines.tab * 2 + BAR_LINES_GAP)
 
-/** The height of [LibraryInfo]: a title, one line of facts (the rating chip is 4 taller than its text) and the description. */
-internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int): Float {
+/** The height of [LibraryInfo]: the title, the line of facts (its badges are 4 taller than its text), the genres' own line and the description. */
+internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int, titleLines: Int = 1, genresApart: Boolean = false): Float {
     val spacing = MonoSpacing()
     val overview = if (overviewLines > 0) spacing.lg.value + overviewLines * lines.body else 0f
-    return lines.title + spacing.heroTitleToRating.value + lines.meta + 4f + overview
+    val genres = if (genresApart) spacing.sm.value + lines.meta else 0f
+    return lines.title * titleLines + spacing.heroTitleToRating.value + lines.meta + 4f + genres + overview
 }
 
 /**
