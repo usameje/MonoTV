@@ -61,9 +61,9 @@ class LiveQualityRecorderTest {
     private fun stored(key: String = NORTH) = dao.rows.value[key]?.let { it.width to it.height }
 
     @Test
-    fun `written after 10 seconds, not after 9`() = runTest {
+    fun `written after 2 seconds, not after 1`() = runTest {
         start()
-        play(FHD, 9)
+        play(FHD, 1)
         assertNull(stored())
         pass(1)
         assertEquals(FHD, stored())
@@ -73,15 +73,15 @@ class LiveQualityRecorderTest {
     @Test
     fun `zapping past writes nothing`() = runTest {
         start()
-        repeat(5) { play(FHD, 9, "1:LIVE:$it") }
+        repeat(5) { play(FHD, 1, "1:LIVE:$it") }
         assertEquals(0, dao.writes)
     }
 
     @Test
-    fun `a change of size starts the 10 seconds again`() = runTest {
+    fun `a change of size starts the 2 seconds again`() = runTest {
         start()
-        play(HD, 9)
-        play(FHD, 9)
+        play(HD, 1)
+        play(FHD, 1)
         assertNull(stored())
         pass(1)
         assertEquals(FHD, stored())
@@ -90,13 +90,13 @@ class LiveQualityRecorderTest {
     @Test
     fun `only the time it plays counts, also over a reconnect`() = runTest {
         start()
-        play(FHD, 6)
+        play(FHD, 1)
         playing.value = false
         play(null, 60)
         assertNull(stored())
         picture.value = LivePicture(NORTH, FHD)
         playing.value = true
-        pass(3)
+        runCurrent()
         assertNull(stored())
         pass(1)
         assertEquals(FHD, stored())
@@ -114,7 +114,7 @@ class LiveQualityRecorderTest {
     @Test
     fun `a smaller size needs 30 seconds, not 29`() = runTest {
         start()
-        play(FHD, 10)
+        play(FHD, 2)
         leave()
         play(SD, 29)
         assertEquals(FHD, stored())
@@ -124,24 +124,31 @@ class LiveQualityRecorderTest {
     }
 
     @Test
-    fun `a larger size than stored needs 10 seconds`() = runTest {
+    fun `a larger size than stored needs 2 seconds`() = runTest {
         start()
-        play(SD, 10)
+        play(SD, 2)
         leave()
-        play(FHD, 10)
+        play(FHD, 2)
         assertEquals(FHD, stored())
     }
 
     @Test
-    fun `one write per visit`() = runTest {
+    fun `a larger size later in the same visit corrects the stored one`() = runTest {
         start()
-        play(HD, 10)
-        play(FHD, 60)
+        play(HD, 2)
         assertEquals(HD, stored())
-        leave()
-        play(FHD, 10)
-        assertEquals("the next visit", FHD, stored())
+        play(FHD, 2)
+        assertEquals(FHD, stored())
         assertEquals(2, dao.writes)
+    }
+
+    @Test
+    fun `a drop to a smaller size after a larger one in the same visit writes nothing`() = runTest {
+        start()
+        play(FHD, 2)
+        play(SD, 60)
+        assertEquals(FHD, stored())
+        assertEquals(1, dao.writes)
     }
 
     @Test

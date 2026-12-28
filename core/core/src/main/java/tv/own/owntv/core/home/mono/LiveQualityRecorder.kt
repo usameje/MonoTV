@@ -23,8 +23,9 @@ data class LivePicture(val contentKey: String, val size: Pair<Int, Int>? = null)
  * Multiview tile. Nothing is opened or asked to learn it.
  *
  * A size counts after [HOLD_MS] of playing without a change, a smaller one than stored after [HOLD_SMALLER_MS]
- * (some providers send a "channel offline" picture as a normal stream). At most one write per visit; a visit
- * lasts until the engine goes to another channel or stops, not over a reconnect.
+ * (some providers send a "channel offline" picture as a normal stream), but not after this visit already held
+ * a larger size for [HOLD_MS]. A larger size later in the visit corrects the stored one. A visit lasts until
+ * the engine goes to another channel or stops, not over a reconnect.
  */
 class LiveQualityRecorder(
     private val store: VideoResolutionStore,
@@ -47,8 +48,10 @@ class LiveQualityRecorder(
             if (size != visit.size) {
                 visit.size = size
                 visit.heldMs = 0
+                visit.keepTried = false
+                visit.lowerTried = false
             }
-            if (plays && !visit.done) hold(visit, size)
+            if (plays) hold(visit, size)
         }
     }
 
@@ -57,13 +60,18 @@ class LiveQualityRecorder(
         val from = clock()
         val before = visit.heldMs
         try {
-            if (before < HOLD_MS) {
-                delay(HOLD_MS - before)
-                write(visit, key, size, smaller = false)
+            if (before < HOLD_MS) delay(HOLD_MS - before)
+            if (visit.size == size && !visit.keepTried) {
+                visit.keepTried = true
+                recordHeld(visit, size)
+                if (write(key, size, smaller = false)) visit.lowerTried = true
             }
-            if (!visit.done) {
+            if (visit.size == size && !visit.lowerTried) {
                 delay((HOLD_SMALLER_MS - maxOf(before, HOLD_MS)).coerceAtLeast(0))
-                write(visit, key, size, smaller = true)
+                if (visit.size == size) {
+                    visit.lowerTried = true
+                    if (!heldLarger(visit, size)) write(key, size, smaller = true)
+                }
             }
         } finally {
             visit.heldMs = before + (clock() - from)
@@ -71,9 +79,22 @@ class LiveQualityRecorder(
     }
 
     /** Never half done: an engine that is let go in this moment must not lose or repeat it. */
-    private suspend fun write(visit: Visit, key: VideoContentKey, size: Pair<Int, Int>, smaller: Boolean) = withContext(NonCancellable) {
-        if (store.recordPlayback(key, size.first, size.second, allowLower = smaller)) visit.done = true
+    private suspend fun write(key: VideoContentKey, size: Pair<Int, Int>, smaller: Boolean): Boolean =
+        withContext(NonCancellable) {
+            store.recordPlayback(key, size.first, size.second, allowLower = smaller)
+        }
+
+    /** Keeps the largest [size] that held [HOLD_MS] in this visit. */
+    private fun recordHeld(visit: Visit, size: Pair<Int, Int>) {
+        val largest = visit.largestHeld
+        if (largest == null || area(size) > area(largest)) visit.largestHeld = size
     }
+
+    /** True when this visit already held a larger size than [size] for [HOLD_MS]. */
+    private fun heldLarger(visit: Visit, size: Pair<Int, Int>): Boolean =
+        visit.largestHeld?.let { area(it) > area(size) } == true
+
+    private fun area(size: Pair<Int, Int>): Long = size.first.toLong() * size.second
 
     private class Visit(val contentKey: String?) {
         val key = VideoContentKey.parse(contentKey)?.takeIf { it.contentType == VideoContentKey.LIVE }
@@ -82,12 +103,18 @@ class LiveQualityRecorder(
         /** How long [size] has played, without the pauses. */
         var heldMs = 0L
 
-        /** Written once: nothing more in this visit. */
-        var done = false
+        /** The largest size that held [HOLD_MS] in this visit, by pixels. */
+        var largestHeld: Pair<Int, Int>? = null
+
+        /** The keep-size write was tried for [size]. */
+        var keepTried = false
+
+        /** The lower-size write was tried for [size]. */
+        var lowerTried = false
     }
 
     private companion object {
-        const val HOLD_MS = 10_000L
+        const val HOLD_MS = 2_000L
         const val HOLD_SMALLER_MS = 30_000L
     }
 }
