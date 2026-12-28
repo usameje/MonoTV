@@ -59,8 +59,8 @@ internal fun SearchFocusEffects(focus: SearchFocus, page: SearchPage) {
         focus.target = null
         focus.toKeyboard()
     }
-    // Hiding the last card of a kind, or the last one of all, changes the page under the focus.
-    LaunchedEffect(page.stage, page.kind) {
+    // New results for what was typed last, and hiding the last card of a kind or of all, change the page under the focus.
+    LaunchedEffect(page.stage, page.query, page.kind) {
         if (page.stage == SearchStage.EMPTY && (focus.inResults || focus.keyOn(page) != null)) {
             withFrameNanos { }
             focus.target = null

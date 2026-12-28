@@ -44,6 +44,11 @@ internal class GridShape(val columns: Int, val cardWidth: Dp, val gap: Dp)
 /** Ways out of the grid: from its first column, and up from its first line. */
 internal class GridWays(val toStart: FocusRequester, val onUp: () -> Unit)
 
+/** What a card at the grid's edge adds: up from the first line, and to the start from the first column. */
+private fun Modifier.waysOut(index: Int, columns: Int, ways: GridWays): Modifier = this
+    .then(if (index < columns) Modifier.onUpKey(ways.onUp) else Modifier)
+    .then(if (index % columns == 0) Modifier.focusProperties { start = ways.toStart } else Modifier)
+
 /** The card with focus last, and its place while it is there. */
 @Stable
 private class GridPlace {
@@ -55,6 +60,23 @@ private class GridPlace {
 
     /** The card that takes the focus of one that went away. */
     var successor by mutableStateOf<String?>(null)
+}
+
+/** The card that is to take the focus: the one of [restoreKey], or the one after a card that went away. The grid moves to it. */
+@Composable
+private fun GridPlace.wantedCard(items: List<SearchCard>, restoreKey: String?): String? {
+    // Seen while composing, before the card takes the focus with it.
+    remember(items) {
+        val at = key.takeIf { inGrid }?.let { key -> items.map { it.key }.placeAfterChange(key, index) }
+        items.getOrNull(at ?: -1)?.key?.takeIf { it != key }.also { successor = it }
+    }
+    val wanted = restoreKey ?: successor
+    val target = wanted?.let { key -> items.firstOrNull { it.key == key } ?: items.first() }?.key
+    LaunchedEffect(target) {
+        val at = items.indexOfFirst { it.key == target }
+        if (at >= 0) runCatching { grid.scrollToItem(at) }
+    }
+    return target
 }
 
 /**
@@ -75,17 +97,7 @@ internal fun SearchResultGrid(
 ) {
     val place = remember { GridPlace() }
     val spacing = MonoThemeTokens.spacing
-    // Seen while composing, before the card takes the focus with it.
-    remember(items) {
-        val at = place.key.takeIf { place.inGrid }?.let { key -> items.map { it.key }.placeAfterChange(key, place.index) }
-        items.getOrNull(at ?: -1)?.key?.takeIf { it != place.key }.also { place.successor = it }
-    }
-    val wanted = restoreKey ?: place.successor
-    val target = wanted?.let { key -> items.firstOrNull { it.key == key } ?: items.first() }?.key
-    LaunchedEffect(target) {
-        val at = items.indexOfFirst { it.key == target }
-        if (at >= 0) runCatching { place.grid.scrollToItem(at) }
-    }
+    val target = place.wantedCard(items, restoreKey)
     val before = if (LocalLayoutDirection.current == LayoutDirection.Rtl) FocusDirection.Right else FocusDirection.Left
     val top = with(LocalDensity.current) { spacing.md.toPx() }
     val restorer = remember { FocusRequester() }
@@ -112,8 +124,7 @@ internal fun SearchResultGrid(
                     Modifier
                         .restoreFocusWhenPlaced(item.key == target, restorer) { if (restoreKey != null) onRestored() else place.successor = null }
                         .then(if (index == marked) Modifier.focusRequester(place.requester) else Modifier)
-                        .then(if (index < shape.columns) Modifier.onUpKey(ways.onUp) else Modifier)
-                        .then(if (index % shape.columns == 0) Modifier.focusProperties { start = ways.toStart } else Modifier)
+                        .waysOut(index, shape.columns, ways)
                         .onFocusChanged {
                             if (it.hasFocus) {
                                 place.key = item.key

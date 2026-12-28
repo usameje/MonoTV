@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
@@ -229,7 +230,7 @@ private fun NothingFound(query: String, focus: SearchFocus, onClear: () -> Unit)
     EmptyState(
         stringResource(R.string.search_nothing_found, query), stringResource(R.string.search_nothing_found_body),
         icon = OwnTVIcon.SEARCH, actionLabel = stringResource(R.string.search_clear), onAction = onClear,
-        buttonModifier = Modifier.focusRequester(focus.clear), messageLines = 3,
+        buttonModifier = Modifier.focusRequester(focus.clear).focusProperties { start = focus.keyboard.keyboardGroupFocus }, messageLines = 3,
     )
 }
 

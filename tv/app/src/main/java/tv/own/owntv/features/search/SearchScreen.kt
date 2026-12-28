@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import tv.own.owntv.core.content.SearchKind
 import tv.own.owntv.features.library.CardRowsState
 import tv.own.owntv.features.library.ChannelCard
 import tv.own.owntv.features.library.FilmCard
@@ -78,10 +79,11 @@ internal fun SearchScreen(state: ShellContentState, onContentFocused: () -> Unit
     val browsing = remember(page.query, page.kind) { CardRowsState() }
     val hints = remember { MonoHintState() }
     val now = rememberLiveMinute()
+    val look = remember(cards, now, calls, windows) { ResultLook(cards, now, calls::open) { windows.held = it } }
     SearchDataEffects(state, page, cards)
     SearchFocusEffects(focus, page)
     ShellReturn(state, focus)
-    SearchBack(vm, focus, enabled = !windows.anyOpen)
+    SearchBack(vm, page.kind, focus, enabled = !windows.anyOpen)
     BoxWithConstraints(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onContentFocused() }) {
         val spacing = MonoThemeTokens.spacing
         val start = min(KEYBOARD_MAX_WIDTH, (maxWidth - spacing.tvSafeHorizontal * 2) * KEYBOARD_WIDTH_PART).coerceAtLeast(KEYBOARD_MIN_WIDTH)
@@ -90,8 +92,7 @@ internal fun SearchScreen(state: ShellContentState, onContentFocused: () -> Unit
                 KeyboardColumn(vm, page, focus, start) { SearchInfo(page, browsing, cards, now) }
                 Spacer(Modifier.width(spacing.md))
                 SearchResultColumn(
-                    page, focus, browsing, vm,
-                    look = ResultLook(cards, now, calls::open) { windows.held = it },
+                    page, focus, browsing, vm, look,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
@@ -137,11 +138,10 @@ private fun ShellReturn(state: ShellContentState, focus: SearchFocus) {
     }
 }
 
-/** One step at a time: the chosen kind, then the text. */
+/** One step at a time: the [kind] on show, then the text. */
 @Composable
-private fun SearchBack(vm: SearchViewModel, focus: SearchFocus, enabled: Boolean) {
+private fun SearchBack(vm: SearchViewModel, kind: SearchKind?, focus: SearchFocus, enabled: Boolean) {
     val query by vm.query.collectAsStateWithLifecycle()
-    val kind by vm.kind.collectAsStateWithLifecycle()
     BackHandler(enabled && (kind != null || query.isNotEmpty())) {
         focus.target = null
         if (kind != null) {

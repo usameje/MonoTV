@@ -1,10 +1,10 @@
 package tv.own.owntv.features.search
 
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.library.ChannelCard
 import tv.own.owntv.features.library.FilmCard
 import tv.own.owntv.features.library.ShowCard
-import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.shell.ShellContentState
 import tv.own.owntv.features.shell.openDetachedMovie
 import tv.own.owntv.features.shell.openDetachedSeries
