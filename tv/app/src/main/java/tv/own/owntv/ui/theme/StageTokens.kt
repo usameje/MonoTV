@@ -66,8 +66,6 @@ data class StagePalette(
     val shadowScale: Float,
     /** The chosen part of a segmented control. */
     val segmentOn: Color,
-    /** A switch's knob when off. */
-    val knobOff: Color,
     /** Key caps in the key hints. */
     val keycap: Color,
     /** The amber "score" chip (auto-match). */
@@ -104,7 +102,6 @@ data class StagePalette(
             shadowTint = Color.Black,
             shadowScale = 1f,
             segmentOn = Color.White.copy(alpha = 0.13f),
-            knobOff = Color(0xFFCFD8D4),
             keycap = Color.White.copy(alpha = 0.08f),
             chipWarnText = Color(0xFFFFD27A),
             chipWarnFill = Color(255, 200, 80).copy(alpha = 0.14f),
@@ -132,7 +129,6 @@ data class StagePalette(
             shadowTint = Color(20, 40, 32),
             shadowScale = 0.36f,
             segmentOn = Color.White,
-            knobOff = Color.White,
             keycap = Color.White,
             chipWarnText = Color(0xFF9A5A08),
             chipWarnFill = Color(184, 100, 10).copy(alpha = 0.12f),
@@ -168,7 +164,7 @@ fun StagePopupLook(content: @Composable () -> Unit) {
         val focused = StagePalette.Dark.copy(
             text = c.onFocus, muted = c.onFocusMuted, dim = c.onFocusMuted, itemText = c.onFocus, menuItemText = c.onFocus,
             tagText = c.onFocus, ink = c.onFocus, page = c.focusFill, ok = c.onFocus, warn = c.onFocus, danger = c.onFocus,
-            body = c.onFocus, fxText = c.onFocus, segmentOn = c.onFocus.copy(alpha = 0.13f), knobOff = c.focusFill,
+            body = c.onFocus, fxText = c.onFocus, segmentOn = c.onFocus.copy(alpha = 0.13f),
             popup = popup.copy(accent = c.onFocus),
         )
         StagePalette.Dark.copy(

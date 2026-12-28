@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.tv.material3.Text
+import tv.own.owntv.features.settings.mono.MonoToggle
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageAccent
 import tv.own.owntv.ui.theme.StageColors
@@ -899,28 +899,12 @@ fun StageStepper(value: String, onStep: ((Int) -> Unit)? = null) {
     }
 }
 
-/** `.sw2`: 56×32 switch, display only like [StageStepper]. */
+/** The app's one toggler ([MonoToggle]) in Stage content; display only like [StageStepper]. */
 @Composable
 fun StageSwitch(on: Boolean) {
-    val a = stageAccent
-    Box(
-        Modifier
-            .size(56.mpx, 32.mpx)
-            .background(if (on) a.accent else StageColors.Ink.copy(alpha = 0.14f), RoundedCornerShape(16.mpx)),
-    ) {
-        Box(
-            Modifier
-                .offset(x = if (on) 28.mpx else 4.mpx, y = 4.mpx)
-                .size(24.mpx)
-                .background(
-                    // In a popup the track itself is white.
-                    if (!on) LocalStagePalette.current.knobOff
-                    else if (LocalStagePalette.current.popup != null) LocalStagePalette.current.page
-                    else Color.White,
-                    CircleShape,
-                ),
-        )
-    }
+    // Only the palette inside a popup's focused control, which has the light fill, carries no focused one of its own.
+    val popup = LocalStagePalette.current.popup
+    MonoToggle(on, onFocusSurface = popup != null && popup.focused == null)
 }
 
 
