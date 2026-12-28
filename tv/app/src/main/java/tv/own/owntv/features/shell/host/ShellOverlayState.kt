@@ -246,7 +246,6 @@ internal fun isPlayerHudInert(
     showLocalSubPicker: Boolean,
     showFolderSubs: Boolean,
     showSubFolderPicker: Boolean,
-    showOtherChannels: Boolean,
     showArchive: Boolean,
 ): Boolean = showChannelList || showHistoryList || showCategoryBrowser || showSubtitleSearch || showLocalSubPicker ||
-    showFolderSubs || showSubFolderPicker || showOtherChannels || showArchive
+    showFolderSubs || showSubFolderPicker || showArchive

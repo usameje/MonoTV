@@ -1,21 +1,26 @@
 package tv.own.owntv.player
 
 import android.app.Application
+import androidx.activity.ComponentDialog
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,45 +29,56 @@ import org.koin.dsl.koinConfiguration
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.AnimationLevel
 import tv.own.owntv.ui.theme.OwnTVTheme
 
-/** The Audio and Subtitles bars driven by the remote: open the list, move in it, pick. */
+/** The two small panels of the player driven by the remote: audio and subtitles, and the options. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w960dp-h540dp-xhdpi", application = Application::class)
 class PlayerTrackPanelsTest {
     @get:Rule val rule = createComposeRule()
+    private var dismissed = 0
+
+    @Test
+    fun oneBarHoldsSubtitlesAudioStyleAndSync() {
+        showTracks(FakeTrackEngine())
+        assertFocusOn("Subtitles")
+        for (pill in listOf("Audio", "Subtitle style", "Sync")) {
+            press(Key.DirectionRight)
+            assertFocusOn(pill)
+        }
+    }
 
     @Test
     fun audioList_takesFocusAndPicksWithTheRemote() {
         val engine = FakeTrackEngine()
-        showAudio(engine)
+        showTracks(engine)
+        press(Key.DirectionRight)
         press(Key.DirectionCenter)
         rule.onNodeWithMonoText("Commentary").assertIsDisplayed()
         assertFocusOn("Main sound")
         press(Key.DirectionDown)
-        // The bar reads the tracks again while it is open: focus stays where it is.
+        // The panel reads the tracks again while it is open: focus stays where it is.
         rule.mainClock.advanceTimeBy(1_000)
         assertFocusOn("Commentary")
         press(Key.DirectionCenter)
         assertEquals(listOf(2), engine.audioPicks)
         rule.mainClock.advanceTimeBy(1_000)
-        // The list closed and the bar has focus again, now naming the new track.
+        // The list closed and its pill has focus again, now naming the new track.
         assertFocusOn("Commentary")
-        press(Key.DirectionCenter)
-        rule.onNodeWithMonoText("Main sound").assertIsDisplayed()
+        assertFocusOn("Audio")
     }
 
     @Test
-    fun subtitleList_takesFocusAndPicksWithTheRemote() {
+    fun subtitleList_picksATrackAndTurnsItOffAgain() {
         val engine = FakeTrackEngine()
-        showSubtitles(engine)
-        press(Key.DirectionRight)
+        showTracks(engine)
         press(Key.DirectionCenter)
-        rule.onNodeWithMonoText("Full captions").assertIsDisplayed()
+        assertFocusOn("Off")
         press(Key.DirectionDown)
         assertFocusOn("Full captions")
         press(Key.DirectionDown)
@@ -70,43 +86,165 @@ class PlayerTrackPanelsTest {
         assertFocusOn("Signs only")
         press(Key.DirectionCenter)
         assertEquals(listOf(12), engine.subtitlePicks)
-    }
-
-    @Test
-    fun subtitlesPill_turnsSubtitlesOnAndOff() {
-        val engine = FakeTrackEngine()
-        showSubtitles(engine)
+        assertFocusOn("Subtitles")
         press(Key.DirectionCenter)
-        assertEquals(listOf(11), engine.subtitlePicks)
+        assertFocusOn("Signs only")
+        repeat(2) { press(Key.DirectionUp) }
         press(Key.DirectionCenter)
         assertEquals(1, engine.subtitleOffs)
     }
 
     @Test
-    fun openBars_followTheNextEpisodesTracks() {
+    fun subtitleList_endsWithTheWaysToAddOne() {
+        var searched = 0
+        showTracks(FakeTrackEngine(), AddSubtitles(search = { searched++ }, localFile = null, folder = null))
+        press(Key.DirectionCenter)
+        repeat(3) { press(Key.DirectionDown) }
+        assertFocusOn("Search OpenSubtitles")
+        press(Key.DirectionCenter)
+        assertEquals(1, searched)
+        assertEquals(1, dismissed)
+    }
+
+    @Test
+    fun back_goesFromAChoiceToTheStyleThenToThePillThenOut() {
+        showTracks(FakeTrackEngine())
+        repeat(2) { press(Key.DirectionRight) }
+        press(Key.DirectionCenter)
+        assertFocusOn("Size")
+        press(Key.DirectionDown)
+        assertFocusOn("Background")
+        press(Key.DirectionCenter)
+        rule.onNodeWithMonoText("Default").assertIsDisplayed()
+        back()
+        assertFocusOn("Background")
+        back()
+        assertFocusOn("Subtitle style")
+        assertEquals(0, dismissed)
+        back()
+        assertEquals(1, dismissed)
+    }
+
+    @Test
+    fun sync_leftTakesOffAndRightAdds_inEveryLanguage() {
         val engine = FakeTrackEngine()
-        showAudio(engine)
+        showTracks(engine, rtl = true)
+        repeat(3) { press(Key.DirectionLeft) }
+        press(Key.DirectionCenter)
+        assertFocusOn("Subtitle timing")
+        press(Key.DirectionRight)
+        assertEquals(100, engine.subDelayMs.value)
+        repeat(2) { press(Key.DirectionLeft) }
+        assertEquals(-100, engine.subDelayMs.value)
+        press(Key.DirectionCenter)
+        assertEquals(0, engine.subDelayMs.value)
+        press(Key.DirectionDown)
+        assertFocusOn("Audio sync")
+        press(Key.DirectionLeft)
+        assertEquals(-25, engine.audioDelayMs.value)
+    }
+
+    @Test
+    fun aDelayStopsAtItsLimit() {
+        assertEquals(60_000, steppedDelay(60_000, 100, 60_000))
+        assertEquals(-5_000, steppedDelay(-5_000, -25, 5_000))
+        assertEquals(125, steppedDelay(100, 25, 5_000))
+    }
+
+    @Test
+    fun openPanel_followsTheNextEpisodesTracks() {
+        val engine = FakeTrackEngine()
+        showTracks(engine)
         rule.onNodeWithMonoText("Main sound").assertIsDisplayed()
         engine.startNext(listOf(track(7, "Next episode sound", TrackLabelKind.AUDIO, selected = true)))
         rule.mainClock.advanceTimeBy(1_000)
         rule.onNodeWithMonoText("Next episode sound").assertIsDisplayed()
     }
 
-    private fun showAudio(engine: FakeTrackEngine) = show {
-        AudioBottomBar(engine, audioDelayMs = 0, tunneled = false, onOpenTimingSync = {}, onDismiss = {})
+    @Test
+    fun aRemoteShortcutOpensItsListAtOnce() {
+        showTracks(FakeTrackEngine(), startOpen = PlayerPill.AUDIO)
+        assertFocusOn("Main sound")
+        back()
+        assertFocusOn("Audio")
     }
 
-    private fun showSubtitles(engine: FakeTrackEngine) = show {
-        SubtitlesBottomBar(engine, onOpenSubtitleStyle = {}, onOpenTimingSync = {}, onOpenAddSubtitles = null, onDismiss = {})
+    @Test
+    fun theBarReadsFromTheRightInArabic() {
+        showTracks(FakeTrackEngine(), rtl = true)
+        val subtitles = rule.onNodeWithMonoText("Subtitles").getUnclippedBoundsInRoot()
+        val sync = rule.onNodeWithMonoText("Sync").getUnclippedBoundsInRoot()
+        assertTrue(subtitles.left > sync.left)
     }
 
-    private fun show(content: @androidx.compose.runtime.Composable () -> Unit) {
+    @Test
+    fun aListStandsAboveItsOwnPill() {
+        val pill = PillSpan(left = 300, width = 200)
+        assertEquals(300, pillListLeft(pill, listWidth = 400, rowWidth = 1_000, rtl = false))
+        assertEquals(100, pillListLeft(pill, listWidth = 400, rowWidth = 1_000, rtl = true))
+        // Never outside the row.
+        assertEquals(600, pillListLeft(PillSpan(800, 200), listWidth = 400, rowWidth = 1_000, rtl = false))
+        assertEquals(0, pillListLeft(PillSpan(0, 200), listWidth = 400, rowWidth = 1_000, rtl = true))
+    }
+
+    @Test
+    fun aFilmOffersSpeedAndPictureSizeOnly() {
+        val engine = FakeTrackEngine()
+        show { PlayerOptionsPanel(engine, live = null, onDismiss = { dismissed++ }) }
+        for (gone in listOf("Sources", "Favorite", "Record", "Quality", "Volume")) rule.onNodeWithMonoText(gone).assertDoesNotExist()
+        assertFocusOn("Speed")
+        press(Key.DirectionCenter)
+        assertFocusOn("1.0x (Normal)")
+        press(Key.DirectionDown)
+        press(Key.DirectionCenter)
+        assertEquals(1.25, engine.speed.value, 0.0)
+        assertFocusOn("Speed")
+        press(Key.DirectionRight)
+        assertFocusOn("Aspect")
+    }
+
+    @Test
+    fun aChannelOffersSourcesFavouritePictureSizeAndRecord() {
+        var favourite = 0
+        var record = 0
+        val live = LiveOptions(HudSources({ emptyList() }, playingId = 1L, onPick = {}), false, { favourite++ }, false, { record++ })
+        show { PlayerOptionsPanel(FakeTrackEngine(), live, onDismiss = { dismissed++ }) }
+        for (gone in listOf("Speed", "Quality")) rule.onNodeWithMonoText(gone).assertDoesNotExist()
+        assertFocusOn("Sources")
+        press(Key.DirectionRight)
+        assertFocusOn("Favorite")
+        press(Key.DirectionCenter)
+        assertEquals(1, favourite)
+        assertEquals(0, dismissed)
+        press(Key.DirectionRight)
+        assertFocusOn("Aspect")
+        press(Key.DirectionRight)
+        assertFocusOn("Record")
+        press(Key.DirectionCenter)
+        assertEquals(1, record)
+        assertEquals(1, dismissed)
+    }
+
+    private fun showTracks(
+        engine: FakeTrackEngine,
+        add: AddSubtitles = AddSubtitles(null, null, null),
+        rtl: Boolean = false,
+        startOpen: PlayerPill? = null,
+    ) = show(rtl) { PlayerTracksPanel(engine, add, onDismiss = { dismissed++ }, startOpen = startOpen) }
+
+    private fun back() {
+        rule.runOnUiThread { (ShadowDialog.getLatestDialog() as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        rule.mainClock.advanceTimeBy(500)
+        rule.waitForIdle()
+    }
+
+    private fun show(rtl: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val settings = SettingsRepository(app, LocaleStore.from(app))
         rule.setContent {
             KoinApplication(configuration = koinConfiguration { modules(module { single { settings } }) }) {
                 OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                    CompositionLocalProvider(LocalInputModeManager provides KeyboardMode) {
+                    CompositionLocalProvider(LocalInputModeManager provides KeyboardMode, LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                         ProvidePlayerCinemaTheme { content() }
                     }
                 }
@@ -162,6 +300,15 @@ private class FakeTrackEngine : PlaybackEngine {
     override val zoomMode: StateFlow<ZoomMode> = MutableStateFlow(ZoomMode.FIT)
     override val audioCount: StateFlow<Int> = MutableStateFlow(2)
     override val subCount: StateFlow<Int> = MutableStateFlow(2)
+    override val speed = MutableStateFlow(1.0)
+    override val subDelayMs = MutableStateFlow(0)
+    override val audioDelayMs = MutableStateFlow(0)
+    override fun setSpeed(speed: Double) { this.speed.value = speed }
+    override fun subtitleTimingAvailable() = true
+    override fun adjustSubtitleDelay(deltaMs: Int) { subDelayMs.value += deltaMs }
+    override fun resetSubtitleDelay() { subDelayMs.value = 0 }
+    override fun audioDelayAvailable() = true
+    override fun adjustAudioDelay(deltaMs: Int) { audioDelayMs.value += deltaMs }
     override fun togglePlayPause() {}
     override fun retry() {}
     override fun setZoomMode(mode: ZoomMode) {}

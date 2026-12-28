@@ -350,12 +350,9 @@ private fun HudActionRowBlock(model: HudControlsModel) {
             behindLive = behind,
             onTogglePlay = { model.player.togglePlayPause() },
             onGoToLive = model.onGoToLive,
-            onSubtitles = { model.onOpenDialog(HudDialog.SUBS) },
-            onAudio = { model.onOpenDialog(HudDialog.AUDIO) },
+            onTracks = { model.onOpenDialog(HudDialog.TRACKS) },
             onGuideOrArchive = model.onOpenGuideOrArchive,
             archiveLabel = model.catchupOpensArchive,
-            onRecordThis = model.onRecordThis,
-            recordingThis = model.recordingThis,
             onMore = { model.onOpenDialog(HudDialog.MORE) },
             onOpenShelf = model.onOpenShelf,
         )
@@ -368,8 +365,7 @@ private fun HudActionRowBlock(model: HudControlsModel) {
             onNextOrRestart = {
                 if (model.nav.hasNext) model.player.next() else model.player.seekTo(0L)
             },
-            onSubtitles = { model.onOpenDialog(HudDialog.SUBS) },
-            onAudio = { model.onOpenDialog(HudDialog.AUDIO) },
+            onTracks = { model.onOpenDialog(HudDialog.TRACKS) },
             onMore = { model.onOpenDialog(HudDialog.MORE) },
             onOpenShelf = model.onOpenShelf,
         )

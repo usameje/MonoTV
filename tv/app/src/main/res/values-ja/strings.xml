@@ -43,6 +43,7 @@
     <string name="player_languages_count">言語 (%1$d)</string>
     <string name="player_audio_languages">音声言語</string>
     <string name="player_audio_sync">音声同期</string>
+    <string name="player_sync">同期</string>
     <string name="player_now_playing_tag">再生中</string>
     <string name="player_next_up_inline">次: %1$s</string>
     <string name="player_subtitle_preview_sample">字幕プレビューテキスト</string>

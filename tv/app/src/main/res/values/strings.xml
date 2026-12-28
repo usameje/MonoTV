@@ -110,6 +110,7 @@
     <string name="player_languages_count" tools:ignore="PluralsCandidate">Languages (%1$d)</string>
     <string name="player_audio_languages">Audio languages</string>
     <string name="player_audio_sync">Audio sync</string>
+    <string name="player_sync">Sync</string>
     <string name="player_now_playing_tag">Now playing</string>
     <string name="player_next_up_inline">Next: %1$s</string>
     <string name="player_subtitle_preview_sample">Sample subtitle text</string>

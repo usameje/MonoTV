@@ -25,14 +25,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
-import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.PlayerRemoteOptions
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeCard
 import tv.own.owntv.ui.components.mono.player.MonoNextEpisodeNotice
-import tv.own.owntv.ui.components.mono.player.SubtitleStylePanel
 import tv.own.owntv.ui.components.mono.player.nextEpisodeContent
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
@@ -190,76 +187,25 @@ internal fun BoxScope.HudBufferingOverlay(
     }
 }
 
+/** Opens the panel [dialog] names. SUBS, AUDIO and ZOOM are the remote shortcuts: their panel with that list open. */
 @Composable
 internal fun HudDialogHost(
     dialog: HudDialog,
     player: PlaybackEngine,
-    moreArgs: MorePanelArgs,
-    audioDelayMs: Int,
-    tunneled: Boolean,
-    audioDelayRemembered: Boolean,
-    speed: Double,
-    zoomMode: ZoomMode,
-    sources: HudSources?,
-    sleepProgrammeEndMs: (() -> Long?)?,
+    live: LiveOptions?,
+    addSubtitles: AddSubtitles,
     jumpBackOptions: (() -> List<Int>)?,
     jumpBackWindowSec: (() -> Int)?,
     jumpBackProgrammeStart: (suspend () -> tv.own.owntv.core.live.CatchupProgrammeStart?)?,
     onJumpBack: ((Int) -> Unit)?,
-    onSearchSubtitles: (() -> Unit)?,
-    onSelectLocalSubtitle: (() -> Unit)?,
-    onFindSubtitleInFolder: (() -> Unit)?,
-    onSwitchDialog: (HudDialog) -> Unit,
     onDismissDialog: () -> Unit,
 ) {
-    val hasAddSubs = onSearchSubtitles != null || onSelectLocalSubtitle != null || onFindSubtitleInFolder != null
     when (dialog) {
-        HudDialog.SUBS -> SubtitlesBottomBar(
-            player = player,
-            onOpenSubtitleStyle = { onSwitchDialog(HudDialog.SUBTITLE_STYLE) },
-            onOpenTimingSync = { onSwitchDialog(HudDialog.TIMING_SYNC) },
-            onOpenAddSubtitles = if (hasAddSubs) ({ onSwitchDialog(HudDialog.ADD_SUBS) }) else null,
-            onDismiss = onDismissDialog,
-        )
-        HudDialog.AUDIO -> AudioBottomBar(
-            player = player,
-            audioDelayMs = audioDelayMs,
-            tunneled = tunneled,
-            onOpenTimingSync = { onSwitchDialog(HudDialog.TIMING_SYNC) },
-            onDismiss = onDismissDialog,
-        )
-        HudDialog.SUBTITLE_STYLE -> SubtitleStylePanel(
-            onBack = { onSwitchDialog(HudDialog.SUBS) },
-            preview = { LiveSubtitlePreview(enabled = true, modifier = Modifier.align(Alignment.Center)) },
-        )
-        HudDialog.TIMING_SYNC -> MonoTimingSyncPanel(
-            player = player,
-            audioDelayMs = audioDelayMs,
-            tunneled = tunneled,
-            audioDelayRemembered = audioDelayRemembered,
-            onBack = { onSwitchDialog(HudDialog.SUBS) },
-        )
-        HudDialog.ADD_SUBS -> MonoAddSubtitlesPanel(
-            onSearchSubtitles = onSearchSubtitles?.let { open -> { onDismissDialog(); open() } },
-            onSelectLocalSubtitle = onSelectLocalSubtitle?.let { open -> { onDismissDialog(); open() } },
-            onFindSubtitleInFolder = onFindSubtitleInFolder?.let { open -> { onDismissDialog(); open() } },
-            onBack = { onSwitchDialog(HudDialog.SUBS) },
-        )
-        HudDialog.MORE -> PlayerMorePanel(moreArgs)
-        HudDialog.SPEED -> MonoSpeedPanel(current = speed, onSelect = { player.setSpeed(it); onDismissDialog() }, onBack = onDismissDialog)
-        HudDialog.ZOOM -> MonoZoomPanel(current = zoomMode, onSelect = { player.setZoomModeByUser(it); onDismissDialog() }, onBack = onDismissDialog)
-        HudDialog.QUALITY -> {
-            val heights = remember { player.videoQualities.value }
-            val pick by player.videoQualityPick.collectAsStateWithLifecycle()
-            MonoQualityPanel(heights, pick, onSelect = { player.selectVideoQuality(it); onDismissDialog() }, onBack = onDismissDialog)
-        }
-        HudDialog.VOLUME -> MonoVolumePanel(player, onBack = onDismissDialog)
-        HudDialog.SOURCES -> sources?.let { MonoSourcesPanel(it, onBack = onDismissDialog) } ?: onDismissDialog()
-        HudDialog.SLEEP_TIMER -> MonoSleepTimerPanel(
-            timer = koinInject(),
-            programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
-            onBack = onDismissDialog,
-        )
+        HudDialog.TRACKS -> PlayerTracksPanel(player, addSubtitles, onDismissDialog)
+        HudDialog.SUBS -> PlayerTracksPanel(player, addSubtitles, onDismissDialog, startOpen = PlayerPill.SUBTITLES)
+        HudDialog.AUDIO -> PlayerTracksPanel(player, addSubtitles, onDismissDialog, startOpen = PlayerPill.AUDIO)
+        HudDialog.MORE -> PlayerOptionsPanel(player, live, onDismissDialog)
+        HudDialog.ZOOM -> PlayerOptionsPanel(player, live, onDismissDialog, startOpen = PlayerPill.ASPECT)
         HudDialog.JUMP_BACK -> JumpBackDialogHost(
             jumpBackOptions = jumpBackOptions,
             jumpBackWindowSec = jumpBackWindowSec,

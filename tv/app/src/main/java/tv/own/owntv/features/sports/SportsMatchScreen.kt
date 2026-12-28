@@ -617,7 +617,7 @@ internal fun qualityLabel(q: tv.own.owntv.core.sports.MinQuality): String = stri
  * and its country.
  */
 @Composable
-internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier = Modifier, playing: Boolean = false) {
+internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier = Modifier) {
     StageRow(onClick = onClick, onLongClick = onHold, height = 90.mpx, modifier = modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
         ChannelLogoTile(
             logoUrl = o.channel.logoUrl,
@@ -630,7 +630,6 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
                 measuredQuality(ChannelQuality.keyOf(o.channel))?.let { StageTag(it) }
             }
             val (color, icon, text) = when {
-                playing -> Triple(StageColors.Muted, null, stringResource(R.string.sports_playing_now))
                 o.tier == WatchTier.GUIDE -> Triple(TierGuide, OwnTVIcon.EPG, o.guideTitle?.let { stringResource(R.string.sports_reason_guide, it) } ?: stringResource(R.string.sports_confirmed))
                 o.tier == WatchTier.EVENT -> Triple(TierEvent, OwnTVIcon.LIVE_TV, stringResource(R.string.sports_reason_event))
                 o.tier == WatchTier.REMEMBERED -> Triple(TierPick, OwnTVIcon.STAR, stringResource(R.string.sports_reason_pick, leagueName(m)))
@@ -641,8 +640,7 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
                 Text(text, style = stageText(17, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (playing) OwnTVIcon(OwnTVIcon.CHECK, StageColors.Ink, Modifier.size(22.mpx))
-        else o.facets.country?.let { StageTag(it) }
+        o.facets.country?.let { StageTag(it) }
     }
 }
 

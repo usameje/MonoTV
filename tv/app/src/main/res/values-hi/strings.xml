@@ -43,6 +43,7 @@
     <string name="player_languages_count">भाषाएँ (%1$d)</string>
     <string name="player_audio_languages">ऑडियो भाषाएँ</string>
     <string name="player_audio_sync">ऑडियो सिंक</string>
+    <string name="player_sync">सिंक</string>
     <string name="player_now_playing_tag">अभी चल रहा है</string>
     <string name="player_next_up_inline">अगला: %1$s</string>
     <string name="player_subtitle_preview_sample">नमूना सबटाइटल पाठ</string>

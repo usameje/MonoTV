@@ -43,6 +43,7 @@
     <string name="player_languages_count">Talen (%1$d)</string>
     <string name="player_audio_languages">Audiotalen</string>
     <string name="player_audio_sync">Audiosynchronisatie</string>
+    <string name="player_sync">Synchronisatie</string>
     <string name="player_now_playing_tag">Nu aan het spelen</string>
     <string name="player_next_up_inline">Hierna: %1$s</string>
     <string name="player_subtitle_preview_sample">Voorbeeldtekst ondertiteling</string>

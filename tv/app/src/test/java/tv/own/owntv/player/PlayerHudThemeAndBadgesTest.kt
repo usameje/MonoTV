@@ -320,34 +320,6 @@ class PlayerHudThemeAndBadgesTest {
     }
 
     @Test
-    fun audioBottomBar_omitsVolumeAndKeepsLanguagesAndAudioSync() {
-        val fakePlayer = FakeHudEngine(
-            isLiveContent = false,
-            title = "Dune",
-            audioTracksList = listOf(TrackOption(id = 1, label = "English", lang = "en", selected = true)),
-            audioDelaySupported = true,
-        )
-        rule.setContent {
-            OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                MonoTheme(formFactor = MonoFormFactor.TV, themeId = MonoThemeId.VIOLET) {
-                    ProvidePlayerCinemaTheme {
-                        AudioBottomBar(
-                            player = fakePlayer,
-                            audioDelayMs = 0,
-                            tunneled = false,
-                            onOpenTimingSync = {},
-                            onDismiss = {},
-                        )
-                    }
-                }
-            }
-        }
-        rule.onNodeWithMonoText("Audio languages").assertIsDisplayed()
-        rule.onNodeWithMonoText("Audio sync").assertIsDisplayed()
-        rule.onNodeWithMonoText("Volume").assertDoesNotExist()
-    }
-
-    @Test
     fun vodSeekTimestampPill_rendersWesternDigitsCleanly() {
         rule.setContent {
             OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {

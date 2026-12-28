@@ -172,8 +172,7 @@ internal fun VodActionRow(
     hasNextEpisode: Boolean,
     onTogglePlay: () -> Unit,
     onNextOrRestart: () -> Unit,
-    onSubtitles: () -> Unit,
-    onAudio: () -> Unit,
+    onTracks: () -> Unit,
     onMore: () -> Unit,
     onOpenShelf: (() -> Unit)?,
 ) {
@@ -204,15 +203,9 @@ internal fun VodActionRow(
         )
         HudCircleIconAction(
             icon = OwnTVIcon.SUBTITLE,
-            caption = stringResource(R.string.player_tool_subtitles),
+            caption = stringResource(R.string.player_audio_and_subtitles),
             onFocusedCaption = { focusedCaption = it },
-            onClick = onSubtitles,
-        )
-        HudCircleIconAction(
-            icon = OwnTVIcon.AUDIO,
-            caption = stringResource(R.string.player_tool_audio),
-            onFocusedCaption = { focusedCaption = it },
-            onClick = onAudio,
+            onClick = onTracks,
         )
         HudCircleIconAction(
             icon = OwnTVIcon.MORE,
@@ -227,8 +220,8 @@ internal fun VodActionRow(
 
 /**
  * Circular Live TV action row directly below the slim white timeline:
- * `[Play/Pause (catch-up/timeshift only)]` · `[Go Live]` · `Subtitles (CC)` · `Audio` ·
- * `Guide / Archive` · `[Record]` · `More ⋯`
+ * `[Play/Pause (catch-up/timeshift only)]` · `[Go Live]` · `Audio and subtitles` ·
+ * `Guide / Archive` · `More ⋯`
  */
 @Composable
 internal fun LiveActionRow(
@@ -238,12 +231,9 @@ internal fun LiveActionRow(
     behindLive: Boolean,
     onTogglePlay: () -> Unit,
     onGoToLive: (() -> Unit)?,
-    onSubtitles: () -> Unit,
-    onAudio: () -> Unit,
+    onTracks: () -> Unit,
     onGuideOrArchive: (() -> Unit)?,
     archiveLabel: Boolean,
-    onRecordThis: (() -> Unit)?,
-    recordingThis: Boolean,
     onMore: () -> Unit,
     onOpenShelf: (() -> Unit)?,
 ) {
@@ -284,16 +274,10 @@ internal fun LiveActionRow(
         }
         HudCircleIconAction(
             icon = OwnTVIcon.SUBTITLE,
-            caption = stringResource(R.string.player_tool_subtitles),
+            caption = stringResource(R.string.player_audio_and_subtitles),
             onFocusedCaption = { focusedCaption = it },
-            onClick = onSubtitles,
+            onClick = onTracks,
             modifier = firstMod(),
-        )
-        HudCircleIconAction(
-            icon = OwnTVIcon.AUDIO,
-            caption = stringResource(R.string.player_tool_audio),
-            onFocusedCaption = { focusedCaption = it },
-            onClick = onAudio,
         )
         if (onGuideOrArchive != null) {
             HudCircleIconAction(
@@ -301,15 +285,6 @@ internal fun LiveActionRow(
                 caption = stringResource(if (archiveLabel) R.string.content_channel_archive else R.string.settings_seg_guide),
                 onFocusedCaption = { focusedCaption = it },
                 onClick = onGuideOrArchive,
-            )
-        }
-        if (onRecordThis != null) {
-            HudCircleIconAction(
-                icon = if (recordingThis) OwnTVIcon.REC_STOP else OwnTVIcon.REC,
-                caption = stringResource(if (recordingThis) R.string.recording_stop else R.string.recording_record),
-                onFocusedCaption = { focusedCaption = it },
-                activeTint = PlayerHudAccents.LivePulseRed.takeIf { recordingThis },
-                onClick = onRecordThis,
             )
         }
         HudCircleIconAction(

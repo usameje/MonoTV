@@ -43,6 +43,7 @@
     <string name="player_languages_count">ভাষা (%1$d)</string>
     <string name="player_audio_languages">অডিও ভাষা</string>
     <string name="player_audio_sync">অডিও সিঙ্ক</string>
+    <string name="player_sync">সিঙ্ক</string>
     <string name="player_now_playing_tag">এখন চলছে</string>
     <string name="player_next_up_inline">পরবর্তী: %1$s</string>
     <string name="player_subtitle_preview_sample">নমুনা সাবটাইটেল টেক্সট</string>

@@ -43,6 +43,7 @@
     <string name="player_languages_count">Språk (%1$d)</string>
     <string name="player_audio_languages">Ljudspråk</string>
     <string name="player_audio_sync">Ljudsynkronisering</string>
+    <string name="player_sync">Synkronisering</string>
     <string name="player_now_playing_tag">Spelas nu</string>
     <string name="player_next_up_inline">Nästa: %1$s</string>
     <string name="player_subtitle_preview_sample">Exempel på undertext</string>

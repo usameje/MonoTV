@@ -43,6 +43,7 @@
     <string name="player_languages_count">Языки (%1$d)</string>
     <string name="player_audio_languages">Языки аудио</string>
     <string name="player_audio_sync">Синхронизация звука</string>
+    <string name="player_sync">Синхронизация</string>
     <string name="player_now_playing_tag">Сейчас играет</string>
     <string name="player_next_up_inline">Далее: %1$s</string>
     <string name="player_subtitle_preview_sample">Пример текста субтитров</string>

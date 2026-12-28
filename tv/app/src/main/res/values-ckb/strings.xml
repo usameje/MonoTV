@@ -44,6 +44,7 @@
     <string name="player_languages_count">زمانەکان (%1$d)</string>
     <string name="player_audio_languages">زمانەکانی دەنگ</string>
     <string name="player_audio_sync">هاوکاتکردنی دەنگ</string>
+    <string name="player_sync">هاوکاتکردن</string>
     <string name="player_now_playing_tag">ئێستا لێدەدرێت</string>
     <string name="player_next_up_inline">داهاتوو: %1$s</string>
     <string name="player_subtitle_preview_sample">نموونەی دەقی ژێرنووس</string>

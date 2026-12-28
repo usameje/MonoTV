@@ -43,6 +43,7 @@
     <string name="player_languages_count">Мови (%1$d)</string>
     <string name="player_audio_languages">Мови аудіо</string>
     <string name="player_audio_sync">Синхронізація звуку</string>
+    <string name="player_sync">Синхронізація</string>
     <string name="player_now_playing_tag">Зараз грає</string>
     <string name="player_next_up_inline">Далі: %1$s</string>
     <string name="player_subtitle_preview_sample">Приклад тексту субтитрів</string>

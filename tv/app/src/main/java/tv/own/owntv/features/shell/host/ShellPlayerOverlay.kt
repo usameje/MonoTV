@@ -91,11 +91,9 @@ internal fun BoxScope.ShellPlayerOverlay(
         engine = activeEngine,
         videoAspect = activeEngine.videoAspect,
     )
-    val previousLiveChannel by liveVm.previousChannelTarget.collectAsStateWithLifecycle()
     // A catch-up archive programme is playing (Guide "Watch from start" or the Live TV catch-up picker)
     // rather than the live stream — the HUD swaps live-only controls for the VOD ones.
     val catchupActive by liveVm.catchupActive.collectAsStateWithLifecycle()
-    val vodAlternateActive by player.alternateBackendActive.collectAsStateWithLifecycle()
     // Auto frame rate: only ever applied to the FULL-SCREEN surface (never the
     // in-pane Live preview) — see FrameRateController.
     val autoFrameRateFilms by settingsRepo.autoFrameRateFilms.collectAsStateWithLifecycle(initialValue = false)
@@ -116,7 +114,6 @@ internal fun BoxScope.ShellPlayerOverlay(
     // just the on/off fact, which changes when the user enters or leaves the rewind and no oftener.
     val timeshiftOffsetState = liveVm.timeshiftOffsetSec.collectAsStateWithLifecycle()
     val watchingWallState = liveVm.watchingWallMs.collectAsStateWithLifecycle()
-    val onLocalCopy by liveVm.onLocalCopy.collectAsStateWithLifecycle()
     val timeshifted by remember(liveVm) {
         liveVm.timeshiftOffsetSec.map { it != null }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(false)
@@ -237,7 +234,6 @@ internal fun BoxScope.ShellPlayerOverlay(
                 val sportsSession by sportsPlayback.session.collectAsStateWithLifecycle()
                 val sportsConfig by settingsRepo.activeSportsConfig.collectAsStateWithLifecycle(tv.own.owntv.core.sports.SportsConfig())
                 val matchSession = sportsSession?.takeIf { s -> isTunedLive && s.options.any { it.channel.id == previewChannel?.id } }
-                var showOtherChannels by remember { mutableStateOf(false) }
                 // Names the catch-up button; the press asks again.
                 val archiveHasGuide by produceState(false, previewChannel?.id, catchupActive) {
                     value = catchupActive || previewChannel?.takeIf { it.catchup }?.let { liveVm.hasGuideData(it) } == true
@@ -263,23 +259,6 @@ internal fun BoxScope.ShellPlayerOverlay(
                             sportsPlayback.start(m, options)
                         }
                     }
-                }
-                val canToggleLiveBackend = isTunedLive && (!timeshifted || onLocalCopy) && previewChannel?.drmConfig == null
-                val canToggleVodBackend = !isLiveStream && !isTunedLive
-                val backendToggleLabel = when {
-                    canToggleLiveBackend -> stringResource(if (!liveOnExo) R.string.player_engine_mpv else R.string.player_engine_exo)
-                    canToggleVodBackend -> stringResource(if (vodAlternateActive) R.string.player_engine_exo else R.string.player_engine_mpv)
-                    else -> null
-                }
-                val backendToggleActive = when {
-                    canToggleLiveBackend -> !liveOnExo
-                    canToggleVodBackend -> vodAlternateActive
-                    else -> false
-                }
-                val onToggleBackend: (() -> Unit)? = when {
-                    canToggleLiveBackend -> liveVm::toggleForceMpv
-                    canToggleVodBackend -> player::togglePlaybackBackend
-                    else -> null
                 }
                 val currentMeta by activeEngine.currentMeta.collectAsStateWithLifecycle()
                 val playingSeries by seriesVm.playingSeries.collectAsStateWithLifecycle()
@@ -313,7 +292,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     // its hide/error focus grabs can't yank D-pad focus off the overlay.
                     inert = isPlayerHudInert(
                         showChannelList, showHistoryList, showCategoryBrowser, showSubtitleSearch, showLocalSubPicker,
-                        showFolderSubs, showSubFolderPicker, showOtherChannels, showArchive = archiveFor != null,
+                        showFolderSubs, showSubFolderPicker, showArchive = archiveFor != null,
                     ),
                     onChannelUp = zap?.let { z -> { z(-1) } },
                     onChannelDown = zap?.let { z -> { z(1) } },
@@ -360,14 +339,11 @@ internal fun BoxScope.ShellPlayerOverlay(
                         }
                     } else null,
                     catchupOpensArchive = archiveHasGuide,
-                    onPreviousChannel = if (isTunedLive && previousLiveChannel != null) liveVm::previousChannel else null,
                     jumpBackWindowSec = if (isTunedLive && previewChannel?.catchup == true) liveVm::currentCatchupWindowSec else null,
                     jumpBackProgrammeStart = if (isTunedLive && previewChannel?.catchup == true) liveVm::currentProgrammeStart else null,
                     // Non-null only while an archive is on screen, so movies, episodes and live TV get
                     // the single real clock and catch-up gets the pair.
                     watchingWallMs = { watchingWallState.value },
-                    // "End of programme" only at the live edge: rewound, the programme on air is not the one being watched.
-                    sleepProgrammeEndMs = if (isTunedLive && !timeshifted) { { liveVm.nowNext.value?.now?.stopMs } } else null,
                     liveLeftRightRewinds = liveLeftRightRewinds,
                     timeshiftOffsetSec = if (isTunedLive) { { timeshiftOffsetState.value } } else null,
                     onTuneToNumber = if (tv.own.owntv.player.numberKeysTune(directTuneEnabled, playerRemoteOptions) && isTunedLive && isLiveStream && !timeshifted && previewChannel != null) liveVm::tuneByNumber else null,
@@ -375,11 +351,6 @@ internal fun BoxScope.ShellPlayerOverlay(
                     remoteOptions = playerRemoteOptions,
                     // Live channel indicator so failure UI treats a live channel as live even before mpv opens it.
                     isLiveChannel = isTunedLive,
-                    // Show the ACTUAL running backend (live compatibility toggle or VOD backend toggle),
-                    // hidden while rewound into a non-local archive or on DRM-protected live channels.
-                    backendToggleLabel = backendToggleLabel,
-                    backendToggleActive = backendToggleActive,
-                    onToggleBackend = onToggleBackend,
                     // A channel that failed on mpv is tuned afresh, ExoPlayer first; anything else retries its own engine.
                     onRetry = {
                         if (!isTunedLive || !liveVm.retryAfterMpv()) activeEngine.retry()
@@ -442,8 +413,6 @@ internal fun BoxScope.ShellPlayerOverlay(
                     matchLine = matchSession?.takeIf { sportsConfig.scoreInInfoBar }?.let { s ->
                         { tv.own.owntv.features.sports.MatchScoreLine(sportsPlayback, s.match, sportsConfig.spoilerFree) }
                     },
-                    onOtherChannels = matchSession?.takeIf { it.options.size > 1 }?.let { { showOtherChannels = true } },
-                    otherChannelsCount = (matchSession?.options?.size ?: 1) - 1,
                     onToastOk = goalToast?.let { a -> { switchToMatch(a.match) } },
                     // The channel's other versions, read when the button is pressed; a pick is an
                     // ordinary tune, the same as picking it in the channel list.
@@ -475,16 +444,6 @@ internal fun BoxScope.ShellPlayerOverlay(
                         onWatch = { if (timeshifted || catchupActive) liveVm.goToLive() },
                         onPlayFromStart = { p -> liveVm.playCatchupProgramme(ch, p) },
                         onDismiss = { archiveFor = null },
-                    )
-                }
-                if (showOtherChannels) {
-                    val s = matchSession
-                    if (s == null) showOtherChannels = false
-                    else tv.own.owntv.features.sports.OtherChannelsPanel(
-                        session = s,
-                        playingId = previewChannel?.id,
-                        onSwitch = { session, i -> liveVm.ensurePlaying(session.options[i].channel); showOtherChannels = false },
-                        onDismiss = { showOtherChannels = false },
                     )
                 }
                 // OpenSubtitles search overlay (movies/episodes) — drawn above the HUD; the HUD is inert

@@ -105,6 +105,7 @@
     <string name="player_languages_count">اللغات (%1$d)</string>
     <string name="player_audio_languages">لغات الصوت</string>
     <string name="player_audio_sync">مزامنة الصوت</string>
+    <string name="player_sync">المزامنة</string>
     <string name="player_now_playing_tag">يعمل الآن</string>
     <string name="player_next_up_inline">التالي: %1$s</string>
     <string name="player_subtitle_preview_sample">نموذج لنص الترجمة</string>

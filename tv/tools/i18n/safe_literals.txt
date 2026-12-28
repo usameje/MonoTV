@@ -879,7 +879,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🥊
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsParts.kt	🥍
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsPlayerParts.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsPlayerParts.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsPlayerParts.kt	ESPN
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsPlayerParts.kt	⚽
 3	technical	app/src/main/java/tv/own/owntv/features/sports/SportsSettingsScreen.kt	\0
@@ -1022,11 +1021,6 @@
 1	technical	app/src/main/java/tv/own/owntv/player/LiveFailurePolicy.kt	▼
 1	protocol	app/src/main/java/tv/own/owntv/player/MediaSpecDisplayText.kt	exoplayer
 1	protocol	app/src/main/java/tv/own/owntv/player/MediaSpecDisplayText.kt	mpv
-1	empty	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	$k: $v
-1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	/ $it
-1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	?
-1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	position: $reportPosition${reportDuration?.let { " / $it" }.orEmpty()}
 7	empty	app/src/main/java/tv/own/owntv/player/PlayerHudDirectTune.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHudHeader.kt	?
 3	technical	app/src/main/java/tv/own/owntv/player/PlayerHudTechBadges.kt	$it FPS

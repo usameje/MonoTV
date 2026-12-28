@@ -85,7 +85,7 @@ class PlayerHudLiveBottomAndLtrTest {
         val specBounds = rule.onNodeWithMonoText("1080p", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
         val programmeBounds = rule.onNodeWithMonoText("Champions League Live").assertIsDisplayed().getUnclippedBoundsInRoot()
         val upNextBounds = rule.onNodeWithMonoText("Post-Match Analysis", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val subsBounds = rule.onNodeWithContentDescription("Subtitles").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val subsBounds = rule.onNodeWithContentDescription("Audio & Subtitles").assertIsDisplayed().getUnclippedBoundsInRoot()
         val onNowBounds = rule.onNodeWithMonoText("On now").assertIsDisplayed().getUnclippedBoundsInRoot()
 
         assertTrue("Live metadata must sit in bottom half (empty top frame)", channelBounds.top > 250.dp)
@@ -140,8 +140,7 @@ class PlayerHudLiveBottomAndLtrTest {
         )
         val liveEngine = FakeLtrHudEngine(isLiveContent = true, title = "AR: beIN SPORTS 1 RAW")
         var liveBadgeText = ""
-        var subsLabel = ""
-        var audioLabel = ""
+        var tracksLabel = ""
         var moreLabel = ""
 
         rule.setContent {
@@ -149,8 +148,7 @@ class PlayerHudLiveBottomAndLtrTest {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     ProvidePlayerCinemaTheme {
                         liveBadgeText = stringResource(R.string.player_live)
-                        subsLabel = stringResource(R.string.player_tool_subtitles)
-                        audioLabel = stringResource(R.string.player_tool_audio)
+                        tracksLabel = stringResource(R.string.player_audio_and_subtitles)
                         moreLabel = stringResource(R.string.common_nav_more)
                         Box(Modifier.fillMaxSize()) {
                             HudControlsLayer(liveModel(liveEngine, epgFlow))
@@ -164,8 +162,7 @@ class PlayerHudLiveBottomAndLtrTest {
         val specBounds = rule.onNodeWithMonoText("1080p", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
         val progBounds = rule.onNodeWithMonoText("مباراة القمة الأوروبية").assertIsDisplayed().getUnclippedBoundsInRoot()
         val upNextBounds = rule.onNodeWithMonoText("الاستوديو التحليلي", substring = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val subsBounds = rule.onNodeWithContentDescription(subsLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val audioBounds = rule.onNodeWithContentDescription(audioLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
+        val tracksBounds = rule.onNodeWithContentDescription(tracksLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
         val moreBounds = rule.onNodeWithContentDescription(moreLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
 
         assertTrue("Channel must start at the right in Arabic", chBounds.right > 760.dp)
@@ -173,7 +170,7 @@ class PlayerHudLiveBottomAndLtrTest {
         assertTrue("Quality badge must sit left of Arabic LIVE badge", specBounds.right < liveBounds.left)
         assertTrue("Arabic programme must start at the right", progBounds.right > 760.dp)
         assertTrue("Up Next must stand at the left in Arabic", upNextBounds.right < 460.dp)
-        assertTrue("Action buttons must flow LTR in Arabic RTL", subsBounds.left < audioBounds.left && audioBounds.left < moreBounds.left)
+        assertTrue("Action buttons must flow LTR in Arabic RTL", tracksBounds.left < moreBounds.left)
         assertTrue("Red LIVE badge height must remain compact and balanced", (liveBounds.bottom - liveBounds.top) in 16.dp..30.dp)
     }
 
@@ -289,129 +286,6 @@ class PlayerHudLiveBottomAndLtrTest {
         val slot1 = rule.onNodeWithMonoText("نشرة الأخبار").assertIsDisplayed().getUnclippedBoundsInRoot()
         val slot2 = rule.onNodeWithMonoText("البرنامج الرياضي").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertTrue("Schedule cards must run from the right", slot1.left > slot2.left)
-    }
-
-    @Test
-    @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabic_subtitlesBarReadsFromTheRight() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val settings = SettingsRepository(app, LocaleStore.from(app))
-        val engine = FakeLtrHudEngine(
-            isLiveContent = false,
-            title = "Dune",
-            audioTracksList = listOf(TrackOption(id = 1, label = "العربية", lang = "ar", selected = true)),
-            textTracksList = listOf(TrackOption(id = 1, label = "العربية", lang = "ar", selected = true)),
-            audioDelaySupported = true,
-        )
-        var subsLabel = ""
-        var styleLabel = ""
-        rule.setContent {
-            KoinApplication(configuration = koinConfiguration { modules(module { single { settings } }) }) {
-                OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                        ProvidePlayerCinemaTheme {
-                            subsLabel = stringResource(R.string.player_tool_subtitles)
-                            styleLabel = stringResource(R.string.player_subtitle_style)
-                            SubtitlesBottomBar(engine, onOpenSubtitleStyle = {}, onOpenTimingSync = {}, onOpenAddSubtitles = null, onDismiss = {})
-                        }
-                    }
-                }
-            }
-        }
-        val subsPill = rule.onNodeWithMonoText(subsLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val stylePill = rule.onNodeWithMonoText(styleLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("Subtitles bar pills must run from the right", subsPill.left > stylePill.left)
-    }
-
-    @Test
-    @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabic_audioBarReadsFromTheRight() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val settings = SettingsRepository(app, LocaleStore.from(app))
-        val sleepTimer = SleepTimer(MutableStateFlow(true))
-        val engine = FakeLtrHudEngine(
-            isLiveContent = false,
-            title = "Dune",
-            audioTracksList = listOf(TrackOption(id = 1, label = "English", lang = "en", selected = true)),
-            audioDelaySupported = true,
-        )
-        var audioLangLabel = ""
-        var audioSyncLabel = ""
-        rule.setContent {
-            KoinApplication(configuration = koinConfiguration { modules(module { single { settings }; single { sleepTimer } }) }) {
-                OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                        ProvidePlayerCinemaTheme {
-                            audioLangLabel = stringResource(R.string.player_audio_languages)
-                            audioSyncLabel = stringResource(R.string.player_audio_sync)
-                            AudioBottomBar(engine, audioDelayMs = 0, tunneled = false, onOpenTimingSync = {}, onDismiss = {})
-                        }
-                    }
-                }
-            }
-        }
-        val langPill = rule.onNodeWithMonoText(audioLangLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val syncPill = rule.onNodeWithMonoText(audioSyncLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("Audio bar pills must run from the right", langPill.left > syncPill.left)
-    }
-
-    @Test
-    @Config(qualifiers = "ar-rEG-ldrtl-w960dp-h540dp-xhdpi")
-    fun arabic_subtitleStyleAndMorePanelsStandAtTheLeftWithTheLabelAtTheRight() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val settings = SettingsRepository(app, LocaleStore.from(app))
-        val sleepTimer = SleepTimer(MutableStateFlow(true))
-        val engine = FakeLtrHudEngine(isLiveContent = false, title = "Dune")
-        var sizeLabel = ""
-        var aspectLabel = ""
-        var volumeLabel = ""
-
-        rule.setContent {
-            KoinApplication(configuration = koinConfiguration { modules(module { single { settings }; single { sleepTimer } }) }) {
-                OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                        ProvidePlayerCinemaTheme {
-                            sizeLabel = stringResource(R.string.player_subtitle_style_size)
-                            aspectLabel = stringResource(R.string.player_tool_aspect)
-                            volumeLabel = stringResource(R.string.player_tool_volume)
-                            SubtitleStylePanel(onBack = {})
-                            PlayerMorePanel(
-                                MorePanelArgs(
-                                    player = engine,
-                                    zoomMode = ZoomMode.FIT,
-                                    speed = 1.0,
-                                    volume = 100,
-                                    hasSources = false,
-                                    backendToggleLabel = null,
-                                    backendToggleActive = false,
-                                    infoOn = false,
-                                    favorite = false,
-                                    recordingThis = false,
-                                    otherChannelsCount = 0,
-                                    onToggleBackend = null,
-                                    onOpenDialog = {},
-                                    onRecordThis = null,
-                                    onToggleFavorite = null,
-                                    onPreviousChannel = null,
-                                    onOtherChannels = null,
-                                    onToggleInfo = {},
-                                    onReport = {},
-                                    onDismiss = {},
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        val sizeBounds = rule.onNodeWithMonoText(sizeLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val aspectBounds = rule.onNodeWithMonoText(aspectLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val volLabelBounds = rule.onNodeWithMonoText(volumeLabel, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val volValueBounds = rule.onNodeWithMonoText("100%", substring = true, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
-
-        assertTrue("Subtitle style panel must stand at the left in Arabic", sizeBounds.right < 510.dp)
-        assertTrue("More panel must stand at the left in Arabic", aspectBounds.right < 510.dp)
-        assertTrue("More panel row must have its label right of its value", volLabelBounds.left > volValueBounds.left)
     }
 
     @Test

@@ -43,6 +43,7 @@
     <string name="player_languages_count">Diller (%1$d)</string>
     <string name="player_audio_languages">Ses dilleri</string>
     <string name="player_audio_sync">Ses senkronizasyonu</string>
+    <string name="player_sync">Senkronizasyon</string>
     <string name="player_now_playing_tag">Şimdi oynatılıyor</string>
     <string name="player_next_up_inline">Sıradaki: %1$s</string>
     <string name="player_subtitle_preview_sample">Örnek altyazı metni</string>

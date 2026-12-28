@@ -134,7 +134,7 @@ internal fun SubtitleStylePanel(
 }
 
 @Composable
-private fun rememberSubtitleLook(settings: SettingsRepository): SubtitleLook {
+internal fun rememberSubtitleLook(settings: SettingsRepository): SubtitleLook {
     val styleOn by settings.subtitleStyleEnabled.collectAsStateWithLifecycle(initialValue = false)
     val scale by settings.subtitleScaleExo.collectAsStateWithLifecycle(initialValue = SubtitleStyle.SCALE_DEFAULT)
     val opacity by settings.subtitleBgOpacity.collectAsStateWithLifecycle(initialValue = SubtitleStyle.OPACITY_DEFAULT)

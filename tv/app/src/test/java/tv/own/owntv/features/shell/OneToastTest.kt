@@ -38,6 +38,5 @@ class OneToastTest {
         val introDb = sources.getValue("TheIntroDbSettingsScreen.kt")
         assertTrue("keyDraft = received.apiKey" in introDb && "showAccount = true" in introDb)
         assertTrue("backendLabel" in sources.getValue("StreamInfoOverlay.kt"))
-        assertTrue("backendToggleLabel" in sources.getValue("PlayerMorePanel.kt"))
     }
 }

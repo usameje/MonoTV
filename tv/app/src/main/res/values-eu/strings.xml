@@ -43,6 +43,7 @@
     <string name="player_languages_count">Hizkuntzak (%1$d)</string>
     <string name="player_audio_languages">Audio-hizkuntzak</string>
     <string name="player_audio_sync">Audio-sinkronizazioa</string>
+    <string name="player_sync">Sinkronizazioa</string>
     <string name="player_now_playing_tag">Orain erreproduzitzen</string>
     <string name="player_next_up_inline">Hurrengoa: %1$s</string>
     <string name="player_subtitle_preview_sample">Azpitituluen testu-lagina</string>

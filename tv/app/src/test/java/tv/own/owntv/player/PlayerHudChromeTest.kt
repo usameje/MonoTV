@@ -354,8 +354,7 @@ class PlayerHudChromeTest {
         lateinit var input: InputModeManager
         var pauseLabel = ""
         var nextLabel = ""
-        var subsLabel = ""
-        var audioLabel = ""
+        var tracksLabel = ""
         var moreLabel = ""
         var episodesLabel = ""
 
@@ -366,8 +365,7 @@ class PlayerHudChromeTest {
                         input = LocalInputModeManager.current
                         pauseLabel = stringResource(R.string.player_pause)
                         nextLabel = stringResource(R.string.content_action_next_episode)
-                        subsLabel = stringResource(R.string.player_tool_subtitles)
-                        audioLabel = stringResource(R.string.player_tool_audio)
+                        tracksLabel = stringResource(R.string.player_audio_and_subtitles)
                         moreLabel = stringResource(R.string.common_nav_more)
                         episodesLabel = stringResource(R.string.content_episodes)
                         Column(Modifier.fillMaxWidth()) {
@@ -378,8 +376,7 @@ class PlayerHudChromeTest {
                                     hasNextEpisode = true,
                                     onTogglePlay = {},
                                     onNextOrRestart = {},
-                                    onSubtitles = {},
-                                    onAudio = {},
+                                    onTracks = {},
                                     onMore = {},
                                     onOpenShelf = {},
                                 )
@@ -398,16 +395,14 @@ class PlayerHudChromeTest {
 
         val pauseBounds = rule.onNodeWithContentDescription(pauseLabel).getUnclippedBoundsInRoot()
         val nextBounds = rule.onNodeWithContentDescription(nextLabel).getUnclippedBoundsInRoot()
-        val subsBounds = rule.onNodeWithContentDescription(subsLabel).getUnclippedBoundsInRoot()
-        val audioBounds = rule.onNodeWithContentDescription(audioLabel).getUnclippedBoundsInRoot()
+        val tracksBounds = rule.onNodeWithContentDescription(tracksLabel).getUnclippedBoundsInRoot()
         val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
         val captionBounds = rule.onNodeWithMonoText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
         val cueBounds = rule.onNodeWithMonoText(episodesLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
 
         assertTrue("Play/Pause must be physical left of Next in RTL", pauseBounds.left < nextBounds.left)
-        assertTrue("Next must be physical left of Subtitles in RTL", nextBounds.left < subsBounds.left)
-        assertTrue("Subtitles must be physical left of Audio in RTL", subsBounds.left < audioBounds.left)
-        assertTrue("Audio must be physical left of More in RTL", audioBounds.left < moreBounds.left)
+        assertTrue("Next must be physical left of Audio and subtitles in RTL", nextBounds.left < tracksBounds.left)
+        assertTrue("Audio and subtitles must be physical left of More in RTL", tracksBounds.left < moreBounds.left)
         assertTrue("Focused caption must be anchored on physical right in RTL", captionBounds.left > moreBounds.right)
         assertTrue("Focused caption must sit near physical right edge", captionBounds.right > 700.dp)
         assertTrue("Play/Pause must sit near physical left edge", pauseBounds.left < 100.dp)
@@ -422,11 +417,7 @@ class PlayerHudChromeTest {
 
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
-        rule.onNodeWithContentDescription(subsLabel).assertIsFocused()
-
-        rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
-        rule.waitForIdle()
-        rule.onNodeWithContentDescription(audioLabel).assertIsFocused()
+        rule.onNodeWithContentDescription(tracksLabel).assertIsFocused()
 
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
@@ -435,9 +426,9 @@ class PlayerHudChromeTest {
         // D-pad Left moves physically right-to-left back toward Play/Pause.
         rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
         rule.waitForIdle()
-        rule.onNodeWithContentDescription(audioLabel).assertIsFocused()
+        rule.onNodeWithContentDescription(tracksLabel).assertIsFocused()
 
-        repeat(3) {
+        repeat(2) {
             rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
             rule.waitForIdle()
         }
@@ -450,10 +441,8 @@ class PlayerHudChromeTest {
         val playFocus = FocusRequester()
         lateinit var input: InputModeManager
         var pauseLabel = ""
-        var subsLabel = ""
-        var audioLabel = ""
+        var tracksLabel = ""
         var guideLabel = ""
-        var recordLabel = ""
         var moreLabel = ""
         var onNowLabel = ""
 
@@ -463,10 +452,8 @@ class PlayerHudChromeTest {
                     ProvidePlayerCinemaTheme {
                         input = LocalInputModeManager.current
                         pauseLabel = stringResource(R.string.player_pause)
-                        subsLabel = stringResource(R.string.player_tool_subtitles)
-                        audioLabel = stringResource(R.string.player_tool_audio)
+                        tracksLabel = stringResource(R.string.player_audio_and_subtitles)
                         guideLabel = stringResource(R.string.settings_seg_guide)
-                        recordLabel = stringResource(R.string.recording_record)
                         moreLabel = stringResource(R.string.common_nav_more)
                         onNowLabel = stringResource(R.string.home_row_on_now)
                         Column(Modifier.fillMaxWidth()) {
@@ -478,12 +465,9 @@ class PlayerHudChromeTest {
                                     behindLive = false,
                                     onTogglePlay = {},
                                     onGoToLive = null,
-                                    onSubtitles = {},
-                                    onAudio = {},
+                                    onTracks = {},
                                     onGuideOrArchive = {},
                                     archiveLabel = false,
-                                    onRecordThis = {},
-                                    recordingThis = false,
                                     onMore = {},
                                     onOpenShelf = {},
                                 )
@@ -501,26 +485,22 @@ class PlayerHudChromeTest {
         rule.waitForIdle()
 
         val pauseBounds = rule.onNodeWithContentDescription(pauseLabel).getUnclippedBoundsInRoot()
-        val subsBounds = rule.onNodeWithContentDescription(subsLabel).getUnclippedBoundsInRoot()
-        val audioBounds = rule.onNodeWithContentDescription(audioLabel).getUnclippedBoundsInRoot()
+        val tracksBounds = rule.onNodeWithContentDescription(tracksLabel).getUnclippedBoundsInRoot()
         val guideBounds = rule.onNodeWithContentDescription(guideLabel).getUnclippedBoundsInRoot()
-        val recordBounds = rule.onNodeWithContentDescription(recordLabel).getUnclippedBoundsInRoot()
         val moreBounds = rule.onNodeWithContentDescription(moreLabel).getUnclippedBoundsInRoot()
         val captionBounds = rule.onNodeWithMonoText(pauseLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
         val cueBounds = rule.onNodeWithMonoText(onNowLabel).assertIsDisplayed().getUnclippedBoundsInRoot()
 
-        assertTrue(pauseBounds.left < subsBounds.left)
-        assertTrue(subsBounds.left < audioBounds.left)
-        assertTrue(audioBounds.left < guideBounds.left)
-        assertTrue(guideBounds.left < recordBounds.left)
-        assertTrue(recordBounds.left < moreBounds.left)
+        assertTrue(pauseBounds.left < tracksBounds.left)
+        assertTrue(tracksBounds.left < guideBounds.left)
+        assertTrue(guideBounds.left < moreBounds.left)
         assertTrue(captionBounds.left > moreBounds.right)
         assertTrue("On now shelf cue must stand at the right in Arabic", cueBounds.right > 760.dp)
 
         rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
         rule.waitForIdle()
-        rule.onNodeWithContentDescription(subsLabel).assertIsFocused()
+        rule.onNodeWithContentDescription(tracksLabel).assertIsFocused()
         rule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
         rule.waitForIdle()
         rule.onNodeWithContentDescription(pauseLabel).assertIsFocused()

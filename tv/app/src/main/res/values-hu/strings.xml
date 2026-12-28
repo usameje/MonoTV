@@ -43,6 +43,7 @@
     <string name="player_languages_count">Nyelvek (%1$d)</string>
     <string name="player_audio_languages">Hangnyelvek</string>
     <string name="player_audio_sync">Hangszinkron</string>
+    <string name="player_sync">Szinkron</string>
     <string name="player_now_playing_tag">Most játszott</string>
     <string name="player_next_up_inline">Következő: %1$s</string>
     <string name="player_subtitle_preview_sample">Mintafelirat szövege</string>

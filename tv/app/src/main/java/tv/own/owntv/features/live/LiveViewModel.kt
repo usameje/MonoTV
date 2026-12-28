@@ -1732,28 +1732,11 @@ class LiveViewModel(
     /** Retry while live is on mpv: a fresh tune, ExoPlayer first. False: the engine on screen retries itself. */
     fun retryAfterMpv(): Boolean = !_catchupActive.value && !timeshift.isRewound && live.retryAfterMpv()
 
-    /** HUD "compatibility mode" toggle: flip the current channel's engine and pin the choice. */
-    fun toggleForceMpv() {
-        // A catch-up archive is loaded, not the live stream: re-tuning here would replace the programme
-        // the user is watching with the channel's CURRENT one. The HUD hides the toggle then too.
-        if (_catchupActive.value) return
-        // Same while rewound into the live archive: swapping engines re-opens the channel at the edge.
-        // Not for a copy saved on this device: the other engine continues it at the same moment.
-        if (timeshift.isRewound && live.localTimeshift.value == null) return
-        live.toggleEngine()
-    }
-
     /**
      * Tune the channel watched before this one (the remote's "last channel" key). Re-read by id, so
      * a channel removed by a sync is skipped, and only from a playlist this profile has active;
      * [playChannel] applies the adult filter. It is a deliberate pick, so it opens at once.
      */
-    /** [previousChannel]'s target when it belongs to this profile's active playlists — the HUD button
-     *  shows only while this is non-null. */
-    val previousChannelTarget: StateFlow<ChannelEntity?> = combine(live.previousChannel, ctx) { p, c ->
-        p?.takeIf { it.sourceId in c.sourceIds }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
     fun previousChannel() {
         val previous = live.previousChannel.value ?: return
         viewModelScope.launch {
@@ -1985,10 +1968,6 @@ class LiveViewModel(
 
     /** The wall-clock holes in the saved copy on screen, for the rewind bar. */
     fun timeshiftGaps(): List<LongRange> = live.localGaps()
-
-    /** The channel on screen plays from its saved copy. */
-    val onLocalCopy: StateFlow<Boolean> = live.localTimeshift.map { it != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Settings → Live rewind step (default 30 s), read live so a change applies without a restart. */
     private val rewindStepSec: StateFlow<Int> = settings.liveRewindStepSec

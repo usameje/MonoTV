@@ -43,6 +43,7 @@
     <string name="player_languages_count">Langues (%1$d)</string>
     <string name="player_audio_languages">Langues audio</string>
     <string name="player_audio_sync">Synchronisation audio</string>
+    <string name="player_sync">Synchronisation</string>
     <string name="player_now_playing_tag">En cours</string>
     <string name="player_next_up_inline">À suivre : %1$s</string>
     <string name="player_subtitle_preview_sample">Exemple de sous-titre</string>

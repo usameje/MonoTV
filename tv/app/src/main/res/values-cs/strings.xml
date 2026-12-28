@@ -43,6 +43,7 @@
     <string name="player_languages_count">Jazyky (%1$d)</string>
     <string name="player_audio_languages">Jazyky zvuku</string>
     <string name="player_audio_sync">Synchronizace zvuku</string>
+    <string name="player_sync">Synchronizace</string>
     <string name="player_now_playing_tag">Právě hraje</string>
     <string name="player_next_up_inline">Další: %1$s</string>
     <string name="player_subtitle_preview_sample">Ukázkový text titulků</string>

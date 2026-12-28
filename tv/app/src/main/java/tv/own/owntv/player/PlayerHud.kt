@@ -27,9 +27,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,15 +39,10 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.settings.PlayerRemoteOptions
-import tv.own.owntv.ui.components.ToastKind
-import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-internal enum class HudDialog {
-    NONE, AUDIO, SUBS, SUBTITLE_STYLE, TIMING_SYNC, ADD_SUBS, MORE,
-    SPEED, ZOOM, QUALITY, VOLUME, JUMP_BACK, SLEEP_TIMER, SOURCES,
-}
+internal enum class HudDialog { NONE, TRACKS, SUBS, AUDIO, MORE, ZOOM, JUMP_BACK }
 
 /**
  * "Sources": the other versions of the live channel playing ([tv.own.owntv.core.live.ChannelVersions]).
@@ -86,7 +79,6 @@ fun PlayerHud(
     onJumpBack: ((Int) -> Unit)? = null,
     onOpenArchive: (suspend () -> Boolean)? = null,
     catchupOpensArchive: Boolean = false,
-    onPreviousChannel: (() -> Unit)? = null,
     jumpBackWindowSec: (() -> Int)? = null,
     jumpBackProgrammeStart: (suspend () -> tv.own.owntv.core.live.CatchupProgrammeStart?)? = null,
     timeshiftOffsetSec: (() -> Int?)? = null,
@@ -94,9 +86,6 @@ fun PlayerHud(
     directTuneContextKey: Long = 0L,
     remoteOptions: PlayerRemoteOptions = PlayerRemoteOptions(),
     isLiveChannel: Boolean = false,
-    backendToggleLabel: String? = null,
-    backendToggleActive: Boolean = false,
-    onToggleBackend: (() -> Unit)? = null,
     onRetry: () -> Unit = { player.retry() },
     onSearchSubtitles: (() -> Unit)? = null,
     onSelectLocalSubtitle: (() -> Unit)? = null,
@@ -108,11 +97,8 @@ fun PlayerHud(
     zapChannel: DirectTuneChannelInfo? = null,
     openingChannel: Boolean = false,
     watchingWallMs: (() -> Long?)? = null,
-    sleepProgrammeEndMs: (() -> Long?)? = null,
     liveLeftRightRewinds: Boolean = false,
     matchLine: (@Composable () -> Unit)? = null,
-    onOtherChannels: (() -> Unit)? = null,
-    otherChannelsCount: Int = 0,
     onToastOk: (() -> Unit)? = null,
     sources: HudSources? = null,
     episodes: List<HudEpisodeItem> = emptyList(),
@@ -134,16 +120,10 @@ fun PlayerHud(
     val providerBackOff by player.providerBackOff.collectAsStateWithLifecycle()
     val stalledSinceMs by player.stalledSinceMs.collectAsStateWithLifecycle()
     val nav by player.nav.collectAsStateWithLifecycle()
-    val volume by player.volume.collectAsStateWithLifecycle()
     val videoRes by player.videoRes.collectAsStateWithLifecycle()
     val videoFps by player.videoFps.collectAsStateWithLifecycle()
     val streamChips by player.streamChips.collectAsStateWithLifecycle()
     val backendLabel by player.backendLabel.collectAsStateWithLifecycle()
-    val audioDelayMs by player.audioDelayMs.collectAsStateWithLifecycle()
-    val tunneled by player.audioDelayTunneled.collectAsStateWithLifecycle()
-    val audioDelayRemembered by player.audioDelayRemembered.collectAsStateWithLifecycle()
-    val zoomMode by player.zoomMode.collectAsStateWithLifecycle()
-    val speed by player.speed.collectAsStateWithLifecycle()
     val currentMeta by player.currentMeta.collectAsStateWithLifecycle()
     val isLive = player.isLiveContent
     val isLiveSession = isLive || isLiveChannel
@@ -187,8 +167,6 @@ fun PlayerHud(
     var showInfo by remember { mutableStateOf(false) }
     var quickSeek by remember { mutableStateOf<QuickSeekCue?>(null) }
     var quickSeekTick by remember { mutableIntStateOf(0) }
-    val reportContext = LocalContext.current
-    val reportResources = LocalResources.current
     var wakeTick by remember { mutableIntStateOf(0) }
     val menuOrShelfOpen = dialog != HudDialog.NONE || activeShelf != HudShelf.NONE
     val vodScrub = rememberVodScrubState(player, cancelNow = isLive || error != null || menuOrShelfOpen || inert) { keep ->
@@ -289,27 +267,6 @@ fun PlayerHud(
         } else {
             runCatching { catchFocus.requestFocus() }
         }
-    }
-
-    val reportDuration = duration.takeIf { it > 0 }?.let { formatTime(it) }
-    val reportSavedMessage = stringResource(R.string.player_report_saved)
-    val onReport: () -> Unit = {
-        val meta = player.currentMeta.value
-        val reportPosition = formatTimestamp(reportResources, position.value)
-        hudScope.launch {
-            val snapshot = buildString {
-                appendLine(player.streamInfo().joinToString("\n") { (k, v) -> "  $k: $v" })
-                appendLine("  position: $reportPosition${reportDuration?.let { " / $it" }.orEmpty()}")
-            }
-            PlaybackErrorLog.report(
-                context = reportContext,
-                engine = backendLabel ?: "?",
-                live = isLive,
-                title = meta.title,
-                snapshot = snapshot,
-            )
-        }
-        toast.show(reportSavedMessage, kind = ToastKind.SUCCESS)
     }
 
     val onGuideOrArchive: (() -> Unit)? = when {
@@ -531,48 +488,15 @@ fun PlayerHud(
             }
         }
 
-        val moreArgs = MorePanelArgs(
-            player = player,
-            zoomMode = zoomMode,
-            speed = speed,
-            volume = volume,
-            hasSources = sources != null,
-            backendToggleLabel = backendToggleLabel,
-            backendToggleActive = backendToggleActive,
-            infoOn = showInfo,
-            favorite = favorite,
-            recordingThis = recordingThis,
-            otherChannelsCount = otherChannelsCount,
-            onToggleBackend = onToggleBackend,
-            onOpenDialog = { dialog = it },
-            onRecordThis = onRecordThis,
-            onToggleFavorite = onToggleFavorite,
-            onPreviousChannel = onPreviousChannel,
-            onOtherChannels = onOtherChannels,
-            onToggleInfo = { showInfo = !showInfo },
-            onReport = onReport,
-            onDismiss = { dialog = HudDialog.NONE },
-        )
-
         HudDialogHost(
             dialog = dialog,
             player = player,
-            moreArgs = moreArgs,
-            audioDelayMs = audioDelayMs,
-            tunneled = tunneled,
-            audioDelayRemembered = audioDelayRemembered,
-            speed = speed,
-            zoomMode = zoomMode,
-            sources = sources,
-            sleepProgrammeEndMs = sleepProgrammeEndMs,
+            live = if (isLiveSession) LiveOptions(sources, favorite, onToggleFavorite, recordingThis, onRecordThis) else null,
+            addSubtitles = AddSubtitles(onSearchSubtitles, onSelectLocalSubtitle, onFindSubtitleInFolder),
             jumpBackOptions = jumpBackOptions,
             jumpBackWindowSec = jumpBackWindowSec,
             jumpBackProgrammeStart = jumpBackProgrammeStart,
             onJumpBack = onJumpBack,
-            onSearchSubtitles = onSearchSubtitles,
-            onSelectLocalSubtitle = onSelectLocalSubtitle,
-            onFindSubtitleInFolder = onFindSubtitleInFolder,
-            onSwitchDialog = { dialog = it },
             onDismissDialog = { dialog = HudDialog.NONE },
         )
     }
