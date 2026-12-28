@@ -82,8 +82,9 @@ class DownloadsViewModel(
      * until the PIN opens that category. Downloads whose source item no longer exists (deleted
      * playlist / re-sync id churn) are kept — they can't be resolved to a hide key — except while the
      * profile has a lock that is not open: which category held them is unknown, so they stay out too.
+     * Null until the first answer.
      */
-    val downloads: StateFlow<List<DownloadEntity>> = settings.activeProfileId
+    val downloads: StateFlow<List<DownloadEntity>?> = settings.activeProfileId
         .flatMapLatest { pid ->
             if (pid < 0) {
                 flowOf(emptyList())
@@ -101,7 +102,7 @@ class DownloadsViewModel(
                 }
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private suspend fun isHidden(
         d: DownloadEntity,
@@ -130,7 +131,7 @@ class DownloadsViewModel(
      */
     /** Paths of finished downloads whose file is gone (drive formatted, swapped or unplugged). */
     val missingFiles: StateFlow<Set<String>> = downloads
-        .map { rows -> rows// A paused or failed one has a partial file that can go missing too (a formatted stick).
+        .map { rows -> rows.orEmpty()// A paused or failed one has a partial file that can go missing too (a formatted stick).
         .filter { it.status == tv.own.owntv.core.model.DownloadStatus.COMPLETED || (it.status in RESUMABLE && it.downloadedBytes > 0) }.map { it.filePath } }
         .missingFiles(appContext)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
@@ -138,7 +139,7 @@ class DownloadsViewModel(
     val details: StateFlow<Map<Long, DownloadDetails>> = run {
         val cache = HashMap<Long, DownloadDetails?>()
         downloads.mapLatest { list ->
-            list.mapNotNull { d ->
+            list.orEmpty().mapNotNull { d ->
                 val found = if (cache.containsKey(d.id)) cache[d.id] else lookUp(d).also { cache[d.id] = it }
                 found?.let { d.id to it }
             }.toMap()
@@ -148,14 +149,15 @@ class DownloadsViewModel(
     private suspend fun lookUp(d: DownloadEntity): DownloadDetails? = when (d.mediaType) {
         MediaType.MOVIE -> movieDao.getById(d.itemId)?.let { m ->
             DownloadDetails(
-                title = m.name, artUrl = m.backdropUrl ?: m.posterUrl, year = m.year ?: m.parsedYear, runtimeSecs = m.durationSecs,
+                title = m.name, backdropUrl = m.backdropUrl, posterUrl = m.posterUrl, overview = m.plot, year = m.year ?: m.parsedYear, runtimeSecs = m.durationSecs,
                 quality = tv.own.owntv.ui.format.cinematicQualityBadges(m.qualityRank, null).firstOrNull(),
             )
         }
         MediaType.EPISODE -> seriesDao.getEpisodeById(d.itemId)?.let { ep ->
             val show = seriesDao.getSeriesById(ep.seriesId)
             DownloadDetails(
-                title = show?.name ?: d.title, artUrl = show?.backdropUrl ?: show?.posterUrl ?: d.posterUrl,
+                title = show?.name ?: d.title, backdropUrl = show?.backdropUrl, posterUrl = show?.posterUrl ?: d.posterUrl,
+                overview = ep.plot?.takeIf { it.isNotBlank() } ?: show?.plot,
                 runtimeSecs = ep.durationSecs, season = ep.seasonNumber, episode = ep.episodeNumber,
             )
         }
@@ -271,7 +273,10 @@ class DownloadsViewModel(
 /** See [DownloadsViewModel.details]. */
 data class DownloadDetails(
     val title: String,
-    val artUrl: String?,
+    /** A wide picture; never the poster. */
+    val backdropUrl: String?,
+    val posterUrl: String?,
+    val overview: String? = null,
     val year: Int? = null,
     val runtimeSecs: Int? = null,
     val quality: String? = null,

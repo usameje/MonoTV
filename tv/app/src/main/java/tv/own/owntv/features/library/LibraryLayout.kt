@@ -1,0 +1,58 @@
+package tv.own.owntv.features.library
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import tv.own.owntv.ui.components.mono.HeroLines
+import tv.own.owntv.ui.components.mono.focusedRowHeight
+import tv.own.owntv.ui.components.mono.heroBarHeight
+import tv.own.owntv.ui.components.mono.hintRoom
+import tv.own.owntv.ui.components.mono.rememberHeroLines
+import tv.own.owntv.ui.shared.theme.MonoSpacing
+
+/** The info block's description, at best. */
+private const val INFO_OVERVIEW_LINES = 2
+
+/** Where the parts of a Library page go under the top bar, in dp from the top of the screen. */
+internal data class LibraryLayout(
+    val pillsTop: Float,
+    /** The first line under the pills: the info block of a page of cards, or a list. */
+    val contentTop: Float,
+    /** The rows' first title on a page of cards. */
+    val rowTop: Float,
+    /** The info block's description lines; the first thing to go where the screen is short of room. */
+    val overviewLines: Int,
+)
+
+/** The bar's gap to the pills, the pills themselves and their gap to the page. */
+private fun libraryContentTop(lines: HeroLines): Float {
+    val spacing = MonoSpacing()
+    return libraryPillsTop(lines) + lines.button + spacing.sm.value * 2 + spacing.md.value
+}
+
+internal fun libraryPillsTop(lines: HeroLines): Float = heroBarHeight(lines) + MonoSpacing().sm.value
+
+/** The height of [LibraryInfo]: a title, one line of facts (the rating chip is 4 taller than its text) and the description. */
+internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int): Float {
+    val spacing = MonoSpacing()
+    val overview = if (overviewLines > 0) spacing.sm.value + overviewLines * lines.body else 0f
+    return lines.title + spacing.sm.value + lines.meta + 4f + overview
+}
+
+/**
+ * The page at one [screen] height and font size. The rows follow the info block; where the focused row would not
+ * fit over the hint bar's strip, the description gives up its lines, never the gaps.
+ */
+internal fun libraryLayout(screen: Float, lines: HeroLines): LibraryLayout {
+    val contentTop = libraryContentTop(lines)
+    fun rowTop(overview: Int) = contentTop + libraryInfoHeight(lines, overview) + MonoSpacing().lg.value
+    val room = screen - hintRoom(lines.meta) - focusedRowHeight(lines)
+    val overview = (INFO_OVERVIEW_LINES downTo 0).firstOrNull { rowTop(it) <= room } ?: 0
+    return LibraryLayout(libraryPillsTop(lines), contentTop, rowTop(overview), overview)
+}
+
+@Composable
+internal fun rememberLibraryPillsTop(): Dp = libraryPillsTop(rememberHeroLines()).dp
+
+@Composable
+internal fun rememberLibraryLayout(screen: Dp): LibraryLayout = libraryLayout(screen.value, rememberHeroLines())

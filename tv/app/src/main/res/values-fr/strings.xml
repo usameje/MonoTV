@@ -43,4 +43,19 @@
     <string name="player_next_up_inline">À suivre : %1$s</string>
     <string name="player_subtitle_preview_sample">Exemple de sous-titre</string>
     <string name="player_live_tab_schedule">Programme</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Vu %1$s</string>
+    <string name="library_history_empty_body">Les films, séries et chaînes que vous regardez s’affichent ici.</string>
+    <string name="library_downloads_empty_title">Aucun téléchargement pour l’instant</string>
+    <string name="library_downloads_empty_body">Ouvrez un film ou un épisode et choisissez Télécharger.</string>
+    <string name="library_browse_movies">Parcourir les films</string>
+    <string name="library_free">%1$s Go libres</string>
+    <string name="library_save_to">Enregistrer dans</string>
+    <string name="library_add_place">Ajouter un dossier ou un serveur</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="many">%1$d éléments</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
 </resources>

@@ -163,7 +163,7 @@ private fun HeroContent.toPicture(): Picture {
  * each decoded at screen size. [rowTop] is where the row under the text begins, for the bottom gradient.
  * [footer] is given what is on screen at that moment.
  */
-private class BackdropTransitionState(
+internal class BackdropTransitionState(
     initial: HeroContent,
 ) {
     var picture by mutableStateOf(initial.toPicture())
@@ -175,7 +175,7 @@ private class BackdropTransitionState(
 }
 
 @Composable
-private fun rememberBackdropTransition(content: HeroContent): BackdropTransitionState {
+internal fun rememberBackdropTransition(content: HeroContent): BackdropTransitionState {
     val state = remember { BackdropTransitionState(content) }
     val animate = animationsOn
     val gate = LocalFirstScreenGate.current
@@ -553,7 +553,7 @@ private fun BackdropImage(
  * open artwork side vibrant (0% wash) while holding >= 4.5:1 contrast behind text and rows.
  */
 @Composable
-private fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): Modifier {
+internal fun Modifier.heroBackdropScrim(page: Color, textWidth: Dp, rowTop: Dp): Modifier {
     val safe = MonoThemeTokens.spacing.tvSafeHorizontal
     val scrimEdge = DARK_CINEMATIC_SCRIM
     return drawWithCache {

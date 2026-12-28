@@ -43,4 +43,17 @@
     <string name="player_next_up_inline">接下来：%1$s</string>
     <string name="player_subtitle_preview_sample">字幕预览示例文本</string>
     <string name="player_live_tab_schedule">节目表</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">已于%1$s观看</string>
+    <string name="library_history_empty_body">你看过的电影、节目和频道会显示在这里。</string>
+    <string name="library_downloads_empty_title">暂无下载</string>
+    <string name="library_downloads_empty_body">打开一部电影或一集，然后选择“下载”。</string>
+    <string name="library_browse_movies">浏览电影</string>
+    <string name="library_free">%1$s GB 可用</string>
+    <string name="library_save_to">保存到</string>
+    <string name="library_add_place">添加文件夹或服务器</string>
+    <plurals name="library_item_count">
+        <item quantity="other">%1$d 个项目</item>
+    </plurals>
 </resources>

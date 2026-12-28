@@ -43,4 +43,18 @@
     <string name="player_next_up_inline">Nästa: %1$s</string>
     <string name="player_subtitle_preview_sample">Exempel på undertext</string>
     <string name="player_live_tab_schedule">Tablå</string>
+
+    <!-- Library -->
+    <string name="library_watched_at">Sett: %1$s</string>
+    <string name="library_history_empty_body">Filmer, program och kanaler du tittar på visas här.</string>
+    <string name="library_downloads_empty_title">Inga nedladdningar än</string>
+    <string name="library_downloads_empty_body">Öppna en film eller ett avsnitt och välj Ladda ned.</string>
+    <string name="library_browse_movies">Bläddra bland filmer</string>
+    <string name="library_free">%1$s GB ledigt</string>
+    <string name="library_save_to">Spara till</string>
+    <string name="library_add_place">Lägg till mapp eller server</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d objekt</item>
+        <item quantity="other">%1$d objekt</item>
+    </plurals>
 </resources>

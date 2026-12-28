@@ -58,6 +58,8 @@ internal fun <T : Any> MonoVodPosterCard(
     height: Dp = CardSizes.homePosterHeight,
     /** The bar of a started or finished title, on the grid's posters. */
     showMark: Boolean = false,
+    /** What OK and Hold OK do. */
+    hint: MonoHint = MonoHint.DETAILS,
 ) {
     val facts = VodPerf.card { remember(cards, item) { CardFacts(cards.title(item), cards.year(item), cards.rating(item)) } }
     val (rating, ratingSource) = facts.rating
@@ -79,7 +81,7 @@ internal fun <T : Any> MonoVodPosterCard(
         height = height,
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = modifier.keyHint(MonoHint.DETAILS),
+        modifier = modifier.keyHint(hint),
         mark = if (showMark) ({ PosterBar(cards, item) }) else null,
     )
 }

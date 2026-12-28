@@ -86,7 +86,7 @@ internal fun ContinueFeedFromHome(
     }
 }
 
-private class MovieBrowseModel(
+internal class MovieBrowseModel(
     private val vm: MovieViewModel,
     private val hub: MonoVodHubViewModel,
 ) : MonoVodModel<MovieEntity> {

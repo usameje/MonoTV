@@ -23,7 +23,7 @@ internal fun monoTabOf(section: MainSection): MonoTab? = when (section) {
     MainSection.SEARCH, MainSection.MORE, MainSection.SETTINGS -> null
 }
 
-/** Library's pages, in pill order. Favourites and History have no [MainSection] and are always there. */
+/** Library's pages, in pill order. Those without a [MainSection] are always there. */
 internal fun libraryPages(visible: Set<MainSection>): List<LibraryPage> =
     LibraryPage.entries.filter { it.section == null || it.section in visible }
 
@@ -31,7 +31,7 @@ internal fun libraryPages(visible: Set<MainSection>): List<LibraryPage> =
 internal fun libraryPageFor(last: LibraryPage, visible: Set<MainSection>): LibraryPage =
     if (last in libraryPages(visible)) last else LibraryPage.FAVOURITES
 
-/** The page Library is showing, if it is showing one. [extra] is Favourites or History, over [section]. */
+/** The page Library is showing, if it is showing one. [extra] is one without a section of its own, over [section]. */
 internal fun currentLibraryPage(section: MainSection, extra: LibraryPage?): LibraryPage? =
     extra ?: LibraryPage.of(section)
 

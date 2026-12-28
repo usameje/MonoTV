@@ -45,7 +45,7 @@ internal fun MonoSeriesBrowseScreen(
     MonoBrowseScreen(model, monoBrowse, restoreFocus, onRestored, onEntryHook, modifier)
 }
 
-private class SeriesBrowseModel(
+internal class SeriesBrowseModel(
     private val vm: SeriesViewModel,
     private val hub: MonoVodHubViewModel,
 ) : MonoVodModel<SeriesEntity> {

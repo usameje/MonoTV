@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -26,8 +28,10 @@ fun EmptyState(
     actionLabel: String? = null,
     onAction: () -> Unit = {},
     buttonModifier: Modifier = Modifier,
+    /** A longer explanation wraps to this many lines. */
+    messageLines: Int = 1,
 ) = StateMessage(
-    icon, MonoThemeTokens.colors.onSurfaceMuted, title, message, actionLabel, onAction, modifier, buttonModifier,
+    icon, MonoThemeTokens.colors.onSurfaceMuted, title, message, actionLabel, onAction, modifier, buttonModifier, messageLines,
 )
 
 /** Something failed. Give [retryLabel] to offer another try. */
@@ -43,6 +47,8 @@ fun ErrorState(
     OwnTVIcon.WARNING, MonoThemeTokens.colors.error, title, message, retryLabel, onRetry, modifier, buttonModifier,
 )
 
+private val MESSAGE_WIDTH = 520.dp
+
 @Composable
 private fun StateMessage(
     icon: OwnTVIcon,
@@ -53,6 +59,7 @@ private fun StateMessage(
     onClick: () -> Unit,
     modifier: Modifier,
     buttonModifier: Modifier,
+    messageLines: Int = 1,
 ) {
     val spacing = MonoThemeTokens.spacing
     val typography = MonoThemeTokens.typography
@@ -67,9 +74,11 @@ private fun StateMessage(
         Spacer(Modifier.height(spacing.xs))
         MonoText(
             message,
+            modifier = if (messageLines > 1) Modifier.widthIn(max = MESSAGE_WIDTH) else Modifier,
             style = typography.body,
             color = MonoThemeTokens.colors.onSurfaceMuted,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = messageLines,
             overflow = TextOverflow.Ellipsis,
         )
         if (buttonLabel != null) {

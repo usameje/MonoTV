@@ -19,11 +19,11 @@ class PlaybackGateCoverageTest {
 
     private val starters = setOf(
         "features/downloads/DownloadsViewModel.kt",
+        "features/library/LibraryFilePlayer.kt",
         "features/live/LiveViewModel.kt",
         "features/movies/MovieViewModel.kt",
         "features/recordings/RecordingsViewModel.kt",
         "features/series/SeriesViewModel.kt",
-        "features/shell/ShellContent.kt",
     )
 
     private fun sources() = main.walkTopDown().filter { it.extension == "kt" }

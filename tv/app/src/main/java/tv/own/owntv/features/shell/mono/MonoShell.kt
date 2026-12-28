@@ -38,7 +38,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
@@ -46,13 +45,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
-import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.weather.WeatherInfo
+import tv.own.owntv.features.library.LibraryScreen
+import tv.own.owntv.features.library.LibraryTools
+import tv.own.owntv.features.library.rememberLibraryPillsTop
 import tv.own.owntv.features.more.PlaylistSwitch
 import tv.own.owntv.features.more.TopTabsMore
-import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.features.shell.OfflineBanner
 import tv.own.owntv.features.shell.host.PlayerMode
@@ -67,7 +67,6 @@ import tv.own.owntv.features.shell.host.ShellNavigationHooks
 import tv.own.owntv.features.shell.host.shouldShowBrowseContent
 import tv.own.owntv.features.shell.rememberShellContentState
 import tv.own.owntv.ui.components.mono.HeroPageState
-import tv.own.owntv.ui.components.mono.PillButton
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.LocalGlass
 
@@ -150,8 +149,9 @@ internal fun MonoShell(
     LaunchedEffect(detailsFullBleed) {
         if (detailsFullBleed) focus.held = false
     }
-    // Favourites' filter, History's tab and their scroll places, across the player.
+    // Library's scroll places, across the player.
     val pageState = rememberSaveableStateHolder()
+    val libraryTools = remember { LibraryTools() }
 
     val focusBar: () -> Unit = {
         entryJob?.cancel()
@@ -345,7 +345,9 @@ internal fun MonoShell(
                 val isMonoBrowse = (selectedSection == MainSection.MOVIES || selectedSection == MainSection.SERIES) && extra == null
                 val barOverScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive || isMonoBrowse
                 // The page has the whole screen, and the bar, when there is one, lies over it.
-                val hideTopBar = barOverScreen || detailsFullBleed
+                val pageOwnsBar = barOverScreen || detailsFullBleed
+                // Library's pictures go behind the bar too, but focus moves between bar, pills and page as below a bar.
+                val inLibrary = !detailsFullBleed && libraryPills.isNotEmpty()
                 val topBarContent: @Composable () -> Unit = {
                     MonoTopBar(
                         tabs = tabs,
@@ -385,7 +387,7 @@ internal fun MonoShell(
                     )
                 }
                 MonoShellFrame(
-                    barOver = hideTopBar,
+                    barOver = pageOwnsBar || inLibrary,
                     barShown = !detailsFullBleed,
                     fade = barFade,
                     bar = topBarContent,
@@ -398,7 +400,7 @@ internal fun MonoShell(
                         }
                     },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                ) { Column(
+                ) { Box(
                     Modifier
                         .fillMaxSize()
                         // Left and Right stop at the screen's edge; a wider search would jump to the bar.
@@ -414,53 +416,12 @@ internal fun MonoShell(
                         }
                         .focusGroup(),
                 ) {
-                    if (!detailsFullBleed && libraryPills.isNotEmpty()) {
-                        Row(
-                            Modifier
-                                .padding(horizontal = spacing.tvSafeHorizontal, vertical = spacing.sm)
-                                .onFocusChanged {
-                                    focus.pills = it.hasFocus
-                                    if (it.hasFocus) {
-                                        focus.held = true
-                                        focus.onPills = true
-                                    }
-                                }
-                                // Down goes into the page, Up to the tab.
-                                .onPreviewKeyEvent { e ->
-                                    if (e.key != Key.DirectionDown && e.key != Key.DirectionUp) return@onPreviewKeyEvent false
-                                    if (e.type == KeyEventType.KeyDown) {
-                                        if (e.key == Key.DirectionDown) enterScreen() else focusBar()
-                                    }
-                                    true
-                                }
-                                // Up from the page lands on the open page's pill.
-                                .focusProperties { onEnter = { runCatching { libraryPill.requestFocus() } } }
-                                .focusGroup(),
-                            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                        ) {
-                            libraryPills.forEach { page ->
-                                val chosen = page == libraryPage
-                                PillButton(
-                                    text = stringResource(page.label),
-                                    onClick = {
-                                        if (!chosen) {
-                                            chooseFromBar { shellVm.openLibrary(page) }
-                                            focus.onPills = true
-                                        }
-                                    },
-                                    primary = chosen,
-                                    modifier = if (chosen) Modifier.focusRequester(libraryPill) else Modifier,
-                                )
-                            }
-                        }
-                    }
                     // Two groups: the guard and the restorer each need a focus target of their own.
                     Box(
                         Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
+                            .fillMaxSize()
                             .focusProperties {
-                                onEnter = { if (!hideTopBar && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
+                                onEnter = { if (!pageOwnsBar && focus.held && (focus.bar || focus.pills)) cancelFocusChange() }
                             }
                             .focusGroup(),
                     ) {
@@ -470,7 +431,7 @@ internal fun MonoShell(
                                 // Should a screen get focus past the guard, the bar takes it back. Every
                                 // way in that the user asked for has let go of the bar first.
                                 .onFocusChanged {
-                                    if (!hideTopBar && it.hasFocus && focus.held) {
+                                    if (!pageOwnsBar && it.hasFocus && focus.held) {
                                         scope.launch {
                                             withFrameNanos { }
                                             if (focus.held) {
@@ -484,7 +445,7 @@ internal fun MonoShell(
                                 .focusGroup(),
                         ) {
                             // Full-bleed screens (For You hero and detached details) start at y = 0.
-                            CompositionLocalProvider(LocalShellTop provides if (hideTopBar) 0.dp else spacing.sm) {
+                            CompositionLocalProvider(LocalShellTop provides if (pageOwnsBar || libraryPage != null) 0.dp else spacing.sm) {
                                 when {
                                     detachedDetails || detailsFullBleed -> ShellDetailsHost(
                                         state = content,
@@ -494,8 +455,8 @@ internal fun MonoShell(
                                         onChildFocused = {},
                                         modifier = Modifier.fillMaxSize(),
                                     )
-                                    extra != null -> pageState.SaveableStateProvider(extra.name) {
-                                        LibraryExtraPage(content, extra, spacing.tvSafeHorizontal)
+                                    libraryPage != null -> pageState.SaveableStateProvider(libraryPage.name) {
+                                        LibraryScreen(content, libraryPage, libraryTools, onUp = { runCatching { libraryPill.requestFocus() } })
                                     }
                                     else -> ShellContent(
                                         state = content,
@@ -565,6 +526,22 @@ internal fun MonoShell(
                             }
                         }
                     }
+                    if (inLibrary) {
+                        LibraryPills(
+                            pages = libraryPills,
+                            open = libraryPage,
+                            tools = libraryTools,
+                            focus = focus,
+                            chosenPill = libraryPill,
+                            onOpen = { page ->
+                                chooseFromBar { shellVm.openLibrary(page) }
+                                focus.onPills = true
+                            },
+                            onDown = enterScreen,
+                            onUp = focusBar,
+                            modifier = Modifier.padding(top = rememberLibraryPillsTop()),
+                        )
+                    }
                 } }
             }
             SolidAmbientBackdrop(
@@ -575,12 +552,3 @@ internal fun MonoShell(
         }
     }
 }
-
-/** A Library page's name. */
-private val LibraryPage.label: Int
-    get() = when (this) {
-        LibraryPage.FAVOURITES -> R.string.content_category_favorites
-        LibraryPage.HISTORY -> R.string.content_category_history
-        LibraryPage.DOWNLOADS -> MainSection.DOWNLOADS.labelRes
-        LibraryPage.FILES -> MainSection.FILES.labelRes
-    }
