@@ -346,8 +346,9 @@ internal fun MonoShell(
                 val barOverScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive || isMonoBrowse
                 // The page has the whole screen, and the bar, when there is one, lies over it.
                 val pageOwnsBar = barOverScreen || detailsFullBleed
-                // Library's pictures go behind the bar too, but focus moves between bar, pills and page as below a bar.
+                // Library's and Search's pictures go behind the bar too, but focus moves between bar, pills and page as below a bar.
                 val inLibrary = !detailsFullBleed && libraryPills.isNotEmpty()
+                val inSearch = selectedSection == MainSection.SEARCH && extra == null
                 val topBarContent: @Composable () -> Unit = {
                     MonoTopBar(
                         tabs = tabs,
@@ -387,7 +388,7 @@ internal fun MonoShell(
                     )
                 }
                 MonoShellFrame(
-                    barOver = pageOwnsBar || inLibrary,
+                    barOver = pageOwnsBar || inLibrary || inSearch,
                     barShown = !detailsFullBleed,
                     fade = barFade,
                     bar = topBarContent,
@@ -445,7 +446,12 @@ internal fun MonoShell(
                                 .focusGroup(),
                         ) {
                             // Full-bleed screens (For You hero and detached details) start at y = 0.
-                            CompositionLocalProvider(LocalShellTop provides if (pageOwnsBar || libraryPage != null) 0.dp else spacing.sm) {
+                            val shellTop = when {
+                                pageOwnsBar || libraryPage != null -> 0.dp
+                                inSearch -> rememberLibraryPillsTop()
+                                else -> spacing.sm
+                            }
+                            CompositionLocalProvider(LocalShellTop provides shellTop) {
                                 when {
                                     detachedDetails || detailsFullBleed -> ShellDetailsHost(
                                         state = content,

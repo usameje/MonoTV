@@ -16,14 +16,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -36,12 +41,14 @@ import tv.own.owntv.features.library.FilmCard
 import tv.own.owntv.features.library.LibraryInfo
 import tv.own.owntv.features.library.ShowCard
 import tv.own.owntv.features.library.TitleCards
+import tv.own.owntv.features.library.genres
 import tv.own.owntv.features.library.libraryInfoHeight
 import tv.own.owntv.features.library.rememberTitleCards
 import tv.own.owntv.features.library.titleCardContent
 import tv.own.owntv.features.live.mono.rememberLiveMinute
 import tv.own.owntv.features.shell.ShellContentState
 import tv.own.owntv.features.shell.belowShellTop
+import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.LocalMonoHint
 import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
@@ -62,6 +69,7 @@ private const val MAX_POSTERS = 120
 
 /** The most lines of a description under the keyboard. */
 private const val MAX_OVERVIEW_LINES = 6
+private const val MAX_TITLE_LINES = 2
 
 /**
  * Search: the field, the keyboard and the words about the focused result at the start, the results beside them.
@@ -79,6 +87,7 @@ internal fun SearchScreen(state: ShellContentState, onContentFocused: () -> Unit
     val browsing = remember(page.query, page.kind) { CardRowsState() }
     val hints = remember { MonoHintState() }
     val now = rememberLiveMinute()
+    val about = remember { mutableStateOf<HeroContent?>(null) }
     val look = remember(cards, now, calls, windows) { ResultLook(cards, now, calls::open) { windows.held = it } }
     SearchDataEffects(state, page, cards)
     SearchFocusEffects(focus, page)
@@ -87,9 +96,11 @@ internal fun SearchScreen(state: ShellContentState, onContentFocused: () -> Unit
     BoxWithConstraints(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onContentFocused() }) {
         val spacing = MonoThemeTokens.spacing
         val start = min(KEYBOARD_MAX_WIDTH, (maxWidth - spacing.tvSafeHorizontal * 2) * KEYBOARD_WIDTH_PART).coerceAtLeast(KEYBOARD_MIN_WIDTH)
+        RestedResult(page, browsing, cards, now, about)
+        SearchBackdrop(about, keyboard = start)
         CompositionLocalProvider(LocalMonoHint provides hints) {
             Row(Modifier.fillMaxSize().padding(top = belowShellTop(TOP, TOP))) {
-                KeyboardColumn(vm, page, focus, start) { SearchInfo(page, browsing, cards, now) }
+                KeyboardColumn(vm, page, focus, start) { about.value?.let { SearchInfo(it) } }
                 Spacer(Modifier.width(spacing.md))
                 SearchResultColumn(
                     page, focus, browsing, vm, look,
@@ -189,18 +200,37 @@ private fun KeyboardColumn(vm: SearchViewModel, page: SearchPage, focus: SearchF
     layout.Picker(focus.keyboard)
 }
 
-/** The words about the focused card, or the first one, in what room the keyboard leaves. Reads the focus on its own. */
+/** Puts the focused card, or the first one, in [about] once the focus rests. Reads the focus on its own. */
 @Composable
-private fun SearchInfo(page: SearchPage, browsing: CardRowsState, cards: TitleCards, now: State<Long>) {
+private fun RestedResult(
+    page: SearchPage,
+    browsing: CardRowsState,
+    cards: TitleCards,
+    now: State<Long>,
+    about: MutableState<HeroContent?>,
+) {
     val focused = browsing.focusedKey
     val item = remember(page, focused) {
         val all = page.rows.flatMap { it.items }
         if (focused == SEE_ALL_FOCUS_KEY) null else all.firstOrNull { it.key == focused } ?: all.firstOrNull()
     }
-    val rested = rememberRestedTitle(item?.key, item, firstAtOnce = true) ?: return
+    val rested = rememberRestedTitle(item?.key, item, firstAtOnce = true)
+    val content = rested?.let { key(it.key) { titleCardContent(it.card, cards, now) } }
+    SideEffect { about.value = content }
+}
+
+/** The words about a result, in what room the keyboard leaves: the description gives way first, then the title's second line. */
+@Composable
+private fun SearchInfo(content: HeroContent) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val lines = rememberHeroLines()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val overview = (MAX_OVERVIEW_LINES downTo 0).firstOrNull { libraryInfoHeight(lines, it) <= maxHeight.value } ?: return@BoxWithConstraints
-        key(rested.key) { LibraryInfo(titleCardContent(rested.card, cards, now), overview) }
+    val measurer = rememberTextMeasurer()
+    val style = MonoThemeTokens.typography.title
+    val wanted = remember(content.title, style, constraints.maxWidth) {
+        measurer.measure(content.title, style, maxLines = MAX_TITLE_LINES, constraints = Constraints(maxWidth = constraints.maxWidth)).lineCount
     }
+    val apart = content.genres != null
+    fun fits(title: Int, overview: Int) = libraryInfoHeight(lines, overview, title, apart) <= maxHeight.value
+    val title = (wanted downTo 1).firstOrNull { fits(it, 0) } ?: return@BoxWithConstraints
+    val overview = (MAX_OVERVIEW_LINES downTo 0).first { fits(title, it) }
+    LibraryInfo(content, overview, titleLines = title, genresApart = apart)
 }

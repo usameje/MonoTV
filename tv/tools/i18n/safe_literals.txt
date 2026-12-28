@@ -284,6 +284,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M2 3v6a2 2 0 0 0 2 2h64a2 2 0 0 0 2-2V3
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 12h18M12 3c-4.6 5-4.6 13 0 18c4.6-5 4.6-13 0-18
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M5 5l14 14M19 5L5 19
+1	empty	app/src/main/java/tv/own/owntv/features/search/SearchBackdrop.kt	\0
 1	preference-key	app/src/main/java/tv/own/owntv/features/search/SearchKeyboardState.kt	language
 1	preference-key	app/src/main/java/tv/own/owntv/features/search/SearchKeyboardState.kt	layout
 1	preference-key	app/src/main/java/tv/own/owntv/features/search/SearchKeyboardState.kt	mono_search_keyboard

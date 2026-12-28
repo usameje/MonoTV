@@ -29,6 +29,8 @@ import tv.own.owntv.ui.shared.components.HeroRatingPlacement
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
+internal val HeroContent.genres: String? get() = genresIndex?.let(details::getOrNull)
+
 private val NOTHING = HeroContent(title = "", backdrop = null)
 
 /** The focused title's picture over the whole screen, behind the bar and the pills too, and its [LibraryInfo]. */
@@ -61,22 +63,39 @@ internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modif
     }
 }
 
-/** The short text about a focused card: the title, one line of facts with the rating in it, and [overviewLines] of the description. */
+/**
+ * The short text about a focused card: the title, one line of facts with the rating in it, and [overviewLines] of the
+ * description. In a narrow place the title may take more [titleLines] and the genres stand under the facts ([genresApart]).
+ */
 @Composable
-internal fun LibraryInfo(content: HeroContent, overviewLines: Int, modifier: Modifier = Modifier) {
+internal fun LibraryInfo(
+    content: HeroContent,
+    overviewLines: Int,
+    modifier: Modifier = Modifier,
+    titleLines: Int = 1,
+    genresApart: Boolean = false,
+) {
     val spacing = MonoThemeTokens.spacing
+    val genres = if (genresApart) content.genres else null
     val overview = remember(content.description) { collapseWhitespace(content.description) }
     Column(modifier, horizontalAlignment = Alignment.Start) {
-        MonoText(content.title, style = MonoThemeTokens.typography.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        MonoText(content.title, style = MonoThemeTokens.typography.title, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
         // Brings its own gap to the title.
         HeroFacts(
             rating = content.rating?.takeIf { it > 0.0 },
             ratingSource = content.ratingSource,
-            facts = content.details + listOfNotNull(content.year),
+            facts = (if (genres == null) content.details else content.details - genres) + listOfNotNull(content.year),
             ageRating = content.ageRating?.takeIf { it.isNotBlank() },
             ratingPlacement = HeroRatingPlacement.FirstInFacts,
-            shrinkIndex = content.genresIndex,
+            shrinkIndex = content.genresIndex.takeIf { genres == null },
         )
+        if (genres != null) {
+            Spacer(Modifier.height(spacing.xs))
+            MonoText(
+                genres, style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (overviewLines > 0 && overview.isNotBlank()) {
             Spacer(Modifier.height(spacing.sm))
             HeroBodyText(overview, maxLines = overviewLines)
