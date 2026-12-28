@@ -1183,7 +1183,7 @@ private fun SettingsScreenBody(
             "vp_surround", "vp_autoplay", "vp_sub_style", "vp_live_latency", "vp_preroll", "vp_logging",
         )
         // …and every OTHER player-group row, taken straight from the catalogue those groups already draw
-        // from. Twenty-four settings had no entry of any kind — The engine pickers, the seek
+        // from. Twenty-four settings had no entry of any kind — the engine pickers, the seek
         // and volume steps, the language preferences, the per-playlist overrides — so searching for them
         // by name found nothing, on a screen whose own header offers to search "every setting". Deriving
         // them means a row added there is searchable the day it exists, instead of the day someone
