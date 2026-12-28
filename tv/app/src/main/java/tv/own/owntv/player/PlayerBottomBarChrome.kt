@@ -140,7 +140,7 @@ internal fun BottomBarSelectorPill(
         expanded -> palette.hudControlSurfaceActive
         else -> palette.hudControlSurface
     }
-    val titleInk = if (focused) palette.onFocus else palette.inkMuted
+    val titleInk = if (focused) palette.onFocus else palette.inkSubtle
     val valueInk = if (focused) palette.onFocus else palette.ink
 
     Row(

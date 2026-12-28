@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.InputMode
@@ -37,6 +40,7 @@ import org.koin.dsl.koinConfiguration
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.live.EpgNowNext
@@ -50,6 +54,7 @@ import tv.own.owntv.ui.components.mono.player.SubtitleStylePanel
 import tv.own.owntv.ui.shared.details.formatSeasonEpisodeBadge
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
+import tv.own.owntv.ui.shared.theme.MonoPalettes
 import tv.own.owntv.ui.shared.theme.MonoTheme
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.theme.OwnTVTheme
@@ -356,6 +361,30 @@ class PlayerHudLiveBottomAndLtrTest {
         onScrubLive = null, onSeekVod = {}, onFocusSeekOnShow = {}, onToastOk = null,
         onWake = {}, zapPeekVisible = zapPeek, onDismissZapPeek = onDismiss,
     )
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun theControlsStayReadableOverAWhitePicture() {
+        val now = System.currentTimeMillis()
+        val epg = MutableStateFlow<EpgNowNext?>(
+            EpgNowNext(
+                now = XtEpgEntry("Champions League Live", null, now - 20 * 60_000L, now + 40 * 60_000L),
+                next = XtEpgEntry("Post-Match Analysis", null, now + 40 * 60_000L, now + 70 * 60_000L),
+            ),
+        )
+        val live = FakeLtrHudEngine(isLiveContent = true, title = "beIN SPORTS 1")
+        val film = FakeLtrHudEngine(isLiveContent = false, title = "Dune")
+        var filmShown by mutableStateOf(false)
+        rule.setContent {
+            OverWhite(MonoThemeId.EMERALD) { HudControlsLayer(if (filmShown) vodModel(film) else liveModel(live, epg)) }
+        }
+        val palette = playerHudPalette(MonoPalettes.of(MonoThemeId.EMERALD))
+        rule.assertReadable("Champions League Live", palette.ink)
+        rule.assertReadable("On now", palette.inkMuted)
+        filmShown = true
+        rule.waitForIdle()
+        rule.assertReadable("1:00", palette.inkMuted)
+    }
 
     private fun liveModel(engine: PlaybackEngine, epgFlow: StateFlow<EpgNowNext?>): HudControlsModel = HudControlsModel(
         player = engine,

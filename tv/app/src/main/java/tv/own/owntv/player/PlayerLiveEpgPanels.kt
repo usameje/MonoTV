@@ -236,7 +236,7 @@ private fun LiveInfoUpNextCard(
         MonoText(
             text = stringResource(R.string.player_up_next_label).uppercase(Locale.current.platformLocale),
             style = typography.meta.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
-            color = palette.inkMuted,
+            color = palette.inkSubtle,
             maxLines = 1,
         )
         MonoText(
@@ -249,7 +249,7 @@ private fun LiveInfoUpNextCard(
         MonoText(
             text = formatTimeRange(formatTime(entry.startMs), formatTime(entry.stopMs)).westernDigits(),
             style = typography.meta,
-            color = palette.inkMuted,
+            color = palette.inkSubtle,
             maxLines = 1,
         )
         entry.description?.trim()?.takeIf { it.isNotEmpty() }?.let { synopsis ->
@@ -412,7 +412,7 @@ private fun ScheduleSlotTimeRow(
             style = MonoThemeTokens.typography.meta.copy(
                 fontWeight = if (isNow || focused) FontWeight.SemiBold else FontWeight.Normal,
             ),
-            color = if (isNow || focused) palette.ink else palette.inkMuted,
+            color = if (isNow || focused) palette.ink else palette.inkSubtle,
             maxLines = 1,
         )
     }
@@ -439,7 +439,7 @@ private fun ScheduleSlotFooter(
         MonoText(
             text = desc,
             style = typography.meta.copy(fontSize = 11.5.sp),
-            color = palette.inkMuted,
+            color = palette.inkSubtle,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

@@ -4,12 +4,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.theme.LocalMonoColors
 import tv.own.owntv.ui.shared.theme.MonoColors
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -41,12 +47,8 @@ private const val PANEL_BORDER_ALPHA = 0.35f
 private const val TOP_SCRIM_START_ALPHA = 0.72f
 private const val TOP_SCRIM_MID_ALPHA = 0.38f
 private const val TOP_SCRIM_TAIL_ALPHA = 0.12f
-private const val BOTTOM_SCRIM_TAIL_ALPHA = 0.18f
-private const val BOTTOM_SCRIM_MID_ALPHA = 0.45f
-private const val BOTTOM_SCRIM_END_ALPHA = 0.68f
-private const val SHELF_SCRIM_TAIL_ALPHA = 0.22f
-private const val SHELF_SCRIM_MID_ALPHA = 0.50f
-private const val SHELF_SCRIM_END_ALPHA = 0.72f
+private const val BOTTOM_SCRIM_TEXT_ALPHA = 0.84f
+private const val BOTTOM_SCRIM_END_ALPHA = 0.92f
 private const val SUBTITLE_STYLE_SCRIM_ALPHA = 0.22f
 
 /**
@@ -80,12 +82,8 @@ internal data class PlayerHudPalette(
     val topScrimStart: Color,
     val topScrimMid: Color,
     val topScrimTail: Color,
-    val bottomScrimTail: Color,
-    val bottomScrimMid: Color,
+    val bottomScrimText: Color,
     val bottomScrimEnd: Color,
-    val shelfScrimTail: Color,
-    val shelfScrimMid: Color,
-    val shelfScrimEnd: Color,
 )
 
 /** Derives a video-legible [PlayerHudPalette] directly from the active [MonoColors]. */
@@ -127,12 +125,8 @@ internal fun playerHudPalette(colors: MonoColors): PlayerHudPalette {
         topScrimStart = scrimBase.copy(alpha = TOP_SCRIM_START_ALPHA),
         topScrimMid = scrimBase.copy(alpha = TOP_SCRIM_MID_ALPHA),
         topScrimTail = scrimBase.copy(alpha = TOP_SCRIM_TAIL_ALPHA),
-        bottomScrimTail = scrimBase.copy(alpha = BOTTOM_SCRIM_TAIL_ALPHA),
-        bottomScrimMid = scrimBase.copy(alpha = BOTTOM_SCRIM_MID_ALPHA),
+        bottomScrimText = scrimBase.copy(alpha = BOTTOM_SCRIM_TEXT_ALPHA),
         bottomScrimEnd = scrimBase.copy(alpha = BOTTOM_SCRIM_END_ALPHA),
-        shelfScrimTail = scrimBase.copy(alpha = SHELF_SCRIM_TAIL_ALPHA),
-        shelfScrimMid = scrimBase.copy(alpha = SHELF_SCRIM_MID_ALPHA),
-        shelfScrimEnd = scrimBase.copy(alpha = SHELF_SCRIM_END_ALPHA),
     )
 }
 
@@ -149,28 +143,38 @@ internal fun topHudScrimBrush(palette: PlayerHudPalette): Brush = Brush.vertical
     1.00f to Color.Transparent,
 )
 
-internal fun bottomHudScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
-    0.00f to Color.Transparent,
-    0.28f to palette.bottomScrimTail,
-    0.62f to palette.bottomScrimMid,
-    1.00f to palette.bottomScrimEnd,
-)
-
-/** Smooth multi-stop bottom scrim for full bottom-only Live TV HUD (zero hard cut line). */
-internal fun liveBottomHudScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
-    0.00f to Color.Transparent,
-    0.22f to palette.bottomScrimTail,
-    0.54f to palette.bottomScrimMid,
-    0.82f to palette.bottomScrimEnd,
-    1.00f to palette.shelfScrimEnd,
-)
-
-internal fun shelfBottomScrimBrush(palette: PlayerHudPalette): Brush = Brush.verticalGradient(
-    0.00f to Color.Transparent,
-    0.22f to palette.shelfScrimTail,
-    0.56f to palette.shelfScrimMid,
-    1.00f to palette.shelfScrimEnd,
-)
+/**
+ * Draws one dp-measured bottom scrim from [solidFrom] down past the bottom (plus [bleedBottom]),
+ * fading in [fade] dp above it and bleeding [bleedX] dp sideways, without taking layout room.
+ * [strength] is read at draw time.
+ */
+internal fun Modifier.playerBottomScrim(
+    palette: PlayerHudPalette,
+    solidFrom: Dp,
+    fade: Dp,
+    bleedX: Dp = 0.dp,
+    bleedBottom: Dp = 0.dp,
+    strength: () -> Float = { 1f },
+): Modifier = drawBehind {
+    val startY = (solidFrom - fade).toPx()
+    val endY = size.height + bleedBottom.toPx()
+    val totalHeight = endY - startY
+    val p = (fade.toPx() / totalHeight).coerceAtMost(1f)
+    val colorStops = arrayOf(
+        0f to palette.scrimBase.copy(alpha = 0f),
+        0.25f * p to palette.scrimBase.copy(alpha = 0.12f),
+        0.5f * p to palette.scrimBase.copy(alpha = 0.40f),
+        0.75f * p to palette.scrimBase.copy(alpha = 0.70f),
+        p to palette.bottomScrimText,
+        1f to palette.bottomScrimEnd,
+    )
+    drawRect(
+        brush = Brush.verticalGradient(*colorStops, startY = startY, endY = endY),
+        topLeft = Offset(-bleedX.toPx(), startY),
+        size = Size(size.width + 2f * bleedX.toPx(), totalHeight),
+        alpha = strength(),
+    )
+}
 
 /**
  * Adapts [LocalMonoColors] for video-overlaid player HUD surfaces, popovers, and side panels while

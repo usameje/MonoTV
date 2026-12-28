@@ -176,7 +176,7 @@ internal fun LiveEpgExpandedShelf(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(shelfBottomScrimBrush(palette))
+            .playerBottomScrim(palette, solidFrom = 32.dp, fade = 96.dp)
             .padding(top = 40.dp, bottom = spacing.tvSafeVertical)
             .focusGroup(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -283,13 +283,13 @@ private fun LiveShelfTabPill(
     val focused by interaction.collectIsFocusedAsState()
     val bg = when {
         focused -> palette.focusFill
-        selected -> palette.ink.copy(alpha = 0.32f)
+        selected -> palette.hudControlSurfaceActive
         else -> Color.Transparent
     }
     val ink = when {
         focused -> palette.onFocus
         selected -> palette.ink
-        else -> palette.inkMuted
+        else -> palette.inkSubtle
     }
     Box(
         modifier = modifier
