@@ -63,7 +63,7 @@ internal fun LibraryBackdrop(content: HeroContent?, layout: LibraryLayout, modif
     }
 }
 
-/** The short text about a focused card: the title, one line of facts with the rating in it, and [overviewLines] of the description. */
+/** The short text about a focused card: the title, one line of facts led by the rating and age badges, and [overviewLines] of the description. */
 @Composable
 internal fun LibraryInfo(content: HeroContent, overviewLines: Int, modifier: Modifier = Modifier) {
     val spacing = MonoThemeTokens.spacing
@@ -76,7 +76,7 @@ internal fun LibraryInfo(content: HeroContent, overviewLines: Int, modifier: Mod
             ratingSource = content.ratingSource,
             facts = content.details,
             ageRating = content.ageRating?.takeIf { it.isNotBlank() },
-            ratingPlacement = HeroRatingPlacement.FirstInFacts,
+            ratingPlacement = HeroRatingPlacement.BesideAge,
             shrinkIndex = content.genresIndex,
         )
         if (overviewLines > 0 && overview.isNotBlank()) {

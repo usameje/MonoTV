@@ -68,6 +68,43 @@ class HeroFactsOrderTest {
         assertEquals(line, heroFactsLine(true, facts, "NR", HeroRatingPlacement.OwnLine))
     }
 
+    /** The line as it reads: `|` is a dot, `_` the gap between two badges, a space a plain gap. */
+    private fun besideAge(hasRating: Boolean, age: String?, facts: List<String> = listOf("2025", "1h 52m")): String {
+        val placement = HeroRatingPlacement.BesideAge
+        val line = heroFactsLine(hasRating, facts, age, placement, shrinkIndex = facts.lastIndex)
+        return line.mapIndexed { i, item ->
+            val joint = when (line.getOrNull(i - 1)?.let { factsJoint(it, item, placement) }) {
+                null -> ""
+                FactsJoint.Dot -> "|"
+                FactsJoint.Gap -> " "
+                FactsJoint.BadgeGap -> "_"
+            }
+            joint + when (item) {
+                HeroFactsItem.Rating -> "rating"
+                is HeroFactsItem.Fact -> item.text
+                is HeroFactsItem.Age -> "age"
+                is HeroFactsItem.Badge -> item.badge.text
+            }
+        }.joinToString("")
+    }
+
+    @Test
+    fun besideAge_badgesLeadTogether_dotsOnlyBetweenFacts() {
+        assertEquals("rating_age 2025|1h 52m", besideAge(true, "16"))
+        assertEquals("rating 2025|1h 52m", besideAge(true, null))
+        assertEquals("rating 2025|1h 52m", besideAge(true, "NR"))
+        assertEquals("age 2025|1h 52m", besideAge(false, "16"))
+        assertEquals("2025|1h 52m", besideAge(false, null))
+        assertEquals("rating_age", besideAge(true, "16", emptyList()))
+    }
+
+    @Test
+    fun detailsAndHubs_keepTheirDots() {
+        val year = HeroFactsItem.Fact("2025", 0, flexible = false)
+        assertEquals(FactsJoint.Dot, factsJoint(HeroFactsItem.Rating, year, HeroRatingPlacement.FirstInFacts))
+        assertEquals(FactsJoint.Dot, factsJoint(year, HeroFactsItem.Age(16), HeroRatingPlacement.OwnLine))
+    }
+
     @Test fun rendered_ltr_ratingBeforeYearBeforeGenres() = assertRatingLeads(LayoutDirection.Ltr)
 
     @Test fun rendered_rtl_ratingBeforeYearBeforeGenres() = assertRatingLeads(LayoutDirection.Rtl)
