@@ -5,28 +5,22 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 
 /**
- * The first-run display-size step: interface zoom and text size, before the rest of setup.
+ * The first-run display-size step: interface zoom, before the rest of setup.
  *
- * Both values are the same stored settings the Settings screen edits, so a choice made here is the
+ * It is the same stored setting the Settings page edits, so a choice made here is the
  * app's from then on. Writes land in DataStore immediately — [MainActivity] scales `LocalDensity`
- * from these flows, which is what makes the step's sample text resize as the user presses.
+ * from it, which is what makes the step's sample text resize as the user presses.
  */
 class DisplaySizeViewModel(private val settings: SettingsRepository) : ViewModel() {
 
     val uiZoomPercent: StateFlow<Int> = settings.uiZoomPercent
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), settings.defaultUiZoom)
-
-    val fontSizePercent: StateFlow<Int> = settings.fontCustomization
-        .map { it.sizePercent }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiFontScale.DEFAULT)
 
     /**
      * The full [UiZoom.MIN]..[UiZoom.MAX] range, exactly as Settings offers it. Stepping below
@@ -37,15 +31,7 @@ class DisplaySizeViewModel(private val settings: SettingsRepository) : ViewModel
         settings.setUiZoomPercent(UiZoom.clamp(percent))
     }
 
-    /** Font size only — the rest of the stored customization (families, popup sizes) is preserved. */
-    fun setFontSize(percent: Int) = viewModelScope.launch {
-        val current = settings.fontCustomization.first()
-        settings.setFontCustomization(current.copy(sizePercent = UiFontScale.clamp(percent)))
-    }
-
     fun reset() = viewModelScope.launch {
         settings.setUiZoomPercent(settings.defaultUiZoom)
-        val current = settings.fontCustomization.first()
-        settings.setFontCustomization(current.copy(sizePercent = UiFontScale.DEFAULT))
     }
 }

@@ -30,7 +30,7 @@ class MonoTvScaleAndDetailsTest {
     fun `the TV starts at 100 percent zoom, and hands that one default to core`() {
         assertEquals(100, MONO_TV_DEFAULT_ZOOM)
         val app = java.io.File("src/main/java/tv/own/owntv/OwnTVApp.kt").readText()
-        org.junit.Assert.assertTrue(app.contains("coreModule(defaultUiZoom = MONO_TV_DEFAULT_ZOOM)"))
+        org.junit.Assert.assertTrue(app.contains("coreModule(defaultUiZoom = MONO_TV_DEFAULT_ZOOM,"))
     }
 
     @Test

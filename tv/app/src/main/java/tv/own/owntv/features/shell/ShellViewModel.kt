@@ -34,7 +34,6 @@ import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.FontCustomization
-import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.categorylock.CategoryRelock
 import tv.own.owntv.core.categorylock.CategoryVisit
@@ -344,18 +343,6 @@ class ShellViewModel(
 
     fun setUiZoom(percent: Int) {
         viewModelScope.launch { settings.setUiZoomPercent(UiZoom.clamp(percent)) }
-    }
-
-    fun setFontCustomization(value: FontCustomization) {
-        viewModelScope.launch {
-            settings.setFontCustomization(
-                value.copy(
-                    sizePercent = UiFontScale.clamp(value.sizePercent),
-                    popupFontSizePercent = tv.own.owntv.core.theme.PopupFontScale.clamp(value.popupFontSizePercent),
-                    popupSizePercent = tv.own.owntv.core.theme.PopupSizeScale.clamp(value.popupSizePercent),
-                ),
-            )
-        }
     }
 
     fun setAccent(accent: AccentColor) {

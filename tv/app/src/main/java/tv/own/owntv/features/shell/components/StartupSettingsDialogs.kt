@@ -112,27 +112,6 @@ internal fun startupLabel(mode: tv.own.owntv.core.settings.StartupMode): String 
 )
 
 @Composable
-internal fun StartupDialogHost(settingsVm: SettingsViewModel, startupMode: tv.own.owntv.core.settings.StartupMode, onClose: () -> Unit, onPickChannel: () -> Unit) {
-    tv.own.owntv.features.settings.PickerDialog(
-        title = stringResource(R.string.settings_app_startup_dialog),
-        options = tv.own.owntv.core.settings.StartupMode.entries.map { it.name to startupLabel(it) },
-        selected = startupMode.name,
-        onSelect = {
-            val mode = tv.own.owntv.core.settings.StartupMode.valueOf(it)
-            onClose()
-            if (mode == tv.own.owntv.core.settings.StartupMode.SPECIFIC_CHANNEL) {
-                settingsVm.setStartupChannelQuery("")
-                settingsVm.refreshStartupChannelPicker()
-                onPickChannel()
-            } else {
-                settingsVm.setStartupMode(mode)
-            }
-        },
-        onDismiss = { onClose() },
-    )
-}
-
-@Composable
 internal fun StartupChannelPickerHost(settingsVm: SettingsViewModel, startupChannel: tv.own.owntv.core.settings.StartupChannelRef?, onClose: () -> Unit) {
     val startupChannelQuery by settingsVm.startupChannelQuery.collectAsStateWithLifecycle()
     val startupChannelResults by settingsVm.startupChannelResults.collectAsStateWithLifecycle()

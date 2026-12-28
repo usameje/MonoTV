@@ -35,7 +35,6 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.setup.SourceImporter
-import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.features.settings.EpgSyncDialog
 import tv.own.owntv.features.settings.FirstRunLanguageSelector
@@ -310,15 +309,14 @@ private fun WelcomeStep(onNext: () -> Unit) {
 }
 
 /**
- * First-run interface size: UI zoom and text size as steppers (◀ ▶), the app icon, and a
- * sample row to judge them by. Both steppers write straight through, so the whole step — rows and
+ * First-run interface size: UI zoom as a stepper (◀ ▶), the app icon, and a
+ * sample row to judge them by. The stepper writes straight through, so the whole step — rows and
  * sample alike — resizes as the user presses. No draft state and no Apply.
  */
 @Composable
 private fun DisplaySizeStep(onNext: () -> Unit, onBack: () -> Unit) {
     val vm: DisplaySizeViewModel = koinViewModel()
     val zoom by vm.uiZoomPercent.collectAsStateWithLifecycle()
-    val fontSize by vm.fontSizePercent.collectAsStateWithLifecycle()
     val zoomFocus = rememberFirstFocus()
     val lowRamZoom = tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
     // Zoom below that line can OOM a 2 GB device, so the first step under the line is gated
@@ -349,14 +347,6 @@ private fun DisplaySizeStep(onNext: () -> Unit, onBack: () -> Unit) {
             onClick = { stepZoom(1) },
             onStep = stepZoom,
             modifier = Modifier.focusRequester(zoomFocus),
-        )
-        StageSettingRow(
-            icon = OwnTVIcon.PENCIL,
-            title = stringResource(R.string.settings_font_size),
-            desc = stringResource(R.string.setup_line_font),
-            value = SettingValue.Stepper(stringResource(R.string.common_percent, fontSize)),
-            onClick = { vm.setFontSize(fontSize + UiFontScale.STEP) },
-            onStep = { dir -> vm.setFontSize(fontSize + dir * UiFontScale.STEP) },
         )
         // The sample: a row's own type at the size it will really be.
         Row(

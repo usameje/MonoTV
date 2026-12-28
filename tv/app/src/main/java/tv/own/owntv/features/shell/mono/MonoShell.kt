@@ -94,8 +94,6 @@ internal fun MonoShell(
     onSelectSection: (MainSection) -> Unit,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
-    fontCustomization: tv.own.owntv.core.theme.FontCustomization,
-    onSetFontCustomization: (tv.own.owntv.core.theme.FontCustomization) -> Unit,
     avatarId: Int,
     avatarPath: String,
     profileName: String,
@@ -354,9 +352,10 @@ internal fun MonoShell(
                 val barOverScreen = (selectedSection == MainSection.HOME && extra == null) || isMonoLive || isMonoBrowse
                 // The page has the whole screen, and the bar, when there is one, lies over it.
                 val pageOwnsBar = barOverScreen || detailsFullBleed
-                // Library's and Search's pictures go behind the bar too, but focus moves between bar, menu and page as below a bar.
+                // Library's and Search's pictures and the Settings menu go behind the bar too, but focus moves between bar, menu and page as below a bar.
                 val inLibrary = !detailsFullBleed && menuPages.isNotEmpty()
                 val inSearch = selectedSection == MainSection.SEARCH && extra == null
+                val inSettings = selectedSection == MainSection.SETTINGS && extra == null
                 val topBarContent: @Composable () -> Unit = {
                     MonoTopBar(
                         tabs = tabs,
@@ -396,7 +395,7 @@ internal fun MonoShell(
                     )
                 }
                 MonoShellFrame(
-                    barOver = pageOwnsBar || inLibrary || inSearch,
+                    barOver = pageOwnsBar || inLibrary || inSearch || inSettings,
                     barShown = !detailsFullBleed,
                     fade = barFade,
                     bar = topBarContent,
@@ -455,7 +454,7 @@ internal fun MonoShell(
                         ) {
                             // Full-bleed screens (For You hero and detached details) start at y = 0.
                             val shellTop = when {
-                                pageOwnsBar || libraryPage != null -> 0.dp
+                                pageOwnsBar || libraryPage != null || inSettings -> 0.dp
                                 inSearch -> rememberLibraryTop()
                                 else -> spacing.sm
                             }
@@ -479,8 +478,7 @@ internal fun MonoShell(
                                         onContentFocused = {},
                                         uiZoomPercent = uiZoomPercent,
                                         onSetZoom = onSetZoom,
-                                        fontCustomization = fontCustomization,
-                                        onSetFontCustomization = onSetFontCustomization,
+                                        onFocusBar = focusBar,
                                         profileName = profileName,
                                         avatarId = avatarId,
                                         avatarPath = avatarPath,

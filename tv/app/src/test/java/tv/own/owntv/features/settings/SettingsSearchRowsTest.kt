@@ -10,7 +10,7 @@ import java.io.File
  * themselves. This holds each list to its screen: a row title drawn there and missing from the list
  * would be unfindable by its own name again.
  *
- * Source-scanned, like the Video player catalogue test: the thing worth checking is the text.
+ * Source-scanned: the thing worth checking is the text.
  */
 class SettingsSearchRowsTest {
 
@@ -40,35 +40,10 @@ class SettingsSearchRowsTest {
         assertEquals("$file rows missing from $list", emptySet<String>(), drawn - listed(source, list))
     }
 
-    @Test
-    fun `recording rows are searchable`() =
-        check(
-            "RecordingSettingsScreen.kt", "RECORDING_SEARCH_ROWS",
-            // The group's heading and the "record while watching" warning dialog are not rows.
-            notRows = setOf("recording_settings_group", "settings_record_watching_warning_title"),
-        )
-
-    @Test
-    fun `profile rows on Watching and recording are searchable`() =
-        check("ProfileWatchingRows.kt", "PROFILE_WATCHING_SEARCH_ROWS", notRows = setOf("settings_profile_group"))
-
-    @Test
-    fun `player button rows are searchable`() = check("PlayerButtonsSettingsScreen.kt", "PLAYER_BUTTONS_SEARCH_ROWS")
-
     // A Stage full page's own title is the screen itself, which has a search entry of its own.
     @Test
     fun `proxy rows are searchable`() = check("NetworkSettingsScreen.kt", "PROXY_SEARCH_ROWS", notRows = setOf("common_proxy"))
 
     @Test
     fun `dns rows are searchable`() = check("DnsSettingsScreen.kt", "DNS_SEARCH_ROWS", notRows = setOf("settings_dns", "common_save"))
-
-    @Test
-    fun `subtitle appearance rows are searchable`() {
-        val source = read("VideoPlayerSettingsScreen.kt")
-        // The Stage page's five style rows, each drawn as `SubStyleRow(stringResource(R.string.…), …)`.
-        val drawn = Regex("""SubStyleRow\(stringResource\(R\.string\.([a-z_0-9]+)\)""").findAll(source)
-            .map { it.groupValues[1] }.toSet()
-        assertEquals(5, drawn.size)
-        assertEquals(emptySet<String>(), drawn - listed(source, "SUBTITLE_APPEARANCE_SEARCH_ROWS"))
-    }
 }

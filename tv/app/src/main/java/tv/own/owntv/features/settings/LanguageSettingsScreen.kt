@@ -1,47 +1,28 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
-import tv.own.owntv.core.companion.CompanionLink
-import tv.own.owntv.core.i18n.SupportedLocale
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageText
-import tv.own.owntv.ui.stage.StageTag
 import androidx.compose.ui.res.pluralStringResource
 
 /**
@@ -132,100 +113,6 @@ private fun FirstRunLanguagePopup(
             }
         }
     }
-}
-
-/**
- * Settings › App › Language: System default, then every language A–Z by English name, each
- * with a radio; OK uses it, in place ([tv.own.owntv.core.i18n.LocalizedContent]). The panel explains the focused choice and carries the translation
- * project's QR code, link and language-request note.
- */
-@Composable
-fun LanguageSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: LanguageSettingsViewModel = koinViewModel()
-    val currentTag by viewModel.currentTag.collectAsStateWithLifecycle()
-    val rows = viewModel.pickerRows
-
-    val selectedFocus = remember { FocusRequester() }
-    val rowsFocus = remember { FocusRequester() }
-    // Wait for the newly selected row to own selectedFocus, then make sure the focus is there
-    // instead of letting Compose's fallback search land on the rail.
-    LaunchedEffect(currentTag) {
-        kotlinx.coroutines.delay(80)
-        if (!selectedFocus.requestFocus()) rowsFocus.requestFocus()
-    }
-
-    val systemName = remember {
-        val system = android.content.res.Resources.getSystem().configuration.locales[0]
-        system.getDisplayName(system).replaceFirstChar { it.titlecase(system) }
-    }
-    val hints = listOf(
-        stringResource(R.string.common_ok) to stringResource(R.string.settings_key_use),
-        stringResource(R.string.common_back) to stringResource(R.string.settings_group_app),
-    )
-    StageFullPage(
-        parents = listOf(stringResource(R.string.settings_group_app)),
-        title = stringResource(R.string.settings_language),
-        count = pluralStringResource(R.plurals.more_about_languages, rows.size, rows.size),
-        onBack = onBack,
-        modifier = modifier,
-        rowsFocus = rowsFocus,
-    ) {
-        val systemLabel = stringResource(R.string.settings_language_system_default)
-        LanguageStageRow(
-            icon = OwnTVIcon.CHECK,
-            title = systemLabel,
-            line = stringResource(R.string.settings_language_system_default_description),
-            coverage = null,
-            selected = currentTag.isEmpty(),
-            help = SettingHelp(systemLabel, stringResource(R.string.settings_language_system_help, systemName), hints = hints),
-            onClick = { viewModel.setLocale(SupportedLocales.SYSTEM_DEFAULT_TAG) },
-            modifier = if (currentTag.isEmpty()) Modifier.focusRequester(selectedFocus) else Modifier,
-        )
-        rows.forEach { locale ->
-            val selected = locale.languageTag == currentTag
-            LanguageStageRow(
-                icon = OwnTVIcon.LANGUAGE,
-                title = locale.endonym,
-                line = locale.englishName,
-                coverage = coverageBadgePercent(locale),
-                selected = selected,
-                help = SettingHelp(locale.endonym, stringResource(R.string.settings_language_pick_help, locale.endonym), hints = hints),
-                onClick = { viewModel.setLocale(locale.languageTag) },
-                modifier = if (selected) Modifier.focusRequester(selectedFocus) else Modifier,
-            )
-        }
-    }
-}
-
-internal fun coverageBadgePercent(locale: SupportedLocale): Int? =
-    SupportedLocales.coverageBadgePercent(locale)
-
-/** A language as a settings row: SansSerif so CJK / Arabic / Hebrew endonyms get the platform fallbacks. */
-@Composable
-private fun LanguageStageRow(
-    icon: OwnTVIcon,
-    title: String,
-    line: String,
-    coverage: Int?,
-    selected: Boolean,
-    help: SettingHelp,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    StageSettingRow(
-        icon = icon,
-        title = title,
-        desc = line,
-        value = SettingValue.Custom {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-                if (coverage != null) StageTag(stringResource(R.string.settings_language_coverage, coverage))
-                StageRadio(selected)
-            }
-        },
-        onClick = onClick,
-        modifier = modifier,
-        help = help,
-    )
 }
 
 /** `.opt` with a radio: the language in its own name over its English one, and its coverage when known. */

@@ -11,6 +11,8 @@ import tv.own.owntv.R
 import tv.own.owntv.core.player.AudioOutputWatch
 import tv.own.owntv.core.player.FfmpegAudioSetting
 import tv.own.owntv.core.settings.SettingsRepository.ExternalPlayerSection
+import tv.own.owntv.features.settings.DNS_SEARCH_ROWS
+import tv.own.owntv.features.settings.PROXY_SEARCH_ROWS
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.engineLabel
 import tv.own.owntv.features.settings.videoQualityLabel
@@ -168,7 +170,7 @@ private fun networkRows(env: SettingsEnv): List<SettingsRow> {
             title = stringResource(R.string.common_proxy),
             help = stringResource(R.string.settings_proxy_description),
             value = onOff(proxy.enabled),
-            words = stringResource(R.string.settings_search_keywords_proxy),
+            words = (PROXY_SEARCH_ROWS + R.string.settings_search_keywords_proxy).map { stringResource(it) }.joinToString(" "),
             okHint = R.string.settings_key_open,
             onClick = env.opens(SettingsSub.PROXY, "proxy"),
         ),
@@ -178,7 +180,7 @@ private fun networkRows(env: SettingsEnv): List<SettingsRow> {
             title = stringResource(R.string.settings_dns),
             help = stringResource(R.string.settings_help_dns),
             value = onOff(dns.enabled),
-            words = stringResource(R.string.settings_search_keywords_dns),
+            words = (DNS_SEARCH_ROWS + R.string.settings_search_keywords_dns).map { stringResource(it) }.joinToString(" "),
             okHint = R.string.settings_key_open,
             onClick = env.opens(SettingsSub.DNS, "dns"),
         ),

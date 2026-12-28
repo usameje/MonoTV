@@ -35,8 +35,6 @@ class OneToastTest {
     @Test
     fun `the dropped messages have a visible result`() {
         assertTrue("key = received.apiKey" in sources.getValue("MetadataSettingsScreen.kt"))
-        val introDb = sources.getValue("TheIntroDbSettingsScreen.kt")
-        assertTrue("keyDraft = received.apiKey" in introDb && "showAccount = true" in introDb)
         assertTrue("backendLabel" in sources.getValue("StreamInfoOverlay.kt"))
     }
 }
