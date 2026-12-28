@@ -447,6 +447,7 @@ private fun OpenSubtitlesSetupChooser(onRemote: () -> Unit, onLocal: () -> Unit,
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.settings_open_subtitles_setup_title),
         body = stringResource(R.string.settings_open_subtitles_setup_description),
         buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19) },
@@ -481,6 +482,7 @@ private fun OpenSubtitlesApiPopup(
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.settings_open_subtitles_advanced),
         body = stringResource(R.string.settings_open_subtitles_api_key_description),
         buttons = {
@@ -530,6 +532,7 @@ private fun OpenSubtitlesSignInDialog(
     // One Stage popup; it scrolls and moves above the TV keyboard, so Sign in stays reachable while typing.
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.player_subtitles_sign_in_title),
         body = stringResource(R.string.player_subtitles_sign_in_to_use),
         buttons = {

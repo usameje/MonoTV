@@ -94,6 +94,7 @@ private fun BulkRenameChoicePopup(session: BulkRenameSession) {
     BackHandler { session.close() }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = { session.close() },
+        icon = OwnTVIcon.PENCIL,
         title = stringResource(R.string.settings_bulk_rename_title),
         body = pluralStringResource(R.plurals.settings_bulk_rename_selected, count, count),
         width = 760.mpx,
@@ -185,6 +186,7 @@ private fun BulkRuleBuilderDialog(session: BulkRenameSession) {
 
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = { session.backToChoice() },
+        icon = OwnTVIcon.PENCIL,
         title = stringResource(R.string.settings_bulk_rename_rules_title),
         body = stringResource(R.string.settings_bulk_rename_rules_description),
         width = 1240.mpx,
@@ -314,6 +316,7 @@ private fun BulkRuleBuilderDialog(session: BulkRenameSession) {
                 title = stringResource(R.string.settings_bulk_rename_rule_value),
                 initial = draft[editing!!.first].value,
                 hint = stringResource(R.string.settings_bulk_rename_value_hint),
+                isName = false,
                 onConfirm = { value ->
                     val i = editing!!.first
                     draft = draft.toMutableList().apply {
@@ -344,6 +347,7 @@ private fun BulkReviewDialog(session: BulkRenameSession) {
     // reason as EpgMatchReviewDialog).
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = { session.done() },
+        icon = OwnTVIcon.PENCIL,
         title = stringResource(R.string.settings_bulk_rename_review),
         body = stringResource(R.string.settings_bulk_rename_review_description),
         width = 1240.mpx,

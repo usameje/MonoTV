@@ -17,7 +17,7 @@ import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
-import tv.own.owntv.features.details.shared.TmdbNamePanel
+import tv.own.owntv.features.details.shared.TmdbNameWindow
 import tv.own.owntv.features.details.shared.TmdbName
 import tv.own.owntv.features.series.WatchedMark
 import tv.own.owntv.features.series.watchedUpTo
@@ -51,7 +51,7 @@ internal fun SeriesOverlayHost(
                 onDismiss = close,
             ),
         )
-        DetailsOverlay.TMDB_NAME -> SeriesTmdbNamePanel(series, vm, toast, onDismiss = close)
+        DetailsOverlay.TMDB_NAME -> SeriesTmdbNameWindow(series, vm, toast, onDismiss = close)
         DetailsOverlay.SEASONS -> SeasonPanel(
             episodes,
             onPick = { season ->
@@ -81,9 +81,9 @@ internal fun SeriesOverlayHost(
 }
 
 @Composable
-private fun SeriesTmdbNamePanel(series: SeriesEntity, vm: SeriesViewModel, toast: InAppToastState, onDismiss: () -> Unit) {
+private fun SeriesTmdbNameWindow(series: SeriesEntity, vm: SeriesViewModel, toast: InAppToastState, onDismiss: () -> Unit) {
     val researching = stringResource(R.string.content_researching_tmdb)
-    TmdbNamePanel(
+    TmdbNameWindow(
         load = { vm.seriesTmdbNamePrefill(series).let { TmdbName(it.title, it.year, it.hasOverride) } },
         onSave = { title, year -> onDismiss(); vm.setSeriesTmdbName(series, title, year); toast.show(researching) },
         onClear = { onDismiss(); vm.clearSeriesTmdbName(series); toast.show(researching) },

@@ -218,5 +218,5 @@ private fun PlaylistEpgPicker(
         }
     }
     if (panelEditor(onDismiss) { list() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_epg_sources_fill_playlist)) { list() }
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.PLAYLIST, title = stringResource(R.string.settings_epg_sources_fill_playlist)) { list() }
 }

@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.mpx
 
 // Settings › App › App startup: the startup choice and the channel picker for "Specific channel".
@@ -41,7 +42,7 @@ private fun StartupChannelPickerDialog(
         StartupChannelList(query, channels, selected, onQueryChange, onSelect)
     }
     if (tv.own.owntv.features.settings.panelEditor(onDismiss) { list() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_startup_specific_channel), scroll = false, content = list)
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.LIVE_TV, title = stringResource(R.string.settings_startup_specific_channel), scroll = false, content = list)
 }
 
 /** The search field, then the channels as radio rows (number, name); focus starts in the search. */

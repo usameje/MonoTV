@@ -103,7 +103,7 @@ internal fun FilePlacesPanel(picker: FilePlacePicker = koinInject()) {
         }
     }
     when (current) {
-        Step.Places -> StagePopup(onDismiss = picker::back, title = stringResource(R.string.files_manage), eyebrow = null, width = 900.mpx) {
+        Step.Places -> StagePopup(onDismiss = picker::back, icon = OwnTVIcon.FOLDER, title = stringResource(R.string.files_manage), eyebrow = null, width = 900.mpx) {
             if (places.places.isEmpty()) {
                 Text(stringResource(R.string.files_places_none), style = stageText(17, 500), color = StageColors.Muted,
                     modifier = Modifier.padding(bottom = 14.mpx))
@@ -116,7 +116,7 @@ internal fun FilePlacesPanel(picker: FilePlacePicker = koinInject()) {
             StagePopupOption(stringResource(R.string.files_add_folder), picker::add, modifier = Modifier.focusRequester(first),
                 leading = { StagePopupIcon(OwnTVIcon.ADD) })
         }
-        Step.Kinds -> StagePopup(onDismiss = picker::back, title = stringResource(R.string.files_add_folder), eyebrow = stringResource(R.string.files_manage)) {
+        Step.Kinds -> StagePopup(onDismiss = picker::back, icon = OwnTVIcon.FOLDER, title = stringResource(R.string.files_add_folder), eyebrow = stringResource(R.string.files_manage)) {
             FilePlaceKind.entries.forEachIndexed { index, kind ->
                 StagePopupOption(kind.label(), { picker.choose(kind) }, modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
                     leading = { StagePopupIcon(kind.icon()) })
@@ -141,7 +141,7 @@ private fun PlaceRow(place: FilePlace, picker: FilePlacePicker) {
 @Composable
 private fun ServersStep(step: Step.Servers, picker: FilePlacePicker, first: FocusRequester) {
     val destination = koinInject<DownloadDestination>()
-    StagePopup(onDismiss = picker::back, title = step.kind.label(), eyebrow = stringResource(R.string.files_add_folder)) {
+    StagePopup(onDismiss = picker::back, icon = OwnTVIcon.FOLDER, title = step.kind.label(), eyebrow = stringResource(R.string.files_add_folder)) {
         val servers by picker.webdavServers.collectAsStateWithLifecycle()
         servers.forEachIndexed { index, server ->
             StagePopupOption(server.title, { picker.chooseWebdav(server) }, subtitle = server.root.substringAfter("://"),
@@ -168,7 +168,7 @@ private fun BrowseStep(step: Step.Browse, picker: FilePlacePicker, places: FileP
     fun inFiles(folder: FilePlacePicker.Folder) = picker.placeFor(step, folder)?.let { p -> places.places.any { it.sameAs(p) } } == true
     val open = step.folders.filterNot(::inFiles)
     val allTicked = open.isNotEmpty() && open.all { it.id in selected }
-    StagePopup(onDismiss = picker::back, title = step.serverName, eyebrow = stringResource(R.string.files_add_folder), width = 900.mpx, scroll = false) {
+    StagePopup(onDismiss = picker::back, icon = OwnTVIcon.FOLDER, title = step.serverName, eyebrow = stringResource(R.string.files_add_folder), width = 900.mpx, scroll = false) {
         Text(
             (listOf(step.serverName) + step.trail.map { it.name }).joinToString(" / "),
             style = stageText(16, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.StartEllipsis,

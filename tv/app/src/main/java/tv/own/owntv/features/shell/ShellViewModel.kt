@@ -41,6 +41,7 @@ import tv.own.owntv.core.categorylock.CategoryVisit
 import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.SealedPlaybackGuard
 import tv.own.owntv.features.shell.host.PlayerMode
+import tv.own.owntv.features.update.UpdateNewsMemory
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
 internal fun observeMonoTheme(
@@ -79,8 +80,8 @@ class ShellViewModel(
     internal val playerMode = mutableStateOf(PlayerMode.NONE)
     internal val zapSource = mutableStateOf<MainSection?>(null)
 
-    /** The startup update check runs once per launch, not once per shell composition. */
-    var startupUpdateCheckDone = false
+    /** The startup update check and its news come once per launch, not once per shell composition. */
+    internal val updateNews = UpdateNewsMemory()
 
     /** Relocks the categories the PIN opened when the app leaves the screen or the profile changes. */
     private val relock = CategoryRelock(viewModelScope, settings, customize, categoryUnlocks)

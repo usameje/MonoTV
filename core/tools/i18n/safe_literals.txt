@@ -7027,13 +7027,16 @@
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9 18l6-6-6-6
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9.5 2.5H14.5A2.5 2.5 0 0 1 17 5V19A2.5 2.5 0 0 1 14.5 21.5H9.5A2.5 2.5 0 0 1 7 19V5A2.5 2.5 0 0 1 9.5 2.5zM11 18.5h2
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	${context.packageName}.UPDATE_INSTALL_STATUS
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	${context.packageName}.fileprovider
 1	regex	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	(^|[-_.])x86([-_.]|$)
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	.apk
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	Accept
+1	compiler	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	DEPRECATION
 2	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	MonoTV
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	Retry-After
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	UpdateManager
 2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	User-Agent
+1	mime	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	application/vnd.android.package-archive
 1	mime	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	application/vnd.github+json
 3	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	arm64-v8a
 3	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	armeabi-v7a
@@ -7044,6 +7047,7 @@
 1	url	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=20
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install cancelled by user
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install refused status=$status message=$message
+1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	installer did not open: ${error.message}
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	monotv-update
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	name
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	owntv-update.apk

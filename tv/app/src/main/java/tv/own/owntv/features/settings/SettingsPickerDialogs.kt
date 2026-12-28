@@ -65,6 +65,7 @@ internal fun PickerDialog(
     }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.SETTINGS,
         title = title,
         body = subtitle,
         width = if (descriptions.isEmpty() && optionPreview == null) 760.mpx else 880.mpx,
@@ -125,5 +126,5 @@ internal fun StepperDialog(
     }
     // On a Stage settings page the value is changed in the page's panel; elsewhere a Stage popup.
     if (panelEditor(onDismiss) { stepper() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = title) { stepper() }
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.SETTINGS, title = title) { stepper() }
 }

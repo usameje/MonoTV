@@ -410,6 +410,7 @@ internal fun FilesScreen(
     }
     if (showSort) StagePopup(
         onDismiss = { showSort = false },
+        icon = OwnTVIcon.SORT,
         title = stringResource(R.string.content_epg_sort_button, stringResource(sort.first.labelRes)),
         width = 620.mpx,
     ) {
@@ -438,7 +439,7 @@ internal fun FilesScreen(
         }
     }
     menu?.let { file ->
-        StagePopup(onDismiss = { menu = null }, title = file.name, width = 720.mpx) {
+        StagePopup(onDismiss = { menu = null }, icon = OwnTVIcon.VIDEO, title = file.name, width = 720.mpx) {
             StagePopupOption(
                 title = stringResource(R.string.content_play),
                 onClick = { menu = null; play(file) },
@@ -464,6 +465,7 @@ internal fun FilesScreen(
     resume?.let { (file, position) ->
         StagePopup(
             onDismiss = { resume = null },
+            icon = OwnTVIcon.HISTORY,
             title = stringResource(R.string.common_resume_prompt),
             width = 720.mpx,
             buttons = {
@@ -494,6 +496,7 @@ internal fun FilesScreen(
     }
     if (deleteError) StagePopup(
         onDismiss = { deleteError = false },
+        icon = OwnTVIcon.WARNING,
         title = stringResource(R.string.files_delete_failed),
         width = 720.mpx,
         buttons = { StagePopupButton(stringResource(R.string.common_ok), { deleteError = false }) },
@@ -501,6 +504,7 @@ internal fun FilesScreen(
     info?.let { file ->
         StagePopup(
             onDismiss = { info = null },
+            icon = OwnTVIcon.VIDEO,
             title = file.name,
             width = 720.mpx,
             buttons = { StagePopupButton(stringResource(R.string.common_done), { info = null }) },

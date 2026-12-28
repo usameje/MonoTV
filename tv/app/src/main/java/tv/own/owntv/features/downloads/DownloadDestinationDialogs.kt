@@ -119,7 +119,7 @@ private fun ChooseStep(destination: DownloadDestination) {
 private fun ManageStep(destination: DownloadDestination) {
     val servers by destination.servers.collectAsStateWithLifecycle()
     val first = rememberFirstFocus(Step.Manage)
-    StagePopup(onDismiss = destination::back, title = stringResource(R.string.download_servers), eyebrow = null) {
+    StagePopup(onDismiss = destination::back, icon = OwnTVIcon.NETWORK, title = stringResource(R.string.download_servers), eyebrow = null) {
         if (servers.isEmpty()) {
             Text(stringResource(R.string.download_server_none), color = StageColors.Muted, modifier = Modifier.padding(bottom = 14.mpx))
         }
@@ -149,6 +149,7 @@ private fun EditStep(destination: DownloadDestination, step: Step.Edit) {
     val first = rememberFirstFocus(step)
     StagePopup(
         onDismiss = destination::back,
+        icon = OwnTVIcon.NETWORK,
         title = original?.title ?: stringResource(R.string.download_server_add),
         eyebrow = stringResource(if (step.from == null) R.string.settings_sources_home else R.string.download_servers),
         buttons = {
@@ -200,7 +201,7 @@ private fun BrowseStep(destination: DownloadDestination, step: Step.Browse) {
     var naming by remember(step) { mutableStateOf(false) }
     val busy by destination.busy.collectAsStateWithLifecycle()
     val first = rememberFirstFocus(step)
-    StagePopup(onDismiss = destination::back, title = step.server.title, eyebrow = stringResource(R.string.settings_download_folder),
+    StagePopup(onDismiss = destination::back, icon = OwnTVIcon.FOLDER, title = step.server.title, eyebrow = stringResource(R.string.settings_download_folder),
         width = 900.mpx, scroll = false) {
         Text(
             (listOf(stringResource(R.string.download_server_top_folder)) + step.path).joinToString(" / "),
@@ -232,7 +233,7 @@ private fun BrowseStep(destination: DownloadDestination, step: Step.Browse) {
 private fun NewFolder(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf("") }
     val focus = rememberFirstFocus(Unit)
-    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.setup_new_folder), eyebrow = null, width = 756.mpx, buttons = {
+    StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.FOLDER, title = stringResource(R.string.setup_new_folder), eyebrow = null, width = 756.mpx, buttons = {
         StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
         StageButton(stringResource(R.string.common_create), onClick = { if (name.isNotBlank()) onCreate(name) }, height = 56.mpx, textSize = 19, tinted = true)
     }) {

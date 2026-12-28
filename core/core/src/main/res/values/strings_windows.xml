@@ -31,10 +31,36 @@
     <string name="window_move_line">Move it with the up and down arrows, then press OK to save.</string>
     <!-- Translators: Under Move to category. -->
     <string name="window_move_category_line">Pick a category and it moves there right away.</string>
-    <!-- Translators: Last row of the category list: opens a panel to name a new one. -->
-    <string name="window_new_category">New category</string>
     <!-- Translators: Under the switch that keeps a copy in the category the item is moved from. -->
     <string name="window_move_category_both">It shows in both categories</string>
     <!-- Translators: Under Download folder. -->
     <string name="window_download_folder_line">New downloads and recordings are saved here.</string>
+    <!-- Translators: Under the title New category. -->
+    <string name="window_new_category_line">Type a name, then move what you like into it.</string>
+    <!-- Translators: Under Set TMDB name. The window has a title field and a year field. -->
+    <string name="window_tmdb_line">Type the right name to fetch the matching picture and details.</string>
+    <!-- Translators: Under Choose exact time; the rows are day, hour and minute. -->
+    <string name="window_time_line">Left and right change a row. Hold to go faster.</string>
+    <!-- Translators: Title of the window that offers to install a downloaded update. -->
+    <string name="window_update_ready">A new update is ready</string>
+    <!-- Translators: %1$s is the new version, %2$s the installed one. -->
+    <string name="window_update_versions">Version <xliff:g id="value">%1$s</xliff:g>. You have <xliff:g id="value">%2$s</xliff:g>.</string>
+    <!-- Translators: Title of the window shown before Android's own installer opens. -->
+    <string name="window_update_closing">MonoTV will close to install</string>
+    <!-- Translators: Under MonoTV will close to install. -->
+    <string name="window_update_takes">Installing takes about half a minute.</string>
+    <!-- Translators: Step 1 of 3. “Install” is the button of Android's own installer: use the word Android shows in this language. -->
+    <string name="window_update_step_install">Choose “Install” on the next screen.</string>
+    <!-- Translators: Step 2 of 3. “Open” is the button of Android's own installer: use the word Android shows in this language. -->
+    <string name="window_update_step_wait">Wait until “Open” appears.</string>
+    <!-- Translators: Step 3 of 3. “Open” as in step 2. -->
+    <string name="window_update_step_open">Press “Open” to come back to MonoTV.</string>
+    <!-- Translators: Title of the window with the download's progress. -->
+    <string name="window_update_downloading">Downloading the update</string>
+    <!-- Translators: Under Downloading the update. -->
+    <string name="window_update_downloading_line">You can keep watching. We will tell you when it is ready.</string>
+    <!-- Translators: Title after a check that found nothing newer. -->
+    <string name="window_update_latest">You have the latest version</string>
+    <!-- Translators: Title of the window that says why an update failed. -->
+    <string name="window_update_failed">The update did not work</string>
 </resources>

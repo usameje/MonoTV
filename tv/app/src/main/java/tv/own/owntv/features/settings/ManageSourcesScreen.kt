@@ -585,6 +585,7 @@ internal fun SourceTestDialog(
     }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.NETWORK,
         title = stringResource(R.string.settings_sources_test_title),
         body = state.sourceName,
         buttons = {

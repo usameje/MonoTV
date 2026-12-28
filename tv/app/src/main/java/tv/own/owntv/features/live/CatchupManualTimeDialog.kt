@@ -62,7 +62,7 @@ internal fun CatchupManualTimeDialog(
         title = stringResource(R.string.content_catchup_jump_exact).trimEnd('…'),
         onBack = onDismiss,
         icon = OwnTVIcon.CLOCK,
-        line = stringResource(R.string.content_catchup_jump_hint),
+        line = stringResource(R.string.window_time_line),
         initialFocus = dayFocus,
     ) {
         MonoStepRow(

@@ -297,6 +297,7 @@ private fun RemoteButtonCapturePopup(
     }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.KEYBOARD,
         title = stringResource(R.string.settings_remote_shortcuts_capture_title),
         body = stringResource(R.string.settings_remote_shortcuts_capture_description),
         width = 760.mpx,

@@ -34,6 +34,7 @@ internal fun ResyncChoiceDialog(
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { focus.requestFocus() } }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.REFRESH,
         title = stringResource(R.string.settings_sources_resync_title_full, sourceName),
         body = stringResource(R.string.settings_sources_resync_description),
         buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19) },

@@ -57,7 +57,7 @@ fun MoveToCategoryDialog(
             )
         }
         MonoSidePanelItem(
-            text = stringResource(R.string.window_new_category),
+            text = stringResource(R.string.settings_customize_new_category_title),
             icon = OwnTVIcon.ADD,
             onClick = onNewCategory,
             modifier = if (moveTargets.isEmpty()) Modifier.focusRequester(first) else Modifier,

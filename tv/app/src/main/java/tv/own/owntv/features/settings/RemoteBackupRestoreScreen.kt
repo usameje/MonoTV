@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.companion.CompanionLink
 import tv.own.owntv.core.companion.CompanionServerState
+import tv.own.owntv.ui.components.OwnTVIcon
 import java.io.File
 
 /**
@@ -48,6 +49,7 @@ fun RemoteBackupRestoreScreen(
     val restart = { onStart(CompanionLink.DEFAULT_PORT) }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onBack,
+        icon = OwnTVIcon.BACKUP,
         title = stringResource(R.string.settings_restore_remote_title),
         body = stringResource(R.string.settings_restore_remote_description),
         width = 820.mpx,
@@ -88,6 +90,7 @@ fun RemoteBackupExportScreen(
 
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onBack,
+        icon = OwnTVIcon.BACKUP,
         title = stringResource(R.string.settings_download_remote_title),
         body = stringResource(R.string.settings_download_remote_description),
         width = 820.mpx,

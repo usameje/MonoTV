@@ -45,7 +45,7 @@ fun NavigationSettingsPopup(
         stringResource(R.string.settings_title),
         stringResource(R.string.settings_group_layout),
     ).uppercase(locale)
-    StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_navigation), eyebrow = eyebrow) {
+    StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.MENU, title = stringResource(R.string.settings_navigation), eyebrow = eyebrow) {
         val static = menuMode == NavMenuMode.STATIC
         StagePopupOption(
             title = stringResource(R.string.settings_nav_menu_items),

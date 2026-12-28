@@ -1,13 +1,16 @@
 package tv.own.owntv.core.update
 
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
+import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +23,6 @@ import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
-import org.json.JSONObject
 import tv.own.owntv.core.CoreBuildInfo
 import java.io.File
 import java.io.IOException
@@ -66,6 +68,9 @@ class UpdateManager(
         data object UpToDate : State
         data class Available(val info: UpdateInfo) : State
         data class Downloading(val percent: Int) : State
+
+        /** Downloaded and checked, waiting for [openInstaller]. Only the television stops here. */
+        data class Ready(val info: UpdateInfo) : State
         data class Failed(val failure: Failure, val retryInfo: UpdateInfo? = null) : State
     }
 
@@ -97,7 +102,7 @@ class UpdateManager(
 
     /** Queries GitHub Releases; selects the newest non-draft/non-prerelease with a matching APK. */
     fun check() {
-        if (_state.value is State.Checking || _state.value is State.Downloading) return
+        if (_state.value is State.Checking || _state.value is State.Downloading || _state.value is State.Ready) return
         _state.value = State.Checking
         scope.launch {
             runCatching {
@@ -115,8 +120,12 @@ class UpdateManager(
                         supportedAbis = android.os.Build.SUPPORTED_ABIS ?: emptyArray(),
                     )
                     settings.recordUpdateCheck(System.currentTimeMillis())
-                    if (isNewer(info.version, currentVersion)) _state.value = State.Available(info)
-                    else _state.value = State.UpToDate
+                    if (isNewer(info.version, currentVersion)) {
+                        _state.value = State.Available(info)
+                    } else {
+                        apkFile.delete() // the update this version came from
+                        _state.value = State.UpToDate
+                    }
                 }
             }.onFailure { error ->
                 Log.w(TAG, "update check failed: ${error.message}", error)
@@ -144,50 +153,39 @@ class UpdateManager(
         }
     }
 
-    /** Downloads the release APK with progress, then opens the system installer. */
-    fun downloadAndInstall() {
+    private val apkFile get() = File(File(context.filesDir, UPDATES_DIR), "owntv-update.apk")
+
+    /** The phone's way: downloads the release APK with progress, then installs it. */
+    fun downloadAndInstall() = download(copies = COPIES_SESSION) { info, apk ->
+        install(apk)
+        _state.value = State.Available(info) // dialog stays sane if the user cancels install
+    }
+
+    /**
+     * The television's way: downloads the release APK in the background and waits in [State.Ready]. One that
+     * was downloaded before and put off is used as it is.
+     */
+    fun downloadInBackground() = download(copies = COPIES_INSTALLER, reuse = true) { info, _ ->
+        _state.value = State.Ready(info)
+    }
+
+    /** [copies] is how many times the APK is on the device at once until it is installed. */
+    private fun download(copies: Int, reuse: Boolean = false, onDone: (UpdateInfo, File) -> Unit) {
         val info = (_state.value as? State.Available)?.info ?: return
         _state.value = State.Downloading(0)
         scope.launch {
             runCatching {
-                val dir = File(context.filesDir, "updates").apply { mkdirs() }
-                val out = File(dir, "owntv-update.apk")
-                out.delete() // never build on top of a previous half-download
-                val request = Request.Builder().url(info.apkUrl).header("User-Agent", "MonoTV").build()
-                try {
-                    client.newCall(request).execute().use { resp ->
-                        if (!resp.isSuccessful) throw DownloadHttpException(resp.code)
-                        val body = resp.body
-                        val total = body.contentLength()
-                        // The APK is written once here and copied again into the install session, so
-                        // the download needs room for two of it. Checking up front turns a silent short
-                        // write — which reaches the installer as "App not installed" — into a real message.
-                        if (total > 0 && dir.usableSpace < total * 2) throw NotEnoughSpaceException(total * 2)
-                        var copied = 0L
-                        body.byteStream().use { input ->
-                            out.outputStream().use { output ->
-                                val buf = ByteArray(64 * 1024)
-                                while (true) {
-                                    val n = input.read(buf)
-                                    if (n < 0) break
-                                    output.write(buf, 0, n)
-                                    copied += n
-                                    if (total > 0) _state.value = State.Downloading((copied * 100 / total).toInt())
-                                }
-                            }
-                        }
-                        if (copied == 0L) throw EmptyDownloadException()
-                        if (total > 0 && copied != total) {
-                            throw DamagedDownloadException("truncated: got $copied of $total bytes")
-                        }
+                val out = apkFile
+                if (!(reuse && holds(out, info.version))) {
+                    try {
+                        fetchApk(info, out, copies)
+                        verifyApk(out)
+                    } catch (e: Throwable) {
+                        out.delete() // a bad file must not linger and be retried as-is
+                        throw e
                     }
-                    verifyApk(out)
-                    install(out)
-                } catch (e: Throwable) {
-                    out.delete() // a bad file must not linger and be retried as-is
-                    throw e
                 }
-                _state.value = State.Available(info) // dialog stays sane if the user cancels install
+                onDone(info, out)
             }.onFailure { error ->
                 Log.w(TAG, "update download failed: ${error.message}", error)
                 val failure = if (error is InstallException) Failure.Install else failureFor(error, checking = false)
@@ -195,6 +193,67 @@ class UpdateManager(
             }
         }
     }
+
+    private fun fetchApk(info: UpdateInfo, out: File, copies: Int) {
+        val dir = requireNotNull(out.parentFile).apply { mkdirs() }
+        out.delete() // never build on top of a previous half-download
+        val request = Request.Builder().url(info.apkUrl).header("User-Agent", "MonoTV").build()
+        client.newCall(request).execute().use { resp ->
+            if (!resp.isSuccessful) throw DownloadHttpException(resp.code)
+            val body = resp.body
+            val total = body.contentLength()
+            // The APK is written once here and copied again for the install. Checking up front turns a
+            // silent short write — which reaches the installer as "App not installed" — into a real message.
+            if (total > 0 && dir.usableSpace < total * copies) throw NotEnoughSpaceException(total * copies)
+            var copied = 0L
+            body.byteStream().use { input ->
+                out.outputStream().use { output ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        output.write(buf, 0, n)
+                        copied += n
+                        if (total > 0) _state.value = State.Downloading((copied * 100 / total).toInt())
+                    }
+                }
+            }
+            if (copied == 0L) throw EmptyDownloadException()
+            if (total > 0 && copied != total) throw DamagedDownloadException("truncated: got $copied of $total bytes")
+        }
+    }
+
+    /** True when [apk] is this app in [version], complete enough for the system to read it. */
+    private fun holds(apk: File, version: String): Boolean {
+        val found = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0) ?: return false
+        return found.packageName == context.packageName && found.versionName == version
+    }
+
+    /**
+     * Opens Android's own installer screen on the downloaded update. It outlives this app, which Android
+     * closes while it swaps the package, and offers "Open" at the end. The file stays until the new version
+     * finds itself up to date, so a declined install can be taken up again.
+     */
+    fun openInstaller() {
+        val info = (_state.value as? State.Ready)?.info ?: return
+        runCatching {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", apkFile)
+            try {
+                // Reaches the system's installer only; ACTION_VIEW may also match file managers.
+                @Suppress("DEPRECATION")
+                context.startActivity(installerIntent(Intent.ACTION_INSTALL_PACKAGE, uri))
+            } catch (_: ActivityNotFoundException) {
+                context.startActivity(installerIntent(Intent.ACTION_VIEW, uri))
+            }
+        }.onFailure { error ->
+            Log.w(TAG, "installer did not open: ${error.message}", error)
+            _state.value = State.Failed(Failure.Install, retryInfo = info)
+        }
+    }
+
+    private fun installerIntent(action: String, apk: Uri): Intent = Intent(action)
+        .setDataAndType(apk, APK_MIME)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * Refuses anything the system cannot read back as this app's package. A truncated or corrupted
@@ -210,7 +269,7 @@ class UpdateManager(
     }
 
     /**
-     * Installs through [PackageInstaller] rather than an `ACTION_VIEW` intent on a FileProvider URI.
+     * The phone installs through [PackageInstaller] rather than an `ACTION_VIEW` intent on a FileProvider URI.
      * Two reasons: the session reads the APK from our own storage (no cross-app URI grant to go wrong
      * on older TV installers), and its status broadcast carries the real reason a package was refused
      * — insufficient storage, a signature conflict, a bad file — instead of the system's silent
@@ -277,21 +336,21 @@ class UpdateManager(
     }
 
     /** Retries the failed phase without losing a successfully resolved release asset. */
-    fun retry() {
+    fun retry(download: () -> Unit = ::downloadAndInstall) {
         val failed = _state.value as? State.Failed ?: return
         val info = failed.retryInfo
         if (info != null && failed.failure !is Failure.CheckHttp && failed.failure !is Failure.NoCompatibleApk &&
             failed.failure !is Failure.InvalidReleaseResponse && failed.failure !is Failure.CheckNetwork
         ) {
             _state.value = State.Available(info)
-            downloadAndInstall()
+            download()
         } else {
             check()
         }
     }
 
     fun reset() {
-        if (_state.value !is State.Downloading) _state.value = State.Idle
+        if (_state.value !is State.Downloading && _state.value !is State.Ready) _state.value = State.Idle
     }
 
     /** Numeric segment-wise compare: "1.10.0" > "1.9.3"; non-numeric junk compares as 0. */
@@ -310,6 +369,14 @@ class UpdateManager(
 
     companion object {
         private const val TAG = "UpdateManager"
+        private const val UPDATES_DIR = "updates"
+        private const val APK_MIME = "application/vnd.android.package-archive"
+
+        /** Ours and the install session's. */
+        private const val COPIES_SESSION = 2
+
+        /** Ours, the installer screen's and its session's. */
+        private const val COPIES_INSTALLER = 3
         private const val SESSION_ENTRY = "monotv-update"
 
         /**

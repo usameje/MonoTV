@@ -153,8 +153,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	jump_offset
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	jump_start
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupJumpDialog.kt	programme-start
-1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	:
-1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
+1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEEdMMMM
 1	technical	app/src/main/java/tv/own/owntv/features/live/ChannelQualityBadge.kt	FHD
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveLabels.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveLabels.kt	−
@@ -180,7 +179,7 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	LiveZapList
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	direct tune: zap rebuild failed
 1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	:
-1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	EEEMMMd
+1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	EEEEdMMMM
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	(single-connection)
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	isolated$panel
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
@@ -352,7 +351,7 @@
 1	url	app/src/main/java/tv/own/owntv/features/settings/LocalSyncSteps.kt	http://
 1	technical	app/src/main/java/tv/own/owntv/features/settings/LocalSyncSteps.kt	…
 1	empty	app/src/main/java/tv/own/owntv/features/settings/LocalSyncViewModel.kt	\0
-5	empty	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	\0
+6	empty	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	\0
 1	url	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	://
 1	technical	app/src/main/java/tv/own/owntv/features/settings/ManageSourcesScreen.kt	▶
 7	technical	app/src/main/java/tv/own/owntv/features/settings/MetadataSettingsScreen.kt	\0
@@ -951,13 +950,12 @@
 1	json	app/src/main/java/tv/own/owntv/features/subtitles/SubtitleSearchViewModel.kt	machine_translated
 1	json	app/src/main/java/tv/own/owntv/features/subtitles/SubtitleSearchViewModel.kt	movie_name
 1	json	app/src/main/java/tv/own/owntv/features/subtitles/SubtitleSearchViewModel.kt	release
-4	empty	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	\0
-2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	##
-2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	###
-2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	*
-2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	**
-2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	-
-2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	•
+1	empty	app/src/main/java/tv/own/owntv/features/update/ReleaseNotes.kt	\0
+1	protocol	app/src/main/java/tv/own/owntv/features/update/ReleaseNotes.kt	#
+1	protocol	app/src/main/java/tv/own/owntv/features/update/ReleaseNotes.kt	*
+1	protocol	app/src/main/java/tv/own/owntv/features/update/ReleaseNotes.kt	**
+1	protocol	app/src/main/java/tv/own/owntv/features/update/ReleaseNotes.kt	-
+1	technical	app/src/main/java/tv/own/owntv/features/update/ReleaseNotes.kt	•
 1	empty	app/src/main/java/tv/own/owntv/features/vod/mono/MetadataLanguage.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseHost.kt	x
 1	technical	app/src/main/java/tv/own/owntv/features/vod/mono/MonoBrowseHost.kt	x$it
@@ -1084,7 +1082,6 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M5.5 4H18.5Q20 4 20 5.5Q20 6.4 19.4 7L14 12.8V19Q14 20 13 20H11Q10 20 10 19V12.8L4.6 7Q4 6.4 4 5.5Q4 4 5.5 4Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M7 6.7Q7 4.5 8.89 5.63L17.27 10.66Q19.5 12 17.27 13.34L8.89 18.37Q7 19.5 7 17.3Z
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	M9 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9L3.6 12.7Q3 12 3.6 11.3ZM12.5 10l4 4M16.5 10l-4 4
-1	empty	app/src/main/java/tv/own/owntv/ui/components/SetTmdbNameDialog.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/ui/components/StorageBrowser.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/ui/components/TimeWheel.kt	▲
@@ -1122,6 +1119,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/mono/ContentRow.kt	__see_all__
 1	assertion	app/src/main/java/tv/own/owntv/ui/components/mono/HeroLayout.kt	Only inside a HeroPage
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoHintBar.kt	OK
+1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPanelRows.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	123
 1	technical	app/src/main/java/tv/own/owntv/ui/components/mono/MonoPinPanel.kt	456

@@ -11,6 +11,7 @@ import tv.own.owntv.core.metadata.MetadataMode
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
 import tv.own.owntv.core.customize.CategoryRestorePlan
+import tv.own.owntv.features.details.shared.TmdbName
 import tv.own.owntv.features.live.KeyedPages
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.customize.MoveTarget
@@ -23,8 +24,6 @@ import tv.own.owntv.features.home.ContinueCard
 
 /** A title being reordered by hand. */
 internal class MonoItemMove(val names: List<String>, val activeIndex: Int)
-
-internal class MonoTmdbName(val title: String, val year: Int?, val hasOverride: Boolean)
 
 /** What decides the words of one title's header: the metadata mode and language, and the show's season count. */
 internal class MonoHeaderTexts(
@@ -146,7 +145,7 @@ internal interface MonoVodModel<T : Any> {
 
     fun createCustomCategory(name: String)
     fun moveToCategory(item: T, originKey: String, targetId: String, keepInOrigin: Boolean)
-    suspend fun tmdbName(item: T): MonoTmdbName
+    suspend fun tmdbName(item: T): TmdbName
     fun setTmdbName(item: T, title: String, year: Int?)
     fun clearTmdbName(item: T)
     fun moveItem(from: Int, to: Int)

@@ -1,10 +1,8 @@
 package tv.own.owntv.features.vod.mono
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,7 +17,7 @@ import tv.own.owntv.features.shell.components.RailCategoryMenu
 import tv.own.owntv.ui.components.InAppToastState
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.MoveOrderOverlay
-import tv.own.owntv.ui.components.SetTmdbNameDialog
+import tv.own.owntv.features.details.shared.TmdbNameWindow
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.mono.MonoTrailerScreen
@@ -179,7 +177,7 @@ private fun <T : Any> MoveToCategoryOverlays(context: MonoBrowseContext<T>) {
     if (dialogs.creatingCategory) {
         TextInputDialog(
             title = stringResource(R.string.settings_customize_new_category_title),
-            hint = stringResource(R.string.settings_customize_new_category_description),
+            hint = stringResource(R.string.window_new_category_line),
             confirmLabel = stringResource(R.string.common_create),
             allowBlank = false,
             onConfirm = { model.createCustomCategory(it); dialogs.creatingCategory = false },
@@ -205,14 +203,9 @@ private fun <T : Any> TmdbNameOverlay(context: MonoBrowseContext<T>, toast: InAp
     val dialogs = context.dialogs
     val item = dialogs.tmdbNameItem ?: return
     val researching = stringResource(R.string.content_researching_tmdb)
-    var prefill by remember(model.id(item)) { mutableStateOf<MonoTmdbName?>(null) }
-    LaunchedEffect(model.id(item)) { prefill = model.tmdbName(item) }
-    val current = prefill ?: return
     val close = { dialogs.tmdbNameItem = null }
-    SetTmdbNameDialog(
-        initialTitle = current.title,
-        initialYear = current.year,
-        hasOverride = current.hasOverride,
+    TmdbNameWindow(
+        load = { model.tmdbName(item) },
         onSave = { title, year -> close(); model.setTmdbName(item, title, year); toast.show(researching) },
         onClear = { close(); model.clearTmdbName(item); toast.show(researching) },
         onDismiss = close,

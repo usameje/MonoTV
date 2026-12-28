@@ -103,7 +103,7 @@ private fun FirstRunLanguagePopup(
         kotlinx.coroutines.delay(80)
         runCatching { selectedFocus.requestFocus() }
     }
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_language), width = 760.mpx, scroll = false) {
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.LANGUAGE, title = stringResource(R.string.settings_language), width = 760.mpx, scroll = false) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),

@@ -21,6 +21,7 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.metadata.TitleNormalizer
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository.SortMode
+import tv.own.owntv.features.details.shared.TmdbName
 import tv.own.owntv.features.details.displayRating
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.ui.format.vodRuntime
@@ -156,7 +157,7 @@ private class MovieBrowseModel(
     override fun moveToCategory(item: MovieEntity, originKey: String, targetId: String, keepInOrigin: Boolean) =
         vm.moveToCategory(CustomizeKeys.movie(item), item.id, originKey, targetId, keepInOrigin)
     override suspend fun tmdbName(item: MovieEntity) =
-        vm.movieTmdbNamePrefill(item).let { MonoTmdbName(it.title, it.year, it.hasOverride) }
+        vm.movieTmdbNamePrefill(item).let { TmdbName(it.title, it.year, it.hasOverride) }
     override fun setTmdbName(item: MovieEntity, title: String, year: Int?) = vm.setMovieTmdbName(item, title, year)
     override fun clearTmdbName(item: MovieEntity) = vm.clearMovieTmdbName(item)
     override fun moveItem(from: Int, to: Int) = vm.move(from, to)

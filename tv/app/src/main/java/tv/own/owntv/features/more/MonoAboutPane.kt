@@ -110,7 +110,7 @@ private fun MonoAboutHeader(
     val locale = LocalConfiguration.current.locales[0]
     val tag = when (updateState) {
         UpdateManager.State.UpToDate -> stringResource(R.string.more_about_up_to_date)
-        is UpdateManager.State.Available -> stringResource(R.string.update_available)
+        is UpdateManager.State.Available, is UpdateManager.State.Downloading, is UpdateManager.State.Ready -> stringResource(R.string.update_available)
         else -> null
     }
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.xl), verticalAlignment = Alignment.CenterVertically) {

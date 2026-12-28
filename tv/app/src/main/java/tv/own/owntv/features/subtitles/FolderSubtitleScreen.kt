@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupButton
@@ -57,6 +58,7 @@ fun FolderSubtitleScreen(
 
     StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.player_subtitle_folder_title),
         body = folder,
         eyebrow = null,

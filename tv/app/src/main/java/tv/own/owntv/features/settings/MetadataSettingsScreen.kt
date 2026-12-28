@@ -426,6 +426,7 @@ private fun AdvancedMetadataPopup(
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.IMAGE,
         title = stringResource(R.string.settings_metadata_remote_advanced),
         body = stringResource(
             if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_own_key_description
@@ -485,6 +486,7 @@ internal fun CompanionKeyDialog(
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onStop() } }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.PHONE,
         title = stringResource(titleRes),
         width = 820.mpx,
         buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(closeFocus)) },

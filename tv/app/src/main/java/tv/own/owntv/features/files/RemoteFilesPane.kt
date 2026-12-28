@@ -423,7 +423,7 @@ internal fun RemoteFilesPane(
         }
     }
     menu?.let { file ->
-        StagePopup(onDismiss = { menu = null }, title = file.title, width = 720.mpx) {
+        StagePopup(onDismiss = { menu = null }, icon = OwnTVIcon.VIDEO, title = file.title, width = 720.mpx) {
             StagePopupOption(stringResource(R.string.content_play), { menu = null; play(file) }, leading = { StagePopupIcon(OwnTVIcon.PLAY) })
             if (downloadsAllowed) StagePopupOption(stringResource(R.string.content_download), {
                 menu = null
@@ -441,6 +441,7 @@ internal fun RemoteFilesPane(
     resume?.let { (file, position) ->
         StagePopup(
             onDismiss = { resume = null },
+            icon = OwnTVIcon.HISTORY,
             title = stringResource(R.string.common_resume_prompt),
             width = 720.mpx,
             buttons = {
@@ -452,6 +453,7 @@ internal fun RemoteFilesPane(
     info?.let { file ->
         StagePopup(
             onDismiss = { info = null },
+            icon = OwnTVIcon.VIDEO,
             title = file.title,
             width = 720.mpx,
             buttons = { StagePopupButton(stringResource(R.string.common_done), { info = null }) },

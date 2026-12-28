@@ -32,6 +32,7 @@ import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
+import tv.own.owntv.ui.components.OwnTVIcon
 
 /**
  * OpenSubtitles search overlay, opened from the player HUD's ADD SUBTITLES entry.
@@ -65,6 +66,7 @@ fun SubtitleSearchScreen(
         }
         tv.own.owntv.ui.stage.StagePopup(
             onDismiss = { if (editing) editing = false else onDismiss() },
+            icon = OwnTVIcon.SUBTITLE,
             title = stringResource(tv.own.owntv.R.string.player_subtitles_search_title),
             body = quotaText,
             eyebrow = null,

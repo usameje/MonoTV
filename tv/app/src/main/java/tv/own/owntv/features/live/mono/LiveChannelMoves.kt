@@ -97,7 +97,7 @@ private fun MoveToCategoryWindows(state: LivePageState, held: HeldChannel) {
     if (moves.newCategory) {
         TextInputDialog(
             title = stringResource(R.string.settings_customize_new_category_title),
-            hint = stringResource(R.string.settings_customize_new_category_description),
+            hint = stringResource(R.string.window_new_category_line),
             confirmLabel = stringResource(R.string.common_create),
             allowBlank = false,
             onConfirm = { liveVm.createCustomCategory(it); moves.newCategory = false },

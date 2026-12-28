@@ -51,6 +51,7 @@ fun BackgroundImageChooserDialog(
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.IMAGE,
         title = stringResource(R.string.setup_background_image),
         body = stringResource(R.string.setup_background_image_description),
         width = 760.mpx,
@@ -94,6 +95,7 @@ fun RemoteBackgroundDialog(
     val restart = { onStart(tv.own.owntv.core.companion.CompanionLink.DEFAULT_PORT) }
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.PHONE,
         title = stringResource(R.string.setup_send_from_phone),
         body = stringResource(R.string.setup_phone_background_description),
         width = 820.mpx,

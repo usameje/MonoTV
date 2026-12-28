@@ -89,6 +89,7 @@ internal fun ProfileWatchingRows(
         if (!panelEditor(close) { switches() }) {
             tv.own.owntv.ui.stage.StagePopup(
                 onDismiss = close,
+                icon = OwnTVIcon.HISTORY,
                 title = stringResource(R.string.profiles_save_history),
                 body = stringResource(R.string.profiles_save_history_description),
             ) { switches() }

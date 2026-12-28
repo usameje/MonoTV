@@ -65,6 +65,8 @@ fun StagePopup(
     onDismiss: () -> Unit,
     title: String?,
     modifier: Modifier = Modifier,
+    /** Says at a glance what the popup is about; beside the title, as in every side panel. */
+    icon: OwnTVIcon? = null,
     eyebrow: String? = LocalPopupEyebrow.current,
     eyebrowIcon: OwnTVIcon? = null,
     body: String? = null,
@@ -93,7 +95,7 @@ fun StagePopup(
                     .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     .padding(MonoSidePanelDefaults.EdgePadding),
             ) {
-                StagePopupHeading(title, eyebrow, eyebrowIcon, body)
+                StagePopupHeading(icon, title, eyebrow, eyebrowIcon, body)
                 // Text given no style of its own reads as the popup's body text.
                 androidx.tv.material3.ProvideTextStyle(stageText(21, 500)) { content() }
                 if (buttons != null) {
@@ -111,17 +113,20 @@ fun StagePopup(
 }
 
 @Composable
-private fun StagePopupHeading(title: String?, eyebrow: String?, icon: OwnTVIcon?, body: String?) {
+private fun StagePopupHeading(icon: OwnTVIcon?, title: String?, eyebrow: String?, eyebrowIcon: OwnTVIcon?, body: String?) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     if (eyebrow != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) OwnTVIcon(icon, colors.onSurfaceMuted, Modifier.size(16.dp))
+            if (eyebrowIcon != null) OwnTVIcon(eyebrowIcon, colors.onSurfaceMuted, Modifier.size(16.dp))
             MonoText(eyebrow, style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
     if (title != null) {
-        MonoText(title, style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) OwnTVIcon(icon, colors.onBackground, Modifier.size(22.dp))
+            MonoText(title, style = MonoThemeTokens.typography.title, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
     if (!body.isNullOrBlank()) {
         MonoText(

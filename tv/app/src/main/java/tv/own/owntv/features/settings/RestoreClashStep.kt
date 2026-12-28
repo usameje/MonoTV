@@ -20,6 +20,7 @@ import tv.own.owntv.core.backup.BackupManager.ProfileRestoreChoice
 import tv.own.owntv.core.categorylock.PinAttempt
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.features.profiles.ProtectedProfilePinDialog
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupOption
@@ -70,6 +71,7 @@ internal fun RestoreClashStep(
             LaunchedEffect(Unit) { restoreAfterDialogClose(first) }
             StagePopup(
                 onDismiss = onCancel,
+                icon = OwnTVIcon.PERSON,
                 title = stringResource(R.string.settings_backup_profile_clash_title, clash.name),
                 body = stringResource(R.string.settings_backup_profile_clash_body),
                 width = 820.mpx,

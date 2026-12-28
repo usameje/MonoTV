@@ -1925,6 +1925,7 @@ internal fun ClearHistoryDialog(
     // One popup, two steps: what to clear, then "can't be undone" (focus on No). Back steps back first.
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = { if (pending != null) pending = null else onDismiss() },
+        icon = OwnTVIcon.TRASH,
         title = if (p == null) stringResource(R.string.settings_clear_history) else stringResource(R.string.settings_clear_history_confirm, stringResource(p.labelRes)),
         body = if (p == null) stringResource(R.string.settings_choose_history) else stringResource(R.string.settings_cannot_undo),
         width = 760.mpx,
@@ -1981,7 +1982,7 @@ private fun PopupSizeDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () ->
         )
     }
     if (tv.own.owntv.features.settings.panelEditor(onDismiss) { stepper() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_popup_size), body = stringResource(R.string.settings_popup_size_range, PopupSizeScale.MIN, PopupSizeScale.MAX)) { stepper() }
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.EXPAND, title = stringResource(R.string.settings_popup_size), body = stringResource(R.string.settings_popup_size_range, PopupSizeScale.MIN, PopupSizeScale.MAX)) { stepper() }
 }
 
 /** A stepper for the global UI scale. Changes apply live (the whole UI re-scales as you adjust). */
@@ -2006,7 +2007,7 @@ private fun ZoomDialog(current: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit
     }
     // In the page's panel on a settings page, a Stage popup elsewhere.
     if (!tv.own.owntv.features.settings.panelEditor(onDismiss) { stepper() }) {
-        tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_ui_zoom), body = stringResource(R.string.settings_ui_zoom_range, UiZoom.MIN, UiZoom.MAX)) { stepper() }
+        tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.ZOOM, title = stringResource(R.string.settings_ui_zoom), body = stringResource(R.string.settings_ui_zoom_range, UiZoom.MIN, UiZoom.MAX)) { stepper() }
     }
     pendingLowZoom?.let { target ->
         MonoConfirmDialog(
@@ -2049,7 +2050,7 @@ private fun AmbientGlowDialog(
         }
     }
     if (tv.own.owntv.features.settings.panelEditor(onDismiss) { rows() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_ambient_glow), body = stringResource(R.string.settings_ambient_glow_dialog_description)) { rows() }
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.GLOW, title = stringResource(R.string.settings_ambient_glow), body = stringResource(R.string.settings_ambient_glow_dialog_description)) { rows() }
 }
 
 /** The Glass & background page. Background selection stays nested here, so Back returns here. */
@@ -2219,7 +2220,7 @@ private fun CatchupTimeDialog(
         }
     }
     if (tv.own.owntv.features.settings.panelEditor(onDismiss) { form() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_catchup), body = stringResource(R.string.settings_catchup_timezone_description)) { form() }
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.CATCHUP, title = stringResource(R.string.settings_catchup), body = stringResource(R.string.settings_catchup_timezone_description)) { form() }
 }
 
 /**
@@ -2248,6 +2249,7 @@ private fun EpgOffsetSettingDialog(
     if (tv.own.owntv.features.settings.panelEditor(onDismiss) { stepper() }) return
     tv.own.owntv.ui.stage.StagePopup(
         onDismiss = onDismiss,
+        icon = OwnTVIcon.EPG,
         title = stringResource(R.string.content_epg_time_offset),
         body = stringResource(R.string.settings_epg_offset_dialog_description),
     ) { stepper() }

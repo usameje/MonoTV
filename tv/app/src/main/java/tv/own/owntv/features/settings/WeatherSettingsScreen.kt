@@ -105,6 +105,7 @@ fun WeatherSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             title = stringResource(R.string.settings_weather_location),
             initial = location,
             label = stringResource(R.string.settings_city_latlon),
+            icon = OwnTVIcon.WEATHER,
             hint = stringResource(R.string.settings_weather_location_hint),
             onConfirm = { vm.setWeatherLocation(it); showLocation = false },
             onDismiss = { showLocation = false },
