@@ -31,5 +31,6 @@ class TechBadgeColorsTest {
         val colors = MonoPalettes.MidnightDark
         assertEquals(colors.onFocusMuted, techBadgeColors(colors, TechBadgeTone.Normal, true, colors.onFocusMuted).second)
         assertEquals(colors.error, techBadgeColors(colors, TechBadgeTone.Warning, true, Color.Unspecified).second)
+        assertEquals(colors.error, techBadgeColors(colors, TechBadgeTone.Warning, false, Color.Unspecified, light = true).second)
     }
 }

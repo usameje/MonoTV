@@ -389,7 +389,7 @@ private fun StreamSpecBadgesRow(specs: List<String>, modifier: Modifier = Modifi
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         specs.forEach { spec ->
-            MonoTechBadge(text = spec, onPicture = true)
+            MonoTechBadge(text = spec, light = true)
         }
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import tv.own.owntv.core.home.mono.VideoResolutionEntity
@@ -42,7 +43,7 @@ internal fun ChannelQualityBadge(qualityKey: String?, modifier: Modifier = Modif
     val shown = remember { Animatable(if (quality != null) 1f else 0f) }
     val fade = ownTvTween<Float>(FADE_MS)
     LaunchedEffect(quality != null) { if (quality != null) shown.animateTo(1f, fade) else shown.snapTo(0f) }
-    if (quality != null) MonoTechBadge(quality, modifier.graphicsLayer { alpha = shown.value }, compact = compact)
+    if (quality != null) MonoTechBadge(quality, modifier.graphicsLayer { alpha = shown.value }, compact = compact, ink = Color.White, onPicture = true)
 }
 
 /** [ChannelQualityBadge] with the widest badge's room kept free from the start, so its text beside it never moves. */
