@@ -56,6 +56,8 @@ class LibraryPillsTest {
         val tools = LibraryTools().apply {
             put(this, LibraryTool(context.getString(R.string.settings_clear_history), OwnTVIcon.TRASH, note = null) {})
         }
+        val focus = MonoFocus()
+        val chosenPill = FocusRequester()
         rule.setContent {
             CompositionLocalProvider(
                 LocalContext provides context, LocalConfiguration provides context.resources.configuration,
@@ -70,7 +72,7 @@ class LibraryPillsTest {
                             weather = { TabBarWeather(OwnTVIcon.SUN, "10°", "10° North") },
                         )
                         LibraryPills(
-                            LibraryPage.entries, LibraryPage.HISTORY, tools, MonoFocus(), FocusRequester(), {}, {}, {},
+                            LibraryPage.entries, LibraryPage.HISTORY, tools, focus, chosenPill, {}, {}, {},
                             Modifier.padding(top = rememberLibraryPillsTop()).testTag("pills"),
                         )
                     }
