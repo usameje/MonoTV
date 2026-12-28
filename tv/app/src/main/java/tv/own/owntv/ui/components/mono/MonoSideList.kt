@@ -65,6 +65,8 @@ internal data class SideListRow(
     val count: Int? = null,
     /** The one on show in a list that stays open: a soft fill under it while the focus is elsewhere. */
     val chosen: Boolean = false,
+    /** The value in use in a list of choices: a check at its end. */
+    val checked: Boolean = false,
 )
 
 /** The remote's page keys inside a list, as set in Settings. */

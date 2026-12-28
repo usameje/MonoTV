@@ -39,12 +39,12 @@ import androidx.compose.ui.text.style.TextOverflow
  * Distinct from VideoPlayerSettingsScreen's LANGUAGES list, which uses 3-letter codes for audio/subtitle
  * track matching — TMDB only accepts 2-letter tags.
  */
-private val TMDB_LANGUAGE_CODES = listOf(
+internal val TMDB_LANGUAGE_CODES = listOf(
     "", MetadataConfig.LANGUAGE_AUTO, "ar", "bg", "zh", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "he", "hi", "hu", "id", "it", "ja", "ko", "lv", "lt", "ms", "no", "fa", "pl", "pt-BR", "pt-PT", "ro", "ru", "sr", "sk", "sl", "es", "es-MX", "sv", "th", "tr", "uk", "vi",
 )
 
 @Composable
-private fun tmdbLangName(code: String): String = stringResource(
+internal fun tmdbLangName(code: String): String = stringResource(
     when (code) {
         "" -> R.string.settings_language_default
         MetadataConfig.LANGUAGE_AUTO -> R.string.settings_language_device

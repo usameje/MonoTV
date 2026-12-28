@@ -108,6 +108,7 @@ internal fun MonoSideListRow(row: SideListRow, focused: Boolean, modifier: Modif
         if (row.favourite) MonoFavouriteMark(onFocusFill = focused)
         if (row.locked) OwnTVIcon(OwnTVIcon.LOCK, tint = ink, modifier = Modifier.size(14.dp))
         if (row.playing) PlayingMark(ink)
+        if (row.checked) OwnTVIcon(OwnTVIcon.CHECK, tint = ink, modifier = Modifier.size(18.dp))
         row.count?.takeIf { it > 0 }?.let { MonoCountBadge(it, focused, lit = row.chosen) }
     }
 }
