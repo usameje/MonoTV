@@ -3038,6 +3038,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	+
 1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\\s*\\d{0,2}\\s*[\\[(]\\s*event only\\s*[])]$
 1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\\s\\+\\s?\\d{1,2}\\s?h?$
+1	regex	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	^\\p{L}[\\p{L}\\p{N} ]{1,14}:\\s*(?=\\S)
 1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	and
 1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	eight
 1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	five

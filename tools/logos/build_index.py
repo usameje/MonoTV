@@ -18,8 +18,15 @@ MAX_PICON_BYTES = 200_000
 NUMBER_WORDS = {w: str(i + 1) for i, w in enumerate("one two three four five six seven eight nine ten".split())}
 RANKS = {"PNG": 0, "WebP": 0, "JPEG": 0, "SVG": 1, "GIF": 1}
 LANGUAGES = set("english french german spanish italian portuguese arabic turkish russian greek hungarian polish persian".split())
+# This site refuses every app that asks for a picture (403).
+CLOSED_HOST = "//static.wikia.nocookie.net/"
 # Brands known to be one and the same everywhere, by the channel whose logo they have.
 BRANDS = {"beIN4K.qa": "bein"}
+# Turkey's beIN Sports show the same mark and number as Qatar's; the links listed for them do not open.
+SAME_MARK = {
+    **{f"n|tr|beinsports{n}{end}": f"beINSports{n}.qa" for n in range(1, 6) for end in ("", "turk")},
+    **{f"n|tr|beinsportsmax{n}": f"beINSportsMax{n}.qa" for n in (1, 2)},
+}
 QUALITY_END = re.compile(r"(?:\s+(?:HD|FHD|UHD|4K|SD))+$", re.I)
 ARABIC = {"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627", "\u0629": "\u0647", "\u0649": "\u064a"}
 
@@ -75,7 +82,7 @@ def key_hash(key):
 
 
 def usable(logo):
-    return logo["in_use"] and not logo["feed"] and logo["format"] in RANKS and logo["url"].startswith("http")
+    return CLOSED_HOST not in logo["url"] and logo["in_use"] and not logo["feed"] and logo["format"] in RANKS and logo["url"].startswith("http")
 
 
 def pick_logos(logos):
@@ -124,6 +131,8 @@ def brand_entries(channels, logos):
     best = pick_logos(logos)
     for channel, name in BRANDS.items():
         entries["b|" + name] = f"{best[channel]}\t{name}"
+    for key, channel in SAME_MARK.items():
+        entries[key] = f"{best[channel]}\t{key.rsplit('|', 1)[1]}"
     return entries
 
 

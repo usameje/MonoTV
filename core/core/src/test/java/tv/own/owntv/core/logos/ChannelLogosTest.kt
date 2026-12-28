@@ -90,6 +90,16 @@ class ChannelLogosTest {
     }
 
     @Test
+    fun `a provider's label in front is no part of the name, but the country still counts`() {
+        use(categories = mapOf(7L to listOf("UK")))
+        assertEquals("http://i/itv1", channel("GOLD: ITV 1", category = 7).displayLogoUrl)
+        assertEquals("http://i/itv1", channel("UK| VIP: ITV 1 +1 HD").displayLogoUrl)
+        assertEquals(PROVIDER, channel("GOLD: ITV 1").displayLogoUrl)
+        assertEquals(PROVIDER, channel("FR| GOLD: ITV 1").displayLogoUrl)
+        assertEquals(PROVIDER, channel("UK| GOLD: ITV 1 Extra").displayLogoUrl)
+    }
+
+    @Test
     fun `an event link has its brand's logo, a real channel's number stays`() {
         use()
         assertEquals("http://i/news", channel("4K| NEWSY (EVENT ONLY)").displayLogoUrl)
