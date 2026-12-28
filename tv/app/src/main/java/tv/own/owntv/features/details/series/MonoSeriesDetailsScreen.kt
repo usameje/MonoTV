@@ -262,11 +262,13 @@ private fun heroUi(ui: SeriesDetailsUi, episodes: SeriesEpisodesUi): DetailsHero
 private fun seriesMoreContent(ui: SeriesDetailsUi) = DetailsMoreContent(
     title = ui.title,
     logoUrl = ui.logoUrl,
-    badges = ui.facts.badges,
     overview = ui.facts.overview,
     genres = ui.genres,
     sections = ui.facts.sections,
     factsLine = {
-        DetailsHeroFacts(genres = emptyList(), rating = ui.rating, ratingSource = ui.ratingSource, length = ui.seasonsLabel, year = ui.year)
+        DetailsHeroFacts(
+            genres = emptyList(), rating = ui.rating, ratingSource = ui.ratingSource,
+            length = ui.seasonsLabel, year = ui.year, badges = ui.facts.badges,
+        )
     },
 )

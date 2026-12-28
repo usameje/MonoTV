@@ -123,10 +123,7 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
-    /**
-     * Quality, HDR, audio and subtitle badges (`MonoTechBadge`): at the end of the facts line in card focus,
-     * on their own line under the facts in a hero with buttons.
-     */
+    /** Quality, HDR, audio and subtitle badges (`MonoTechBadge`), at the end of the facts line. */
     val badges: List<TechBadge> = emptyList(),
     /** Which of [details] is the genres, the one shortened when the facts line is too long. */
     val genresIndex: Int? = null,
