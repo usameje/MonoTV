@@ -66,7 +66,7 @@ internal val DETAILS_ICON_BUTTON = 44.dp
  * The facts under the hero's text, from the hub hero's parts: [HeroFacts] fed by [titleFacts]. In the
  * Details hero ([ratingFirst]) the rating badge leads the one facts line, `rating · year · length · genres`,
  * and only the genres are shortened when the line is too long; elsewhere (the "More" overlay) the rating
- * keeps its own line, as on the hub, and the [badges] end the facts line. The hero has them in its end column.
+ * stands with the [badges] on a line above the facts, as on the hub. The hero has them in its end column.
  */
 @Composable
 internal fun DetailsHeroFacts(

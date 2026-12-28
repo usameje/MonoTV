@@ -115,7 +115,7 @@ data class HeroContent(
     val ratingSource: RatingSource = RatingSource.PROVIDER,
     /** The facts line: a title's `titleFacts`, or a channel's times. Only what is known. */
     val details: List<String> = emptyList(),
-    /** The age rating code as stored; shown as an age ("+12") in a small box at the end of the facts line. */
+    /** The age rating code as stored; shown as an age ("+12") in a small box, over a focused card at the end of the badges. */
     val ageRating: String? = null,
     /** 0 to 1, for what is partly watched or on air. */
     val progress: Float? = null,
@@ -123,7 +123,7 @@ data class HeroContent(
     val logo: Any? = null,
     /** Portrait poster fallback when [backdrop] is unavailable (drawn TopCenter under the scrim). */
     val posterFallback: Any? = null,
-    /** Quality, HDR, audio and subtitle badges (`MonoTechBadge`), at the end of the facts line. */
+    /** Quality, HDR, audio and subtitle badges (`MonoTechBadge`), beside the rating. */
     val badges: List<TechBadge> = emptyList(),
     /** Which of [details] is the genres, the one shortened when the facts line is too long. */
     val genresIndex: Int? = null,

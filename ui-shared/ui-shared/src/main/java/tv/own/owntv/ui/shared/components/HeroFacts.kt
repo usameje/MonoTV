@@ -13,14 +13,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -32,8 +31,8 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * Where a hero's rating badge sits: on its own line above the facts (the hubs), first in the facts line (Details),
- * or first with the age badge right beside it (Library, Search).
+ * Where a hero's rating badge sits: on a line of its own with the other badges, above the facts (the hubs, "More"),
+ * first in the facts line (Details), or first there with the age badge right beside it (Library, Search).
  */
 enum class HeroRatingPlacement { OwnLine, FirstInFacts, BesideAge }
 
@@ -44,18 +43,30 @@ sealed interface HeroFactsItem {
     data class Fact(val text: String, val index: Int, val flexible: Boolean) : HeroFactsItem
     /** The age badge, as its tier ([ageTierOf]). */
     data class Age(val tier: Int) : HeroFactsItem
-    /** A tech badge at the end of the line; a [droppable] one (HDR, audio, CC) leaves a line that is too long. */
+    /** A tech badge; a [droppable] one (HDR, audio, CC) leaves a line that is too long. */
     data class Badge(val badge: TechBadge, val droppable: Boolean) : HeroFactsItem
 }
 
 /**
- * The facts line's items in order. With [HeroRatingPlacement.FirstInFacts] the rating leads the line
- * (`rating · year · runtime · genres`) and only the fact at [shrinkIndex] (the genres) may be shortened, so
- * runtime and year always show in full; with no such fact nothing shrinks. With [HeroRatingPlacement.OwnLine]
- * the rating is not part of the line; the fact at [shrinkIndex] shrinks, or without one the last fact when
- * nothing follows it. [HeroRatingPlacement.BesideAge] is as FirstInFacts, with the age badge after the rating
- * instead of at the end. An [ageRating] code without an age ([ageTierOf]) leaves no item, so no dot either.
- * [badges] (the card-focus headers) follow the age badge, in their own order.
+ * The badges' own line above the facts ([HeroRatingPlacement.OwnLine]): the rating, the tech [badges] in their own
+ * order, then the age, whichever there are. HDR, audio and CC leave a line that is too long ([fitFacts]).
+ */
+fun heroBadgesLine(hasRating: Boolean, ageRating: String?, badges: List<TechBadge>): List<HeroFactsItem> {
+    val (ages, tech) = badges.partition { it.ageTier != null }
+    return buildList {
+        if (hasRating) add(HeroFactsItem.Rating)
+        (tech + ages).forEach { add(HeroFactsItem.Badge(it, droppable = !it.staysInFacts())) }
+        ageTierOf(ageRating)?.let { add(HeroFactsItem.Age(it)) }
+    }
+}
+
+/**
+ * The facts line's items in order. With [HeroRatingPlacement.OwnLine] it is text only ([heroBadgesLine] has the
+ * badges); the fact at [shrinkIndex] (the genres) is shortened when the line is too long, or without one the last.
+ * With [HeroRatingPlacement.FirstInFacts] the rating leads the line (`rating · year · runtime · genres`) and the
+ * age ends it; with [HeroRatingPlacement.BesideAge] the age follows the rating. There only the fact at
+ * [shrinkIndex] shrinks, so runtime and year always show in full; with no such fact nothing shrinks. An
+ * [ageRating] code without an age ([ageTierOf]) leaves no item, so no dot either.
  */
 fun heroFactsLine(
     hasRating: Boolean,
@@ -63,19 +74,17 @@ fun heroFactsLine(
     ageRating: String?,
     placement: HeroRatingPlacement,
     shrinkIndex: Int? = null,
-    badges: List<TechBadge> = emptyList(),
 ): List<HeroFactsItem> {
     val shown = facts.filter { it.isNotBlank() }
-    val age = ageTierOf(ageRating)
-    val lastShrinks = placement == HeroRatingPlacement.OwnLine && age == null && badges.isEmpty()
-    val flexible = shrinkIndex?.takeIf { it in shown.indices } ?: if (lastShrinks) shown.lastIndex else -1
+    val inLine = placement != HeroRatingPlacement.OwnLine
+    val age = if (inLine) ageTierOf(ageRating)?.let { HeroFactsItem.Age(it) } else null
+    val flexible = shrinkIndex?.takeIf { it in shown.indices } ?: if (inLine) -1 else shown.lastIndex
+    val besideAge = placement == HeroRatingPlacement.BesideAge
     return buildList {
-        val besideAge = placement == HeroRatingPlacement.BesideAge
-        if (hasRating && placement != HeroRatingPlacement.OwnLine) add(HeroFactsItem.Rating)
-        if (besideAge) age?.let { add(HeroFactsItem.Age(it)) }
+        if (hasRating && inLine) add(HeroFactsItem.Rating)
+        if (besideAge && age != null) add(age)
         shown.forEachIndexed { i, text -> add(HeroFactsItem.Fact(text, i, flexible = i == flexible)) }
-        if (!besideAge) age?.let { add(HeroFactsItem.Age(it)) }
-        badges.forEach { add(HeroFactsItem.Badge(it, droppable = !it.staysInFacts())) }
+        if (!besideAge && age != null) add(age)
     }
 }
 
@@ -86,27 +95,22 @@ internal enum class FactsJoint { Dot, Gap, BadgeGap }
  * Badges side by side are one group, a small gap apart. A dot leads everything else, except that with
  * [HeroRatingPlacement.BesideAge] the first fact follows the leading badges after a plain gap.
  */
-internal fun factsJoint(before: HeroFactsItem, item: HeroFactsItem, placement: HeroRatingPlacement): FactsJoint {
-    val besideAge = placement == HeroRatingPlacement.BesideAge
-    val afterBadge = before is HeroFactsItem.Badge || before is HeroFactsItem.Age || (besideAge && before is HeroFactsItem.Rating)
-    return when {
-        afterBadge && (item is HeroFactsItem.Badge || item is HeroFactsItem.Age) -> FactsJoint.BadgeGap
-        afterBadge && besideAge -> FactsJoint.Gap
-        else -> FactsJoint.Dot
-    }
+internal fun factsJoint(before: HeroFactsItem, item: HeroFactsItem, placement: HeroRatingPlacement): FactsJoint = when {
+    before is HeroFactsItem.Fact -> FactsJoint.Dot
+    item !is HeroFactsItem.Fact -> FactsJoint.BadgeGap
+    placement == HeroRatingPlacement.BesideAge -> FactsJoint.Gap
+    else -> FactsJoint.Dot
 }
 
 /**
  * What sits under every hero's title, in one order (like Prime Video), with the title's gap in front
- * (12dp, then 8dp and so on, from the spacing tokens). By default ([HeroRatingPlacement.OwnLine], the hubs)
- * the rating badge on its own line (left out, with no gap, when there is no rating), then one facts line:
- * [facts] (year, runtime or seasons, genres; only what is known) separated by dots, and the [ageRating] as a
- * small filled box. With [HeroRatingPlacement.FirstInFacts] (the Details hero) the rating badge is the first
- * item of that one line, and only the fact at [shrinkIndex] is shortened when the line is too long
- * ([heroFactsLine]); [HeroRatingPlacement.BesideAge] (Library, Search) puts the age badge right after it.
- * With [badges] (the card-focus headers) the tech badges end the facts line, after the age badge: a line that is too long shortens the genres first, then drops CC, audio and HDR from the end; runtime,
- * year, age, CAM and quality always show ([fitFacts]). The facts line keeps its height whatever it shows, so
- * heroes do not jump while loading or when a badge arrives late.
+ * (12dp, then 8dp and so on, from the spacing tokens). By default ([HeroRatingPlacement.OwnLine]) the badges stand
+ * side by side on their own line ([heroBadgesLine]: rating, [badges], [ageRating]; left out, with no gap, when there
+ * is none), then one line of text [facts] (year, runtime or seasons, genres; only what is known) separated by dots.
+ * With [HeroRatingPlacement.FirstInFacts] (the Details hero) the rating badge is the first item of that one line, and
+ * with [HeroRatingPlacement.BesideAge] (Library, Search) the age badge comes right after it; these take no [badges].
+ * Only the fact at [shrinkIndex] is shortened when the line is too long ([heroFactsLine]). Both lines keep their
+ * height whatever they show, so heroes do not jump while loading or when a badge arrives late.
  */
 @Composable
 fun HeroFacts(
@@ -119,40 +123,50 @@ fun HeroFacts(
     ratingPlacement: HeroRatingPlacement = HeroRatingPlacement.OwnLine,
     shrinkIndex: Int? = null,
     badges: List<TechBadge> = emptyList(),
-    /** Keeps the rating line's room without a rating, so that one arriving late moves nothing. */
+    /** Keeps the badges line's room without a badge, so that one arriving late moves nothing. */
     holdRatingRoom: Boolean = false,
 ) {
-    val colors = MonoThemeTokens.colors
-    val style = MonoThemeTokens.typography.meta.centeredInLine()
-    val ink = contentColor ?: colors.onSurfaceMuted
     val hasRating = validRatingOrNull(rating) != null
-    val items = heroFactsLine(hasRating, facts, ageRating, ratingPlacement, shrinkIndex, badges)
+    val ink = contentColor ?: MonoThemeTokens.colors.onSurfaceMuted
     val spacing = MonoThemeTokens.spacing
+    val above = if (ratingPlacement == HeroRatingPlacement.OwnLine) heroBadgesLine(hasRating, ageRating, badges) else emptyList()
+    val line = heroFactsLine(hasRating, facts, ageRating, ratingPlacement, shrinkIndex)
     Column(modifier) {
         Spacer(Modifier.height(spacing.heroTitleToRating))
-        if (hasRating && ratingPlacement == HeroRatingPlacement.OwnLine) {
-            MonoRatingBadge(rating, ratingSource)
-            Spacer(Modifier.height(spacing.heroRatingToFacts))
-        } else if (holdRatingRoom && !hasRating) {
-            // Any score: only its height counts.
-            MonoRatingBadge(5.0, ratingSource, Modifier.alpha(0f).clearAndSetSemantics { })
+        if (above.isNotEmpty() || holdRatingRoom) {
+            FactsItems(above, ratingPlacement, rating, ratingSource, ink, ratingChipHeight(), Modifier.testTag("badges_line"))
             Spacer(Modifier.height(spacing.heroRatingToFacts))
         }
-        HeroFactsRow(ratingLineHeight(), Modifier.testTag("facts_line")) {
-            items.forEachIndexed { position, item ->
-                val joint = items.getOrNull(position - 1)?.let { factsJoint(it, item, ratingPlacement) }
-                val slot = FactsSlot(
-                    item = position,
-                    flexible = item is HeroFactsItem.Fact && item.flexible,
-                    droppable = item is HeroFactsItem.Badge && item.droppable,
-                    gap = if (joint == null) 0.dp else if (joint == FactsJoint.BadgeGap) spacing.xs else spacing.sm,
-                )
-                if (joint == FactsJoint.Dot) {
-                    val dot = FactsSlot(position, droppable = slot.droppable, gap = spacing.sm)
-                    MonoText("·", Modifier.factsSlot(dot), style = style, color = ink, maxLines = 1)
-                }
-                FactsItem(item, rating, ratingSource, style, ink, Modifier.factsSlot(slot))
+        FactsItems(line, ratingPlacement, rating, ratingSource, ink, ratingLineHeight(), Modifier.testTag("facts_line"))
+    }
+}
+
+/** One line of [items] with what stands between them ([factsJoint]), at least [minHeight] tall. */
+@Composable
+private fun FactsItems(
+    items: List<HeroFactsItem>,
+    placement: HeroRatingPlacement,
+    rating: Double?,
+    source: RatingSource,
+    ink: Color,
+    minHeight: Dp,
+    modifier: Modifier,
+) {
+    val style = MonoThemeTokens.typography.meta.centeredInLine()
+    val spacing = MonoThemeTokens.spacing
+    HeroFactsRow(minHeight, modifier) {
+        items.forEachIndexed { position, item ->
+            val joint = items.getOrNull(position - 1)?.let { factsJoint(it, item, placement) }
+            val slot = FactsSlot(
+                item = position,
+                flexible = item is HeroFactsItem.Fact && item.flexible,
+                droppable = item is HeroFactsItem.Badge && item.droppable,
+                gap = if (joint == null) 0.dp else if (joint == FactsJoint.BadgeGap) spacing.xs else spacing.sm,
+            )
+            if (joint == FactsJoint.Dot) {
+                MonoText("·", Modifier.factsSlot(FactsSlot(position, gap = spacing.sm)), style = style, color = ink, maxLines = 1)
             }
+            FactsItem(item, rating, source, style, ink, Modifier.factsSlot(slot))
         }
     }
 }

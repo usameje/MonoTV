@@ -97,7 +97,7 @@ internal fun detailsFocusContent(
         details = line.line,
         ageRating = facts.ageRating,
         logo = logo,
-        // The age rating sits in the facts line; the rest (quality, CAM, HDR, audio, CC) ends it.
+        // The age rating has its own place after these: quality, CAM, HDR, audio, CC.
         badges = facts.heroBadges(),
         genresIndex = line.genresIndex,
         holdRoom = true,

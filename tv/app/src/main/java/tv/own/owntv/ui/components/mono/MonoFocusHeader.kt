@@ -17,10 +17,10 @@ import tv.own.owntv.ui.shared.details.positiveRatingOrNull
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
- * The focused title's heading: logo or title in its fixed slot, then [HeroFacts] (rating badge; year,
- * runtime, genres), which the [HeroContent.badges] end, so that a badge never takes a line of its own. In
- * [cardFocus] (the hub's and the grid's hero over a focused card, the Details rows' header) the age box
- * stands before them; a hero with buttons draws it elsewhere.
+ * The focused title's heading: logo or title in its fixed slot, then [HeroFacts]: the rating and the
+ * [HeroContent.badges] side by side on one line, under it the text (year, runtime, genres). In [cardFocus]
+ * (the hub's and the grid's hero over a focused card, the Details rows' header) the age box ends the
+ * badges; a hero with buttons draws it elsewhere.
  */
 @Composable
 internal fun HeroTitleAndFacts(content: HeroContent, titleSlot: Dp, logoMaxWidth: Dp, cardFocus: Boolean) {

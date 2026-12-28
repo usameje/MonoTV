@@ -31,7 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
 
-/** The card-focus header's facts line: badges at its end, genres shortened first, then CC, audio and HDR dropped. */
+/** The hubs' two lines: the badges side by side, CC, audio and HDR dropped when they do not fit, and under them the text, genres shortened. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w960dp-h540dp-xhdpi")
@@ -43,6 +43,8 @@ class HeroFactsBadgesTest {
     private val arabic = listOf("2025", "2 س 05 د", "خيال علمي وفانتازيا، حركة ومغامرة")
 
     private var facts by mutableStateOf(english)
+    private var rating by mutableStateOf<Double?>(8.2)
+    private var age by mutableStateOf<String?>("16")
     private var badges by mutableStateOf(emptyList<TechBadge>())
     private var width by mutableStateOf(TEXT_WIDTH)
     private var rtl by mutableStateOf(false)
@@ -62,14 +64,33 @@ class HeroFactsBadgesTest {
     }
 
     @Test
-    fun badgesComeAfterTheAge_andOnlyHdrAudioAndCcMayGo() {
-        val line = heroFactsLine(true, english, "16", HeroRatingPlacement.OwnLine, 2, listOf(TechBadge("CAM", TechBadgeTone.Warning)) + all)
-        assertEquals(HeroFactsItem.Age(16), line[3])
+    fun badgesStandBesideTheRating_andOnlyHdrAudioAndCcMayGo() {
+        val cam = TechBadge("CAM", TechBadgeTone.Warning)
+        val line = heroBadgesLine(true, "16", listOf(cam) + all)
+        assertEquals(HeroFactsItem.Rating, line.first())
+        assertEquals(HeroFactsItem.Age(16), line.last())
         assertEquals(
             listOf("CAM" to false, "4K" to false, "Dolby Vision" to true, "5.1" to true, "CC" to true),
             line.filterIsInstance<HeroFactsItem.Badge>().map { it.badge.text to it.droppable },
         )
-        assertEquals(listOf(false, false, true), line.filterIsInstance<HeroFactsItem.Fact>().map { it.flexible })
+        line.zipWithNext { a, b -> assertEquals(FactsJoint.BadgeGap, factsJoint(a, b, HeroRatingPlacement.OwnLine)) }
+        // Without a rating the quality leads; a code without an age is no badge; an age among the badges ends them.
+        assertEquals(listOf(HeroFactsItem.Badge(all[0], droppable = false)), heroBadgesLine(false, "NR", all.take(1)))
+        val age = TechBadge("+16", ageTier = 16)
+        assertEquals(listOf(all[0], age), heroBadgesLine(false, null, listOf(age, all[0])).map { (it as HeroFactsItem.Badge).badge })
+    }
+
+    @Test
+    fun withoutAnyBadge_thereIsNoEmptyLine() {
+        setUp()
+        rating = null
+        age = null
+        show(english, emptyList(), TEXT_WIDTH, 1f)
+        assertEquals(null, bounds("badges_line"))
+        val without = bounds("header")!!.h
+        show(english, all.take(1), TEXT_WIDTH, 1f)
+        assertEquals(bounds("badges_line")!!.left, bounds("facts_badge_4K")!!.left)
+        assertTrue(bounds("header")!!.h > without)
     }
 
     @Test
@@ -78,13 +99,15 @@ class HeroFactsBadgesTest {
         for (language in listOf(english, arabic)) for (scale in FONTS) for (w in listOf(TEXT_WIDTH, 900.dp)) {
             show(language, all, w, scale)
             val case = "rtl=$rtl font=$scale width=$w"
-            val line = bounds("facts_line")!!
-            assertTrue("$case fits", line.w <= w.value + 0.5f)
-            val kept = listOf("fact_0", "fact_1", "age_box", "facts_badge_4K").map { it to bounds(it) }
-            kept.forEach { (tag, b) -> assertTrue("$case shows $tag", b != null && b.inside(line)) }
-            // In reading order: from the left in English, from the right in Arabic.
-            val order = kept.map { it.second!! }.let { if (rtl) it.reversed() else it }
-            order.zipWithNext { a, b -> assertTrue("$case order", a.right <= b.left) }
+            for ((name, tags) in listOf("badges_line" to listOf("facts_rating", "facts_badge_4K", "age_box"), "facts_line" to listOf("fact_0", "fact_1", "fact_2"))) {
+                val line = bounds(name)!!
+                assertTrue("$case fits", line.w <= w.value + 0.5f)
+                val kept = tags.map { it to bounds(it) }
+                kept.forEach { (tag, b) -> assertTrue("$case shows $tag", b != null && b.inside(line)) }
+                // In reading order: from the left in English, from the right in Arabic.
+                val order = kept.map { it.second!! }.let { if (rtl) it.reversed() else it }
+                order.zipWithNext { a, b -> assertTrue("$case order", a.right <= b.left) }
+            }
             val dropped = all.map { bounds("facts_badge_${it.text}") == null }
             assertEquals("$case dropped from the end", dropped.sorted(), dropped)
             if (w == 900.dp && scale == 1f) assertFalse("$case nothing dropped", dropped.any { it })
@@ -121,7 +144,7 @@ class HeroFactsBadgesTest {
         ) {
             MonoTheme(MonoFormFactor.TV) {
                 Box(Modifier.width(width)) {
-                    HeroFacts(8.2, RatingSource.IMDB, facts, Modifier.testTag("header"), "16", shrinkIndex = 2, badges = badges)
+                    HeroFacts(rating, RatingSource.IMDB, facts, Modifier.testTag("header"), age, shrinkIndex = 2, badges = badges)
                 }
             }
         }
