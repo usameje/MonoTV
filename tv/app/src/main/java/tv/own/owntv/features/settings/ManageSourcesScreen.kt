@@ -67,8 +67,6 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnAdd: Boolean = false, onAddGuide: (() -> Unit)? = null) {
     val vm: SettingsViewModel = koinViewModel()
     val sources by vm.sources.collectAsStateWithLifecycle()
-    val destination = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
-    val webdav by destination.servers.collectAsStateWithLifecycle()
     val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
     val importState by vm.importState.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
@@ -291,7 +289,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                     )
                 },
             ) {
-                if (sources.isEmpty() && webdav.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
+                if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
                 sources.forEachIndexed { index, source ->
                     if (index == 0) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_online).uppercase(locale))
                     val isDefault = source.id == defaultId
@@ -321,20 +319,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         onCleanNames = { contextId = source.id; contextIndex = index; nameCleanup = source },
                         onCancelSync = { contextId = source.id; contextIndex = index; vm.cancelResync(source) },
                         onDelete = { contextId = source.id; contextIndex = index; confirmDelete = source },
-                    )
-                }
-                // WebDAV servers: the same list as Downloads › Download servers, edited in the same form.
-                if (webdav.isNotEmpty()) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_home).uppercase(locale))
-                webdav.forEach { server ->
-                    StageSettingRow(
-                        icon = OwnTVIcon.NETWORK,
-                        title = server.title,
-                        desc = listOfNotNull(stringResource(if (server.smb) R.string.setup_smb else R.string.setup_webdav),
-                            server.root.substringAfter("://").takeIf { it != server.title },
-                            stringResource(if (server.readOnly) R.string.server_read_only else R.string.settings_sources_webdav_use))
-                            .joinToString(stringResource(R.string.settings_sources_details_separator)),
-                        value = SettingValue.Action(stringResource(R.string.common_edit)),
-                        onClick = { destination.edit(server) },
                     )
                 }
             }
