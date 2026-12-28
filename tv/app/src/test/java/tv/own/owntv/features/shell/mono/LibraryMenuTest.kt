@@ -190,6 +190,7 @@ class LibraryMenuTest {
             assertTrue("name $at is under the last one", at == 0 || it.top >= names[at - 1].bottom)
         }
         assertTrue("room under the bar", names.first().top - part("bar").bottom >= 16 * 2)
+        assertEquals("in the middle of the screen", 667f, (names.first().top + names.last().bottom) / 2, 3f)
         val card = part("film 0")
         val width = 1185 * 2f
         assertEquals("cards beside the menu", libraryPageStart.value * 2, if (rtl) width - card.right else card.left, 2f)

@@ -80,7 +80,7 @@ internal fun LibraryInfo(content: HeroContent, overviewLines: Int, modifier: Mod
             shrinkIndex = content.genresIndex,
         )
         if (overviewLines > 0 && overview.isNotBlank()) {
-            Spacer(Modifier.height(spacing.sm))
+            Spacer(Modifier.height(spacing.lg))
             HeroBodyText(overview, maxLines = overviewLines)
         }
     }

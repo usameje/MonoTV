@@ -20,8 +20,8 @@ private const val BAR_LINES_GAP = 9f
 
 /** Where the parts of a Library page go under the top bar, in dp from the top of the screen. */
 internal data class LibraryLayout(
-    /** The menu and the first thing beside it. */
-    val menuTop: Float,
+    /** The first thing beside the menu. */
+    val pageTop: Float,
     /** The first line under the page's pill, or that line itself on a page without one: the info block of a page of cards, or a list. */
     val contentTop: Float,
     /** The rows' first title on a page of cards. */
@@ -29,7 +29,7 @@ internal data class LibraryLayout(
     /** The info block's description lines; the first thing to go where the screen is short of room. */
     val overviewLines: Int,
 ) {
-    val top: Dp get() = menuTop.dp
+    val top: Dp get() = pageTop.dp
 
     /** Where the page starts beside the menu, from the screen's start edge. */
     val start: Dp get() = libraryPageStart
@@ -40,7 +40,7 @@ internal val libraryPageStart: Dp = MonoSpacing().run { tvSafeHorizontal + SIDE_
 /** The bar's gap to the page and, on a page with one, its pill and the gap under that. */
 private fun libraryContentTop(lines: HeroLines, tool: Boolean): Float {
     val spacing = MonoSpacing()
-    return libraryTop(lines) + if (tool) lines.button + spacing.sm.value * 2 + spacing.md.value else 0f
+    return libraryTop(lines) + if (tool) lines.button + spacing.sm.value * 3 else 0f
 }
 
 internal fun libraryTop(lines: HeroLines): Float = topBarEnd(lines) + MonoSpacing().lg.value
@@ -52,7 +52,7 @@ private fun topBarEnd(lines: HeroLines): Float =
 /** The height of [LibraryInfo]: a title, one line of facts (the rating chip is 4 taller than its text) and the description. */
 internal fun libraryInfoHeight(lines: HeroLines, overviewLines: Int): Float {
     val spacing = MonoSpacing()
-    val overview = if (overviewLines > 0) spacing.sm.value + overviewLines * lines.body else 0f
+    val overview = if (overviewLines > 0) spacing.lg.value + overviewLines * lines.body else 0f
     return lines.title + spacing.heroTitleToRating.value + lines.meta + 4f + overview
 }
 
