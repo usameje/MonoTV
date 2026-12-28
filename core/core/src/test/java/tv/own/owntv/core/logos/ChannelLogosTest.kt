@@ -90,6 +90,15 @@ class ChannelLogosTest {
     }
 
     @Test
+    fun `an event link has its brand's logo, a real channel's number stays`() {
+        use()
+        assertEquals("http://i/news", channel("4K| NEWSY (EVENT ONLY)").displayLogoUrl)
+        assertEquals("http://i/news", channel("NEWSY 2 (EVENT ONLY) 4K").displayLogoUrl)
+        assertEquals(PROVIDER, channel("NEWSY 2 4K").displayLogoUrl)
+        assertEquals(PROVIDER, channel("Nobody (EVENT ONLY)").displayLogoUrl)
+    }
+
+    @Test
     fun `a brand with one logo everywhere has it in any country, but a channel of that very name leads`() {
         use()
         assertEquals("http://i/news", channel("FR| NEWSY").displayLogoUrl)

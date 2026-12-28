@@ -25,11 +25,11 @@ class LogoIndex private constructor(
     /**
      * iptv-org's logo for exactly this name in one of [countries], else for exactly this guide id with this name (its
      * country need not be known), else for a brand with one logo everywhere; null when unsure. "ITV 1 +1" is ITV 1 an
-     * hour later: with no logo of its own it has ITV 1's.
+     * hour later: with no logo of its own it has ITV 1's. An event link ("beIN 2 (EVENT ONLY)") has its brand's.
      */
     fun iptvOrg(name: LiveName, countries: Set<String>, epgId: String?): String? =
         iptvOrg(LogoKeys.fold(name.name), countries, epgId)
-            ?: LogoKeys.withoutTimeshift(name.name)?.let { iptvOrg(LogoKeys.fold(it), countries, epgId) }
+            ?: (LogoKeys.withoutTimeshift(name.name) ?: LogoKeys.withoutEvent(name.name))?.let { iptvOrg(LogoKeys.fold(it), countries, epgId) }
 
     private fun iptvOrg(fold: String, countries: Set<String>, epgId: String?): String? {
         if (fold.isEmpty()) return null

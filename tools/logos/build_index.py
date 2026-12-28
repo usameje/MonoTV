@@ -18,6 +18,8 @@ MAX_PICON_BYTES = 200_000
 NUMBER_WORDS = {w: str(i + 1) for i, w in enumerate("one two three four five six seven eight nine ten".split())}
 RANKS = {"PNG": 0, "WebP": 0, "JPEG": 0, "SVG": 1, "GIF": 1}
 LANGUAGES = set("english french german spanish italian portuguese arabic turkish russian greek hungarian polish persian".split())
+# Brands known to be one and the same everywhere, by the channel whose logo they have.
+BRANDS = {"beIN4K.qa": "bein"}
 QUALITY_END = re.compile(r"(?:\s+(?:HD|FHD|UHD|4K|SD))+$", re.I)
 ARABIC = {"\u0623": "\u0627", "\u0625": "\u0627", "\u0622": "\u0627", "\u0671": "\u0627", "\u0629": "\u0647", "\u0649": "\u064a"}
 
@@ -119,6 +121,9 @@ def brand_entries(channels, logos):
         shared = set.intersection(*urls)
         if name and len(urls) >= 3 and len(shared) == 1:
             entries["b|" + name] = f"{shared.pop()}\t{name}"
+    best = pick_logos(logos)
+    for channel, name in BRANDS.items():
+        entries["b|" + name] = f"{best[channel]}\t{name}"
     return entries
 
 
