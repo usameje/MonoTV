@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -42,6 +45,8 @@ import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
 import tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
+import tv.own.owntv.ui.components.mono.MonoSidePanelHost
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 import java.util.Locale
 
@@ -409,30 +414,48 @@ private fun PlaylistEngineSheet(env: SettingsEnv, live: Boolean) {
     fun stored(name: String?): EnginePreference? = EnginePreference.entries.firstOrNull { it.name == name }
     val follow = stringResource(R.string.settings_live_preroll_follow)
     val icon = if (live) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES
-    if (source == null) {
-        SettingsChoices(
-            icon = icon,
-            title = stringResource(if (live) R.string.settings_live_engine_per_playlist else R.string.settings_vod_engine_per_playlist),
-            line = stringResource(R.string.settings_live_preroll_playlist_picker),
-            choices = sources.map { item ->
+    val first = remember { FocusRequester() }
+    var last by remember { mutableStateOf<Long?>(null) }
+    // One panel for both steps: a second window would not take the focus to its chosen row.
+    MonoSidePanelHost(
+        title = source?.name ?: stringResource(if (live) R.string.settings_live_engine_per_playlist else R.string.settings_vod_engine_per_playlist),
+        onBack = { if (source == null) env.state.close() else open = null },
+        icon = icon,
+        line = stringResource(
+            when {
+                source == null -> R.string.settings_live_preroll_playlist_picker
+                live -> R.string.settings_live_tv_player
+                else -> R.string.settings_movies_series_player
+            },
+        ),
+        initialFocus = first,
+        focusKey = open,
+    ) {
+        if (source == null) {
+            val playlists = sources.map { item ->
                 val engine = stored(if (live) item.liveEnginePreference else item.vodEnginePreference)
                 SettingsChoice(item.id, item.name, engine?.let { engineLabel(it) } ?: follow)
-            },
-            chosen = null,
-            onChoose = { open = it },
-            onClose = env.state::close,
-            closes = false,
-        )
-    } else {
-        SettingsChoices(
-            icon = icon,
-            title = source.name,
-            line = stringResource(if (live) R.string.settings_live_tv_player else R.string.settings_movies_series_player),
-            choices = listOf(SettingsChoice<EnginePreference?>(null, follow)) + engineChoices(),
-            chosen = stored(if (live) source.liveEnginePreference else source.vodEnginePreference),
-            onChoose = { if (live) env.vm.setSourceLiveEngine(source.id, it?.name) else env.vm.setSourceVodEngine(source.id, it?.name) },
-            onClose = { open = null },
-        )
+            }
+            // No check here: the row that was open only gets the focus back.
+            playlists.forEachIndexed { index, playlist ->
+                val lands = playlist.value == last || (last == null && index == 0)
+                MonoSidePanelItem(
+                    text = playlist.label,
+                    subtitle = playlist.line,
+                    onClick = { last = playlist.value; open = playlist.value },
+                    modifier = if (lands) Modifier.focusRequester(first) else Modifier,
+                )
+            }
+        } else {
+            SettingsChoiceRows(
+                choices = listOf(SettingsChoice<EnginePreference?>(null, follow)) + engineChoices(),
+                chosen = stored(if (live) source.liveEnginePreference else source.vodEnginePreference),
+                first = first,
+            ) {
+                if (live) env.vm.setSourceLiveEngine(source.id, it?.name) else env.vm.setSourceVodEngine(source.id, it?.name)
+                open = null
+            }
+        }
     }
 }
 

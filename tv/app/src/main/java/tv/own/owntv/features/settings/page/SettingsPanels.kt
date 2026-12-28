@@ -52,22 +52,34 @@ internal fun <T> SettingsChoices(
     leading: (@Composable (value: T, tint: Color, focused: Boolean) -> Unit)? = null,
 ) {
     val first = remember { FocusRequester() }
-    val at = choices.indexOfFirst { it.value == chosen }.coerceAtLeast(0)
     MonoSidePanelHost(title = title, onBack = onClose, icon = icon, line = line, initialFocus = first) {
-        choices.forEachIndexed { index, choice ->
-            MonoSidePanelItem(
-                text = choice.label,
-                subtitle = choice.line,
-                checked = choice.value == chosen,
-                onClick = {
-                    onChoose(choice.value)
-                    if (closes) onClose()
-                },
-                wrapText = true,
-                modifier = if (index == at) Modifier.focusRequester(first) else Modifier,
-                leadingContent = leading?.let { draw -> { tint, focused -> draw(choice.value, tint, focused) } },
-            )
+        SettingsChoiceRows(choices, chosen, first, leading) {
+            onChoose(it)
+            if (closes) onClose()
         }
+    }
+}
+
+/** The rows of [SettingsChoices], for a panel that shows something else first. */
+@Composable
+internal fun <T> SettingsChoiceRows(
+    choices: List<SettingsChoice<T>>,
+    chosen: T?,
+    first: FocusRequester,
+    leading: (@Composable (value: T, tint: Color, focused: Boolean) -> Unit)? = null,
+    onChoose: (T) -> Unit,
+) {
+    val at = choices.indexOfFirst { it.value == chosen }.coerceAtLeast(0)
+    choices.forEachIndexed { index, choice ->
+        MonoSidePanelItem(
+            text = choice.label,
+            subtitle = choice.line,
+            checked = choice.value == chosen,
+            onClick = { onChoose(choice.value) },
+            wrapText = true,
+            modifier = if (index == at) Modifier.focusRequester(first) else Modifier,
+            leadingContent = leading?.let { draw -> { tint, focused -> draw(choice.value, tint, focused) } },
+        )
     }
 }
 

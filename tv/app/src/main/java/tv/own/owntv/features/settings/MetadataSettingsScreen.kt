@@ -92,24 +92,6 @@ internal fun tmdbLangName(code: String): String = stringResource(
     },
 )
 
-/**
- * Settings → Metadata (TMDB): the source mode and an optional own TMDB key, plus a manual
- * "look up title" test that proves the configured key reaches TMDB end-to-end.
- *
- * Precedence: own key > the built-in key (zero setup).
- */
-private fun metadataModeLabelRes(mode: tv.own.owntv.core.metadata.MetadataMode): Int = when (mode) {
-    tv.own.owntv.core.metadata.MetadataMode.PROVIDER -> R.string.settings_metadata_provider_only
-    tv.own.owntv.core.metadata.MetadataMode.PROVIDER_PLUS_TMDB -> R.string.settings_metadata_provider_plus_tmdb
-    tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY -> R.string.settings_metadata_tmdb_only
-}
-
-private fun metadataModeDescRes(mode: tv.own.owntv.core.metadata.MetadataMode): Int = when (mode) {
-    tv.own.owntv.core.metadata.MetadataMode.PROVIDER -> R.string.settings_metadata_provider_description
-    tv.own.owntv.core.metadata.MetadataMode.PROVIDER_PLUS_TMDB -> R.string.settings_metadata_provider_tmdb_description
-    tv.own.owntv.core.metadata.MetadataMode.TMDB_ONLY -> R.string.settings_metadata_tmdb_only_description
-}
-
 private fun metadataTierLabelRes(tier: tv.own.owntv.core.metadata.MetadataConfig.Tier): Int = when (tier) {
     tv.own.owntv.core.metadata.MetadataConfig.Tier.DISABLED -> R.string.common_off
     tv.own.owntv.core.metadata.MetadataConfig.Tier.BUILT_IN -> R.string.settings_tier_built_in
@@ -119,16 +101,10 @@ private fun metadataTierLabelRes(tier: tv.own.owntv.core.metadata.MetadataConfig
 @Composable
 fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
-    val mode by vm.metadataMode.collectAsStateWithLifecycle()
     val storedKey by vm.tmdbApiKey.collectAsStateWithLifecycle()
     val rejectedKey by vm.rejectedOwnKey.collectAsStateWithLifecycle()
     val tier by vm.metadataTier.collectAsStateWithLifecycle()
     val testState by vm.metadataTest.collectAsStateWithLifecycle()
-    val language by vm.metadataLanguage.collectAsStateWithLifecycle()
-
-    var showLangPicker by remember { mutableStateOf(false) }
-    var langPickerWasOpen by remember { mutableStateOf(false) }
-    val langRowFocus = remember { FocusRequester() }
 
     // Seed the editable fields once; local edit → Save persists (same pattern as NetworkSettingsScreen).
     var seeded by remember { mutableStateOf(false) }
@@ -140,7 +116,6 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var advancedWasOpen by remember { mutableStateOf(false) }
     val advancedRowFocus = remember { FocusRequester() }
     var confirmClearAdvanced by remember { mutableStateOf(false) }
-    var showModePicker by remember { mutableStateOf(false) }
     var showRemoteHandover by remember { mutableStateOf(false) }
     LaunchedEffect(storedKey) {
         if (!seeded) {
@@ -163,103 +138,72 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
 
-    // LIBRARY DETAILS and CONNECTION as rows; the active source on top of the panel.
+    // The active source stands on top of the panel.
     val back = stringResource(R.string.common_back)
-    val content = stringResource(R.string.settings_group_content_metadata)
-    val modeLabels = tv.own.owntv.core.metadata.MetadataMode.entries.map { stringResource(metadataModeLabelRes(it)) }
-    val rows = if (mode.enrich) 4 else 1
+    val content = stringResource(R.string.settings_page_fix)
     StageFullPage(
         parents = listOf(content),
-        title = stringResource(R.string.settings_metadata),
-        count = pluralStringResource(R.plurals.settings_setting_count, rows, rows),
+        title = stringResource(R.string.settings_page_tmdb_key),
+        count = "",
         onBack = onBack,
         modifier = modifier,
         rowsFocus = firstFocus,
-        panelTop = if (mode.enrich) {
-            {
-                SettingPanelHeading(stringResource(R.string.settings_metadata_active_source))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(metadataTierLabelRes(tier)), style = stageText(22, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val detail = when (tier) {
-                        MetadataConfig.Tier.DISABLED -> null
-                        MetadataConfig.Tier.BUILT_IN -> null
-                        MetadataConfig.Tier.OWN_KEY -> maskSecret(storedKey)
-                    }
-                    if (detail != null) Text(detail, style = stageText(17, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        panelTop = {
+            SettingPanelHeading(stringResource(R.string.settings_metadata_active_source))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(metadataTierLabelRes(tier)), style = stageText(22, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val detail = when (tier) {
+                    MetadataConfig.Tier.DISABLED -> null
+                    MetadataConfig.Tier.BUILT_IN -> null
+                    MetadataConfig.Tier.OWN_KEY -> maskSecret(storedKey)
                 }
-                if (tier == MetadataConfig.Tier.DISABLED) {
-                    Text(stringResource(R.string.settings_metadata_key_hint), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-                } else if (tier == MetadataConfig.Tier.BUILT_IN) {
-                    Text(stringResource(R.string.settings_metadata_built_in_description), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-                } else if (rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim()) {
-                    Text(stringResource(R.string.settings_metadata_key_rejected), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-                }
-                Box(Modifier.padding(top = 18.mpx, bottom = 18.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Ink.copy(alpha = 0.1f)))
+                if (detail != null) Text(detail, style = stageText(17, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-        } else null,
+            if (tier == MetadataConfig.Tier.DISABLED) {
+                Text(stringResource(R.string.settings_metadata_key_hint), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
+            } else if (tier == MetadataConfig.Tier.BUILT_IN) {
+                Text(stringResource(R.string.settings_metadata_built_in_description), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
+            } else if (rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim()) {
+                Text(stringResource(R.string.settings_metadata_key_rejected), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
+            }
+            Box(Modifier.padding(top = 18.mpx, bottom = 18.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Ink.copy(alpha = 0.1f)))
+        },
     ) {
-        StageSettingsHeading(stringResource(R.string.settings_metadata_library_details), null, first = true)
-        val sourceTitle = stringResource(R.string.settings_metadata_source)
-        val sourceValue = SettingValue.Choice(stringResource(metadataModeLabelRes(mode)))
-        StageSettingRow(
-            icon = OwnTVIcon.MOVIES,
-            title = sourceTitle,
-            desc = stringResource(R.string.settings_line_metadata_source),
-            value = sourceValue,
-            onClick = { showModePicker = true },
-            help = settingHelp(null, sourceTitle, stringResource(R.string.settings_metadata_source_description), sourceValue, choices = modeLabels, pinnable = false)
-                .let { h -> h.copy(hints = listOf(h.hints.first(), back to content)) },
+        StageSettingsHeading(stringResource(R.string.settings_metadata_connection), null, first = true)
+        val advTitle = stringResource(R.string.settings_metadata_remote_advanced)
+        val advValue = SettingValue.Opens(
+            when (tier) {
+                MetadataConfig.Tier.DISABLED -> stringResource(R.string.common_off)
+                else -> stringResource(metadataTierLabelRes(tier))
+            },
         )
-        // The language and the TMDB tier only make sense when TMDB is on (mode != Provider).
-        if (mode.enrich) {
-            val langTitle = stringResource(R.string.settings_metadata_language)
-            val langValue = SettingValue.Choice(tmdbLangName(language))
-            StageSettingRow(
-                icon = OwnTVIcon.LANGUAGE,
-                title = langTitle,
-                desc = stringResource(R.string.settings_line_metadata_language),
-                value = langValue,
-                onClick = { showLangPicker = true },
-                modifier = Modifier.focusRequester(langRowFocus),
-                help = SettingHelp(langTitle, stringResource(R.string.settings_metadata_language_description), hints = listOf(stringResource(R.string.common_ok) to stringResource(R.string.settings_key_change), back to content)),
-            )
-
-            StageSettingsHeading(stringResource(R.string.settings_metadata_connection), null)
-            val advTitle = stringResource(R.string.settings_metadata_remote_advanced)
-            val advValue = SettingValue.Opens(
-                when (tier) {
-                    MetadataConfig.Tier.DISABLED -> stringResource(R.string.common_off)
-                    else -> stringResource(metadataTierLabelRes(tier))
-                },
-            )
-            StageSettingRow(
-                icon = OwnTVIcon.GEAR,
-                title = advTitle,
-                desc = stringResource(R.string.settings_line_metadata_advanced),
-                value = advValue,
-                onClick = { showAdvanced = true },
-                modifier = Modifier.focusRequester(advancedRowFocus),
-                help = SettingHelp(
-                    advTitle,
-                    stringResource(if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_own_key_description else R.string.settings_metadata_key_hint),
-                    hints = listOf(stringResource(R.string.common_ok) to stringResource(R.string.settings_key_open), back to content),
-                ),
-            )
-            val testLabel = stringResource(R.string.settings_metadata_test_connection)
-            StageFieldRow(
-                icon = OwnTVIcon.SEARCH,
-                label = testLabel,
-                value = testTitle,
-                onValueChange = { testTitle = it },
-                placeholder = stringResource(R.string.settings_metadata_test_title),
-                help = SettingHelp(
-                    testLabel,
-                    stringResource(R.string.settings_lookup_movie),
-                    extra = { Box(Modifier.padding(top = 12.mpx)) { MetadataTestLabel(testState) } },
-                ),
-                onDone = { vm.testMetadataLookup(testTitle) },
-            )
-        }
+        StageSettingRow(
+            icon = OwnTVIcon.GEAR,
+            title = advTitle,
+            desc = stringResource(R.string.settings_line_metadata_advanced),
+            value = advValue,
+            onClick = { showAdvanced = true },
+            modifier = Modifier.focusRequester(advancedRowFocus),
+            help = SettingHelp(
+                advTitle,
+                stringResource(if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_own_key_description else R.string.settings_metadata_key_hint),
+                hints = listOf(stringResource(R.string.common_ok) to stringResource(R.string.settings_key_open), back to content),
+            ),
+        )
+        val testLabel = stringResource(R.string.settings_metadata_test_connection)
+        StageFieldRow(
+            icon = OwnTVIcon.SEARCH,
+            label = testLabel,
+            value = testTitle,
+            onValueChange = { testTitle = it },
+            placeholder = stringResource(R.string.settings_metadata_test_title),
+            help = SettingHelp(
+                testLabel,
+                stringResource(R.string.settings_lookup_movie),
+                extra = { Box(Modifier.padding(top = 12.mpx)) { MetadataTestLabel(testState) } },
+            ),
+            onDone = { vm.testMetadataLookup(testTitle) },
+        )
 
         // TMDB attribution — logo + line, required by TMDB's API terms.
         Column(Modifier.padding(start = 22.mpx, top = 28.mpx)) {
@@ -332,55 +276,6 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         )
     }
 
-    if (showModePicker) {
-        PickerDialog(
-            title = stringResource(R.string.settings_metadata_source),
-            options = tv.own.owntv.core.metadata.MetadataMode.entries.map {
-                it.name to stringResource(metadataModeLabelRes(it))
-            },
-            selected = mode.name,
-            descriptions = tv.own.owntv.core.metadata.MetadataMode.entries.associate {
-                it.name to stringResource(metadataModeDescRes(it))
-            },
-            onSelect = { picked ->
-                tv.own.owntv.core.metadata.MetadataMode.entries.firstOrNull { it.name == picked }?.let {
-                    if (it != mode) {
-                        vm.setMetadataMode(it)
-                        vm.resetMetadataTest()
-                    }
-                }
-                showModePicker = false
-            },
-            onDismiss = { showModePicker = false },
-        )
-    }
-
-    if (showLangPicker) {
-        // searchable: the list is long enough that D-pad scrolling to e.g. Ukrainian is tedious.
-        PickerDialog(
-            title = stringResource(R.string.settings_metadata_language),
-            options = TMDB_LANGUAGE_CODES.map { it to tmdbLangName(it) },
-            selected = language,
-            searchable = true,
-            onSelect = {
-                if (it != language) vm.setMetadataLanguage(it)
-                showLangPicker = false
-            },
-            onDismiss = { showLangPicker = false },
-        )
-    }
-    // Return focus to the language row after the dialog closes, rather than letting it fall to the
-    // screen's first mode row (same pattern as WeatherSettingsScreen's location dialog). Gated on
-    // langPickerWasOpen so this doesn't fire on first composition and steal focus from firstFocus.
-    LaunchedEffect(showLangPicker) {
-        if (showLangPicker) {
-            langPickerWasOpen = true
-        } else if (langPickerWasOpen) {
-            langPickerWasOpen = false
-            kotlinx.coroutines.delay(80)
-            runCatching { langRowFocus.requestFocus() }
-        }
-    }
 }
 
 @Composable

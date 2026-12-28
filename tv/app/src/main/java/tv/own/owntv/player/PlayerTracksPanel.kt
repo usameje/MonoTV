@@ -95,14 +95,12 @@ internal fun PlayerTracksPanel(
                 label = stringResource(R.string.player_tool_audio),
                 value = audio?.let { trackName(it) } ?: stringResource(R.string.player_no_tracks),
                 icon = OwnTVIcon.AUDIO,
-                list = audioTracks.takeIf { it.isNotEmpty() }?.let { tracks ->
-                    { close ->
-                        AudioList(
-                            tracks = tracks,
-                            onPick = { player.selectAudio(it.id); audioTracks = player.audioTracks(); close() },
-                            onBack = close,
-                        )
-                    }
+                list = { close ->
+                    AudioList(
+                        tracks = audioTracks,
+                        onPick = { player.selectAudio(it.id); audioTracks = player.audioTracks(); close() },
+                        onBack = close,
+                    )
                 },
             ),
         )
@@ -166,10 +164,15 @@ private fun SubtitleList(
     }
 }
 
+/** The sound tracks, then what the app does to the sound of everything it plays. The toggles leave the list open. */
 @Composable
 private fun AudioList(tracks: List<TrackOption>, onPick: (TrackOption) -> Unit, onBack: () -> Unit) {
     val first = remember { FocusRequester() }
-    val focusId = remember { (tracks.firstOrNull { it.selected } ?: tracks.first()).id }
+    val focusId = remember { (tracks.firstOrNull { it.selected } ?: tracks.firstOrNull())?.id }
+    val settings = koinInject<SettingsRepository>()
+    val scope = rememberCoroutineScope()
+    val night by settings.nightMode.collectAsStateWithLifecycle(false)
+    val level by settings.volumeLevelling.collectAsStateWithLifecycle(false)
     UpwardTrackPopover(stringResource(R.string.player_audio_languages), first, onDismiss = onBack) {
         tracks.forEach { track ->
             PopoverOptionRow(
@@ -179,6 +182,19 @@ private fun AudioList(tracks: List<TrackOption>, onPick: (TrackOption) -> Unit, 
                 modifier = if (track.id == focusId) Modifier.focusRequester(first) else Modifier,
             )
         }
+        PopoverOptionRow(
+            text = stringResource(R.string.settings_night_mode),
+            checked = false,
+            on = night,
+            onClick = { scope.launch { settings.setNightMode(!night) } },
+            modifier = if (focusId == null) Modifier.focusRequester(first) else Modifier,
+        )
+        PopoverOptionRow(
+            text = stringResource(R.string.settings_volume_leveling),
+            checked = false,
+            on = level,
+            onClick = { scope.launch { settings.setVolumeLevelling(!level) } },
+        )
     }
 }
 

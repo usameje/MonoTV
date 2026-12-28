@@ -3227,4 +3227,12 @@
     <string name="settings_page_clear_choices_help">Forgets the engine, zoom, volume and audio delay you changed in the player for single channels, films and episodes.</string>
     <string name="settings_page_error_log_help">The last playback errors with their reason. You can export them for a report.</string>
     <string name="settings_page_tmdb_key">Own TMDB key</string>
+    <!-- Translators: Button on a playlist's page. Opens the two repairs settings_page_stutters and settings_page_catchup_wrong. -->
+    <string name="settings_page_source_fix">Playback problems</string>
+    <!-- Translators: Toggle for one playlist. Stutters: live channels keep stopping for a moment. -->
+    <string name="settings_page_stutters">This playlist stutters</string>
+    <!-- Translators: Description of settings_page_stutters. -->
+    <string name="settings_page_stutters_help">Keeps more of each channel ready. Live TV then runs a few seconds later.</string>
+    <!-- Translators: Setting for one playlist: corrects the clock used for catch-up. Its values are Automatic, Device or an offset such as UTC+03:00. -->
+    <string name="settings_page_catchup_wrong">Catch-up plays the wrong time</string>
 </resources>

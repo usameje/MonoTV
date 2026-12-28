@@ -54,6 +54,7 @@ class FixedSettingsTest {
         .put(Keys.LIVE_LATENCY_MODE.name, LiveLatency.entries.first { it != LiveLatency.DEFAULT }.name)
         .put(Keys.NAV_MENU_MODE.name, SettingsRepository.NavMenuMode.DYNAMIC.name)
         .put(Keys.AUTO_PLAY_NEXT.name, false)
+        .put(Keys.NAV_MENU_HIDDEN.name, org.json.JSONArray(listOf("SPORTS")))
 
     @Test fun `a restored value of a removed row is not read on TV, is read on the phone, and is backed up again`() = runTest {
         val tv = repository(FixedSettings.TV)
@@ -69,6 +70,7 @@ class FixedSettingsTest {
         assertEquals(SettingsRepository.NavMenuMode.STATIC, tv.navMenuMode.first())
         // A row the TV still has keeps its restored value.
         assertFalse(tv.autoPlayNext.first())
+        assertEquals(setOf("SPORTS"), tv.navMenuHidden.first())
 
         assertEquals(AccentColor.AMBER, phone.accent.first())
         assertEquals(60, phone.seekStepSec.first())
