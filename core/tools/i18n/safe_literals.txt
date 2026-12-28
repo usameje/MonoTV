@@ -1161,6 +1161,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	JOIN sources ON sources.id = categories.sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	ORDER BY sources.createdAt ASC, categories.sortOrder ASC, categories.name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE id = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE mediaType = :type
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE sourceId = :sourceId AND mediaType = :type AND remoteId IN (:remoteIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT COUNT(*) FROM categories WHERE sourceId IN (:sourceIds) AND mediaType = :type
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT categories.* FROM categories
@@ -2993,6 +2994,60 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	WatchSession
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch close sourceId=$sourceId watching=${_watching.value}
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch open sourceId=$sourceId watching=${_watching.value}
+1	technical	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	#
+1	log	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	ChannelLogos
+1	log	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	Live categories not read
+1	log	core/src/main/java/tv/own/owntv/core/logos/ChannelLogos.kt	Logo index not read
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ae bh dj dz eg iq jo km kw lb ly ma mr om ps qa sa sd so sy tn ye ar
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ar
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ara
+2	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	de
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	deu
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	es
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	esp
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	fr
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	fra
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	gb
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ger
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	it
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	ita
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	nl
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	nld
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	pl
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	pol
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	se
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	swe
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	tr
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	tur
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	uk
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	us
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoCountries.kt	usa
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	?
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	https://raw.githubusercontent.com/picons/picons/${text("sha")}/build-source/logos/
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	iptv-org:
+2	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	i|
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	not a logo index
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	n|$it|$fold
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	picons:
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	p|
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoIndex.kt	sha
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	&
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	+
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	\\p{Nd}+
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	and
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	eight
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	five
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	four
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	nine
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	one
+2	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	plus
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	seven
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	six
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	ten
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	three
+1	technical	core/src/main/java/tv/own/owntv/core/logos/LogoKeys.kt	two
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	add_to_multiview
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	catchup
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	check_theintrodb

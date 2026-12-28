@@ -14,6 +14,8 @@ import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.EpgMatchResolver
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.logos.ChannelLogos
+import tv.own.owntv.core.logos.LogoLinks
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 
@@ -90,9 +92,18 @@ object EpgLogoStore {
 
 /**
  * The logo to show for this channel: the EPG feed's icon when "Use this guide's channel logos" is on and the feed has
- * one — for the guide channel it is matched to, else its own id — otherwise the provider's own logo. Use
- * this everywhere a channel logo is displayed or handed to the player — `logoUrl` alone always means
- * "what the playlist said".
+ * one — for the guide channel it is matched to, else its own id — then iptv-org's, the provider's own and picons'
+ * ([ChannelLogos]). Use this everywhere a channel logo is displayed or handed to the player — `logoUrl` alone always
+ * means "what the playlist said". The links after the first are remembered for when it does not load ([LogoLinks]).
  */
 val ChannelEntity.displayLogoUrl: String?
+    get() {
+        val all = ChannelLogos.candidates(this, EpgLogoStore.iconFor(this))
+        val first = all.firstOrNull() ?: return null
+        if (all.size > 1) LogoLinks.remember(first, all.subList(1, all.size))
+        return first
+    }
+
+/** For the television's own home screen, which loads one link by itself and knows no other: the guide's or the provider's. */
+val ChannelEntity.launcherLogoUrl: String?
     get() = EpgLogoStore.iconFor(this) ?: logoUrl

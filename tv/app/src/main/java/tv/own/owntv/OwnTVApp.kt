@@ -12,6 +12,7 @@ import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.allowRgb565
 import coil3.request.crossfade
+import coil3.svg.SvgDecoder
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -21,6 +22,9 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
+import tv.own.owntv.core.database.dao.CategoryDao
+import tv.own.owntv.core.logos.ChannelLogos
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.util.Perf
 import tv.own.owntv.core.di.coreModule
 import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
@@ -28,6 +32,8 @@ import tv.own.owntv.core.di.databaseModule
 import tv.own.owntv.core.di.dataModule
 import tv.own.owntv.di.appModule
 import tv.own.owntv.di.playerModule
+import tv.own.owntv.ui.components.LogoFallback
+import tv.own.owntv.ui.components.SharedLogoHttp
 import tv.own.owntv.ui.theme.subtitleFontResource
 
 class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Configuration.Provider {
@@ -134,6 +140,13 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         appScope.launch {
             GlobalContext.get().get<tv.own.owntv.core.metadata.ImdbRatingsScheduler>().schedulePeriodic()
         }
+        // The app's own channel logos: read early, so that the first cards already ask for the right picture.
+        ChannelLogos.start(
+            scope = appScope,
+            openIndex = { assets.open("channel_logos.bin") },
+            openRemoved = { assets.open("channel_logos_removed.txt") },
+            categories = GlobalContext.get().get<CategoryDao>().observeAll(MediaType.LIVE),
+        )
         Perf.stamp("koin-started")
         // Auto start on wake-up: a force stop ends the wake listener, so the next app start brings it back.
         tv.own.owntv.features.autostart.AutoStart.onAppStarted(this)
@@ -201,9 +214,14 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             .newBuilder()
             .retryOnConnectionFailure(true)
             .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
+            .addInterceptor(SharedLogoHttp)
             .build()
         return ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient })) }
+            .components {
+                add(LogoFallback)
+                add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient }))
+                add(SvgDecoder.Factory())
+            }
             .memoryCache {
                 MemoryCache.Builder()
                     .maxSizeBytes(imageMemoryCacheBytes(Runtime.getRuntime().maxMemory(), lowRam))

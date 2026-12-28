@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.R
+import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.categorylock.rememberDueReminder
 import tv.own.owntv.features.live.LiveViewModel
@@ -348,7 +349,7 @@ internal fun BoxScope.ShellPlayerOverlay(
                     } else null,
                     zapChannel = if (isLiveChannel) {
                         val names = tv.own.owntv.features.live.LocalChannelNames.current
-                        previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.logoUrl, shown = names.of(it)) }
+                        previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.displayLogoUrl, shown = names.of(it)) }
                     } else null,
                     openingChannel = isTunedLive && openingChannel != null,
                     // Guide card for the playing channel (nowNext follows previewChannel = what's playing).

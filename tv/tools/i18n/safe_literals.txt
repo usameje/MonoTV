@@ -37,6 +37,8 @@
 1	performance	app/src/main/java/tv/own/owntv/MainActivity.kt	profiles-loaded
 1	compiler	app/src/main/java/tv/own/owntv/OwnTVApp.kt	DEPRECATION
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	MonoTV-tv-
+1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	channel_logos.bin
+1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	channel_logos_removed.txt
 1	file-path	app/src/main/java/tv/own/owntv/OwnTVApp.kt	image_cache
 1	performance	app/src/main/java/tv/own/owntv/OwnTVApp.kt	koin-started
 1	technical	app/src/main/java/tv/own/owntv/OwnTVApp.kt	usameje/MonoTV
@@ -1062,6 +1064,11 @@
 1	file-path	app/src/main/java/tv/own/owntv/ui/components/BackgroundImageChooserDialog.kt	png
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	BgImage
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	background image load failed: ${it.result.throwable.message}
+1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	/removed.png
+1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	Removed
+2	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	i.imgur.com
+1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	raw.githubusercontent.com
+1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	upload.wikimedia.org
 1	empty	app/src/main/java/tv/own/owntv/ui/components/NumberInputDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVAvatar.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	${REC_LETTERS}M15.9 6.2h2.4v2.4h-2.4zM17.1 7.4h.01

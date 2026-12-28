@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Channel logos on TV** come from the public iptv-org list first, when the name and country match exactly. The provider's logo is next, then the picons collection, then the channel's name. A missing or broken picture gives way to the next source by itself.
+
 ### Changed
 - **Windows on TV have one look:** an icon, a title and a short line that explains what the window does, for leaving the app, reminders, adding and syncing a source, scheduling a recording, catch-up times, moving channels and categories, choosing folders and typing names.
 - **One set of icons** in the TV app, with the same line everywhere.
