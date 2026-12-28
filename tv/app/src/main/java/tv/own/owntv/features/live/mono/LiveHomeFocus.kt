@@ -25,11 +25,14 @@ import tv.own.owntv.core.live.LiveHomeRows
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
 
-/** The card after a row's last channel, in the place of a channel's id. */
+/** The card after the last channel of a row with [LiveHomeRow.more], in the place of a channel's id. */
 internal const val SEE_ALL_CARD = -1L
 
 /** A card of Home: the row and the place in it, `See all` after the channels. */
 internal data class HomePlace(val row: Int, val card: Int)
+
+/** The place of the row's last card: `See all` when there are more channels, else the last channel. */
+internal val LiveHomeRow.lastCard: Int get() = (if (more) channels.size else channels.lastIndex).coerceAtLeast(0)
 
 /** Where a key leads on Home. */
 internal sealed interface HomeStep {
@@ -66,10 +69,10 @@ internal class LiveHomeMemory {
         if (at >= 0) note(rows, left.key, at)
     }
 
-    /** The card focus comes back to in [row]: the one used last, or the one now in its place. */
+    /** The card focus comes back to in [row]: the one used last, or the one now in its place; the last channel for a `See all` that is gone. */
     fun cardIn(row: LiveHomeRow): Int {
         val spot = cards[row.key] ?: return 0
-        if (spot.channelId == SEE_ALL_CARD) return row.channels.size
+        if (spot.channelId == SEE_ALL_CARD) return row.lastCard
         return row.channels.indexOfFirst { it.id == spot.channelId }.takeIf { it >= 0 } ?: spot.index.coerceIn(0, row.channels.lastIndex.coerceAtLeast(0))
     }
 
@@ -88,7 +91,7 @@ internal class LiveHomeMemory {
         GridMove.UP -> if (from.row == 0) HomeStep.Above else HomeStep.To(HomePlace(from.row - 1, 0))
         GridMove.DOWN -> if (from.row >= rows.lastIndex) HomeStep.Stay else HomeStep.To(HomePlace(from.row + 1, 0))
         GridMove.START -> if (from.card == 0) HomeStep.Start else HomeStep.To(from.copy(card = from.card - 1))
-        GridMove.END -> if (from.card >= rows[from.row].channels.size) HomeStep.Stay else HomeStep.To(from.copy(card = from.card + 1))
+        GridMove.END -> if (from.card >= rows[from.row].lastCard) HomeStep.Stay else HomeStep.To(from.copy(card = from.card + 1))
     }
 
     fun clear() {

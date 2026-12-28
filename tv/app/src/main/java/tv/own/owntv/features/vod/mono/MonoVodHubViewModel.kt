@@ -448,7 +448,7 @@ internal class MonoVodHubViewModel(
                         combine(favoriteDao.observeFavoriteIds(s.profileId, type), favoritesTick) { _, _ -> }
                             .transform {
                                 val out = hubRow(
-                                    MonoBrowseMetrics.RowPreviewLimit, FAVORITE_CANDIDATES, !rules.changeNothing,
+                                    MonoBrowseMetrics.RowReadLimit, FAVORITE_CANDIDATES, !rules.changeNothing,
                                     read = { VodPerf.read("favorites") { read(s, it) } },
                                 ) { found -> filterAndName(found, rules) }
                                 warm(out)
@@ -590,7 +590,7 @@ internal class MonoVodHubViewModel(
     private suspend fun recentMovie(lists: Lists, first: Int): List<MovieEntity> {
         val (scope, rules) = lists
         return hubRow(
-            MonoBrowseMetrics.RowPreviewLimit, first, !rules.changeNothing,
+            MonoBrowseMetrics.RowReadLimit, first, !rules.changeNothing,
             read = { VodPerf.read("recent") { loadOneShotPage(it) { movieDao.pagingAllDateAdded(scope.sourceIds) } } },
         ) { found -> found.filter { rules.shows(it) } }.map { rules.named(it) }
     }
@@ -602,7 +602,7 @@ internal class MonoVodHubViewModel(
             if (movieLists.value == lists) movieReadiness.markDone(HubPart.HIGHLIGHTS, lists.epoch)
             return
         }
-        val limit = MonoBrowseMetrics.RowPreviewLimit
+        val limit = MonoBrowseMetrics.RowReadLimit
         val top = rankedMovie(lists, limit)
         val recent = recentMovie(lists, limit * 2)
         warmMovieArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })
@@ -626,7 +626,7 @@ internal class MonoVodHubViewModel(
     private suspend fun recentSeries(lists: Lists, first: Int): List<SeriesEntity> {
         val (scope, rules) = lists
         return hubRow(
-            MonoBrowseMetrics.RowPreviewLimit, first, !rules.changeNothing,
+            MonoBrowseMetrics.RowReadLimit, first, !rules.changeNothing,
             read = { VodPerf.read("recent") { loadOneShotPage(it) { seriesDao.pagingAllDateAdded(scope.sourceIds) } } },
         ) { found -> found.filter { rules.shows(it) } }.map { rules.named(it) }
     }
@@ -638,7 +638,7 @@ internal class MonoVodHubViewModel(
             if (seriesLists.value == lists) seriesReadiness.markDone(HubPart.HIGHLIGHTS, lists.epoch)
             return
         }
-        val limit = MonoBrowseMetrics.RowPreviewLimit
+        val limit = MonoBrowseMetrics.RowReadLimit
         val top = rankedSeries(lists, limit)
         val recent = recentSeries(lists, limit * 2)
         warmSeriesArtwork((top.take(10) + recent.take(10)).distinctBy { it.id })

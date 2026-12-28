@@ -62,6 +62,7 @@ class NewReleaseRulesTest {
         )
 
         assertEquals(MAX_NEW_ROW_ITEMS, selected.size)
+        assertEquals("one more tells the row that there are more", 21, selectNewMovies(extra, currentYear = 2026, limit = NEW_ROW_READ).size)
         assertEquals(listOf(3L, 2L, 1L), selected.take(3).map { it.id })
         assertFalse(selected.any { it.id == 4L })
     }

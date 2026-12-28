@@ -410,7 +410,7 @@ private fun <T : Any> MonoVodPosterRow(
     val cards = context.cards
     val listState = context.focus.listState(rowKey)
     val rowFocus = context.focus.row(rowKey)
-    val (restoreKey, onRestored) = rowFocus.track(items.map { cards.id(it) }, listState)
+    val (restoreKey, onRestored) = rowFocus.track(items.take(MonoBrowseMetrics.RowPreviewLimit).map { cards.id(it) }, listState)
     ContentRow(
         title = title,
         items = items,

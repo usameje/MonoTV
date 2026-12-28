@@ -18,8 +18,8 @@ import tv.own.owntv.core.database.dao.LiveRow
 import tv.own.owntv.core.database.dao.LiveRowDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 
-/** One row of the Live page's Home: the first channels of the list [key], and which of their names are [equal]. */
-data class LiveHomeRow(val key: LiveKey, val channels: List<ChannelEntity>, val equal: Map<Long, EqualName> = emptyMap())
+/** One row of the Live page's Home: the first channels of the list [key], which of their names are [equal], and whether the list has [more] than these. */
+data class LiveHomeRow(val key: LiveKey, val channels: List<ChannelEntity>, val equal: Map<Long, EqualName> = emptyMap(), val more: Boolean = false)
 
 /**
  * Reads the rows of the Live page's Home: Favourites, Recently watched, the first favourite categories, then the
@@ -48,24 +48,24 @@ class LiveHomeRows(private val dao: LiveRowDao, private val open: (LiveListAsk) 
             val source = open(ask)
             val changed = CompletableDeferred<Unit>()
             source.registerInvalidatedCallback { changed.complete(Unit) }
-            val channels = read(source, ask)
+            val row = read(source, ask)
             // Null: the list changed while it was read, so its answer would be half old.
-            if (channels != null) {
-                emit(LiveHomeRow(ask.key, channels, EqualNames.ofChannels(channels, ask.cust.itemNames)))
+            if (row != null) {
+                emit(row)
                 changed.await()
             }
             delay(REST_MS)
         }
     }.distinctUntilChanged()
 
-    /** The first [ROW_SIZE] channels the list shows; null when the list changed meanwhile. */
-    private suspend fun read(source: PagingSource<Int, ChannelEntity>, ask: LiveListAsk): List<ChannelEntity>? {
-        val found = ArrayList<ChannelEntity>(ROW_SIZE)
+    /** The first [ROW_SIZE] channels the list shows, and one more read to know whether there are more; null when the list changed meanwhile. */
+    private suspend fun read(source: PagingSource<Int, ChannelEntity>, ask: LiveListAsk): LiveHomeRow? {
+        val found = ArrayList<ChannelEntity>(ROW_SIZE + 1)
         var seen = 0
         var next: Int? = null
         do {
             // Nearly always the first block is enough; past hidden channels the blocks grow.
-            val size = if (seen == 0) ROW_SIZE else BLOCK
+            val size = if (seen == 0) ROW_SIZE + 1 else BLOCK
             val params: PagingSource.LoadParams<Int> = next?.let { PagingSource.LoadParams.Append(it, size, false) } ?: PagingSource.LoadParams.Refresh(null, size, false)
             val page = when (val result = source.load(params)) {
                 is PagingSource.LoadResult.Page -> result
@@ -75,8 +75,10 @@ class LiveHomeRows(private val dao: LiveRowDao, private val open: (LiveListAsk) 
             page.data.filterTo(found) { ask.shows(it) }
             seen += page.data.size
             next = page.nextKey
-        } while (found.size < ROW_SIZE && next != null && seen < MOST_READ)
-        return found.take(ROW_SIZE).map(ask.cust::renamed)
+        } while (found.size <= ROW_SIZE && next != null && seen < MOST_READ)
+        val channels = found.take(ROW_SIZE).map(ask.cust::renamed)
+        // What was not searched to its end counts as more: See all is then the way to the rest.
+        return LiveHomeRow(ask.key, channels, EqualNames.ofChannels(channels, ask.cust.itemNames), more = found.size > ROW_SIZE || next != null)
     }
 
     companion object {

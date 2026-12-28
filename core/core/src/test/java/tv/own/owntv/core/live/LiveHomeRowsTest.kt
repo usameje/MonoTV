@@ -84,8 +84,21 @@ class LiveHomeRowsTest {
         val rows = rows(lists, built + news)
         assertEquals(listOf(LiveKey.Favorites, LiveKey.History, news), rows.map { it.key })
         assertEquals(listOf(3, 20, 20), rows.map { it.channels.size })
-        // No more is read than is shown.
-        assertEquals(mapOf(LiveKey.Favorites to 3, LiveKey.History to 20, news to 20), lists.read)
+        assertEquals(listOf(false, true, true), rows.map { it.more })
+        // One more is read than is shown.
+        assertEquals(mapOf(LiveKey.Favorites to 3, LiveKey.History to 21, news to 21), lists.read)
+    }
+
+    @Test
+    fun `a row has more only past its twenty, hidden channels do not count`() {
+        fun more(count: Int, cust: SectionCustomizations = SectionCustomizations()) =
+            rows(Lists(mapOf(LiveKey.History to List(count) { channel(it + 1L) })), built, asks(cust)).single().let { it.channels.size to it.more }
+        assertEquals(19 to false, more(19))
+        assertEquals(20 to false, more(20))
+        assertEquals(20 to true, more(21))
+        val hidden = SectionCustomizations(hiddenItems = (1L..5L).associate { "1:r$it" to "x" })
+        assertEquals(20 to false, more(25, hidden))
+        assertEquals(20 to true, more(26, hidden))
     }
 
     @Test
