@@ -66,7 +66,9 @@ fun PlaybackEngine.playLocalFiles(
             },
         )
     }
-    playQueue(items, start, startPositionMs, backendOverride = EnginePreference.MPV_FIRST)
+    // A video file starts on the engine films start on; only music has one of its own.
+    val engine = EnginePreference.MPV_FIRST.takeIf { selected.kind == LocalFileKind.AUDIO }
+    playQueue(items, start, startPositionMs, backendOverride = engine)
 }
 
 private fun LocalFile.externalSub(path: String) =
