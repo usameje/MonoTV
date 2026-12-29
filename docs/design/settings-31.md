@@ -91,3 +91,4 @@ Every page opened from Settings uses one frame, `SettingsInnerPage` in `features
 - About is an entry of the side menu. Developer has a line of explanation for every row; the component gallery is removed.
 - Slow audio and subtitle language lists: the names are made once, in core.
 - Questions such as "Delete?" stay in the app's shared window in the middle, as everywhere else.
+- **Windows that open from Settings:** a choice is a panel at the end side with a check disc on the chosen row and no Cancel (Back closes it). Several choices are togglers. A form is `MonoActionPanel`: its buttons stay under the rows. A long list (languages, channels, time zones) is `SettingsLongList`, like the channel list of the player, with search as its first row. A question, a result or a QR code is a centred `MonoWindow`. The colour picker and the bulk rename are wide centred windows.
