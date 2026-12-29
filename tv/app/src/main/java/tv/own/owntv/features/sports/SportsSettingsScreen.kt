@@ -136,8 +136,9 @@ private val SportsSettingsPage.titleRes: Int get() = when (this) {
 
 /** One row with its explanation, as every Settings page builds them. */
 @Composable
-private fun Row(icon: OwnTVIcon, title: String, desc: String?, value: SettingValue?, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    StageSettingRow(icon = icon, title = title, desc = desc, value = value, onClick = onClick, modifier = modifier, help = settingHelp(null, title, desc, value, pinnable = false), enabled = enabled)
+private fun Row(icon: OwnTVIcon, title: String, desc: String?, value: SettingValue?, modifier: Modifier = Modifier, enabled: Boolean = true, okHint: Int? = null, onClick: () -> Unit) {
+    val base = settingHelp(null, title, desc, value, pinnable = false)
+    StageSettingRow(icon = icon, title = title, desc = desc, value = value, onClick = onClick, modifier = modifier, help = if (okHint != null) base.copy(okHint = okHint) else base, enabled = enabled)
 }
 
 internal fun formatLeaguesChosen(res: Resources, chosen: Int, total: Int): String =
@@ -240,7 +241,7 @@ private fun MainRows(vm: SportsSettingsViewModel, c: SportsConfig, shown: Boolea
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     val last = rebuiltAt?.let { at -> (dayOf(at, locale) ?: stringResource(R.string.content_epg_today)) + sep + timeText(at) }
     Row(OwnTVIcon.REFRESH, stringResource(R.string.sports_refresh_data_now),
-        if (rebuilding) stringResource(R.string.sports_rebuilding) else last?.let { stringResource(R.string.sports_last_updated, it) }, null) { if (!rebuilding) vm.rebuild() }
+        if (rebuilding) stringResource(R.string.sports_rebuilding) else last?.let { stringResource(R.string.sports_last_updated, it) }, null, okHint = R.string.player_subtitles_refresh) { if (!rebuilding) vm.rebuild() }
     Row(OwnTVIcon.INFO, stringResource(R.string.sports_about), stringResource(R.string.sports_about_summary), SettingValue.Opens(null), at(SportsSettingsPage.ABOUT)) { open(SportsSettingsPage.ABOUT) }
 }
 

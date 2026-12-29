@@ -117,7 +117,7 @@ internal fun MonoFieldRow(
 
     Row(
         modifier
-            .then(if (inner) Modifier.innerRow().keyHint(MonoHint(R.string.settings_key_change)) else Modifier)
+            .then(if (inner) Modifier.innerRow().keyHint(MonoHint(help?.okHint ?: R.string.settings_key_change)) else Modifier)
             .focusRequester(rowFocus)
             .fillMaxWidth()
             .heightIn(min = if (inner) 58.dp else if (inPanel) MonoSidePanelDefaults.RowHeight else 56.dp)

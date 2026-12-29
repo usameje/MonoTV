@@ -240,7 +240,7 @@ private fun ReminderSheet(env: SettingsEnv) {
     val mode by env.vm.reminderMode.collectAsStateWithLifecycle()
     SettingsChoices(
         icon = OwnTVIcon.BELL,
-        title = stringResource(R.string.settings_reminders),
+        title = stringResource(R.string.settings_page_reminder),
         line = stringResource(R.string.settings_reminders_description),
         choices = SettingsRepository.ReminderMode.entries.map { SettingsChoice(it, reminderLabel(it)) },
         chosen = mode,

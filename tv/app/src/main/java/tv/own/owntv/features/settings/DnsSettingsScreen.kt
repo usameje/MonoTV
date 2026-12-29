@@ -152,7 +152,7 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     val doh = if (s.startsWith("https://", ignoreCase = true)) s else ""
                     vm.testDns(toggleOn, s, 53, doh)
                 },
-                help = SettingHelp(testTitle, text),
+                help = SettingHelp(testTitle, text, okHint = R.string.settings_key_test),
             )
         }
     }

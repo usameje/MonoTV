@@ -358,7 +358,7 @@ fun StageSearchFieldRow(
     value = query,
     onValueChange = onQueryChange,
     modifier = modifier,
-    help = help,
+    help = help?.copy(okHint = help.okHint ?: R.string.common_search),
     placeholder = placeholder,
     onActivate = tv.own.owntv.ui.components.mono.searchWindow(label, query, onQueryChange),
 )

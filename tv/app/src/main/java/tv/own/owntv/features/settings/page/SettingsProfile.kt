@@ -40,7 +40,7 @@ internal class ProfileSheets {
 internal fun profileCards(env: SettingsEnv): List<SettingsCard> = listOfNotNull(
     SettingsCard(stringResource(R.string.profiles_title), profileRows(env)),
     keepsRows(env)?.let { SettingsCard(stringResource(R.string.settings_page_profile_in_use), it) },
-    SettingsCard(stringResource(R.string.settings_lock), lockRows(env)),
+    SettingsCard(null, lockRows(env)),
 )
 
 /** The profiles, then a new one. OK edits; a held OK deletes while more than one is left. */

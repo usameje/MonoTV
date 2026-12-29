@@ -25,7 +25,7 @@ internal fun fixCards(env: SettingsEnv): List<SettingsCard> = listOf(
     SettingsCard(stringResource(R.string.settings_page_sound), soundRows(env)),
     SettingsCard(stringResource(R.string.settings_vp_cat_player), playerRows(env)),
     SettingsCard(stringResource(R.string.settings_group_network), networkRows(env)),
-    SettingsCard(stringResource(R.string.settings_playback_error_log), logRows(env)),
+    SettingsCard(null, logRows(env)),
 )
 
 @Composable

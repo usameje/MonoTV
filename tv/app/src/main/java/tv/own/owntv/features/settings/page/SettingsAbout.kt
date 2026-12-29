@@ -71,7 +71,7 @@ private fun updateRow(env: SettingsEnv): SettingsRow {
             is UpdateManager.State.Available, is UpdateManager.State.Downloading, is UpdateManager.State.Ready -> stringResource(R.string.update_available)
             else -> checked
         },
-        okHint = R.string.settings_key_open,
+        okHint = R.string.settings_check_now,
         onClick = env.opens(SettingsSheet.UPDATE, "about_update"),
     )
 }

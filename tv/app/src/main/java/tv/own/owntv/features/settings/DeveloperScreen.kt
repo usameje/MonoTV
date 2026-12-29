@@ -32,7 +32,7 @@ fun DeveloperScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             desc = help,
             value = if (devRebuild == HomeSettingsViewModel.DevRebuildState.STARTED) SettingValue.Action(stringResource(R.string.settings_rebuilding)) else null,
             onClick = { vm.rebuildTrendingNow() },
-            help = SettingHelp(title, help),
+            help = SettingHelp(title, help, okHint = R.string.player_subtitles_refresh),
         )
     }
 }
