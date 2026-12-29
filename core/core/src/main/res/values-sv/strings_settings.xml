@@ -300,6 +300,7 @@
     <string name="settings_live">Live</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Rensa loggen</string>
+    <string name="settings_clear_log_confirm">Rensa felloggen?</string>
     <string name="settings_browsing_description_full">Vad live-tv, filmer och serier återgår till när du kommer tillbaka.</string>
     <string name="settings_catchup_timezone_description">Hur tidsstämplar för tv-arkiv skickas. Automatisk använder den tidszon som leverantörens server anger, eller enhetens om den inte anger någon. Du kan också välja Enhet eller ange förskjutningen själv.</string>
     <string name="settings_manual">Manuell</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">När inställningen är av visas undertexterna precis som strömmen och spelaren återger dem.</string>
     <string name="settings_subtitle_preview_stock">Förhandsvisning – standardutseende</string>
     <string name="settings_subtitle_reset_all">Återställ allt</string>
+    <string name="settings_subtitle_reset_all_description">Återställer storlek, teckensnitt, färg, placering och bakgrund till standard.</string>
+    <string name="settings_subtitle_reset_all_confirm">Återställa undertextstilen?</string>
     <string name="settings_subtitle_color">Undertextfärg</string>
     <string name="settings_subtitle_color_default_description">Standard låter strömmen och spelaren styra färgen.</string>
     <string name="settings_subtitle_color_hex_hint">Ange 6 hexadecimala siffror, t.ex. FFEB3B</string>

@@ -302,6 +302,7 @@
     <string name="settings_live">Em direto</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Limpar registo</string>
+    <string name="settings_clear_log_confirm">Limpar o registo de erros?</string>
     <string name="settings_browsing_description_full">O ponto a que TV em direto, Filmes e Séries regressam quando volta.</string>
     <string name="settings_catchup_timezone_description">Como são enviados os carimbos de data e hora dos programas em diferido. Automático utiliza o fuso horário indicado pelo servidor do fornecedor ou, se não indicar nenhum, o do dispositivo. Também pode escolher Dispositivo ou definir a diferença manualmente.</string>
     <string name="settings_manual">Manual</string>
@@ -997,6 +998,8 @@
     <string name="settings_subtitle_customize_off">Com esta opção desativada, as legendas são apresentadas exatamente como a transmissão e o leitor as definem.</string>
     <string name="settings_subtitle_preview_stock">Pré-visualização — aspeto original</string>
     <string name="settings_subtitle_reset_all">Repor tudo</string>
+    <string name="settings_subtitle_reset_all_description">Repõe o tamanho, tipo de letra, cor, posição e fundo para as predefinições.</string>
+    <string name="settings_subtitle_reset_all_confirm">Repor o estilo das legendas?</string>
     <string name="settings_subtitle_color">Cor das legendas</string>
     <string name="settings_subtitle_color_default_description">A predefinição deixa a cor a cargo da transmissão e do leitor.</string>
     <string name="settings_subtitle_color_hex_hint">Introduza 6 dígitos hexadecimais, por exemplo, FFEB3B</string>

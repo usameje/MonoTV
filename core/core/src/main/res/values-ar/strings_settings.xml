@@ -324,6 +324,7 @@
     <string name="settings_live">البث المباشر</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">مسح السجل</string>
+    <string name="settings_clear_log_confirm">مسح سجل الأخطاء؟</string>
     <string name="settings_browsing_description_full">الموضع الذي يعود إليه البث التلفزيوني المباشر والأفلام والمسلسلات عند الرجوع.</string>
     <string name="settings_catchup_timezone_description">كيفية إرسال الطوابع الزمنية لمشاهدة البث الفائت. يستخدم الوضع التلقائي المنطقة الزمنية التي يعلنها خادم المزوّد، أو منطقة جهازك إن لم يعلن عن أي منطقة. يمكنك أيضًا اختيار الجهاز، أو تعيين الإزاحة بنفسك.</string>
     <string name="settings_manual">يدوي</string>
@@ -1070,6 +1071,8 @@
     <string name="settings_subtitle_customize_off">عند الإيقاف، تظل الترجمة تمامًا كما يرسمها البث والمشغّل.</string>
     <string name="settings_subtitle_preview_stock">معاينة — المظهر الأصلي</string>
     <string name="settings_subtitle_reset_all">إعادة ضبط الكل</string>
+    <string name="settings_subtitle_reset_all_description">يعيد الحجم والخط واللون والموضع والخلفية إلى الإعدادات الافتراضية.</string>
+    <string name="settings_subtitle_reset_all_confirm">إعادة ضبط نمط الترجمة؟</string>
     <string name="settings_subtitle_color">لون الترجمة</string>
     <string name="settings_subtitle_color_default_description">يترك الخيار الافتراضي اللون للبث والمشغّل.</string>
     <string name="settings_subtitle_color_hex_hint">أدخل 6 خانات سداسية عشرية، مثل FFEB3B</string>

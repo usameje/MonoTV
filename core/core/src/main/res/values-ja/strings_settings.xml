@@ -298,6 +298,7 @@
     <string name="settings_live">ライブ</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">ログを消去</string>
+    <string name="settings_clear_log_confirm">エラーログを消去しますか？</string>
     <string name="settings_browsing_description_full">ライブTV、映画、シリーズに戻ったときに表示する位置を設定します。</string>
     <string name="settings_catchup_timezone_description">見逃し配信のタイムスタンプの送信方法です。自動では、プロバイダーのサーバーが通知するタイムゾーンを使い、通知がなければデバイスのタイムゾーンを使います。デバイスを選ぶか、オフセットを自分で設定することもできます。</string>
     <string name="settings_manual">手動</string>
@@ -961,6 +962,8 @@
     <string name="settings_subtitle_customize_off">オフでは、字幕はストリームとプレーヤーが描画するとおりに表示されます。</string>
     <string name="settings_subtitle_preview_stock">プレビュー — 標準表示</string>
     <string name="settings_subtitle_reset_all">すべてリセット</string>
+    <string name="settings_subtitle_reset_all_description">サイズ、フォント、色、位置、背景をデフォルトにリセットします。</string>
+    <string name="settings_subtitle_reset_all_confirm">字幕スタイルをリセットしますか？</string>
     <string name="settings_subtitle_color">字幕の色</string>
     <string name="settings_subtitle_color_default_description">デフォルトでは、色の指定はストリームとプレーヤーに委ねられます。</string>
     <string name="settings_subtitle_color_hex_hint">FFEB3Bなど、6桁の16進数を入力してください</string>

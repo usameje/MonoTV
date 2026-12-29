@@ -360,6 +360,7 @@
     <string name="settings_live">Наживо</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Очистити журнал</string>
+    <string name="settings_clear_log_confirm">Очистити журнал помилок?</string>
     <string name="settings_browsing_description_full">До чого повертаються ТБ наживо, фільми й серіали, коли ви повертаєтеся.</string>
     <string name="settings_catchup_timezone_description">Як надсилаються мітки часу архіву. «Автоматично» використовує часовий пояс, який повідомляє сервер вашого провайдера, або пристрою, якщо провайдер його не повідомляє. Також можна вибрати «Пристрій» або задати зсув самостійно.</string>
     <string name="settings_manual">Вручну</string>
@@ -1059,6 +1060,8 @@
     <string name="settings_subtitle_customize_off">Вимкнено: субтитри залишаються точно такими, як їх малюють потік і плеєр.</string>
     <string name="settings_subtitle_preview_stock">Перегляд — стандартний вигляд</string>
     <string name="settings_subtitle_reset_all">Скинути все</string>
+    <string name="settings_subtitle_reset_all_description">Скидає розмір, шрифт, колір, позицію та фон до типових значень.</string>
+    <string name="settings_subtitle_reset_all_confirm">Скинути стиль субтитрів?</string>
     <string name="settings_subtitle_color">Колір субтитрів</string>
     <string name="settings_subtitle_color_default_description">«Типовий» залишає колір потоку й плеєра.</string>
     <string name="settings_subtitle_color_hex_hint">Введіть 6 шістнадцяткових цифр, наприклад FFEB3B</string>

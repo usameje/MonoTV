@@ -304,6 +304,7 @@
     <string name="settings_live">Na żywo</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Wyczyść dziennik</string>
+    <string name="settings_clear_log_confirm">Wyczyścić dziennik błędów?</string>
     <string name="settings_browsing_description_full">Miejsce, do którego wracają telewizja na żywo, filmy i seriale po ponownym otwarciu.</string>
     <string name="settings_catchup_timezone_description">Sposób wysyłania znaczników czasu oglądania wstecz. Opcja Automatycznie używa strefy czasowej podanej przez serwer dostawcy, a gdy jej nie podaje, strefy urządzenia. Możesz też wybrać Urządzenie lub samodzielnie ustawić przesunięcie.</string>
     <string name="settings_manual">Ręcznie</string>
@@ -1015,6 +1016,8 @@
     <string name="settings_subtitle_customize_off">Po wyłączeniu wygląd napisów pozostaje dokładnie taki, jaki określają strumień i odtwarzacz.</string>
     <string name="settings_subtitle_preview_stock">Podgląd — wygląd standardowy</string>
     <string name="settings_subtitle_reset_all">Resetuj wszystko</string>
+    <string name="settings_subtitle_reset_all_description">Przywraca domyślny rozmiar, czcionkę, kolor, położenie i tło.</string>
+    <string name="settings_subtitle_reset_all_confirm">Zresetować styl napisów?</string>
     <string name="settings_subtitle_color">Kolor napisów</string>
     <string name="settings_subtitle_color_default_description">Ustawienie domyślne pozostawia wybór koloru strumieniowi i odtwarzaczowi.</string>
     <string name="settings_subtitle_color_hex_hint">Wpisz 6 znaków kodu szesnastkowego, np. FFEB3B</string>

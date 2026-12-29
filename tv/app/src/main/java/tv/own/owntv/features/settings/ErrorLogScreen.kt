@@ -27,6 +27,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.displayText
 import tv.own.owntv.ui.format.formatBestDateTime
 import tv.own.owntv.ui.shared.format.westernDigits
+import androidx.compose.foundation.rememberScrollState
+import tv.own.owntv.ui.components.rememberDialogFocusRestore
 
 /** What went wrong while playing: a row for each entry, with its details beside the list. */
 @Composable
@@ -36,16 +38,20 @@ internal fun ErrorLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var refresh by remember { mutableIntStateOf(0) }
     var exported by remember { mutableStateOf<String?>(null) }
     var exportFailed by remember { mutableStateOf(false) }
+    var confirmClear by remember { mutableStateOf(false) }
     val entries by produceState<List<PlaybackErrorLog.Entry>?>(initialValue = null, refresh) {
         value = withContext(Dispatchers.IO) { PlaybackErrorLog.read(context) }
     }
     val rows = remember { FocusRequester() }
     val export = remember { FocusRequester() }
+    val clearFocus = remember { FocusRequester() }
+    val scrollState = rememberScrollState()
+    val dialogFocus = rememberDialogFocusRestore(confirmClear, scrollState)
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { export.requestFocus() } }
     val about = stringResource(R.string.settings_playback_error_description_full)
     val exportTitle = stringResource(R.string.settings_export)
     val clearTitle = stringResource(R.string.settings_clear_log)
-    StageFullPage(parents = emptyList(), title = stringResource(R.string.settings_playback_error_log), count = "", onBack = onBack, modifier = modifier, rowsFocus = rows) {
+    StageFullPage(parents = emptyList(), title = stringResource(R.string.settings_playback_error_log), count = "", onBack = onBack, modifier = modifier, scroll = scrollState, rowsFocus = rows) {
         StageSettingRow(
             icon = OwnTVIcon.DOWNLOADS,
             title = exportTitle,
@@ -61,7 +67,7 @@ internal fun ErrorLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 }
             },
             modifier = Modifier.focusRequester(export),
-            help = SettingHelp(exportTitle, exported?.let { stringResource(R.string.settings_backup_saved_to, it) } ?: about),
+            help = SettingHelp(exportTitle, exported?.let { stringResource(R.string.settings_backup_saved_to, it) } ?: about, okHint = R.string.settings_export),
         )
         val list = entries ?: return@StageFullPage
         if (list.isEmpty()) {
@@ -73,19 +79,36 @@ internal fun ErrorLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             title = clearTitle,
             desc = null,
             value = null,
-            onClick = {
-                PlaybackErrorLog.clear(context)
-                exported = null
-                exportFailed = false
-                runCatching { export.requestFocus() }
-                refresh++
-            },
-            help = SettingHelp(clearTitle, about),
+            onClick = { dialogFocus.value = clearFocus; confirmClear = true },
+            modifier = Modifier.focusRequester(clearFocus),
+            help = SettingHelp(clearTitle, about, okHint = R.string.common_clear),
         )
         StageSettingsHeading(stringResource(R.string.settings_playback_error_log), null)
         list.forEach { ErrorLogRow(it) }
     }
+    if (confirmClear) {
+        ErrorLogClearDialog(
+            onConfirm = {
+                confirmClear = false
+                PlaybackErrorLog.clear(context)
+                exported = null
+                exportFailed = false
+                dialogFocus.value = export
+                refresh++
+            },
+            onDismiss = { confirmClear = false },
+        )
+    }
 }
+
+@Composable
+private fun ErrorLogClearDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
+    title = stringResource(R.string.settings_clear_log_confirm),
+    message = stringResource(R.string.settings_cannot_undo),
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+    confirmLabel = R.string.common_clear,
+)
 
 @Composable
 private fun ErrorLogRow(entry: PlaybackErrorLog.Entry) {
@@ -98,7 +121,8 @@ private fun ErrorLogRow(entry: PlaybackErrorLog.Entry) {
             PlaybackErrorLog.Kind.REPORT -> R.string.settings_playback_kind_report
         },
     )
-    val title = entry.reason?.displayText() ?: entry.legacyReason ?: entry.engine.playbackDisplayName()
+    val fallback = if (entry.kind == PlaybackErrorLog.Kind.ERROR) stringResource(R.string.player_playback_error) else kind
+    val title = entry.reason?.displayText() ?: entry.legacyReason?.takeIf { it.isNotBlank() } ?: fallback
     val at = formatBestDateTime(context, "dMMM", entry.atMs)
     val details = listOfNotNull(
         listOfNotNull(

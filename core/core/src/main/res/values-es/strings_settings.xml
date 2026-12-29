@@ -302,6 +302,7 @@
     <string name="settings_live">En directo</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Borrar registro</string>
+    <string name="settings_clear_log_confirm">¿Borrar el registro de errores?</string>
     <string name="settings_browsing_description_full">Punto al que vuelven TV en directo, Películas y Series cuando regresas.</string>
     <string name="settings_catchup_timezone_description">Cómo se envían las marcas de tiempo de la televisión en diferido. Automático usa la zona horaria que indica el servidor de tu proveedor o, si no indica ninguna, la del dispositivo. También puedes elegir Dispositivo o establecer el desfase tú mismo.</string>
     <string name="settings_manual">Manual</string>
@@ -997,6 +998,8 @@
     <string name="settings_subtitle_customize_off">Al desactivarlo, los subtítulos se mantienen exactamente como los muestran la transmisión y el reproductor.</string>
     <string name="settings_subtitle_preview_stock">Vista previa — aspecto original</string>
     <string name="settings_subtitle_reset_all">Restablecer todo</string>
+    <string name="settings_subtitle_reset_all_description">Restablece el tamaño, la fuente, el color, la posición y el fondo a sus valores predeterminados.</string>
+    <string name="settings_subtitle_reset_all_confirm">¿Restablecer el estilo de subtítulos?</string>
     <string name="settings_subtitle_color">Color de los subtítulos</string>
     <string name="settings_subtitle_color_default_description">Con Predeterminado, el color queda a cargo de la transmisión y el reproductor.</string>
     <string name="settings_subtitle_color_hex_hint">Introduce 6 dígitos hexadecimales, p. ej., FFEB3B</string>

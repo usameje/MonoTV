@@ -298,6 +298,7 @@
     <string name="settings_live">直播</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">清除日志</string>
+    <string name="settings_clear_log_confirm">清除错误日志？</string>
     <string name="settings_browsing_description_full">返回直播电视、电影和剧集时要回到的位置。</string>
     <string name="settings_catchup_timezone_description">回看时间戳的发送方式。自动使用服务提供商服务器报告的时区，如未报告则使用设备时区。也可以选择设备时区，或自行设置时差。</string>
     <string name="settings_manual">手动</string>
@@ -961,6 +962,8 @@
     <string name="settings_subtitle_customize_off">关闭后，字幕将完全按照流和播放器的原始方式呈现。</string>
     <string name="settings_subtitle_preview_stock">预览——原始外观</string>
     <string name="settings_subtitle_reset_all">全部重置</string>
+    <string name="settings_subtitle_reset_all_description">将大小、字体、颜色、位置和背景重置为默认值。</string>
+    <string name="settings_subtitle_reset_all_confirm">重置字幕样式？</string>
     <string name="settings_subtitle_color">字幕颜色</string>
     <string name="settings_subtitle_color_default_description">使用默认值时，颜色由流和播放器决定。</string>
     <string name="settings_subtitle_color_hex_hint">请输入 6 位十六进制数，例如 FFEB3B</string>

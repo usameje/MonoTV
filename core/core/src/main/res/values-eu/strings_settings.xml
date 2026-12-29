@@ -372,6 +372,7 @@
     <string name="settings_live">Zuzena</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Garbitu egunkaria</string>
+    <string name="settings_clear_log_confirm">Garbitu errore-egunkaria?</string>
     <string name="settings_browsing_description_full">Zer ikusten duten berriro Zuzeneko telebistak, Filmek eta Telesailek itzultzen zarenean.</string>
     <string name="settings_catchup_timezone_description">Berrikusteko denbora-zigiluak nola bidaltzen diren. Automatikoak zure hornitzailearen zerbitzariak adierazten duen ordu-zona erabiltzen du, edo zure gailuarena, ez badu bat ere adierazten. Gailua ere aukera dezakezu, edo desplazamendua zuk zeuk ezarri.</string>
     <string name="settings_manual">Eskuzkoa</string>
@@ -1077,6 +1078,8 @@
     <string name="settings_subtitle_customize_off">Desaktibatuta, azpitituluak jarioak eta erreproduzigailuak marrazten dituzten bezalaxe mantentzen dira.</string>
     <string name="settings_subtitle_preview_stock">Aurrebista — jatorrizko itxura</string>
     <string name="settings_subtitle_reset_all">Berrezarri guztiak</string>
+    <string name="settings_subtitle_reset_all_description">Tamaina, letra-tipoa, kolorea, kokalekua eta atzealdea lehenetsira berrezartzen ditu.</string>
+    <string name="settings_subtitle_reset_all_confirm">Berrezarri azpitituluen estiloa?</string>
     <string name="settings_subtitle_color">Azpitituluen kolorea</string>
     <string name="settings_subtitle_color_default_description">Lehenetsiak kolorea jarioari eta erreproduzigailuari uzten dio.</string>
     <string name="settings_subtitle_color_hex_hint">Idatzi 6 digitu hexadezimal, adib. FFEB3B</string>

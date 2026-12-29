@@ -302,6 +302,7 @@
     <string name="settings_live">Diretta</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Cancella registro</string>
+    <string name="settings_clear_log_confirm">Cancellare il registro degli errori?</string>
     <string name="settings_browsing_description_full">L\'elemento a cui tornano TV in diretta, Film e Serie quando li riapri.</string>
     <string name="settings_catchup_timezone_description">Modalità di invio dei timestamp per la visione in differita. Automatico usa il fuso orario indicato dal server del fornitore oppure, se non ne indica uno, quello del dispositivo. Puoi anche scegliere Dispositivo o impostare tu la differenza.</string>
     <string name="settings_manual">Manuale</string>
@@ -997,6 +998,8 @@
     <string name="settings_subtitle_customize_off">Quando l\'opzione è disattivata, i sottotitoli restano esattamente come vengono visualizzati dal flusso e dal player.</string>
     <string name="settings_subtitle_preview_stock">Anteprima — aspetto originale</string>
     <string name="settings_subtitle_reset_all">Ripristina tutto</string>
+    <string name="settings_subtitle_reset_all_description">Ripristina dimensione, carattere, colore, posizione e sfondo ai valori predefiniti.</string>
+    <string name="settings_subtitle_reset_all_confirm">Ripristinare lo stile dei sottotitoli?</string>
     <string name="settings_subtitle_color">Colore dei sottotitoli</string>
     <string name="settings_subtitle_color_default_description">Con l\'impostazione predefinita, il colore è determinato dal flusso e dal player.</string>
     <string name="settings_subtitle_color_hex_hint">Inserisci 6 cifre esadecimali, ad es. FFEB3B</string>

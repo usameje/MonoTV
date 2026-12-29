@@ -298,6 +298,7 @@
     <string name="settings_live">실시간</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">로그 삭제</string>
+    <string name="settings_clear_log_confirm">오류 로그를 삭제할까요?</string>
     <string name="settings_browsing_description_full">실시간 TV, 영화 및 시리즈로 돌아올 때 표시할 위치입니다.</string>
     <string name="settings_catchup_timezone_description">다시보기 타임스탬프를 전송하는 방식입니다. 자동은 제공업체 서버가 알려 주는 시간대를 사용하고, 알려 주지 않으면 기기의 시간대를 사용합니다. 기기를 선택하거나 오프셋을 직접 설정할 수도 있습니다.</string>
     <string name="settings_manual">수동</string>
@@ -961,6 +962,8 @@
     <string name="settings_subtitle_customize_off">끄면 스트림과 플레이어가 표시하는 모습 그대로 자막이 유지됩니다.</string>
     <string name="settings_subtitle_preview_stock">미리보기 — 원본 스타일</string>
     <string name="settings_subtitle_reset_all">모두 초기화</string>
+    <string name="settings_subtitle_reset_all_description">크기, 글꼴, 색상, 위치 및 배경을 기본값으로 초기화합니다.</string>
+    <string name="settings_subtitle_reset_all_confirm">자막 스타일을 초기화할까요?</string>
     <string name="settings_subtitle_color">자막 색상</string>
     <string name="settings_subtitle_color_default_description">기본값을 사용하면 자막 색상이 스트림 및 플레이어 설정을 따릅니다.</string>
     <string name="settings_subtitle_color_hex_hint">FFEB3B과 같이 16진수 숫자 6자리를 입력하세요.</string>

@@ -300,6 +300,7 @@
     <string name="settings_live">লাইভ</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">লগ মুছুন</string>
+    <string name="settings_clear_log_confirm">ত্রুটির লগ মুছবেন?</string>
     <string name="settings_browsing_description_full">ফিরে এলে লাইভ টিভি, সিনেমা ও সিরিজ কোথায় ফিরে যাবে।</string>
     <string name="settings_catchup_timezone_description">ক্যাচ-আপের টাইমস্ট্যাম্প যেভাবে পাঠানো হবে। স্বয়ংক্রিয় বিকল্পটি প্রদানকারীর সার্ভারের জানানো সময় অঞ্চল ব্যবহার করে, কিছু না জানালে আপনার ডিভাইসেরটি। আপনি ডিভাইসও বেছে নিতে পারেন, অথবা নিজে অফসেট নির্ধারণ করতে পারেন।</string>
     <string name="settings_manual">ম্যানুয়াল</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">বন্ধ রাখলে স্ট্রিম ও প্লেয়ার সাবটাইটেল যেভাবে দেখায়, তা ঠিক সেভাবেই থাকে।</string>
     <string name="settings_subtitle_preview_stock">প্রিভিউ—অপরিবর্তিত রূপ</string>
     <string name="settings_subtitle_reset_all">সব রিসেট করুন</string>
+    <string name="settings_subtitle_reset_all_description">আকার, ফন্ট, রঙ, অবস্থান এবং পটভূমি ডিফল্টে রিসেট করে।</string>
+    <string name="settings_subtitle_reset_all_confirm">সাবটাইটেল স্টাইল রিসেট করবেন?</string>
     <string name="settings_subtitle_color">সাবটাইটেলের রং</string>
     <string name="settings_subtitle_color_default_description">ডিফল্ট রাখলে রংটি স্ট্রিম ও প্লেয়ার নির্ধারণ করে।</string>
     <string name="settings_subtitle_color_hex_hint">৬টি হেক্স সংখ্যা লিখুন, যেমন FFEB3B</string>

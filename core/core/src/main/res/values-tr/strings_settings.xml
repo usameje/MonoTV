@@ -300,6 +300,7 @@
     <string name="settings_live">Canlı</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Günlüğü temizle</string>
+    <string name="settings_clear_log_confirm">Hata günlüğü temizlensin mi?</string>
     <string name="settings_browsing_description_full">Canlı TV, Filmler ve Diziler bölümlerine döndüğünüzde hangi konuma gidileceği.</string>
     <string name="settings_catchup_timezone_description">Geri izleme zaman damgalarının nasıl gönderileceği. Otomatik, sağlayıcınızın sunucusunun bildirdiği saat dilimini, bildirmiyorsa cihazınızın saat dilimini kullanır. Cihaz seçeneğini de seçebilir veya zaman farkını kendiniz ayarlayabilirsiniz.</string>
     <string name="settings_manual">Manuel</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">Kapalı olduğunda altyazılar, akışın ve oynatıcının çizdiği biçimde aynen kalır.</string>
     <string name="settings_subtitle_preview_stock">Önizleme — özgün görünüm</string>
     <string name="settings_subtitle_reset_all">Tümünü sıfırla</string>
+    <string name="settings_subtitle_reset_all_description">Boyut, yazı tipi, renk, konum ve arka planı varsayılanlara sıfırlar.</string>
+    <string name="settings_subtitle_reset_all_confirm">Altyazı stili sıfırlansın mı?</string>
     <string name="settings_subtitle_color">Altyazı rengi</string>
     <string name="settings_subtitle_color_default_description">Varsayılan seçeneği renk seçimini akışa ve oynatıcıya bırakır.</string>
     <string name="settings_subtitle_color_hex_hint">6 onaltılık basamak girin, ör. FFEB3B</string>

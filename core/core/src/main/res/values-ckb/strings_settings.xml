@@ -349,6 +349,7 @@
     <string name="settings_live">ڕاستەوخۆ</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">سڕینەوەی لۆگ</string>
+    <string name="settings_clear_log_confirm">لۆگی هەڵە بسڕدرێتەوە؟</string>
     <string name="settings_browsing_description_full">ئەوەی تیڤیی ڕاستەوخۆ، فیلم و زنجیرەکان بۆی دەگەڕێنەوە کاتێک دەگەڕێیتەوە.</string>
     <string name="settings_catchup_timezone_description">چۆن کاتەکانی Catch-up دەنێردرێن. Automatic ئەو ناوچەی کاتە بەکاردێنێت کە سێرڤەری دابینکەرەکەت ڕایدەگەیەنێت، یان ئی ئامێرەکەت ئەگەر هیچ ڕانەگەیەنێت. دەتوانیت Device هەڵبژێریت، یان خۆت جیاوازییەکە دابنێیت.</string>
     <string name="settings_manual">دەستی</string>
@@ -1018,6 +1019,8 @@
     <string name="settings_subtitle_customize_off">Off keeps subtitles exactly as the stream and the player draw them.</string>
     <string name="settings_subtitle_preview_stock">Preview — stock look</string>
     <string name="settings_subtitle_reset_all">Reset all</string>
+    <string name="settings_subtitle_reset_all_description">قەبارە، فۆنت، ڕەنگ، شوێن و باکگراوند دەگەڕێنێتەوە بۆ بنەڕەتی.</string>
+    <string name="settings_subtitle_reset_all_confirm">شێوازی ژێرنووس بگەڕێندرێتەوە بۆ بنەڕەتی؟</string>
     <string name="settings_subtitle_color">Subtitle color</string>
     <string name="settings_subtitle_color_default_description">Default leaves the color to the stream and the player.</string>
     <string name="settings_subtitle_color_hex_hint">Enter 6 hex digits, e.g. FFEB3B</string>

@@ -300,6 +300,7 @@
     <string name="settings_live">തത്സമയം</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">ലോഗ് മായ്ക്കുക</string>
+    <string name="settings_clear_log_confirm">പിശക് ലോഗ് മായ്ക്കണോ?</string>
     <string name="settings_browsing_description_full">വീണ്ടും വരുമ്പോൾ തത്സമയ ടിവി, സിനിമകൾ, സീരീസ് എന്നിവ എവിടേക്ക് മടങ്ങണം എന്നത്.</string>
     <string name="settings_catchup_timezone_description">ക്യാച്ച്-അപ്പ് സമയമുദ്രകൾ അയയ്ക്കുന്ന വിധം. സ്വയം എന്ന ഓപ്ഷൻ സേവനദാതാവിന്റെ സെർവർ അറിയിക്കുന്ന സമയമേഖല ഉപയോഗിക്കുന്നു, അത് അറിയിക്കുന്നില്ലെങ്കിൽ നിങ്ങളുടെ ഉപകരണത്തിന്റേത്. ഉപകരണം തിരഞ്ഞെടുക്കാം, അല്ലെങ്കിൽ സമയ വ്യത്യാസം നിങ്ങൾക്കുതന്നെ സജ്ജമാക്കാം.</string>
     <string name="settings_manual">നേരിട്ട്</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">ഓഫ് ആക്കിയാൽ സ്ട്രീമും പ്ലെയറും പ്രദർശിപ്പിക്കുന്നതുപോലെ തന്നെ സബ്‌ടൈറ്റിലുകൾ നിലനിർത്തും.</string>
     <string name="settings_subtitle_preview_stock">പ്രിവ്യൂ — യഥാസ്ഥിതി രൂപം</string>
     <string name="settings_subtitle_reset_all">എല്ലാം പുനഃസജ്ജമാക്കുക</string>
+    <string name="settings_subtitle_reset_all_description">വലുപ്പം, ഫോണ്ട്, നിറം, സ്ഥാനം, പശ്ചാത്തലം എന്നിവ സ്ഥിരസ്ഥിതിയിലേക്ക് പുനഃസജ്ജമാക്കുന്നു.</string>
+    <string name="settings_subtitle_reset_all_confirm">സബ്ടൈറ്റിൽ ശൈലി പുനഃസജ്ജമാക്കണോ?</string>
     <string name="settings_subtitle_color">സബ്‌ടൈറ്റിൽ നിറം</string>
     <string name="settings_subtitle_color_default_description">ഡിഫോൾട്ട് ആക്കിയാൽ നിറം സ്ട്രീമിന്റെയും പ്ലെയറിന്റെയും നിയന്ത്രണത്തിൽ തുടരും.</string>
     <string name="settings_subtitle_color_hex_hint">6 ഹെക്സ് അക്കങ്ങൾ നൽകുക, ഉദാ. FFEB3B</string>

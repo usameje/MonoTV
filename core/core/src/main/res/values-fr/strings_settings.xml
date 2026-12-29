@@ -302,6 +302,7 @@
     <string name="settings_live">Direct</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Effacer le journal</string>
+    <string name="settings_clear_log_confirm">Effacer le journal des erreurs ?</string>
     <string name="settings_browsing_description_full">Éléments auxquels TV en direct, Films et Séries reviennent lorsque vous y retournez.</string>
     <string name="settings_catchup_timezone_description">Mode d’envoi des horodatages de rattrapage. Automatique utilise le fuseau horaire indiqué par le serveur de votre fournisseur, ou celui de votre appareil s’il n’en indique aucun. Vous pouvez aussi choisir Appareil ou définir le décalage vous-même.</string>
     <string name="settings_manual">Manuel</string>
@@ -997,6 +998,8 @@
     <string name="settings_subtitle_customize_off">Lorsque cette option est désactivée, les sous-titres restent exactement tels que le flux et le lecteur les affichent.</string>
     <string name="settings_subtitle_preview_stock">Aperçu — apparence d’origine</string>
     <string name="settings_subtitle_reset_all">Tout réinitialiser</string>
+    <string name="settings_subtitle_reset_all_description">Réinitialise la taille, la police, la couleur, la position et l’arrière-plan par défaut.</string>
+    <string name="settings_subtitle_reset_all_confirm">Réinitialiser le style des sous-titres ?</string>
     <string name="settings_subtitle_color">Couleur des sous-titres</string>
     <string name="settings_subtitle_color_default_description">Par défaut, la couleur est déterminée par le flux et le lecteur.</string>
     <string name="settings_subtitle_color_hex_hint">Saisissez 6 caractères hexadécimaux, par ex. FFEB3B</string>

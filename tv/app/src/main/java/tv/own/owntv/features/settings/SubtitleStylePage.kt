@@ -36,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 
 /** Backdrop for both subtitle previews: a busy-ish frame, because a flat panel makes even a solid box look harmless. */
 private val SUB_PREVIEW_BRUSH = androidx.compose.ui.graphics.Brush.linearGradient(
@@ -106,9 +107,11 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val position by vm.subtitlePosition.collectAsStateWithLifecycle()
     val bgOpacity by vm.subtitleBgOpacity.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<SubEdit?>(null) }
+    var confirmReset by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
+    val resetFocus = remember { FocusRequester() }
     val scrollState = rememberScrollState()
-    val dialogFocus = rememberDialogFocusRestore(editing != null, scrollState)
+    val dialogFocus = rememberDialogFocusRestore(editing != null || confirmReset, scrollState)
     val rowFocus = remember { SubEdit.entries.associateWith { FocusRequester() } }
     val open = { edit: SubEdit -> dialogFocus.value = rowFocus.getValue(edit); editing = edit }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
@@ -144,10 +147,8 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 SettingValue.Choice(subtitlePositionName(position)), positions.map { subtitlePositionName(it) }, Modifier.focusRequester(rowFocus.getValue(SubEdit.POSITION))) { open(SubEdit.POSITION) }
             SubStyleRow(stringResource(R.string.settings_subtitle_background_transparency), stringResource(R.string.settings_subtitle_background_description),
                 SettingValue.Stepper(subOpacityLabel(bgOpacity)), emptyList(), Modifier.focusRequester(rowFocus.getValue(SubEdit.BACKGROUND)), onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) }) { open(SubEdit.BACKGROUND) }
-            val reset = stringResource(R.string.settings_subtitle_reset_all)
-            StageSettingRow(
-                icon = OwnTVIcon.REFRESH, title = reset, desc = null, value = null,
-                onClick = {
+            SubtitleStyleResetRow(
+                onReset = {
                     vm.setSubtitleScaleExo(SubtitleStyle.SCALE_DEFAULT)
                     vm.setSubtitleScaleMpv(SubtitleStyle.SCALE_DEFAULT)
                     vm.setSubtitleFont(null)
@@ -155,7 +156,11 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     vm.setSubtitlePosition(SubtitleStyle.Position.DEFAULT)
                     vm.setSubtitleBgOpacity(SubtitleStyle.OPACITY_DEFAULT)
                 },
-                help = SettingHelp(reset, stringResource(R.string.settings_subtitle_customize_description), hints = settingHints(null, pinnable = false)),
+                modifier = Modifier.focusRequester(resetFocus),
+                onDialogOpenChange = { open ->
+                    if (open) dialogFocus.value = resetFocus
+                    confirmReset = open
+                },
             )
         }
 
@@ -213,6 +218,39 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
             null -> Unit
         }
+    }
+}
+
+/** Resets every subtitle style option after confirming; Cancel gets first focus. */
+@Composable
+internal fun SubtitleStyleResetRow(
+    onReset: () -> Unit,
+    modifier: Modifier = Modifier,
+    onDialogOpenChange: (Boolean) -> Unit = {},
+) {
+    var confirmReset by remember { mutableStateOf(false) }
+    val setOpen = { open: Boolean -> confirmReset = open; onDialogOpenChange(open) }
+    val reset = stringResource(R.string.settings_subtitle_reset_all)
+    val desc = stringResource(R.string.settings_subtitle_reset_all_description)
+    StageSettingRow(
+        icon = OwnTVIcon.REFRESH,
+        title = reset,
+        desc = null,
+        value = null,
+        onClick = { setOpen(true) },
+        modifier = modifier,
+        help = SettingHelp(reset, desc, hints = settingHints(null, pinnable = false), okHint = R.string.common_reset),
+    )
+    if (confirmReset) {
+        MonoConfirmDialog(
+            icon = OwnTVIcon.REFRESH,
+            title = stringResource(R.string.settings_subtitle_reset_all_confirm),
+            body = desc,
+            confirmLabel = stringResource(R.string.common_reset),
+            onConfirm = { setOpen(false); onReset() },
+            onCancel = { setOpen(false) },
+            focusCancel = true,
+        )
     }
 }
 

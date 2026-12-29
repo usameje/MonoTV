@@ -349,6 +349,7 @@
     <string name="settings_live">Élő</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Napló törlése</string>
+    <string name="settings_clear_log_confirm">Törlöd a hibanaplót?</string>
     <string name="settings_browsing_description_full">Mihez tér vissza az Élő TV, a Filmek és a Sorozatok, amikor visszalépsz.</string>
     <string name="settings_catchup_timezone_description">Hogyan küldjük a visszanézési időbélyegeket. Az Automatikus a szolgáltatód kiszolgálója által jelzett időzónát használja, ha pedig az nem jelez semmit, az eszközödét. Választhatod az Eszköz lehetőséget is, vagy magad is megadhatod az eltolást.</string>
     <string name="settings_manual">Kézi</string>
@@ -1018,6 +1019,8 @@
     <string name="settings_subtitle_customize_off">Kikapcsolva a feliratok pontosan úgy jelennek meg, ahogy az adatfolyam és a lejátszó rajzolja őket.</string>
     <string name="settings_subtitle_preview_stock">Előnézet — gyári megjelenés</string>
     <string name="settings_subtitle_reset_all">Összes visszaállítása</string>
+    <string name="settings_subtitle_reset_all_description">Visszaállítja a méretet, a betűtípust, a színt, a helyet és a hátteret az alapértelmezettre.</string>
+    <string name="settings_subtitle_reset_all_confirm">Visszaállítod a felirat stílusát?</string>
     <string name="settings_subtitle_color">Felirat színe</string>
     <string name="settings_subtitle_color_default_description">Az Alapértelmezett a színt az adatfolyamra és a lejátszóra bízza.</string>
     <string name="settings_subtitle_color_hex_hint">Adj meg 6 hexadecimális jegyet, pl. FFEB3B</string>

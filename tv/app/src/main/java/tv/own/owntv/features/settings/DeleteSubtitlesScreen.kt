@@ -61,11 +61,13 @@ fun DeleteSubtitlesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         rowsFocus = rowsFocus,
     ) {
         if (total > 0) {
+            val deleteAllTitle = stringResource(R.string.settings_delete_all)
             StageSettingRow(
-                OwnTVIcon.TRASH, stringResource(R.string.settings_delete_all),
+                OwnTVIcon.TRASH, deleteAllTitle,
                 pluralStringResource(R.plurals.settings_subtitle_file_count, total, total), null,
                 { dialogFocus.value = deleteAllFocus; showDeleteAll = true },
                 Modifier.focusRequester(deleteAllFocus),
+                help = SettingHelp(deleteAllTitle, stringResource(R.string.player_subtitles_delete_description), okHint = R.string.common_delete),
             )
         }
         items.forEach { (section, files) ->
@@ -134,7 +136,7 @@ private fun SubtitleFiles(section: DeleteSubtitlesViewModel.Section, files: List
                 value = null,
                 onClick = { onDelete(item, rowFocus) },
                 modifier = Modifier.focusRequester(rowFocus),
-                help = SettingHelp(title, help),
+                help = SettingHelp(title, help, okHint = R.string.common_delete),
             )
         }
     }

@@ -304,6 +304,7 @@
     <string name="settings_live">Živé vysílání</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Vymazat protokol</string>
+    <string name="settings_clear_log_confirm">Vymazat protokol chyb?</string>
     <string name="settings_browsing_description_full">Kam se po návratu vrátí živé vysílání, filmy a seriály.</string>
     <string name="settings_catchup_timezone_description">Jak se odesílají časové údaje TV archivu. Automaticky použije časové pásmo, které hlásí server poskytovatele, a když žádné nehlásí, pásmo zařízení. Můžete také zvolit Zařízení nebo nastavit posun sami.</string>
     <string name="settings_manual">Ručně</string>
@@ -1015,6 +1016,8 @@
     <string name="settings_subtitle_customize_off">Vypnutí ponechá titulky přesně v podobě, v jaké je vykreslují stream a přehrávač.</string>
     <string name="settings_subtitle_preview_stock">Náhled – výchozí vzhled</string>
     <string name="settings_subtitle_reset_all">Obnovit vše</string>
+    <string name="settings_subtitle_reset_all_description">Obnoví výchozí velikost, písmo, barvu, polohu a pozadí.</string>
+    <string name="settings_subtitle_reset_all_confirm">Obnovit styl titulků?</string>
     <string name="settings_subtitle_color">Barva titulků</string>
     <string name="settings_subtitle_color_default_description">Při výchozím nastavení určují barvu stream a přehrávač.</string>
     <string name="settings_subtitle_color_hex_hint">Zadejte 6 hexadecimálních znaků, např. FFEB3B</string>

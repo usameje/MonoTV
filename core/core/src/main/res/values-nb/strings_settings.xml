@@ -300,6 +300,7 @@
     <string name="settings_live">Direkte</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Tøm loggen</string>
+    <string name="settings_clear_log_confirm">Tømme feilloggen?</string>
     <string name="settings_browsing_description_full">Hva Direkte-TV, filmer og serier går tilbake til når du kommer tilbake.</string>
     <string name="settings_catchup_timezone_description">Hvordan tidsstempler for arkiv sendes. Automatisk bruker tidssonen leverandørens server oppgir, eller enhetens hvis den ikke oppgir noen. Du kan også velge Enhet eller angi forskyvningen selv.</string>
     <string name="settings_manual">Manuelt</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">Når funksjonen er av, beholdes undertekstene nøyaktig slik strømmen og avspilleren gjengir dem.</string>
     <string name="settings_subtitle_preview_stock">Forhåndsvisning – standardutseende</string>
     <string name="settings_subtitle_reset_all">Tilbakestill alt</string>
+    <string name="settings_subtitle_reset_all_description">Tilbakestiller størrelse, skrift, farge, posisjon og bakgrunn til standardverdiene.</string>
+    <string name="settings_subtitle_reset_all_confirm">Tilbakestille tekstingsstilen?</string>
     <string name="settings_subtitle_color">Undertekstfarge</string>
     <string name="settings_subtitle_color_default_description">Standard lar strømmen og avspilleren styre fargen.</string>
     <string name="settings_subtitle_color_hex_hint">Skriv inn 6 heksadesimale sifre, f.eks. FFEB3B</string>

@@ -300,6 +300,7 @@
     <string name="settings_live">लाइव</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">लॉग मिटाएँ</string>
+    <string name="settings_clear_log_confirm">त्रुटि लॉग मिटाएँ?</string>
     <string name="settings_browsing_description_full">वापस आने पर लाइव टीवी, फ़िल्में और सीरीज़ किस जगह लौटेंगी।</string>
     <string name="settings_catchup_timezone_description">कैच-अप टाइमस्टैम्प कैसे भेजे जाते हैं। अपने-आप विकल्प आपके प्रदाता के सर्वर द्वारा बताए गए समय क्षेत्र का उपयोग करता है, और यदि वह कोई समय क्षेत्र नहीं बताता तो आपके डिवाइस का। आप डिवाइस भी चुन सकते हैं या ऑफ़सेट खुद सेट कर सकते हैं।</string>
     <string name="settings_manual">मैन्युअल</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">बंद रखने पर सबटाइटल ठीक वैसे ही रहते हैं, जैसे स्ट्रीम और प्लेयर उन्हें दिखाते हैं।</string>
     <string name="settings_subtitle_preview_stock">पूर्वावलोकन — मूल दिखावट</string>
     <string name="settings_subtitle_reset_all">सभी रीसेट करें</string>
+    <string name="settings_subtitle_reset_all_description">आकार, फ़ॉन्ट, रंग, स्थान और पृष्ठभूमि को डिफ़ॉल्ट पर रीसेट करता है।</string>
+    <string name="settings_subtitle_reset_all_confirm">सबटाइटल स्टाइल रीसेट करें?</string>
     <string name="settings_subtitle_color">सबटाइटल का रंग</string>
     <string name="settings_subtitle_color_default_description">डिफ़ॉल्ट में रंग स्ट्रीम और प्लेयर के अनुसार रहता है।</string>
     <string name="settings_subtitle_color_hex_hint">6 हेक्स अंक दर्ज करें, जैसे FFEB3B</string>

@@ -302,6 +302,7 @@
     <string name="settings_live">Ao vivo</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Limpar registro</string>
+    <string name="settings_clear_log_confirm">Limpar registro de erros?</string>
     <string name="settings_browsing_description_full">Para onde TV ao vivo, filmes e séries retornam quando você volta.</string>
     <string name="settings_catchup_timezone_description">Como os horários da programação retroativa são enviados. Automático usa o fuso horário informado pelo servidor do provedor ou, se ele não informar nenhum, o do dispositivo. Você também pode escolher Dispositivo ou definir o deslocamento manualmente.</string>
     <string name="settings_manual">Manual</string>
@@ -997,6 +998,8 @@
     <string name="settings_subtitle_customize_off">Quando desativado, as legendas são exibidas exatamente como a transmissão e o reprodutor as definem.</string>
     <string name="settings_subtitle_preview_stock">Prévia — aparência original</string>
     <string name="settings_subtitle_reset_all">Redefinir tudo</string>
+    <string name="settings_subtitle_reset_all_description">Redefine tamanho, fonte, cor, posição e fundo para os padrões.</string>
+    <string name="settings_subtitle_reset_all_confirm">Redefinir estilo de legenda?</string>
     <string name="settings_subtitle_color">Cor das legendas</string>
     <string name="settings_subtitle_color_default_description">A opção Padrão deixa a cor a cargo da transmissão e do reprodutor.</string>
     <string name="settings_subtitle_color_hex_hint">Insira 6 dígitos hexadecimais, por exemplo, FFEB3B</string>

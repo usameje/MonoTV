@@ -153,11 +153,14 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
     LaunchedEffect(error) {
         if (error != null && dialogFocus.value == null) dialogFocus.value = firstFocus
     }
+    val deleteVm: DeleteSubtitlesViewModel = koinViewModel()
+    val downloadedSubs by deleteVm.items.collectAsStateWithLifecycle()
+    val downloaded = downloadedSubs.values.sumOf { it.size }
     // Entry focus once, or back on Delete subtitles after returning from it (keying on `state` stole focus on every refresh).
     LaunchedEffect(Unit) {
         val target = if (returnedFromDelete) {
             returnedFromDelete = false
-            deleteFocus
+            if (downloaded > 0) deleteFocus else firstFocus
         } else {
             firstFocus
         }
@@ -173,9 +176,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             restoreAfterDialogClose(firstFocus)
         }
     }
-    val deleteVm: DeleteSubtitlesViewModel = koinViewModel()
-    val downloadedSubs by deleteVm.items.collectAsStateWithLifecycle()
-    val downloaded = downloadedSubs.values.sumOf { it.size }
 
     // ACCOUNT, SEARCH and ON THIS TV as rows; the account's details in the panel.
     val ok = stringResource(R.string.common_ok)
@@ -236,7 +236,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     desc = resets,
                     value = null,
                     onClick = { vm.refresh() },
-                    help = SettingHelp(accountTitle, accountLines),
+                    help = SettingHelp(accountTitle, accountLines, okHint = R.string.player_subtitles_refresh),
                 )
                 val advTitle = stringResource(R.string.settings_open_subtitles_advanced)
                 StageSettingRow(
@@ -304,6 +304,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             onClick = { showDeleteSubs = true },
             modifier = Modifier.focusRequester(deleteFocus),
             help = SettingHelp(deleteTitle, stringResource(R.string.player_subtitles_delete_description), hints = listOf(ok to stringResource(R.string.settings_key_open), back to content)),
+            enabled = downloaded > 0,
         )
 
         // OpenSubtitles attribution — logo + line, mirroring the TMDB credit in Metadata.

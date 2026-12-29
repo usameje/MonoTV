@@ -300,6 +300,7 @@
     <string name="settings_live">Live</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Protokoll löschen</string>
+    <string name="settings_clear_log_confirm">Fehlerprotokoll löschen?</string>
     <string name="settings_browsing_description_full">Wohin Live-TV, Filme und Serien bei Ihrer Rückkehr zurückkehren.</string>
     <string name="settings_catchup_timezone_description">Wie Catch-up-Zeitstempel gesendet werden. Automatisch verwendet die Zeitzone, die der Server Ihres Anbieters meldet, sonst die Ihres Geräts. Sie können auch Gerät wählen oder den Versatz selbst festlegen.</string>
     <string name="settings_manual">Manuell</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">Bei „Aus“ bleiben die Untertitel genau so, wie Stream und Player sie darstellen.</string>
     <string name="settings_subtitle_preview_stock">Vorschau – Originaldarstellung</string>
     <string name="settings_subtitle_reset_all">Alles zurücksetzen</string>
+    <string name="settings_subtitle_reset_all_description">Setzt Größe, Schriftart, Farbe, Position und Hintergrund auf Standard zurück.</string>
+    <string name="settings_subtitle_reset_all_confirm">Untertitelstil zurücksetzen?</string>
     <string name="settings_subtitle_color">Untertitelfarbe</string>
     <string name="settings_subtitle_color_default_description">Bei „Standard“ bestimmen Stream und Player die Farbe.</string>
     <string name="settings_subtitle_color_hex_hint">Geben Sie 6 Hexadezimalziffern ein, z. B. FFEB3B</string>

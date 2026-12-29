@@ -300,6 +300,7 @@
     <string name="settings_live">Live</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Logboek wissen</string>
+    <string name="settings_clear_log_confirm">Foutenlogboek wissen?</string>
     <string name="settings_browsing_description_full">Waarnaar live-tv, Films en Series terugkeren wanneer je terugkomt.</string>
     <string name="settings_catchup_timezone_description">Hoe tijdstempels voor terugkijken worden verzonden. Automatisch gebruikt de tijdzone die de server van je aanbieder doorgeeft, of die van je apparaat als hij er geen doorgeeft. Je kunt ook Apparaat kiezen of de tijdsafwijking zelf instellen.</string>
     <string name="settings_manual">Handmatig</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">Als deze optie uitstaat, blijft de ondertiteling precies zoals de stream en de speler die weergeven.</string>
     <string name="settings_subtitle_preview_stock">Voorbeeld — standaardweergave</string>
     <string name="settings_subtitle_reset_all">Alles resetten</string>
+    <string name="settings_subtitle_reset_all_description">Zet grootte, lettertype, kleur, positie en achtergrond terug op de standaardwaarden.</string>
+    <string name="settings_subtitle_reset_all_confirm">Ondertitelingsstijl resetten?</string>
     <string name="settings_subtitle_color">Kleur van ondertiteling</string>
     <string name="settings_subtitle_color_default_description">Bij Standaard bepalen de stream en de speler de kleur.</string>
     <string name="settings_subtitle_color_hex_hint">Voer 6 hexadecimale tekens in, bijv. FFEB3B</string>

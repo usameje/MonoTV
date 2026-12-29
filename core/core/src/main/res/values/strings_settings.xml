@@ -711,6 +711,8 @@
     <string name="settings_vod">VOD</string>
     <!-- Translators: Button to clear the playback error log. -->
     <string name="settings_clear_log">Clear log</string>
+    <!-- Translators: Confirmation dialog title before clearing the playback error log. -->
+    <string name="settings_clear_log_confirm">Clear error log?</string>
     <!-- Translators: Description of the Browsing & lists settings. -->
     <string name="settings_browsing_description_full">What Live TV, Movies and Series return to when you come back.</string>
     <!-- Translators: Description of the catch-up time zone setting. Automatic and Device are its first two choices (settings_catchup_timezone_automatic, settings_catchup_timezone_device). -->
@@ -2012,6 +2014,10 @@
     <string name="settings_subtitle_preview_stock">Preview — stock look</string>
     <!-- Translators: Button that restores every subtitle appearance setting to its default. -->
     <string name="settings_subtitle_reset_all">Reset all</string>
+    <!-- Translators: Description of the Reset all row on Subtitle appearance, and body of its confirmation dialog. -->
+    <string name="settings_subtitle_reset_all_description">Resets size, font, color, position and background to their defaults.</string>
+    <!-- Translators: Confirmation dialog title before resetting every subtitle appearance option. -->
+    <string name="settings_subtitle_reset_all_confirm">Reset subtitle style?</string>
     <!-- Translators: Subtitle color setting title. -->
     <string name="settings_subtitle_color">Subtitle color</string>
     <!-- Translators: Description of the default subtitle color. -->

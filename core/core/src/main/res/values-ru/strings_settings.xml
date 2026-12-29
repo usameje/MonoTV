@@ -304,6 +304,7 @@
     <string name="settings_live">Прямой эфир</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Очистить журнал</string>
+    <string name="settings_clear_log_confirm">Очистить журнал ошибок?</string>
     <string name="settings_browsing_description_full">К чему возвращаются разделы прямого эфира, фильмов и сериалов, когда вы открываете их снова.</string>
     <string name="settings_catchup_timezone_description">Как отправляются временные метки архива. В автоматическом режиме используется часовой пояс, который сообщает сервер поставщика, а если он его не сообщает, часовой пояс устройства. Можно также выбрать Устройство или задать смещение вручную.</string>
     <string name="settings_manual">Вручную</string>
@@ -1015,6 +1016,8 @@
     <string name="settings_subtitle_customize_off">При отключении субтитры отображаются именно так, как их отрисовывают поток и плеер.</string>
     <string name="settings_subtitle_preview_stock">Предпросмотр — стандартный вид</string>
     <string name="settings_subtitle_reset_all">Сбросить всё</string>
+    <string name="settings_subtitle_reset_all_description">Сбрасывает размер, шрифт, цвет, положение и фон к значениям по умолчанию.</string>
+    <string name="settings_subtitle_reset_all_confirm">Сбросить стиль субтитров?</string>
     <string name="settings_subtitle_color">Цвет субтитров</string>
     <string name="settings_subtitle_color_default_description">При значении «По умолчанию» цвет определяется потоком и плеером.</string>
     <string name="settings_subtitle_color_hex_hint">Введите 6 шестнадцатеричных символов, например FFEB3B</string>

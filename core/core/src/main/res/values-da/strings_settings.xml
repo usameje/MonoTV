@@ -300,6 +300,7 @@
     <string name="settings_live">Live</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Ryd log</string>
+    <string name="settings_clear_log_confirm">Ryd fejllog?</string>
     <string name="settings_browsing_description_full">Hvad Live-tv, film og serier vender tilbage til, når du kommer tilbage.</string>
     <string name="settings_catchup_timezone_description">Hvordan tidsstempler til arkiv sendes. Automatisk bruger den tidszone, din udbyders server oplyser, eller enhedens, hvis den ikke oplyser nogen. Du kan også vælge Enhed eller selv angive forskydningen.</string>
     <string name="settings_manual">Manuel</string>
@@ -979,6 +980,8 @@
     <string name="settings_subtitle_customize_off">Når funktionen er slået fra, bevares underteksterne præcis, som streamen og afspilleren gengiver dem.</string>
     <string name="settings_subtitle_preview_stock">Forhåndsvisning – standardudseende</string>
     <string name="settings_subtitle_reset_all">Nulstil alt</string>
+    <string name="settings_subtitle_reset_all_description">Nulstiller størrelse, skrifttype, farve, placering og baggrund til standard.</string>
+    <string name="settings_subtitle_reset_all_confirm">Nulstil undertekststil?</string>
     <string name="settings_subtitle_color">Undertekstfarve</string>
     <string name="settings_subtitle_color_default_description">Med Standard bestemmes farven af streamen og afspilleren.</string>
     <string name="settings_subtitle_color_hex_hint">Indtast 6 hexadecimale cifre, f.eks. FFEB3B</string>
