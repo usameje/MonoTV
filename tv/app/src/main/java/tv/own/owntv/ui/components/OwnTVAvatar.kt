@@ -18,6 +18,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
+import tv.own.owntv.ui.shared.profile.ProfileFace
+import tv.own.owntv.ui.shared.profile.ProfileFaceIds
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /**
  * An object-themed avatar drawn entirely with Canvas — no image assets, fully scalable. There are
@@ -42,7 +45,13 @@ fun OwnTVAvatar(avatarId: Int, modifier: Modifier = Modifier, imagePath: String 
         // reason it is done this way — it is what the user sees if the picture has gone: a profile
         // whose image was cleaned up with the app's storage falls back to the tile it always had,
         // instead of a blank hole, with no file-existence check on every single composition.
-        if (avatarId != -1) {
+        if (ProfileFaceIds.has(avatarId)) {
+            ProfileFace(
+                avatarId = avatarId,
+                accent = MonoThemeTokens.colors.accent,
+                modifier = Modifier.matchParentSize().clip(AvatarShape),
+            )
+        } else if (avatarId != -1) {
             Canvas(modifier = Modifier.matchParentSize()) { drawAvatar(i) }
         }
         if (imagePath.isNotBlank()) {
