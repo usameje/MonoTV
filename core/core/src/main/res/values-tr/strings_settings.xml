@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">Sorun: %1$s</string>
     <string name="settings_service_not_set_up">Kurulmamış</string>
     <string name="settings_service_internet">İnternet</string>
+    <string name="settings_service_state_works">Çalışıyor</string>
+    <string name="settings_service_state_problem">Sorun</string>
+    <string name="settings_service_works_help">Bu hizmet yanıtladı. Bir şey yapmanıza gerek yok.</string>
     <string name="settings_service_film_info">Film bilgisi</string>
     <string name="settings_service_trailers">Fragmanlar</string>
     <string name="settings_service_subtitles">OpenSubtitles hesabı</string>

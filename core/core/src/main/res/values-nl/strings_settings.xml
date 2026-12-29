@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">Probleem: %1$s</string>
     <string name="settings_service_not_set_up">Niet ingesteld</string>
     <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Werkt</string>
+    <string name="settings_service_state_problem">Probleem</string>
+    <string name="settings_service_works_help">Deze dienst heeft geantwoord. Je hoeft niets te doen.</string>
     <string name="settings_service_film_info">Filminformatie</string>
     <string name="settings_service_trailers">Trailers</string>
     <string name="settings_service_subtitles">OpenSubtitles-account</string>

@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">সমস্যা: %1$s</string>
     <string name="settings_service_not_set_up">সেট আপ করা হয়নি</string>
     <string name="settings_service_internet">ইন্টারনেট</string>
+    <string name="settings_service_state_works">কাজ করে</string>
+    <string name="settings_service_state_problem">সমস্যা</string>
+    <string name="settings_service_works_help">এই সেবাটি উত্তর দিয়েছে। আপনাকে কিছু করতে হবে না।</string>
     <string name="settings_service_film_info">সিনেমার তথ্য</string>
     <string name="settings_service_trailers">ট্রেলার</string>
     <string name="settings_service_subtitles">OpenSubtitles অ্যাকাউন্ট</string>

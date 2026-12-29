@@ -1917,6 +1917,9 @@
     <string name="settings_service_problem">مشكلة: %1$s</string>
     <string name="settings_service_not_set_up">غير مُعدّ</string>
     <string name="settings_service_internet">الإنترنت</string>
+    <string name="settings_service_state_works">تعمل</string>
+    <string name="settings_service_state_problem">مشكلة</string>
+    <string name="settings_service_works_help">أجابت هذه الخدمة. لا يلزمك فعل شيء.</string>
     <string name="settings_service_film_info">معلومات الأفلام</string>
     <string name="settings_service_trailers">الإعلانات الترويجية</string>
     <string name="settings_service_subtitles">حساب OpenSubtitles</string>

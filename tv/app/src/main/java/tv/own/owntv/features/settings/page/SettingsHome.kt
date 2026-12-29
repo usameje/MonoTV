@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.awaitCancellation
+import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.sports.FollowedTeam
 import tv.own.owntv.features.customize.CategoriesPage
 import tv.own.owntv.features.settings.BackupScreen
@@ -64,14 +66,18 @@ internal fun SettingsHome(
     if (links.addGuide || links.addPlaylist) return
     LockedState(state, gate.locked)
     val sub = state.sub?.takeIf { !gate.locked || it in OPEN_SUBS }
-    if (sub == null) {
-        val env = rememberSettingsEnv(state, who, gate, onOpenDownloads)
-        if (gate.locked) {
+    if (gate.locked) {
+        if (sub == null) {
+            val env = rememberSettingsEnv(state, who, gate, onOpenDownloads)
             SettingsPage(state, { lockedCards(env, it) }, onFocusBar, onBack, modifier, onEntryHook, SettingsPlace.groups, who)
             UpdateSheet(state)
             return
         }
-        ServiceCheckRun(env.services, state.place)
+    }
+    val services: ServiceCheckViewModel = koinViewModel()
+    ServiceCheckRun(services, !gate.locked && (sub == SettingsSub.SERVICES || (sub == null && state.place == SettingsPlace.FIX)))
+    if (sub == null) {
+        val env = rememberSettingsEnv(state, who, gate, onOpenDownloads)
         SettingsPage(state, { settingsCards(env, it, uiZoomPercent) }, onFocusBar, onBack, modifier, onEntryHook, who = who)
         SettingsSheetHost(env, uiZoomPercent, onSetZoom)
         ProfileSheetsHost(env)
@@ -90,7 +96,22 @@ internal fun SettingsHome(
             SettingsSub.GUIDES -> EpgSourcesScreen(onBack = state::close, modifier = modifier, startOnAdd = addGuide)
             SettingsSub.SPORTS -> SportsSettingsScreen(onBack = state::close, onOpenTeam = onOpenSportsTeam, modifier = modifier)
             SettingsSub.CATEGORIES -> CategoriesPage(onFocusBar, state::close, onEntryHook, modifier)
+            SettingsSub.SERVICES -> ServiceResultsPage(rememberSettingsEnv(state, who, gate, onOpenDownloads), state::close, modifier)
             else -> SimpleSubPage(sub, state::close, modifier)
+        }
+    }
+}
+
+/** Asks the services while [active], and stops when it becomes false. */
+@Composable
+internal fun ServiceCheckRun(vm: ServiceCheckViewModel, active: Boolean) {
+    LaunchedEffect(active) {
+        if (!active) return@LaunchedEffect
+        vm.onShown()
+        try {
+            awaitCancellation()
+        } finally {
+            vm.onHidden()
         }
     }
 }

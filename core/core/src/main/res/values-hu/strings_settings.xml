@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">Hiba: %1$s</string>
     <string name="settings_service_not_set_up">Nincs beállítva</string>
     <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Működik</string>
+    <string name="settings_service_state_problem">Hiba</string>
+    <string name="settings_service_works_help">Ez a szolgáltatás válaszolt. Nem kell semmit tenned.</string>
     <string name="settings_service_film_info">Filmadatok</string>
     <string name="settings_service_trailers">Előzetesek</string>
     <string name="settings_service_subtitles">OpenSubtitles-fiók</string>

@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">Problem: %1$s</string>
     <string name="settings_service_not_set_up">Ikke satt opp</string>
     <string name="settings_service_internet">Internett</string>
+    <string name="settings_service_state_works">Virker</string>
+    <string name="settings_service_state_problem">Problem</string>
+    <string name="settings_service_works_help">Denne tjenesten svarte. Du trenger ikke gjøre noe.</string>
     <string name="settings_service_film_info">Filminformasjon</string>
     <string name="settings_service_trailers">Trailere</string>
     <string name="settings_service_subtitles">OpenSubtitles-konto</string>

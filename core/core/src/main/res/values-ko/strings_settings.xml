@@ -1690,6 +1690,9 @@
     <string name="settings_service_problem">문제: %1$s</string>
     <string name="settings_service_not_set_up">설정 안 됨</string>
     <string name="settings_service_internet">인터넷</string>
+    <string name="settings_service_state_works">정상 작동</string>
+    <string name="settings_service_state_problem">문제</string>
+    <string name="settings_service_works_help">이 서비스가 응답했습니다. 할 일이 없습니다.</string>
     <string name="settings_service_film_info">영화 정보</string>
     <string name="settings_service_trailers">예고편</string>
     <string name="settings_service_subtitles">OpenSubtitles 계정</string>

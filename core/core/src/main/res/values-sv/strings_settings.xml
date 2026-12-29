@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">Problem: %1$s</string>
     <string name="settings_service_not_set_up">Inte konfigurerad</string>
     <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Fungerar</string>
+    <string name="settings_service_state_problem">Problem</string>
+    <string name="settings_service_works_help">Denna tjänst svarade. Du behöver inte göra något.</string>
     <string name="settings_service_film_info">Film-info</string>
     <string name="settings_service_trailers">Trailers</string>
     <string name="settings_service_subtitles">OpenSubtitles-konto</string>

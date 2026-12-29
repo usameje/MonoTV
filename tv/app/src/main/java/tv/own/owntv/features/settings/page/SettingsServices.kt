@@ -2,12 +2,10 @@ package tv.own.owntv.features.settings.page
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.awaitCancellation
 import tv.own.owntv.R
 import tv.own.owntv.core.health.ServiceFinding
 import tv.own.owntv.core.health.ServiceFix
@@ -22,41 +20,31 @@ import tv.own.owntv.ui.components.OwnTVIcon
 /** What the rows of the check do. */
 internal class ServiceActions(val run: () -> Unit, val fix: (ServiceFix, ServiceReport) -> Unit)
 
-/** Asks the services while [place] is "Fix problems", and not when only the search reads its rows. */
-@Composable
-internal fun ServiceCheckRun(vm: ServiceCheckViewModel, place: SettingsPlace) {
-    if (place != SettingsPlace.FIX) return
-    LaunchedEffect(vm) {
-        vm.onShown()
-        try {
-            awaitCancellation()
-        } finally {
-            vm.onHidden()
+/** What the rows and the result page do on OK. */
+internal fun serviceActions(state: SettingsPageState, services: ServiceCheckViewModel, openDownloads: () -> Unit): ServiceActions =
+    ServiceActions(run = services::run) { fix, report ->
+        services.onRepair()
+        when (fix) {
+            ServiceFix.PLAYLISTS -> state.open(SettingsSub.PLAYLISTS, report.key)
+            ServiceFix.GUIDES -> state.open(SettingsSub.GUIDES, report.key)
+            ServiceFix.REFRESH_GUIDE -> services.updateGuide(report.guides)
+            ServiceFix.TMDB_KEY -> state.open(SettingsSub.TMDB, report.key)
+            ServiceFix.SUBTITLE_ACCOUNT -> state.open(SettingsSub.OPEN_SUBTITLES, report.key)
+            ServiceFix.DOWNLOADS -> openDownloads()
         }
     }
-}
 
 @Composable
 internal fun serviceCard(env: SettingsEnv): SettingsCard {
     val ui by env.services.ui.collectAsStateWithLifecycle()
-    val actions = ServiceActions(run = env.services::run) { fix, report ->
-        env.services.onRepair()
-        when (fix) {
-            ServiceFix.PLAYLISTS -> env.state.open(SettingsSub.PLAYLISTS, report.key)
-            ServiceFix.GUIDES -> env.state.open(SettingsSub.GUIDES, report.key)
-            ServiceFix.REFRESH_GUIDE -> env.services.updateGuide(report.guides)
-            ServiceFix.TMDB_KEY -> env.state.open(SettingsSub.TMDB, report.key)
-            ServiceFix.SUBTITLE_ACCOUNT -> env.state.open(SettingsSub.OPEN_SUBTITLES, report.key)
-            ServiceFix.DOWNLOADS -> env.openDownloads()
-        }
-    }
-    return SettingsCard(stringResource(R.string.settings_service_title), serviceRows(ui, actions))
+    val actions = serviceActions(env.state, env.services, env.openDownloads)
+    return SettingsCard(stringResource(R.string.settings_service_title), serviceRows(ui, actions, env.opens(SettingsSub.SERVICES, "services")))
 }
 
 @Composable
-internal fun serviceRows(ui: ServicesUi, actions: ServiceActions): List<SettingsRow> {
+internal fun serviceRows(ui: ServicesUi, actions: ServiceActions, open: () -> Unit = {}): List<SettingsRow> {
     val (working, others) = ui.reports.partition { it.state == ServiceState.WORKS }
-    return others.map { serviceRow(it, ui.updatingGuide, actions) } + workingRow(working, others.isEmpty(), ui.running, actions)
+    return others.map { serviceRow(it, ui.updatingGuide, actions) } + workingRow(working, others.isEmpty(), ui.running, open)
 }
 
 @Composable
@@ -74,19 +62,28 @@ private fun serviceRow(report: ServiceReport, updatingGuide: Boolean, actions: S
             else -> stringResource(R.string.settings_service_problem, report.reason())
         },
         status = report.state,
-        okHint = when (fix) {
-            // Nothing here repairs it, so OK only asks again.
-            null -> R.string.settings_service_run
-            ServiceFix.REFRESH_GUIDE -> R.string.settings_service_update
-            else -> R.string.settings_key_open
-        },
-        onClick = { if (fix == null) actions.run() else if (!updating) actions.fix(fix, report) },
+        okHint = report.fixHint(),
+        onClick = report.fixAction(updatingGuide, actions),
     )
 }
 
-/** The services that work, in one line; OK asks all of them again. */
+internal fun ServiceReport.fixAction(updatingGuide: Boolean, actions: ServiceActions): () -> Unit {
+    val fix = finding.fix
+    val updating = updatingGuide && fix == ServiceFix.REFRESH_GUIDE
+    return { if (fix == null) actions.run() else if (!updating) actions.fix(fix, this) }
+}
+
+@StringRes
+internal fun ServiceReport.fixHint(): Int = when (finding.fix) {
+    // Nothing here repairs it, so OK only asks again.
+    null -> R.string.settings_service_run
+    ServiceFix.REFRESH_GUIDE -> R.string.settings_service_update
+    else -> R.string.settings_key_open
+}
+
+/** The services that work, in one line; OK opens the full result page. */
 @Composable
-private fun workingRow(working: List<ServiceReport>, all: Boolean, running: Boolean, actions: ServiceActions): SettingsRow {
+private fun workingRow(working: List<ServiceReport>, all: Boolean, running: Boolean, onOpen: () -> Unit): SettingsRow {
     val names = working.map { it.title() }.joinToString(stringResource(R.string.settings_customize_metadata_separator))
     val help = stringResource(R.string.settings_service_help)
     return SettingsRow(
@@ -96,12 +93,12 @@ private fun workingRow(working: List<ServiceReport>, all: Boolean, running: Bool
         help = if (working.isEmpty() || running) help else stringResource(R.string.settings_service_working_help, names),
         value = stringResource(R.string.settings_service_checking).takeIf { running } ?: stringResource(R.string.settings_service_working, working.size),
         status = ServiceState.WORKS.takeIf { !running && working.isNotEmpty() },
-        okHint = R.string.settings_service_run,
-        onClick = actions.run,
+        okHint = R.string.settings_key_open,
+        onClick = onOpen,
     )
 }
 
-private val ServiceKind.icon: OwnTVIcon
+internal val ServiceKind.icon: OwnTVIcon
     get() = when (this) {
         ServiceKind.INTERNET -> OwnTVIcon.NETWORK
         ServiceKind.PLAYLIST -> OwnTVIcon.PLAYLIST
@@ -114,7 +111,7 @@ private val ServiceKind.icon: OwnTVIcon
     }
 
 @Composable
-private fun ServiceReport.title(): String = name?.takeIf { it.isNotBlank() } ?: stringResource(
+internal fun ServiceReport.title(): String = name?.takeIf { it.isNotBlank() } ?: stringResource(
     when (kind) {
         ServiceKind.INTERNET -> R.string.settings_service_internet
         ServiceKind.PLAYLIST -> R.string.settings_page_playlists
@@ -129,7 +126,7 @@ private fun ServiceReport.title(): String = name?.takeIf { it.isNotBlank() } ?: 
 
 /** The problem in a few words, after "Problem:". */
 @Composable
-private fun ServiceReport.reason(): String = when (finding) {
+internal fun ServiceReport.reason(): String = when (finding) {
     ServiceFinding.OFFLINE -> stringResource(R.string.settings_service_offline)
     ServiceFinding.PLAYLIST_ENDED -> stringResource(R.string.settings_service_ended)
     ServiceFinding.PLAYLIST_REFUSED -> stringResource(R.string.settings_service_refused)
@@ -145,7 +142,7 @@ private fun ServiceReport.reason(): String = when (finding) {
 }
 
 @StringRes
-private fun ServiceFinding.help(kind: ServiceKind): Int = when (this) {
+internal fun ServiceFinding.help(kind: ServiceKind): Int = when (this) {
     ServiceFinding.OFFLINE -> R.string.settings_service_offline_help
     ServiceFinding.NO_PLAYLIST -> R.string.settings_service_no_playlist_help
     ServiceFinding.PLAYLIST_ENDED -> R.string.settings_service_ended_help

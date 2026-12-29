@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">समस्या: %1$s</string>
     <string name="settings_service_not_set_up">सेट नहीं है</string>
     <string name="settings_service_internet">इंटरनेट</string>
+    <string name="settings_service_state_works">काम करता है</string>
+    <string name="settings_service_state_problem">समस्या</string>
+    <string name="settings_service_works_help">इस सेवा ने जवाब दिया। आपको कुछ करने की ज़रूरत नहीं है।</string>
     <string name="settings_service_film_info">फ़िल्म जानकारी</string>
     <string name="settings_service_trailers">ट्रेलर</string>
     <string name="settings_service_subtitles">OpenSubtitles खाता</string>

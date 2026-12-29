@@ -52,6 +52,7 @@ Agreed on 2026-12-23, after the list of 31. It sits at the top of the "Fix probl
 
 - **Checks:** internet, each playlist (server, account, expiry), TV guide, TMDB, trailers, subtitles, TheIntroDB, storage.
 - **Green:** works. **Red:** a problem in plain words, with a button that fixes it. **Grey:** not set up. A word always stands beside the colour.
+- "Other services" opens a page with every service that was checked: its result as a badge, the reason under a problem, and what to do beside it. OK there does the same repair as on "Fix problems".
 - If the provider is at fault, it says so and shows no fix button.
 - It runs only when the page is opened or on "Check", never in the background, and never opens a stream.
 

@@ -572,6 +572,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	▲ ▼
 1	technical	app/src/main/java/tv/own/owntv/features/settings/mono/MonoSettingsPanel.kt	◀ ▶
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/ServiceCheckViewModel.kt	service_check
+1	empty	app/src/main/java/tv/own/owntv/features/settings/page/ServiceResultsPage.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/settings/page/ServiceResultsPage.kt	service_check
 2	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsAbout.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsAbout.kt	TMDB
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsAbout.kt	about_app
@@ -635,13 +637,14 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsPanels.kt	search-row
 3	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsPlace.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsPlace.kt	\\s+
+1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsPlace.kt	services
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsProfile.kt	profile_${profile.id}
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsProfile.kt	profile_add
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsProfile.kt	profile_downloads
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsProfile.kt	profile_history
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsProfile.kt	settings_lock
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsProfile.kt	settings_lock_menus
-1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsServices.kt	services
+2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsServices.kt	services
 2	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsSheets.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceChooserScreen.kt	\0
 17	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	\0

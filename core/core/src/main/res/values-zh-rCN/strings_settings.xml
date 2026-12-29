@@ -1690,6 +1690,9 @@
     <string name="settings_service_problem">问题: %1$s</string>
     <string name="settings_service_not_set_up">未设置</string>
     <string name="settings_service_internet">网络</string>
+    <string name="settings_service_state_works">正常</string>
+    <string name="settings_service_state_problem">问题</string>
+    <string name="settings_service_works_help">此服务已响应。你无需做任何操作。</string>
     <string name="settings_service_film_info">影片信息</string>
     <string name="settings_service_trailers">预告片</string>
     <string name="settings_service_subtitles">OpenSubtitles 账号</string>

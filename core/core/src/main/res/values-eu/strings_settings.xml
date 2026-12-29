@@ -1730,6 +1730,9 @@
     <string name="settings_service_problem">Arazoa: %1$s</string>
     <string name="settings_service_not_set_up">Ezarri gabe</string>
     <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Funtzionatzen du</string>
+    <string name="settings_service_state_problem">Arazoa</string>
+    <string name="settings_service_works_help">Zerbitzu honek erantzun du. Ez duzu ezer egin behar.</string>
     <string name="settings_service_film_info">Filmaren informazioa</string>
     <string name="settings_service_trailers">Trailerrak</string>
     <string name="settings_service_subtitles">OpenSubtitles kontua</string>

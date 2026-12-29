@@ -1810,6 +1810,9 @@
     <string name="settings_service_problem">Проблема: %1$s</string>
     <string name="settings_service_not_set_up">Не настроен</string>
     <string name="settings_service_internet">Интернет</string>
+    <string name="settings_service_state_works">Работает</string>
+    <string name="settings_service_state_problem">Проблема</string>
+    <string name="settings_service_works_help">Этот сервис ответил. Вам ничего не нужно делать.</string>
     <string name="settings_service_film_info">Информация о фильме</string>
     <string name="settings_service_trailers">Трейлеры</string>
     <string name="settings_service_subtitles">Аккаунт OpenSubtitles</string>

@@ -1690,6 +1690,9 @@
     <string name="settings_service_problem">問題：%1$s</string>
     <string name="settings_service_not_set_up">未設定</string>
     <string name="settings_service_internet">インターネット</string>
+    <string name="settings_service_state_works">正常</string>
+    <string name="settings_service_state_problem">問題</string>
+    <string name="settings_service_works_help">このサービスは応答しました。何もする必要はありません。</string>
     <string name="settings_service_film_info">映画情報</string>
     <string name="settings_service_trailers">予告編</string>
     <string name="settings_service_subtitles">OpenSubtitlesアカウント</string>

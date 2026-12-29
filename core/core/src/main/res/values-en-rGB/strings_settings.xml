@@ -150,6 +150,9 @@
     <string name="settings_page_reminder">When a programme starts</string>
     <string name="settings_page_hdr">HDR colours look pale</string>
     <string name="settings_service_guide_help">Wrong programmes may show under the channels. The update runs in the background, so you can go on watching.</string>
+    <string name="settings_service_state_works">Works</string>
+    <string name="settings_service_state_problem">Problem</string>
+    <string name="settings_service_works_help">This service answered. You do not have to do anything.</string>
     <string name="settings_tips_title">Good to know</string>
     <string name="settings_tip_hold">Hold OK</string>
     <string name="settings_tip_hold_line">Hold OK on a channel, a film or a category to open its options (favourite, hide, move …).</string>

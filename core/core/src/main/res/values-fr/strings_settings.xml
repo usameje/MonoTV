@@ -1770,6 +1770,9 @@
     <string name="settings_service_problem">Problème : %1$s</string>
     <string name="settings_service_not_set_up">Non configuré</string>
     <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Fonctionne</string>
+    <string name="settings_service_state_problem">Problème</string>
+    <string name="settings_service_works_help">Ce service a répondu. Vous n’avez rien à faire.</string>
     <string name="settings_service_film_info">Informations sur les films</string>
     <string name="settings_service_trailers">Bandes-annonces</string>
     <string name="settings_service_subtitles">Compte OpenSubtitles</string>

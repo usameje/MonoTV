@@ -83,7 +83,7 @@ internal enum class SettingsSheet {
 /** The settings that have a whole page of their own. */
 internal enum class SettingsSub {
     PLAYLISTS, GUIDES, CATEGORIES, WEATHER, SUBTITLE_STYLE, SPORTS, OPEN_SUBTITLES, PROXY, DNS, TMDB, ERROR_LOG,
-    BACKUP, LOCAL_SYNC,
+    BACKUP, LOCAL_SYNC, SERVICES,
 }
 
 /** Where the user is in Settings. It outlives the player, a page of its own and a change of language. */
@@ -94,6 +94,7 @@ internal class SettingsPageState(
     row: String? = null,
     sheet: SettingsSheet? = null,
     sub: SettingsSub? = null,
+    under: SettingsSub? = null,
 ) {
     var place by mutableStateOf(place)
         private set
@@ -104,6 +105,10 @@ internal class SettingsPageState(
     var sheet by mutableStateOf(sheet)
         private set
     var sub by mutableStateOf(sub)
+        private set
+
+    /** The page this one was opened over, when a repair opens a page from the service results. */
+    var under by mutableStateOf(under)
         private set
 
     /** The focus is, or was last, beside the menu and not in it. */
@@ -128,6 +133,7 @@ internal class SettingsPageState(
         if (next == place) return
         place = next
         sub = null
+        under = null
         row = null
     }
 
@@ -143,6 +149,7 @@ internal class SettingsPageState(
     }
 
     fun open(next: SettingsSub, from: String) {
+        if (sub == SettingsSub.SERVICES && next != SettingsSub.SERVICES) under = SettingsSub.SERVICES
         row = from
         sub = next
     }
@@ -151,7 +158,9 @@ internal class SettingsPageState(
     fun jump(to: SettingsPlace, sub: SettingsSub, from: String) {
         show(to)
         sheet = null
-        open(sub, from)
+        under = null
+        row = from
+        this.sub = sub
     }
 
     /** One panel follows another, for the same row. */
@@ -162,20 +171,33 @@ internal class SettingsPageState(
     /** Back on the page, on the row that opened it. */
     fun close() {
         sheet = null
-        sub = null
+        val back = under
+        if (back != null) {
+            under = null
+            sub = back
+        } else {
+            if (sub == SettingsSub.SERVICES) row = "services"
+            sub = null
+        }
         wantsRows = true
     }
 
     /** Back on the page, at the first row of [to]. */
     fun closeInto(to: SettingsPlace) {
         show(to)
+        under = null
         row = null
         close()
     }
 
     companion object {
         val Saver: Saver<SettingsPageState, Any> = listSaver<SettingsPageState, String?>(
-            save = { listOf(it.place.name, it.query, it.row, it.sheet?.name, it.sub?.name, it.row.takeIf { _ -> it.inRows }) },
+            save = {
+                listOf(
+                    it.place.name, it.query, it.row, it.sheet?.name, it.sub?.name,
+                    it.row.takeIf { _ -> it.inRows }, it.under?.name,
+                )
+            },
             restore = { saved ->
                 SettingsPageState(
                     place = SettingsPlace.entries.firstOrNull { it.name == saved[0] } ?: SettingsPlace.PROFILE,
@@ -183,6 +205,7 @@ internal class SettingsPageState(
                     row = saved[2],
                     sheet = SettingsSheet.entries.firstOrNull { it.name == saved[3] },
                     sub = SettingsSub.entries.firstOrNull { it.name == saved[4] },
+                    under = saved.getOrNull(6)?.let { name -> SettingsSub.entries.firstOrNull { it.name == name } },
                 ).apply { inRows = saved[5] != null }
             },
         )

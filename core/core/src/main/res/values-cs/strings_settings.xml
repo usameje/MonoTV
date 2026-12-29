@@ -1810,6 +1810,9 @@
     <string name="settings_service_problem">Problém: %1$s</string>
     <string name="settings_service_not_set_up">Není nastaveno</string>
     <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Funguje</string>
+    <string name="settings_service_state_problem">Problém</string>
+    <string name="settings_service_works_help">Tato služba odpověděla. Nemusíš nic dělat.</string>
     <string name="settings_service_film_info">Informace o filmech</string>
     <string name="settings_service_trailers">Trailery</string>
     <string name="settings_service_subtitles">Účet OpenSubtitles</string>

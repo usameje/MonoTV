@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import tv.own.owntv.R
 import tv.own.owntv.core.health.ServiceFinding
 import tv.own.owntv.core.health.ServiceFix
 import tv.own.owntv.core.health.ServiceKind
@@ -27,9 +28,9 @@ class SettingsServicesTest {
     private val done = mutableListOf<String>()
     private val actions = ServiceActions(run = { done += "check" }, fix = { fix, report -> done += "$fix ${report.key}" })
 
-    private fun rows(ui: ServicesUi): List<SettingsRow> {
+    private fun rows(ui: ServicesUi, open: () -> Unit = {}): List<SettingsRow> {
         var rows = emptyList<SettingsRow>()
-        rule.setContent { rows = serviceRows(ui, actions) }
+        rule.setContent { rows = serviceRows(ui, actions, open) }
         rule.waitForIdle()
         return rows
     }
@@ -57,13 +58,13 @@ class SettingsServicesTest {
     /** Nothing in the app helps when the fault is the provider's, so the line must not promise a repair. */
     @Test
     fun `OK repairs what the app can repair, and only asks again otherwise`() {
-        val rows = rows(ServicesUi(found))
+        val rows = rows(ServicesUi(found)) { done += "open" }
         rows.forEach { it.onClick() }
         assertEquals(
-            listOf("check", "${ServiceFix.REFRESH_GUIDE} ${rows[1].key}", "${ServiceFix.SUBTITLE_ACCOUNT} ${rows[2].key}", "check"),
+            listOf("check", "${ServiceFix.REFRESH_GUIDE} ${rows[1].key}", "${ServiceFix.SUBTITLE_ACCOUNT} ${rows[2].key}", "open"),
             done,
         )
-        assertEquals(rows[3].okHint, rows[0].okHint)
+        assertEquals(R.string.settings_key_open, rows[3].okHint)
         assertFalse(rows[0].okHint == rows[1].okHint)
     }
 
