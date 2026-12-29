@@ -4,6 +4,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -72,7 +73,8 @@ internal fun ServiceResults(
             help = SettingHelp(runTitle, runHelp, okHint = R.string.settings_service_run),
         )
         ui.reports.forEach { report ->
-            ServiceResultRow(report, ui.updatingGuide, actions, state)
+            // A repaired service moves down the list; the focus and OK stay with the service.
+            key(report.key) { ServiceResultRow(report, ui.updatingGuide, actions, state) }
         }
     }
 }

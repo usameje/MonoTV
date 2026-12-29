@@ -115,8 +115,12 @@ class ProfilesViewModel(
      * Edits the row as it is now, not [profile]: a picture chosen while the dialog was open has
      * already been written, and the dialog's copy would put the old one back.
      */
-    fun edit(profile: ProfileEntity, name: String, avatarId: Int, isKids: Boolean, pin: String?) {
-        viewModelScope.launch { manager.edit(profileDao.getById(profile.id) ?: profile, name, avatarId, isKids, pin) }
+    fun edit(profile: ProfileEntity, name: String, avatarId: Int, isKids: Boolean, pin: String?, dropPicture: Boolean = false) {
+        viewModelScope.launch {
+            // Before the edit and not beside it: each writes the whole row.
+            if (dropPicture) profileDao.getById(profile.id)?.takeIf { it.avatarPath != null }?.let { manager.clearCustomAvatar(it) }
+            manager.edit(profileDao.getById(profile.id) ?: profile, name, avatarId, isKids, pin)
+        }
     }
 
     fun rename(profile: ProfileEntity, name: String) {

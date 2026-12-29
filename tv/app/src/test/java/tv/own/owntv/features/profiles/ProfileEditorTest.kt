@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
@@ -36,7 +37,7 @@ class ProfileEditorTest {
         show {
             ProfileEditorDialog(
                 initial = null,
-                onConfirm = { _, _, _, _, _ -> },
+                onConfirm = { _, _, _, _, _, _ -> },
                 onDismiss = {},
             )
         }
@@ -54,7 +55,7 @@ class ProfileEditorTest {
         show {
             ProfileEditorDialog(
                 initial = ProfileEntity(id = 1, name = "Alex", avatarColor = 0),
-                onConfirm = { _, _, _, _, _ -> },
+                onConfirm = { _, _, _, _, _, _ -> },
                 onDismiss = {},
                 takenNames = setOf("alex"),
             )
@@ -71,7 +72,7 @@ class ProfileEditorTest {
         show {
             ProfileEditorDialog(
                 initial = ProfileEntity(id = 1, name = "Alex", avatarColor = 0, pinHash = "stored"),
-                onConfirm = { _, _, _, pin, _ -> saved += pin },
+                onConfirm = { _, _, _, pin, _, _ -> saved += pin },
                 onDismiss = {},
             )
         }
@@ -79,6 +80,35 @@ class ProfileEditorTest {
         rule.onNode(hasText("Save", substring = true) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(listOf<String?>(null), saved)
+    }
+
+    /** Cancel must leave the stored picture alone, so a chosen avatar only asks for its removal on Save. */
+    @Test
+    fun `an avatar takes the place of the own picture only on save`() {
+        val dropped = mutableListOf<Boolean>()
+        var cleared = 0
+        show {
+            ProfileEditorDialog(
+                initial = ProfileEntity(id = 1, name = "Alex", avatarColor = 0, avatarPath = "/none/own.png"),
+                onConfirm = { _, _, _, _, _, drop -> dropped += drop },
+                onDismiss = {},
+                customPath = "/none/own.png",
+                onClearPicture = { cleared++ },
+            )
+        }
+        press(hasText("Avatar", substring = true))
+        press(hasContentDescription("Choose your avatar 4"))
+        assertEquals(0, cleared)
+        assertEquals(emptyList<Boolean>(), dropped)
+        press(hasText("Save", substring = true))
+        assertEquals(0, cleared)
+        assertEquals(listOf(true), dropped)
+    }
+
+    private fun press(what: SemanticsMatcher) {
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(5))
+        rule.onNode(what and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
     }
 
     private fun show(content: @Composable () -> Unit) {

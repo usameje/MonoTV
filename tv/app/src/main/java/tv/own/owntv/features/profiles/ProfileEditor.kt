@@ -42,6 +42,9 @@ internal class ProfileDraft(initial: ProfileEntity? = null) {
         }
     var pendingPicture by mutableStateOf<File?>(null)
 
+    /** A drawn avatar was chosen in place of the stored picture, which goes only on Save. */
+    var dropPicture by mutableStateOf(false)
+
     fun nameTaken(takenNames: Set<String>): Boolean {
         val trimmed = name.trim()
         return trimmed.isNotEmpty() && trimmed.lowercase() in takenNames
@@ -57,11 +60,12 @@ internal class ProfileDraft(initial: ProfileEntity? = null) {
 
 /**
  * Create / edit a profile: name, avatar, kids flag and an optional PIN. [initial] non-null = edit.
+ * [onConfirm]'s dropPicture: the stored own picture gives way to the chosen avatar.
  */
 @Composable
 internal fun ProfileEditorDialog(
     initial: ProfileEntity?,
-    onConfirm: (name: String, avatarId: Int, isKids: Boolean, pin: String?, picture: File?) -> Unit,
+    onConfirm: (name: String, avatarId: Int, isKids: Boolean, pin: String?, picture: File?, dropPicture: Boolean) -> Unit,
     onDismiss: () -> Unit,
     takenNames: Set<String> = emptySet(),
     customPath: String = "",
@@ -74,7 +78,7 @@ internal fun ProfileEditorDialog(
     val avatarFocus = remember { FocusRequester() }
     val pinFocus = remember { FocusRequester() }
     val dialogFocus = rememberDialogFocusRestore(window != null)
-    val picturePath = draft.pendingPicture?.absolutePath ?: customPath
+    val picturePath = draft.pendingPicture?.absolutePath ?: customPath.takeUnless { draft.dropPicture }.orEmpty()
     val nameTaken = draft.nameTaken(takenNames)
     val hasStoredPin = initial?.pinHash != null
     val saveEnabled = draft.name.isNotBlank() && !nameTaken &&
@@ -95,7 +99,7 @@ internal fun ProfileEditorDialog(
             MonoWindowButton(
                 stringResource(R.string.common_save),
                 onClick = {
-                    onConfirm(draft.name, draft.avatarId, draft.isKids, draft.pinResult(), draft.pendingPicture)
+                    onConfirm(draft.name, draft.avatarId, draft.isKids, draft.pinResult(), draft.pendingPicture, draft.dropPicture)
                 },
                 enabled = saveEnabled,
             ),
@@ -140,11 +144,8 @@ private fun ProfileEditorWindows(
     when (window) {
         ProfileWindow.NAME -> ProfileNameWindow(draft) { onWindow(null) }
         ProfileWindow.AVATAR -> ProfileAvatarWindow(
-            initial = initial,
             draft = draft,
             picturePath = picturePath,
-            onPickPicture = onPickPicture,
-            onClearPicture = onClearPicture,
             onOwnPicture = { onWindow(ProfileWindow.PICTURE) },
             onDismiss = { onWindow(null) },
         )
@@ -253,11 +254,8 @@ private fun ProfileNameWindow(draft: ProfileDraft, onDismiss: () -> Unit) {
 
 @Composable
 private fun ProfileAvatarWindow(
-    initial: ProfileEntity?,
     draft: ProfileDraft,
     picturePath: String,
-    onPickPicture: ((File) -> Unit)?,
-    onClearPicture: (() -> Unit)?,
     onOwnPicture: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -267,7 +265,8 @@ private fun ProfileAvatarWindow(
         picturePath = picturePath,
         onSelect = { id ->
             draft.avatarId = id
-            if (initial == null) draft.pendingPicture = null else onClearPicture?.invoke()
+            draft.pendingPicture = null
+            draft.dropPicture = true
             onDismiss()
         },
         onOwnPicture = onOwnPicture,
@@ -287,6 +286,7 @@ private fun ProfilePictureWindow(
     ProfilePictureChooser(
         hasImage = picturePath.isNotBlank(),
         onPicked = { file ->
+            draft.dropPicture = false
             if (isNew) draft.pendingPicture = file else onPickPicture?.invoke(file)
             onDismiss()
         },

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
@@ -171,6 +172,19 @@ class ServiceResultsTest {
         rule.onAllNodes(says("Checking…"), useUnmergedTree = true).assertCountEquals(1)
         click("Check")
         assertEquals(listOf("check"), done)
+    }
+
+    /** The list puts problems first, so a repaired service moves; OK must not land on its neighbour. */
+    @Test
+    fun `the focus stays with a service that starts to work`() {
+        val film = ServiceReport(ServiceKind.FILM_INFO, ServiceFinding.NO_FILM_INFO)
+        show(ServicesUi(found), row = film.key)
+        row("Film information").assertIsFocused()
+        rule.runOnIdle { ui = ServicesUi(found.map { if (it.key == film.key) it.copy(finding = ServiceFinding.WORKS) else it }.inOrder()) }
+        settle()
+        row("Film information").assertIsFocused()
+        assertEquals(film.key, state.row)
+        row("Film information").assertIsDisplayed()
     }
 
     @Test

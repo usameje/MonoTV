@@ -204,7 +204,7 @@ private fun ProfileEditors(env: SettingsEnv) {
     if (sheets.creating) {
         ProfileEditorDialog(
             initial = null,
-            onConfirm = { name, avatarId, isKids, pin, picture ->
+            onConfirm = { name, avatarId, isKids, pin, picture, _ ->
                 vm.create(name, avatarId, isKids, pin, defaultName, picture)
                 sheets.creating = false
             },
@@ -215,8 +215,8 @@ private fun ProfileEditors(env: SettingsEnv) {
     sheets.editing?.let { profile ->
         ProfileEditorDialog(
             initial = profile,
-            onConfirm = { name, avatarId, isKids, pin, _ ->
-                vm.edit(profile, name, avatarId, isKids, pin)
+            onConfirm = { name, avatarId, isKids, pin, _, dropPicture ->
+                vm.edit(profile, name, avatarId, isKids, pin, dropPicture)
                 sheets.editing = null
             },
             onDismiss = { sheets.editing = null },
