@@ -28,12 +28,14 @@ class ProfileAvatarStore(private val context: Context) {
 
     private val dir: File get() = File(context.filesDir, DIR)
 
-    /** Where [profileId]'s picture would live. Present on disk only if one has been saved. */
-    fun fileFor(profileId: Long): File = File(dir, "profile_$profileId.jpg")
+    /** [profileId]'s picture files on disk; one once a save has finished, none without a picture. */
+    fun filesFor(profileId: Long): List<File> = dir.listFiles().orEmpty().filter { isPictureOf(profileId, it.name) }
 
     /**
      * Copy [source] in as [profileId]'s picture and return its absolute path, or null if the bytes
-     * were not a readable image. Any previous picture for that profile is replaced.
+     * were not a readable image. Any previous picture for that profile is replaced. Every save gets a
+     * path of its own: the path is what the screens watch and what the image cache goes by, so a new
+     * picture under the old path would keep showing the old one.
      */
     suspend fun save(profileId: Long, source: File): String? =
         source.inputStream().use { save(profileId, it) }
@@ -50,7 +52,8 @@ class ProfileAvatarStore(private val context: Context) {
             decoded.recycle()
             return@withContext null
         }
-        val dest = fileFor(profileId)
+        val previous = filesFor(profileId)
+        val dest = File(dir, newPictureName(profileId, previous.mapTo(HashSet()) { it.name }, System.currentTimeMillis()))
         val written = runCatching {
             dir.mkdirs()
             dest.outputStream().use { square.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
@@ -59,14 +62,16 @@ class ProfileAvatarStore(private val context: Context) {
         decoded.recycle()
         if (!written) {
             Log.w(TAG, "profile $profileId: unable to write the picture")
+            dest.delete()
             return@withContext null
         }
+        previous.forEach { it.delete() }
         dest.absolutePath
     }
 
     /** Forget [profileId]'s picture. Safe to call when there is none — the drawn tile returns. */
     suspend fun clear(profileId: Long) = withContext(Dispatchers.IO) {
-        runCatching { fileFor(profileId).delete() }
+        runCatching { filesFor(profileId).forEach { it.delete() } }
         Unit
     }
 
@@ -101,5 +106,12 @@ class ProfileAvatarStore(private val context: Context) {
         /** Comfortably above the largest size either app draws a profile picture at. */
         const val SIZE_PX = 512
         private const val QUALITY = 90
+
+        /** `profile_7_<time>.jpg`, or `profile_7.jpg` from before each picture had its own name. */
+        internal fun isPictureOf(profileId: Long, name: String): Boolean =
+            name == "profile_$profileId.jpg" || (name.startsWith("profile_${profileId}_") && name.endsWith(".jpg"))
+
+        internal fun newPictureName(profileId: Long, taken: Set<String>, now: Long): String =
+            generateSequence(now) { it + 1 }.map { "profile_${profileId}_$it.jpg" }.first { it !in taken }
     }
 }

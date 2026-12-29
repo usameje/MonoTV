@@ -5,7 +5,7 @@ import android.graphics.BitmapFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -73,15 +73,16 @@ class ProfileAvatarStoreTest {
     @Test
     fun save_refusesSomethingThatIsNotAnImage() = runBlocking {
         assertNull(store.save(4L, ByteArrayInputStream("this is not a picture".toByteArray())))
-        assertFalse(store.fileFor(4L).exists())
+        assertTrue(store.filesFor(4L).isEmpty())
     }
 
     @Test
     fun save_replacesTheProfilesPreviousPicture() = runBlocking {
         val first = store.save(5L, ByteArrayInputStream(jpeg(800, 800)))
         val second = store.save(5L, ByteArrayInputStream(jpeg(300, 300)))
-        assertEquals("one profile keeps one picture, not a pile of them", first, second)
-        assertEquals(300, sizeOf(second!!).first)
+        assertNotEquals("a new picture has a new path", first, second)
+        assertEquals("one profile keeps one picture, not a pile of them", listOf(File(second!!)), store.filesFor(5L))
+        assertEquals(300, sizeOf(second).first)
         store.clear(5L)
     }
 
@@ -89,7 +90,7 @@ class ProfileAvatarStoreTest {
     fun clear_removesThePicture() = runBlocking {
         store.save(6L, ByteArrayInputStream(jpeg(400, 400)))
         store.clear(6L)
-        assertFalse(store.fileFor(6L).exists())
+        assertTrue(store.filesFor(6L).isEmpty())
         // Clearing a profile that never had one is not an error.
         store.clear(6L)
     }

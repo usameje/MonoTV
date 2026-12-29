@@ -4013,6 +4013,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/player/VodEngineStore.kt	moved_to_db_v44
 1	preference-key	core/src/main/java/tv/own/owntv/core/player/VodEngineStore.kt	mpv_urls
 1	technical	core/src/main/java/tv/own/owntv/core/player/VodEngineStore.kt	owntv_vod_engine
+1	technical	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	.jpg
 1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	ProfileAvatar
 1	technical	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	avatars
 1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	empty image
@@ -4020,6 +4021,8 @@
 1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile $profileId: unable to scale the chosen image
 1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile $profileId: unable to write the picture
 1	technical	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile_$profileId.jpg
+1	technical	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile_${profileId}_
+1	technical	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile_${profileId}_$it.jpg
 2	technical	core/src/main/java/tv/own/owntv/core/recording/DashManifest.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashManifest.kt	$it/$ref
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashManifest.kt	%$format

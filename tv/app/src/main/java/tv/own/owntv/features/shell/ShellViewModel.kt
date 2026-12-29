@@ -203,8 +203,8 @@ class ShellViewModel(
 
     /** The active profile's avatar (so the sidebar reflects profile edits, not a separate setting). */
     val avatarId: StateFlow<Int> = settings.activeProfileId
-        .flatMapLatest { pid -> if (pid < 0) flowOf(0) else profileDao.observeById(pid).map { it?.avatarId ?: 0 } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+        .flatMapLatest { pid -> if (pid < 0) flowOf(-1) else profileDao.observeById(pid).map { it?.avatarId ?: -1 } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), -1)
 
     /**
      * The active profile's own picture, when it has one — blank means the drawn tile named by

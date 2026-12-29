@@ -116,21 +116,23 @@ private class DrawnPart(
     val style: DrawStyle,
 )
 
-private class FacePalette(
+/** The one-colour tones of a drawn avatar: its disc from [top] to [bottom], and the [ink] on it. */
+class FacePalette internal constructor(
     val top: Color,
     val bottom: Color,
     val ground: Color,
     val ink: Color,
-    val tongue: Color,
+    internal val tongue: Color,
 ) {
-    fun colour(role: FaceColour): Color = when (role) {
+    internal fun colour(role: FaceColour): Color = when (role) {
         FaceColour.INK -> ink
         FaceColour.GROUND -> ground
         FaceColour.TONGUE -> tongue
     }
 }
 
-private fun facePalette(shade: Int, accent: Color): FacePalette {
+/** The tones of [shade] (0..4, light to dark and back) in [accent]'s hue. */
+fun facePalette(shade: Int, accent: Color): FacePalette {
     val (h, k) = faceTint(accent)
     val groundSat: Float
     val groundLight: Float

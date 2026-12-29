@@ -39,7 +39,6 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.features.settings.mono.MonoTag
-import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoFocusBorder
 import tv.own.owntv.ui.components.mono.monoFocusScale
@@ -140,7 +139,7 @@ private fun ProfileTile(profile: ProfileEntity, modifier: Modifier = Modifier, o
             contentAlignment = Alignment.Center,
         ) {
             Box(contentAlignment = Alignment.TopEnd) {
-                OwnTVAvatar(avatarId = profile.avatarId, imagePath = profile.avatarPath.orEmpty(), modifier = Modifier.size(84.dp))
+                ProfilePortrait(avatarId = profile.avatarId, name = profile.name, picturePath = profile.avatarPath.orEmpty(), modifier = Modifier.size(84.dp))
                 if (profile.pinHash != null) {
                     Box(Modifier.size(24.dp).clip(CircleShape).background(colors.surfaceVariant), contentAlignment = Alignment.Center) {
                         OwnTVIcon(OwnTVIcon.LOCK, tint = colors.onBackground, modifier = Modifier.size(13.dp))

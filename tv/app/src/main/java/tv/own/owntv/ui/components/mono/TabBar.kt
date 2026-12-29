@@ -27,12 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.TextStyle
@@ -62,6 +64,9 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 private const val SELECT_DELAY_MS = 500L
 private val LOGO_WIDTH = 96.dp
 private val ICON_SIZE = 24.dp
+private val PORTRAIT_SIZE = 32.dp
+private val PORTRAIT_RIM = 1.dp
+private val PORTRAIT_FOCUS_RING = 2.dp
 private val WEATHER_ICON_SIZE = 17.dp
 private val SYMBOL_GAP = 5.dp
 private val WEATHER_MAX_WIDTH = 120.dp
@@ -125,6 +130,8 @@ fun TabBar(
     onDown: ((fromIcon: Boolean) -> Unit)? = null,
     /** Whether an item may take focus now; asked at every focus search. */
     focusable: () -> Boolean = { true },
+    /** The current profile's portrait; null shows the person icon. */
+    profileArt: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -215,7 +222,7 @@ fun TabBar(
                 fun landing(icon: TabBarIcon) =
                     if (landingIcon == icon && selected !in tabs.indices) onIcon.focusRequester(selectedTab) else onIcon
                 IconItem(OwnTVIcon.SEARCH, searchLabel, onSearch, landing(TabBarIcon.SEARCH))
-                IconItem(OwnTVIcon.PERSON, profileLabel, onProfile, landing(TabBarIcon.PROFILE))
+                ProfileItem(profileLabel, onProfile, landing(TabBarIcon.PROFILE), profileArt)
             }
             // The clock and the weather, one block of two lines. Each part reads its own value.
             Box { ClockText(clock, clockStyle) }
@@ -392,6 +399,57 @@ private fun WeatherText(weather: () -> TabBarWeather?, style: TextStyle, withCit
 private fun IconItem(icon: OwnTVIcon, label: String, onClick: () -> Unit, modifier: Modifier) {
     BarItem(onClick, modifier.semantics { contentDescription = label }, quiet = false, round = true) { color ->
         OwnTVIcon(icon, color, Modifier.size(ICON_SIZE))
+    }
+}
+
+@Composable
+private fun ProfileItem(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    art: (@Composable (Modifier) -> Unit)?,
+) {
+    if (art == null) {
+        IconItem(OwnTVIcon.PERSON, label, onClick, modifier)
+        return
+    }
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val colors = MonoThemeTokens.colors
+    // Match IconItem's outer diameter (icon + sm padding on both sides) so neighbours never shift.
+    val itemSize = ICON_SIZE + MonoThemeTokens.spacing.sm * 2
+    Box(
+        modifier
+            .size(itemSize)
+            .semantics { contentDescription = label }
+            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .drawWithContent {
+                drawContent()
+                val portraitRadius = PORTRAIT_SIZE.toPx() / 2f
+                val rim = PORTRAIT_RIM.toPx()
+                if (focused) {
+                    val ring = PORTRAIT_FOCUS_RING.toPx()
+                    drawCircle(
+                        color = colors.focusFill,
+                        radius = size.minDimension / 2f - ring / 2f,
+                        style = Stroke(width = ring),
+                    )
+                } else {
+                    drawCircle(
+                        color = colors.pictureShade.copy(alpha = 0.35f),
+                        radius = portraitRadius + rim / 2f,
+                        style = Stroke(width = rim),
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.40f),
+                        radius = portraitRadius - rim / 2f,
+                        style = Stroke(width = rim),
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        art(Modifier.size(PORTRAIT_SIZE))
     }
 }
 

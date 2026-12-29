@@ -47,9 +47,9 @@ import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.features.settings.SettingHelp
 import tv.own.owntv.features.shell.PendingShellRequest
 import tv.own.owntv.ui.components.BrowseMode
-import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVAvatars
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.ProfilePortrait
 import tv.own.owntv.ui.components.StorageBrowser
 import tv.own.owntv.ui.components.displayText
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
@@ -425,7 +425,7 @@ private fun ProfileStep(onCreate: (name: String, avatarId: Int, isKids: Boolean,
             icon = OwnTVIcon.PERSON,
             title = stringResource(R.string.setup_avatar),
             desc = stringResource(R.string.setup_avatar_line),
-            value = SettingValue.Custom { AvatarStrip(ids, avatarId) },
+            value = SettingValue.Custom { AvatarStrip(ids, avatarId, name) },
             onClick = { avatarId = ids[(at + 1) % ids.size] },
             onStep = { dir -> avatarId = ids[(at + dir + ids.size) % ids.size] },
         )
@@ -433,7 +433,7 @@ private fun ProfileStep(onCreate: (name: String, avatarId: Int, isKids: Boolean,
             icon = OwnTVIcon.IMAGE,
             title = stringResource(R.string.profiles_avatar_own_picture),
             desc = null,
-            value = picture?.let { file -> SettingValue.Custom { OwnTVAvatar(avatarId = avatarId, imagePath = file.absolutePath, modifier = Modifier.size(34.mpx)) } },
+            value = picture?.let { file -> SettingValue.Custom { ProfilePortrait(avatarId = avatarId, name = name, picturePath = file.absolutePath, modifier = Modifier.size(34.mpx)) } },
             onClick = { choosingPicture = true },
         )
         StageSettingRow(
@@ -460,7 +460,7 @@ private fun ProfileStep(onCreate: (name: String, avatarId: Int, isKids: Boolean,
 
 /** The avatar row's value: six pictures from the chosen one on, the chosen ringed, then "+N". */
 @Composable
-private fun AvatarStrip(ids: List<Int>, chosen: Int) {
+private fun AvatarStrip(ids: List<Int>, chosen: Int, name: String) {
     val a = stageAccent
     val start = ids.indexOf(chosen).coerceAtLeast(0)
     val shown = List(6.coerceAtMost(ids.size)) { ids[(start + it) % ids.size] }
@@ -469,7 +469,7 @@ private fun AvatarStrip(ids: List<Int>, chosen: Int) {
             Box(
                 Modifier.size(34.mpx).then(if (id == chosen) Modifier.border(2.mpx, a.accent, CircleShape) else Modifier),
                 contentAlignment = Alignment.Center,
-            ) { OwnTVAvatar(avatarId = id, modifier = Modifier.size(30.mpx)) }
+            ) { ProfilePortrait(avatarId = id, name = name, modifier = Modifier.size(30.mpx)) }
         }
         if (ids.size > shown.size) Text("+" + localizedInteger(ids.size - shown.size, grouping = false), style = stageText(17, 700), color = StageColors.Muted)
     }

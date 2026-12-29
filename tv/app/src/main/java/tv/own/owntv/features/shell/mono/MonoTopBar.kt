@@ -23,6 +23,7 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.ui.components.LocalInAppToast
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.ProfilePortrait
 import tv.own.owntv.ui.components.mono.HeroPageState
 import tv.own.owntv.ui.components.mono.TabBar
 import tv.own.owntv.ui.components.mono.TabBarIcon
@@ -52,6 +53,9 @@ internal fun MonoTopBar(
     tabs: List<MonoTab>,
     selectedIndex: Int,
     selectedSection: MainSection,
+    avatarId: Int,
+    avatarPath: String,
+    profileName: String,
     weatherInfo: WeatherInfo?,
     weatherFahrenheit: Boolean,
     selectedTab: FocusRequester,
@@ -92,6 +96,9 @@ internal fun MonoTopBar(
     // The same list while the names are, so the bar is not recomposed for a new temperature.
     val names = tabs.map { stringResource(it.label) }
     val tabNames = remember(names) { names }
+    val profileArt: @Composable (Modifier) -> Unit = remember(avatarId, avatarPath, profileName) {
+        { artModifier -> ProfilePortrait(avatarId = avatarId, name = profileName, picturePath = avatarPath, modifier = artModifier) }
+    }
     TabBar(
         tabs = tabNames,
         selected = selectedIndex,
@@ -101,7 +108,7 @@ internal fun MonoTopBar(
         },
         searchLabel = stringResource(R.string.common_nav_search),
         onSearch = onSearch,
-        profileLabel = stringResource(R.string.profiles_default_name),
+        profileLabel = profileName.ifBlank { stringResource(R.string.profiles_default_name) },
         onProfile = onProfile,
         clock = { time.value },
         weather = { weather.value },
@@ -109,6 +116,7 @@ internal fun MonoTopBar(
         focusable = focusable,
         landingIcon = if (selectedSection == MainSection.SEARCH) TabBarIcon.SEARCH else TabBarIcon.PROFILE,
         onDown = onDown,
+        profileArt = profileArt,
         modifier = modifier
             .onFocusChanged { onBarFocusChanged(it.hasFocus) }
             .onSizeChanged { toast.tabBarHeightPx = it.height }
