@@ -345,10 +345,12 @@ class ShellViewModel(
         viewModelScope.launch { settings.setAccent(accent) }
     }
 
+    /** The drawn avatar takes the place of a picture of the profile's own, one write after the other. */
     fun setAvatar(id: Int) {
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             profileDao.setAvatar(pid, id)
+            profileDao.getById(pid)?.takeIf { it.avatarPath != null }?.let { profiles.clearCustomAvatar(it) }
         }
     }
 

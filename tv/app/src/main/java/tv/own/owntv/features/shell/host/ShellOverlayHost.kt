@@ -30,10 +30,10 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.downloads.DownloadDestinationDialogs
 import tv.own.owntv.features.downloads.DownloadWatchPrompt
 import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.profiles.ProfileAvatarPanel
 import tv.own.owntv.features.profiles.ProfilePictureChooser
 import tv.own.owntv.features.settings.lock.MenuChangeGateHost
 import tv.own.owntv.features.shell.ShellViewModel
-import tv.own.owntv.features.shell.components.AvatarPickerDialog
 import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.features.shell.components.IncompleteRestoreDialog
 import tv.own.owntv.features.shell.components.StagePlaylistMenu
@@ -85,6 +85,7 @@ internal fun ShellOverlayHost(
 ) {
     val scope = rememberCoroutineScope()
     val shellVm = koinViewModel<ShellViewModel>()
+    val profileName by shellVm.profileName.collectAsStateWithLifecycle()
     // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
     val noSourceLabel = stringResource(R.string.shell_no_source)
@@ -160,12 +161,15 @@ internal fun ShellOverlayHost(
                 ExitDialog(onConfirm = onExitApp, onDismiss = { state.showExit = false })
             }
             if (state.showAvatarPicker) {
-                AvatarPickerDialog(
+                ProfileAvatarPanel(
                     selectedId = avatarId,
-                    onSelect = onSetAvatar,
-                    customPath = avatarPath,
-                    onPickCustom = { state.showAvatarPicker = false; state.showAvatarChooser = true },
-                    onClearCustom = { onClearCustomAvatar(); state.showAvatarPicker = false },
+                    name = profileName,
+                    picturePath = avatarPath,
+                    onSelect = { id ->
+                        onSetAvatar(id)
+                        state.showAvatarPicker = false
+                    },
+                    onOwnPicture = { state.showAvatarPicker = false; state.showAvatarChooser = true },
                     onDismiss = { state.showAvatarPicker = false },
                 )
             }

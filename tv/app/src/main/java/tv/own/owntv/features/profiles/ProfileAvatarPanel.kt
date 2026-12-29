@@ -1,0 +1,200 @@
+package tv.own.owntv.features.profiles
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import tv.own.owntv.R
+import tv.own.owntv.ui.components.OwnTVAvatar
+import tv.own.owntv.ui.components.OwnTVAvatars
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.monoFocusBorder
+import tv.own.owntv.ui.components.mono.monoFocusScale
+import tv.own.owntv.ui.shared.components.MonoCheckMark
+import tv.own.owntv.ui.shared.profile.ProfileFaceIds
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+private const val COLUMNS = 5
+private val TILE = 60.dp
+private val TILE_CHECK = 18.dp
+private val TILE_ICON = 28.dp
+
+/** The avatar ids in the grid: the letter tile, the old tile when kept, then the 20 faces. */
+internal fun avatarChoices(selectedId: Int): List<Int> =
+    listOf(-1) +
+        (if (selectedId in 0 until OwnTVAvatars.COUNT) listOf(selectedId) else emptyList()) +
+        ProfileFaceIds.all
+
+/** Choose a profile's avatar: own picture first, then the letter, any kept old tile and the faces. */
+@Composable
+internal fun ProfileAvatarPanel(
+    selectedId: Int,
+    name: String,
+    picturePath: String,
+    onSelect: (Int) -> Unit,
+    onOwnPicture: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val title = stringResource(R.string.content_avatar_picker_title)
+    val choices = remember(selectedId) { avatarChoices(selectedId) }
+    val chosenId = selectedId.takeIf { picturePath.isBlank() && it in choices }
+    val ownFocus = remember { FocusRequester() }
+    val chosenFocus = remember { FocusRequester() }
+    MonoActionPanel(
+        icon = OwnTVIcon.PERSON,
+        title = title,
+        line = null,
+        onDismiss = onDismiss,
+        first = if (chosenId != null) chosenFocus else ownFocus,
+    ) {
+        MonoSidePanelItem(
+            text = stringResource(R.string.profiles_avatar_own_picture),
+            icon = OwnTVIcon.IMAGE,
+            checked = picturePath.isNotBlank(),
+            opens = true,
+            onClick = onOwnPicture,
+            modifier = Modifier.focusRequester(ownFocus),
+        )
+        AvatarGrid(
+            choices = choices,
+            chosenId = chosenId,
+            name = name,
+            title = title,
+            ownFocus = ownFocus,
+            chosenFocus = chosenFocus,
+            onSelect = onSelect,
+        )
+    }
+}
+
+@Composable
+private fun AvatarGrid(
+    choices: List<Int>,
+    chosenId: Int?,
+    name: String,
+    title: String,
+    ownFocus: FocusRequester,
+    chosenFocus: FocusRequester,
+    onSelect: (Int) -> Unit,
+) {
+    val spacing = MonoThemeTokens.spacing
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        choices.chunked(COLUMNS).forEachIndexed { rowIndex, row ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                row.forEachIndexed { column, id ->
+                    val number = rowIndex * COLUMNS + column + 1
+                    AvatarTile(
+                        id = id,
+                        name = name,
+                        spoken = "$title $number",
+                        isChosen = id == chosenId,
+                        isFirstTileRow = rowIndex == 0,
+                        ownFocus = ownFocus,
+                        chosenFocus = chosenFocus,
+                        onSelect = onSelect,
+                    )
+                }
+                repeat(COLUMNS - row.size) { Spacer(Modifier.size(TILE)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AvatarTile(
+    id: Int,
+    name: String,
+    spoken: String,
+    isChosen: Boolean,
+    isFirstTileRow: Boolean,
+    ownFocus: FocusRequester,
+    chosenFocus: FocusRequester,
+    onSelect: (Int) -> Unit,
+) {
+    val colors = MonoThemeTokens.colors
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val focusModifier = Modifier
+        .then(if (isChosen) Modifier.focusRequester(chosenFocus) else Modifier)
+        .then(if (isFirstTileRow) Modifier.focusProperties { up = ownFocus } else Modifier)
+    Box(
+        focusModifier
+            .zIndex(if (focused) 1f else 0f)
+            .size(TILE)
+            .monoFocusScale(focused)
+            .monoFocusBorder(focused, CircleShape, colors.accent)
+            .background(if (id == -1) colors.accent else colors.surfaceVariant, CircleShape)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = { onSelect(id) },
+            )
+            .semantics {
+                selected = isChosen
+                contentDescription = spoken
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (id == -1) {
+            LetterAvatar(name)
+        } else {
+            OwnTVAvatar(avatarId = id, modifier = Modifier.fillMaxSize().clip(CircleShape))
+        }
+        if (isChosen) {
+            MonoCheckMark(Color.White, Modifier.align(Alignment.BottomEnd).background(colors.background, CircleShape).size(TILE_CHECK))
+        }
+    }
+}
+
+@Composable
+private fun LetterAvatar(name: String) {
+    val colors = MonoThemeTokens.colors
+    if (name.isBlank()) {
+        OwnTVIcon(OwnTVIcon.PERSON, colors.onAccent, Modifier.size(TILE_ICON))
+    } else {
+        MonoText(
+            text = name.take(1).uppercase(),
+            style = MonoThemeTokens.typography.title,
+            color = colors.onAccent,
+            maxLines = 1,
+        )
+    }
+}
