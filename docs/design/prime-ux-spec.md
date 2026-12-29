@@ -174,7 +174,7 @@ Sections 1–4 are the locked rules. Section 5 maps each pattern to what ships a
     - The television has no mini player, no Multiview and no audio-only mode; the phone keeps them. Badges are quality, HDR, `5.1` and FPS, never a codec; a live channel that states no frame rate has it measured, and the badge appears only once a standard rate is certain.
 - **Settings & More:**
   - **Two-pane Settings:** scrollable left section rail + right options column paired with a contextual help/editor pane (including live Mono theme picker with icon and banner previews).
-  - **More hub:** profile header + Switch pill, optional near-opaque **Show playlist** switcher anchored beside its trigger, settings group launcher cards, Backup & Restore, Local Sync, Playback Error Log, About, and Developer tools.
+  - **More hub:** profile header + Switch pill, optional near-opaque **Show playlist** switcher anchored beside its trigger, settings group launcher cards, Backup & Restore, Local Sync, Playback Error Log, and About.
 
 ## 5. Netflix + Prime Video pattern map
 

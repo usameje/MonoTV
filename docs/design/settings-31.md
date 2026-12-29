@@ -42,9 +42,11 @@ Approved by the owner on 2026-12-23. The count of 114 is from before the old int
 
 The person icon in the bar opens this page directly; there is no page in front of it. The profile stands over the menu, and OK on it goes to the profiles.
 
-Not counted in the 31, from the old More page: the playlist on show (Playlists and guide, only with more than one), Backup and Local sync (App, "Keep it safe"), the developer page (App, only in debug builds). While Settings is locked, the menu shows a row for the PIN and only the rows that never asked for it: switch profile, choose its picture, the playlist on show, About, error log.
+Not counted in the 31, from the old More page: the playlist on show (Playlists and guide, only with more than one), Backup and Local sync (App, "Keep it safe"). While Settings is locked, the menu shows a row for the PIN and only the rows that never asked for it: switch profile, choose its picture, the playlist on show, About, error log.
 
-Version and updates move to About, on the Profile page. Search in settings stays and also finds a row by its old or technical name.
+Version and updates move to About, on the Profile page. Search in settings stays and also finds a row by its old or technical name. Until something is typed, it shows four short tips for the remote.
+
+A short word about a row (Default, Off, Error) is a badge beside its title, not part of the line under it. The proxy's fields and its test can be used while the proxy is off. In the error log OK opens an entry: first a plain sentence, then the technical lines, left to right in every language.
 
 ## Service check
 
@@ -89,7 +91,7 @@ Every page opened from Settings uses one frame, `SettingsInnerPage` in `features
 
 - A row with several actions opens them in a panel at the end side on OK. A move keeps the panel open.
 - A row with a few values opens a list in the same panel, no copies of a switch.
-- About is an entry of the side menu. Developer has a line of explanation for every row; the component gallery is removed.
+- About is an entry of the side menu. The developer page and the component gallery are removed.
 - Slow audio and subtitle language lists: the names are made once, in core.
 - Questions such as "Delete?" stay in the app's shared window in the middle, as everywhere else.
 - **Windows that open from Settings:** a choice is a panel at the end side with a check disc on the chosen row and no Cancel (Back closes it). Several choices are togglers. A form is `MonoActionPanel`: its buttons stay under the rows. A long list (languages, channels, time zones) is `SettingsLongList`, like the channel list of the player, with search as its first row. A question, a result or a QR code is a centred `MonoWindow`. The colour picker and the bulk rename are wide centred windows.
