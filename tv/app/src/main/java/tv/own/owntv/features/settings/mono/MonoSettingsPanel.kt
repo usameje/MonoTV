@@ -257,7 +257,7 @@ private fun MonoPanelChoiceRow(
         Column(Modifier.weight(1f, fill = false)) {
             MonoText(label.westernDigits(), style = MonoThemeTokens.typography.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!description.isNullOrBlank()) {
-                MonoText(description, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                MonoText(description.westernDigits(), style = MonoThemeTokens.typography.meta, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (preview != null) {
                 Box(
@@ -362,7 +362,7 @@ internal fun MonoPanelSwitches(items: List<Triple<String, Boolean, () -> Unit>>,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MonoText(
-                    label,
+                    label.westernDigits(),
                     style = MonoThemeTokens.typography.label,
                     color = if (focused) colors.onFocus else colors.onBackground,
                     maxLines = 1,

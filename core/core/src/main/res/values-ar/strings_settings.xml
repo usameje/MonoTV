@@ -120,10 +120,10 @@
     <string name="settings_temperature_unit">وحدة درجة الحرارة</string>
     <string name="settings_temperature_description">عرض درجة الحرارة بالدرجة المئوية أو الفهرنهايت.</string>
     <string name="settings_auto">تلقائي</string>
-    <string name="settings_city_latlon">المدينة أو lat,lon</string>
+    <string name="settings_city_latlon">المدينة أو &#x2066;lat,lon&#x2069;</string>
     <string name="settings_weather_location">الموقع</string>
-    <string name="settings_weather_location_description">أدخل اسم مدينة (مثل لندن) أو \"lat,lon\" (مثل 51.5,-0.12) لعرض الطقس في الشريط العلوي. اتركه فارغًا لإخفاء الطقس ما لم يتم تفعيل اكتشاف الموقع من عنوان IP.</string>
-    <string name="settings_weather_location_hint">أدخل مدينة (مثل لندن) أو \"lat,lon\" (مثل 51.5,-0.12).</string>
+    <string name="settings_weather_location_description">أدخل اسم مدينة (مثل لندن) أو \"&#x2066;lat,lon&#x2069;\" (مثل &#x2066;51.5,-0.12&#x2069;) لعرض الطقس في الشريط العلوي. اتركه فارغًا لإخفاء الطقس ما لم يتم تفعيل اكتشاف الموقع من عنوان IP.</string>
+    <string name="settings_weather_location_hint">أدخل مدينة (مثل لندن) أو \"&#x2066;lat,lon&#x2069;\" (مثل &#x2066;51.5,-0.12&#x2069;).</string>
     <string name="settings_weather_location_not_set">غير معيّن</string>
     <string name="settings_weather_auto_location">اكتشاف الموقع تلقائيًا من عنوان IP</string>
     <string name="settings_weather_auto_location_description">اختياري. يرسل عنوان IP العام الخاص بك إلى ipapi.co لتقدير مدينتك عندما لا يكون هناك موقع يدوي. معطّل افتراضيًا.</string>
@@ -155,7 +155,7 @@
     <string name="settings_metadata_language_description">لغة الملخصات والأنواع والعناوين من TMDB. الحقول التي لم يترجمها TMDB تبقى بالإنجليزية. يتم تخزين التفاصيل مؤقتًا لكل لغة، لذا فإن التبديل مرة أخرى فوري.</string>
     <string name="settings_metadata_key_hint">أضف مفتاح TMDB API المجاني للحصول على الملصقات والخلفيات وطاقم التمثيل والتقييمات</string>
     <string name="settings_metadata_key_from_phone">احصل على المفتاح من جهاز آخر</string>
-    <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز — هاتف أو حاسوب أو تلفاز آخر — وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لا شيء لتكتبه بجهاز التحكم.</string>
+    <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز — هاتف أو حاسوب أو تلفزيون آخر — وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لا شيء لتكتبه بجهاز التحكم.</string>
     <string name="settings_tmdb_api_key">مفتاح TMDB API ‏(v3)</string>
     <string name="settings_metadata_empty_title">أدخل عنوانًا للبحث عنه.</string>
     <string name="settings_metadata_server_unavailable">تعذر الوصول إلى خادم البيانات الوصفية — تحقق من الشبكة / المفتاح / عنوان URL.</string>
@@ -238,15 +238,15 @@
     <string name="settings_preview_on_ok_description">يشغّل OK القناة في المعاينة، وOK مرة أخرى يفتحها بملء الشاشة</string>
     <string name="settings_pip_on_leave">صورة داخل صورة عند مغادرة التطبيق</string>
     <string name="settings_pip_on_leave_description">يستمر تشغيل الفيديو في نافذة صغيرة عند الضغط على الرئيسية</string>
-    <string name="settings_prefer_sdr_description">عندما يوفّر البث صورة SDR وصورة HDR معًا، تُشغَّل صورة SDR: للتلفاز الذي تبدو فيه صورة HDR باهتة أو داكنة جدًا. البث الذي يوفّر HDR فقط يبقى HDR. يعمل مع ExoPlayer وmpv.</string>
+    <string name="settings_prefer_sdr_description">عندما يوفّر البث صورة SDR وصورة HDR معًا، تُشغَّل صورة SDR: للتلفزيون الذي تبدو فيه صورة HDR باهتة أو داكنة جدًا. البث الذي يوفّر HDR فقط يبقى HDR. يعمل مع ExoPlayer وmpv.</string>
     <string name="settings_auto_frame_rate_films">معدل الإطارات التلقائي للأفلام والمسلسلات</string>
     <string name="settings_auto_frame_rate_films_description">مطابقة معدل تحديث التلفزيون مع الفيلم أو الحلقة (24/25/50/60 إطارًا في الثانية) في وضع ملء الشاشة، واستعادته عند الخروج.</string>
     <string name="settings_auto_frame_rate_live">معدل الإطارات التلقائي للبث التلفزيوني المباشر</string>
     <string name="settings_auto_frame_rate_live_description">مطابقة معدل تحديث التلفزيون مع القناة (25/50/60 إطارًا في الثانية) في وضع ملء الشاشة، واستعادته عند الخروج. عطّل هذا الخيار إذا كان التلفزيون أو جهاز الاستقبال يعيد مصافحة HDMI بصورة مزعجة عند كل تغيير للقناة.</string>
     <string name="settings_afr_pause">إيقاف مؤقت أثناء تبديل الشاشة</string>
-    <string name="settings_afr_pause_description">للأفلام فقط. عندما يحتاج التلفاز إلى إعادة المزامنة مع وضع شاشة جديد، ينتظر الفيلم هذه المدة حتى لا تضيع بدايته في الشاشة السوداء. التبديل السلس لا يوقف التشغيل أبدًا.</string>
+    <string name="settings_afr_pause_description">للأفلام فقط. عندما يحتاج التلفزيون إلى إعادة المزامنة مع وضع شاشة جديد، ينتظر الفيلم هذه المدة حتى لا تضيع بدايته في الشاشة السوداء. التبديل السلس لا يوقف التشغيل أبدًا.</string>
     <string name="settings_afr_resolution">مطابقة الدقة</string>
-    <string name="settings_afr_resolution_description">للأفلام فقط. عندما يتغير وضع الشاشة لفيلم، ينتقل التلفاز أيضًا إلى دقة الفيلم — 1080p لفيلم HD على تلفاز 4K — دون أن يتجاوز الدقة التي بدأ بها. عند الإيقاف تبقى الدقة كما هي ويتولى التلفاز تكبير الصورة، وهو غالبًا الأفضل.</string>
+    <string name="settings_afr_resolution_description">للأفلام فقط. عندما يتغير وضع الشاشة لفيلم، ينتقل التلفزيون أيضًا إلى دقة الفيلم — 1080p لفيلم HD على تلفزيون 4K — دون أن يتجاوز الدقة التي بدأ بها. عند الإيقاف تبقى الدقة كما هي ويتولى التلفزيون تكبير الصورة، وهو غالبًا الأفضل.</string>
     <string name="settings_surround_sound">الصوت المحيطي</string>
     <string name="settings_surround_description_mobile">فك ترميز Dolby/DTS إلى صوت محيطي (5.1/7.1) لجهاز استقبال حقيقي يدعم 5.1/7.1 متصل بهذا الجهاز. اتركه متوقفًا للسماعة المدمجة أو سماعات الرأس أو مكبّر صوت استريو — قد يتأخر الصوت متعدد القنوات عن الفيديو. إذا انحرفت المزامنة، فاضبط قليلًا قائمة الصوت في المشغّل ← مزامنة A/V.</string>
     <string name="settings_audio_passthrough">تمرير Dolby وDTS</string>
@@ -271,8 +271,8 @@
     <string name="settings_catchup">مشاهدة البث الفائت</string>
     <plurals name="settings_catchup_supported">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قناة تدعم مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> قناة تدعم مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> قناتان تدعمان مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
+        <item quantity="one">قناة واحدة تدعم مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
+        <item quantity="two">قناتان تدعمان مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> قنوات تدعم مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> قناة تدعم مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> قناة تدعم مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
@@ -478,7 +478,7 @@
     <string name="settings_live_rewind_step_description">مقدار تحريك الإرجاع والتقديم في قناة مباشرة: في أرشيف الإعادة، أو في النسخة المحفوظة عبر إيقاف البث المباشر مؤقتًا وإرجاعه.</string>
     <string name="settings_resume_playback">استئناف التشغيل</string>
     <string name="settings_subtitle_appearance">مظهر الترجمة</string>
-    <string name="settings_subtitle_appearance_description">الحجم ولون النص والموضع على الشاشة وشفافية الخلفية. عند تعطيل هذا الخيار، تحتفظ الترجمات بمظهرها الأصلي — بما في ذلك التنسيق الذي تضمّنه جهات البث في ترجمات البث التلفزيوني المباشر.</string>
+    <string name="settings_subtitle_appearance_description">الحجم ولون النص والموضع على الشاشة وعتامة الخلفية. عند تعطيل هذا الخيار، تحتفظ الترجمات بمظهرها الأصلي — بما في ذلك التنسيق الذي تضمّنه جهات البث في ترجمات البث التلفزيوني المباشر.</string>
     <string name="settings_subtitle_size">حجم الترجمة</string>
     <string name="settings_subtitle_size_description">تغيير حجم نص الترجمة.</string>
     <string name="settings_preferred_subtitle_language">لغة الترجمة المفضّلة</string>
@@ -495,7 +495,7 @@
     <string name="settings_open_subtitles_setup_title">إعداد OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">سجّل الدخول بحساب OpenSubtitles الخاص بك.</string>
     <string name="settings_open_subtitles_setup_remote">عن بُعد</string>
-    <string name="settings_open_subtitles_setup_remote_description">أدخل بياناتك في متصفح جهاز آخر على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر.</string>
+    <string name="settings_open_subtitles_setup_remote_description">أدخل بياناتك في متصفح جهاز آخر على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر.</string>
     <string name="settings_open_subtitles_setup_local">الإدخال هنا</string>
     <string name="settings_open_subtitles_setup_local_description">أدخل بياناتك على هذا التلفزيون باستخدام جهاز التحكم.</string>
     <string name="settings_open_subtitles_api_key">مفتاح API لتطبيق OpenSubtitles</string>
@@ -543,15 +543,15 @@
     <string name="settings_audio_delay"><xliff:g id="delay">%1$d</xliff:g> مللي ثانية</string>
     <string name="settings_external_player_description">اختر الأقسام التي تُفتح في تطبيق خارجي.</string>
     <string name="settings_audio_delay_value"><xliff:g id="delay">%1$d</xliff:g> مللي ثانية</string>
-    <string name="settings_movies_player_description">يوفّر mpv (موصى به) أوسع دعم للصيغ — صوت DTS/TrueHD والملفات غير المألوفة. ويشغّل ExoPlayer بعض المقاطع التي لا يستطيع mpv تشغيلها على تلفازات معيّنة، لكنه لا يفك ترميز صوت DTS/TrueHD. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على تلفازك.</string>
+    <string name="settings_movies_player_description">يوفّر mpv (موصى به) أوسع دعم للصيغ — صوت DTS/TrueHD والملفات غير المألوفة. ويشغّل ExoPlayer بعض المقاطع التي لا يستطيع mpv تشغيلها على أجهزة تلفزيون معيّنة، لكنه لا يفك ترميز صوت DTS/TrueHD. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على تلفزيونك.</string>
     <string name="settings_movies_player_description_mobile">يوفّر mpv (موصى به) أوسع دعم للصيغ — صوت DTS/TrueHD والملفات غير المألوفة. ويشغّل ExoPlayer بعض المقاطع التي لا يستطيع mpv تشغيلها على أجهزة معيّنة، لكنه لا يفك ترميز صوت DTS/TrueHD. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على جهازك.</string>
-    <string name="settings_live_player_description">يفتح ExoPlayer (موصى به) القنوات أسرع بكثير وهو الوحيد الذي يدعم الترجمة أثناء البث المباشر. ويشغّل mpv قنوات لا يستطيع ExoPlayer تشغيلها، بما فيها بعض القنوات ذات الصوت غير المألوف. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على تلفازك. وتحتفظ أي قناة تبدّلها يدويًا في المشغّل باختيارك في الحالتين.</string>
+    <string name="settings_live_player_description">يفتح ExoPlayer (موصى به) القنوات أسرع بكثير وهو الوحيد الذي يدعم الترجمة أثناء البث المباشر. ويشغّل mpv قنوات لا يستطيع ExoPlayer تشغيلها، بما فيها بعض القنوات ذات الصوت غير المألوف. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على تلفزيونك. وتحتفظ أي قناة تبدّلها يدويًا في المشغّل باختيارك في الحالتين.</string>
     <string name="settings_reset_player_choices_description">عند تبديل فيلم أو حلقة واحدة بين mpv وExoPlayer داخل المشغّل، يُحفظ هذا الخيار للمرة التالية. تعيد إعادة الضبط كل شيء إلى الإعداد أعلاه. أما الخيارات المحفوظة لقنوات البث المباشر فتبقى كما هي.</string>
     <string name="settings_reset_player_choices_none">لا شيء محفوظ</string>
     <plurals name="settings_reset_player_choices_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> خيار محفوظ</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> خيار محفوظ</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> خياران محفوظان</item>
+        <item quantity="one">خيار واحد محفوظ</item>
+        <item quantity="two">خياران محفوظان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> خيارات محفوظة</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> خيارًا محفوظًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> خيار محفوظ</item>
@@ -586,11 +586,11 @@
     <string name="settings_guide_synced">تمت مزامنة دليل البرامج التلفزيونية</string>
     <string name="settings_guide_sync_failed">فشلت مزامنة دليل البرامج التلفزيونية</string>
     <string name="settings_restore_remote_title">الاستعادة من جهاز آخر</string>
-    <string name="settings_restore_remote_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا، واختر ملف النسخة الاحتياطية من MonoTV وأرسله. ثم تختار هنا ما تريد استعادته.</string>
+    <string name="settings_restore_remote_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا، واختر ملف النسخة الاحتياطية من MonoTV وأرسله. ثم تختار هنا ما تريد استعادته.</string>
     <string name="settings_try_again">إعادة المحاولة</string>
     <string name="settings_new_pin">البدء من جديد باستخدام PIN جديد</string>
     <string name="settings_download_remote_title">التنزيل على جهاز آخر</string>
-    <string name="settings_download_remote_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا، ونزّل ملف النسخة الاحتياطية لحفظه بأمان.</string>
+    <string name="settings_download_remote_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا، ونزّل ملف النسخة الاحتياطية لحفظه بأمان.</string>
     <string name="settings_preparing_backup">جارٍ إعداد النسخة الاحتياطية…</string>
     <string name="settings_ui_zoom_range">تغيير حجم الواجهة بالكامل (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ تحذير بشأن التكبير المنخفض</string>
@@ -669,8 +669,8 @@
     <string name="settings_customize_range_rename_start_touch">بدأ نطاق إعادة التسمية. انقر على العنصر الأخير لإعادة تسمية كل ما بينهما.</string>
     <plurals name="settings_customize_range_selected">
         <item quantity="zero">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئة. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها معًا.</item>
-        <item quantity="one">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئة. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها.</item>
-        <item quantity="two">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئتين. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلهما معًا.</item>
+        <item quantity="one">تم تحديد فئة واحدة. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها.</item>
+        <item quantity="two">تم تحديد فئتين. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلهما معًا.</item>
         <item quantity="few">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئات. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها معًا.</item>
         <item quantity="many">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئةً. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها معًا.</item>
         <item quantity="other">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئة. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها معًا.</item>
@@ -698,8 +698,8 @@
     <string name="settings_customize_new_pin">إدخال PIN جديد</string>
     <plurals name="settings_customize_selected_categories">
         <item quantity="zero">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئة.</item>
-        <item quantity="one">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئة.</item>
-        <item quantity="two">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئتين.</item>
+        <item quantity="one">تم تحديد فئة واحدة.</item>
+        <item quantity="two">تم تحديد فئتين.</item>
         <item quantity="few">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئات.</item>
         <item quantity="many">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئةً.</item>
         <item quantity="other">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئة.</item>
@@ -740,7 +740,7 @@
     <string name="settings_sources_clean_names_title">أسماء القنوات في «<xliff:g id="name">%1$s</xliff:g>»</string>
     <string name="settings_sources_clean_names_description">أسماء قنوات أقصر في كل الشاشات. يظل الدليل يطابق الأسماء التي يرسلها مزودك، وتحتفظ القنوات التي أعدت تسميتها في «تخصيص» بأسمائك. الحفظ يحدّث قائمة التشغيل.</string>
     <string name="settings_sources_clean_names_toggle">تنظيف أسماء القنوات</string>
-    <string name="settings_sources_clean_names_example">يزيل بادئة الدولة ووسم الجودة في النهاية: «UK| News One HD» تظهر كـ«News One»</string>
+    <string name="settings_sources_clean_names_example">يزيل بادئة الدولة ووسم الجودة في النهاية: «&#x2066;UK| News One HD&#x2069;» تظهر كـ«&#x2066;News One&#x2069;»</string>
     <string name="settings_sources_clean_names_custom">إزالة أيضًا</string>
     <string name="settings_sources_clean_names_custom_hint">كلمات مفصولة بـ ; مثل VIP; Backup</string>
     <string name="settings_sources_retest">إعادة الاختبار</string>
@@ -773,8 +773,8 @@
     <string name="settings_sources_refresh_manual">فاصل مخصص…</string>
     <plurals name="settings_sources_refresh_days">
         <item quantity="zero">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="one">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="two">كل <xliff:g id="count">%1$d</xliff:g> يومين</item>
+        <item quantity="one">كل يوم</item>
+        <item quantity="two">كل يومين</item>
         <item quantity="few">كل <xliff:g id="count">%1$d</xliff:g> أيام</item>
         <item quantity="many">كل <xliff:g id="count">%1$d</xliff:g> يومًا</item>
         <item quantity="other">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
@@ -785,8 +785,8 @@
     <string name="settings_epg_guide_days_hint">يمين ويسار يختاران عدد الأيام، من <xliff:g id="min">%1$d</xliff:g> إلى <xliff:g id="max">%2$d</xliff:g>.</string>
     <plurals name="settings_epg_guide_days_value">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> يومان</item>
+        <item quantity="one">يوم واحد</item>
+        <item quantity="two">يومان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> أيام</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> يومًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> يوم</item>
@@ -813,8 +813,8 @@
     <string name="settings_epg_sources_syncing_percent">جارٍ المزامنة بنسبة <xliff:g id="percent">%1$d</xliff:g>%%</string>
     <plurals name="settings_epg_sources_catchup">
         <item quantity="zero">تتوفر مشاهدة البث الفائت على <xliff:g id="count">%1$d</xliff:g> قناة.</item>
-        <item quantity="one">تتوفر مشاهدة البث الفائت على <xliff:g id="count">%1$d</xliff:g> قناة.</item>
-        <item quantity="two">تتوفر مشاهدة البث الفائت على <xliff:g id="count">%1$d</xliff:g> قناتين.</item>
+        <item quantity="one">تتوفر مشاهدة البث الفائت على قناة واحدة.</item>
+        <item quantity="two">تتوفر مشاهدة البث الفائت على قناتين.</item>
         <item quantity="few">تتوفر مشاهدة البث الفائت على <xliff:g id="count">%1$d</xliff:g> قنوات.</item>
         <item quantity="many">تتوفر مشاهدة البث الفائت على <xliff:g id="count">%1$d</xliff:g> قناةً.</item>
         <item quantity="other">تتوفر مشاهدة البث الفائت على <xliff:g id="count">%1$d</xliff:g> قناة.</item>
@@ -835,16 +835,16 @@
     <string name="settings_epg_sources_connecting">جارٍ الاتصال…</string>
     <plurals name="settings_epg_sources_status_count_channels">
         <item quantity="zero">يحتوي الدليل على <xliff:g id="channels">%1$d</xliff:g> قناة.</item>
-        <item quantity="one">يحتوي الدليل على <xliff:g id="channels">%1$d</xliff:g> قناة.</item>
-        <item quantity="two">يحتوي الدليل على <xliff:g id="channels">%1$d</xliff:g> قناتين.</item>
+        <item quantity="one">يحتوي الدليل على قناة واحدة.</item>
+        <item quantity="two">يحتوي الدليل على قناتين.</item>
         <item quantity="few">يحتوي الدليل على <xliff:g id="channels">%1$d</xliff:g> قنوات.</item>
         <item quantity="many">يحتوي الدليل على <xliff:g id="channels">%1$d</xliff:g> قناةً.</item>
         <item quantity="other">يحتوي الدليل على <xliff:g id="channels">%1$d</xliff:g> قناة.</item>
     </plurals>
     <plurals name="settings_epg_sources_status_count_programmes">
         <item quantity="zero">يحتوي على <xliff:g id="programmes">%1$d</xliff:g> برنامج.</item>
-        <item quantity="one">يحتوي على <xliff:g id="programmes">%1$d</xliff:g> برنامج.</item>
-        <item quantity="two">يحتوي على <xliff:g id="programmes">%1$d</xliff:g> برنامجين.</item>
+        <item quantity="one">يحتوي على برنامج واحد.</item>
+        <item quantity="two">يحتوي على برنامجين.</item>
         <item quantity="few">يحتوي على <xliff:g id="programmes">%1$d</xliff:g> برامج.</item>
         <item quantity="many">يحتوي على <xliff:g id="programmes">%1$d</xliff:g> برنامجًا.</item>
         <item quantity="other">يحتوي على <xliff:g id="programmes">%1$d</xliff:g> برنامج.</item>
@@ -907,8 +907,8 @@
     <string name="settings_backup_saved_to_without_passwords">تم الحفظ في <xliff:g id="path">%1$s</xliff:g>. لم تُضمّن كلمات المرور ورموز PIN.</string>
     <plurals name="settings_backup_restored">
         <item quantity="zero">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصر.</item>
-        <item quantity="one">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصر.</item>
-        <item quantity="two">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصرين.</item>
+        <item quantity="one">تمت استعادة عنصر واحد.</item>
+        <item quantity="two">تمت استعادة عنصرين.</item>
         <item quantity="few">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عناصر.</item>
         <item quantity="many">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصرًا.</item>
         <item quantity="other">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصر.</item>
@@ -917,8 +917,8 @@
     <string name="settings_backup_restore_password_note">أعد إدخال أي كلمات مرور محفوظة في المصادر/الوكيل، وأي رموز PIN للملفات الشخصية.</string>
     <plurals name="settings_backup_skipped_sources">
         <item quantity="zero">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدر لأن أنواع قوائم التشغيل الخاصة بها غير مدعومة.</item>
-        <item quantity="one">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدر لأن نوع قائمة التشغيل الخاص به غير مدعوم.</item>
-        <item quantity="two">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدرين لأن نوعي قائمتي التشغيل الخاصين بهما غير مدعومين.</item>
+        <item quantity="one">تم تخطي مصدر واحد لأن نوع قائمة التشغيل الخاص به غير مدعوم.</item>
+        <item quantity="two">تم تخطي مصدرين لأن نوعي قائمتي التشغيل الخاصين بهما غير مدعومين.</item>
         <item quantity="few">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصادر لأن أنواع قوائم التشغيل الخاصة بها غير مدعومة.</item>
         <item quantity="many">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدرًا لأن أنواع قوائم التشغيل الخاصة بها غير مدعومة.</item>
         <item quantity="other">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدر لأن نوع قائمة التشغيل الخاص به غير مدعوم.</item>
@@ -945,8 +945,8 @@
     <string name="settings_bulk_rename_title">إعادة التسمية المجمّعة</string>
     <plurals name="settings_bulk_rename_selected">
         <item quantity="zero">تم تحديد <xliff:g id="count">%1$d</xliff:g> اسم. أضف قواعد، أو نظّفها تلقائيًا.</item>
-        <item quantity="one">تم تحديد <xliff:g id="count">%1$d</xliff:g> اسم. أضف قواعد، أو نظّفه تلقائيًا.</item>
-        <item quantity="two">تم تحديد <xliff:g id="count">%1$d</xliff:g> اسمين. أضف قواعد، أو نظّفهما تلقائيًا.</item>
+        <item quantity="one">تم تحديد اسم واحد. أضف قواعد، أو نظّفه تلقائيًا.</item>
+        <item quantity="two">تم تحديد اسمين. أضف قواعد، أو نظّفهما تلقائيًا.</item>
         <item quantity="few">تم تحديد <xliff:g id="count">%1$d</xliff:g> أسماء. أضف قواعد، أو نظّفها تلقائيًا.</item>
         <item quantity="many">تم تحديد <xliff:g id="count">%1$d</xliff:g> اسمًا. أضف قواعد، أو نظّفها تلقائيًا.</item>
         <item quantity="other">تم تحديد <xliff:g id="count">%1$d</xliff:g> اسم. أضف قواعد، أو نظّفه تلقائيًا.</item>
@@ -980,24 +980,24 @@
     <string name="settings_bulk_rename_decline">رفض</string>
     <plurals name="settings_bulk_rename_will_change">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> اسم سيتغيّر</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> اسم سيتغيّر</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> اسمان سيتغيّران</item>
+        <item quantity="one">اسم واحد سيتغيّر</item>
+        <item quantity="two">اسمان سيتغيّران</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> أسماء ستتغيّر</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> اسمًا سيتغيّر</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> اسم سيتغيّر</item>
     </plurals>
     <plurals name="settings_bulk_rename_unchanged_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> اسم بلا تغيير</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> اسم بلا تغيير</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> اسمان بلا تغيير</item>
+        <item quantity="one">اسم واحد بلا تغيير</item>
+        <item quantity="two">اسمان بلا تغيير</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> أسماء بلا تغيير</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> اسمًا بلا تغيير</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> اسم بلا تغيير</item>
     </plurals>
     <plurals name="settings_bulk_rename_duplicates_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> اسم مكرر</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> اسم مكرر</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> اسمان مكرران</item>
+        <item quantity="one">اسم واحد مكرر</item>
+        <item quantity="two">اسمان مكرران</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> أسماء مكررة</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> اسمًا مكررًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> اسم مكرر</item>
@@ -1025,16 +1025,16 @@
     <string name="settings_customize_hide_show_items">إخفاء العناصر أو إظهارها</string>
     <plurals name="settings_customize_selected_items">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> عنصر محدد.</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> عنصر محدد.</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> عنصران محددان.</item>
+        <item quantity="one">عنصر واحد محدد.</item>
+        <item quantity="two">عنصران محددان.</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> عناصر محددة.</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> عنصرًا محددًا.</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> عنصر محدد.</item>
     </plurals>
     <plurals name="settings_customize_move_items_selected">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> عنصر محدد. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقل العناصر معًا.</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> عنصر محدد. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقله.</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> عنصران محددان. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلهما معًا.</item>
+        <item quantity="one">عنصر واحد محدد. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقله.</item>
+        <item quantity="two">عنصران محددان. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلهما معًا.</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> عناصر محددة. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها معًا.</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> عنصرًا محددًا. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقلها معًا.</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> عنصر محدد. واصل الضغط على ⤒ ↑ ↓ ⤓ لنقله.</item>
@@ -1075,7 +1075,7 @@
     <string name="settings_subtitle_color_hex_hint">أدخل 6 خانات سداسية عشرية، مثل FFEB3B</string>
     <string name="settings_subtitle_use_default">استخدام الافتراضي</string>
     <string name="settings_subtitle_position">موضع الترجمة</string>
-    <string name="settings_subtitle_background_transparency">شفافية الخلفية</string>
+    <string name="settings_subtitle_background_transparency">عتامة الخلفية</string>
     <string name="settings_subtitle_preview_sample">قفز الثعلب البني سريعًا</string>
     <string name="settings_subtitle_customize_description">فعّل هذا الخيار، ثم غيّر ما تريده فقط — كل ما يبقى على «افتراضي» يحتفظ بالمظهر الأصلي، بما في ذلك الألوان والمواضع التي تضمّنها جهات البث في ترجمة البث التلفزيوني المباشر.</string>
     <string name="settings_subtitle_default">افتراضي</string>
@@ -1110,12 +1110,12 @@
     <string name="settings_live_tune_timeout_per_playlist">التوقف عن المحاولة لكل قائمة تشغيل</string>
     <string name="settings_live_tune_timeout_per_playlist_description">تجاوز الإعداد أعلاه لقائمة تشغيل واحدة، لمزوّد تبدأ قنواته ببطء أو تكون متوقفة غالبًا.</string>
     <plurals name="settings_live_preroll_overrides">
-        <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
-        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
-        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
+        <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
+        <item quantity="one">قائمة تشغيل واحدة</item>
+        <item quantity="two">قائمتا تشغيل</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> قوائم تشغيل</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
     </plurals>
     <string name="settings_surround_stereo">ستيريو فقط</string>
     <string name="settings_surround_auto_description">تلقائي — جرّب صوت Dolby/DTS المحيطي، وارجع إلى الستيريو تلقائيًا إذا لم يشغّله التلفزيون أو شريط الصوت. موصى به.</string>
@@ -1177,16 +1177,16 @@
     <string name="settings_quick_empty_hint_touch">اضغط مطولاً على أي إعداد واختر “تثبيت في سريع”.</string>
     <plurals name="settings_setting_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> إعداد</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> إعداد</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> إعدادان</item>
+        <item quantity="one">إعداد واحد</item>
+        <item quantity="two">إعدادان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> إعدادات</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> إعدادًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> إعداد</item>
     </plurals>
     <plurals name="settings_match_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> تطابق</item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> تطابق</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> تطابقان</item>
+        <item quantity="one">تطابق واحد</item>
+        <item quantity="two">تطابقان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> تطابقات</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> تطابقًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> تطابق</item>

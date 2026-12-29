@@ -15,10 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.live.CategoryLabel
+import tv.own.owntv.core.metadata.MetadataConfig
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.mono.MonoSideList
@@ -27,7 +29,10 @@ import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.components.mono.MonoStepRow
 import tv.own.owntv.ui.components.mono.MonoSwitchRow
 import tv.own.owntv.ui.components.mono.SideListRow
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import java.text.Collator
+import java.util.Locale
 
 private val LIST_WIDTH = 400.dp
 private val LIST_START = 24.dp
@@ -52,7 +57,7 @@ internal fun <T> SettingsChoices(
     leading: (@Composable (value: T, tint: Color, focused: Boolean) -> Unit)? = null,
 ) {
     val first = remember { FocusRequester() }
-    MonoSidePanelHost(title = title, onBack = onClose, icon = icon, line = line, initialFocus = first) {
+    MonoSidePanelHost(title = title.westernDigits(), onBack = onClose, icon = icon, line = line?.westernDigits(), initialFocus = first) {
         SettingsChoiceRows(choices, chosen, first, leading) {
             onChoose(it)
             if (closes) onClose()
@@ -72,8 +77,8 @@ internal fun <T> SettingsChoiceRows(
     val at = choices.indexOfFirst { it.value == chosen }.coerceAtLeast(0)
     choices.forEachIndexed { index, choice ->
         MonoSidePanelItem(
-            text = choice.label,
-            subtitle = choice.line,
+            text = choice.label.westernDigits(),
+            subtitle = choice.line?.westernDigits(),
             checked = choice.value == chosen,
             onClick = { onChoose(choice.value) },
             wrapText = true,
@@ -90,10 +95,10 @@ internal data class SettingsSwitch(val label: String, val on: Boolean, val toggl
 @Composable
 internal fun SettingsSwitches(icon: OwnTVIcon, title: String, line: String?, switches: List<SettingsSwitch>, onClose: () -> Unit) {
     val first = remember { FocusRequester() }
-    MonoSidePanelHost(title = title, onBack = onClose, icon = icon, line = line, initialFocus = first) {
+    MonoSidePanelHost(title = title.westernDigits(), onBack = onClose, icon = icon, line = line?.westernDigits(), initialFocus = first) {
         switches.forEachIndexed { index, item ->
             MonoSwitchRow(
-                text = item.label,
+                text = item.label.westernDigits(),
                 on = item.on,
                 onToggle = item.toggle,
                 modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
@@ -115,10 +120,18 @@ internal fun SettingsStepper(
     onClose: () -> Unit,
 ) {
     val first = remember { FocusRequester() }
-    MonoSidePanelHost(title = title, onBack = onClose, icon = icon, line = line, initialFocus = first) {
-        MonoStepRow(icon, label, value, onStep = { direction, _ -> onStep(direction) }, modifier = Modifier.focusRequester(first), onClick = onClose)
+    MonoSidePanelHost(title = title.westernDigits(), onBack = onClose, icon = icon, line = line?.westernDigits(), initialFocus = first) {
+        MonoStepRow(icon, label.westernDigits(), value.westernDigits(), onStep = { direction, _ -> onStep(direction) }, modifier = Modifier.focusRequester(first), onClick = onClose)
         MonoSidePanelItem(text = stringResource(R.string.settings_reset), onClick = onReset, icon = OwnTVIcon.REFRESH)
     }
+}
+
+/** Sorts TMDB info-language choices by shown name in [locale], keeping the pinned entries first. */
+private fun <T> orderChoices(choices: List<SettingsChoice<T>>, locale: Locale): List<SettingsChoice<T>> {
+    if (choices.none { it.value == MetadataConfig.LANGUAGE_AUTO }) return choices
+    val pinned = choices.takeWhile { it.value == "" || it.value == MetadataConfig.LANGUAGE_AUTO }
+    val collator = Collator.getInstance(locale)
+    return pinned + choices.drop(pinned.size).sortedWith(compareBy(collator) { it.label })
 }
 
 /**
@@ -135,7 +148,9 @@ internal fun <T : Any> SettingsLongList(
     onChoose: (T) -> Unit,
     onClose: () -> Unit,
 ) {
-    val entry = remember { choices.indexOfFirst { it.value == chosen }.coerceAtLeast(0) }
+    val locale = LocalConfiguration.current.locales[0]
+    val ordered = remember(choices, locale) { orderChoices(choices, locale) }
+    val entry = remember(ordered) { ordered.indexOfFirst { it.value == chosen }.coerceAtLeast(0) }
     val current = stringResource(R.string.settings_page_current)
     OwnTVPopup(onDismissRequest = onClose, stageLayout = true, stageScaled = false) {
         Row(
@@ -143,22 +158,22 @@ internal fun <T : Any> SettingsLongList(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             MonoSideList(
-                title = CategoryLabel(title),
+                title = CategoryLabel(title.westernDigits()),
                 subtitle = null,
-                keys = choices.map { it.value },
+                keys = ordered.map { it.value },
                 entryIndex = entry,
                 row = { index ->
-                    val choice = choices[index]
+                    val choice = ordered[index]
                     val inUse = choice.value == chosen
                     SideListRow(
-                        name = CategoryLabel(choice.label),
-                        line = if (inUse) current else choice.line,
+                        name = CategoryLabel(choice.label.westernDigits()),
+                        line = (if (inUse) current else choice.line)?.westernDigits(),
                         chosen = inUse,
                         checked = inUse,
                     )
                 },
                 onClick = { index ->
-                    onChoose(choices[index].value)
+                    onChoose(ordered[index].value)
                     onClose()
                 },
                 modifier = Modifier.padding(start = LIST_START, top = LIST_TOP).width(LIST_WIDTH).fillMaxHeight(),
@@ -166,7 +181,7 @@ internal fun <T : Any> SettingsLongList(
             Box(
                 Modifier.padding(end = MonoThemeTokens.spacing.tvSafeHorizontal).width(LIST_TEXT_WIDTH).fillMaxHeight(),
                 contentAlignment = Alignment.CenterStart,
-            ) { SettingsExplanation(icon, title, help) }
+            ) { SettingsExplanation(icon, title.westernDigits(), help.westernDigits()) }
         }
     }
 }
