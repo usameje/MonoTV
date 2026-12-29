@@ -736,6 +736,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Lejár: <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Lejár</string>
     <string name="settings_sources_test_title">Forrás tesztelése</string>
     <string name="settings_sources_test_ok">A kapcsolat rendben</string>
     <string name="settings_sources_test_auth">A szolgáltató elutasította ezeket az adatokat. Ellenőrizd a felhasználónevet, a jelszót vagy a MAC-címet.</string>
@@ -770,6 +771,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Katalógus előkészítése</string>
     <string name="settings_sources_removing_detail">Eltávolítás…</string>
+    <string name="settings_sources_row_help">Az OK megnyitja a lejátszási lista műveleteit: szinkronizálás, szerkesztés, ellenőrzés, törlés.</string>
     <string name="settings_sources_edit">Szerkesztés</string>
     <string name="settings_sources_delete">Törlés</string>
     <string name="settings_sources_cancel">Mégse</string>
@@ -807,6 +809,7 @@
     <string name="settings_epg_sources_name">Név</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
     <string name="settings_epg_sources_portal_guide">Műsorújság a portálról</string>
+    <string name="settings_epg_sources_row_help">Az OK megnyitja a műsorújság műveleteit: szinkronizálás, szerkesztés, átrendezés, törlés.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (nem kötelező)</string>
     <string name="settings_epg_sources_name_hint">pl. Magyar műsorújság</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -822,7 +825,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatikus frissítés</string>
     <string name="settings_epg_sources_auto_refresh_description">Ki, induláskor, vagy ha az adatok elavultak</string>
     <string name="settings_epg_sources_not_synced">Még nincs szinkronizálva</string>
+    <string name="settings_epg_badge_failed">Sikertelen</string>
+    <string name="settings_epg_badge_not_synced">Nincs szinkronizálva</string>
+    <string name="settings_epg_fact_last_sync">Utolsó szinkronizálás</string>
     <string name="settings_epg_sources_priority">Műsorújság-prioritás: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. Ha két forrás ugyanazt a csatornát tartalmazza, a listában feljebb lévő lesz használva.</string>
+    <string name="settings_epg_fact_priority">Prioritás</string>
     <string name="settings_epg_refresh_1h">1 óra</string>
     <string name="settings_epg_refresh_3h">3 óra</string>
     <string name="settings_epg_refresh_6h">6 óra</string>

@@ -697,6 +697,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">समाप्ति <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">समाप्ति</string>
     <string name="settings_sources_test_title">स्रोत जाँच</string>
     <string name="settings_sources_test_ok">कनेक्शन ठीक है</string>
     <string name="settings_sources_test_auth">प्रदाता ने ये विवरण अस्वीकार कर दिए। यूज़रनेम, पासवर्ड या MAC पता जाँचें।</string>
@@ -731,6 +732,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">कैटलॉग तैयार किया जा रहा है</string>
     <string name="settings_sources_removing_detail">हटाया जा रहा है…</string>
+    <string name="settings_sources_row_help">OK दबाने पर इस प्लेलिस्ट के विकल्प खुलते हैं: सिंक, संपादित करें, जाँचें, हटाएँ।</string>
     <string name="settings_sources_edit">संपादित करें</string>
     <string name="settings_sources_delete">हटाएँ</string>
     <string name="settings_sources_cancel">रद्द करें</string>
@@ -768,6 +770,7 @@
     <string name="settings_epg_sources_name">नाम</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
     <string name="settings_epg_sources_portal_guide">पोर्टल से गाइड</string>
+    <string name="settings_epg_sources_row_help">OK दबाने पर इस गाइड के विकल्प खुलते हैं: सिंक, संपादित करें, क्रम बदलें, हटाएँ।</string>
     <string name="settings_epg_sources_user_agent">User-Agent (वैकल्पिक)</string>
     <string name="settings_epg_sources_name_hint">जैसे, UK गाइड</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -783,7 +786,11 @@
     <string name="settings_epg_sources_auto_refresh_title">अपने-आप रीफ़्रेश</string>
     <string name="settings_epg_sources_auto_refresh_description">बंद, स्टार्टअप पर या डेटा पुराना होने पर</string>
     <string name="settings_epg_sources_not_synced">अभी तक सिंक नहीं हुआ</string>
+    <string name="settings_epg_badge_failed">विफल</string>
+    <string name="settings_epg_badge_not_synced">सिंक नहीं हुआ</string>
+    <string name="settings_epg_fact_last_sync">आखिरी सिंक</string>
     <string name="settings_epg_sources_priority">गाइड प्राथमिकता: <xliff:g id="total">%2$d</xliff:g> में से <xliff:g id="position">%1$d</xliff:g>। जब दो स्रोतों में एक ही चैनल हो, तो इस सूची में ऊपर वाला स्रोत उपयोग होता है।</string>
+    <string name="settings_epg_fact_priority">प्राथमिकता</string>
     <string name="settings_epg_refresh_1h">1 घंटा</string>
     <string name="settings_epg_refresh_3h">3 घंटे</string>
     <string name="settings_epg_refresh_6h">6 घंटे</string>

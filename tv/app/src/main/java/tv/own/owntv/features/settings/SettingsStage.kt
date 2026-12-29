@@ -60,6 +60,14 @@ sealed interface SettingValue {
     class Custom(val content: @Composable () -> Unit) : SettingValue
 }
 
+/** One icon-label-value fact shown in a settings explanation column. */
+@Stable
+data class SettingFact(
+    val icon: OwnTVIcon,
+    val label: String,
+    val value: String,
+)
+
 /** Context panel explanation for one focused settings row. */
 @Stable
 data class SettingHelp(
@@ -73,6 +81,7 @@ data class SettingHelp(
     val footer: (@Composable () -> Unit)? = null,
     /** What OK does (a string), when it is neither opening nor changing. */
     val okHint: Int? = null,
+    val facts: List<SettingFact> = emptyList(),
 )
 
 /** In-panel editor hosted in the right-hand settings context pane instead of a popup. */

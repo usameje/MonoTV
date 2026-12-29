@@ -795,6 +795,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry"><xliff:g id="date">%1$s</xliff:g> iraungitzen da</string>
+    <string name="settings_sources_fact_expiry">Iraungitzea</string>
     <string name="settings_sources_test_title">Iturburuaren proba</string>
     <string name="settings_sources_test_ok">Konexioa ondo</string>
     <string name="settings_sources_test_auth">Hornitzaileak datu hauek baztertu ditu. Egiaztatu erabiltzaile-izena, pasahitza edo MAC helbidea.</string>
@@ -829,6 +830,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Katalogoa prestatzen</string>
     <string name="settings_sources_removing_detail">Kentzen…</string>
+    <string name="settings_sources_row_help">OK sakatzeak erreprodukzio-zerrenda honetarako ekintzak irekitzen ditu: sinkronizatu, editatu, egiaztatu, ezabatu.</string>
     <string name="settings_sources_edit">Editatu</string>
     <string name="settings_sources_delete">Ezabatu</string>
     <string name="settings_sources_cancel">Utzi</string>
@@ -866,6 +868,7 @@
     <string name="settings_epg_sources_name">Izena</string>
     <string name="settings_epg_sources_url">XMLTV URLa</string>
     <string name="settings_epg_sources_portal_guide">Atariko gida</string>
+    <string name="settings_epg_sources_row_help">OK sakatzeak gida honetarako ekintzak irekitzen ditu: sinkronizatu, editatu, berrantolatu, ezabatu.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (aukerakoa)</string>
     <string name="settings_epg_sources_name_hint">adib. Euskal gida</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -881,7 +884,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Freskatze automatikoa</string>
     <string name="settings_epg_sources_auto_refresh_description">Desaktibatuta, abiatzean, edo datuak zaharkituta daudenean</string>
     <string name="settings_epg_sources_not_synced">Oraindik ez da sinkronizatu</string>
+    <string name="settings_epg_badge_failed">Huts egin du</string>
+    <string name="settings_epg_badge_not_synced">Sinkronizatu gabe</string>
+    <string name="settings_epg_fact_last_sync">Azken sinkronizazioa</string>
     <string name="settings_epg_sources_priority">Gidaren lehentasuna: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. Bi iturrik kanal bera badute, zerrenda honetan gorago dagoena erabiltzen da.</string>
+    <string name="settings_epg_fact_priority">Lehentasuna</string>
     <string name="settings_epg_refresh_1h">ordu 1</string>
     <string name="settings_epg_refresh_3h">3 ordu</string>
     <string name="settings_epg_refresh_6h">6 ordu</string>

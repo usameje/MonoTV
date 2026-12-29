@@ -162,4 +162,11 @@
     <string name="settings_tip_channel_line">They change to the next or previous channel while watching.</string>
     <string name="settings_tip_back">Back</string>
     <string name="settings_tip_back_line">In Settings, Back goes from the rows to the menu.</string>
+    <string name="settings_sources_fact_expiry">Expires</string>
+    <string name="settings_sources_row_help">OK opens what you can do with this playlist: sync, edit, check, delete.</string>
+    <string name="settings_epg_sources_row_help">OK opens what you can do with this guide: sync, edit, reorder, delete.</string>
+    <string name="settings_epg_badge_failed">Failed</string>
+    <string name="settings_epg_badge_not_synced">Not synced</string>
+    <string name="settings_epg_fact_last_sync">Last sync</string>
+    <string name="settings_epg_fact_priority">Priority</string>
 </resources>

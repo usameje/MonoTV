@@ -697,6 +697,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">মেয়াদ শেষ <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">মেয়াদ শেষ</string>
     <string name="settings_sources_test_title">সোর্স পরীক্ষা</string>
     <string name="settings_sources_test_ok">সংযোগ ঠিক আছে</string>
     <string name="settings_sources_test_auth">প্রদানকারী এই তথ্য গ্রহণ করেনি। ইউজারনেম, পাসওয়ার্ড বা MAC ঠিকানা যাচাই করুন।</string>
@@ -731,6 +732,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">ক্যাটালগ প্রস্তুত করা হচ্ছে</string>
     <string name="settings_sources_removing_detail">সরানো হচ্ছে…</string>
+    <string name="settings_sources_row_help">OK চাপলে এই প্লেলিস্টের কাজগুলো খোলে: সিঙ্ক, সম্পাদনা, পরীক্ষা, মুছুন।</string>
     <string name="settings_sources_edit">সম্পাদনা করুন</string>
     <string name="settings_sources_delete">মুছুন</string>
     <string name="settings_sources_cancel">বাতিল করুন</string>
@@ -768,6 +770,7 @@
     <string name="settings_epg_sources_name">নাম</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
     <string name="settings_epg_sources_portal_guide">পোর্টাল থেকে গাইড</string>
+    <string name="settings_epg_sources_row_help">OK চাপলে এই গাইডের কাজগুলো খোলে: সিঙ্ক, সম্পাদনা, ক্রম বদলানো, মুছুন।</string>
     <string name="settings_epg_sources_user_agent">User-Agent (ঐচ্ছিক)</string>
     <string name="settings_epg_sources_name_hint">যেমন: যুক্তরাজ্য নির্দেশিকা</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -783,7 +786,11 @@
     <string name="settings_epg_sources_auto_refresh_title">স্বয়ংক্রিয় রিফ্রেশ</string>
     <string name="settings_epg_sources_auto_refresh_description">বন্ধ, অ্যাপ চালুর সময় অথবা ডেটা পুরোনো হলে</string>
     <string name="settings_epg_sources_not_synced">এখনো সিঙ্ক করা হয়নি</string>
+    <string name="settings_epg_badge_failed">ব্যর্থ</string>
+    <string name="settings_epg_badge_not_synced">সিঙ্ক হয়নি</string>
+    <string name="settings_epg_fact_last_sync">শেষ সিঙ্ক</string>
     <string name="settings_epg_sources_priority">গাইডের অগ্রাধিকার: <xliff:g id="total">%2$d</xliff:g>টির মধ্যে <xliff:g id="position">%1$d</xliff:g>। দুটি উৎসে একই চ্যানেল থাকলে এই তালিকায় যেটি উপরে আছে সেটি ব্যবহার করা হয়।</string>
+    <string name="settings_epg_fact_priority">অগ্রাধিকার</string>
     <string name="settings_epg_refresh_1h">১ ঘণ্টা</string>
     <string name="settings_epg_refresh_3h">৩ ঘণ্টা</string>
     <string name="settings_epg_refresh_6h">৬ ঘণ্টা</string>

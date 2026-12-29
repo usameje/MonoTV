@@ -187,7 +187,7 @@ private fun InnerExplanation(help: SettingHelp?, icon: OwnTVIcon, top: (@Composa
             top?.invoke(this)
             return@Column
         }
-        SettingsExplanation(icon, help.title, help.text, preview = top?.let { { it() } })
+        SettingsExplanation(icon, help.title, help.text, preview = top?.let { { it() } }, facts = help.facts)
         help.extra?.invoke()
         help.footer?.invoke()
     }
@@ -243,7 +243,7 @@ internal fun SettingsInnerRow(
         icon = icon,
         title = title,
         help = about.text,
-        value = value.words(line?.takeIf { it != about.text }),
+        value = value.words(line?.takeIf { it != about.text || badge != null }),
         on = (value as? SettingValue.Switch)?.on,
         badge = badge,
         okHint = when {

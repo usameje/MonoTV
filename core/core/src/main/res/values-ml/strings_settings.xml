@@ -697,6 +697,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">കാലാവധി <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">കാലാവധി</string>
     <string name="settings_sources_test_title">ഉറവിട പരിശോധന</string>
     <string name="settings_sources_test_ok">കണക്ഷന്‍ ശരിയാണ്</string>
     <string name="settings_sources_test_auth">ദാതാവ് ഈ വിവരങ്ങൾ നിരാകരിച്ചു. ഉപയോക്തൃനാമം, പാസ്‌വേഡ്, MAC വിലാസം എന്നിവ പരിശോധിക്കുക.</string>
@@ -731,6 +732,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">കാറ്റലോഗ് തയ്യാറാക്കുന്നു</string>
     <string name="settings_sources_removing_detail">നീക്കംചെയ്യുന്നു…</string>
+    <string name="settings_sources_row_help">OK അമർത്തുമ്പോൾ ഈ പ്ലേലിസ്റ്റിൽ ചെയ്യാവുന്നവ തുറക്കും: സമന്വയിപ്പിക്കുക, തിരുത്തുക, പരിശോധിക്കുക, ഇല്ലാതാക്കുക.</string>
     <string name="settings_sources_edit">തിരുത്തുക</string>
     <string name="settings_sources_delete">ഇല്ലാതാക്കുക</string>
     <string name="settings_sources_cancel">റദ്ദാക്കുക</string>
@@ -768,6 +770,7 @@
     <string name="settings_epg_sources_name">പേര്</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
     <string name="settings_epg_sources_portal_guide">പോർട്ടലിൽ നിന്നുള്ള ഗൈഡ്</string>
+    <string name="settings_epg_sources_row_help">OK അമർത്തുമ്പോൾ ഈ ഗൈഡിൽ ചെയ്യാവുന്നവ തുറക്കും: സമന്വയിപ്പിക്കുക, തിരുത്തുക, ക്രമം മാറ്റുക, ഇല്ലാതാക്കുക.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (ഐച്ഛികം)</string>
     <string name="settings_epg_sources_name_hint">ഉദാ. UK ഗൈഡ്</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -783,7 +786,11 @@
     <string name="settings_epg_sources_auto_refresh_title">സ്വയമേവ പുതുക്കൽ</string>
     <string name="settings_epg_sources_auto_refresh_description">ഓഫ്, ആരംഭിക്കുമ്പോൾ, അല്ലെങ്കിൽ ഡാറ്റ പഴകുമ്പോൾ</string>
     <string name="settings_epg_sources_not_synced">ഇതുവരെ സമന്വയിപ്പിച്ചിട്ടില്ല</string>
+    <string name="settings_epg_badge_failed">പരാജയപ്പെട്ടു</string>
+    <string name="settings_epg_badge_not_synced">സമന്വയിപ്പിച്ചില്ല</string>
+    <string name="settings_epg_fact_last_sync">അവസാന സമന്വയം</string>
     <string name="settings_epg_sources_priority">ഗൈഡ് മുൻഗണന: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. രണ്ട് ഉറവിടങ്ങളിൽ ഒരേ ചാനൽ ഉണ്ടെങ്കിൽ, ഈ ലിസ്റ്റിൽ മുകളിലുള്ളത് ഉപയോഗിക്കും.</string>
+    <string name="settings_epg_fact_priority">മുൻഗണന</string>
     <string name="settings_epg_refresh_1h">1 മണിക്കൂർ</string>
     <string name="settings_epg_refresh_3h">3 മണിക്കൂർ</string>
     <string name="settings_epg_refresh_6h">6 മണിക്കൂർ</string>

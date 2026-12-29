@@ -697,6 +697,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Upphör <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Upphör</string>
     <string name="settings_sources_test_title">Källtest</string>
     <string name="settings_sources_test_ok">Anslutningen fungerar</string>
     <string name="settings_sources_test_auth">Leverantören avvisade de här uppgifterna. Kontrollera användarnamn, lösenord eller MAC-adress.</string>
@@ -731,6 +732,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Förbereder katalogen</string>
     <string name="settings_sources_removing_detail">Tar bort…</string>
+    <string name="settings_sources_row_help">OK öppnar åtgärder för den här spellistan: synkronisera, redigera, kontrollera, ta bort.</string>
     <string name="settings_sources_edit">Redigera</string>
     <string name="settings_sources_delete">Ta bort</string>
     <string name="settings_sources_cancel">Avbryt</string>
@@ -768,6 +770,7 @@
     <string name="settings_epg_sources_name">Namn</string>
     <string name="settings_epg_sources_url">XMLTV-webbadress</string>
     <string name="settings_epg_sources_portal_guide">Guide från portalen</string>
+    <string name="settings_epg_sources_row_help">OK öppnar åtgärder för den här guiden: synkronisera, redigera, ändra ordning, ta bort.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (valfritt)</string>
     <string name="settings_epg_sources_name_hint">t.ex. brittisk guide</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -783,7 +786,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatisk uppdatering</string>
     <string name="settings_epg_sources_auto_refresh_description">Av, vid start eller när data är inaktuella</string>
     <string name="settings_epg_sources_not_synced">Inte synkroniserad ännu</string>
+    <string name="settings_epg_badge_failed">Misslyckades</string>
+    <string name="settings_epg_badge_not_synced">Inte synkroniserad</string>
+    <string name="settings_epg_fact_last_sync">Senaste synkronisering</string>
     <string name="settings_epg_sources_priority">Guideprioritet <xliff:g id="position">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g>. När två källor har samma kanal används den som står högst i listan.</string>
+    <string name="settings_epg_fact_priority">Prioritet</string>
     <string name="settings_epg_refresh_1h">1 timme</string>
     <string name="settings_epg_refresh_3h">3 timmar</string>
     <string name="settings_epg_refresh_6h">6 timmar</string>

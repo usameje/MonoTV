@@ -697,6 +697,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Verloopt op <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Verloopt</string>
     <string name="settings_sources_test_title">Brontest</string>
     <string name="settings_sources_test_ok">Verbinding in orde</string>
     <string name="settings_sources_test_auth">De provider heeft deze gegevens geweigerd. Controleer de gebruikersnaam, het wachtwoord of het MAC-adres.</string>
@@ -731,6 +732,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Catalogus voorbereiden</string>
     <string name="settings_sources_removing_detail">Verwijderen…</string>
+    <string name="settings_sources_row_help">OK opent wat je met deze afspeellijst kunt doen: synchroniseren, bewerken, testen, verwijderen.</string>
     <string name="settings_sources_edit">Bewerken</string>
     <string name="settings_sources_delete">Verwijderen</string>
     <string name="settings_sources_cancel">Annuleren</string>
@@ -768,6 +770,7 @@
     <string name="settings_epg_sources_name">Naam</string>
     <string name="settings_epg_sources_url">XMLTV-URL</string>
     <string name="settings_epg_sources_portal_guide">Gids van de portal</string>
+    <string name="settings_epg_sources_row_help">OK opent wat je met deze gids kunt doen: synchroniseren, bewerken, herschikken, verwijderen.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (optioneel)</string>
     <string name="settings_epg_sources_name_hint">bijv. Britse gids</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -783,7 +786,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatisch vernieuwen</string>
     <string name="settings_epg_sources_auto_refresh_description">Uit, bij opstarten of wanneer gegevens verouderd zijn</string>
     <string name="settings_epg_sources_not_synced">Nog niet gesynchroniseerd</string>
+    <string name="settings_epg_badge_failed">Mislukt</string>
+    <string name="settings_epg_badge_not_synced">Niet gesynchroniseerd</string>
+    <string name="settings_epg_fact_last_sync">Laatste synchronisatie</string>
     <string name="settings_epg_sources_priority">Gidsprioriteit <xliff:g id="position">%1$d</xliff:g> van <xliff:g id="total">%2$d</xliff:g>. Als twee bronnen dezelfde zender bevatten, wordt de bron die hoger in deze lijst staat gebruikt.</string>
+    <string name="settings_epg_fact_priority">Prioriteit</string>
     <string name="settings_epg_refresh_1h">1 uur</string>
     <string name="settings_epg_refresh_3h">3 uur</string>
     <string name="settings_epg_refresh_6h">6 uur</string>

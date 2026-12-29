@@ -692,6 +692,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">到期日期：<xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">到期日期</string>
     <string name="settings_sources_test_title">源测试</string>
     <string name="settings_sources_test_ok">连接正常</string>
     <string name="settings_sources_test_auth">服务商拒绝了这些信息。请检查用户名、密码或 MAC 地址。</string>
@@ -726,6 +727,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">正在准备目录</string>
     <string name="settings_sources_removing_detail">正在移除…</string>
+    <string name="settings_sources_row_help">按 OK 可打开此播放列表的操作：同步、编辑、检查、删除。</string>
     <string name="settings_sources_edit">编辑</string>
     <string name="settings_sources_delete">删除</string>
     <string name="settings_sources_cancel">取消</string>
@@ -761,6 +763,7 @@
     <string name="settings_epg_sources_name">名称</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
     <string name="settings_epg_sources_portal_guide">来自门户的节目单</string>
+    <string name="settings_epg_sources_row_help">按 OK 可打开此节目指南的操作：同步、编辑、排序、删除。</string>
     <string name="settings_epg_sources_user_agent">User-Agent（可选）</string>
     <string name="settings_epg_sources_name_hint">例如：英国节目指南</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -775,7 +778,11 @@
     <string name="settings_epg_sources_auto_refresh_title">自动刷新</string>
     <string name="settings_epg_sources_auto_refresh_description">关闭、启动时刷新或数据过期时刷新</string>
     <string name="settings_epg_sources_not_synced">尚未同步</string>
+    <string name="settings_epg_badge_failed">失败</string>
+    <string name="settings_epg_badge_not_synced">未同步</string>
+    <string name="settings_epg_fact_last_sync">上次同步</string>
     <string name="settings_epg_sources_priority">节目指南优先级：第 <xliff:g id="position">%1$d</xliff:g> 位，共 <xliff:g id="total">%2$d</xliff:g> 个。当两个来源包含同一频道时，使用此列表中靠上的来源。</string>
+    <string name="settings_epg_fact_priority">优先级</string>
     <string name="settings_epg_refresh_1h">1 小时</string>
     <string name="settings_epg_refresh_3h">3 小时</string>
     <string name="settings_epg_refresh_6h">6 小时</string>

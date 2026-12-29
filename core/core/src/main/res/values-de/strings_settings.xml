@@ -697,6 +697,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Läuft am <xliff:g id="date">%1$s</xliff:g> ab</string>
+    <string name="settings_sources_fact_expiry">Läuft ab</string>
     <string name="settings_sources_test_title">Quellentest</string>
     <string name="settings_sources_test_ok">Verbindung in Ordnung</string>
     <string name="settings_sources_test_auth">Der Anbieter hat diese Daten abgelehnt. Prüfe Benutzername, Passwort oder MAC-Adresse.</string>
@@ -731,6 +732,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Katalog wird vorbereitet</string>
     <string name="settings_sources_removing_detail">Wird entfernt…</string>
+    <string name="settings_sources_row_help">OK öffnet die Aktionen für diese Playlist: synchronisieren, bearbeiten, prüfen, löschen.</string>
     <string name="settings_sources_edit">Bearbeiten</string>
     <string name="settings_sources_delete">Löschen</string>
     <string name="settings_sources_cancel">Abbrechen</string>
@@ -768,6 +770,7 @@
     <string name="settings_epg_sources_name">Name</string>
     <string name="settings_epg_sources_url">XMLTV-URL</string>
     <string name="settings_epg_sources_portal_guide">Programm vom Portal</string>
+    <string name="settings_epg_sources_row_help">OK öffnet die Aktionen für diesen Programmführer: synchronisieren, bearbeiten, ordnen, löschen.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (optional)</string>
     <string name="settings_epg_sources_name_hint">z. B. Programmübersicht UK</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -783,7 +786,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatische Aktualisierung</string>
     <string name="settings_epg_sources_auto_refresh_description">Aus, beim App-Start oder wenn die Daten veraltet sind</string>
     <string name="settings_epg_sources_not_synced">Noch nicht synchronisiert</string>
+    <string name="settings_epg_badge_failed">Fehlgeschlagen</string>
+    <string name="settings_epg_badge_not_synced">Nicht synchronisiert</string>
+    <string name="settings_epg_fact_last_sync">Letzte Synchronisierung</string>
     <string name="settings_epg_sources_priority">Programmpriorität <xliff:g id="position">%1$d</xliff:g> von <xliff:g id="total">%2$d</xliff:g>. Führen zwei Quellen denselben Sender, wird die weiter oben in dieser Liste verwendet.</string>
+    <string name="settings_epg_fact_priority">Priorität</string>
     <string name="settings_epg_refresh_1h">1 Stunde</string>
     <string name="settings_epg_refresh_3h">3 Stunden</string>
     <string name="settings_epg_refresh_6h">6 Stunden</string>

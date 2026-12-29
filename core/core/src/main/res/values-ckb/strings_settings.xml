@@ -736,6 +736,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Expires <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">بەسەرچوون</string>
     <string name="settings_sources_test_title">Source test</string>
     <string name="settings_sources_test_ok">Connection OK</string>
     <string name="settings_sources_test_auth">The provider rejected these details. Check the username, password or MAC address.</string>
@@ -770,6 +771,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Preparing catalog</string>
     <string name="settings_sources_removing_detail">Removing…</string>
+    <string name="settings_sources_row_help">OK ئەو کارانە دەکاتەوە کە دەتوانیت لەسەر ئەم لیستە ئەنجامی بدەیت: هاوکاتکردن، دەستکاری، پشکنین، سڕینەوە.</string>
     <string name="settings_sources_edit">Edit</string>
     <string name="settings_sources_delete">Delete</string>
     <string name="settings_sources_cancel">Cancel</string>
@@ -807,6 +809,7 @@
     <string name="settings_epg_sources_name">Name</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
     <string name="settings_epg_sources_portal_guide">Guide from the portal</string>
+    <string name="settings_epg_sources_row_help">OK ئەو کارانە دەکاتەوە کە دەتوانیت لەسەر ئەم ڕێبەرە ئەنجامی بدەیت: هاوکاتکردن، دەستکاری، ڕیزکردن، سڕینەوە.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (optional)</string>
     <string name="settings_epg_sources_name_hint">e.g. UK Guide</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -822,7 +825,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Auto refresh</string>
     <string name="settings_epg_sources_auto_refresh_description">Off, on startup, or when data is stale</string>
     <string name="settings_epg_sources_not_synced">Not synced yet</string>
+    <string name="settings_epg_badge_failed">سەرکەوتوو نەبوو</string>
+    <string name="settings_epg_badge_not_synced">هاوکات نەکراوە</string>
+    <string name="settings_epg_fact_last_sync">دوایین هاوکاتکردن</string>
     <string name="settings_epg_sources_priority">Guide priority <xliff:g id="position">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g>. When two sources list the same channel, the one higher in this list is used.</string>
+    <string name="settings_epg_fact_priority">پێشینە</string>
     <string name="settings_epg_refresh_1h">1 hour</string>
     <string name="settings_epg_refresh_3h">3 hours</string>
     <string name="settings_epg_refresh_6h">6 hours</string>

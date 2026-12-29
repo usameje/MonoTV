@@ -702,6 +702,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Vence el <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Vence</string>
     <string name="settings_sources_test_title">Prueba de la fuente</string>
     <string name="settings_sources_test_ok">Conexión correcta</string>
     <string name="settings_sources_test_auth">El proveedor rechazó estos datos. Revisa el usuario, la contraseña o la dirección MAC.</string>
@@ -736,6 +737,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Preparando catálogo</string>
     <string name="settings_sources_removing_detail">Quitando…</string>
+    <string name="settings_sources_row_help">OK abre lo que puedes hacer con esta lista: sincronizar, editar, probar, eliminar.</string>
     <string name="settings_sources_edit">Editar</string>
     <string name="settings_sources_delete">Eliminar</string>
     <string name="settings_sources_cancel">Cancelar</string>
@@ -775,6 +777,7 @@
     <string name="settings_epg_sources_name">Nombre</string>
     <string name="settings_epg_sources_url">URL de XMLTV</string>
     <string name="settings_epg_sources_portal_guide">Guía del portal</string>
+    <string name="settings_epg_sources_row_help">OK abre lo que puedes hacer con esta guía: sincronizar, editar, reordenar, eliminar.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (opcional)</string>
     <string name="settings_epg_sources_name_hint">p. ej., Guía del Reino Unido</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -791,7 +794,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Actualización automática</string>
     <string name="settings_epg_sources_auto_refresh_description">Desactivada, al iniciar o cuando los datos estén desactualizados</string>
     <string name="settings_epg_sources_not_synced">Aún no se ha sincronizado</string>
+    <string name="settings_epg_badge_failed">Error</string>
+    <string name="settings_epg_badge_not_synced">Sin sincronizar</string>
+    <string name="settings_epg_fact_last_sync">Última sincronización</string>
     <string name="settings_epg_sources_priority">Prioridad de guía <xliff:g id="position">%1$d</xliff:g> de <xliff:g id="total">%2$d</xliff:g>. Cuando dos fuentes incluyen el mismo canal, se usa la que está más arriba en esta lista.</string>
+    <string name="settings_epg_fact_priority">Prioridad</string>
     <string name="settings_epg_refresh_1h">1 hora</string>
     <string name="settings_epg_refresh_3h">3 horas</string>
     <string name="settings_epg_refresh_6h">6 horas</string>

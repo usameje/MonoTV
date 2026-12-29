@@ -736,6 +736,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">تنتهي الصلاحية في <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">تنتهي في</string>
     <string name="settings_sources_test_title">اختبار المصدر</string>
     <string name="settings_sources_test_ok">الاتصال سليم</string>
     <string name="settings_sources_test_auth">رفض المزوّد هذه البيانات. تحقق من اسم المستخدم أو كلمة المرور أو عنوان MAC.</string>
@@ -770,6 +771,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">جارٍ إعداد الكتالوج</string>
     <string name="settings_sources_removing_detail">جارٍ الإزالة…</string>
+    <string name="settings_sources_row_help">اضغط OK لترى ما يمكنك فعله بهذه القائمة: مزامنة أو تعديل أو فحص أو حذف.</string>
     <string name="settings_sources_edit">تعديل</string>
     <string name="settings_sources_delete">حذف</string>
     <string name="settings_sources_cancel">إلغاء</string>
@@ -815,6 +817,7 @@
     <string name="settings_epg_sources_name">الاسم</string>
     <string name="settings_epg_sources_url">عنوان URL لـ XMLTV</string>
     <string name="settings_epg_sources_portal_guide">الدليل من البوابة</string>
+    <string name="settings_epg_sources_row_help">اضغط OK لترى ما يمكنك فعله بهذا الدليل: مزامنة أو تعديل أو ترتيب أو حذف.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (اختياري)</string>
     <string name="settings_epg_sources_name_hint">مثال: دليل المملكة المتحدة</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -834,7 +837,11 @@
     <string name="settings_epg_sources_auto_refresh_title">التحديث التلقائي</string>
     <string name="settings_epg_sources_auto_refresh_description">متوقف، أو عند بدء التشغيل، أو عندما تصبح البيانات قديمة</string>
     <string name="settings_epg_sources_not_synced">لم تتم المزامنة بعد</string>
+    <string name="settings_epg_badge_failed">فشل</string>
+    <string name="settings_epg_badge_not_synced">لم تتم المزامنة</string>
+    <string name="settings_epg_fact_last_sync">آخر مزامنة</string>
     <string name="settings_epg_sources_priority">أولوية الدليل <xliff:g id="position">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g>. عندما يذكر مصدران القناة نفسها، يُستخدم المصدر الأعلى في هذه القائمة.</string>
+    <string name="settings_epg_fact_priority">الأولوية</string>
     <string name="settings_epg_refresh_1h">ساعة واحدة</string>
     <string name="settings_epg_refresh_3h">3 ساعات</string>
     <string name="settings_epg_refresh_6h">6 ساعات</string>

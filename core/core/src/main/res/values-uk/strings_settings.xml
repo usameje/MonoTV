@@ -753,6 +753,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Спливає <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Спливає</string>
     <string name="settings_sources_test_title">Перевірка джерела</string>
     <string name="settings_sources_test_ok">З’єднання працює</string>
     <string name="settings_sources_test_auth">Провайдер відхилив ці дані. Перевірте ім’я користувача, пароль або MAC-адресу.</string>
@@ -787,6 +788,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Підготовка каталогу</string>
     <string name="settings_sources_removing_detail">Видалення…</string>
+    <string name="settings_sources_row_help">OK відкриває дії для цього списку відтворення: синхронізувати, змінити, перевірити, видалити.</string>
     <string name="settings_sources_edit">Змінити</string>
     <string name="settings_sources_delete">Видалити</string>
     <string name="settings_sources_cancel">Скасувати</string>
@@ -827,6 +829,7 @@
     <string name="settings_epg_sources_name">Назва</string>
     <string name="settings_epg_sources_url">URL XMLTV</string>
     <string name="settings_epg_sources_portal_guide">Програма передач із порталу</string>
+    <string name="settings_epg_sources_row_help">OK відкриває дії для цієї програми передач: синхронізувати, змінити, змінити порядок, видалити.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (необов’язково)</string>
     <string name="settings_epg_sources_name_hint">наприклад, Українська програма</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -844,7 +847,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Автооновлення</string>
     <string name="settings_epg_sources_auto_refresh_description">Вимкнено, під час запуску або коли дані застаріли</string>
     <string name="settings_epg_sources_not_synced">Ще не синхронізовано</string>
+    <string name="settings_epg_badge_failed">Помилка</string>
+    <string name="settings_epg_badge_not_synced">Не синхронізовано</string>
+    <string name="settings_epg_fact_last_sync">Остання синхронізація</string>
     <string name="settings_epg_sources_priority">Пріоритет програми передач: <xliff:g id="position">%1$d</xliff:g> із <xliff:g id="total">%2$d</xliff:g>. Коли два джерела містять той самий канал, використовується те, що вище в цьому списку.</string>
+    <string name="settings_epg_fact_priority">Пріоритет</string>
     <string name="settings_epg_refresh_1h">1 година</string>
     <string name="settings_epg_refresh_3h">3 години</string>
     <string name="settings_epg_refresh_6h">6 годин</string>

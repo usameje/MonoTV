@@ -23,3 +23,7 @@ internal fun epgSourceOrderActions(count: Int, onMove: (up: Boolean) -> Unit): L
 @Composable
 internal fun epgSourcePriorityLine(index: Int, count: Int): String? =
     if (count < 2) null else stringResource(R.string.settings_epg_sources_priority, index + 1, count)
+
+/** Short 1-based priority rank for the guide at [index], or null when there is only one guide. */
+internal fun epgSourcePriority(index: Int, count: Int): String? =
+    if (count < 2) null else (index + 1).toString()

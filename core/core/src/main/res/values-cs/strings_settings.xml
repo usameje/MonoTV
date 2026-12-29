@@ -707,6 +707,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Platnost do <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Platnost do</string>
     <string name="settings_sources_test_title">Test zdroje</string>
     <string name="settings_sources_test_ok">Připojení je v pořádku</string>
     <string name="settings_sources_test_auth">Poskytovatel tyto údaje odmítl. Zkontrolujte uživatelské jméno, heslo nebo adresu MAC.</string>
@@ -741,6 +742,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Příprava katalogu</string>
     <string name="settings_sources_removing_detail">Odebírání…</string>
+    <string name="settings_sources_row_help">OK otevře možnosti pro tento playlist: synchronizovat, upravit, zkontrolovat, smazat.</string>
     <string name="settings_sources_edit">Upravit</string>
     <string name="settings_sources_delete">Odstranit</string>
     <string name="settings_sources_cancel">Zrušit</string>
@@ -782,6 +784,7 @@
     <string name="settings_epg_sources_name">Název</string>
     <string name="settings_epg_sources_url">Adresa URL XMLTV</string>
     <string name="settings_epg_sources_portal_guide">Program z portálu</string>
+    <string name="settings_epg_sources_row_help">OK otevře možnosti pro tohoto průvodce: synchronizovat, upravit, změnit pořadí, smazat.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (volitelné)</string>
     <string name="settings_epg_sources_name_hint">např. TV program pro Česko</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -799,7 +802,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatická aktualizace</string>
     <string name="settings_epg_sources_auto_refresh_description">Vypnuto, při spuštění nebo při zastaralých datech</string>
     <string name="settings_epg_sources_not_synced">Zatím nesynchronizováno</string>
+    <string name="settings_epg_badge_failed">Selhalo</string>
+    <string name="settings_epg_badge_not_synced">Nesynchronizováno</string>
+    <string name="settings_epg_fact_last_sync">Poslední synchronizace</string>
     <string name="settings_epg_sources_priority">Priorita průvodce <xliff:g id="position">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g>. Když dva zdroje obsahují stejný kanál, použije se ten, který je v tomto seznamu výš.</string>
+    <string name="settings_epg_fact_priority">Priorita</string>
     <string name="settings_epg_refresh_1h">1 hodina</string>
     <string name="settings_epg_refresh_3h">3 hodiny</string>
     <string name="settings_epg_refresh_6h">6 hodin</string>

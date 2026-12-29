@@ -1469,6 +1469,8 @@
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <!-- Translators: Expiry date display for a source. 'date' is the expiry date. -->
     <string name="settings_sources_expiry">Expires <xliff:g id="date">%1$s</xliff:g></string>
+    <!-- Translators: Label for the playlist expiry date fact in the side explanation column. -->
+    <string name="settings_sources_fact_expiry">Expires</string>
     <!-- Translators: Title of the popup that reports the result of testing a saved source. -->
     <string name="settings_sources_test_title">Source test</string>
     <!-- Translators: Success line in the source-test popup: the server answered and accepted the account. -->
@@ -1537,6 +1539,8 @@
     <string name="settings_sources_preparing_detail">Preparing catalog</string>
     <!-- Translators: Loading status shown while removing a source. -->
     <string name="settings_sources_removing_detail">Removing…</string>
+    <!-- Translators: Side explanation help text for a playlist row in Settings. -->
+    <string name="settings_sources_row_help">OK opens what you can do with this playlist: sync, edit, check, delete.</string>
     <!-- Translators: Button to edit a source. -->
     <string name="settings_sources_edit">Edit</string>
     <!-- Translators: Button to delete a source. -->
@@ -1607,6 +1611,8 @@
     <string name="settings_epg_sources_url">XMLTV URL</string>
     <!-- Translators: Shown instead of a feed address for the guide that comes from a Stalker portal itself, which has no URL. -->
     <string name="settings_epg_sources_portal_guide">Guide from the portal</string>
+    <!-- Translators: Side explanation help text for a TV guide source row in Settings. -->
+    <string name="settings_epg_sources_row_help">OK opens what you can do with this guide: sync, edit, reorder, delete.</string>
     <!-- Translators: Text-field label for an optional custom User-Agent. -->
     <string name="settings_epg_sources_user_agent">User-Agent (optional)</string>
     <!-- Translators: Placeholder example in the EPG source name field. -->
@@ -1634,8 +1640,16 @@
     <string name="settings_epg_sources_auto_refresh_description">Off, on startup, or when data is stale</string>
     <!-- Translators: Status text when the EPG source has not been synced yet. -->
     <string name="settings_epg_sources_not_synced">Not synced yet</string>
+    <!-- Translators: Short status badge on a TV guide row when its last sync failed. -->
+    <string name="settings_epg_badge_failed">Failed</string>
+    <!-- Translators: Short status badge on a TV guide row when it has never been synced. -->
+    <string name="settings_epg_badge_not_synced">Not synced</string>
+    <!-- Translators: Label for the last sync date and time fact in the TV guide side explanation column. -->
+    <string name="settings_epg_fact_last_sync">Last sync</string>
     <!-- Translators: Line in an EPG source's panel giving its place in the list, which decides whose guide is shown when two sources list the same channel. 'position' is this source's place (1 = top), 'total' is how many sources there are. -->
     <string name="settings_epg_sources_priority">Guide priority <xliff:g id="position">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g>. When two sources list the same channel, the one higher in this list is used.</string>
+    <!-- Translators: Label for the TV guide priority order fact in the side explanation column. -->
+    <string name="settings_epg_fact_priority">Priority</string>
     <!-- Translators: EPG refresh interval: every 1 hour. -->
     <string name="settings_epg_refresh_1h">1 hour</string>
     <!-- Translators: EPG refresh interval: every 3 hours. -->

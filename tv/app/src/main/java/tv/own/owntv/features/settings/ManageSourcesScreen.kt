@@ -1,8 +1,5 @@
 package tv.own.owntv.features.settings
 
-import tv.own.owntv.features.settings.page.BadgeTone
-import tv.own.owntv.features.settings.page.SettingsBadge
-import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -29,15 +26,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
-import androidx.compose.ui.focus.onFocusChanged
 import tv.own.owntv.core.database.entity.SourceEntity
-import tv.own.owntv.core.model.SourceType
-import tv.own.owntv.core.model.isRetired
-import tv.own.owntv.core.sync.SyncCounts
-import tv.own.owntv.core.sync.SyncProgressCounts
-import tv.own.owntv.core.sync.resyncProgressPercent
 import tv.own.owntv.core.sync.work.CatalogSyncState
-import tv.own.owntv.ui.components.breakdownText
 import tv.own.owntv.ui.components.summaryText
 import tv.own.owntv.ui.components.displayText
 import tv.own.owntv.ui.components.remainderText
@@ -45,9 +35,7 @@ import tv.own.owntv.ui.components.warningText
 import tv.own.owntv.core.repository.SourceTestResult
 import tv.own.owntv.core.setup.detailLines
 import tv.own.owntv.core.setup.headline
-import tv.own.owntv.core.settings.PlaylistAutoRefresh
 import tv.own.owntv.core.settings.PlaylistRefresh
-import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 import tv.own.owntv.features.setup.AddSourceChooserScreen
 import tv.own.owntv.features.setup.AddSourceScreen
 import tv.own.owntv.features.setup.RemoteSetupScreen
@@ -385,134 +373,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
             )
         }
     }
-}
-
-@Composable
-private fun SourceRow(
-    source: SourceEntity,
-    autoRefresh: PlaylistRefresh,
-    isDefault: Boolean,
-    expiry: String?,
-    counts: SyncCounts?,
-    syncState: CatalogSyncState,
-    isDeleting: Boolean,
-    rowFocus: FocusRequester?,
-    onFocused: () -> Unit,
-    onEdit: () -> Unit,
-    onTest: () -> Unit,
-    onResync: () -> Unit,
-    onProblems: () -> Unit,
-    onCleanNames: () -> Unit,
-    onCancelSync: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val activeSync = syncState as? CatalogSyncState.Syncing
-    val activeCounts = activeSync?.countsLabel(source.type, counts)
-    val typeName = stringResource(
-        when (source.type) {
-            SourceType.XTREAM -> R.string.setup_xtream
-            SourceType.M3U -> R.string.setup_m3u
-            SourceType.STALKER -> R.string.setup_stalker_mac
-            SourceType.JELLYFIN -> R.string.settings_sources_type_retired
-            SourceType.LOCAL_BACKUP -> R.string.settings_sources_backup
-        },
-    )
-    val visibleCounts = if (activeSync == null) counts?.breakdownText() else activeCounts?.displayText()
-    val sep = stringResource(R.string.settings_sources_details_separator)
-    // The row's line: counts and refresh. The address is shown nowhere: it often carries the account.
-    val line = buildList {
-        if (!visibleCounts.isNullOrBlank()) add(visibleCounts)
-        else if (activeSync != null) add(stringResource(R.string.settings_sources_preparing_detail))
-        if (autoRefresh.mode != PlaylistAutoRefresh.OFF) add(stringResource(R.string.settings_sources_auto_refresh, playlistAutoRefreshLabel(autoRefresh)))
-    }.joinToString(sep)
-    val status = when {
-        isDeleting -> stringResource(R.string.settings_sources_deleting)
-        activeSync != null -> resyncProgressPercent(activeSync.baseItemCount, activeSync.totalProcessed)
-            ?.let { stringResource(R.string.sync_progress_percent, it) } ?: stringResource(R.string.sync_progress_syncing)
-        else -> null
-    }
-    val delete = StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true)
-    val actions = if (isDeleting) emptyList() else if (source.type.isRetired) listOf(delete) else listOf(
-        // Re-sync first, the action used most, as on the phone. A stray press only opens its choice dialog.
-        StageAction(
-            OwnTVIcon.REFRESH,
-            stringResource(if (syncState.isActive) R.string.settings_sources_cancel else R.string.settings_sources_resync),
-            if (syncState.isActive) onCancelSync else onResync,
-        ),
-        StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_sources_edit), onEdit),
-        // "Info", not "Test": the expensive measurement lives behind Re-test inside the popup.
-        StageAction(OwnTVIcon.INFO, stringResource(R.string.settings_sources_info), onTest),
-        StageAction(OwnTVIcon.GEAR, stringResource(R.string.settings_page_source_fix), onProblems),
-        StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames),
-        delete,
-    )
-    SettingsInnerRow(
-        icon = OwnTVIcon.PLAYLIST,
-        title = source.name,
-        line = line.ifBlank { typeName },
-        value = status?.let { SettingValue.Action(it) },
-        onClick = {},
-        modifier = Modifier
-            .then(if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier)
-            .onFocusChanged { if (it.isFocused) onFocused() },
-        // The type on one line, the counts on the next, then the expiry when the provider gave one.
-        help = SettingHelp(
-            source.name,
-            listOfNotNull(
-                typeName,
-                visibleCounts,
-                if (!expiry.isNullOrBlank()) stringResource(R.string.settings_sources_expiry, expiry) else null,
-                if (isDeleting) stringResource(R.string.settings_sources_removing_detail) else null,
-            ).joinToString("\n"),
-        ),
-        actions = actions,
-        badge = if (isDefault) SettingsBadge(stringResource(R.string.settings_sources_default), BadgeTone.ACCENT) else null,
-    )
-}
-
-private fun CatalogSyncState.Syncing.countsLabel(sourceType: SourceType, stored: SyncCounts?): tv.own.owntv.core.sync.SyncProgressCounts? {
-    fun visibleCount(active: Boolean, processed: Int, storedCount: Int): Int =
-        if (active) processed else storedCount
-
-    val live = visibleCount(liveActive, liveProcessed, stored?.channels ?: 0)
-    val movies = visibleCount(moviesActive, moviesProcessed, stored?.movies ?: 0)
-    val series = visibleCount(seriesActive, seriesProcessed, stored?.series ?: 0)
-    val counts = when (sourceType) {
-        SourceType.M3U -> SyncProgressCounts(
-            live = live,
-            movies = 0,
-            series = 0,
-            liveActive = true,
-            moviesActive = false,
-            seriesActive = false,
-        )
-        SourceType.XTREAM -> SyncProgressCounts(
-            live = live,
-            movies = movies,
-            series = series,
-            liveActive = liveActive || live > 0,
-            moviesActive = moviesActive || movies > 0,
-            seriesActive = seriesActive || series > 0,
-        )
-        SourceType.LOCAL_BACKUP, SourceType.JELLYFIN -> SyncProgressCounts(
-            live = 0,
-            movies = 0,
-            series = 0,
-            liveActive = false,
-            moviesActive = false,
-            seriesActive = false,
-        )
-        // Stalker: LIVE + VOD/series all populate.
-        SourceType.STALKER -> SyncProgressCounts(
-            live = live,
-            movies = movies,
-            series = series,
-            liveActive = liveActive || live > 0,
-            moviesActive = moviesActive || movies > 0,
-            seriesActive = seriesActive || series > 0,
-        )
-    }
-    return counts.takeIf { it.hasItems }
 }
 
 @Composable
