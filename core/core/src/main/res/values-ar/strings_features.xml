@@ -645,6 +645,23 @@
     <string name="sports_broadcasts_espn">من ESPN (الولايات المتحدة فقط)</string>
     <string name="sports_broadcasts_find_first">استخدم «البحث عن القنوات» لعرض قنوات دليلك التي تبث هذه المباراة.</string>
     <string name="sports_broadcasts_none">لا شيء مُدرج</string>
+    <string name="sports_none_chosen">لا شيء</string>
+    <plurals name="sports_team_count">
+        <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> فريق</item>
+        <item quantity="one">فريق واحد</item>
+        <item quantity="two">فريقان</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> فرق</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> فريقًا</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> فريق</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="zero">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="one">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="two">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="few">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="many">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="other">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
     <string name="home_row_new_movies">أفلام جديدة</string>
     <string name="home_row_new_series">مسلسلات جديدة</string>
     <string name="home_see_all">عرض الكل</string>

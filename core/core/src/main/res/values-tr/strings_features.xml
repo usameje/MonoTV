@@ -548,4 +548,13 @@
     <string name="sports_broadcasts_espn">ESPN’den (yalnızca ABD)</string>
     <string name="sports_broadcasts_find_first">Bu maçı veren rehber kanallarını görmek için Kanalları bul’u kullan.</string>
     <string name="sports_broadcasts_none">Yok</string>
+    <string name="sports_none_chosen">Yok</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> takım</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> takım</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="total">%2$d</xliff:g> ligden <xliff:g id="chosen">%1$d</xliff:g> seçildi</item>
+        <item quantity="other"><xliff:g id="total">%2$d</xliff:g> ligden <xliff:g id="chosen">%1$d</xliff:g> seçildi</item>
+    </plurals>
 </resources>

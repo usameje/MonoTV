@@ -596,4 +596,17 @@
     <string name="sports_broadcasts_espn">Według ESPN (tylko Stany Zjednoczone)</string>
     <string name="sports_broadcasts_find_first">Użyj Znajdź kanały, aby zobaczyć kanały z przewodnika pokazujące ten mecz.</string>
     <string name="sports_broadcasts_none">Brak</string>
+    <string name="sports_none_chosen">Brak</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> drużyna</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> drużyny</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> drużyn</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> drużyn</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="few">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="many">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="other">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>

@@ -548,4 +548,13 @@
     <string name="sports_broadcasts_espn">Från ESPN (endast USA)</string>
     <string name="sports_broadcasts_find_first">Använd Hitta kanaler för att se kanalerna i din tablå som visar matchen.</string>
     <string name="sports_broadcasts_none">Inga angivna</string>
+    <string name="sports_none_chosen">Ingen</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> lag</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> lag</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g> valda</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g> valda</item>
+    </plurals>
 </resources>

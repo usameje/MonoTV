@@ -1012,6 +1012,18 @@
     <string name="sports_broadcasts_find_first">Use Find channels to list the channels in your guide that show this match.</string>
     <!-- Translators: Broadcasts tab section with nothing in it. -->
     <string name="sports_broadcasts_none">None listed</string>
+    <!-- Translators: Settings → Sports row value when zero leagues, teams, or remembered channels are chosen. -->
+    <string name="sports_none_chosen">None</string>
+    <!-- Translators: How many teams are followed in Settings → Sports, e.g. "3 teams". -->
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> team</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> teams</item>
+    </plurals>
+    <!-- Translators: How many leagues are chosen out of the total available, e.g. "3 of 40 chosen". -->
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g> chosen</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g> chosen</item>
+    </plurals>
     <!-- Translators: Home "For you" row title for recently released movies. -->
     <string name="home_row_new_movies">New movies</string>
     <!-- Translators: Home "For you" row title for recently released series. -->

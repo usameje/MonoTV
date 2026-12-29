@@ -548,4 +548,13 @@
     <string name="sports_broadcasts_espn">Fra ESPN (kun USA)</string>
     <string name="sports_broadcasts_find_first">Brug Find kanaler for at se de kanaler i din guide, der viser kampen.</string>
     <string name="sports_broadcasts_none">Ingen angivet</string>
+    <string name="sports_none_chosen">Ingen</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> hold</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> hold</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> af <xliff:g id="total">%2$d</xliff:g> valgt</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> af <xliff:g id="total">%2$d</xliff:g> valgt</item>
+    </plurals>
 </resources>

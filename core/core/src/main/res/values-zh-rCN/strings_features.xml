@@ -524,4 +524,11 @@
     <string name="sports_broadcasts_espn">来自 ESPN（仅限美国）</string>
     <string name="sports_broadcasts_find_first">使用“查找频道”列出节目指南中转播这场比赛的频道。</string>
     <string name="sports_broadcasts_none">暂无</string>
+    <string name="sports_none_chosen">无</string>
+    <plurals name="sports_team_count">
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 支球队</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="other">已选 <xliff:g id="chosen">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>

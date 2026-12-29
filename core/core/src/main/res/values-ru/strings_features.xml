@@ -596,4 +596,17 @@
     <string name="sports_broadcasts_espn">По данным ESPN (только США)</string>
     <string name="sports_broadcasts_find_first">Нажмите «Найти каналы», чтобы увидеть каналы из телепрограммы с этим матчем.</string>
     <string name="sports_broadcasts_none">Нет данных</string>
+    <string name="sports_none_chosen">Нет</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> команда</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> команды</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> команд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> команды</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one">Выбрана <xliff:g id="chosen">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="few">Выбраны <xliff:g id="chosen">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="many">Выбрано <xliff:g id="chosen">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="other">Выбрано <xliff:g id="chosen">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>

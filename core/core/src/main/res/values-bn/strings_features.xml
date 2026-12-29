@@ -548,4 +548,13 @@
     <string name="sports_broadcasts_espn">ESPN থেকে (শুধু যুক্তরাষ্ট্র)</string>
     <string name="sports_broadcasts_find_first">এই ম্যাচ দেখানো গাইডের চ্যানেল দেখতে চ্যানেল খুঁজুন ব্যবহার করুন।</string>
     <string name="sports_broadcasts_none">কিছু নেই</string>
+    <string name="sports_none_chosen">কোনোটি নয়</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g>টি দল</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g>টি দল</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="total">%2$d</xliff:g>টির মধ্যে <xliff:g id="chosen">%1$d</xliff:g>টি বাছাই করা হয়েছে</item>
+        <item quantity="other"><xliff:g id="total">%2$d</xliff:g>টির মধ্যে <xliff:g id="chosen">%1$d</xliff:g>টি বাছাই করা হয়েছে</item>
+    </plurals>
 </resources>

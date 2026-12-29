@@ -572,4 +572,15 @@
     <string name="sports_broadcasts_espn">Da ESPN (só Estados Unidos)</string>
     <string name="sports_broadcasts_find_first">Use Encontrar canais para listar os canais do seu guia que transmitem este jogo.</string>
     <string name="sports_broadcasts_none">Nenhuma indicada</string>
+    <string name="sports_none_chosen">Nenhum</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> equipa</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> equipas</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> equipas</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> de <xliff:g id="total">%2$d</xliff:g> escolhida</item>
+        <item quantity="many"><xliff:g id="chosen">%1$d</xliff:g> de <xliff:g id="total">%2$d</xliff:g> escolhidas</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> de <xliff:g id="total">%2$d</xliff:g> escolhidas</item>
+    </plurals>
 </resources>

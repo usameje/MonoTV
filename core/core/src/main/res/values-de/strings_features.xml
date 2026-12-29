@@ -548,4 +548,13 @@
     <string name="sports_broadcasts_espn">Laut ESPN (nur USA)</string>
     <string name="sports_broadcasts_find_first">Mit „Sender suchen“ siehst du die Sender in deinem Programm, die dieses Spiel zeigen.</string>
     <string name="sports_broadcasts_none">Keine angegeben</string>
+    <string name="sports_none_chosen">Keine</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Team</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Teams</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> von <xliff:g id="total">%2$d</xliff:g> ausgewählt</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> von <xliff:g id="total">%2$d</xliff:g> ausgewählt</item>
+    </plurals>
 </resources>

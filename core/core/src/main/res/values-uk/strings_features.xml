@@ -596,4 +596,17 @@
     <string name="sports_broadcasts_espn">Від ESPN (лише США)</string>
     <string name="sports_broadcasts_find_first">Скористайтеся «Знайти канали», щоб показати канали з вашої програми передач, які показують цей матч.</string>
     <string name="sports_broadcasts_none">Немає</string>
+    <string name="sports_none_chosen">Немає</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> команда</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> команди</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> команд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> команди</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="few">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="many">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="other">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>

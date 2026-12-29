@@ -572,4 +572,15 @@
     <string name="sports_broadcasts_espn">Selon ESPN (États-Unis uniquement)</string>
     <string name="sports_broadcasts_find_first">Utilisez Trouver les chaînes pour lister les chaînes de votre guide qui diffusent ce match.</string>
     <string name="sports_broadcasts_none">Aucune indiquée</string>
+    <string name="sports_none_chosen">Aucun</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> équipe</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> équipes</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> équipes</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> sur <xliff:g id="total">%2$d</xliff:g> choisie</item>
+        <item quantity="many"><xliff:g id="chosen">%1$d</xliff:g> sur <xliff:g id="total">%2$d</xliff:g> choisies</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> sur <xliff:g id="total">%2$d</xliff:g> choisies</item>
+    </plurals>
 </resources>

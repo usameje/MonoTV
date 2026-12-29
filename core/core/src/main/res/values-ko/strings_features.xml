@@ -524,4 +524,11 @@
     <string name="sports_broadcasts_espn">ESPN 제공(미국만)</string>
     <string name="sports_broadcasts_find_first">채널 찾기로 이 경기를 중계하는 편성표 채널을 확인하세요.</string>
     <string name="sports_broadcasts_none">없음</string>
+    <string name="sports_none_chosen">없음</string>
+    <plurals name="sports_team_count">
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g>개 팀</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="other"><xliff:g id="total">%2$d</xliff:g>개 중 <xliff:g id="chosen">%1$d</xliff:g>개 선택됨</item>
+    </plurals>
 </resources>

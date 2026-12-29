@@ -548,4 +548,13 @@
     <string name="sports_broadcasts_espn">Az ESPN szerint (csak USA)</string>
     <string name="sports_broadcasts_find_first">A Csatornák keresése mutatja meg a műsorújságod meccset adó csatornáit.</string>
     <string name="sports_broadcasts_none">Nincs</string>
+    <string name="sports_none_chosen">Nincs</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> csapat</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> csapat</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g> kiválasztva</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g> kiválasztva</item>
+    </plurals>
 </resources>

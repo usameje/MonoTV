@@ -524,4 +524,11 @@
     <string name="sports_broadcasts_espn">來自 ESPN（僅限美國）</string>
     <string name="sports_broadcasts_find_first">使用「尋找頻道」列出節目表中轉播這場比賽的頻道。</string>
     <string name="sports_broadcasts_none">暫無</string>
+    <string name="sports_none_chosen">無</string>
+    <plurals name="sports_team_count">
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 支球隊</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="other">已選 <xliff:g id="chosen">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>
