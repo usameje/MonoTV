@@ -823,9 +823,9 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
     fun setNavSectionHidden(section: tv.own.owntv.core.nav.MainSection, hidden: Boolean) {
         viewModelScope.launch {
-            val current = navMenuHidden.first()
-            val next = if (hidden) current + section else current - section
-            settings.setNavMenuHidden(next.map { it.name }.toSet())
+            settings.setNavMenuHidden(
+                tv.own.owntv.features.settings.page.toggleHiddenNavSection(settings.navMenuHidden.first(), section, hidden),
+            )
         }
     }
 

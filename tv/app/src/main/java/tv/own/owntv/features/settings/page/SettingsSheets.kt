@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,9 +38,15 @@ import tv.own.owntv.features.shell.components.surroundModeLabel
 import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
 import tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
+import tv.own.owntv.features.shell.mono.MonoTab
+import tv.own.owntv.features.shell.mono.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
+import tv.own.owntv.ui.components.mono.MonoSidePanelHost
+import tv.own.owntv.ui.components.mono.MonoSwitchRow
 import tv.own.owntv.features.update.UpdateDialog
+import tv.own.owntv.ui.shared.components.MonoSidePanelSection
+import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 import java.util.Locale
 
@@ -312,14 +321,35 @@ private fun StartupSheet(env: SettingsEnv) {
 @Composable
 private fun TabsSheet(env: SettingsEnv) {
     val hidden by env.vm.navMenuHidden.collectAsStateWithLifecycle()
-    SettingsSwitches(
-        OwnTVIcon.GRID, stringResource(R.string.settings_page_tabs), stringResource(R.string.settings_page_tabs_help),
-        MENU_SECTIONS.map { section ->
-            val shown = section !in hidden
-            SettingsSwitch(stringResource(section.labelRes), shown) { env.vm.setNavSectionHidden(section, shown) }
-        },
-        env.state::close,
-    )
+    val first = remember { FocusRequester() }
+    MonoSidePanelHost(
+        title = stringResource(R.string.settings_page_tabs).westernDigits(),
+        onBack = env.state::close,
+        icon = OwnTVIcon.GRID,
+        line = stringResource(R.string.settings_page_tabs_help).westernDigits(),
+        initialFocus = first,
+    ) {
+        VISIBLE_TOP_BAR_TABS.forEachIndexed { index, item ->
+            val shown = item.section !in hidden
+            MonoSwitchRow(
+                text = stringResource(item.labelRes).westernDigits(),
+                on = shown,
+                onToggle = { env.vm.setNavSectionHidden(item.section, shown) },
+                icon = item.icon,
+                modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+            )
+        }
+        MonoSidePanelSection(stringResource(MonoTab.LIBRARY.label).westernDigits())
+        VISIBLE_LIBRARY_TABS.forEach { item ->
+            val shown = item.section !in hidden
+            MonoSwitchRow(
+                text = stringResource(item.labelRes).westernDigits(),
+                on = shown,
+                onToggle = { env.vm.setNavSectionHidden(item.section, shown) },
+                icon = item.icon,
+            )
+        }
+    }
 }
 
 @Composable

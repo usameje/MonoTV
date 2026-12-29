@@ -20,6 +20,8 @@ import tv.own.owntv.features.settings.mono.monoThemeLabelRes
 import tv.own.owntv.features.settings.tmdbLangName
 import tv.own.owntv.features.shell.components.startupLabel
 import tv.own.owntv.features.shell.mono.LocalMonoThemeId
+import tv.own.owntv.features.shell.mono.MonoTab
+import tv.own.owntv.features.shell.mono.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 
@@ -332,7 +334,7 @@ private fun partRows(env: SettingsEnv): List<SettingsRow> {
             icon = OwnTVIcon.GRID,
             title = stringResource(R.string.settings_page_tabs),
             help = stringResource(R.string.settings_page_tabs_help),
-            value = partsLabel(MENU_SECTIONS.map { stringResource(it.labelRes) to (it !in hidden) }),
+            value = partsLabel(VISIBLE_TABS.map { stringResource(it.labelRes) to (it.section !in hidden) }),
             words = stringResource(R.string.settings_navigation) + " " + stringResource(R.string.settings_nav_menu_items),
             onClick = env.opens(SettingsSheet.TABS, "tabs"),
         ),
@@ -356,8 +358,34 @@ private fun partRows(env: SettingsEnv): List<SettingsRow> {
     )
 }
 
-/** The tabs of the top bar that can be hidden, in its order. Search and More always stay. */
-internal val MENU_SECTIONS: List<MainSection> = listOf(
-    MainSection.HOME, MainSection.LIVE_TV, MainSection.SPORTS, MainSection.EPG,
-    MainSection.MOVIES, MainSection.SERIES, MainSection.DOWNLOADS, MainSection.FILES,
+/** One switch in Visible tabs: its stored section key, its bar or Library label and its icon. */
+internal data class VisibleTabToggle(
+    val section: MainSection,
+    val labelRes: Int,
+    val icon: OwnTVIcon,
 )
+
+/** Top-bar tabs that can be hidden, in bar order. For you and Library always stay. */
+internal val VISIBLE_TOP_BAR_TABS: List<VisibleTabToggle> = listOf(
+    VisibleTabToggle(MainSection.LIVE_TV, MonoTab.LIVE.label, OwnTVIcon.LIVE_TV),
+    VisibleTabToggle(MainSection.EPG, R.string.common_nav_guide, OwnTVIcon.EPG),
+    VisibleTabToggle(MainSection.MOVIES, MonoTab.MOVIES.label, OwnTVIcon.MOVIES),
+    VisibleTabToggle(MainSection.SERIES, MonoTab.SERIES.label, OwnTVIcon.SERIES),
+    VisibleTabToggle(MainSection.SPORTS, MonoTab.SPORTS.label, OwnTVIcon.SPORTS),
+)
+
+/** Library pages that can be hidden, in Library menu order. */
+internal val VISIBLE_LIBRARY_TABS: List<VisibleTabToggle> = listOf(
+    VisibleTabToggle(MainSection.DOWNLOADS, R.string.common_nav_downloads, OwnTVIcon.DOWNLOADS),
+    VisibleTabToggle(MainSection.FILES, R.string.files_title, OwnTVIcon.FOLDER),
+)
+
+/** Every switch offered in Visible tabs, top bar first and then Library. */
+internal val VISIBLE_TABS: List<VisibleTabToggle> = VISIBLE_TOP_BAR_TABS + VISIBLE_LIBRARY_TABS
+
+/** The sections offered by Visible tabs, in the same order. */
+internal val MENU_SECTIONS: List<MainSection> = VISIBLE_TABS.map { it.section }
+
+/** Adds or removes [section]'s key without disturbing unknown or unoffered keys in [stored]. */
+internal fun toggleHiddenNavSection(stored: Set<String>, section: MainSection, hidden: Boolean): Set<String> =
+    if (hidden) stored + section.name else stored - section.name
