@@ -113,7 +113,7 @@ private fun ServiceResultRow(
 
 @Composable
 private fun serviceBadge(state: ServiceState): SettingsBadge = when (state) {
-    ServiceState.WORKS -> SettingsBadge(stringResource(R.string.settings_service_state_works), BadgeTone.GOOD)
+    ServiceState.WORKS -> SettingsBadge(stringResource(R.string.settings_service_state_works), BadgeTone.GOOD, check = true)
     ServiceState.PROBLEM -> SettingsBadge(stringResource(R.string.settings_service_state_problem), BadgeTone.BAD)
     ServiceState.NOT_SET_UP -> SettingsBadge(stringResource(R.string.settings_service_not_set_up), BadgeTone.NEUTRAL)
 }

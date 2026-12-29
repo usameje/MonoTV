@@ -26,6 +26,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performSemanticsAction
@@ -116,7 +117,8 @@ class ServiceResultsTest {
         for (title in listOf("Internet", "Mine", "TV guide", "Film information", "Trailers", "OpenSubtitles account", "Skip intro & credits", "Storage")) {
             assertTrue(title, rule.onAllNodes(hasText(title, substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         }
-        rule.onAllNodes(says("Works"), useUnmergedTree = true).assertCountEquals(3)
+        rule.onAllNodes(says("Works"), useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodes(hasContentDescription("Works"), useUnmergedTree = true).assertCountEquals(3)
         rule.onAllNodes(says("Problem"), useUnmergedTree = true).assertCountEquals(3)
         rule.onAllNodes(says("Not set up"), useUnmergedTree = true).assertCountEquals(2)
         rule.onAllNodes(says("login refused"), useUnmergedTree = true).assertCountEquals(1)

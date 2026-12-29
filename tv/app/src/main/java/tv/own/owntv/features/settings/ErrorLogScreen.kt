@@ -1,6 +1,7 @@
 package tv.own.owntv.features.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -184,6 +185,7 @@ private fun ErrorLogRow(entry: PlaybackErrorLog.Entry, open: Boolean, onToggle: 
         ),
         badge = SettingsBadge(kind, tone),
         below = if (open) { { focused -> ErrorLogDetails(entry, focused) } } else null,
+        expanded = open,
     )
 }
 
@@ -205,7 +207,7 @@ private fun ErrorLogDetails(entry: PlaybackErrorLog.Entry, focused: Boolean) {
     val media = (entry.mediaSpec()?.mediaDisplayText() ?: entry.spec)?.westernDigits()
     val raw = entry.raw?.westernDigits()
     val device = stringResource(R.string.settings_device_details, entry.model, entry.android).westernDigits()
-    Column(Modifier.fillMaxWidth().padding(top = spacing.sm).bringIntoViewRequester(bring)) {
+    Column(Modifier.fillMaxWidth().padding(top = spacing.md).bringIntoViewRequester(bring)) {
         MonoText(
             stringResource(logAdvice(entry)),
             style = type.body,
@@ -213,11 +215,12 @@ private fun ErrorLogDetails(entry: PlaybackErrorLog.Entry, focused: Boolean) {
         )
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Column(
-                Modifier.fillMaxWidth().padding(top = spacing.sm)
-                    .background(if (focused) colors.onFocus.copy(alpha = 0.08f) else colors.surfaceVariant, MonoThemeTokens.shapes.small)
-                    .padding(spacing.sm),
+                Modifier.fillMaxWidth().padding(top = spacing.md)
+                    .background(if (focused) colors.onFocus.copy(alpha = 0.10f) else colors.surfaceVariant, MonoThemeTokens.shapes.small)
+                    .padding(spacing.md),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
-                val ink = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
+                val ink = if (focused) colors.onFocus else colors.onBackground
                 DetailLine(engine, ink)
                 if (!media.isNullOrBlank()) DetailLine(media, ink)
                 if (!raw.isNullOrBlank()) {

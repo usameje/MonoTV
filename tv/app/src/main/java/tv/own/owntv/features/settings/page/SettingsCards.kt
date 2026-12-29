@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.core.health.ServiceState
 import tv.own.owntv.features.library.onUpKey
 import tv.own.owntv.features.settings.mono.MonoToggle
+import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
@@ -52,6 +54,11 @@ import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val ROW_HEIGHT = 58.dp
+private val ROW_INSET_H = 4.dp
+private val ROW_INSET_V = 3.dp
+private val ROW_PADDING_V = 10.dp
+private val ROW_LINE_GAP = 3.dp
+private val ARROW_SIZE = 18.dp
 private val FOOT_FADE = 40.dp
 private val DOT = 8.dp
 
@@ -117,6 +124,7 @@ internal fun SettingsRowItem(
     enabled: Boolean = true,
     end: (@Composable (focused: Boolean) -> Unit)? = null,
     below: (@Composable (focused: Boolean) -> Unit)? = null,
+    expanded: Boolean? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val type = MonoThemeTokens.typography
@@ -124,37 +132,30 @@ internal fun SettingsRowItem(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val toggle = row.on
+    // Outer inset keeps rows touching for innerRow()/cardRuns while giving air between focused fields.
     Row(
         modifier
             .keyHint(MonoHint(row.okHint, row.holdHint))
             .fillMaxWidth()
+            .padding(horizontal = ROW_INSET_H, vertical = ROW_INSET_V)
             .heightIn(min = ROW_HEIGHT)
-            .clip(MonoThemeTokens.shapes.large)
+            .clip(MonoThemeTokens.shapes.medium)
             .background(if (focused) colors.focusFill else Color.Transparent)
-            .semantics {
-                if (toggle != null) {
-                    role = Role.Switch
-                    toggleableState = ToggleableState(toggle)
-                }
-            }
+            .semantics { if (toggle != null) { role = Role.Switch; toggleableState = ToggleableState(toggle) } }
             .alpha(if (enabled) 1f else 0.5f)
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onLongClick = row.onHold, onClick = row.onClick)
-            .padding(horizontal = spacing.lg, vertical = spacing.sm),
+            .padding(horizontal = spacing.lg - ROW_INSET_H, vertical = ROW_PADDING_V),
         horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (below == null) Alignment.CenterVertically else Alignment.Top, // an opened row keeps its badge beside the title
     ) {
-        Column(Modifier.weight(1f)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                MonoText(
-                    row.title.westernDigits(),
-                    style = type.label,
-                    color = if (focused) colors.onFocus else colors.onBackground,
-                    modifier = Modifier.weight(1f, fill = false),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (row.badge != null) SettingsBadgeView(row.badge, focused)
-            }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ROW_LINE_GAP)) {
+            MonoText(
+                row.title.westernDigits(),
+                style = type.label,
+                color = if (focused) colors.onFocus else colors.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (!row.value.isNullOrBlank()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     if (row.status != null) StatusDot(row.status, focused)
@@ -169,9 +170,21 @@ internal fun SettingsRowItem(
             }
             if (below != null) below(focused)
         }
+        if (row.badge != null) SettingsBadgeView(row.badge, focused)
         end?.invoke(focused)
         if (toggle != null) MonoToggle(toggle, onFocusSurface = focused)
+        if (expanded != null) RowArrow(expanded, focused)
     }
+}
+
+@Composable
+private fun RowArrow(expanded: Boolean, focused: Boolean) {
+    val colors = MonoThemeTokens.colors
+    OwnTVIcon(
+        if (expanded) OwnTVIcon.CHEVRON_UP else OwnTVIcon.CHEVRON_DOWN,
+        if (focused) colors.onFocus else colors.onBackground,
+        Modifier.size(ARROW_SIZE).testTag("row_arrow"),
+    )
 }
 
 /** Red, green or grey; the words beside it say the same. */

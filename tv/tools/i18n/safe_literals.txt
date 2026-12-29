@@ -581,6 +581,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsAbout.kt	about_languages
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsAbout.kt	about_sent
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsAbout.kt	about_update
+1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsCards.kt	row_arrow
 6	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	VLC MX Player
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsFix.kt	audio_delay

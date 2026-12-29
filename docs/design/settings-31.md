@@ -46,7 +46,7 @@ Not counted in the 31, from the old More page: the playlist on show (Playlists a
 
 Version and updates move to About, on the Profile page. Search in settings stays and also finds a row by its old or technical name. Until something is typed, it shows four short tips for the remote.
 
-A short word about a row (Default, Off, Error) is a badge beside its title, not part of the line under it. The proxy's fields and its test can be used while the proxy is off. In the error log OK opens an entry: first a plain sentence, then the technical lines, left to right in every language.
+A short word about a row (Default, Off, Error) is a badge at the end of its row, not part of the line under it; a working service shows only a check. The proxy's fields and its test can be used while the proxy is off. In the error log OK opens an entry: first a plain sentence, then the technical lines, left to right in every language.
 
 ## Service check
 
