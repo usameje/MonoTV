@@ -16,12 +16,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,12 +42,16 @@ import tv.own.owntv.ui.components.mono.monoFocusBorder
 import tv.own.owntv.ui.components.mono.monoFocusScale
 import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.ui.shared.components.MonoCheckMark
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.profile.ProfileFaceIds
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private const val COLUMNS = 4
-private val TILE = 64.dp
+private const val COLUMNS = 6
+
+/** Room for the grid beside the large preview. */
+private val GRID_WIDTH = 620.dp
+private val TILE = 72.dp
 private val TILE_RING_ROOM = 6.dp
 private val TILE_GAP = 16.dp
 private val TILE_CHECK = 22.dp
@@ -71,6 +78,8 @@ internal fun ProfileAvatarPanel(
     val chosenId = selectedId.takeIf { picturePath.isBlank() && it in choices }
     val ownFocus = remember { FocusRequester() }
     val chosenFocus = remember { FocusRequester() }
+    // The one with the focus shows large at the end side; on the first row, what the profile has.
+    var looking by remember { mutableStateOf<Int?>(null) }
     CompositionLocalProvider(LocalSettledPanel provides true) {
         MonoActionPanel(
             icon = OwnTVIcon.PERSON,
@@ -78,6 +87,8 @@ internal fun ProfileAvatarPanel(
             line = null,
             onDismiss = onDismiss,
             first = if (chosenId != null) chosenFocus else ownFocus,
+            settledWidth = GRID_WIDTH,
+            aside = { AvatarPreview(looking ?: selectedId, name, picturePath.takeIf { looking == null }.orEmpty()) },
         ) {
             MonoSidePanelItem(
                 text = stringResource(R.string.profiles_avatar_own_picture),
@@ -85,7 +96,7 @@ internal fun ProfileAvatarPanel(
                 checked = picturePath.isNotBlank(),
                 opens = true,
                 onClick = onOwnPicture,
-                modifier = Modifier.focusRequester(ownFocus),
+                modifier = Modifier.focusRequester(ownFocus).onFocusChanged { if (it.isFocused) looking = null },
             )
             AvatarGrid(
                 choices = choices,
@@ -94,6 +105,7 @@ internal fun ProfileAvatarPanel(
                 title = title,
                 ownFocus = ownFocus,
                 chosenFocus = chosenFocus,
+                onLook = { looking = it },
                 onSelect = onSelect,
             )
         }
@@ -108,13 +120,14 @@ private fun AvatarGrid(
     title: String,
     ownFocus: FocusRequester,
     chosenFocus: FocusRequester,
+    onLook: (Int) -> Unit,
     onSelect: (Int) -> Unit,
 ) {
     val rowInset = if (LocalSettledPanel.current) MonoSidePanelDefaults.SettledRowInset else MonoSidePanelDefaults.TextInset
     // Each cell carries TILE_RING_ROOM around the circle so BringIntoView includes the focus ring; subtract it so col 0 lines up with rows above.
     val gridInset = (rowInset - TILE_RING_ROOM).coerceAtLeast(0.dp)
     Column(
-        Modifier.fillMaxWidth().padding(start = gridInset, end = gridInset, top = 16.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(start = gridInset, end = gridInset, top = MonoListRhythm.GroupGap - TILE_RING_ROOM - MonoListRhythm.RowGap, bottom = MonoListRhythm.RowPadding),
         verticalArrangement = Arrangement.spacedBy(TILE_GAP),
     ) {
         choices.chunked(COLUMNS).forEachIndexed { rowIndex, row ->
@@ -133,6 +146,7 @@ private fun AvatarGrid(
                         isFirstTileRow = rowIndex == 0,
                         ownFocus = ownFocus,
                         chosenFocus = chosenFocus,
+                        modifier = Modifier.onFocusChanged { if (it.isFocused) onLook(id) },
                         onSelect = onSelect,
                     )
                 }
@@ -150,13 +164,14 @@ private fun AvatarTile(
     isFirstTileRow: Boolean,
     ownFocus: FocusRequester,
     chosenFocus: FocusRequester,
+    modifier: Modifier,
     onSelect: (Int) -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
     val panelBg = if (LocalSettledPanel.current) colors.background else colors.popupSurface
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val focusModifier = Modifier
+    val focusModifier = modifier
         .then(if (isChosen) Modifier.focusRequester(chosenFocus) else Modifier)
         .then(if (isFirstTileRow) Modifier.focusProperties { up = ownFocus } else Modifier)
     Box(

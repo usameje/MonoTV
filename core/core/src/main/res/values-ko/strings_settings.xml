@@ -1747,4 +1747,12 @@
     <string name="settings_page_category_more_help">여러 카테고리의 이름을 한 번에 바꾸거나, 잠긴 카테고리의 PIN을 설정하거나, 모든 항목을 제공업체 기본 상태로 되돌립니다.</string>
     <string name="settings_page_hidden_help">페이지와 검색에서 숨겨집니다. 다시 표시하면 원래 자리로 돌아갑니다.</string>
     <string name="settings_page_hidden_none">숨긴 항목이 없습니다.</string>
+    <string name="content_playlist_resync_line">최신 채널과 영화를 가져옵니다</string>
+    <string name="settings_line_categories">숨기기, 이름 변경 및 정렬</string>
+    <string name="settings_action_edit_help">이름, 주소 및 기타 옵션을 변경합니다.</string>
+    <string name="settings_action_info_help">서버 응답 여부, 구독 기간, 허용되는 연결 수를 확인합니다.</string>
+    <string name="settings_action_fix_help">재생이 끊기거나 다시보기가 잘못된 시간에 시작되는 재생목록에 사용합니다.</string>
+    <string name="settings_action_guide_resync_help">이 편성표의 최신 프로그램을 가져옵니다.</string>
+    <string name="settings_action_sync_help">지금 이 기기로 보내거나 받을 항목을 선택하세요.</string>
+    <string name="settings_form_advanced_line">거의 필요하지 않음</string>
 </resources>

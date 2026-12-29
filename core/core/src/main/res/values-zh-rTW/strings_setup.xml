@@ -290,4 +290,8 @@
     <string name="setup_importing_title">正在匯入 <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">新增電視節目表</string>
     <string name="setup_add_guide_line">全新安裝還沒有節目表</string>
+    <string name="setup_stalker_serial_number">序號</string>
+    <string name="setup_stalker_device_id">裝置 ID</string>
+    <string name="setup_stalker_device_id2">裝置 ID2</string>
+    <string name="setup_stalker_signature">簽章</string>
 </resources>

@@ -294,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> içe aktarılıyor</string>
     <string name="setup_add_guide">TV rehberi ekle</string>
     <string name="setup_add_guide_line">Yeni kurulumda henüz rehber yok</string>
+    <string name="setup_stalker_serial_number">Seri Numarası</string>
+    <string name="setup_stalker_device_id">Cihaz Kimliği</string>
+    <string name="setup_stalker_device_id2">Cihaz Kimliği 2</string>
+    <string name="setup_stalker_signature">İmza</string>
 </resources>

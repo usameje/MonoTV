@@ -381,6 +381,8 @@ class StageAction(
     val danger: Boolean = false,
     /** Done step by step, as a move is: the panel stays open for the next press. */
     val repeats: Boolean = false,
+    /** What it does, said at the end side while it has the focus. */
+    val about: String? = null,
 )
 
 @Composable

@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,7 @@ import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.ui.components.mono.MonoPageHeading
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** What a page inside Settings needs to stand beside the menu, as the page it was opened from does. */
@@ -173,7 +175,7 @@ private fun InnerRows(scroll: ScrollState, focus: FocusRequester, modifier: Modi
                     val corner = CornerRadius(CARD_CORNER.toPx())
                     cardRuns(cards.rows.values).forEach { drawRoundRect(surface, it.topLeft, it.size, corner) }
                 }
-                .padding(bottom = MonoThemeTokens.spacing.xl),
+                .padding(bottom = MonoListRhythm.ScreenEdge),
             content = rows,
         )
     }
@@ -268,7 +270,7 @@ internal fun SettingsInnerRow(
     if (acting) {
         val later = actions.map { action ->
             if (action.repeats) action
-            else StageAction(action.icon, action.label, { chosen = action.onClick }, action.onLongClick?.let { hold -> { chosen = hold } }, action.danger)
+            else StageAction(action.icon, action.label, { chosen = action.onClick }, action.onLongClick?.let { hold -> { chosen = hold } }, action.danger, about = action.about)
         }
         SettingsActions(icon, title, null, later) { acting = false }
     }
@@ -313,11 +315,31 @@ private fun ReturnFocus(open: Boolean, to: FocusRequester, then: () -> Unit = {}
     }
 }
 
-/** What can be done with a row's subject, in the panel at the end side. OK does it and closes the panel, unless it is done step by step. */
+/**
+ * What can be done with a row's subject, on a page of its own. OK does it and closes the page, unless it is done step by
+ * step: then [place] shows at the end side where the subject stands now, as the list itself is covered.
+ */
 @Composable
-internal fun SettingsActions(icon: OwnTVIcon, title: String, line: String?, actions: List<StageAction>, onClose: () -> Unit) {
+internal fun SettingsActions(
+    icon: OwnTVIcon,
+    title: String,
+    line: String?,
+    actions: List<StageAction>,
+    place: (@Composable () -> Unit)? = null,
+    onClose: () -> Unit,
+) {
     val first = remember { FocusRequester() }
-    MonoSidePanelHost(title = title, onBack = onClose, icon = icon, line = line, initialFocus = first) {
+    var at by remember { mutableIntStateOf(0) }
+    val action = actions.getOrNull(at)
+    MonoSidePanelHost(
+        title = title, onBack = onClose, icon = icon, line = line, initialFocus = first,
+        aside = when {
+            action == null -> null
+            action.repeats && place != null -> place
+            action.about == null -> null
+            else -> ({ SettingsExplanation(action.icon, action.label, action.about) })
+        },
+    ) {
         actions.forEachIndexed { index, action ->
             MonoSidePanelItem(
                 text = action.label,
@@ -326,7 +348,7 @@ internal fun SettingsActions(icon: OwnTVIcon, title: String, line: String?, acti
                 onLongClick = action.onLongClick?.let { hold -> { onClose(); hold() } },
                 danger = action.danger,
                 wrapText = true,
-                modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+                modifier = (if (index == 0) Modifier.focusRequester(first) else Modifier).onFocusChanged { if (it.isFocused) at = index },
             )
         }
     }

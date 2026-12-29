@@ -319,7 +319,12 @@ fun CustomizeItemsScreen(
                 if (isLive) StageAction(OwnTVIcon.LAYERS, stringResource(R.string.settings_customize_span_rename), { vm.beginRenameRange(row) }) else null,
                 StageAction(OwnTVIcon.LAYERS, stringResource(R.string.settings_customize_span_hide), { vm.beginRange(row) }),
             )
-            SettingsActions(if (isLive) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES, row.displayName, null, actions) { acting = null }
+            val moves = { item: CustomizeItemRow -> item.key == key || (all && item.key in rangeSelectedKeys) }
+            val place = moveWindow(items.itemSnapshotList.items, moves) { it.displayName }
+            SettingsActions(
+                if (isLive) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES, row.displayName, null, actions,
+                place = place?.let { { MovePlace(it) } },
+            ) { acting = null }
         }
     }
 

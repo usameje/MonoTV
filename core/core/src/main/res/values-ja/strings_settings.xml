@@ -1747,4 +1747,12 @@
     <string name="settings_page_category_more_help">複数のカテゴリの名前をまとめて変更したり、ロックされたカテゴリのPINを設定したり、すべてを提供元の状態に戻したりできます。</string>
     <string name="settings_page_hidden_help">ページや検索から非表示になります。表示に戻すと、元の場所に戻ります。</string>
     <string name="settings_page_hidden_none">非表示の項目はありません。</string>
+    <string name="content_playlist_resync_line">最新のチャンネルと映画を取得します</string>
+    <string name="settings_line_categories">非表示、名前の変更、並べ替え</string>
+    <string name="settings_action_edit_help">名前、アドレス、その他のオプションを変更します。</string>
+    <string name="settings_action_info_help">サーバーの応答、契約の期限、許可されている接続数を確認します。</string>
+    <string name="settings_action_fix_help">再生が途切れる、または見逃し配信の開始時刻がずれるプレイリスト向けです。</string>
+    <string name="settings_action_guide_resync_help">この番組表の最新の番組を取得します。</string>
+    <string name="settings_action_sync_help">このデバイスに今送るもの、または受け取るものを選びます。</string>
+    <string name="settings_form_advanced_line">通常は不要です</string>
 </resources>

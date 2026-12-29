@@ -88,9 +88,9 @@ fun LocalSyncScreen(
         SettingsActions(
             OwnTVIcon.PHONE, device.name, null,
             listOf(
-                StageAction(OwnTVIcon.REFRESH, stringResource(R.string.settings_sync_now), { vm.chooseDevice(device) }),
-                StageAction(OwnTVIcon.CLOCK, stringResource(R.string.local_auto_sync_title), { autoSyncFor = device }),
-                StageAction(OwnTVIcon.CLOSE, stringResource(R.string.more_sync_unpair), { openedId = null; stepFocus.value = firstFocus; vm.unpair(device) }, danger = true),
+                StageAction(OwnTVIcon.REFRESH, stringResource(R.string.settings_sync_now), { vm.chooseDevice(device) }, about = stringResource(R.string.settings_action_sync_help)),
+                StageAction(OwnTVIcon.CLOCK, stringResource(R.string.local_auto_sync_title), { autoSyncFor = device }, about = stringResource(R.string.local_auto_sync_for_device, device.name)),
+                StageAction(OwnTVIcon.CLOSE, stringResource(R.string.more_sync_unpair), { openedId = null; stepFocus.value = firstFocus; vm.unpair(device) }, danger = true, about = stringResource(R.string.local_sync_unpair_description)),
             ),
             onClose = { actionsFor = null },
         )
@@ -213,15 +213,7 @@ private fun LocalSyncOverlays(
     onDismissAutoSync: () -> Unit,
     autoSyncRequest: CompanionController.AutoSyncRequest?,
 ) {
-    when (val step = vm.step) {
-        null -> Unit
-        is LocalSyncViewModel.Step.FindDevice -> LocalSyncStepPopup(vm::cancel) { FindDeviceBlock(vm) }
-        is LocalSyncViewModel.Step.EnterPin -> LocalSyncStepPopup(vm::cancel) { PinBlock(vm) }
-        is LocalSyncViewModel.Step.ChooseDirection -> LocalSyncStepPopup(vm::cancel) { DirectionBlock(vm, step) }
-        is LocalSyncViewModel.Step.ChooseSections -> LocalSyncStepPopup(vm::cancel) { SectionsBlock(vm, step) }
-        is LocalSyncViewModel.Step.Confirm -> LocalSyncStepPopup(vm::cancel) { ConfirmBlock(vm, step) }
-        is LocalSyncViewModel.Step.Result -> LocalSyncStepPopup(vm::cancel) { ResultBlock(vm, step) }
-    }
+    vm.step?.let { LocalSyncStepPanel(vm, it) }
     autoSyncFor?.let { device -> LocalAutoSyncSheet(device, onDismiss = onDismissAutoSync) }
     autoSyncRequest?.let { request ->
         MonoConfirmDialog(

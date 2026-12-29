@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -29,7 +30,7 @@ fun MonoPageHeading(
     val colors = MonoThemeTokens.colors
     val typography = MonoThemeTokens.typography
     val spacing = MonoThemeTokens.spacing
-    Column(modifier.fillMaxWidth().padding(bottom = spacing.xl)) {
+    Column(modifier.fillMaxWidth().padding(bottom = MonoListRhythm.TitleToContent)) {
         if (line != null) {
             MonoText(
                 text = line,

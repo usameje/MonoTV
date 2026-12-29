@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Hernoem meerdere categorieën tegelijk, stel de pincode in voor vergrendelde categorieën of zet alles terug zoals de provider het heeft.</string>
     <string name="settings_page_hidden_help">Verborgen op de pagina\'s en in de zoekfunctie. Als je hem weer toont, gaat hij terug naar zijn plek.</string>
     <string name="settings_page_hidden_none">Er is niets verborgen.</string>
+    <string name="content_playlist_resync_line">Haalt de nieuwste zenders en films op</string>
+    <string name="settings_line_categories">Verbergen, hernoemen en sorteren</string>
+    <string name="settings_action_edit_help">Wijzig de naam, het adres en de andere opties.</string>
+    <string name="settings_action_info_help">Of de server antwoordt, hoe lang het abonnement loopt en hoeveel verbindingen het toestaat.</string>
+    <string name="settings_action_fix_help">Voor een afspeellijst die hapert of waarvan het archief op het verkeerde moment begint.</string>
+    <string name="settings_action_guide_resync_help">Haalt de nieuwste programma’s voor deze gids op.</string>
+    <string name="settings_action_sync_help">Kies wat je nu naar dit apparaat stuurt of ervan ontvangt.</string>
+    <string name="settings_form_advanced_line">Zelden nodig</string>
 </resources>

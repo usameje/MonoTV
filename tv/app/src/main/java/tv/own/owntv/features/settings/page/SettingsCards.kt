@@ -49,15 +49,13 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.edgeScrollSpec
 import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.inPageDirection
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private val ROW_HEIGHT = 58.dp
 private val ROW_INSET_H = 4.dp
-private val ROW_INSET_V = 3.dp
-private val ROW_PADDING_V = 10.dp
-private val ROW_LINE_GAP = 3.dp
 private val ARROW_SIZE = 18.dp
 private val FOOT_FADE = 40.dp
 private val DOT = 8.dp
@@ -81,8 +79,8 @@ internal fun SettingsCards(
     LaunchedEffect(state.row == first) { if (state.row == first) scroll.animateScrollTo(0) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
         Column(
-            modifier.softFoot(scroll, MonoThemeTokens.colors.background).verticalScroll(scroll).padding(bottom = spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(spacing.lg),
+            modifier.softFoot(scroll, MonoThemeTokens.colors.background).verticalScroll(scroll).padding(bottom = MonoListRhythm.ScreenEdge),
+            verticalArrangement = Arrangement.spacedBy(MonoListRhythm.GroupGap),
         ) {
             cards.forEach { card ->
                 Column(Modifier.fillMaxWidth()) {
@@ -110,7 +108,7 @@ internal fun SettingsCardHeading(text: String, modifier: Modifier = Modifier) = 
     text,
     style = MonoThemeTokens.typography.meta,
     color = MonoThemeTokens.colors.onSurfaceMuted,
-    modifier = modifier.padding(start = MonoThemeTokens.spacing.lg, bottom = MonoThemeTokens.spacing.sm),
+    modifier = modifier.padding(start = MonoThemeTokens.spacing.lg, bottom = MonoListRhythm.HeadingToRows),
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
 )
@@ -137,20 +135,20 @@ internal fun SettingsRowItem(
         modifier
             .keyHint(MonoHint(row.okHint, row.holdHint))
             .fillMaxWidth()
-            .padding(horizontal = ROW_INSET_H, vertical = ROW_INSET_V)
-            .heightIn(min = ROW_HEIGHT)
+            .padding(horizontal = ROW_INSET_H, vertical = MonoListRhythm.RowGap / 2)
+            .heightIn(min = MonoListRhythm.RowMinHeight)
             .clip(MonoThemeTokens.shapes.medium)
             .background(if (focused) colors.focusFill else Color.Transparent)
             .semantics { if (toggle != null) { role = Role.Switch; toggleableState = ToggleableState(toggle) } }
             .alpha(if (enabled) 1f else 0.5f)
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onLongClick = row.onHold, onClick = row.onClick)
-            .padding(horizontal = spacing.lg - ROW_INSET_H, vertical = ROW_PADDING_V),
+            .padding(horizontal = spacing.lg - ROW_INSET_H, vertical = MonoListRhythm.RowPadding),
         horizontalArrangement = Arrangement.spacedBy(spacing.lg),
         verticalAlignment = if (below == null) Alignment.CenterVertically else Alignment.Top, // an opened row keeps its badge beside the title
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ROW_LINE_GAP)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MonoListRhythm.LineGap)) {
             MonoText(
-                row.title.westernDigits(),
+                row.title.westernDigits().inPageDirection(),
                 style = type.label,
                 color = if (focused) colors.onFocus else colors.onBackground,
                 maxLines = 2,
@@ -160,7 +158,7 @@ internal fun SettingsRowItem(
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     if (row.status != null) StatusDot(row.status, focused)
                     MonoText(
-                        row.value.westernDigits(),
+                        row.value.westernDigits().inPageDirection(),
                         style = type.meta,
                         color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
                         maxLines = 1,

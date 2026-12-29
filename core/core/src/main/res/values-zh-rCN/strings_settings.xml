@@ -1747,4 +1747,12 @@
     <string name="settings_page_category_more_help">批量重命名，为锁定的分类设置 PIN，或恢复为供应商设置的状态。</string>
     <string name="settings_page_hidden_help">从页面和搜索中隐藏。显示后会回到原来的位置。</string>
     <string name="settings_page_hidden_none">没有隐藏任何内容。</string>
+    <string name="content_playlist_resync_line">获取最新的频道和电影</string>
+    <string name="settings_line_categories">隐藏、重命名和排序</string>
+    <string name="settings_action_edit_help">更改名称、地址和其他选项。</string>
+    <string name="settings_action_info_help">服务器是否响应、订阅有效期以及允许的连接数。</string>
+    <string name="settings_action_fix_help">用于播放卡顿或回看开始时间不正确的播放列表。</string>
+    <string name="settings_action_guide_resync_help">获取此节目指南的最新节目。</string>
+    <string name="settings_action_sync_help">选择现在要发送到此设备或从中接收的内容。</string>
+    <string name="settings_form_advanced_line">很少需要</string>
 </resources>

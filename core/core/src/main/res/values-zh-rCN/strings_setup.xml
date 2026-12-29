@@ -290,4 +290,8 @@
     <string name="setup_importing_title">正在导入 <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">添加电视节目指南</string>
     <string name="setup_add_guide_line">全新安装还没有节目指南</string>
+    <string name="setup_stalker_serial_number">序列号</string>
+    <string name="setup_stalker_device_id">设备 ID</string>
+    <string name="setup_stalker_device_id2">设备 ID2</string>
+    <string name="setup_stalker_signature">签名</string>
 </resources>

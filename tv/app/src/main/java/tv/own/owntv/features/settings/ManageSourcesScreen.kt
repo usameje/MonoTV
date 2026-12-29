@@ -1,5 +1,6 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.ui.components.mono.MonoActionPanel
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -28,6 +29,7 @@ import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.sync.work.CatalogSyncState
+import tv.own.owntv.ui.components.mono.panelWordsInset
 import tv.own.owntv.ui.components.summaryText
 import tv.own.owntv.ui.components.displayText
 import tv.own.owntv.ui.components.remainderText
@@ -43,6 +45,7 @@ import tv.own.owntv.features.setup.SourceAddingWindow
 import tv.own.owntv.features.setup.SourceFailedWindow
 import tv.own.owntv.features.setup.SourceReadyWindow
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.components.mono.MonoWindow
 import tv.own.owntv.ui.components.mono.MonoWindowButton
@@ -432,12 +435,14 @@ internal fun SourceTestDialog(
 ) {
     val done = state is SourceTestUi.Done
     val measuring = state is SourceTestUi.Measuring
-    MonoWindow(
+    MonoActionPanel(
         icon = OwnTVIcon.NETWORK,
         title = stringResource(R.string.settings_sources_test_title),
         line = state.sourceName,
         onDismiss = onDismiss,
         // The focus moves on when Skip gives way to OK, and comes back when a question over this window closes.
+        first = remember { FocusRequester() },
+        startOnButton = true,
         focusKey = measuring to refocusKey,
         buttons = listOfNotNull(
             // Only once the quick check has finished: a measurement on top of a running request would
@@ -445,7 +450,7 @@ internal fun SourceTestDialog(
             onRetest?.takeIf { done }?.let { MonoWindowButton(stringResource(R.string.settings_sources_retest), it) },
             // While measuring, the only honest button abandons it: OK would suggest the answer is in.
             if (measuring) MonoWindowButton(stringResource(R.string.settings_sources_probe_skip), onSkip ?: onDismiss, focused = true)
-            else MonoWindowButton(stringResource(R.string.common_ok), onDismiss, focused = true),
+            else MonoWindowButton(stringResource(R.string.common_ok), onDismiss, primary = true, focused = true),
         ),
     ) {
         when (state) {
@@ -494,8 +499,8 @@ private fun SourceTestReport(result: SourceTestResult, limit: tv.own.owntv.core.
     val colors = MonoThemeTokens.colors
     val type = MonoThemeTokens.typography
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = MonoSidePanelDefaults.TextInset).padding(bottom = MonoThemeTokens.spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
+        Modifier.fillMaxWidth().padding(horizontal = panelWordsInset).padding(bottom = MonoListRhythm.HeadingToRows),
+        verticalArrangement = Arrangement.spacedBy(MonoListRhythm.LineGap),
     ) {
         MonoText(result.headline(res).westernDigits(), style = type.heading, color = if (result is SourceTestResult.Ok) colors.onBackground else colors.error)
         result.detailLines(res, limit).forEach { MonoText(it.westernDigits(), style = type.body, color = colors.onSurfaceMuted) }

@@ -65,7 +65,6 @@ private const val SELECT_DELAY_MS = 500L
 private val LOGO_WIDTH = 96.dp
 private val ICON_SIZE = 24.dp
 private val PORTRAIT_SIZE = 32.dp
-private val PORTRAIT_RIM = 1.dp
 private val PORTRAIT_FOCUS_RING = 2.dp
 private val WEATHER_ICON_SIZE = 17.dp
 private val SYMBOL_GAP = 5.dp
@@ -425,25 +424,13 @@ private fun ProfileItem(
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
             .drawWithContent {
                 drawContent()
-                val portraitRadius = PORTRAIT_SIZE.toPx() / 2f
-                val rim = PORTRAIT_RIM.toPx()
+                // Without focus the portrait stands alone. The ring lies inside the item's own size.
                 if (focused) {
                     val ring = PORTRAIT_FOCUS_RING.toPx()
                     drawCircle(
                         color = colors.focusFill,
                         radius = size.minDimension / 2f - ring / 2f,
                         style = Stroke(width = ring),
-                    )
-                } else {
-                    drawCircle(
-                        color = colors.pictureShade.copy(alpha = 0.35f),
-                        radius = portraitRadius + rim / 2f,
-                        style = Stroke(width = rim),
-                    )
-                    drawCircle(
-                        color = Color.White.copy(alpha = 0.40f),
-                        radius = portraitRadius - rim / 2f,
-                        style = Stroke(width = rim),
                     )
                 }
             },

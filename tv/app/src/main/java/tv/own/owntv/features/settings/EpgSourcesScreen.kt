@@ -136,7 +136,7 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
                     },
                     priority = epgSourcePriority(index, sources.size),
                     priorityHelp = epgSourcePriorityLine(index, sources.size),
-                    orderActions = epgSourceOrderActions(sources.size) { up ->
+                    orderActions = epgSourceOrderActions(index, sources.size) { up ->
                         contextId = source.id; contextIndex = index; vm.move(source, up)
                     },
                     onFocused = { contextId = source.id; contextIndex = index },

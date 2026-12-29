@@ -50,7 +50,7 @@
     <plurals name="setup_add_selected_playlists">
         <item quantity="zero">إضافة <xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
         <item quantity="one">إضافة <xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
-        <item quantity="two">إضافة <xliff:g id="count">%1$d</xliff:g> قائمتي تشغيل</item>
+        <item quantity="two">إضافة قائمتي تشغيل</item>
         <item quantity="few">إضافة <xliff:g id="count">%1$d</xliff:g> قوائم تشغيل</item>
         <item quantity="many">إضافة <xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
         <item quantity="other">إضافة <xliff:g id="count">%1$d</xliff:g> من قوائم التشغيل</item>
@@ -82,7 +82,7 @@
     <plurals name="setup_restored_items">
         <item quantity="zero">تمت استعادة <xliff:g id="items">%1$d</xliff:g> من العناصر. أعِد مزامنة مصادرك لتحميل المحتوى.</item>
         <item quantity="one">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصر. أعِد مزامنة مصادرك لتحميل المحتوى.</item>
-        <item quantity="two">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصرين. أعِد مزامنة مصادرك لتحميل المحتوى.</item>
+        <item quantity="two">تمت استعادة عنصرين. أعِد مزامنة مصادرك لتحميل المحتوى.</item>
         <item quantity="few">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عناصر. أعِد مزامنة مصادرك لتحميل المحتوى.</item>
         <item quantity="many">تمت استعادة <xliff:g id="items">%1$d</xliff:g> عنصرًا. أعِد مزامنة مصادرك لتحميل المحتوى.</item>
         <item quantity="other">تمت استعادة <xliff:g id="items">%1$d</xliff:g> من العناصر. أعِد مزامنة مصادرك لتحميل المحتوى.</item>
@@ -93,7 +93,7 @@
     <plurals name="setup_skipped_sources">
         <item quantity="zero">تم تخطي <xliff:g id="count">%1$d</xliff:g> من المصادر لأن هذا الإصدار لا يدعم أنواع قوائم التشغيل الخاصة بها.</item>
         <item quantity="one">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدر لأن هذا الإصدار لا يدعم نوع قائمة التشغيل الخاص به.</item>
-        <item quantity="two">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدرين لأن هذا الإصدار لا يدعم نوعي قائمتي التشغيل الخاصين بهما.</item>
+        <item quantity="two">تم تخطي مصدرين لأن هذا الإصدار لا يدعم نوعي قائمتي التشغيل الخاصين بهما.</item>
         <item quantity="few">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصادر لأن هذا الإصدار لا يدعم أنواع قوائم التشغيل الخاصة بها.</item>
         <item quantity="many">تم تخطي <xliff:g id="count">%1$d</xliff:g> مصدرًا لأن هذا الإصدار لا يدعم أنواع قوائم التشغيل الخاصة بها.</item>
         <item quantity="other">تم تخطي <xliff:g id="count">%1$d</xliff:g> من المصادر لأن هذا الإصدار لا يدعم أنواع قوائم التشغيل الخاصة بها.</item>
@@ -310,4 +310,8 @@
     <string name="setup_importing_title">جارٍ استيراد <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">إضافة دليل البرامج</string>
     <string name="setup_add_guide_line">التثبيت الجديد ليس فيه دليل بعد</string>
+    <string name="setup_stalker_serial_number">الرقم التسلسلي</string>
+    <string name="setup_stalker_device_id">معرّف الجهاز</string>
+    <string name="setup_stalker_device_id2">معرّف الجهاز 2</string>
+    <string name="setup_stalker_signature">التوقيع</string>
 </resources>

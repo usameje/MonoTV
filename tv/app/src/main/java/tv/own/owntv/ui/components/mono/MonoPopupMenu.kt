@@ -326,6 +326,10 @@ fun MonoCheckOptionRow(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalPanelRows.current) {
+        MonoSwitchRow(label, checked, onToggle, modifier, subtitle = desc)
+        return
+    }
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val interaction = remember { MutableInteractionSource() }

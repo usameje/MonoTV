@@ -57,6 +57,7 @@ import tv.own.owntv.features.settings.page.SettingsChoiceRow
 import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.features.settings.page.innerRow
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.settings.formatSettingsCount
 import tv.own.owntv.ui.shared.text.MonoText
@@ -373,7 +374,7 @@ internal fun MonoSettingsHeading(text: String, count: Int?, first: Boolean = fal
     val spacing = MonoThemeTokens.spacing
     val colors = MonoThemeTokens.colors
     if (LocalSettingsInner.current != null) {
-        SettingsCardHeading(text, if (first) Modifier else Modifier.padding(top = spacing.lg))
+        SettingsCardHeading(text, if (first) Modifier else Modifier.padding(top = MonoListRhythm.GroupGap))
         return
     }
     Row(

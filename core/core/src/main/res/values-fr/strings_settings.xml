@@ -1827,4 +1827,12 @@
     <string name="settings_page_category_more_help">Renommez-en plusieurs à la fois, définissez le PIN des catégories verrouillées ou remettez tout tel que le fournisseur l’a configuré.</string>
     <string name="settings_page_hidden_help">Masquée dans les pages et dans la recherche. Quand vous l’affichez, elle retrouve sa place.</string>
     <string name="settings_page_hidden_none">Rien n’est masqué.</string>
+    <string name="content_playlist_resync_line">Récupère les chaînes et films les plus récents</string>
+    <string name="settings_line_categories">Masquer, renommer et trier</string>
+    <string name="settings_action_edit_help">Modifier le nom, l’adresse et les autres options.</string>
+    <string name="settings_action_info_help">Si le serveur répond, la durée de l’abonnement et le nombre de connexions autorisées.</string>
+    <string name="settings_action_fix_help">Pour une playlist qui saccade ou dont le replay commence à la mauvaise heure.</string>
+    <string name="settings_action_guide_resync_help">Récupère les derniers programmes de ce guide.</string>
+    <string name="settings_action_sync_help">Choisissez quoi envoyer à cet appareil ou en recevoir maintenant.</string>
+    <string name="settings_form_advanced_line">Rarement nécessaire</string>
 </resources>

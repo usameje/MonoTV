@@ -1,18 +1,6 @@
 package tv.own.owntv.features.profiles
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -22,15 +10,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
+import tv.own.owntv.features.settings.page.SettingsExplanation
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoActionPanel
 import tv.own.owntv.ui.components.mono.MonoPanelNote
@@ -39,14 +26,11 @@ import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.components.mono.MonoSwitchRow
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.components.mono.MonoWindowButton
-import tv.own.owntv.ui.components.mono.monoFocusBorder
-import tv.own.owntv.ui.components.mono.monoFocusScale
 import tv.own.owntv.ui.shared.components.LocalSettledPanel
-import tv.own.owntv.ui.shared.text.MonoText
-import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import java.io.File
 
-private val EditorAvatarSize = 96.dp
+/** The avatar at the end side of the profile's pages. */
+internal val PreviewAvatarSize = 176.dp
 
 internal enum class ProfileError { NAME_EMPTY, NAME_TAKEN, PIN_SHORT }
 
@@ -132,26 +116,23 @@ internal fun ProfileEditorDialog(
     }
 
     CompositionLocalProvider(LocalSettledPanel provides true) {
-        // Draw either the form or the next step so panels never stack; draft stays here across steps.
-        if (window == null) {
-            ProfileEditorFormPanel(
-                isNew = initial == null,
-                draft = draft,
-                returnTo = returnTo,
-                nameTaken = nameTaken,
-                error = error,
-                hasStoredPin = hasStoredPin,
-                picturePath = picturePath,
-                nameFocus = nameFocus,
-                avatarFocus = avatarFocus,
-                pinFocus = pinFocus,
-                onOpen = ::open,
-                onSave = ::trySave,
-                onDismiss = onDismiss,
-            )
-        } else {
-            ProfileEditorWindows(window, initial, draft, picturePath, onPickPicture, onClearPicture) { window = it }
-        }
+        // The form stays under what opens over it, so that nothing of the page behind shows in between.
+        ProfileEditorFormPanel(
+            isNew = initial == null,
+            draft = draft,
+            returnTo = returnTo,
+            nameTaken = nameTaken,
+            error = error,
+            hasStoredPin = hasStoredPin,
+            picturePath = picturePath,
+            nameFocus = nameFocus,
+            avatarFocus = avatarFocus,
+            pinFocus = pinFocus,
+            onOpen = ::open,
+            onSave = ::trySave,
+            onDismiss = onDismiss,
+        )
+        ProfileEditorWindows(window, initial, draft, picturePath, onPickPicture, onClearPicture) { window = it }
     }
 }
 
@@ -183,6 +164,7 @@ private fun ProfileEditorFormPanel(
         onDismiss = onDismiss,
         first = firstFocus,
         focusKey = returnTo,
+        aside = { ProfilePreview(draft, picturePath, hasStoredPin) },
         buttons = listOf(
             MonoWindowButton(stringResource(R.string.common_save), onClick = onSave, primary = true),
             MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
@@ -193,7 +175,6 @@ private fun ProfileEditorFormPanel(
             nameTaken = nameTaken,
             error = error,
             hasStoredPin = hasStoredPin,
-            picturePath = picturePath,
             nameFocus = nameFocus,
             avatarFocus = avatarFocus,
             pinFocus = pinFocus,
@@ -218,21 +199,25 @@ private fun ProfileEditorWindows(
 ) {
     when (window) {
         ProfileWindow.NAME -> ProfileNameWindow(draft) { onWindow(null) }
-        ProfileWindow.AVATAR -> ProfileAvatarWindow(
-            draft = draft,
-            picturePath = picturePath,
-            onOwnPicture = { onWindow(ProfileWindow.PICTURE) },
-            onDismiss = { onWindow(null) },
-        )
-        ProfileWindow.PICTURE -> ProfilePictureWindow(
-            isNew = initial == null,
-            draft = draft,
-            picturePath = picturePath,
-            onPickPicture = onPickPicture,
-            onClearPicture = onClearPicture,
-            onDone = { onWindow(null) },
-            onDismiss = { onWindow(ProfileWindow.AVATAR) },
-        )
+        ProfileWindow.AVATAR, ProfileWindow.PICTURE -> {
+            ProfileAvatarWindow(
+                draft = draft,
+                picturePath = picturePath,
+                onOwnPicture = { onWindow(ProfileWindow.PICTURE) },
+                onDismiss = { onWindow(null) },
+            )
+            if (window == ProfileWindow.PICTURE) {
+                ProfilePictureWindow(
+                    isNew = initial == null,
+                    draft = draft,
+                    picturePath = picturePath,
+                    onPickPicture = onPickPicture,
+                    onClearPicture = onClearPicture,
+                    onDone = { onWindow(null) },
+                    onDismiss = { onWindow(ProfileWindow.AVATAR) },
+                )
+            }
+        }
         ProfileWindow.PIN -> ProfilePinWindow(draft) { onWindow(null) }
         null -> Unit
     }
@@ -244,7 +229,6 @@ private fun ProfileForm(
     nameTaken: Boolean,
     error: ProfileError?,
     hasStoredPin: Boolean,
-    picturePath: String,
     nameFocus: FocusRequester,
     avatarFocus: FocusRequester,
     pinFocus: FocusRequester,
@@ -252,10 +236,10 @@ private fun ProfileForm(
     onOpenAvatar: () -> Unit,
     onOpenPin: () -> Unit,
 ) {
-    ProfileAvatarHeader(
-        avatarId = draft.avatarId,
-        name = draft.name,
-        picturePath = picturePath,
+    MonoSidePanelItem(
+        text = stringResource(R.string.profiles_avatar),
+        icon = OwnTVIcon.IMAGE,
+        opens = true,
         onClick = onOpenAvatar,
         modifier = Modifier.focusRequester(avatarFocus),
     )
@@ -278,52 +262,29 @@ private fun ProfileForm(
     ProfileSwitches(draft, error == ProfileError.PIN_SHORT, hasStoredPin, pinFocus, onOpenPin)
 }
 
+/** The profile as it will be: its avatar large, its name, and who it is for. */
 @Composable
-private fun ProfileAvatarHeader(
-    avatarId: Int,
-    name: String,
-    picturePath: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    Column(
-        modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp, bottom = 12.dp)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            Modifier
-                .size(EditorAvatarSize)
-                .monoFocusScale(focused)
-                .monoFocusBorder(focused, CircleShape, colors.accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProfilePortrait(avatarId = avatarId, name = name, picturePath = picturePath, modifier = Modifier.fillMaxSize())
-        }
-        Row(
-            Modifier
-                .padding(top = 10.dp)
-                .background(if (focused) colors.focusFill else Color.Transparent, MonoThemeTokens.shapes.small)
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val ink = if (focused) colors.onFocus else colors.onSurfaceMuted
-            OwnTVIcon(OwnTVIcon.PENCIL, ink, Modifier.size(14.dp))
-            MonoText(
-                text = stringResource(R.string.profiles_avatar),
-                style = MonoThemeTokens.typography.meta,
-                color = ink,
-                maxLines = 1,
-            )
-        }
-    }
+private fun ProfilePreview(draft: ProfileDraft, picturePath: String, hasStoredPin: Boolean) {
+    val locked = !draft.removePin && (hasStoredPin || draft.pin.isNotBlank())
+    AvatarPreview(
+        avatarId = draft.avatarId,
+        name = draft.name,
+        picturePath = picturePath,
+        line = listOfNotNull(
+            if (draft.isKids) stringResource(R.string.profiles_kids) else null,
+            if (locked) stringResource(R.string.profiles_locked_tag) else null,
+        ).joinToString(stringResource(R.string.content_epg_bits_separator)),
+    )
 }
+
+/** An avatar large over the profile's name, at the end side of a page. */
+@Composable
+internal fun AvatarPreview(avatarId: Int, name: String, picturePath: String, line: String? = null) = SettingsExplanation(
+    icon = OwnTVIcon.PERSON,
+    title = name,
+    text = line.orEmpty(),
+    preview = { ProfilePortrait(avatarId = avatarId, name = name, picturePath = picturePath, modifier = Modifier.size(PreviewAvatarSize)) },
+)
 
 @Composable
 private fun ProfileSwitches(

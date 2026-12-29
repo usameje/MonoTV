@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Birden fazlasını aynı anda yeniden adlandırın, kilitli kategoriler için PIN belirleyin veya hepsini sağlayıcının sunduğu gibi geri getirin.</string>
     <string name="settings_page_hidden_help">Sayfalardan ve aramadan gizli. Görüntülediğinizde eski yerine döner.</string>
     <string name="settings_page_hidden_none">Hiçbir şey gizli değil.</string>
+    <string name="content_playlist_resync_line">En yeni kanalları ve filmleri getirir</string>
+    <string name="settings_line_categories">Gizle, yeniden adlandır ve sırala</string>
+    <string name="settings_action_edit_help">Adını, adresini ve diğer seçeneklerini değiştirin.</string>
+    <string name="settings_action_info_help">Sunucunun yanıt verip vermediği, aboneliğin ne kadar sürdüğü ve kaç bağlantıya izin verdiği.</string>
+    <string name="settings_action_fix_help">Takılan veya tekrar izlemesi yanlış saatte başlayan bir oynatma listesi için.</string>
+    <string name="settings_action_guide_resync_help">Bu rehberin en yeni programlarını getirir.</string>
+    <string name="settings_action_sync_help">Şimdi bu cihaza ne göndereceğinizi veya ondan ne alacağınızı seçin.</string>
+    <string name="settings_form_advanced_line">Nadiren gerekir</string>
 </resources>

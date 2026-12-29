@@ -3352,4 +3352,20 @@
     <string name="settings_page_category_more_help">Rename many at once, set the PIN for locked categories, or put everything back as the provider has it.</string>
     <string name="settings_page_hidden_help">Hidden from the pages and from search. When you show it, it goes back to its place.</string>
     <string name="settings_page_hidden_none">Nothing is hidden.</string>
+    <!-- Translators: Short line under the button that syncs the playlists again. -->
+    <string name="content_playlist_resync_line">Fetches the latest channels and movies</string>
+    <!-- Translators: Short line under the Categories and hidden row. -->
+    <string name="settings_line_categories">Hide, rename and sort</string>
+    <!-- Translators: Line about Edit in the actions of a playlist or guide. -->
+    <string name="settings_action_edit_help">Change its name, its address and its other options.</string>
+    <!-- Translators: Line about Info in the actions of a playlist. -->
+    <string name="settings_action_info_help">Whether the server answers, how long the subscription runs and how many connections it allows.</string>
+    <!-- Translators: Line about Playback problems in the actions of a playlist. -->
+    <string name="settings_action_fix_help">For a playlist that stutters or whose catch-up starts at the wrong time.</string>
+    <!-- Translators: Line about Re-sync in the actions of a guide source. -->
+    <string name="settings_action_guide_resync_help">Fetches the latest programs for this guide.</string>
+    <!-- Translators: Line about Sync now in the actions of a paired device. -->
+    <string name="settings_action_sync_help">Choose what to send to this device or receive from it now.</string>
+    <!-- Translators: Line under Advanced options in the form that adds a playlist or guide. -->
+    <string name="settings_form_advanced_line">Rarely needed</string>
 </resources>

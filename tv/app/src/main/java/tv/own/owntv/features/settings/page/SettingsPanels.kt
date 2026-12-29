@@ -31,6 +31,7 @@ import tv.own.owntv.ui.components.mono.MonoStepRow
 import tv.own.owntv.ui.components.mono.MonoSwitchRow
 import tv.own.owntv.ui.components.mono.SideListRow
 import tv.own.owntv.ui.components.mono.searchWindow
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import java.text.Collator
@@ -38,13 +39,12 @@ import java.util.Locale
 
 private val LIST_WIDTH = 400.dp
 private val LIST_START = 24.dp
-private val LIST_TOP = 28.dp
 private val LIST_TEXT_WIDTH = 300.dp
 
 /** One value a setting can take, and a few words about it. */
 internal data class SettingsChoice<T>(val value: T, val label: String, val line: String? = null)
 
-/** A setting's few values in the panel at the end side, a check on the one in use. OK takes one and closes. */
+/** A setting's few values, a check on the one in use. OK takes one and closes. */
 @Composable
 internal fun <T> SettingsChoices(
     icon: OwnTVIcon,
@@ -193,7 +193,7 @@ internal fun <T : Any> SettingsLongList(
                     if (index < before) return@row searchRow(search?.query.orEmpty(), search?.nothing.takeIf { ordered.isEmpty() })
                     val choice = ordered[index - before]
                     val inUse = choice.value == chosen
-                    val line = listOfNotNull(choice.line?.takeIf { it.isNotBlank() }, current.takeIf { inUse }).joinToString(sep).takeIf { it.isNotEmpty() }
+                    val line = listOfNotNull(choice.line?.takeIf { it.isNotBlank() && !it.equals(choice.label, ignoreCase = true) }, current.takeIf { inUse }).joinToString(sep).takeIf { it.isNotEmpty() }
                     SideListRow(
                         name = CategoryLabel(choice.label.westernDigits()),
                         line = line?.westernDigits(),
@@ -209,7 +209,7 @@ internal fun <T : Any> SettingsLongList(
                         if (closes) onClose()
                     }
                 },
-                modifier = Modifier.padding(start = LIST_START, top = LIST_TOP).width(LIST_WIDTH).fillMaxHeight(),
+                modifier = Modifier.padding(start = LIST_START, top = MonoListRhythm.ScreenEdge).width(LIST_WIDTH).fillMaxHeight(),
             ) }
             Box(
                 Modifier.padding(end = MonoThemeTokens.spacing.tvSafeHorizontal).width(LIST_TEXT_WIDTH).fillMaxHeight(),

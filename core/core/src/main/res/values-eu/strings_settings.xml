@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Aldatu izena hainbati aldi berean, ezarri blokeatutako kategorien PINa, edo berrezarri dena hornitzaileak duen bezala.</string>
     <string name="settings_page_hidden_help">Orrietatik eta bilaketatik ezkutatuta dago. Erakusten duzunean, bere lekura itzultzen da.</string>
     <string name="settings_page_hidden_none">Ez dago ezer ezkutatuta.</string>
+    <string name="content_playlist_resync_line">Azken kanalak eta filmak ekartzen ditu</string>
+    <string name="settings_line_categories">Ezkutatu, berrizendatu eta ordenatu</string>
+    <string name="settings_action_edit_help">Aldatu izena, helbidea eta gainerako aukerak.</string>
+    <string name="settings_action_info_help">Zerbitzariak erantzuten duen, harpidetzak zenbat irauten duen eta zenbat konexio onartzen dituen.</string>
+    <string name="settings_action_fix_help">Eteten den edo artxiboa ordu okerrean hasten den zerrenda baterako.</string>
+    <string name="settings_action_guide_resync_help">Gida honen azken saioak ekartzen ditu.</string>
+    <string name="settings_action_sync_help">Aukeratu zer bidali gailu honetara edo zer jaso bertatik orain.</string>
+    <string name="settings_form_advanced_line">Gutxitan behar da</string>
 </resources>

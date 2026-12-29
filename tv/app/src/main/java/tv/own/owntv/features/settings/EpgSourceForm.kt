@@ -19,6 +19,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
+import tv.own.owntv.features.setup.AdvancedOptionsRow
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.ui.components.DayStepperDialog
@@ -51,6 +53,7 @@ internal fun EpgSourceForm(
     var showPlaylistPicker by remember { mutableStateOf(false) }
     var showAutoRefreshPicker by remember { mutableStateOf(false) }
     var showManualDays by remember { mutableStateOf(false) }
+    var advanced by remember { mutableStateOf(false) }
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     // Both pickers open from rows further down the form; closing one returns focus to its row.
@@ -100,39 +103,7 @@ internal fun EpgSourceForm(
             modifier = Modifier.focusRequester(fillFocus),
             help = SettingHelp(fillTitle, fillLine, hints = listOf(ok to stringResource(R.string.settings_key_open), back to parent)),
         )
-        val uaLabel = stringResource(R.string.settings_epg_sources_user_agent)
-        StageFieldRow(
-            OwnTVIcon.PENCIL, uaLabel, ua, { ua = it },
-            help = SettingHelp(uaLabel, stringResource(R.string.setup_asked_only_help) + " " + fieldHelp),
-            placeholder = stringResource(R.string.settings_epg_sources_user_agent_hint), backLabel = parent,
-        )
-        val refreshTitle = stringResource(R.string.settings_epg_sources_auto_refresh_title)
-        StageSettingRow(
-            icon = OwnTVIcon.REFRESH,
-            title = refreshTitle,
-            desc = stringResource(R.string.settings_line_epg_auto_refresh),
-            value = SettingValue.Choice(epgRefreshLabel(autoRefresh)),
-            onClick = { dialogFocus.value = autoRefreshRowFocus; showAutoRefreshPicker = true },
-            modifier = Modifier.focusRequester(autoRefreshRowFocus),
-            help = SettingHelp(
-                refreshTitle, stringResource(R.string.settings_epg_sources_auto_refresh_description),
-                hints = listOf(ok to stringResource(R.string.settings_key_change), back to parent),
-            ),
-        )
-        // Per-feed logo override: this guide's <icon src> replaces the playlist's channel logos.
-        val logosTitle = stringResource(R.string.settings_epg_sources_use_logos)
-        StageSettingRow(
-            icon = OwnTVIcon.LIVE_TV,
-            title = logosTitle,
-            desc = stringResource(R.string.settings_line_epg_logos),
-            value = SettingValue.Switch(useLogos),
-            onClick = { useLogos = !useLogos },
-            help = SettingHelp(
-                logosTitle, stringResource(R.string.settings_epg_sources_logos_description),
-                hints = listOf(ok to stringResource(R.string.settings_key_switch), back to parent),
-            ),
-        )
-        Spacer(Modifier.height(MonoThemeTokens.spacing.lg))
+        Spacer(Modifier.height(MonoListRhythm.GroupGap))
         val missingUrl = if (url.isBlank()) stringResource(R.string.setup_form_missing, urlLabel) else null
         val submitHelp = stringResource(if (initial == null) R.string.settings_epg_sources_add_help else R.string.settings_epg_sources_save_help)
         StageSettingRow(
@@ -140,6 +111,50 @@ internal fun EpgSourceForm(
             { if (url.isBlank()) runCatching { urlFocus.requestFocus() } else onSave(name, url, ua, autoRefresh, useLogos) },
             help = SettingHelp(submitLabel, submitHelp, okHint = R.string.common_save),
         )
+        Spacer(Modifier.height(MonoListRhythm.GroupGap))
+        AdvancedOptionsRow(
+            advanced,
+            listOfNotNull(
+                stringResource(R.string.setup_user_agent).takeIf { ua.isNotBlank() },
+                stringResource(R.string.settings_epg_sources_auto_refresh_title).takeIf { autoRefresh.mode != EpgAutoRefresh.OFF },
+                stringResource(R.string.settings_epg_sources_use_logos).takeIf { useLogos },
+            ),
+            { advanced = !advanced },
+        )
+        if (advanced) {
+            val uaLabel = stringResource(R.string.setup_user_agent)
+            StageFieldRow(
+                OwnTVIcon.PENCIL, uaLabel, ua, { ua = it },
+                help = SettingHelp(uaLabel, stringResource(R.string.setup_asked_only_help) + " " + fieldHelp),
+                placeholder = stringResource(R.string.settings_epg_sources_user_agent_hint), backLabel = parent,
+            )
+            val refreshTitle = stringResource(R.string.settings_epg_sources_auto_refresh_title)
+            StageSettingRow(
+                icon = OwnTVIcon.REFRESH,
+                title = refreshTitle,
+                desc = stringResource(R.string.settings_line_epg_auto_refresh),
+                value = SettingValue.Choice(epgRefreshLabel(autoRefresh)),
+                onClick = { dialogFocus.value = autoRefreshRowFocus; showAutoRefreshPicker = true },
+                modifier = Modifier.focusRequester(autoRefreshRowFocus),
+                help = SettingHelp(
+                    refreshTitle, stringResource(R.string.settings_epg_sources_auto_refresh_description),
+                    hints = listOf(ok to stringResource(R.string.settings_key_change), back to parent),
+                ),
+            )
+            // Per-feed logo override: this guide's <icon src> replaces the playlist's channel logos.
+            val logosTitle = stringResource(R.string.settings_epg_sources_use_logos)
+            StageSettingRow(
+                icon = OwnTVIcon.LIVE_TV,
+                title = logosTitle,
+                desc = stringResource(R.string.settings_line_epg_logos),
+                value = SettingValue.Switch(useLogos),
+                onClick = { useLogos = !useLogos },
+                help = SettingHelp(
+                    logosTitle, stringResource(R.string.settings_epg_sources_logos_description),
+                    hints = listOf(ok to stringResource(R.string.settings_key_switch), back to parent),
+                ),
+            )
+        }
     }
 
     if (showPlaylistPicker) {

@@ -294,4 +294,8 @@
     <string name="setup_importing_title">Importerer <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Tilføj en tv-guide</string>
     <string name="setup_add_guide_line">En ny installation har endnu ingen guide</string>
+    <string name="setup_stalker_serial_number">Serienummer</string>
+    <string name="setup_stalker_device_id">Enheds-id</string>
+    <string name="setup_stalker_device_id2">Enheds-id2</string>
+    <string name="setup_stalker_signature">Signatur</string>
 </resources>

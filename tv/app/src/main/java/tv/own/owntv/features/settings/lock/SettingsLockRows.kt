@@ -7,15 +7,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.features.profiles.PinPrompt
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.MonoActionPanel
 import tv.own.owntv.ui.components.mono.MonoPinPanel
-import tv.own.owntv.ui.components.mono.MonoWindow
-import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 
 /** Where Settings › App › Settings lock's popup is. */
 internal sealed interface LockStep {
@@ -52,16 +55,10 @@ internal fun SettingsLockDialogHost(state: SettingsLockState, vm: SettingsPinVie
     val lock by vm.lock.collectAsStateWithLifecycle()
     val close = { state.step = null }
     when (step) {
-        LockStep.Choose -> MonoWindow(
-            icon = OwnTVIcon.LOCK,
-            title = stringResource(R.string.settings_lock),
-            line = stringResource(R.string.settings_lock_description),
+        LockStep.Choose -> LockChoicePanel(
+            onChange = { state.step = LockStep.Check(LockStep.NewPin) },
+            onTurnOff = { state.step = LockStep.Check(LockStep.TurnOff) },
             onDismiss = close,
-            buttons = listOf(
-                MonoWindowButton(stringResource(R.string.common_cancel), close, focused = true),
-                MonoWindowButton(stringResource(R.string.settings_lock_turn_off), { state.step = LockStep.Check(LockStep.TurnOff) }),
-                MonoWindowButton(stringResource(R.string.settings_lock_change_pin), { state.step = LockStep.Check(LockStep.NewPin) }),
-            ),
         )
         is LockStep.Check -> {
             val pin = lock.pin
@@ -105,5 +102,20 @@ internal fun SettingsLockDialogHost(state: SettingsLockState, vm: SettingsPinVie
             },
             onDismiss = close,
         )
+    }
+}
+
+@Composable
+private fun LockChoicePanel(onChange: () -> Unit, onTurnOff: () -> Unit, onDismiss: () -> Unit) {
+    val first = remember { FocusRequester() }
+    MonoActionPanel(
+        icon = OwnTVIcon.LOCK,
+        title = stringResource(R.string.settings_lock),
+        line = stringResource(R.string.settings_lock_description),
+        onDismiss = onDismiss,
+        first = first,
+    ) {
+        MonoSidePanelItem(stringResource(R.string.settings_lock_change_pin), onChange, Modifier.focusRequester(first), icon = OwnTVIcon.PENCIL)
+        MonoSidePanelItem(stringResource(R.string.settings_lock_turn_off), onTurnOff, icon = OwnTVIcon.CLOSE)
     }
 }

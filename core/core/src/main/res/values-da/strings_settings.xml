@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Omdøb mange på én gang, indstil PIN for låste kategorier, eller sæt alt tilbage som hos udbyderen.</string>
     <string name="settings_page_hidden_help">Skjult fra siderne og fra søgningen. Når du viser den, kommer den tilbage til sin plads.</string>
     <string name="settings_page_hidden_none">Intet er skjult.</string>
+    <string name="content_playlist_resync_line">Henter de nyeste kanaler og film</string>
+    <string name="settings_line_categories">Skjul, omdøb og sortér</string>
+    <string name="settings_action_edit_help">Skift navn, adresse og andre indstillinger.</string>
+    <string name="settings_action_info_help">Om serveren svarer, hvor længe abonnementet løber, og hvor mange forbindelser det tillader.</string>
+    <string name="settings_action_fix_help">Til en playliste, der hakker, eller hvis arkiv starter på det forkerte tidspunkt.</string>
+    <string name="settings_action_guide_resync_help">Henter de nyeste programmer til denne guide.</string>
+    <string name="settings_action_sync_help">Vælg, hvad du vil sende til eller modtage fra denne enhed nu.</string>
+    <string name="settings_form_advanced_line">Sjældent nødvendigt</string>
 </resources>

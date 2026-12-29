@@ -72,7 +72,7 @@
     <plurals name="sync_warning_page_failures">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> صفحة من صفحات المصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> صفحة مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> صفحتان من صفحات المصدر تعذّر تحميلهما؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
+        <item quantity="two">صفحتان من صفحات المصدر تعذّر تحميلهما؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> صفحات مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> صفحة مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> صفحة مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
@@ -109,7 +109,7 @@
     <plurals name="sync_count_channels">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> قناة</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> قناة</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> قناتان</item>
+        <item quantity="two">قناتان</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> قنوات</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> قناة</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> قناة</item>
@@ -117,7 +117,7 @@
     <plurals name="sync_count_movies">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> فيلم</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> فيلم</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> فيلمان</item>
+        <item quantity="two">فيلمان</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> أفلام</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> فيلمًا</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> فيلم</item>
@@ -125,7 +125,7 @@
     <plurals name="sync_count_series">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> مسلسل</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> مسلسل</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> مسلسلان</item>
+        <item quantity="two">مسلسلان</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> مسلسلات</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> مسلسلًا</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> مسلسل</item>
@@ -133,7 +133,7 @@
     <plurals name="sync_count_epg">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> إدخال في دليل البرامج الإلكتروني</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> إدخال في دليل البرامج الإلكتروني</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> إدخالان في دليل البرامج الإلكتروني</item>
+        <item quantity="two">إدخالان في دليل البرامج الإلكتروني</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> إدخالات في دليل البرامج الإلكتروني</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> إدخالًا في دليل البرامج الإلكتروني</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> إدخال في دليل البرامج الإلكتروني</item>
@@ -149,7 +149,7 @@
     <plurals name="sync_categories_added">
         <item quantity="zero">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="one">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
-        <item quantity="two">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئتين</item>
+        <item quantity="two">تمت إضافة فئتين</item>
         <item quantity="few">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئات</item>
         <item quantity="many">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="other">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
@@ -157,7 +157,7 @@
     <plurals name="sync_categories_removed">
         <item quantity="zero">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="one">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
-        <item quantity="two">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئتين</item>
+        <item quantity="two">تمت إزالة فئتين</item>
         <item quantity="few">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئات</item>
         <item quantity="many">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="other">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
@@ -196,7 +196,7 @@
     <plurals name="sync_status_trending_received">
         <item quantity="zero">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصر رائج</item>
         <item quantity="one">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصر رائج</item>
-        <item quantity="two">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصرين رائجين</item>
+        <item quantity="two">تم استلام أحدث عنصرين رائجين</item>
         <item quantity="few">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عناصر رائجة</item>
         <item quantity="many">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصرًا رائجًا</item>
         <item quantity="other">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصر رائج</item>

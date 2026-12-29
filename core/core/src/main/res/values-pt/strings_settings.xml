@@ -1827,4 +1827,12 @@
     <string name="settings_page_category_more_help">Renomeie várias de uma vez, defina o PIN para categorias bloqueadas, ou coloque tudo como o provedor tem.</string>
     <string name="settings_page_hidden_help">Oculto das páginas e da pesquisa. Quando você o mostra, ele volta ao seu lugar.</string>
     <string name="settings_page_hidden_none">Nada está oculto.</string>
+    <string name="content_playlist_resync_line">Busca os canais e filmes mais recentes</string>
+    <string name="settings_line_categories">Ocultar, renomear e ordenar</string>
+    <string name="settings_action_edit_help">Altere o nome, o endereço e as outras opções.</string>
+    <string name="settings_action_info_help">Se o servidor responde, quanto dura a assinatura e quantas conexões permite.</string>
+    <string name="settings_action_fix_help">Para uma playlist que trava ou cujo catch-up começa na hora errada.</string>
+    <string name="settings_action_guide_resync_help">Busca os programas mais recentes deste guia.</string>
+    <string name="settings_action_sync_help">Escolha o que enviar a este dispositivo ou receber dele agora.</string>
+    <string name="settings_form_advanced_line">Raramente necessárias</string>
 </resources>

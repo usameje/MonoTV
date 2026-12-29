@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">একসঙ্গে অনেকগুলোর নাম বদলান, লক করা ক্যাটাগরির PIN সেট করুন, অথবা সবকিছু আবার প্রোভাইডারের মতো করে দিন।</string>
     <string name="settings_page_hidden_help">পাতা ও অনুসন্ধান থেকে লুকানো। দেখালে এটি আবার নিজের জায়গায় ফিরে যায়।</string>
     <string name="settings_page_hidden_none">কিছুই লুকানো নেই।</string>
+    <string name="content_playlist_resync_line">সর্বশেষ চ্যানেল ও মুভি আনে</string>
+    <string name="settings_line_categories">লুকান, নাম বদলান ও সাজান</string>
+    <string name="settings_action_edit_help">এর নাম, ঠিকানা ও অন্যান্য বিকল্প বদলান।</string>
+    <string name="settings_action_info_help">সার্ভার সাড়া দেয় কি না, সাবস্ক্রিপশন কতদিন চলবে এবং কতগুলি সংযোগ অনুমোদিত।</string>
+    <string name="settings_action_fix_help">যে প্লেলিস্ট আটকে যায় বা যার ক্যাচ-আপ ভুল সময়ে শুরু হয় তার জন্য।</string>
+    <string name="settings_action_guide_resync_help">এই গাইডের সর্বশেষ অনুষ্ঠান আনে।</string>
+    <string name="settings_action_sync_help">এখন এই ডিভাইসে কী পাঠাবেন বা এখান থেকে কী নেবেন তা বেছে নিন।</string>
+    <string name="settings_form_advanced_line">খুব কমই দরকার হয়</string>
 </resources>

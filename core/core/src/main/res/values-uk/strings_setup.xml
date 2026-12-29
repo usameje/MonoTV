@@ -302,4 +302,8 @@
     <string name="setup_importing_title">Імпорт: <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Додати програму передач</string>
     <string name="setup_add_guide_line">У новій установці програми передач ще немає</string>
+    <string name="setup_stalker_serial_number">Серійний номер</string>
+    <string name="setup_stalker_device_id">ID пристрою</string>
+    <string name="setup_stalker_device_id2">ID2 пристрою</string>
+    <string name="setup_stalker_signature">Підпис</string>
 </resources>

@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -61,7 +62,7 @@ private fun SettingsTip(icon: OwnTVIcon, title: String, line: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         OwnTVIcon(icon, colors.onBackground, Modifier.size(22.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(MonoListRhythm.LineGap)) {
             MonoText(title, style = type.label, color = colors.onBackground)
             MonoText(line, style = type.meta, color = colors.onSurfaceMuted)
         }

@@ -1747,4 +1747,12 @@
     <string name="settings_page_category_more_help">一次重新命名多個分類，為鎖定分類設定 PIN，或將所有內容恢復為提供商的預設狀態。</string>
     <string name="settings_page_hidden_help">從頁面與搜尋中隱藏。再次顯示時，它會回到原位。</string>
     <string name="settings_page_hidden_none">沒有隱藏任何項目。</string>
+    <string name="content_playlist_resync_line">擷取最新的頻道和電影</string>
+    <string name="settings_line_categories">隱藏、重新命名和排序</string>
+    <string name="settings_action_edit_help">變更名稱、位址和其他選項。</string>
+    <string name="settings_action_info_help">伺服器是否回應、訂閱期限以及允許的連線數。</string>
+    <string name="settings_action_fix_help">適用於播放不順或回看開始時間錯誤的播放清單。</string>
+    <string name="settings_action_guide_resync_help">擷取此節目表的最新節目。</string>
+    <string name="settings_action_sync_help">選擇現在要傳送到此裝置或從中接收的內容。</string>
+    <string name="settings_form_advanced_line">很少需要</string>
 </resources>

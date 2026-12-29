@@ -298,4 +298,8 @@
     <string name="setup_importing_title">Importando <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Añadir una guía de TV</string>
     <string name="setup_add_guide_line">Una instalación nueva aún no tiene guía</string>
+    <string name="setup_stalker_serial_number">Número de serie</string>
+    <string name="setup_stalker_device_id">Device ID</string>
+    <string name="setup_stalker_device_id2">Device ID2</string>
+    <string name="setup_stalker_signature">Firma</string>
 </resources>

@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Nevezz át egyszerre többet, állítsd be a zárolt kategóriák PIN-kódját, vagy állíts vissza mindent úgy, ahogy a szolgáltató megadta.</string>
     <string name="settings_page_hidden_help">El van rejtve az oldalak és a keresés elől. Ha megjeleníted, visszakerül a helyére.</string>
     <string name="settings_page_hidden_none">Nincs rejtett elem.</string>
+    <string name="content_playlist_resync_line">Letölti a legújabb csatornákat és filmeket</string>
+    <string name="settings_line_categories">Elrejtés, átnevezés és rendezés</string>
+    <string name="settings_action_edit_help">A név, a cím és a többi beállítás módosítása.</string>
+    <string name="settings_action_info_help">Válaszol-e a szerver, meddig tart az előfizetés, és hány kapcsolatot enged.</string>
+    <string name="settings_action_fix_help">Akadozó lejátszási listához, vagy ha a visszanézés rossz időpontban kezdődik.</string>
+    <string name="settings_action_guide_resync_help">Letölti a műsorújság legfrissebb műsorait.</string>
+    <string name="settings_action_sync_help">Válaszd ki, mit küldesz most erre az eszközre, vagy mit fogadsz róla.</string>
+    <string name="settings_form_advanced_line">Ritkán szükséges</string>
 </resources>

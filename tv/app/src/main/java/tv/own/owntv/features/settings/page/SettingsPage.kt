@@ -51,6 +51,7 @@ import tv.own.owntv.ui.components.mono.SideMenuItem
 import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.towardsStart
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.features.settings.mono.MonoSettingsSearchField
@@ -195,7 +196,7 @@ internal fun SettingsMenu(
 ) {
     Column(
         Modifier.settingsMenuPlace().width(SIDE_MENU_WIDTH).onFocusChanged { if (it.hasFocus) state.inRows = false },
-        verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MonoListRhythm.GroupGap),
     ) {
         if (who != null) ProfileRow(who, Modifier.focusRequester(state.header).profileKeys(state, onFocusBar) { onInto(state.place) })
         SideMenu(
@@ -281,7 +282,7 @@ private fun SettingsSearchField(state: SettingsPageState, onFocusBar: () -> Unit
         placeholder = stringResource(R.string.settings_search_empty_hint),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = MonoThemeTokens.spacing.lg)
+            .padding(bottom = MonoListRhythm.GroupGap)
             .onUpKey(onFocusBar)
             .focusRequester(state.search)
             .onFocusChanged { if (it.hasFocus) state.row = null },

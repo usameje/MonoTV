@@ -275,7 +275,7 @@
     <plurals name="recording_minutes">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> دقيقتان</item>
+        <item quantity="two">دقيقتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> دقائق</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
@@ -616,7 +616,7 @@
     <plurals name="sports_auto_rebuild_hours">
         <item quantity="zero">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
         <item quantity="one">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
-        <item quantity="two">كل <xliff:g id="count">%1$d</xliff:g> ساعتين</item>
+        <item quantity="two">كل ساعتين</item>
         <item quantity="few">كل <xliff:g id="count">%1$d</xliff:g> ساعات</item>
         <item quantity="many">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
         <item quantity="other">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
@@ -627,7 +627,7 @@
     <plurals name="sports_calendar_refresh_days">
         <item quantity="zero">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
         <item quantity="one">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="two">كل <xliff:g id="count">%1$d</xliff:g> يومين</item>
+        <item quantity="two">كل يومين</item>
         <item quantity="few">كل <xliff:g id="count">%1$d</xliff:g> أيام</item>
         <item quantity="many">كل <xliff:g id="count">%1$d</xliff:g> يومًا</item>
         <item quantity="other">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>

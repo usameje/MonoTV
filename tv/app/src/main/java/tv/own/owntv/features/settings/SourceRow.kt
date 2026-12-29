@@ -168,7 +168,7 @@ private fun sourceRowActions(
     onCleanNames: () -> Unit,
     onDelete: () -> Unit,
 ): List<StageAction> {
-    val delete = StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true)
+    val delete = StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true, about = stringResource(R.string.settings_sources_delete_message))
     if (isDeleting) return emptyList()
     if (source.type.isRetired) return listOf(delete)
     return listOf(
@@ -177,12 +177,13 @@ private fun sourceRowActions(
             OwnTVIcon.REFRESH,
             stringResource(if (syncState.isActive) R.string.settings_sources_cancel else R.string.settings_sources_resync),
             if (syncState.isActive) onCancelSync else onResync,
+            about = stringResource(R.string.content_playlist_resync_line).takeUnless { syncState.isActive },
         ),
-        StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_sources_edit), onEdit),
+        StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_sources_edit), onEdit, about = stringResource(R.string.settings_action_edit_help)),
         // "Info", not "Test": the expensive measurement lives behind Re-test inside the popup.
-        StageAction(OwnTVIcon.INFO, stringResource(R.string.settings_sources_info), onTest),
-        StageAction(OwnTVIcon.GEAR, stringResource(R.string.settings_page_source_fix), onProblems),
-        StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames),
+        StageAction(OwnTVIcon.INFO, stringResource(R.string.settings_sources_info), onTest, about = stringResource(R.string.settings_action_info_help)),
+        StageAction(OwnTVIcon.GEAR, stringResource(R.string.settings_page_source_fix), onProblems, about = stringResource(R.string.settings_action_fix_help)),
+        StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames, about = stringResource(R.string.settings_sources_clean_names_description)),
         delete,
     )
 }

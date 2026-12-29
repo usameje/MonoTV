@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">ഒരുമിച്ച് പല വിഭാഗങ്ങളുടെയും പേരുമാറ്റുക, ലോക്ക് ചെയ്ത വിഭാഗങ്ങൾക്കുള്ള PIN ക്രമീകരിക്കുക, അല്ലെങ്കിൽ പ്രൊവൈഡറിൽ ഉള്ളതുപോലെ എല്ലാം തിരികെയാക്കുക.</string>
     <string name="settings_page_hidden_help">പേജുകളിൽ നിന്നും തിരയലിൽ നിന്നും മറഞ്ഞിരിക്കുന്നു. നിങ്ങൾ ഇത് കാണിച്ചാൽ അത് സ്വന്തം സ്ഥാനത്ത് തിരികെ വരും.</string>
     <string name="settings_page_hidden_none">ഒന്നും മറഞ്ഞിരിക്കുന്നില്ല.</string>
+    <string name="content_playlist_resync_line">പുതിയ ചാനലുകളും സിനിമകളും കൊണ്ടുവരുന്നു</string>
+    <string name="settings_line_categories">മറയ്ക്കുക, പേരുമാറ്റുക, ക്രമീകരിക്കുക</string>
+    <string name="settings_action_edit_help">ഇതിന്റെ പേരും വിലാസവും മറ്റ് ഓപ്ഷനുകളും മാറ്റുക.</string>
+    <string name="settings_action_info_help">സെർവർ പ്രതികരിക്കുന്നുണ്ടോ, സബ്‌സ്‌ക്രിപ്ഷൻ എത്ര നാൾ, എത്ര കണക്ഷൻ അനുവദിക്കും എന്നിവ.</string>
+    <string name="settings_action_fix_help">തടസ്സപ്പെടുന്നതോ ക്യാച്ച്-അപ്പ് തെറ്റായ സമയത്ത് തുടങ്ങുന്നതോ ആയ പ്ലേലിസ്റ്റിന്.</string>
+    <string name="settings_action_guide_resync_help">ഈ ഗൈഡിന്റെ ഏറ്റവും പുതിയ പരിപാടികൾ കൊണ്ടുവരുന്നു.</string>
+    <string name="settings_action_sync_help">ഇപ്പോൾ ഈ ഉപകരണത്തിലേക്ക് അയയ്‌ക്കേണ്ടതോ സ്വീകരിക്കേണ്ടതോ തിരഞ്ഞെടുക്കുക.</string>
+    <string name="settings_form_advanced_line">അപൂർവമായേ വേണ്ടിവരൂ</string>
 </resources>

@@ -233,7 +233,8 @@ private fun epgSourceActions(
             OwnTVIcon.REFRESH,
             stringResource(if (syncState.isActive) R.string.common_cancel else R.string.settings_sources_resync),
             if (syncState.isActive) onCancelSync else onResync,
+            about = stringResource(R.string.settings_action_guide_resync_help).takeUnless { syncState.isActive },
         ),
-        StageAction(OwnTVIcon.PENCIL, stringResource(R.string.common_edit), onEdit),
-    ) + orderActions + StageAction(OwnTVIcon.TRASH, stringResource(R.string.common_delete), onDelete, danger = true)
+        StageAction(OwnTVIcon.PENCIL, stringResource(R.string.common_edit), onEdit, about = stringResource(R.string.settings_action_edit_help)),
+    ) + orderActions + StageAction(OwnTVIcon.TRASH, stringResource(R.string.common_delete), onDelete, danger = true, about = stringResource(R.string.settings_epg_sources_delete_message))
 }

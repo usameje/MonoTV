@@ -1867,4 +1867,12 @@
     <string name="settings_page_category_more_help">Перейменуйте декілька одразу, встановіть PIN для закритих категорій або поверніть все як у провайдера.</string>
     <string name="settings_page_hidden_help">Приховано со сторінок і із пошуку. Коли ви покажете її, вона повернеться на своє місце.</string>
     <string name="settings_page_hidden_none">Нічого не приховано.</string>
+    <string name="content_playlist_resync_line">Отримує найновіші канали та фільми</string>
+    <string name="settings_line_categories">Приховати, перейменувати й упорядкувати</string>
+    <string name="settings_action_edit_help">Змінити назву, адресу та інші параметри.</string>
+    <string name="settings_action_info_help">Чи відповідає сервер, скільки триває підписка та скільки з’єднань вона дозволяє.</string>
+    <string name="settings_action_fix_help">Для плейлиста, що переривається або чий архів починається не вчасно.</string>
+    <string name="settings_action_guide_resync_help">Отримує найновіші передачі цієї програми.</string>
+    <string name="settings_action_sync_help">Виберіть, що зараз надіслати на цей пристрій або отримати з нього.</string>
+    <string name="settings_form_advanced_line">Потрібні рідко</string>
 </resources>

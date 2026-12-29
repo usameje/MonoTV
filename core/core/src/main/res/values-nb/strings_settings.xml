@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Gi mange nytt navn samtidig, angi PIN for låste kategorier eller sett alt tilbake slik leverandøren har det.</string>
     <string name="settings_page_hidden_help">Skjult fra sidene og fra søket. Når du viser den, kommer den tilbake på plassen sin.</string>
     <string name="settings_page_hidden_none">Ingenting er skjult.</string>
+    <string name="content_playlist_resync_line">Henter de nyeste kanalene og filmene</string>
+    <string name="settings_line_categories">Skjul, gi nytt navn og sorter</string>
+    <string name="settings_action_edit_help">Endre navn, adresse og andre valg.</string>
+    <string name="settings_action_info_help">Om serveren svarer, hvor lenge abonnementet varer, og hvor mange tilkoblinger det tillater.</string>
+    <string name="settings_action_fix_help">For en spilleliste som hakker, eller der arkivet starter på feil tidspunkt.</string>
+    <string name="settings_action_guide_resync_help">Henter de nyeste programmene for denne guiden.</string>
+    <string name="settings_action_sync_help">Velg hva du vil sende til eller motta fra denne enheten nå.</string>
+    <string name="settings_form_advanced_line">Sjelden nødvendig</string>
 </resources>

@@ -37,4 +37,6 @@
     <!-- The delay row's value, "Bluetooth · 150 ms": the output's name and its delay, already formatted. -->
     <string name="settings_output_audio_delay_value" translatable="false">%1$s · %2$s</string>
     <string name="audio_service_credits" translatable="false">LRCLIB · MusicBrainz · Cover Art Archive</string>
+    <string name="setup_user_agent" translatable="false">User-Agent</string>
+    <string name="setup_referer" translatable="false">Referer</string>
 </resources>

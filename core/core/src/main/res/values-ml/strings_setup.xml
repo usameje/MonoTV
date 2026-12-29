@@ -294,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> ഇംപോർട്ട് ചെയ്യുന്നു</string>
     <string name="setup_add_guide">ടിവി ഗൈഡ് ചേർക്കുക</string>
     <string name="setup_add_guide_line">പുതിയ ഇൻസ്റ്റാളിൽ ഇതുവരെ ഗൈഡ് ഇല്ല</string>
+    <string name="setup_stalker_serial_number">സീരിയൽ നമ്പർ</string>
+    <string name="setup_stalker_device_id">ഉപകരണ ID</string>
+    <string name="setup_stalker_device_id2">ഉപകരണ ID2</string>
+    <string name="setup_stalker_signature">ഒപ്പ്</string>
 </resources>

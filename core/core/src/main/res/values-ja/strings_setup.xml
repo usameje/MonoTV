@@ -290,4 +290,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> をインポート中</string>
     <string name="setup_add_guide">番組ガイドを追加</string>
     <string name="setup_add_guide_line">新しくインストールした直後はガイドがありません</string>
+    <string name="setup_stalker_serial_number">シリアル番号</string>
+    <string name="setup_stalker_device_id">デバイスID</string>
+    <string name="setup_stalker_device_id2">デバイスID2</string>
+    <string name="setup_stalker_signature">署名</string>
 </resources>

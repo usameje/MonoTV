@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">ناوی چەندین پۆل بە یەکجار بگۆڕە، PIN بۆ پۆلە قوفڵدراوەکان دابنێ، یان هەموو شتێک بگەڕێنەرەوە بۆ ئەو شێوەیەی کە دابینکەر هەیەتی.</string>
     <string name="settings_page_hidden_help">لە پەڕەکان و لە گەڕاندا شاراوەتەوە. کاتێک پیشانی دەدەیت، دەگەڕێتەوە بۆ شوێنی خۆی.</string>
     <string name="settings_page_hidden_none">هیچ شتێک شاراوە نییە.</string>
+    <string name="content_playlist_resync_line">نوێترین کەناڵ و فیلمەکان دەهێنێت</string>
+    <string name="settings_line_categories">شاردنەوە، ناونانەوە و ڕیزکردن</string>
+    <string name="settings_action_edit_help">ناو، ناونیشان و هەڵبژاردنەکانی تری بگۆڕە.</string>
+    <string name="settings_action_info_help">ئایا ڕاژەکار وەڵام دەداتەوە، بەشداربوون تا کەی دەمێنێت و ڕێگە بە چەند پەیوەندی دەدات.</string>
+    <string name="settings_action_fix_help">بۆ لیستێک کە دەپچڕێت یان بەرنامە پێشووەکانی لە کاتی هەڵەدا دەست پێ دەکەن.</string>
+    <string name="settings_action_guide_resync_help">نوێترین بەرنامەکانی ئەم ڕێبەرە دەهێنێت.</string>
+    <string name="settings_action_sync_help">هەڵبژێرە ئێستا چی بۆ ئەم ئامێرە بنێریت یان لێی وەربگریت.</string>
+    <string name="settings_form_advanced_line">بە دەگمەن پێویستە</string>
 </resources>

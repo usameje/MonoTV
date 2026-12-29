@@ -1867,4 +1867,12 @@
     <string name="settings_page_category_more_help">Přejmenujte více najednou, nastavte PIN pro uzamčené kategorie nebo vše vraťte tak, jak to má poskytovatel.</string>
     <string name="settings_page_hidden_help">Skryto na stránkách i ve vyhledávání. Po zobrazení se vrátí na své místo.</string>
     <string name="settings_page_hidden_none">Nic není skryto.</string>
+    <string name="content_playlist_resync_line">Načte nejnovější kanály a filmy</string>
+    <string name="settings_line_categories">Skrýt, přejmenovat a seřadit</string>
+    <string name="settings_action_edit_help">Změní název, adresu a další možnosti.</string>
+    <string name="settings_action_info_help">Zda server odpovídá, jak dlouho platí předplatné a kolik spojení povoluje.</string>
+    <string name="settings_action_fix_help">Pro playlist, který se zasekává nebo jehož archiv začíná ve špatný čas.</string>
+    <string name="settings_action_guide_resync_help">Načte nejnovější pořady tohoto průvodce.</string>
+    <string name="settings_action_sync_help">Vyberte, co nyní do tohoto zařízení odeslat nebo z něj přijmout.</string>
+    <string name="settings_form_advanced_line">Málokdy potřeba</string>
 </resources>

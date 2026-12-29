@@ -61,6 +61,8 @@ import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.LocalPanelRows
 import tv.own.owntv.ui.components.mono.searchWindow
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -103,6 +105,9 @@ internal fun MonoFieldRow(
     val inner = LocalSettingsInner.current != null
     // In a side panel it is one of the panel's rows.
     val inPanel = LocalPanelRows.current
+    val settled = inPanel && LocalSettledPanel.current
+    // As tall as the rows around it.
+    val asRow = inner || settled
     if (inner && panel != null && (focused || editing)) SideEffect { panel.icon = icon; panel.last = rowFocus }
     val corner = if (inner) shapes.large else shapes.medium
     val rowBg = when {
@@ -120,18 +125,17 @@ internal fun MonoFieldRow(
             .then(if (inner) Modifier.innerRow().keyHint(MonoHint(help?.okHint ?: R.string.settings_key_change)) else Modifier)
             .focusRequester(rowFocus)
             .fillMaxWidth()
-            .heightIn(min = if (inner) 58.dp else if (inPanel) MonoSidePanelDefaults.RowHeight else 56.dp)
+            .heightIn(min = if (asRow) MonoListRhythm.RowMinHeight else if (inPanel) MonoSidePanelDefaults.RowHeight else 56.dp)
             .alpha(if (enabled) 1f else 0.5f)
             .then(border)
             .background(rowBg, corner)
             .then(passwordToggleKeyModifier(hides, editing) { shown = !shown })
             .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onActivate ?: { editing = true })
-            // As tall as the settings rows around it.
             .padding(
-                horizontal = if (inPanel) MonoSidePanelDefaults.TextInset else spacing.lg,
-                vertical = if (inPanel) MonoSidePanelDefaults.RowPadding else if (inner) spacing.sm else spacing.md,
+                horizontal = if (settled) MonoSidePanelDefaults.SettledRowInset else if (inPanel) MonoSidePanelDefaults.TextInset else spacing.lg,
+                vertical = if (asRow) MonoListRhythm.RowPadding else if (inPanel) MonoSidePanelDefaults.RowPadding else spacing.md,
             ),
-        horizontalArrangement = Arrangement.spacedBy(if (inPanel) 10.dp else spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(if (settled) MonoSidePanelDefaults.SettledRowGap else if (inPanel) 10.dp else spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!inner) OwnTVIcon(icon, muted, Modifier.size(if (inPanel) 18.dp else 20.dp))
@@ -224,7 +228,7 @@ private fun MonoFieldInputColumn(
         val asRow = LocalSettingsInner.current != null || LocalPanelRows.current
         val name = if (asRow) MonoThemeTokens.typography.label else MonoThemeTokens.typography.heading
         MonoText(label, style = name, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Box(Modifier.padding(top = 2.dp)) {
+        Box(Modifier.padding(top = if (asRow) MonoListRhythm.LineGap else 2.dp)) {
             // On an inner page and in a panel an example shows only while typing; at rest it reads like a value that is set.
             val rest = if (asRow) stringResource(R.string.player_subtitles_language_not_set) else placeholder
             if (value.isEmpty()) {

@@ -31,6 +31,7 @@ import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
     val sources by env.vm.sources.collectAsStateWithLifecycle()
     val shift by env.vm.epgOffsetMinutes.collectAsStateWithLifecycle()
+    val guideCount by env.vm.guideCount.collectAsStateWithLifecycle()
     val playlists = SettingsRow(
         key = "playlists",
         icon = OwnTVIcon.PLAYLIST,
@@ -46,6 +47,7 @@ internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
         icon = OwnTVIcon.EPG,
         title = stringResource(R.string.settings_epg_sources),
         help = stringResource(R.string.settings_help_epg_sources),
+        value = pluralStringResource(R.plurals.settings_epg_feed_count, guideCount, guideCount),
         words = stringResource(R.string.settings_search_keywords_epg),
         okHint = R.string.settings_key_open,
         onClick = env.opens(SettingsSub.GUIDES, "guides"),
@@ -64,6 +66,7 @@ internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
         icon = OwnTVIcon.EYE_OFF,
         title = stringResource(R.string.settings_page_categories),
         help = stringResource(R.string.settings_help_customize),
+        value = stringResource(R.string.settings_line_categories),
         words = stringResource(R.string.settings_search_keywords_customize) + " " + stringResource(R.string.settings_customize),
         okHint = R.string.settings_key_open,
         onClick = env.opens(SettingsSub.CATEGORIES, "categories"),

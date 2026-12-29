@@ -19,6 +19,7 @@ import tv.own.owntv.features.settings.SettingFact
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.text.inPageDirection
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val FACT_LABEL_MAX_WIDTH = 136.dp
@@ -48,7 +49,7 @@ internal fun SettingsExplanation(
             }
         }
         MonoText(
-            title.westernDigits(), style = type.heading, color = colors.onBackground, modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
+            title.westernDigits().inPageDirection(), style = type.heading, color = colors.onBackground, modifier = Modifier.padding(top = spacing.lg, bottom = spacing.sm),
             maxLines = 3, overflow = TextOverflow.Ellipsis,
         )
         if (facts.isNotEmpty()) {
@@ -60,7 +61,7 @@ internal fun SettingsExplanation(
             }
         }
         if (text.isNotBlank()) {
-            MonoText(text.westernDigits(), style = type.body, color = colors.onSurfaceMuted, maxLines = 12, overflow = TextOverflow.Ellipsis)
+            MonoText(text.westernDigits().inPageDirection(), style = type.body, color = colors.onSurfaceMuted, maxLines = 12, overflow = TextOverflow.Ellipsis)
         }
     }
 }

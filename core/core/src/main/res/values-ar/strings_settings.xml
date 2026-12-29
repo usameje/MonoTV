@@ -1398,7 +1398,7 @@
     <plurals name="more_playlist_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> قائمتا تشغيل</item>
+        <item quantity="two">قائمتا تشغيل</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> قوائم تشغيل</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
@@ -1406,7 +1406,7 @@
     <plurals name="more_count_favorites">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> مفضلة</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> مفضلة</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> مفضلتان</item>
+        <item quantity="two">مفضلتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> مفضلات</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> مفضلة</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> مفضلة</item>
@@ -1414,7 +1414,7 @@
     <plurals name="more_count_history">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> عنصر في السجل</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> عنصر في السجل</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> عنصران في السجل</item>
+        <item quantity="two">عنصران في السجل</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> عناصر في السجل</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> عنصرًا في السجل</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> عنصر في السجل</item>
@@ -1422,7 +1422,7 @@
     <plurals name="more_about_languages">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> لغة</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> لغة</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> لغتان</item>
+        <item quantity="two">لغتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> لغات</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> لغة</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> لغة</item>
@@ -1465,7 +1465,7 @@
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> ثانيتان</item>
+        <item quantity="two">ثانيتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> ثوانٍ</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
@@ -1627,7 +1627,7 @@
     <plurals name="settings_profile_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> ملف شخصي</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ملف شخصي</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> ملف شخصي</item>
+        <item quantity="two">ملفان شخصيان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> ملفات شخصية</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> ملفًا شخصيًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ملف شخصي</item>
@@ -1639,7 +1639,7 @@
     <plurals name="settings_epg_feed_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
+        <item quantity="two">مصدران</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> مصادر</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> مصدرًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
@@ -1672,7 +1672,7 @@
     <plurals name="settings_subtitles_downloaded_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> منزّل</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> منزّل</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> منزّلان</item>
+        <item quantity="two">منزّلان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> منزّلة</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> منزّلًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> منزّل</item>
@@ -1764,7 +1764,7 @@
     <plurals name="settings_home_rows_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> صف</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> صف</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> صفان</item>
+        <item quantity="two">صفان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> صفوف</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> صفًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> صف</item>
@@ -1772,7 +1772,7 @@
     <plurals name="settings_customize_hidden_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> مخفي</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> مخفي</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> مخفيان</item>
+        <item quantity="two">مخفيان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> مخفية</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> مخفيًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> مخفي</item>
@@ -1783,7 +1783,7 @@
     <plurals name="settings_sources_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
+        <item quantity="two">مصدران</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> مصادر</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> مصدرًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
@@ -1793,7 +1793,7 @@
     <plurals name="settings_customize_categories_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> فئة</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> فئتان</item>
+        <item quantity="two">فئتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> فئات</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> فئة</item>
@@ -1827,7 +1827,7 @@
     <plurals name="settings_epg_line_programmes">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> برنامج</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> برنامج</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> برنامج</item>
+        <item quantity="two">برنامجان</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> برامج</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> برنامجًا</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> برنامج</item>
@@ -1974,4 +1974,12 @@
     <string name="settings_page_category_more_help">غيّر أسماء عدة فئات معًا، أو عيّن رمز PIN للفئات المقفلة، أو أعد كل شيء كما هو عند المزوّد.</string>
     <string name="settings_page_hidden_help">مخفي من الصفحات ومن البحث. عند إظهاره يعود إلى مكانه.</string>
     <string name="settings_page_hidden_none">لا يوجد شيء مخفي.</string>
+    <string name="content_playlist_resync_line">تجلب أحدث القنوات والأفلام</string>
+    <string name="settings_line_categories">إخفاء وإعادة تسمية وترتيب</string>
+    <string name="settings_action_edit_help">تغيير الاسم والعنوان وباقي الخيارات.</string>
+    <string name="settings_action_info_help">هل يستجيب الخادم، ومتى ينتهي الاشتراك، وكم اتصالًا يسمح به.</string>
+    <string name="settings_action_fix_help">لقائمة تشغيل تتقطّع أو تبدأ برامجها السابقة في وقت خاطئ.</string>
+    <string name="settings_action_guide_resync_help">تجلب أحدث البرامج لهذا الدليل.</string>
+    <string name="settings_action_sync_help">اختر ما ترسله إلى هذا الجهاز أو تستقبله منه الآن.</string>
+    <string name="settings_form_advanced_line">نادرًا ما تحتاج إليها</string>
 </resources>

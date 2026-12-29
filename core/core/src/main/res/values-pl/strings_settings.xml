@@ -1867,4 +1867,12 @@
     <string name="settings_page_category_more_help">Zmień nazwy wielu naraz, ustaw PIN dla zablokowanych kategorii lub przywróć wszystko do stanu, w jakim ma je dostawca.</string>
     <string name="settings_page_hidden_help">Ukryte ze stron i z wyszukiwania. Gdy je pokażesz, wraca na swoje miejsce.</string>
     <string name="settings_page_hidden_none">Nic nie jest ukryte.</string>
+    <string name="content_playlist_resync_line">Pobiera najnowsze kanały i filmy</string>
+    <string name="settings_line_categories">Ukryj, zmień nazwę i posortuj</string>
+    <string name="settings_action_edit_help">Zmień nazwę, adres i pozostałe opcje.</string>
+    <string name="settings_action_info_help">Czy serwer odpowiada, jak długo trwa subskrypcja i na ile połączeń pozwala.</string>
+    <string name="settings_action_fix_help">Dla playlisty, która się zacina lub której archiwum zaczyna się o złej porze.</string>
+    <string name="settings_action_guide_resync_help">Pobiera najnowsze programy tego przewodnika.</string>
+    <string name="settings_action_sync_help">Wybierz, co teraz wysłać na to urządzenie lub z niego odebrać.</string>
+    <string name="settings_form_advanced_line">Rzadko potrzebne</string>
 </resources>

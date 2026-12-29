@@ -302,4 +302,8 @@
     <string name="setup_importing_title">Импорт: <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Добавить телегид</string>
     <string name="setup_add_guide_line">У новой установки ещё нет телегида</string>
+    <string name="setup_stalker_serial_number">Серийный номер</string>
+    <string name="setup_stalker_device_id">Идентификатор устройства</string>
+    <string name="setup_stalker_device_id2">Идентификатор устройства 2</string>
+    <string name="setup_stalker_signature">Подпись</string>
 </resources>

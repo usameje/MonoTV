@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import tv.own.owntv.features.settings.page.SettingsExplanation
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -81,6 +82,9 @@ fun MonoSidePanelHost(
     hintHidden: Boolean = false,
     /** For a panel that holds a keyboard; every other panel keeps the shared width. */
     width: Dp = MonoSidePanelDefaults.Width,
+    /** In a panel that has the screen for itself: what stands at the end side in place of [icon] and [line], and how wide the rows are. */
+    aside: (@Composable () -> Unit)? = null,
+    settledWidth: Dp = MonoSidePanelDefaults.SettledWidth,
     /** Optional overlay rendered inside the popup ABOVE the background scrim (e.g. live subtitle sample). */
     overlay: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -115,8 +119,11 @@ fun MonoSidePanelHost(
                     // The panel sets its own width inside the safe margins; fixing the outer width overrules it.
                     .then(if (settled) Modifier else Modifier.width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2)),
                 enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
-                header = header ?: icon?.let { { MonoPanelHeading(it, title, line) } },
+                // With the screen for itself the panel has the icon and the line at its end side.
+                header = header ?: icon?.let { { MonoPanelHeading(it.takeUnless { settled }, title, line.takeUnless { settled }) } },
                 edge = edge,
+                aside = aside ?: icon?.let { { SettingsExplanation(it, title, line.orEmpty()) } },
+                settledWidth = settledWidth,
                 content = content,
             )
         }

@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">एक साथ कई का नाम बदलें, लॉक की गई श्रेणियों का PIN सेट करें, या सब कुछ वापस प्रदाता के जैसा कर दें।</string>
     <string name="settings_page_hidden_help">पेजों और खोज से छिपा हुआ। दिखाने पर यह अपनी जगह पर वापस आ जाता है।</string>
     <string name="settings_page_hidden_none">कुछ भी छिपा नहीं है।</string>
+    <string name="content_playlist_resync_line">नए चैनल और फ़िल्में लाता है</string>
+    <string name="settings_line_categories">छिपाएँ, नाम बदलें और क्रम दें</string>
+    <string name="settings_action_edit_help">इसका नाम, पता और बाकी विकल्प बदलें।</string>
+    <string name="settings_action_info_help">सर्वर जवाब देता है या नहीं, सदस्यता कब तक है और कितने कनेक्शन की अनुमति है।</string>
+    <string name="settings_action_fix_help">ऐसी प्लेलिस्ट के लिए जो अटकती है या जिसका कैच-अप गलत समय पर शुरू होता है।</string>
+    <string name="settings_action_guide_resync_help">इस गाइड के नए कार्यक्रम लाता है।</string>
+    <string name="settings_action_sync_help">चुनें कि अभी इस डिवाइस को क्या भेजना है या इससे क्या लेना है।</string>
+    <string name="settings_form_advanced_line">शायद ही ज़रूरत पड़े</string>
 </resources>

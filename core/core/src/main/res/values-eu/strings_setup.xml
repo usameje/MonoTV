@@ -294,4 +294,8 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> hizkuntza guztiak</item>
     </plurals>
     <string name="setup_display_sub">Interfazea eta bere testua zein handiak diren telebista honetan. Beheko errenkada aldatzen doa aurrera egin ahala.</string>
+    <string name="setup_stalker_serial_number">Serie-zenbakia</string>
+    <string name="setup_stalker_device_id">Gailuaren IDa</string>
+    <string name="setup_stalker_device_id2">Gailuaren ID2</string>
+    <string name="setup_stalker_signature">Sinadura</string>
 </resources>

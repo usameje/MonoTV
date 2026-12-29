@@ -294,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> importeren</string>
     <string name="setup_add_guide">Tv-gids toevoegen</string>
     <string name="setup_add_guide_line">Een nieuwe installatie heeft nog geen gids</string>
+    <string name="setup_stalker_serial_number">Serienummer</string>
+    <string name="setup_stalker_device_id">Apparaat-ID</string>
+    <string name="setup_stalker_device_id2">Apparaat-ID2</string>
+    <string name="setup_stalker_signature">Handtekening</string>
 </resources>

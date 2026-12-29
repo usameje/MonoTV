@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
@@ -64,6 +63,7 @@ import androidx.compose.ui.unit.sp
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.text.control
+import tv.own.owntv.ui.shared.text.inPageDirection
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** The one overlay pattern for menus and panels: its measures, fixed in one place. */
@@ -104,29 +104,24 @@ object MonoSidePanelDefaults {
 
     const val SlideMs: Int = 220
 
-    /** Measures of a settled end-edge panel ([LocalSettledPanel]), shared across its rows and header. */
+    /** Measures of a settled panel ([LocalSettledPanel]), shared across its rows and header: a page of its own. */
     val SettledWidth: Dp = 400.dp
-    val SettledFadeWidth: Dp = 120.dp
-    val SettledTopPadding: Dp = 28.dp
-    val SettledBottomPadding: Dp = 28.dp
+
+    /** The words at the end side of a settled panel. */
+    val SettledAsideWidth: Dp = 300.dp
     val SettledEdgePadding: Dp = 24.dp
     val SettledTitleSize: TextUnit = 24.sp
     val SettledTitleLineHeight: TextUnit = 30.sp
-    val SettledTitleBottomGap: Dp = 10.dp
-    val SettledRowHeight: Dp = 44.dp
-    val SettledRowFocusedHeight: Dp = 64.dp
     val SettledRowInset: Dp = 14.dp
-    val SettledRowVerticalPadding: Dp = 4.dp
-    val SettledRowFocusedVerticalPadding: Dp = 10.dp
-    val SettledRowFocusedMargin: Dp = 6.dp
     val SettledRowGap: Dp = 12.dp
-    val SettledRowFontSize: TextUnit = 15.sp
-    val SettledRowLineHeight: TextUnit = 20.sp
-    val SettledRowFocusedFontSize: TextUnit = 18.sp
-    val SettledRowFocusedLineHeight: TextUnit = 23.sp
+    val SettledRowFontSize: TextUnit = 16.sp
+    val SettledRowLineHeight: TextUnit = 21.sp
 }
 
-/** When true, an end-edge [MonoSidePanel] sits flush to the screen's edge over a solid fade instead of a floating card. */
+/**
+ * When true, a [MonoSidePanel] that would stand at the end edge has the screen for itself instead of floating over the
+ * page: its title and rows at the start side, and at the end side what it is about.
+ */
 val LocalSettledPanel = staticCompositionLocalOf { false }
 
 /**
@@ -164,18 +159,21 @@ fun MonoSidePanel(
     /** Replaces the title line, for a panel about one thing with a picture (an episode). */
     header: (@Composable () -> Unit)? = null,
     edge: MonoPanelEdge = MonoPanelEdge.END,
+    /** What stands at the end side of a settled panel, and how wide its rows are there. */
+    aside: (@Composable () -> Unit)? = null,
+    settledWidth: Dp = MonoSidePanelDefaults.SettledWidth,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (LocalSettledPanel.current && edge == MonoPanelEdge.END) {
+        SettledPanelPage(title, modifier, scrimModifier, count, titleMaxLines, scrollable, scrollState, header, aside, settledWidth, content)
+        return
+    }
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val shape = MonoThemeTokens.shapes.large
     val slide = remember { Animatable(1f) }
     LaunchedEffect(Unit) { slide.animateTo(0f, enterSpec) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    if (LocalSettledPanel.current && edge == MonoPanelEdge.END) {
-        SettledSidePanel(title, modifier, scrimModifier, count, titleMaxLines, scrollable, scrollState, slide.value, rtl, header, content)
-        return
-    }
     val edgeGapPx = with(LocalDensity.current) { spacing.tvSafeHorizontal.toPx() }
     val alignment = when (edge) {
         MonoPanelEdge.START -> Alignment.CenterStart
@@ -210,8 +208,9 @@ fun MonoSidePanel(
     }
 }
 
+/** A settled panel: it appears at once and covers the page, as a list of many values does. */
 @Composable
-private fun SettledSidePanel(
+private fun SettledPanelPage(
     title: String,
     modifier: Modifier,
     scrimModifier: Modifier,
@@ -219,41 +218,39 @@ private fun SettledSidePanel(
     titleMaxLines: Int,
     scrollable: Boolean,
     scrollState: ScrollState,
-    slide: Float,
-    rtl: Boolean,
     header: (@Composable () -> Unit)?,
+    aside: (@Composable () -> Unit)?,
+    width: Dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = MonoThemeTokens.colors
-    // In LTR the fade strip sits left of the solid panel; in RTL Row lays it out to the right, so invert the gradient stops.
-    val fade = if (rtl) listOf(colors.background, Color.Transparent) else listOf(Color.Transparent, colors.background)
-    Box(scrimModifier.fillMaxSize().background(colors.scrim), contentAlignment = Alignment.CenterEnd) {
-        Row(
-            Modifier
+    Row(
+        scrimModifier.fillMaxSize().background(MonoThemeTokens.colors.background),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(
+            modifier
+                .testTag("mono_side_panel")
                 .fillMaxHeight()
-                .graphicsLayer { translationX = sidePanelOffsetPx(slide, size.width, 0f, rtl, MonoPanelEdge.END) },
+                .padding(
+                    start = MonoSidePanelDefaults.SettledEdgePadding,
+                    top = MonoListRhythm.ScreenEdge,
+                    bottom = MonoListRhythm.ScreenEdge,
+                )
+                .width(width)
+                .focusGroup(),
         ) {
-            Box(Modifier.width(MonoSidePanelDefaults.SettledFadeWidth).fillMaxHeight().background(Brush.horizontalGradient(fade)))
-            Column(
-                modifier
-                    .testTag("mono_side_panel")
-                    .fillMaxHeight()
-                    .background(colors.background)
-                    .padding(
-                        top = MonoSidePanelDefaults.SettledTopPadding,
-                        bottom = MonoSidePanelDefaults.SettledBottomPadding,
-                        end = MonoSidePanelDefaults.SettledEdgePadding,
-                    )
-                    .width(MonoSidePanelDefaults.SettledWidth)
-                    .focusGroup(),
-            ) {
-                if (header != null) header() else MonoSidePanelHeader(title, count, titleMaxLines)
-                if (scrollable) {
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), content = content)
-                } else {
-                    content()
-                }
+            if (header != null) header() else MonoSidePanelHeader(title, count, titleMaxLines)
+            if (scrollable) {
+                Column(Modifier.weight(1f, fill = false).verticalScroll(scrollState), Arrangement.spacedBy(MonoListRhythm.RowGap), content = content)
+            } else {
+                content()
             }
+        }
+        if (aside != null) {
+            Box(
+                Modifier.padding(end = MonoThemeTokens.spacing.tvSafeHorizontal).width(MonoSidePanelDefaults.SettledAsideWidth).fillMaxHeight(),
+                contentAlignment = Alignment.CenterStart,
+            ) { aside() }
         }
     }
 }
@@ -270,7 +267,7 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
         Modifier.fillMaxWidth().padding(
             start = MonoSidePanelDefaults.SettledRowInset,
             end = MonoSidePanelDefaults.SettledRowInset,
-            bottom = MonoSidePanelDefaults.SettledTitleBottomGap,
+            bottom = MonoListRhythm.TitleToContent,
         )
     } else {
         Modifier.monoPanelTitle()
@@ -307,7 +304,8 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
  */
 @Composable
 fun MonoSidePanelSection(text: String) {
-    val inset = if (LocalSettledPanel.current) MonoSidePanelDefaults.SettledRowInset else MonoSidePanelDefaults.TextInset
+    val settled = LocalSettledPanel.current
+    val inset = if (settled) MonoSidePanelDefaults.SettledRowInset else MonoSidePanelDefaults.TextInset
     MonoText(
         text = text,
         style = MonoThemeTokens.typography.meta,
@@ -318,8 +316,9 @@ fun MonoSidePanelSection(text: String) {
         modifier = Modifier.fillMaxWidth().padding(
             start = inset,
             end = inset,
-            top = MonoSidePanelDefaults.SectionGap,
-            bottom = MonoThemeTokens.spacing.xs,
+            // The rows' own gap is already there.
+            top = if (settled) MonoListRhythm.GroupGap - MonoListRhythm.RowGap else MonoSidePanelDefaults.SectionGap,
+            bottom = if (settled) MonoListRhythm.HeadingToRows - MonoListRhythm.RowGap else MonoThemeTokens.spacing.xs,
         ),
     )
 }
@@ -329,7 +328,7 @@ fun MonoSidePanelSection(text: String) {
 fun MonoSidePanelDivider() {
     Box(
         Modifier
-            .padding(vertical = MonoSidePanelDefaults.DividerGap)
+            .padding(vertical = if (LocalSettledPanel.current) MonoListRhythm.GroupGap / 2 - MonoListRhythm.RowGap else MonoSidePanelDefaults.DividerGap)
             .fillMaxWidth()
             .height(1.dp)
             .background(MonoThemeTokens.colors.surfaceVariant),
@@ -368,7 +367,6 @@ fun MonoSidePanelRow(
     val colors = MonoThemeTokens.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val grown = settled && focused
     val ink = when {
         focused -> colors.onFocus
         danger -> colors.error
@@ -381,13 +379,12 @@ fun MonoSidePanelRow(
         lit -> colors.onBackground
         else -> colors.onSurfaceMuted
     }
-    val metrics = sidePanelRowMetrics(settled, grown, compact, MonoThemeTokens.spacing.xs, MonoThemeTokens.spacing.sm)
+    val metrics = sidePanelRowMetrics(settled, compact, MonoThemeTokens.spacing.xs, MonoThemeTokens.spacing.sm)
     val shape = if (settled) MonoThemeTokens.shapes.large else MonoThemeTokens.shapes.medium
     Row(
         modifier
             .fillMaxWidth()
             .then(if (lit || checked) Modifier.semantics { selected = true } else Modifier)
-            .then(if (grown) Modifier.padding(vertical = MonoSidePanelDefaults.SettledRowFocusedMargin) else Modifier)
             .heightIn(min = metrics.minHeight)
             .alpha(if (enabled) 1f else 0.45f)
             .background(if (focused) colors.focusFill else if (lit) colors.buttonFill else Color.Transparent, shape)
@@ -407,7 +404,7 @@ fun MonoSidePanelRow(
         MonoSidePanelRowText(text, subtitle, label, wrapText, settled, focused, checked, lit, ink, muted, Modifier.weight(1f))
         if (!value.isNullOrBlank()) {
             MonoText(
-                text = value,
+                text = if (settled) value.inPageDirection() else value,
                 style = MonoThemeTokens.typography.meta,
                 color = muted,
                 maxLines = 1,
@@ -423,17 +420,11 @@ fun MonoSidePanelRow(
 
 private data class SidePanelRowMetrics(val minHeight: Dp, val hPad: Dp, val vPad: Dp, val gap: Dp)
 
-private fun sidePanelRowMetrics(settled: Boolean, grown: Boolean, compact: Boolean, xs: Dp, sm: Dp): SidePanelRowMetrics = when {
-    grown -> SidePanelRowMetrics(
-        MonoSidePanelDefaults.SettledRowFocusedHeight,
-        MonoSidePanelDefaults.SettledRowInset,
-        MonoSidePanelDefaults.SettledRowFocusedVerticalPadding,
-        MonoSidePanelDefaults.SettledRowGap,
-    )
+private fun sidePanelRowMetrics(settled: Boolean, compact: Boolean, xs: Dp, sm: Dp): SidePanelRowMetrics = when {
     settled -> SidePanelRowMetrics(
-        MonoSidePanelDefaults.SettledRowHeight,
+        MonoListRhythm.RowMinHeight,
         MonoSidePanelDefaults.SettledRowInset,
-        MonoSidePanelDefaults.SettledRowVerticalPadding,
+        MonoListRhythm.RowPadding,
         MonoSidePanelDefaults.SettledRowGap,
     )
     compact -> SidePanelRowMetrics(MonoSidePanelDefaults.CompactRowHeight, 10.dp, xs, sm)
@@ -456,25 +447,27 @@ private fun MonoSidePanelRowText(
 ) {
     // The name keeps to the row's start edge and reads in its own direction, so an Arabic name in a
     // left-to-right app (or the reverse) never drifts toward the count.
-    Column(modifier) {
+    Column(modifier, if (settled) Arrangement.spacedBy(MonoListRhythm.LineGap) else Arrangement.Top) {
         val style = if (settled) {
             MonoThemeTokens.typography.cardTitle.copy(
-                fontSize = if (focused) MonoSidePanelDefaults.SettledRowFocusedFontSize else MonoSidePanelDefaults.SettledRowFontSize,
-                lineHeight = if (focused) MonoSidePanelDefaults.SettledRowFocusedLineHeight else MonoSidePanelDefaults.SettledRowLineHeight,
-                fontWeight = if (focused) FontWeight.Bold else if (checked || lit) FontWeight.SemiBold else FontWeight.Medium,
+                fontSize = MonoSidePanelDefaults.SettledRowFontSize,
+                lineHeight = MonoSidePanelDefaults.SettledRowLineHeight,
+                fontWeight = if (focused || checked || lit) FontWeight.SemiBold else FontWeight.Medium,
             ).control()
         } else {
             MonoThemeTokens.typography.label.copy(
                 fontWeight = if (focused || checked || lit) FontWeight.SemiBold else FontWeight.Medium,
             ).control()
         }
+        // A page of settings is all the app's own words; a panel over the player also lists names.
+        val words = if (settled) text.inPageDirection() else text
         if (wrapText || label != null) {
             CompositionLocalProvider(LocalOnFocusFill provides focused) {
-                MonoLabelledName(text, label, style, ink, maxLines = if (wrapText) 2 else 1)
+                MonoLabelledName(words, label, style, ink, maxLines = if (wrapText) 2 else 1)
             }
         } else {
             MonoText(
-                text = text,
+                text = words,
                 style = style,
                 color = ink,
                 maxLines = 1,
@@ -484,7 +477,7 @@ private fun MonoSidePanelRowText(
         }
         if (!subtitle.isNullOrBlank()) {
             MonoText(
-                text = subtitle,
+                text = if (settled) subtitle.inPageDirection() else subtitle,
                 style = MonoThemeTokens.typography.meta,
                 color = muted,
                 maxLines = if (wrapText) 4 else 2,

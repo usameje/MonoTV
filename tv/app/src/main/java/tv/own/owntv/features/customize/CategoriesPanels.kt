@@ -71,6 +71,7 @@ private fun CategoryActions(vm: CustomizeViewModel, state: CategoriesState, row:
     MonoSidePanelHost(
         title = row.displayName, icon = OwnTVIcon.FOLDER, line = null, titleMaxLines = 2, initialFocus = first, focusKey = moving,
         onBack = { if (moving) moving = false else state.close() },
+        aside = if (moving) ({ CategoryPlace(vm, setOf(row.key)) }) else null,
     ) {
         if (moving) {
             MoveRows(first) { kind ->
@@ -103,17 +104,25 @@ private fun ColumnScope.MoveRows(first: FocusRequester, onMove: (MoveKind) -> Un
     MonoSidePanelItem(stringResource(R.string.settings_customize_move_bottom), { onMove(MoveKind.BOTTOM) }, icon = OwnTVIcon.PAGE_TOWARD_LAST)
 }
 
+@Composable
+private fun CategoryPlace(vm: CustomizeViewModel, keys: Set<String>) {
+    val rows by vm.rows.collectAsStateWithLifecycle()
+    moveWindow(rows, { it.key in keys }) { it.displayName }?.let { MovePlace(it) }
+}
+
 /** The choice of several ends at [last]: what happens to all of them. */
 @Composable
 private fun SeveralActions(vm: CustomizeViewModel, state: CategoriesState, last: CustomizeCatRow) {
     val first = remember { FocusRequester() }
     var moving by remember { mutableStateOf(false) }
     val shownAgain = rememberShownAgainNote()
-    val count = remember { vm.keysInRange(last)?.size ?: 0 }
+    val keys = remember { vm.keysInRange(last).orEmpty().toSet() }
+    val count = keys.size
     MonoSidePanelHost(
         title = pluralStringResource(R.plurals.settings_customize_range_selected, count, count),
         icon = OwnTVIcon.LAYERS, line = null, initialFocus = first, focusKey = moving,
         onBack = { if (moving) moving = false else { vm.cancelRange(); state.close() } },
+        aside = if (moving) ({ CategoryPlace(vm, keys) }) else null,
     ) {
         if (moving) {
             MoveRows(first) { vm.moveRange(last, it) }

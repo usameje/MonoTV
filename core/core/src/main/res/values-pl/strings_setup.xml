@@ -302,4 +302,8 @@
     <string name="setup_importing_title">Importowanie: <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Dodaj przewodnik TV</string>
     <string name="setup_add_guide_line">Nowa instalacja nie ma jeszcze przewodnika</string>
+    <string name="setup_stalker_serial_number">Numer seryjny</string>
+    <string name="setup_stalker_device_id">Identyfikator urządzenia</string>
+    <string name="setup_stalker_device_id2">Identyfikator urządzenia 2</string>
+    <string name="setup_stalker_signature">Podpis</string>
 </resources>

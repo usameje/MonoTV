@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Benenne viele auf einmal um, lege die PIN für gesperrte Kategorien fest oder setze alles auf den Stand des Anbieters zurück.</string>
     <string name="settings_page_hidden_help">Auf den Seiten und in der Suche ausgeblendet. Wenn du sie einblendest, kommt sie an ihren Platz zurück.</string>
     <string name="settings_page_hidden_none">Nichts ist ausgeblendet.</string>
+    <string name="content_playlist_resync_line">Holt die neuesten Sender und Filme</string>
+    <string name="settings_line_categories">Ausblenden, umbenennen und sortieren</string>
+    <string name="settings_action_edit_help">Name, Adresse und weitere Optionen ändern.</string>
+    <string name="settings_action_info_help">Ob der Server antwortet, wie lange das Abo läuft und wie viele Verbindungen es erlaubt.</string>
+    <string name="settings_action_fix_help">Für eine Playlist, die ruckelt oder deren Catch-up zur falschen Zeit beginnt.</string>
+    <string name="settings_action_guide_resync_help">Holt die neuesten Sendungen für diese Programmübersicht.</string>
+    <string name="settings_action_sync_help">Wähle, was du jetzt an dieses Gerät sendest oder von ihm empfängst.</string>
+    <string name="settings_form_advanced_line">Selten nötig</string>
 </resources>

@@ -91,6 +91,8 @@ class HiddenFieldsTest {
         rule.setContent {
             MonoTheme(MonoFormFactor.TV) { CompositionLocalProvider(LocalInputModeManager provides Keyboard) { content() } }
         }
+        // The page puts the focus on its first row a moment after it opens.
+        rule.mainClock.advanceTimeBy(200)
         rule.waitForIdle()
     }
 

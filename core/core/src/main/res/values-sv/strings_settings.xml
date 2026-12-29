@@ -1787,4 +1787,12 @@
     <string name="settings_page_category_more_help">Byt namn på många samtidigt, ställ in PIN-koden för låsta kategorier, eller återställ allt som leverantören har det.</string>
     <string name="settings_page_hidden_help">Dold från sidorna och från sökning. När du visar den igen åker den tillbaka till sin plats.</string>
     <string name="settings_page_hidden_none">Inget är dolt.</string>
+    <string name="content_playlist_resync_line">Hämtar de senaste kanalerna och filmerna</string>
+    <string name="settings_line_categories">Dölj, byt namn och sortera</string>
+    <string name="settings_action_edit_help">Ändra namn, adress och övriga alternativ.</string>
+    <string name="settings_action_info_help">Om servern svarar, hur länge abonnemanget gäller och hur många anslutningar det tillåter.</string>
+    <string name="settings_action_fix_help">För en spellista som hackar eller vars arkiv börjar vid fel tid.</string>
+    <string name="settings_action_guide_resync_help">Hämtar de senaste programmen för den här guiden.</string>
+    <string name="settings_action_sync_help">Välj vad du vill skicka till eller ta emot från enheten nu.</string>
+    <string name="settings_form_advanced_line">Behövs sällan</string>
 </resources>

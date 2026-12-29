@@ -1827,4 +1827,12 @@
     <string name="settings_page_category_more_help">Rinomina più categorie insieme, imposta il PIN per le categorie bloccate o riporta tutto allo stato originale del fornitore.</string>
     <string name="settings_page_hidden_help">Nascosta dalle pagine e dalla ricerca. Quando la mostri, torna al suo posto.</string>
     <string name="settings_page_hidden_none">Non c\'è nulla di nascosto.</string>
+    <string name="content_playlist_resync_line">Recupera i canali e i film più recenti</string>
+    <string name="settings_line_categories">Nascondi, rinomina e ordina</string>
+    <string name="settings_action_edit_help">Cambia il nome, l’indirizzo e le altre opzioni.</string>
+    <string name="settings_action_info_help">Se il server risponde, quanto dura l’abbonamento e quante connessioni consente.</string>
+    <string name="settings_action_fix_help">Per una playlist che va a scatti o il cui catch-up inizia all’ora sbagliata.</string>
+    <string name="settings_action_guide_resync_help">Recupera i programmi più recenti di questa guida.</string>
+    <string name="settings_action_sync_help">Scegli cosa inviare a questo dispositivo o ricevere da esso ora.</string>
+    <string name="settings_form_advanced_line">Raramente necessarie</string>
 </resources>

@@ -176,7 +176,7 @@
     <plurals name="player_audio_channels">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قنوات صوتية</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> قناة صوتية</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> قناتان صوتيتان</item>
+        <item quantity="two">قناتان صوتيتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> قنوات صوتية</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> قناة صوتية</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> قناة صوتية</item>
@@ -184,7 +184,7 @@
     <plurals name="player_stream_dropped_frames">
         <item quantity="zero">تم إسقاط <xliff:g id="count">%1$d</xliff:g> إطار</item>
         <item quantity="one">تم إسقاط <xliff:g id="count">%1$d</xliff:g> إطار واحد</item>
-        <item quantity="two">تم إسقاط <xliff:g id="count">%1$d</xliff:g> إطارين</item>
+        <item quantity="two">تم إسقاط إطارين</item>
         <item quantity="few">تم إسقاط <xliff:g id="count">%1$d</xliff:g> إطارات</item>
         <item quantity="many">تم إسقاط <xliff:g id="count">%1$d</xliff:g> إطارًا</item>
         <item quantity="other">تم إسقاط <xliff:g id="count">%1$d</xliff:g> إطار</item>
@@ -217,7 +217,7 @@
     <plurals name="player_subtitles_remaining">
         <item quantity="zero"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم من أصل <xliff:g id="total">%2$d</xliff:g></item>
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> تنزيل واحد متبقٍ اليوم من أصل <xliff:g id="total">%2$d</xliff:g></item>
-        <item quantity="two"><xliff:g id="remaining">%1$d</xliff:g> تنزيلان متبقيان اليوم من أصل <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="two">تنزيلان متبقيان اليوم من أصل <xliff:g id="total">%2$d</xliff:g></item>
         <item quantity="few"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم من أصل <xliff:g id="total">%2$d</xliff:g></item>
         <item quantity="many"><xliff:g id="remaining">%1$d</xliff:g> تنزيلًا متبقيًا اليوم من أصل <xliff:g id="total">%2$d</xliff:g></item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> تنزيل متبقٍ اليوم من أصل <xliff:g id="total">%2$d</xliff:g></item>
@@ -225,7 +225,7 @@
     <plurals name="player_subtitles_remaining_short">
         <item quantity="zero"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم</item>
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> تنزيل واحد متبقٍ اليوم</item>
-        <item quantity="two"><xliff:g id="remaining">%1$d</xliff:g> تنزيلان متبقيان اليوم</item>
+        <item quantity="two">تنزيلان متبقيان اليوم</item>
         <item quantity="few"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم</item>
         <item quantity="many"><xliff:g id="remaining">%1$d</xliff:g> تنزيلًا متبقيًا اليوم</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> تنزيل متبقٍ اليوم</item>
@@ -233,7 +233,7 @@
     <plurals name="player_subtitles_remaining_reset">
         <item quantity="zero"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم · يُعاد الضبط خلال <xliff:g id="reset">%2$s</xliff:g></item>
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> تنزيل واحد متبقٍ اليوم · يُعاد الضبط خلال <xliff:g id="reset">%2$s</xliff:g></item>
-        <item quantity="two"><xliff:g id="remaining">%1$d</xliff:g> تنزيلان متبقيان اليوم · يُعاد الضبط خلال <xliff:g id="reset">%2$s</xliff:g></item>
+        <item quantity="two">تنزيلان متبقيان اليوم · يُعاد الضبط خلال <xliff:g id="reset">%2$s</xliff:g></item>
         <item quantity="few"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم · يُعاد الضبط خلال <xliff:g id="reset">%2$s</xliff:g></item>
         <item quantity="many"><xliff:g id="remaining">%1$d</xliff:g> تنزيلًا متبقيًا اليوم · يُعاد الضبط خلال <xliff:g id="reset">%2$s</xliff:g></item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> تنزيل متبقٍ اليوم · يُعاد الضبط خلال <xliff:g id="reset">%2$s</xliff:g></item>
@@ -241,7 +241,7 @@
     <plurals name="player_subtitles_remaining_count">
         <item quantity="zero"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم</item>
         <item quantity="one"><xliff:g id="remaining">%1$d</xliff:g> تنزيل واحد متبقٍ اليوم</item>
-        <item quantity="two"><xliff:g id="remaining">%1$d</xliff:g> تنزيلان متبقيان اليوم</item>
+        <item quantity="two">تنزيلان متبقيان اليوم</item>
         <item quantity="few"><xliff:g id="remaining">%1$d</xliff:g> تنزيلات متبقية اليوم</item>
         <item quantity="many"><xliff:g id="remaining">%1$d</xliff:g> تنزيلًا متبقيًا اليوم</item>
         <item quantity="other"><xliff:g id="remaining">%1$d</xliff:g> تنزيل متبقٍ اليوم</item>
@@ -263,7 +263,7 @@
     <plurals name="player_subtitles_download_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> تنزيلات</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> تنزيل واحد</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> تنزيلان</item>
+        <item quantity="two">تنزيلان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> تنزيلات</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> تنزيلًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> تنزيل</item>

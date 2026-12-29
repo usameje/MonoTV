@@ -106,7 +106,7 @@ class ProfileEditorTest {
     }
 
     @Test
-    fun `the avatar comes first, then name, kids, PIN and save, and a step takes the form's place`() {
+    fun `the avatar comes first, then name, kids, PIN and save, and the avatars close back to their row`() {
         show { ProfileEditorDialog(initial = null, onConfirm = { _, _, _, _, _, _ -> }, onDismiss = {}) }
         val tops = listOf("Avatar", "Name", "Kids", "PIN", "Save").map {
             rule.onAllNodes(hasText(it, substring = true) and hasClickAction())[0].getUnclippedBoundsInRoot().top
@@ -114,8 +114,8 @@ class ProfileEditorTest {
         assertEquals(tops.sorted(), tops)
 
         press(hasText("Avatar", substring = true))
-        rule.onNode(hasText("Save", substring = true) and hasClickAction()).assertDoesNotExist()
         press(hasContentDescription("Choose your avatar 4"))
+        rule.onNode(hasContentDescription("Choose your avatar 4")).assertDoesNotExist()
         rule.onNode(hasText("Avatar", substring = true) and hasClickAction()).assertIsFocused()
     }
 

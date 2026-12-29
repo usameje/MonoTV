@@ -294,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> ইমপোর্ট হচ্ছে</string>
     <string name="setup_add_guide">টিভি গাইড যোগ করুন</string>
     <string name="setup_add_guide_line">নতুন ইনস্টলে এখনও কোনো গাইড নেই</string>
+    <string name="setup_stalker_serial_number">সিরিয়াল নম্বর</string>
+    <string name="setup_stalker_device_id">ডিভাইস আইডি</string>
+    <string name="setup_stalker_device_id2">ডিভাইস আইডি2</string>
+    <string name="setup_stalker_signature">স্বাক্ষর</string>
 </resources>
