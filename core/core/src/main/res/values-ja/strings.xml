@@ -153,7 +153,6 @@
         <item quantity="other">「現在のトレンド」を非表示 · 一致は<xliff:g id="count">%1$d</xliff:g>件のみ</item>
     </plurals>
     <string name="shell_rail_detail_next">次：<xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">閉じる</string>
     <string name="database_migration_title">データベースを移行しています</string>
     <string name="database_migration_body">このバージョンでは、チャンネル・映画・シリーズを新しいデータベース形式で保存します。この処理は一度だけで、大きなプレイリストでは最大2分かかることがあります。</string>

@@ -296,7 +296,7 @@
     <string name="content_epg_skip">تخطّي</string>
     <string name="content_epg_skip_all">تخطّي الكل</string>
     <string name="content_epg_pick_manually">اختيار دليل البرامج الإلكتروني يدويًا</string>
-    <string name="content_epg_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
+    <string name="content_epg_time_range">\u200F<xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_epg_all">الكل</string>
     <string name="content_epg_sort_alpha">أ–ي</string>
     <string name="content_epg_sort_provider">المزوّد</string>

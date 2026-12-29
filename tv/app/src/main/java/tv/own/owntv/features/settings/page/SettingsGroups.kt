@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,7 @@ import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.features.shell.mono.MonoTab
 import tv.own.owntv.features.shell.mono.label
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.format.ClockHours
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 
 // The rows of the menu's places, in the order of docs/design/settings-31.md.
@@ -81,8 +83,7 @@ internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
 @Composable
 internal fun lookCards(env: SettingsEnv, uiZoomPercent: Int): List<SettingsCard> {
     val theme = LocalMonoThemeId.current
-    val weather by env.vm.weatherEnabled.collectAsStateWithLifecycle()
-    val city by env.vm.weatherLocation.collectAsStateWithLifecycle()
+    val is24 = ClockHours.is24(LocalContext.current)
     return listOf(
         SettingsCard(
             null,
@@ -90,8 +91,8 @@ internal fun lookCards(env: SettingsEnv, uiZoomPercent: Int): List<SettingsCard>
                 SettingsRow(
                     key = "theme",
                     icon = OwnTVIcon.PALETTE,
-                    title = stringResource(R.string.settings_mono_theme),
-                    help = stringResource(R.string.settings_mono_theme_description),
+                    title = stringResource(R.string.settings_colors),
+                    help = stringResource(R.string.settings_colors_help),
                     value = stringResource(monoThemeLabelRes(theme)),
                     words = stringResource(R.string.settings_search_keywords_accent),
                     preview = { MonoThemeBannerPreview(MonoThemePreviews.of(theme), logoWidth = 96.dp, modifier = Modifier.fillMaxWidth()) },
@@ -113,14 +114,13 @@ internal fun lookCards(env: SettingsEnv, uiZoomPercent: Int): List<SettingsCard>
             null,
             listOf(
                 SettingsRow(
-                    key = "weather",
-                    icon = OwnTVIcon.WEATHER,
-                    title = stringResource(R.string.settings_weather),
-                    help = stringResource(R.string.settings_help_weather_manual),
-                    value = if (weather && city.isNotBlank()) city else onOff(weather),
-                    words = stringResource(R.string.settings_search_keywords_weather),
-                    okHint = R.string.settings_key_open,
-                    onClick = env.opens(SettingsSub.WEATHER, "weather"),
+                    key = "clock",
+                    icon = OwnTVIcon.CLOCK,
+                    title = stringResource(R.string.settings_clock),
+                    help = stringResource(R.string.settings_clock_help),
+                    value = stringResource(if (is24) R.string.settings_clock_24 else R.string.settings_clock_12),
+                    words = stringResource(R.string.settings_clock_12) + " " + stringResource(R.string.settings_clock_24),
+                    onClick = env.opens(SettingsSheet.CLOCK, "clock"),
                 ),
             ),
         ),

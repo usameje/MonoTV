@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Favorit hinzufügen oder entfernen</string>
     <string name="settings_remote_action_record_or_download">Aufnehmen oder herunterladen</string>
     <string name="settings_large_skips_warning">Große Sprünge überspringen bei kurzen Listen das Ziel und können auf leistungsschwachen Fernsehern ruckartig wirken.</string>
-    <string name="settings_weather">Wetter</string>
-    <string name="settings_show_weather">Wetter anzeigen</string>
-    <string name="settings_show_weather_description">Das aktuelle Wetter in der oberen Leiste anzeigen.</string>
-    <string name="settings_temperature_unit">Temperatureinheit</string>
-    <string name="settings_temperature_description">Die Temperatur in Celsius oder Fahrenheit anzeigen.</string>
     <string name="settings_auto">Automatisch</string>
-    <string name="settings_city_latlon">Stadt oder Breitengrad,Längengrad</string>
     <string name="settings_metadata">Metadaten (TMDB)</string>
     <string name="settings_metadata_source">Metadatenquelle</string>
     <string name="settings_metadata_source_description">Wählen Sie aus, woher die Details zu Filmen und Serien stammen.</string>
@@ -210,7 +204,6 @@
     <string name="settings_ui_zoom_description">Die gesamte Oberfläche skalieren</string>
     <string name="settings_animations">Animationen</string>
     <string name="settings_animations_description">Bewegungen der Oberfläche ein- oder ausschalten — ausgeschaltet reagiert die Oberfläche auf leistungsschwächeren TV-Boxen schneller</string>
-    <string name="settings_weather_description_root">Wetter-Chip in der oberen Leiste: ein- oder ausblenden, benutzerdefinierter Standort sowie Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Wiedergabe</string>
     <string name="settings_live_preview_description">Einen Sender automatisch wiedergeben, wenn er fokussiert wird</string>
     <string name="settings_preview_audio">Vorschauton</string>
@@ -362,7 +355,6 @@
     <string name="settings_search_keywords_focus">Fokus Rahmen Rand Auswahl Cursor Umriss</string>
     <string name="settings_search_keywords_zoom">skalieren Oberfläche Größe</string>
     <string name="settings_search_keywords_animation">Bewegung schneller Leistung</string>
-    <string name="settings_search_keywords_weather">obere Leiste Chip Standort Celsius Fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatisch wiedergeben Fokus Sender</string>
     <string name="settings_search_keywords_sound">Ton Live Vorschau</string>
     <string name="settings_search_keywords_audio">Lautstärke laut leise Lippensynchron Verzögerung Tonspur Sprache</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">Eine Schriftfamilie für Oberfläche und Pop-ups</string>
     <string name="settings_line_popup_size">Dialoge und Menüs skalieren, ohne den Text zu ändern</string>
     <string name="settings_line_animations">Aus wirkt auf schwächeren TV-Boxen flotter</string>
-    <string name="settings_line_weather">Wetter oben rechts: Ort und °C / °F</string>
     <string name="settings_line_live_opens_in">Die Senderliste oder das Guide-Raster</string>
     <string name="settings_line_browsing">Letzte Kategorie und letzten Eintrag merken</string>
     <string name="settings_line_home">Zeilen auswählen, sortieren und filtern</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Quelle</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Quellen</item>
     </plurals>
-    <string name="settings_line_show_weather">Aktuelles Wetter in der oberen Leiste</string>
-    <string name="settings_line_temperature_unit">Celsius oder Fahrenheit</string>
     <string name="settings_clock_color_white">Weiß</string>
     <string name="settings_home_shown">Angezeigt</string>
     <string name="settings_line_remote_shortcuts_on">Aus behält Ihre Belegungen</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">Holt die neuesten Sendungen für diese Programmübersicht.</string>
     <string name="settings_action_sync_help">Wähle, was du jetzt an dieses Gerät sendest oder von ihm empfängst.</string>
     <string name="settings_form_advanced_line">Selten nötig</string>
+    <string name="settings_clock">Uhr</string>
+    <string name="settings_clock_help">So schreibt die App jede Uhrzeit: die Uhr oben, die Sendungen und den Player.</string>
+    <string name="settings_colors">Farben</string>
+    <string name="settings_colors_help">Die Farben der ganzen App. Die Vorschau zeigt jede, bevor du sie wählst.</string>
 </resources>

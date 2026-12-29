@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Lägg till eller ta bort favorit</string>
     <string name="settings_remote_action_record_or_download">Spela in eller ladda ned</string>
     <string name="settings_large_skips_warning">Stora hopp går förbi korta listor och kan kännas ryckiga på enklare tv-apparater.</string>
-    <string name="settings_weather">Väder</string>
-    <string name="settings_show_weather">Visa väder</string>
-    <string name="settings_show_weather_description">Visa aktuellt väder i det övre fältet.</string>
-    <string name="settings_temperature_unit">Temperaturenhet</string>
-    <string name="settings_temperature_description">Visa temperaturen i Celsius eller Fahrenheit.</string>
     <string name="settings_auto">Automatisk</string>
-    <string name="settings_city_latlon">Stad eller lat,lon</string>
     <string name="settings_metadata">Metadata (TMDB)</string>
     <string name="settings_metadata_source">Metadatakälla</string>
     <string name="settings_metadata_source_description">Välj varifrån information om filmer och serier ska hämtas.</string>
@@ -210,7 +204,6 @@
     <string name="settings_ui_zoom_description">Skala hela gränssnittet</string>
     <string name="settings_animations">Animationer</string>
     <string name="settings_animations_description">Slå på eller av rörelser i gränssnittet — avstängt känns snabbare på enklare tv-boxar</string>
-    <string name="settings_weather_description_root">Väderchip i det övre fältet: visa eller dölj, anpassad plats samt Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Uppspelning</string>
     <string name="settings_live_preview_description">Spela automatiskt upp en kanal när du fokuserar den</string>
     <string name="settings_preview_audio">Ljud vid förhandsvisning</string>
@@ -362,7 +355,6 @@
     <string name="settings_search_keywords_focus">fokus ram kant markering markör kontur</string>
     <string name="settings_search_keywords_zoom">skala gränssnitt storlek</string>
     <string name="settings_search_keywords_animation">rörelse snabbare prestanda</string>
-    <string name="settings_search_keywords_weather">övre fält chip plats celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatisk uppspelning fokus kanal</string>
     <string name="settings_search_keywords_sound">ljud live förhandsvisning</string>
     <string name="settings_search_keywords_audio">volym högt lågt läppsynk fördröjning ljudspår språk</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">En typsnittsfamilj för gränssnittet och popup-fönster</string>
     <string name="settings_line_popup_size">Skala dialogrutor och menyer utan att ändra texten</string>
     <string name="settings_line_animations">Av känns kvickare på enklare tv-boxar</string>
-    <string name="settings_line_weather">Väder uppe till höger: plats och °C / °F</string>
     <string name="settings_line_live_opens_in">Kanallistan eller guiderutnätet</string>
     <string name="settings_line_browsing">Kom ihåg senaste kategorin och objektet</string>
     <string name="settings_line_home">Välj, sortera och filtrera raderna</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> källa</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> källor</item>
     </plurals>
-    <string name="settings_line_show_weather">Aktuellt väder i det övre fältet</string>
-    <string name="settings_line_temperature_unit">Celsius eller Fahrenheit</string>
     <string name="settings_clock_color_white">Vit</string>
     <string name="settings_home_shown">Visas</string>
     <string name="settings_line_remote_shortcuts_on">Av behåller dina tilldelningar</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">Hämtar de senaste programmen för den här guiden.</string>
     <string name="settings_action_sync_help">Välj vad du vill skicka till eller ta emot från enheten nu.</string>
     <string name="settings_form_advanced_line">Behövs sällan</string>
+    <string name="settings_clock">Klocka</string>
+    <string name="settings_clock_help">Hur appen skriver alla klockslag: klockan högst upp, programmen och spelaren.</string>
+    <string name="settings_colors">Färger</string>
+    <string name="settings_colors_help">Färgerna i hela appen. Förhandsvisningen visar varje färg innan du väljer.</string>
 </resources>

@@ -115,19 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">إضافة إلى المفضّلة أو إزالتها</string>
     <string name="settings_remote_action_record_or_download">تسجيل أو تنزيل</string>
     <string name="settings_large_skips_warning">قد تتجاوز قيم التخطي الكبيرة القوائم القصيرة وقد تبدو الحركة متقطعة على أجهزة التلفزيون منخفضة الإمكانات.</string>
-    <string name="settings_weather">الطقس</string>
-    <string name="settings_show_weather">عرض الطقس</string>
-    <string name="settings_show_weather_description">عرض حالة الطقس الحالية في الشريط العلوي.</string>
-    <string name="settings_temperature_unit">وحدة درجة الحرارة</string>
-    <string name="settings_temperature_description">عرض درجة الحرارة بالدرجة المئوية أو الفهرنهايت.</string>
     <string name="settings_auto">تلقائي</string>
-    <string name="settings_city_latlon">المدينة أو &#x2066;lat,lon&#x2069;</string>
-    <string name="settings_weather_location">الموقع</string>
-    <string name="settings_weather_location_description">أدخل اسم مدينة (مثل لندن) أو \"&#x2066;lat,lon&#x2069;\" (مثل &#x2066;51.5,-0.12&#x2069;) لعرض الطقس في الشريط العلوي. اتركه فارغًا لإخفاء الطقس ما لم يتم تفعيل اكتشاف الموقع من عنوان IP.</string>
-    <string name="settings_weather_location_hint">أدخل مدينة (مثل لندن) أو \"&#x2066;lat,lon&#x2069;\" (مثل &#x2066;51.5,-0.12&#x2069;).</string>
-    <string name="settings_weather_location_not_set">غير معيّن</string>
-    <string name="settings_weather_auto_location">اكتشاف الموقع تلقائيًا من عنوان IP</string>
-    <string name="settings_weather_auto_location_description">اختياري. يرسل عنوان IP العام الخاص بك إلى ipapi.co لتقدير مدينتك عندما لا يكون هناك موقع يدوي. معطّل افتراضيًا.</string>
     <string name="settings_metadata">البيانات الوصفية (TMDB)</string>
     <string name="settings_metadata_source">مصدر البيانات الوصفية</string>
     <string name="settings_metadata_source_description">اختر مصدر تفاصيل الأفلام والمسلسلات.</string>
@@ -230,7 +218,6 @@
     <string name="settings_ui_zoom_description">تغيير حجم الواجهة بالكامل</string>
     <string name="settings_animations">الحركات</string>
     <string name="settings_animations_description">تشغيل حركة الواجهة أو إيقافها. إيقافها يجعل التلفزيون الضعيف يبدو أسرع.</string>
-    <string name="settings_weather_description_root">شريحة الطقس في الشريط العلوي: إظهارها أو إخفاؤها وتحديد موقع مخصص والاختيار بين الدرجة المئوية والفهرنهايت.</string>
     <string name="settings_playback_group">التشغيل</string>
     <string name="settings_live_preview_description">تشغيل قناة تلقائيًا عند وضع التركيز عليها</string>
     <string name="settings_preview_audio">صوت المعاينة</string>
@@ -386,7 +373,6 @@
     <string name="settings_search_keywords_focus">تركيز إطار حدود تحديد مؤشر مخطط</string>
     <string name="settings_search_keywords_zoom">مقياس واجهة حجم</string>
     <string name="settings_search_keywords_animation">حركة سرعة أداء</string>
-    <string name="settings_search_keywords_weather">شريط علوي شريحة موقع مئوية فهرنهايت</string>
     <string name="settings_search_keywords_live_preview">تشغيل تلقائي تركيز قناة</string>
     <string name="settings_search_keywords_sound">صوت مباشر معاينة</string>
     <string name="settings_search_keywords_audio">مستوى الصوت عالٍ منخفض مزامنة الشفاه تأخير مسار الصوت اللغة</string>
@@ -1502,7 +1488,6 @@
     <string name="settings_line_fonts">خط واحد للواجهة الرئيسية والنوافذ المنبثقة</string>
     <string name="settings_line_popup_size">تغيير حجم النوافذ والقوائم دون تغيير نصها</string>
     <string name="settings_line_animations">الإيقاف يجعل أجهزة التلفزيون الضعيفة أسرع استجابة</string>
-    <string name="settings_line_weather">الطقس أعلى اليمين: الموقع و°م / °ف</string>
     <string name="settings_line_live_opens_in">قائمة القنوات أو شبكة الدليل</string>
     <string name="settings_line_browsing">تذكُّر آخر فئة وآخر عنصر</string>
     <string name="settings_line_home">اختيار الصفوف وترتيبها وتصفيتها</string>
@@ -1586,7 +1571,6 @@
     <string name="settings_help_popup_size">يكبّر النوافذ المنبثقة والقوائم ومربعات الحوار أو يصغّرها كاملة. استخدمه عندما تبدو النوافذ ضيقة أو تغطي جزءًا كبيرًا من الشاشة.</string>
     <string name="settings_help_zoom">يغيّر حجم كل شيء على الشاشة. الأكبر أسهل للقراءة من بعيد، والأصغر يعرض محتوى أكثر. تحت ‎<xliff:g id="zoom">%1$d</xliff:g>%%‎ قد تنفد ذاكرة أجهزة التلفزيون ذات الذاكرة القليلة.</string>
     <string name="settings_help_animations">عند التشغيل تتحرك الألواح والقوائم والتركيز بسلاسة. عند الإيقاف يصبح كل تغيير فوريًا.</string>
-    <string name="settings_help_weather_manual">يعرض درجة الحرارة ومدينتك بجانب الساعة. أدخل مدينة يدويًا، أو فعّل اكتشاف الموقع عبر عنوان IP اختياريًا، واختر مئوية أو فهرنهايت.</string>
     <string name="settings_help_home">اختر الصفوف التي تعرضها الصفحة الرئيسية.</string>
     <string name="settings_help_customize">أخفِ الفئات والعناصر التي لا تشاهدها أبدًا، وامنح الفئات أسماءك الخاصة ورتّبها كما تريد. ما تخفيه يعود من هنا، ولا يضيع أبدًا.</string>
     <string name="settings_help_brand_accent">يعرض شعار MonoTV في القائمة وصفحة «حول» والإعداد مثلث التشغيل بلون التمييز الذي اخترته. أما الأيقونة على الشاشة الرئيسية فتحتفظ بألوانها.</string>
@@ -1644,10 +1628,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> مصدرًا</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
     </plurals>
-    <string name="settings_line_show_weather">الطقس الحالي في الشريط العلوي</string>
-    <string name="settings_line_weather_location">اسم المدينة أو lat,lon</string>
-    <string name="settings_line_weather_auto_location">يستخدم ipapi.co عندما يكون الموقع فارغًا</string>
-    <string name="settings_line_temperature_unit">مئوية أو فهرنهايت</string>
     <string name="settings_clock_color_white">أبيض</string>
     <string name="settings_home_shown">ظاهر</string>
     <string name="settings_line_remote_shortcuts_on">الإيقاف يحتفظ بتعييناتك</string>
@@ -1982,4 +1962,8 @@
     <string name="settings_action_guide_resync_help">تجلب أحدث البرامج لهذا الدليل.</string>
     <string name="settings_action_sync_help">اختر ما ترسله إلى هذا الجهاز أو تستقبله منه الآن.</string>
     <string name="settings_form_advanced_line">نادرًا ما تحتاج إليها</string>
+    <string name="settings_clock">الساعة</string>
+    <string name="settings_clock_help">كيف يكتب التطبيق كل وقت: الساعة في الأعلى والبرامج والمشغل.</string>
+    <string name="settings_colors">الألوان</string>
+    <string name="settings_colors_help">ألوان التطبيق كله. المعاينة تعرض لك كل لون قبل أن تختاره.</string>
 </resources>

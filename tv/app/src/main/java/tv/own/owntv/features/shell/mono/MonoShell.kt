@@ -49,7 +49,6 @@ import org.koin.compose.koinInject
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.library.LibraryScreen
 import tv.own.owntv.features.library.rememberLibraryTop
 import tv.own.owntv.features.settings.page.PlaylistSwitch
@@ -101,8 +100,6 @@ internal fun MonoShell(
     profileName: String,
     playlists: List<SourceEntity>,
     activePlaylistId: Long,
-    weatherInfo: WeatherInfo?,
-    weatherFahrenheit: Boolean,
     activeProfileId: Long?,
     isOffline: Boolean,
     onSwitchProfile: () -> Unit,
@@ -362,8 +359,6 @@ internal fun MonoShell(
                         avatarId = avatarId,
                         avatarPath = avatarPath,
                         profileName = profileName,
-                        weatherInfo = weatherInfo,
-                        weatherFahrenheit = weatherFahrenheit,
                         selectedTab = selectedTab,
                         focusable = focus::barOpen,
                         onSelectTab = selectTab,

@@ -1,9 +1,5 @@
 package tv.own.owntv.ui.shared.format
 
-import android.content.Context
-import android.text.format.DateFormat
-import java.util.Date
-
 /**
  * The new UI writes numbers with Western digits in every language. This turns the Arabic and Persian
  * digits and separators a locale's formatter gives back into those.
@@ -24,7 +20,3 @@ fun String.westernDigits(): String {
         }
     }
 }
-
-/** A time of day in the device's 12 or 24 hour setting, for the clock and programme times alike. */
-fun formatClock(context: Context, millis: Long): String =
-    DateFormat.getTimeFormat(context).format(Date(millis)).westernDigits()

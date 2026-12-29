@@ -14,7 +14,7 @@ class SettingsRowsTest {
     private val agreed = setOf(
         "profile_\${profile.id}", "profile_add", "profile_history", "profile_downloads", "settings_lock", "settings_lock_menus",
         "playlists", "guides", "guide_time", "categories",
-        "theme", "display_size", "weather",
+        "theme", "display_size", "clock",
         "next_episode", "skip", "channel_preview", "timeshift", "audio_language", "subtitle_language", "subtitle_style",
         "reminders", "reminder_lead",
         "language", "info_language", "startup", "start_on_boot", "start_on_wake", "tabs", "sports", "open_subtitles",

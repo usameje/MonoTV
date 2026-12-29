@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -26,8 +25,6 @@ import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.nav.NavVisibility
 import tv.own.owntv.core.network.ConnectivityObserver
-import tv.own.owntv.core.weather.WeatherInfo
-import tv.own.owntv.core.weather.WeatherRepository
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
@@ -41,6 +38,7 @@ import tv.own.owntv.core.categorylock.onProfileSwitch
 import tv.own.owntv.core.categorylock.SealedPlaybackGuard
 import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.update.UpdateNewsMemory
+import tv.own.owntv.ui.shared.format.ClockHours
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 
 internal fun observeMonoTheme(
@@ -59,7 +57,6 @@ class ShellViewModel(
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
     private val epgMigration: tv.own.owntv.core.epg.EpgMigration,
     private val autoRefresh: tv.own.owntv.core.sync.AutoRefresh,
-    private val weatherRepository: WeatherRepository,
     private val navVisibility: NavVisibility,
     private val profiles: tv.own.owntv.core.profile.ProfileManager,
     private val catalogSyncScheduler: tv.own.owntv.core.sync.work.CatalogSyncScheduler,
@@ -89,6 +86,7 @@ class ShellViewModel(
     internal val visit = CategoryVisit(relock::leftCategory)
 
     init {
+        settings.clock24.onEach { ClockHours.use24 = it }.launchIn(viewModelScope)
         // One-time: move any existing playlist EPG into the new standalone EPG sources (v2.2.0).
         viewModelScope.launch { runCatching { epgMigration.run() } }
         // What plays was started by the previous profile. The profile picker stops it too, but a profile can
@@ -245,30 +243,6 @@ class ShellViewModel(
     fun setActivePlaylist(id: Long) {
         viewModelScope.launch { settings.setDefaultSource(id) }
     }
-
-    /**
-     * Weather chip. Refreshes when connectivity returns, cached 30 min by repository.
-     * Gated by the "Show weather" setting (OFF hides the chip), using a manual city / "lat,lon"
-     * location by default and calling ipapi.co only when [settings.weatherAutoLocation] is opted in.
-     */
-    private data class WeatherRequest(
-        val online: Boolean,
-        val enabled: Boolean,
-        val location: String,
-        val autoLocation: Boolean,
-    )
-
-    val weather: StateFlow<WeatherInfo?> =
-        combine(connectivity.isOnline, settings.weatherEnabled, settings.weatherLocation, settings.weatherAutoLocation) { online, enabled, loc, auto ->
-            WeatherRequest(online, enabled, loc, auto)
-        }.flatMapLatest { (online, enabled, loc, auto) ->
-            if (!online || !enabled || (loc.isBlank() && !auto)) flowOf(null as WeatherInfo?)
-            else flow { emit(weatherRepository.get(loc, allowIpLookup = auto)) }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null as WeatherInfo?)
-
-    /** °F display for the weather chip (default °C). */
-    val weatherFahrenheit: StateFlow<Boolean> = settings.weatherFahrenheit
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** null = still loading; < 0 = first run (show setup wizard); >= 0 = active profile (show shell). */
     val activeProfileId: StateFlow<Long?> = settings.activeProfileId

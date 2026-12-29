@@ -167,7 +167,6 @@
         <item quantity="other">अभी लोकप्रिय सूची छिपी हुई है · केवल <xliff:g id="count">%1$d</xliff:g> मिलान</item>
     </plurals>
     <string name="shell_rail_detail_next">अगला: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">खारिज करें</string>
     <string name="database_migration_title">डेटाबेस माइग्रेशन किया जा रहा है</string>
     <string name="database_migration_body">यह संस्करण आपके चैनल, फ़िल्में और सीरीज़ एक नए डेटाबेस फ़ॉर्मैट में सहेजता है। यह केवल एक बार होता है और बड़ी प्लेलिस्ट में 2 मिनट तक लग सकते हैं।</string>

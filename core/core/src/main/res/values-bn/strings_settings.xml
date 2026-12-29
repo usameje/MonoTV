@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">পছন্দেরগুলোতে যোগ করুন বা সরান</string>
     <string name="settings_remote_action_record_or_download">রেকর্ড বা ডাউনলোড</string>
     <string name="settings_large_skips_warning">বেশি সংখ্যক আইটেম এড়িয়ে গেলে ছোট তালিকার শেষ পেরিয়ে যেতে পারে এবং কম ক্ষমতার TV-তে নেভিগেশন ঝাঁকুনিপূর্ণ মনে হতে পারে।</string>
-    <string name="settings_weather">আবহাওয়া</string>
-    <string name="settings_show_weather">আবহাওয়া দেখান</string>
-    <string name="settings_show_weather_description">শীর্ষ বারে বর্তমান আবহাওয়া দেখান।</string>
-    <string name="settings_temperature_unit">তাপমাত্রার একক</string>
-    <string name="settings_temperature_description">তাপমাত্রা সেলসিয়াস বা ফারেনহাইটে দেখান।</string>
     <string name="settings_auto">স্বয়ংক্রিয়</string>
-    <string name="settings_city_latlon">শহর বা lat,lon</string>
     <string name="settings_metadata">মেটাডেটা (TMDB)</string>
     <string name="settings_metadata_source">মেটাডেটার উৎস</string>
     <string name="settings_metadata_source_description">সিনেমা ও সিরিজের বিস্তারিত তথ্য কোথা থেকে আসবে তা বেছে নিন।</string>
@@ -210,7 +204,6 @@
     <string name="settings_ui_zoom_description">পুরো ইন্টারফেসের আকার পরিবর্তন করুন</string>
     <string name="settings_animations">অ্যানিমেশন</string>
     <string name="settings_animations_description">ইন্টারফেসের নড়াচড়া চালু বা বন্ধ করুন — বন্ধ রাখলে কম ক্ষমতার TV বক্সে দ্রুততর মনে হয়</string>
-    <string name="settings_weather_description_root">শীর্ষ বারের আবহাওয়া চিপ: দেখান বা লুকান, নিজস্ব অবস্থান এবং সেলসিয়াস / ফারেনহাইট।</string>
     <string name="settings_playback_group">প্লেব্যাক</string>
     <string name="settings_live_preview_description">কোনো চ্যানেলে ফোকাস করলে সেটি স্বয়ংক্রিয়ভাবে চালান</string>
     <string name="settings_preview_audio">প্রিভিউয়ের অডিও</string>
@@ -362,7 +355,6 @@
     <string name="settings_search_keywords_focus">ফোকাস রিং বর্ডার নির্বাচন কার্সার আউটলাইন</string>
     <string name="settings_search_keywords_zoom">স্কেল ইন্টারফেস আকার</string>
     <string name="settings_search_keywords_animation">নড়াচড়া দ্রুত কর্মক্ষমতা</string>
-    <string name="settings_search_keywords_weather">শীর্ষ বার চিপ অবস্থান সেলসিয়াস ফারেনহাইট</string>
     <string name="settings_search_keywords_live_preview">স্বয়ংক্রিয় চালান ফোকাস চ্যানেল</string>
     <string name="settings_search_keywords_sound">শব্দ লাইভ প্রিভিউ</string>
     <string name="settings_search_keywords_audio">ভলিউম জোরে আস্তে লিপ সিঙ্ক বিলম্ব অডিও ট্র্যাক ভাষা</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">মূল ইন্টারফেস ও পপআপের জন্য একটি ফন্ট</string>
     <string name="settings_line_popup_size">লেখা না বদলে ডায়ালগ ও মেনুর আকার বদলান</string>
     <string name="settings_line_animations">বন্ধ করলে কম শক্তির টিভি বক্সে দ্রুত লাগে</string>
-    <string name="settings_line_weather">উপরে ডানে আবহাওয়া: অবস্থান ও °C / °F</string>
     <string name="settings_line_live_opens_in">চ্যানেল তালিকা, নাকি গাইড গ্রিড</string>
     <string name="settings_line_browsing">শেষ বিভাগ ও আইটেম মনে রাখুন</string>
     <string name="settings_line_home">সারি বেছে নিন, সাজান ও ফিল্টার করুন</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g>টি ফিড</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>টি ফিড</item>
     </plurals>
-    <string name="settings_line_show_weather">উপরের বারে বর্তমান আবহাওয়া</string>
-    <string name="settings_line_temperature_unit">সেলসিয়াস বা ফারেনহাইট</string>
     <string name="settings_clock_color_white">সাদা</string>
     <string name="settings_home_shown">দেখানো হচ্ছে</string>
     <string name="settings_line_remote_shortcuts_on">বন্ধ করলে আপনার নির্ধারণ থেকে যায়</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">এই গাইডের সর্বশেষ অনুষ্ঠান আনে।</string>
     <string name="settings_action_sync_help">এখন এই ডিভাইসে কী পাঠাবেন বা এখান থেকে কী নেবেন তা বেছে নিন।</string>
     <string name="settings_form_advanced_line">খুব কমই দরকার হয়</string>
+    <string name="settings_clock">ঘড়ি</string>
+    <string name="settings_clock_help">অ্যাপ দিনের প্রতিটি সময় কীভাবে দেখায়: উপরের ঘড়ি, অনুষ্ঠান ও প্লেয়ার।</string>
+    <string name="settings_colors">রং</string>
+    <string name="settings_colors_help">পুরো অ্যাপের রং। বেছে নেওয়ার আগে প্রিভিউতে প্রতিটি দেখা যায়।</string>
 </resources>

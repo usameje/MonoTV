@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Legg til eller fjern favoritt</string>
     <string name="settings_remote_action_record_or_download">Ta opp eller last ned</string>
     <string name="settings_large_skips_warning">Store hopp går forbi korte lister og kan oppleves rykkete på enklere TV-er.</string>
-    <string name="settings_weather">Vær</string>
-    <string name="settings_show_weather">Vis været</string>
-    <string name="settings_show_weather_description">Vis gjeldende vær på topplinjen.</string>
-    <string name="settings_temperature_unit">Temperaturenhet</string>
-    <string name="settings_temperature_description">Vis temperaturen i Celsius eller Fahrenheit.</string>
     <string name="settings_auto">Automatisk</string>
-    <string name="settings_city_latlon">By eller breddegrad,lengdegrad</string>
     <string name="settings_metadata">Metadata (TMDB)</string>
     <string name="settings_metadata_source">Metadatakilde</string>
     <string name="settings_metadata_source_description">Velg hvor detaljer om filmer og serier hentes fra.</string>
@@ -210,7 +204,6 @@
     <string name="settings_ui_zoom_description">Skaler hele grensesnittet</string>
     <string name="settings_animations">Animasjoner</string>
     <string name="settings_animations_description">Slå bevegelser i grensesnittet av eller på — Av føles raskere på enklere TV-bokser</string>
-    <string name="settings_weather_description_root">Værbrikke på topplinjen: vis eller skjul den, angi et egendefinert sted og velg Celsius eller Fahrenheit.</string>
     <string name="settings_playback_group">Avspilling</string>
     <string name="settings_live_preview_description">Spill av en kanal automatisk når du fokuserer på den</string>
     <string name="settings_preview_audio">Lyd i forhåndsvisning</string>
@@ -362,7 +355,6 @@
     <string name="settings_search_keywords_focus">fokus ramme kant markering markør omriss</string>
     <string name="settings_search_keywords_zoom">skaler grensesnitt størrelse</string>
     <string name="settings_search_keywords_animation">bevegelse raskere ytelse</string>
-    <string name="settings_search_keywords_weather">topplinje brikke sted Celsius Fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatisk avspilling fokus kanal</string>
     <string name="settings_search_keywords_sound">lyd direkte forhåndsvisning</string>
     <string name="settings_search_keywords_audio">volum høyt lavt leppesynk forsinkelse lydspor språk</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">Én skriftfamilie for grensesnitt og popup-vinduer</string>
     <string name="settings_line_popup_size">Skaler dialoger og menyer uten å endre teksten</string>
     <string name="settings_line_animations">Av føles raskere på svakere TV-bokser</string>
-    <string name="settings_line_weather">Vær øverst til høyre: sted og °C / °F</string>
     <string name="settings_line_live_opens_in">Kanallisten eller guiderutenettet</string>
     <string name="settings_line_browsing">Husk siste kategori og element</string>
     <string name="settings_line_home">Velg, sorter og filtrer radene</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kilde</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kilder</item>
     </plurals>
-    <string name="settings_line_show_weather">Gjeldende vær i topplinjen</string>
-    <string name="settings_line_temperature_unit">Celsius eller Fahrenheit</string>
     <string name="settings_clock_color_white">Hvit</string>
     <string name="settings_home_shown">Vises</string>
     <string name="settings_line_remote_shortcuts_on">Av beholder tilordningene dine</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">Henter de nyeste programmene for denne guiden.</string>
     <string name="settings_action_sync_help">Velg hva du vil sende til eller motta fra denne enheten nå.</string>
     <string name="settings_form_advanced_line">Sjelden nødvendig</string>
+    <string name="settings_clock">Klokke</string>
+    <string name="settings_clock_help">Hvordan appen skriver alle klokkeslett: klokken øverst, programmene og spilleren.</string>
+    <string name="settings_colors">Farger</string>
+    <string name="settings_colors_help">Fargene i hele appen. Forhåndsvisningen viser hver av dem før du velger.</string>
 </resources>

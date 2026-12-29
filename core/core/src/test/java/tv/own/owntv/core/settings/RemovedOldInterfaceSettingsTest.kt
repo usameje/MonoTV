@@ -20,7 +20,7 @@ import tv.own.owntv.core.settings.SettingsRepository.SettingsImportResult
 import tv.own.owntv.core.theme.AccentColor
 
 /**
- * The old TV interface is gone, and its settings with it: what an older version stored or backed up
+ * The old TV interface and the weather are gone, and their settings with them: what an older version stored or backed up
  * about them is skipped, and everything else in the same backup still restores.
  */
 class RemovedOldInterfaceSettingsTest {
@@ -41,6 +41,7 @@ class RemovedOldInterfaceSettingsTest {
         "cinematic_details_movies" to 50, "cinematic_sheet_series" to 30,
         "guide_width_on" to true, "guide_width_channels" to 30, "guide_width_epg" to 70,
         "last_guide_category" to "FAVORITES",
+        "weather_enabled" to true, "weather_location" to "Somewhere", "weather_auto_location" to true, "weather_fahrenheit" to true,
     )
 
     @Before fun setUp() {
@@ -80,9 +81,20 @@ class RemovedOldInterfaceSettingsTest {
         assertEquals(emptySet<String>(), removed.keys intersect names.toSet())
     }
 
+    @Test fun `the clock's hours are the user's choice, and travel in a backup`() = runTest {
+        val settings = repository()
+        assertEquals(null, settings.clock24.first())
+        settings.setClock24(true)
+        assertEquals("24", settings.exportSettings().getString(Keys.CLOCK_HOURS.name))
+        settings.importSettings(JSONObject().put(Keys.CLOCK_HOURS.name, "12"))
+        assertEquals(false, settings.clock24.first())
+        settings.importSettings(JSONObject().put(Keys.CLOCK_HOURS.name, "other"))
+        assertEquals(null, settings.clock24.first())
+    }
+
     @Test fun `pins of the removed rows are dropped, the others stay in order`() = runTest {
         val settings = repository()
-        settings.setQuickPinnedKeys(listOf("accent", "vod_layout", "live_layout", "tab_PANEL_WIDTH", "tab_GUIDE_WIDTH", "ui_zoom"))
+        settings.setQuickPinnedKeys(listOf("accent", "vod_layout", "live_layout", "tab_PANEL_WIDTH", "tab_GUIDE_WIDTH", "tab_WEATHER", "ui_zoom"))
         assertEquals(listOf("accent", "ui_zoom"), settings.quickPinnedKeys.first())
         settings.setQuickPinnedKeys(emptyList())
     }

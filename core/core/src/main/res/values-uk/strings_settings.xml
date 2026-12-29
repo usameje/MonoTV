@@ -119,13 +119,7 @@
     <string name="settings_remote_action_toggle_favorite">Додати в обране або прибрати</string>
     <string name="settings_remote_action_record_or_download">Записати або завантажити</string>
     <string name="settings_large_skips_warning">Великі пропуски проскакують короткі списки й можуть здаватися стрибкоподібними на слабких телевізорах.</string>
-    <string name="settings_weather">Погода</string>
-    <string name="settings_show_weather">Показувати погоду</string>
-    <string name="settings_show_weather_description">Показувати поточну погоду у верхній панелі.</string>
-    <string name="settings_temperature_unit">Одиниця температури</string>
-    <string name="settings_temperature_description">Показувати температуру в градусах Цельсія або Фаренгейта.</string>
     <string name="settings_auto">Авто</string>
-    <string name="settings_city_latlon">Місто або lat,lon</string>
     <string name="settings_metadata">Метадані (TMDB)</string>
     <string name="settings_metadata_source">Джерело метаданих</string>
     <string name="settings_metadata_source_description">Виберіть, звідки беруться подробиці про фільми та серіали.</string>
@@ -262,7 +256,6 @@
     <string name="settings_subtitle_font">Шрифт субтитрів</string>
     <string name="settings_animations">Анімація</string>
     <string name="settings_animations_description">Вмикайте чи вимикайте рух інтерфейсу — без анімації швидше на слабших ТБ-приставках</string>
-    <string name="settings_weather_description_root">Погода у верхній панелі: показати чи сховати, власне розташування, Цельсій / Фаренгейт.</string>
     <string name="settings_playback_group">Відтворення</string>
     <string name="settings_live_preview_description">Автоматично відтворювати канал, коли на ньому фокус</string>
     <string name="settings_preview_audio">Звук попереднього перегляду</string>
@@ -422,7 +415,6 @@
     <string name="settings_search_keywords_focus">фокус рамка межа вибір курсор контур</string>
     <string name="settings_search_keywords_zoom">масштаб інтерфейс розмір</string>
     <string name="settings_search_keywords_animation">рух швидше продуктивність</string>
-    <string name="settings_search_keywords_weather">верхня панель чип розташування цельсій фаренгейт</string>
     <string name="settings_search_keywords_live_preview">автовідтворення фокус канал</string>
     <string name="settings_search_keywords_sound">звук перегляд наживо</string>
     <string name="settings_search_keywords_audio">гучність гучно тихо синхронізація губ затримка звукова доріжка мова</string>
@@ -1427,7 +1419,6 @@
     <string name="settings_line_fonts">Одна гарнітура для інтерфейсу й спливних вікон</string>
     <string name="settings_line_popup_size">Масштаб діалогів і меню без зміни їхнього тексту</string>
     <string name="settings_line_animations">Без анімації швидше на слабших ТВ-приставках</string>
-    <string name="settings_line_weather">Погода вгорі праворуч: розташування й °C / °F</string>
     <string name="settings_line_live_opens_in">Список каналів або сітка програми передач</string>
     <string name="settings_line_browsing">Запам’ятовувати останню категорію й елемент</string>
     <string name="settings_line_home">Вибір, упорядкування й фільтрування рядків</string>
@@ -1562,8 +1553,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> стрічок</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> стрічок</item>
     </plurals>
-    <string name="settings_line_show_weather">Поточна погода у верхній панелі</string>
-    <string name="settings_line_temperature_unit">Цельсій або Фаренгейт</string>
     <string name="settings_clock_color_white">Білий</string>
     <string name="settings_home_shown">Показано</string>
     <string name="settings_line_remote_shortcuts_on">Вимкнено зберігає ваші призначення</string>
@@ -1875,4 +1864,8 @@
     <string name="settings_action_guide_resync_help">Отримує найновіші передачі цієї програми.</string>
     <string name="settings_action_sync_help">Виберіть, що зараз надіслати на цей пристрій або отримати з нього.</string>
     <string name="settings_form_advanced_line">Потрібні рідко</string>
+    <string name="settings_clock">Годинник</string>
+    <string name="settings_clock_help">Як застосунок пише будь-який час: годинник угорі, передачі та плеєр.</string>
+    <string name="settings_colors">Кольори</string>
+    <string name="settings_colors_help">Кольори всього застосунку. Попередній перегляд показує кожен до вибору.</string>
 </resources>

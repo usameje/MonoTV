@@ -153,7 +153,6 @@
         <item quantity="other">已隐藏“当下热门” · 仅有 <xliff:g id="count">%1$d</xliff:g> 个匹配项</item>
     </plurals>
     <string name="shell_rail_detail_next">接下来：<xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">忽略</string>
     <string name="database_migration_title">正在迁移数据库</string>
     <string name="database_migration_body">此版本会以新的数据库格式保存你的频道、电影和剧集。此操作只进行一次，播放列表较大时最多可能需要 2 分钟。</string>

@@ -23,7 +23,6 @@ import tv.own.owntv.features.settings.MetadataSettingsScreen
 import tv.own.owntv.features.settings.NetworkSettingsScreen
 import tv.own.owntv.features.settings.OpenSubtitlesAccountScreen
 import tv.own.owntv.features.settings.SubtitleStylePage
-import tv.own.owntv.features.settings.WeatherSettingsScreen
 import tv.own.owntv.features.settings.lock.SettingsGate
 import tv.own.owntv.features.sports.SportsSettingsScreen
 import tv.own.owntv.ui.shared.components.LocalSettledPanel
@@ -150,7 +149,6 @@ internal fun ServiceCheckRun(vm: ServiceCheckViewModel, active: Boolean) {
 
 @Composable
 private fun SimpleSubPage(sub: SettingsSub, onBack: () -> Unit, modifier: Modifier) = when (sub) {
-    SettingsSub.WEATHER -> WeatherSettingsScreen(onBack = onBack, modifier = modifier)
     SettingsSub.SUBTITLE_STYLE -> SubtitleStylePage(onBack = onBack, modifier = modifier)
     SettingsSub.OPEN_SUBTITLES -> OpenSubtitlesAccountScreen(onBack = onBack, modifier = modifier)
     SettingsSub.PROXY -> NetworkSettingsScreen(onBack = onBack, modifier = modifier)

@@ -231,32 +231,8 @@
     <string name="settings_remote_action_record_or_download">Record or download</string>
     <!-- Translators: Warning about large skip values on low-end TVs. -->
     <string name="settings_large_skips_warning">Large skips overshoot short lists and may feel jumpy on low-end TVs.</string>
-    <!-- Translators: Section header for weather settings. -->
-    <string name="settings_weather">Weather</string>
-    <!-- Translators: Toggle label to show/hide the weather chip in the top bar. -->
-    <string name="settings_show_weather">Show weather</string>
-    <!-- Translators: Description of the show-weather toggle. -->
-    <string name="settings_show_weather_description">Display the current weather in the top bar.</string>
-    <!-- Translators: Setting label for the temperature unit (Celsius/Fahrenheit). -->
-    <string name="settings_temperature_unit">Temperature unit</string>
-    <!-- Translators: Description of the temperature unit setting. -->
-    <string name="settings_temperature_description">Show the temperature in Celsius or Fahrenheit.</string>
-    <!-- Translators: Option label for automatic weather location detection via public IP. -->
+    <!-- Translators: Option label: the app decides by itself. -->
     <string name="settings_auto">Auto</string>
-    <!-- Translators: Text-field label for entering a city name or coordinates. -->
-    <string name="settings_city_latlon">City or lat,lon</string>
-    <!-- Translators: Setting label for the manual weather location. -->
-    <string name="settings_weather_location">Location</string>
-    <!-- Translators: Description of the manual weather location setting. -->
-    <string name="settings_weather_location_description">Enter a city (e.g. London) or \"lat,lon\" (e.g. 51.5,-0.12) to show weather in the top bar. Leave blank to hide weather unless IP location lookup is turned on.</string>
-    <!-- Translators: Placeholder hint text in the weather location dialog. -->
-    <string name="settings_weather_location_hint">Enter a city (e.g. London) or \"lat,lon\" (e.g. 51.5,-0.12).</string>
-    <!-- Translators: Value label when no weather location is entered and IP lookup is off. -->
-    <string name="settings_weather_location_not_set">Not set</string>
-    <!-- Translators: Toggle label for opting into IP-based weather location lookup via ipapi.co. -->
-    <string name="settings_weather_auto_location">Auto-detect location from IP</string>
-    <!-- Translators: Description of the opt-in IP-based weather location toggle. 'ipapi.co' is a service name. -->
-    <string name="settings_weather_auto_location_description">Optional. Sends your public IP address to ipapi.co to estimate your city when no manual location is set. Off by default.</string>
     <!-- Translators: Section header for metadata settings. 'TMDB' is a brand name (The Movie Database). -->
     <string name="settings_metadata">Metadata (TMDB)</string>
     <!-- Translators: Setting label for the metadata source choice. -->
@@ -520,8 +496,6 @@
     <string name="settings_animations">Animations</string>
     <!-- Translators: Description of the Animations setting. -->
     <string name="settings_animations_description">Turn interface motion on or off — Off feels snappier on lower-end TV boxes</string>
-    <!-- Translators: Description of the Weather row in Settings › Appearance. -->
-    <string name="settings_weather_description_root">Top-bar weather chip: show or hide, custom location, and Celsius / Fahrenheit.</string>
     <!-- Translators: Name of the phone's media playback notification channel, as listed in Android's notification settings for the app. -->
     <string name="settings_playback_group">Playback</string>
     <!-- Translators: Description of the Live preview setting. -->
@@ -826,8 +800,6 @@
     <string name="settings_search_keywords_zoom">scale interface size</string>
     <!-- Translators: Hidden keyword bag for the Animations settings. Translate as individual search terms. -->
     <string name="settings_search_keywords_animation">motion snappier performance</string>
-    <!-- Translators: Hidden keyword bag for the Weather settings. Translate as individual search terms. -->
-    <string name="settings_search_keywords_weather">top bar chip location celsius fahrenheit</string>
     <!-- Translators: Hidden keyword bag for the Live preview settings. Translate as individual search terms. -->
     <string name="settings_search_keywords_live_preview">auto play focus channel</string>
     <!-- Translators: Hidden keyword bag for the Preview sound settings. Translate as individual search terms. -->
@@ -2643,8 +2615,6 @@
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
     <string name="settings_line_animations">Off feels snappier on lower-end TV boxes</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
-    <string name="settings_line_weather">Top-right weather: location and °C / °F</string>
-    <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
     <string name="settings_line_live_opens_in">The channel list, or the guide grid</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
     <string name="settings_line_browsing">Remember the last category and item</string>
@@ -2810,8 +2780,6 @@
     <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below <xliff:g id="zoom">%1$d</xliff:g>%% low-memory TV boxes can run out of memory.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_animations">Sheets, menus and focus move smoothly while this is on. Off makes every change instant.</string>
-    <!-- Translators: Explanation shown in the panel beside the Weather row when manual location is the default and IP lookup is opt-in. -->
-    <string name="settings_help_weather_manual">Shows the temperature and your city next to the clock. Enter a city manually, or optionally turn on IP-based location lookup, and choose Celsius or Fahrenheit.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_home">Pick which rows Home shows.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
@@ -2894,14 +2862,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> feed</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> feeds</item>
     </plurals>
-    <!-- Translators: Short line under the Show weather row. -->
-    <string name="settings_line_show_weather">Current weather in the top bar</string>
-    <!-- Translators: Short line under the Location row in weather settings. -->
-    <string name="settings_line_weather_location">City name or lat,lon</string>
-    <!-- Translators: Short line under the Auto-detect location from IP row. 'ipapi.co' is a service name. -->
-    <string name="settings_line_weather_auto_location">Uses ipapi.co when location is blank</string>
-    <!-- Translators: Short line under the Temperature unit row. -->
-    <string name="settings_line_temperature_unit">Celsius or Fahrenheit</string>
     <!-- Translators: Colour value: white. -->
     <string name="settings_clock_color_white">White</string>
     <!-- Translators: Value of a Home row that is shown on Home (opposite of Hidden). -->
@@ -3368,4 +3328,12 @@
     <string name="settings_action_sync_help">Choose what to send to this device or receive from it now.</string>
     <!-- Translators: Line under Advanced options in the form that adds a playlist or guide. -->
     <string name="settings_form_advanced_line">Rarely needed</string>
+    <!-- Translators: Settings › Look: row and page for writing times in 12 or 24 hours. -->
+    <string name="settings_clock">Clock</string>
+    <!-- Translators: Explanation of the Clock row. -->
+    <string name="settings_clock_help">How the app writes every time of day: the clock at the top, the programmes and the player.</string>
+    <!-- Translators: Settings › Look: row and page for the app's colour theme. -->
+    <string name="settings_colors">Colours</string>
+    <!-- Translators: Explanation of the Colours row. -->
+    <string name="settings_colors_help">The colours of the whole app. The preview shows each one before you choose it.</string>
 </resources>

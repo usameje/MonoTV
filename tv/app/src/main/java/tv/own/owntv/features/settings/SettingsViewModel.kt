@@ -919,19 +919,9 @@ class SettingsViewModel(
         settings.ambientGlowPulse.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     fun setAmbientGlowPulse(enabled: Boolean) { viewModelScope.launch { settings.setAmbientGlowPulse(enabled) } }
 
-    // Weather chip: visibility toggle + manual city by default, opt-in IP location lookup.
-    val weatherEnabled: StateFlow<Boolean> =
-        settings.weatherEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-    fun setWeatherEnabled(enabled: Boolean) { viewModelScope.launch { settings.setWeatherEnabled(enabled) } }
-    val weatherLocation: StateFlow<String> =
-        settings.weatherLocation.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
-    fun setWeatherLocation(location: String) { viewModelScope.launch { settings.setWeatherLocation(location) } }
-    val weatherAutoLocation: StateFlow<Boolean> =
-        settings.weatherAutoLocation.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-    fun setWeatherAutoLocation(enabled: Boolean) { viewModelScope.launch { settings.setWeatherAutoLocation(enabled) } }
-    val weatherFahrenheit: StateFlow<Boolean> =
-        settings.weatherFahrenheit.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-    fun setWeatherFahrenheit(fahrenheit: Boolean) { viewModelScope.launch { settings.setWeatherFahrenheit(fahrenheit) } }
+    /** The clock's hours as the user picked them; null: as the device has them. */
+    val clock24: StateFlow<Boolean?> = settings.clock24.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    fun setClock24(on: Boolean) { viewModelScope.launch { settings.setClock24(on) } }
 
     // Per-section "remember last item per category" (default OFF). OFF resets the browse list to the top
     // when switching category; ON keeps a separate scroll position per category. The Live toggle also

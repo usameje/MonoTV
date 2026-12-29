@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">പ്രിയപ്പെട്ടവയിൽ ചേർക്കുക അല്ലെങ്കിൽ നീക്കുക</string>
     <string name="settings_remote_action_record_or_download">റെക്കോർഡ് ചെയ്യുക അല്ലെങ്കിൽ ഡൗൺലോഡ് ചെയ്യുക</string>
     <string name="settings_large_skips_warning">വലിയ മറികടക്കൽ മൂല്യങ്ങൾ ചെറിയ പട്ടികകളുടെ അറ്റം കടക്കുകയും ശേഷി കുറഞ്ഞ ടിവികളിൽ ചലനം അസ്വാഭാവികമായി തോന്നുകയും ചെയ്യാം.</string>
-    <string name="settings_weather">കാലാവസ്ഥ</string>
-    <string name="settings_show_weather">കാലാവസ്ഥ കാണിക്കുക</string>
-    <string name="settings_show_weather_description">നിലവിലെ കാലാവസ്ഥ മുകളിലെ ബാറിൽ കാണിക്കുക.</string>
-    <string name="settings_temperature_unit">താപനില യൂണിറ്റ്</string>
-    <string name="settings_temperature_description">താപനില സെൽഷ്യസിലോ ഫാരൻഹീറ്റിലോ കാണിക്കുക.</string>
     <string name="settings_auto">സ്വയം</string>
-    <string name="settings_city_latlon">നഗരം അല്ലെങ്കിൽ lat,lon</string>
     <string name="settings_metadata">മെറ്റാഡാറ്റ (TMDB)</string>
     <string name="settings_metadata_source">മെറ്റാഡാറ്റ ഉറവിടം</string>
     <string name="settings_metadata_source_description">സിനിമകളുടെയും സീരീസിന്റെയും വിശദാംശങ്ങൾ എവിടെനിന്ന് ലഭിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക.</string>
@@ -210,7 +204,6 @@
     <string name="settings_ui_zoom_description">മുഴുവൻ ഇന്റർഫേസിന്റെയും വലുപ്പം മാറ്റുക</string>
     <string name="settings_animations">ആനിമേഷനുകൾ</string>
     <string name="settings_animations_description">ഇന്റർഫേസ് ചലനം പ്രവർത്തനക്ഷമമാക്കുകയോ പ്രവർത്തനരഹിതമാക്കുകയോ ചെയ്യുക — പ്രവർത്തനരഹിതമാക്കിയാൽ ശേഷി കുറഞ്ഞ ടിവി ബോക്സുകളിൽ കൂടുതൽ വേഗത അനുഭവപ്പെടും</string>
-    <string name="settings_weather_description_root">മുകളിലെ ബാറിലെ കാലാവസ്ഥാ ചിപ്പ്: കാണിക്കുക അല്ലെങ്കിൽ മറയ്ക്കുക, ഇഷ്ടാനുസൃത സ്ഥലം, സെൽഷ്യസ് / ഫാരൻഹീറ്റ്.</string>
     <string name="settings_playback_group">പ്ലേബാക്ക്</string>
     <string name="settings_live_preview_description">ഒരു ചാനലിൽ ഫോക്കസ് ചെയ്യുമ്പോൾ അത് സ്വയം പ്ലേ ചെയ്യുക</string>
     <string name="settings_preview_audio">പ്രിവ്യൂ ഓഡിയോ</string>
@@ -362,7 +355,6 @@
     <string name="settings_search_keywords_focus">ഫോക്കസ് ബോർഡർ അതിർ തിരഞ്ഞെടുപ്പ് കഴ്‌സർ രൂപരേഖ</string>
     <string name="settings_search_keywords_zoom">സ്കെയിൽ ഇന്റർഫേസ് വലുപ്പം</string>
     <string name="settings_search_keywords_animation">ചലനം വേഗത പ്രകടനം</string>
-    <string name="settings_search_keywords_weather">മുകളിലെ ബാർ ചിപ്പ് സ്ഥലം സെൽഷ്യസ് ഫാരൻഹീറ്റ്</string>
     <string name="settings_search_keywords_live_preview">സ്വയം പ്ലേ ഫോക്കസ് ചാനൽ</string>
     <string name="settings_search_keywords_sound">ശബ്ദം തത്സമയ പ്രിവ്യൂ</string>
     <string name="settings_search_keywords_audio">ശബ്ദനില ഉച്ചത്തിൽ പതുക്കെ ലിപ് സിങ്ക് കാലതാമസം ഓഡിയോ ട്രാക്ക് ഭാഷ</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">പ്രധാന ഇന്റർഫേസിനും പോപ്പപ്പുകൾക്കും ഒരേ ഫോണ്ട്</string>
     <string name="settings_line_popup_size">എഴുത്ത് മാറ്റാതെ ഡയലോഗുകളുടെയും മെനുകളുടെയും വലുപ്പം മാറ്റുക</string>
     <string name="settings_line_animations">ഓഫാക്കിയാൽ ശേഷി കുറഞ്ഞ ടിവി ബോക്സുകളിൽ വേഗം തോന്നും</string>
-    <string name="settings_line_weather">മുകളിൽ വലത് കാലാവസ്ഥ: സ്ഥലവും °C / °F ഉം</string>
     <string name="settings_line_live_opens_in">ചാനൽ പട്ടിക, അല്ലെങ്കിൽ ഗൈഡ് ഗ്രിഡ്</string>
     <string name="settings_line_browsing">അവസാന വിഭാഗവും ഇനവും ഓർക്കുക</string>
     <string name="settings_line_home">നിരകൾ തിരഞ്ഞെടുക്കുക, ക്രമീകരിക്കുക, ഫിൽട്ടർ ചെയ്യുക</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ഫീഡ്</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ഫീഡുകൾ</item>
     </plurals>
-    <string name="settings_line_show_weather">മുകളിലെ ബാറിൽ നിലവിലെ കാലാവസ്ഥ</string>
-    <string name="settings_line_temperature_unit">സെൽഷ്യസ് അല്ലെങ്കിൽ ഫാരൻഹീറ്റ്</string>
     <string name="settings_clock_color_white">വെള്ള</string>
     <string name="settings_home_shown">കാണിക്കുന്നു</string>
     <string name="settings_line_remote_shortcuts_on">ഓഫാക്കിയാലും നിയമനങ്ങൾ നിലനിൽക്കും</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">ഈ ഗൈഡിന്റെ ഏറ്റവും പുതിയ പരിപാടികൾ കൊണ്ടുവരുന്നു.</string>
     <string name="settings_action_sync_help">ഇപ്പോൾ ഈ ഉപകരണത്തിലേക്ക് അയയ്‌ക്കേണ്ടതോ സ്വീകരിക്കേണ്ടതോ തിരഞ്ഞെടുക്കുക.</string>
     <string name="settings_form_advanced_line">അപൂർവമായേ വേണ്ടിവരൂ</string>
+    <string name="settings_clock">ക്ലോക്ക്</string>
+    <string name="settings_clock_help">മുകളിലെ ക്ലോക്ക്, പരിപാടികൾ, പ്ലെയർ എന്നിവയിൽ ആപ്പ് സമയം എഴുതുന്ന രീതി.</string>
+    <string name="settings_colors">നിറങ്ങൾ</string>
+    <string name="settings_colors_help">മുഴുവൻ ആപ്പിന്റെയും നിറങ്ങൾ. തിരഞ്ഞെടുക്കുന്നതിന് മുമ്പ് പ്രിവ്യൂ ഓരോന്നും കാണിക്കും.</string>
 </resources>

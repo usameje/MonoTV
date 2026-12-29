@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Gehitu gogokoetara edo kendu</string>
     <string name="settings_remote_action_record_or_download">Grabatu edo deskargatu</string>
     <string name="settings_large_skips_warning">Salto handiek zerrenda laburrak gainditzen dituzte eta eten-etenka senti daitezke gama baxuko telebistetan.</string>
-    <string name="settings_weather">Eguraldia</string>
-    <string name="settings_show_weather">Erakutsi eguraldia</string>
-    <string name="settings_show_weather_description">Erakutsi uneko eguraldia goiko barran.</string>
-    <string name="settings_temperature_unit">Tenperatura-unitatea</string>
-    <string name="settings_temperature_description">Erakutsi tenperatura Celsius edo Fahrenheit gradutan.</string>
     <string name="settings_auto">Automatikoa</string>
-    <string name="settings_city_latlon">Hiria edo lat,lon</string>
     <string name="settings_metadata">Metadatuak (TMDB)</string>
     <string name="settings_metadata_source">Metadatuen iturburua</string>
     <string name="settings_metadata_source_description">Aukeratu Filmen eta Telesailen xehetasunak nondik datozen.</string>
@@ -275,7 +269,6 @@
     <string name="settings_subtitle_font">Azpitituluen letra-tipoa</string>
     <string name="settings_animations">Animazioak</string>
     <string name="settings_animations_description">Aktibatu edo desaktibatu interfazearen mugimendua — Desaktibatuta arinagoa sentitzen da gama baxuko telebista-kutxetan</string>
-    <string name="settings_weather_description_root">Goiko barrako eguraldi-txipa: erakutsi edo ezkutatu, kokaleku pertsonalizatua, eta Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Erreprodukzioa</string>
     <string name="settings_live_preview_description">Erreproduzitu kanal bat automatikoki fokuratzen duzunean</string>
     <string name="settings_preview_audio">Aurrebistaren audioa</string>
@@ -434,7 +427,6 @@
     <string name="settings_search_keywords_focus">fokua eraztuna ertza hautapena kurtsorea ingerada focus ring border selection cursor outline</string>
     <string name="settings_search_keywords_zoom">eskalatu interfazea tamaina scale interface size</string>
     <string name="settings_search_keywords_animation">mugimendua arinagoa errendimendua motion snappier performance</string>
-    <string name="settings_search_keywords_weather">goiko barra txipa kokalekua celsius fahrenheit top bar chip location</string>
     <string name="settings_search_keywords_live_preview">erreprodukzio automatikoa fokua kanala auto play focus channel</string>
     <string name="settings_search_keywords_sound">soinua zuzeneko aurrebista sound live preview</string>
     <string name="settings_search_keywords_audio">bolumena ozena isila ezpainen sinkronizazioa atzerapena audio-pista hizkuntza volume loud quiet lip sync delay audio track language</string>
@@ -1365,7 +1357,6 @@
     <string name="settings_line_fonts">Familia bat interfaze nagusirako eta leiho gainerakorretarako</string>
     <string name="settings_line_popup_size">Eskalatu elkarrizketa-koadroak eta menuak testua aldatu gabe</string>
     <string name="settings_line_animations">Desaktibatuta arinagoa sentitzen da gama baxuko telebista-kutxetan</string>
-    <string name="settings_line_weather">Goiko eskuineko eguraldia: kokalekua eta °C / °F</string>
     <string name="settings_line_live_opens_in">Kanal-zerrenda, edo gida-sareta</string>
     <string name="settings_line_browsing">Gogoratu azken kategoria eta elementua</string>
     <string name="settings_line_home">Aukeratu, berrantolatu eta iragazi errenkadak</string>
@@ -1597,8 +1588,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> jario</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> jario</item>
     </plurals>
-    <string name="settings_line_show_weather">Uneko eguraldia goiko barran</string>
-    <string name="settings_line_temperature_unit">Celsius edo Fahrenheit</string>
     <string name="settings_clock_color_white">Zuria</string>
     <string name="settings_home_shown">Erakusten da</string>
     <string name="settings_line_remote_shortcuts_on">Desaktibatuta zure esleipenak mantentzen ditu</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">Gida honen azken saioak ekartzen ditu.</string>
     <string name="settings_action_sync_help">Aukeratu zer bidali gailu honetara edo zer jaso bertatik orain.</string>
     <string name="settings_form_advanced_line">Gutxitan behar da</string>
+    <string name="settings_clock">Erlojua</string>
+    <string name="settings_clock_help">Nola idazten dituen aplikazioak ordu guztiak: goiko erlojua, saioak eta erreproduzigailua.</string>
+    <string name="settings_colors">Koloreak</string>
+    <string name="settings_colors_help">Aplikazio osoaren koloreak. Aurrebistak bakoitza erakusten du aukeratu aurretik.</string>
 </resources>

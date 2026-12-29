@@ -234,7 +234,6 @@
         <item quantity="other">«الرائج الآن» مخفي · <xliff:g id="count">%1$d</xliff:g> مطابقة فقط</item>
     </plurals>
     <string name="shell_rail_detail_next">التالي: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">تجاهل</string>
     <string name="database_migration_title">جارٍ ترحيل قاعدة البيانات</string>
     <string name="database_migration_body">يخزّن هذا الإصدار قنواتك وأفلامك ومسلسلاتك بتنسيق قاعدة بيانات جديد. يحدث هذا مرة واحدة فقط وقد يستغرق حتى دقيقتين مع قوائم التشغيل الكبيرة.</string>

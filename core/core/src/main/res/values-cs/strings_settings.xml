@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Přidat do oblíbených nebo odebrat</string>
     <string name="settings_remote_action_record_or_download">Nahrát nebo stáhnout</string>
     <string name="settings_large_skips_warning">Velké přeskoky mohou přeskočit krátké seznamy a na méně výkonných televizorech působit trhaně.</string>
-    <string name="settings_weather">Počasí</string>
-    <string name="settings_show_weather">Zobrazovat počasí</string>
-    <string name="settings_show_weather_description">Zobrazit aktuální počasí v horní liště.</string>
-    <string name="settings_temperature_unit">Jednotka teploty</string>
-    <string name="settings_temperature_description">Zobrazovat teplotu ve stupních Celsia nebo Fahrenheita.</string>
     <string name="settings_auto">Automaticky</string>
-    <string name="settings_city_latlon">Město nebo zeměpisná šířka,délka</string>
     <string name="settings_metadata">Metadata (TMDB)</string>
     <string name="settings_metadata_source">Zdroj metadat</string>
     <string name="settings_metadata_source_description">Zvolte, odkud se mají získávat podrobnosti o filmech a seriálech.</string>
@@ -212,7 +206,6 @@
     <string name="settings_ui_zoom_description">Změna velikosti celého rozhraní</string>
     <string name="settings_animations">Animace</string>
     <string name="settings_animations_description">Zapněte nebo vypněte pohyb v rozhraní — vypnutí působí svižněji na méně výkonných TV boxech</string>
-    <string name="settings_weather_description_root">Štítek počasí v horní liště: zobrazení nebo skrytí, vlastní poloha a stupně Celsia či Fahrenheita.</string>
     <string name="settings_playback_group">Přehrávání</string>
     <string name="settings_live_preview_description">Automaticky přehrát kanál, když jej zaměříte</string>
     <string name="settings_preview_audio">Zvuk náhledu</string>
@@ -366,7 +359,6 @@
     <string name="settings_search_keywords_focus">zaměření rámeček okraj výběr kurzor obrys</string>
     <string name="settings_search_keywords_zoom">měřítko rozhraní velikost</string>
     <string name="settings_search_keywords_animation">pohyb svižnější výkon</string>
-    <string name="settings_search_keywords_weather">horní lišta štítek poloha celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automaticky přehrát zaměření kanál</string>
     <string name="settings_search_keywords_sound">zvuk živý náhled</string>
     <string name="settings_search_keywords_audio">hlasitost hlasitě potichu synchronizace rtů zpoždění zvuková stopa jazyk</string>
@@ -1427,7 +1419,6 @@
     <string name="settings_line_fonts">Jedno písmo pro rozhraní i vyskakovací okna</string>
     <string name="settings_line_popup_size">Velikost dialogů a nabídek beze změny textu</string>
     <string name="settings_line_animations">Vypnuto působí svižněji na slabších TV boxech</string>
-    <string name="settings_line_weather">Počasí vpravo nahoře: místo a °C / °F</string>
     <string name="settings_line_live_opens_in">Seznam kanálů, nebo mřížka průvodce</string>
     <string name="settings_line_browsing">Pamatovat poslední kategorii a položku</string>
     <string name="settings_line_home">Vyberte, seřaďte a filtrujte řádky</string>
@@ -1562,8 +1553,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> zdrojů</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> zdrojů</item>
     </plurals>
-    <string name="settings_line_show_weather">Aktuální počasí v horní liště</string>
-    <string name="settings_line_temperature_unit">Celsius nebo Fahrenheit</string>
     <string name="settings_clock_color_white">Bílá</string>
     <string name="settings_home_shown">Zobrazeno</string>
     <string name="settings_line_remote_shortcuts_on">Vypnutí zachová vaše přiřazení</string>
@@ -1875,4 +1864,8 @@
     <string name="settings_action_guide_resync_help">Načte nejnovější pořady tohoto průvodce.</string>
     <string name="settings_action_sync_help">Vyberte, co nyní do tohoto zařízení odeslat nebo z něj přijmout.</string>
     <string name="settings_form_advanced_line">Málokdy potřeba</string>
+    <string name="settings_clock">Hodiny</string>
+    <string name="settings_clock_help">Jak aplikace píše každý čas: hodiny nahoře, pořady i přehrávač.</string>
+    <string name="settings_colors">Barvy</string>
+    <string name="settings_colors_help">Barvy celé aplikace. Náhled ukáže každou z nich, než si ji vyberete.</string>
 </resources>

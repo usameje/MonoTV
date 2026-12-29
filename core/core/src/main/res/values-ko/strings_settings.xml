@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">즐겨찾기 추가/삭제</string>
     <string name="settings_remote_action_record_or_download">녹화 또는 다운로드</string>
     <string name="settings_large_skips_warning">건너뛸 항목 수가 크면 짧은 목록을 지나칠 수 있고 사양이 낮은 TV에서는 움직임이 불안정하게 느껴질 수 있습니다.</string>
-    <string name="settings_weather">날씨</string>
-    <string name="settings_show_weather">날씨 표시</string>
-    <string name="settings_show_weather_description">상단 표시줄에 현재 날씨를 표시합니다.</string>
-    <string name="settings_temperature_unit">온도 단위</string>
-    <string name="settings_temperature_description">온도를 섭씨 또는 화씨로 표시합니다.</string>
     <string name="settings_auto">자동</string>
-    <string name="settings_city_latlon">도시 또는 위도,경도</string>
     <string name="settings_metadata">메타데이터(TMDB)</string>
     <string name="settings_metadata_source">메타데이터 소스</string>
     <string name="settings_metadata_source_description">영화 및 시리즈 상세 정보를 가져올 위치를 선택합니다.</string>
@@ -209,7 +203,6 @@
     <string name="settings_ui_zoom_description">전체 인터페이스 크기 조절</string>
     <string name="settings_animations">애니메이션</string>
     <string name="settings_animations_description">인터페이스 움직임을 켜거나 끕니다. 끄면 사양이 낮은 TV 박스에서 더 빠르게 느껴집니다.</string>
-    <string name="settings_weather_description_root">상단 표시줄 날씨 칩의 표시 여부, 사용자 지정 위치, 섭씨/화씨를 설정합니다.</string>
     <string name="settings_playback_group">재생</string>
     <string name="settings_live_preview_description">채널에 포커스를 맞추면 자동으로 재생합니다</string>
     <string name="settings_preview_audio">미리보기 오디오</string>
@@ -360,7 +353,6 @@
     <string name="settings_search_keywords_focus">포커스 테두리 경계 선택 커서 윤곽</string>
     <string name="settings_search_keywords_zoom">배율 인터페이스 크기</string>
     <string name="settings_search_keywords_animation">움직임 빠른 성능</string>
-    <string name="settings_search_keywords_weather">상단 표시줄 칩 위치 섭씨 화씨</string>
     <string name="settings_search_keywords_live_preview">자동 재생 포커스 채널</string>
     <string name="settings_search_keywords_sound">소리 실시간 미리보기</string>
     <string name="settings_search_keywords_audio">볼륨 크게 작게 립싱크 지연 오디오 트랙 언어</string>
@@ -1343,7 +1335,6 @@
     <string name="settings_line_fonts">기본 화면과 팝업에 쓰는 하나의 글꼴</string>
     <string name="settings_line_popup_size">글자 크기는 그대로 두고 대화상자와 메뉴 크기 조절</string>
     <string name="settings_line_animations">끄면 저사양 TV 박스에서 더 빠르게 느껴짐</string>
-    <string name="settings_line_weather">오른쪽 위 날씨: 위치와 °C / °F</string>
     <string name="settings_line_live_opens_in">채널 목록 또는 가이드 표</string>
     <string name="settings_line_browsing">마지막 카테고리와 항목 기억</string>
     <string name="settings_line_home">행 선택, 순서 변경, 필터</string>
@@ -1469,8 +1460,6 @@
     <plurals name="settings_epg_feed_count">
         <item quantity="other">피드 <xliff:g id="count">%1$d</xliff:g>개</item>
     </plurals>
-    <string name="settings_line_show_weather">상단 표시줄의 현재 날씨</string>
-    <string name="settings_line_temperature_unit">섭씨 또는 화씨</string>
     <string name="settings_clock_color_white">흰색</string>
     <string name="settings_home_shown">표시됨</string>
     <string name="settings_line_remote_shortcuts_on">꺼도 지정은 유지됩니다</string>
@@ -1755,4 +1744,8 @@
     <string name="settings_action_guide_resync_help">이 편성표의 최신 프로그램을 가져옵니다.</string>
     <string name="settings_action_sync_help">지금 이 기기로 보내거나 받을 항목을 선택하세요.</string>
     <string name="settings_form_advanced_line">거의 필요하지 않음</string>
+    <string name="settings_clock">시계</string>
+    <string name="settings_clock_help">상단 시계, 프로그램, 플레이어 등 앱에 표시되는 모든 시각의 표기 방식입니다.</string>
+    <string name="settings_colors">색상</string>
+    <string name="settings_colors_help">앱 전체의 색상입니다. 선택하기 전에 미리보기로 볼 수 있습니다.</string>
 </resources>

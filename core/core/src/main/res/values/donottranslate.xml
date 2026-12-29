@@ -39,4 +39,7 @@
     <string name="audio_service_credits" translatable="false">LRCLIB · MusicBrainz · Cover Art Archive</string>
     <string name="setup_user_agent" translatable="false">User-Agent</string>
     <string name="setup_referer" translatable="false">Referer</string>
+    <!-- The clock's two ways, the same in every language. -->
+    <string name="settings_clock_12" translatable="false">12H</string>
+    <string name="settings_clock_24" translatable="false">24H</string>
 </resources>

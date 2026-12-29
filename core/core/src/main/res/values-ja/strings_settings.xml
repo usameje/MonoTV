@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">お気に入りに追加/削除</string>
     <string name="settings_remote_action_record_or_download">録画またはダウンロード</string>
     <string name="settings_large_skips_warning">スキップ数が大きいと短い一覧を飛び越え、低性能のTVでは動きがぎこちなく感じられることがあります。</string>
-    <string name="settings_weather">天気</string>
-    <string name="settings_show_weather">天気を表示</string>
-    <string name="settings_show_weather_description">現在の天気をトップバーに表示します。</string>
-    <string name="settings_temperature_unit">温度単位</string>
-    <string name="settings_temperature_description">温度を摂氏または華氏で表示します。</string>
     <string name="settings_auto">自動</string>
-    <string name="settings_city_latlon">都市名または緯度,経度</string>
     <string name="settings_metadata">メタデータ（TMDB）</string>
     <string name="settings_metadata_source">メタデータソース</string>
     <string name="settings_metadata_source_description">映画とシリーズの詳細情報の取得元を選択します。</string>
@@ -209,7 +203,6 @@
     <string name="settings_ui_zoom_description">画面全体を拡大縮小</string>
     <string name="settings_animations">アニメーション</string>
     <string name="settings_animations_description">画面の動きをオンまたはオフにします。オフにすると低性能のTVボックスでも軽快に動作します</string>
-    <string name="settings_weather_description_root">トップバーの天気チップ：表示／非表示、カスタム地点、摂氏／華氏を設定します。</string>
     <string name="settings_playback_group">再生</string>
     <string name="settings_live_preview_description">フォーカスしたチャンネルを自動再生</string>
     <string name="settings_preview_audio">プレビュー音声</string>
@@ -360,7 +353,6 @@
     <string name="settings_search_keywords_focus">フォーカス 枠 境界線 選択 カーソル 輪郭</string>
     <string name="settings_search_keywords_zoom">拡大縮小 インターフェース サイズ</string>
     <string name="settings_search_keywords_animation">動き 軽快 パフォーマンス</string>
-    <string name="settings_search_keywords_weather">トップバー チップ 地点 摂氏 華氏</string>
     <string name="settings_search_keywords_live_preview">自動再生 フォーカス チャンネル</string>
     <string name="settings_search_keywords_sound">音声 ライブ プレビュー</string>
     <string name="settings_search_keywords_audio">音量 大きい 小さい リップシンク 遅延 音声トラック 言語</string>
@@ -1343,7 +1335,6 @@
     <string name="settings_line_fonts">メイン画面とポップアップで共通のフォント</string>
     <string name="settings_line_popup_size">文字はそのままでダイアログとメニューの大きさを変更</string>
     <string name="settings_line_animations">オフにすると低性能のTVボックスで軽快に</string>
-    <string name="settings_line_weather">右上の天気：場所と °C / °F</string>
     <string name="settings_line_live_opens_in">チャンネル一覧か番組表グリッドか</string>
     <string name="settings_line_browsing">最後のカテゴリと項目を記憶</string>
     <string name="settings_line_home">行を選んで並べ替え、絞り込む</string>
@@ -1469,8 +1460,6 @@
     <plurals name="settings_epg_feed_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 件のフィード</item>
     </plurals>
-    <string name="settings_line_show_weather">上部バーに現在の天気を表示</string>
-    <string name="settings_line_temperature_unit">摂氏または華氏</string>
     <string name="settings_clock_color_white">白</string>
     <string name="settings_home_shown">表示</string>
     <string name="settings_line_remote_shortcuts_on">オフでも割り当ては保持されます</string>
@@ -1755,4 +1744,8 @@
     <string name="settings_action_guide_resync_help">この番組表の最新の番組を取得します。</string>
     <string name="settings_action_sync_help">このデバイスに今送るもの、または受け取るものを選びます。</string>
     <string name="settings_form_advanced_line">通常は不要です</string>
+    <string name="settings_clock">時計</string>
+    <string name="settings_clock_help">上部の時計、番組、プレーヤーなど、アプリ内のすべての時刻の表示方法です。</string>
+    <string name="settings_colors">カラー</string>
+    <string name="settings_colors_help">アプリ全体の色です。選ぶ前にプレビューで確認できます。</string>
 </resources>

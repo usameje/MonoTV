@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Dodaj do ulubionych lub usuń</string>
     <string name="settings_remote_action_record_or_download">Nagraj lub pobierz</string>
     <string name="settings_large_skips_warning">Duże wartości mogą powodować przeskakiwanie poza krótkie listy i sprawiać wrażenie gwałtownego działania na słabszych telewizorach.</string>
-    <string name="settings_weather">Pogoda</string>
-    <string name="settings_show_weather">Pokazuj pogodę</string>
-    <string name="settings_show_weather_description">Wyświetlaj aktualną pogodę na górnym pasku.</string>
-    <string name="settings_temperature_unit">Jednostka temperatury</string>
-    <string name="settings_temperature_description">Wyświetlaj temperaturę w stopniach Celsjusza lub Fahrenheita.</string>
     <string name="settings_auto">Automatycznie</string>
-    <string name="settings_city_latlon">Miasto lub szer.,dł.</string>
     <string name="settings_metadata">Metadane (TMDB)</string>
     <string name="settings_metadata_source">Źródło metadanych</string>
     <string name="settings_metadata_source_description">Wybierz źródło informacji o filmach i serialach.</string>
@@ -212,7 +206,6 @@
     <string name="settings_ui_zoom_description">Skaluj cały interfejs</string>
     <string name="settings_animations">Animacje</string>
     <string name="settings_animations_description">Włącz lub wyłącz ruch interfejsu — wyłączenie zapewnia płynniejsze działanie na słabszych urządzeniach TV</string>
-    <string name="settings_weather_description_root">Znacznik pogody na górnym pasku: wyświetlanie, własna lokalizacja oraz stopnie Celsjusza lub Fahrenheita.</string>
     <string name="settings_playback_group">Odtwarzanie</string>
     <string name="settings_live_preview_description">Automatycznie odtwarzaj kanał po jego zaznaczeniu</string>
     <string name="settings_preview_audio">Dźwięk podglądu</string>
@@ -366,7 +359,6 @@
     <string name="settings_search_keywords_focus">fokus ramka obramowanie zaznaczenie kursor kontur</string>
     <string name="settings_search_keywords_zoom">skala interfejs rozmiar</string>
     <string name="settings_search_keywords_animation">ruch płynność wydajność</string>
-    <string name="settings_search_keywords_weather">górny pasek znacznik lokalizacja Celsjusz Fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatyczne odtwarzanie zaznaczenie kanał</string>
     <string name="settings_search_keywords_sound">dźwięk na żywo podgląd</string>
     <string name="settings_search_keywords_audio">głośność głośno cicho synchronizacja ust opóźnienie ścieżka dźwiękowa język</string>
@@ -1427,7 +1419,6 @@
     <string name="settings_line_fonts">Jedna czcionka dla interfejsu i okienek</string>
     <string name="settings_line_popup_size">Skaluj okna i menu bez zmiany tekstu</string>
     <string name="settings_line_animations">Wyłączone działają żwawiej na słabszych przystawkach</string>
-    <string name="settings_line_weather">Pogoda w prawym górnym rogu: miejsce i °C / °F</string>
     <string name="settings_line_live_opens_in">Lista kanałów lub siatka przewodnika</string>
     <string name="settings_line_browsing">Zapamiętaj ostatnią kategorię i pozycję</string>
     <string name="settings_line_home">Wybierz, uporządkuj i filtruj rzędy</string>
@@ -1562,8 +1553,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> źródeł</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> źródeł</item>
     </plurals>
-    <string name="settings_line_show_weather">Bieżąca pogoda na górnym pasku</string>
-    <string name="settings_line_temperature_unit">Celsjusz lub Fahrenheit</string>
     <string name="settings_clock_color_white">Biały</string>
     <string name="settings_home_shown">Widoczny</string>
     <string name="settings_line_remote_shortcuts_on">Wyłączenie zachowuje Twoje przypisania</string>
@@ -1875,4 +1864,8 @@
     <string name="settings_action_guide_resync_help">Pobiera najnowsze programy tego przewodnika.</string>
     <string name="settings_action_sync_help">Wybierz, co teraz wysłać na to urządzenie lub z niego odebrać.</string>
     <string name="settings_form_advanced_line">Rzadko potrzebne</string>
+    <string name="settings_clock">Zegar</string>
+    <string name="settings_clock_help">Jak aplikacja zapisuje każdą godzinę: zegar u góry, programy i odtwarzacz.</string>
+    <string name="settings_colors">Kolory</string>
+    <string name="settings_colors_help">Kolory całej aplikacji. Podgląd pokazuje każdy z nich, zanim go wybierzesz.</string>
 </resources>

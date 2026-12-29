@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Kedvenc hozzáadása vagy eltávolítása</string>
     <string name="settings_remote_action_record_or_download">Felvétel vagy letöltés</string>
     <string name="settings_large_skips_warning">A nagy ugrások túllőnek a rövid listákon, és gyengébb TV-ken akadozónak tűnhetnek.</string>
-    <string name="settings_weather">Időjárás</string>
-    <string name="settings_show_weather">Időjárás megjelenítése</string>
-    <string name="settings_show_weather_description">A jelenlegi időjárás megjelenítése a felső sávban.</string>
-    <string name="settings_temperature_unit">Hőmérséklet mértékegysége</string>
-    <string name="settings_temperature_description">A hőmérséklet megjelenítése Celsiusban vagy Fahrenheitben.</string>
     <string name="settings_auto">Automatikus</string>
-    <string name="settings_city_latlon">Város vagy szél,hossz</string>
     <string name="settings_metadata">Metaadatok (TMDB)</string>
     <string name="settings_metadata_source">Metaadatok forrása</string>
     <string name="settings_metadata_source_description">Válaszd ki, honnan érkezzenek a Filmek és Sorozatok részletei.</string>
@@ -252,7 +246,6 @@
     <string name="settings_subtitle_font">Felirat betűtípusa</string>
     <string name="settings_animations">Animációk</string>
     <string name="settings_animations_description">A felület mozgásának be- vagy kikapcsolása — kikapcsolva gyorsabbnak hat a gyengébb TV-boxokon</string>
-    <string name="settings_weather_description_root">Időjárásjelző a felső sávban: megjelenítés vagy elrejtés, egyéni helyszín, Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Lejátszás</string>
     <string name="settings_live_preview_description">Csatorna automatikus lejátszása, amikor ráfókuszálsz</string>
     <string name="settings_preview_audio">Előnézet hangja</string>
@@ -411,7 +404,6 @@
     <string name="settings_search_keywords_focus">fókusz keret szegély kijelölés kurzor körvonal</string>
     <string name="settings_search_keywords_zoom">méretezés felület méret</string>
     <string name="settings_search_keywords_animation">mozgás gyorsabb teljesítmény</string>
-    <string name="settings_search_keywords_weather">felső sáv jelvény helyszín celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatikus lejátszás fókusz csatorna</string>
     <string name="settings_search_keywords_sound">hang élő előnézet</string>
     <string name="settings_search_keywords_audio">hangerő hangos halk szájszinkron késleltetés hangsáv nyelv</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">Egy betűcsalád a felülethez és az ablakokhoz</string>
     <string name="settings_line_popup_size">Párbeszédablakok és menük méretezése a szöveg módosítása nélkül</string>
     <string name="settings_line_animations">Kikapcsolva gyengébb tévéboxokon fürgébb</string>
-    <string name="settings_line_weather">Időjárás jobbra fent: hely és °C / °F</string>
     <string name="settings_line_live_opens_in">A csatornalista vagy a műsorrács</string>
     <string name="settings_line_browsing">Az utolsó kategória és elem megjegyzése</string>
     <string name="settings_line_home">Sorok kiválasztása, sorrendje és szűrése</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> forrás</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> forrás</item>
     </plurals>
-    <string name="settings_line_show_weather">Aktuális időjárás a felső sávban</string>
-    <string name="settings_line_temperature_unit">Celsius vagy Fahrenheit</string>
     <string name="settings_clock_color_white">Fehér</string>
     <string name="settings_home_shown">Látható</string>
     <string name="settings_line_remote_shortcuts_on">Kikapcsolva a hozzárendelések megmaradnak</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">Letölti a műsorújság legfrissebb műsorait.</string>
     <string name="settings_action_sync_help">Válaszd ki, mit küldesz most erre az eszközre, vagy mit fogadsz róla.</string>
     <string name="settings_form_advanced_line">Ritkán szükséges</string>
+    <string name="settings_clock">Óra</string>
+    <string name="settings_clock_help">Hogyan írja ki az alkalmazás az időpontokat: a felső óra, a műsorok és a lejátszó.</string>
+    <string name="settings_colors">Színek</string>
+    <string name="settings_colors_help">Az egész alkalmazás színei. Az előnézet mindegyiket megmutatja, mielőtt kiválasztod.</string>
 </resources>

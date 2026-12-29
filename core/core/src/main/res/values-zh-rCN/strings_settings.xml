@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">添加或移除收藏</string>
     <string name="settings_remote_action_record_or_download">录制或下载</string>
     <string name="settings_large_skips_warning">较大的跳过数量会越过短列表中的项目，并且在低端电视上可能显得卡顿突兀。</string>
-    <string name="settings_weather">天气</string>
-    <string name="settings_show_weather">显示天气</string>
-    <string name="settings_show_weather_description">在顶部栏中显示当前天气。</string>
-    <string name="settings_temperature_unit">温度单位</string>
-    <string name="settings_temperature_description">以摄氏度或华氏度显示温度。</string>
     <string name="settings_auto">自动</string>
-    <string name="settings_city_latlon">城市或纬度,经度</string>
     <string name="settings_metadata">元数据（TMDB）</string>
     <string name="settings_metadata_source">元数据源</string>
     <string name="settings_metadata_source_description">选择电影和剧集详细信息的来源。</string>
@@ -209,7 +203,6 @@
     <string name="settings_ui_zoom_description">缩放整个界面</string>
     <string name="settings_animations">动画</string>
     <string name="settings_animations_description">开启或关闭界面动画 — 关闭后在低端电视盒上会感觉更流畅</string>
-    <string name="settings_weather_description_root">顶部栏天气标签：显示或隐藏、自定义位置，以及摄氏度/华氏度。</string>
     <string name="settings_playback_group">播放</string>
     <string name="settings_live_preview_description">聚焦频道时自动播放</string>
     <string name="settings_preview_audio">预览音频</string>
@@ -360,7 +353,6 @@
     <string name="settings_search_keywords_focus">焦点 边框 边界 选中 光标 轮廓</string>
     <string name="settings_search_keywords_zoom">缩放 界面 大小</string>
     <string name="settings_search_keywords_animation">动画 流畅 性能</string>
-    <string name="settings_search_keywords_weather">顶部栏 标签 位置 摄氏度 华氏度</string>
     <string name="settings_search_keywords_live_preview">自动播放 焦点 频道</string>
     <string name="settings_search_keywords_sound">声音 直播 预览</string>
     <string name="settings_search_keywords_audio">音量 大声 小声 口型同步 延迟 音轨 语言</string>
@@ -1343,7 +1335,6 @@
     <string name="settings_line_fonts">主界面和弹出窗口使用同一字体</string>
     <string name="settings_line_popup_size">缩放对话框和菜单，文字大小不变</string>
     <string name="settings_line_animations">关闭后在低端电视盒上更流畅</string>
-    <string name="settings_line_weather">右上角天气：位置和 °C / °F</string>
     <string name="settings_line_live_opens_in">频道列表或节目表网格</string>
     <string name="settings_line_browsing">记住上次的分类和条目</string>
     <string name="settings_line_home">选择、排序和筛选各行</string>
@@ -1469,8 +1460,6 @@
     <plurals name="settings_epg_feed_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 个来源</item>
     </plurals>
-    <string name="settings_line_show_weather">在顶栏显示当前天气</string>
-    <string name="settings_line_temperature_unit">摄氏或华氏</string>
     <string name="settings_clock_color_white">白色</string>
     <string name="settings_home_shown">显示</string>
     <string name="settings_line_remote_shortcuts_on">关闭后保留按键分配</string>
@@ -1755,4 +1744,8 @@
     <string name="settings_action_guide_resync_help">获取此节目指南的最新节目。</string>
     <string name="settings_action_sync_help">选择现在要发送到此设备或从中接收的内容。</string>
     <string name="settings_form_advanced_line">很少需要</string>
+    <string name="settings_clock">时钟</string>
+    <string name="settings_clock_help">应用中所有时刻的显示方式：顶部时钟、节目和播放器。</string>
+    <string name="settings_colors">颜色</string>
+    <string name="settings_colors_help">整个应用的颜色。选择前可在预览中查看每一种。</string>
 </resources>

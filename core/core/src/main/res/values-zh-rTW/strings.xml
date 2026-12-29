@@ -153,7 +153,6 @@
         <item quantity="other">已隱藏「目前熱門」· 僅有 <xliff:g id="count">%1$d</xliff:g> 個相符項目</item>
     </plurals>
     <string name="shell_rail_detail_next">接下來：<xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">忽略</string>
     <string name="database_migration_title">正在遷移資料庫</string>
     <string name="database_migration_body">此版本會以新的資料庫格式儲存你的頻道、電影和影集。此操作只會進行一次，播放清單較大時最多可能需要 2 分鐘。</string>

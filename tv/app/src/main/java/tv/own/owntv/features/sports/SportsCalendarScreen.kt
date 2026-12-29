@@ -68,6 +68,7 @@ import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.core.sports.model.Sport
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.format.formatBestDateTime
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.drawInnerRing
@@ -76,10 +77,8 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
@@ -450,7 +449,7 @@ private fun DayPanel(
     ) {
         (cal?.status as? CalendarStatus.Offline)?.let { off ->
             Text(
-                stringResource(R.string.sports_offline_saved, savedText(off.savedAt, locale)),
+                stringResource(R.string.sports_offline_saved, formatBestDateTime(LocalContext.current, "EEEdMMM", off.savedAt)),
                 style = stageText(17, 500), color = StageColors.Warn, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.mpx).background(StageColors.Warn.copy(alpha = 0.12f), RoundedCornerShape(14.mpx)).padding(horizontal = 16.mpx, vertical = 12.mpx),
             )
@@ -574,8 +573,3 @@ private fun CalendarRow(m: Match, filter: ChipFilter, reminders: Set<String>, hi
 /** "October 2026", in the user's language. */
 private fun monthTitle(month: YearMonth, locale: Locale): String =
     DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "MMMMyyyy"), locale).format(month)
-
-/** When an offline month was saved: "Fri 16 Oct, 21:00" in the user's language. */
-private fun savedText(ms: Long, locale: Locale): String =
-    DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMMHHmm"), locale)
-        .format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))

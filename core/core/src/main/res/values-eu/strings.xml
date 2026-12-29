@@ -167,7 +167,6 @@
     <string name="common_show">Erakutsi</string>
     <string name="common_qr_code_companion_url">Laguntzaile-aplikazioaren URLaren QR kodea</string>
     <string name="shell_rail_detail_next">Hurrengoa: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Baztertu</string>
     <string name="database_migration_title">Datu-basearen migrazioa egiten</string>
     <string name="database_migration_body">Bertsio honek zure kanalak, filmak eta serieak datu-base formatu berri batean gordetzen ditu. Behin bakarrik gertatzen da eta 2 minutu arte iraun dezake erreprodukzio-zerrenda handiekin.</string>

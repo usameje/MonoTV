@@ -46,13 +46,20 @@ import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSwitchRow
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.ui.shared.components.MonoSidePanelSection
+import tv.own.owntv.ui.shared.format.ClockHours
+import tv.own.owntv.ui.shared.format.clockFormat
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 private const val EPG_SHIFT_STEP = 30
 private const val AUDIO_DELAY_STEP = 25
 private const val AUDIO_DELAY_LIMIT = 5000
+
+/** 14:18 of any day. */
+private const val CLOCK_EXAMPLE_MS = (14 * 60 + 18) * 60_000L
 
 /** The panel, list or question that is open over the page. */
 @Composable
@@ -67,6 +74,7 @@ internal fun SettingsSheetHost(env: SettingsEnv, uiZoomPercent: Int, onSetZoom: 
         SettingsSheet.PREVIEW -> PreviewSheet(env)
         SettingsSheet.TIMESHIFT -> TimeshiftSheet(env)
         SettingsSheet.AUDIO_LANGUAGE -> AudioLanguageSheet(env)
+        SettingsSheet.CLOCK -> ClockSheet(env)
         SettingsSheet.SUBTITLE_LANGUAGE -> SubtitleLanguageSheet(env)
         SettingsSheet.REMINDER -> ReminderSheet(env)
         SettingsSheet.REMINDER_LEAD -> ReminderLeadSheet(env)
@@ -132,6 +140,25 @@ private fun ThemeSheet(env: SettingsEnv) = SettingsChoices(
     onClose = env.state::close,
     leading = { id, _, _ -> MonoThemeIconPreview(MonoThemePreviews.of(id), size = 30.dp) },
 )
+
+/** 12 or 24 hours, each with an afternoon as it would be written. The device's own way is checked until one is picked. */
+@Composable
+private fun ClockSheet(env: SettingsEnv) {
+    val locale = LocalConfiguration.current.locales[0]
+    fun example(is24: Boolean) = clockFormat(locale, is24, TimeZone.getTimeZone("UTC")).format(Date(CLOCK_EXAMPLE_MS))
+    SettingsChoices(
+        icon = OwnTVIcon.CLOCK,
+        title = stringResource(R.string.settings_clock),
+        line = stringResource(R.string.settings_clock_help),
+        choices = listOf(
+            SettingsChoice(false, stringResource(R.string.settings_clock_12), example(false)),
+            SettingsChoice(true, stringResource(R.string.settings_clock_24), example(true)),
+        ),
+        chosen = ClockHours.is24(LocalContext.current),
+        onChoose = env.vm::setClock24,
+        onClose = env.state::close,
+    )
+}
 
 /** Below [MONO_TV_LOW_RAM_ZOOM] a TV with little memory can run out of it, so the first step there asks. */
 @Composable

@@ -616,11 +616,8 @@ class SettingsRepository(
         val DNS_HOST = stringPreferencesKey("dns_host")
         val DNS_PORT = intPreferencesKey("dns_port")
         val DNS_DOH_URL = stringPreferencesKey("dns_doh_url")
-        // Weather chip: show/hide + manual city by default; IP geolocation via ipapi.co is opt-in.
-        val WEATHER_ENABLED = booleanPreferencesKey("weather_enabled")
-        val WEATHER_LOCATION = stringPreferencesKey("weather_location")
-        val WEATHER_AUTO_LOCATION = booleanPreferencesKey("weather_auto_location")
-        val WEATHER_FAHRENHEIT = booleanPreferencesKey("weather_fahrenheit")
+        // "12" or "24"; absent until the user picks one.
+        val CLOCK_HOURS = stringPreferencesKey("clock_hours")
         // TMDB metadata enrichment. Master toggle + the two
         // advanced tiers (own key / self-host URL). Blank tier fields = use the default caching Worker.
         val METADATA_ENABLED = booleanPreferencesKey("metadata_enabled") // legacy; migrated to METADATA_MODE
@@ -1020,37 +1017,19 @@ class SettingsRepository(
         context.dataStore.edit { it[Keys.AMBIENT_GLOW_PULSE] = enabled }
     }
 
-    // --- Weather chip (top bar): show/hide + manual city by default, opt-in IP lookup ---
+    // --- Clock ---
 
-    /** Show the weather chip in the top bar (default ON). */
-    val weatherEnabled: Flow<Boolean> = prefsFlow { it[Keys.WEATHER_ENABLED] ?: true }
-
-    suspend fun setWeatherEnabled(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.WEATHER_ENABLED] = enabled }
+    /** Every time of day in 24 hours (true) or 12 (false). Null, until the user picks one: as the device has it. */
+    val clock24: Flow<Boolean?> = prefsFlow { prefs ->
+        when (prefs[Keys.CLOCK_HOURS]) {
+            "24" -> true
+            "12" -> false
+            else -> null
+        }
     }
 
-    /**
-     * Manual weather location: a city name (geocoded via Open-Meteo) or a raw "lat,lon" pair.
-     * Blank (default) = no location set (weather stays off unless [weatherAutoLocation] is enabled).
-     */
-    val weatherLocation: Flow<String> = prefsFlow { it[Keys.WEATHER_LOCATION] ?: "" }
-
-    suspend fun setWeatherLocation(location: String) {
-        context.dataStore.edit { it[Keys.WEATHER_LOCATION] = location.trim() }
-    }
-
-    /** Opt-in IP geolocation via ipapi.co when [weatherLocation] is blank (default OFF). */
-    val weatherAutoLocation: Flow<Boolean> = prefsFlow { it[Keys.WEATHER_AUTO_LOCATION] ?: false }
-
-    suspend fun setWeatherAutoLocation(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.WEATHER_AUTO_LOCATION] = enabled }
-    }
-
-    /** Show the weather temperature in Fahrenheit instead of Celsius (default °C). */
-    val weatherFahrenheit: Flow<Boolean> = prefsFlow { it[Keys.WEATHER_FAHRENHEIT] ?: false }
-
-    suspend fun setWeatherFahrenheit(fahrenheit: Boolean) {
-        context.dataStore.edit { it[Keys.WEATHER_FAHRENHEIT] = fahrenheit }
+    suspend fun setClock24(on: Boolean) {
+        context.dataStore.edit { it[Keys.CLOCK_HOURS] = if (on) "24" else "12" }
     }
 
     // --- TMDB metadata enrichment ---
@@ -3102,7 +3081,7 @@ class SettingsRepository(
     }
 
     // --- Global proxy (Approach 1 — one app-wide HTTP proxy) ---
-    // Covers all OkHttp traffic (playlist/API/EPG/images/downloads/updates/weather + ExoPlayer) and mpv
+    // Covers all OkHttp traffic (playlist/API/EPG/images/downloads/updates + ExoPlayer) and mpv
     // playback via its http-proxy option. Per-source overrides and SOCKS are future work; the proxy
     // password is intentionally NOT part of settings backup/export — see extras/PROXY_SUPPORT_PLAN.md.
 
@@ -3144,7 +3123,7 @@ class SettingsRepository(
             Keys.PREF_AUDIO_LANG, Keys.PREF_SUB_LANG, Keys.SUB_SEARCH_LANGS, Keys.SORT_LIVE, Keys.SORT_GUIDE, Keys.SORT_MOVIES,
             Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.TIMESHIFT_RESUME_MODE, Keys.DOWNLOAD_WATCH_CHOICE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,
             Keys.EPISODE_VIEW_MODE, Keys.LIVE_VIEW, Keys.REMINDER_MODE, Keys.PLAYER_HOLD_OK, Keys.PLAYER_SHORT_OK,
-            Keys.PLAYER_DPAD_UP_DOWN, Keys.WEATHER_LOCATION, Keys.RECENT_SEARCHES,
+            Keys.PLAYER_DPAD_UP_DOWN, Keys.CLOCK_HOURS, Keys.RECENT_SEARCHES,
             // Global proxy — non-secret fields only. The proxy password (Keys.PROXY_PASS) is NEVER part of
             // this whitelist; it is handled separately by BackupManager (encrypted or omitted).
             Keys.PROXY_HOST, Keys.PROXY_USER,
@@ -3214,7 +3193,7 @@ class SettingsRepository(
             Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_ON_OK, Keys.HERO_PREVIEW, Keys.VERIFY_MPV_CERTIFICATES, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AUTO_FRAME_RATE_LIVE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
-            Keys.WEATHER_ENABLED, Keys.WEATHER_AUTO_LOCATION, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED, Keys.PLAYER_SWAP_CHANNEL_KEYS, Keys.PLAYER_NUMBER_KEYS_TUNE,
+            Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED, Keys.PLAYER_SWAP_CHANNEL_KEYS, Keys.PLAYER_NUMBER_KEYS_TUNE,
             Keys.DNS_ENABLED,
             Keys.REMEMBER_LAST_LIVE, Keys.REMEMBER_LAST_MOVIES, Keys.REMEMBER_LAST_SERIES,
             Keys.REMEMBER_CAT_LIVE, Keys.REMEMBER_CAT_MOVIES, Keys.REMEMBER_CAT_SERIES, Keys.GUIDE_FOLLOWS_LIVE_CATEGORY,
@@ -3434,8 +3413,8 @@ class SettingsRepository(
         /** Backup payload field name for the UI locale tag (read from / written to [LocaleStore]). */
         private const val UI_LANGUAGE_KEY = "ui_language"
 
-        /** Settings rows neither app has any more: Dark / Light / System, and the old TV interface's layouts. */
-        private val REMOVED_ROWS = setOf("theme", "live_layout", "vod_layout", "tab_PANEL_WIDTH", "tab_GUIDE_WIDTH")
+        /** Settings rows neither app has any more: Dark / Light / System, the old TV interface's layouts, and the weather. */
+        private val REMOVED_ROWS = setOf("theme", "live_layout", "vod_layout", "tab_PANEL_WIDTH", "tab_GUIDE_WIDTH", "tab_WEATHER")
 
         /** The six toggles Quick started life with, kept as the out-of-the-box pin list. */
         private val DEFAULT_QUICK_PINNED = listOf(

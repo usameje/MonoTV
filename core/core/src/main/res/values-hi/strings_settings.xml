@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">पसंदीदा में जोड़ें या हटाएँ</string>
     <string name="settings_remote_action_record_or_download">रिकॉर्ड या डाउनलोड करें</string>
     <string name="settings_large_skips_warning">बड़ी छलाँग छोटी सूचियों के अंत से आगे निकल जाती है और कम क्षमता वाले TV पर झटकेदार लग सकती है।</string>
-    <string name="settings_weather">मौसम</string>
-    <string name="settings_show_weather">मौसम दिखाएँ</string>
-    <string name="settings_show_weather_description">शीर्ष बार में वर्तमान मौसम दिखाएँ।</string>
-    <string name="settings_temperature_unit">तापमान की इकाई</string>
-    <string name="settings_temperature_description">तापमान सेल्सियस या फ़ारेनहाइट में दिखाएँ।</string>
     <string name="settings_auto">अपने-आप</string>
-    <string name="settings_city_latlon">शहर या lat,lon</string>
     <string name="settings_metadata">मेटाडेटा (TMDB)</string>
     <string name="settings_metadata_source">मेटाडेटा स्रोत</string>
     <string name="settings_metadata_source_description">चुनें कि फ़िल्मों और सीरीज़ का विवरण कहाँ से आएगा।</string>
@@ -210,7 +204,6 @@
     <string name="settings_ui_zoom_description">पूरे इंटरफ़ेस का आकार बदलें</string>
     <string name="settings_animations">ऐनिमेशन</string>
     <string name="settings_animations_description">इंटरफ़ेस की गति चालू या बंद करें — बंद करने पर कम क्षमता वाले TV बॉक्स पर प्रतिक्रिया अधिक तेज़ लगती है</string>
-    <string name="settings_weather_description_root">शीर्ष बार का मौसम चिप: दिखाएँ या छिपाएँ, कस्टम स्थान चुनें और सेल्सियस / फ़ारेनहाइट सेट करें।</string>
     <string name="settings_playback_group">प्लेबैक</string>
     <string name="settings_live_preview_description">चैनल पर फ़ोकस करने पर उसे अपने-आप चलाएँ</string>
     <string name="settings_preview_audio">पूर्वावलोकन का ऑडियो</string>
@@ -362,7 +355,6 @@
     <string name="settings_search_keywords_focus">फ़ोकस रिंग बॉर्डर चयन कर्सर आउटलाइन</string>
     <string name="settings_search_keywords_zoom">स्केल इंटरफ़ेस आकार</string>
     <string name="settings_search_keywords_animation">गति तेज़ प्रदर्शन</string>
-    <string name="settings_search_keywords_weather">शीर्ष बार चिप स्थान सेल्सियस फ़ारेनहाइट</string>
     <string name="settings_search_keywords_live_preview">अपने-आप चलाएँ फ़ोकस चैनल</string>
     <string name="settings_search_keywords_sound">ध्वनि लाइव पूर्वावलोकन</string>
     <string name="settings_search_keywords_audio">वॉल्यूम तेज़ धीमा लिप सिंक विलंब ऑडियो ट्रैक भाषा</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">मुख्य इंटरफ़ेस और पॉपअप के लिए एक ही फ़ॉन्ट</string>
     <string name="settings_line_popup_size">टेक्स्ट बदले बिना डायलॉग और मेनू का आकार बदलें</string>
     <string name="settings_line_animations">बंद करने पर कमज़ोर टीवी बॉक्स पर तेज़ लगता है</string>
-    <string name="settings_line_weather">ऊपर दाईं ओर मौसम: स्थान और °C / °F</string>
     <string name="settings_line_live_opens_in">चैनल सूची, या गाइड ग्रिड</string>
     <string name="settings_line_browsing">आखिरी श्रेणी और आइटम याद रखें</string>
     <string name="settings_line_home">पंक्तियाँ चुनें, क्रम बदलें और फ़िल्टर करें</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> फ़ीड</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> फ़ीड</item>
     </plurals>
-    <string name="settings_line_show_weather">ऊपर की पट्टी में मौजूदा मौसम</string>
-    <string name="settings_line_temperature_unit">सेल्सियस या फ़ारेनहाइट</string>
     <string name="settings_clock_color_white">सफ़ेद</string>
     <string name="settings_home_shown">दिख रही है</string>
     <string name="settings_line_remote_shortcuts_on">बंद करने पर आपके असाइनमेंट बने रहते हैं</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">इस गाइड के नए कार्यक्रम लाता है।</string>
     <string name="settings_action_sync_help">चुनें कि अभी इस डिवाइस को क्या भेजना है या इससे क्या लेना है।</string>
     <string name="settings_form_advanced_line">शायद ही ज़रूरत पड़े</string>
+    <string name="settings_clock">घड़ी</string>
+    <string name="settings_clock_help">ऐप दिन का हर समय कैसे लिखता है: ऊपर की घड़ी, कार्यक्रम और प्लेयर।</string>
+    <string name="settings_colors">रंग</string>
+    <string name="settings_colors_help">पूरे ऐप के रंग। चुनने से पहले झलक में हर रंग दिखता है।</string>
 </resources>

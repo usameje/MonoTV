@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Agregar o quitar de Favoritos</string>
     <string name="settings_remote_action_record_or_download">Grabar o descargar</string>
     <string name="settings_large_skips_warning">Los saltos grandes se pasan del final de las listas cortas y pueden sentirse bruscos en televisores de gama baja.</string>
-    <string name="settings_weather">Clima</string>
-    <string name="settings_show_weather">Mostrar el clima</string>
-    <string name="settings_show_weather_description">Muestra el clima actual en la barra superior.</string>
-    <string name="settings_temperature_unit">Unidad de temperatura</string>
-    <string name="settings_temperature_description">Muestra la temperatura en grados Celsius o Fahrenheit.</string>
     <string name="settings_auto">Automático</string>
-    <string name="settings_city_latlon">Ciudad o lat,lon</string>
     <string name="settings_metadata">Metadatos (TMDB)</string>
     <string name="settings_metadata_source">Fuente de metadatos</string>
     <string name="settings_metadata_source_description">Elige de dónde se obtienen los detalles de películas y series.</string>
@@ -211,7 +205,6 @@
     <string name="settings_ui_zoom_description">Ajusta la escala de toda la interfaz</string>
     <string name="settings_animations">Animaciones</string>
     <string name="settings_animations_description">Activa o desactiva el movimiento de la interfaz; desactivarlo ofrece mayor fluidez en dispositivos de TV de gama baja</string>
-    <string name="settings_weather_description_root">Chip del clima en la barra superior: mostrar u ocultar, ubicación personalizada y grados Celsius o Fahrenheit.</string>
     <string name="settings_playback_group">Reproducción</string>
     <string name="settings_live_preview_description">Reproduce automáticamente un canal al enfocarlo</string>
     <string name="settings_preview_audio">Audio de la vista previa</string>
@@ -364,7 +357,6 @@
     <string name="settings_search_keywords_focus">foco borde marco selección cursor contorno</string>
     <string name="settings_search_keywords_zoom">escala interfaz tamaño</string>
     <string name="settings_search_keywords_animation">movimiento fluidez rendimiento</string>
-    <string name="settings_search_keywords_weather">barra superior chip ubicación celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">reproducción automática foco canal</string>
     <string name="settings_search_keywords_sound">sonido vista previa en vivo</string>
     <string name="settings_search_keywords_audio">volumen alto bajo sincronización labial retraso pista de audio idioma</string>
@@ -1399,7 +1391,6 @@
     <string name="settings_line_fonts">Una sola fuente para la interfaz y las ventanas</string>
     <string name="settings_line_popup_size">Escala diálogos y menús sin cambiar su texto</string>
     <string name="settings_line_animations">Desactivadas, va más ágil en reproductores sencillos</string>
-    <string name="settings_line_weather">El clima arriba a la derecha: ubicación y °C / °F</string>
     <string name="settings_line_live_opens_in">La lista de canales o la cuadrícula de la guía</string>
     <string name="settings_line_browsing">Recuerda la última categoría y el último elemento</string>
     <string name="settings_line_home">Elige, ordena y filtra las filas</string>
@@ -1531,8 +1522,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> fuentes</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> fuentes</item>
     </plurals>
-    <string name="settings_line_show_weather">El clima actual en la barra superior</string>
-    <string name="settings_line_temperature_unit">Celsius o Fahrenheit</string>
     <string name="settings_clock_color_white">Blanco</string>
     <string name="settings_home_shown">Visible</string>
     <string name="settings_line_remote_shortcuts_on">Desactivado conserva tus asignaciones</string>
@@ -1835,4 +1824,8 @@
     <string name="settings_action_guide_resync_help">Obtiene los programas más recientes de esta guía.</string>
     <string name="settings_action_sync_help">Elige qué enviar a este dispositivo o recibir de él ahora.</string>
     <string name="settings_form_advanced_line">Rara vez hace falta</string>
+    <string name="settings_clock">Reloj</string>
+    <string name="settings_clock_help">Cómo escribe la app todas las horas: el reloj de arriba, los programas y el reproductor.</string>
+    <string name="settings_colors">Colores</string>
+    <string name="settings_colors_help">Los colores de toda la app. La vista previa muestra cada uno antes de elegirlo.</string>
 </resources>

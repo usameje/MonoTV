@@ -15,7 +15,7 @@ import tv.own.owntv.core.model.DownloadStatus
 import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.features.epg.guideDayLabel
 import tv.own.owntv.features.epg.localMidnight
-import tv.own.owntv.ui.format.rememberBestDateFormatter
+import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.format.vodRuntime
 import java.io.File
 import java.text.NumberFormat
@@ -24,7 +24,7 @@ import tv.own.owntv.ui.shared.format.westernDigits
 
 /** "Today 21:10", "Tomorrow 06:00", "Thu 2 Oct 20:15" — the guide's own day words. */
 @Composable
-internal fun recordingWhen(atMs: Long): String = guideDayLabel(localMidnight(atMs)) + " " + rememberBestDateFormatter("jm")(atMs)
+internal fun recordingWhen(atMs: Long): String = guideDayLabel(localMidnight(atMs)) + " " + rememberSystemTimeFormatter()(atMs)
 
 /** 3.1 GB from a gigabyte up, 840.2 MB below it. */
 @Composable

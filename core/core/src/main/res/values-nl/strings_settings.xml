@@ -115,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Favoriet toevoegen of verwijderen</string>
     <string name="settings_remote_action_record_or_download">Opnemen of downloaden</string>
     <string name="settings_large_skips_warning">Bij grote sprongen schiet je voorbij het einde van korte lijsten en kan de navigatie op minder krachtige tv\'s schokkerig aanvoelen.</string>
-    <string name="settings_weather">Weer</string>
-    <string name="settings_show_weather">Weer tonen</string>
-    <string name="settings_show_weather_description">Toon het huidige weer in de bovenbalk.</string>
-    <string name="settings_temperature_unit">Temperatuureenheid</string>
-    <string name="settings_temperature_description">Toon de temperatuur in Celsius of Fahrenheit.</string>
     <string name="settings_auto">Automatisch</string>
-    <string name="settings_city_latlon">Plaats of lat,lon</string>
     <string name="settings_metadata">Metagegevens (TMDB)</string>
     <string name="settings_metadata_source">Bron voor metagegevens</string>
     <string name="settings_metadata_source_description">Kies waar de details van films en series vandaan komen.</string>
@@ -210,7 +204,6 @@
     <string name="settings_ui_zoom_description">Schaal de volledige interface</string>
     <string name="settings_animations">Animaties</string>
     <string name="settings_animations_description">Schakel beweging in de interface in of uit — Uit voelt sneller aan op minder krachtige tv-boxen</string>
-    <string name="settings_weather_description_root">Weerchip in de bovenbalk: tonen of verbergen, aangepaste locatie en Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Afspelen</string>
     <string name="settings_live_preview_description">Speel automatisch een zender af wanneer je deze focust</string>
     <string name="settings_preview_audio">Geluid bij voorvertoning</string>
@@ -362,7 +355,6 @@
     <string name="settings_search_keywords_focus">focus rand kader selectie cursor omtrek</string>
     <string name="settings_search_keywords_zoom">schalen interface grootte</string>
     <string name="settings_search_keywords_animation">beweging sneller prestaties</string>
-    <string name="settings_search_keywords_weather">bovenbalk chip locatie celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatisch afspelen focus zender</string>
     <string name="settings_search_keywords_sound">geluid live voorvertoning</string>
     <string name="settings_search_keywords_audio">volume luid zacht lipsynchronisatie vertraging audiospoor taal</string>
@@ -1371,7 +1363,6 @@
     <string name="settings_line_fonts">Eén lettertype voor de interface en pop-ups</string>
     <string name="settings_line_popup_size">Dialogen en menu’s schalen zonder de tekst te veranderen</string>
     <string name="settings_line_animations">Uit voelt vlotter op eenvoudigere tv-boxen</string>
-    <string name="settings_line_weather">Weer rechtsboven: locatie en °C / °F</string>
     <string name="settings_line_live_opens_in">De zenderlijst of het gidsraster</string>
     <string name="settings_line_browsing">De laatste categorie en het laatste item onthouden</string>
     <string name="settings_line_home">Rijen kiezen, ordenen en filteren</string>
@@ -1500,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> bron</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> bronnen</item>
     </plurals>
-    <string name="settings_line_show_weather">Actueel weer in de bovenbalk</string>
-    <string name="settings_line_temperature_unit">Celsius of Fahrenheit</string>
     <string name="settings_clock_color_white">Wit</string>
     <string name="settings_home_shown">Getoond</string>
     <string name="settings_line_remote_shortcuts_on">Uit behoudt je toewijzingen</string>
@@ -1795,4 +1784,8 @@
     <string name="settings_action_guide_resync_help">Haalt de nieuwste programma’s voor deze gids op.</string>
     <string name="settings_action_sync_help">Kies wat je nu naar dit apparaat stuurt of ervan ontvangt.</string>
     <string name="settings_form_advanced_line">Zelden nodig</string>
+    <string name="settings_clock">Klok</string>
+    <string name="settings_clock_help">Hoe de app elke tijd schrijft: de klok bovenaan, de programma’s en de speler.</string>
+    <string name="settings_colors">Kleuren</string>
+    <string name="settings_colors_help">De kleuren van de hele app. Het voorbeeld toont elke kleur voordat je kiest.</string>
 </resources>

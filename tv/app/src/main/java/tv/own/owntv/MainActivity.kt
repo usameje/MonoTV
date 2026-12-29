@@ -320,8 +320,6 @@ open class MainActivity : ComponentActivity() {
             val sourceSummary by viewModel.sourceSummary.collectAsStateWithLifecycle()
             val playlists by viewModel.playlists.collectAsStateWithLifecycle()
             val activePlaylistId by viewModel.activePlaylistId.collectAsStateWithLifecycle()
-            val weather by viewModel.weather.collectAsStateWithLifecycle()
-            val weatherFahrenheit by viewModel.weatherFahrenheit.collectAsStateWithLifecycle()
             val selectedSection by viewModel.selectedSection.collectAsStateWithLifecycle()
             val visibleSections by viewModel.visibleSections.collectAsStateWithLifecycle()
             val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
@@ -534,8 +532,6 @@ open class MainActivity : ComponentActivity() {
                                 profileName = profileName,
                                 playlists = playlists,
                                 activePlaylistId = activePlaylistId,
-                                weatherInfo = weather,
-                                weatherFahrenheit = weatherFahrenheit,
                                 activeProfileId = activeProfileId,
                                 isOffline = !isOnline,
                                 onSwitchProfile = switchProfile,

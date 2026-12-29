@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.live.CatchupJumps
@@ -18,6 +19,7 @@ import tv.own.owntv.ui.components.mono.MonoWindowButton
 import tv.own.owntv.ui.components.mono.MonoWindowButtons
 import tv.own.owntv.ui.components.twoDigits
 import tv.own.owntv.ui.format.rememberBestDateFormatter
+import tv.own.owntv.ui.shared.format.formatClockHour
 import tv.own.owntv.ui.shared.format.westernDigits
 import java.util.TimeZone
 
@@ -69,7 +71,7 @@ internal fun CatchupManualTimeDialog(
         MonoStepRow(
             icon = OwnTVIcon.CLOCK,
             label = stringResource(R.string.window_hour),
-            value = twoDigits(point.hour),
+            value = formatClockHour(LocalContext.current, point.hour),
             onStep = { step, _ -> nudge(deltaHours = step) },
         )
         MonoStepRow(

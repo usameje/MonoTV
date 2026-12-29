@@ -181,7 +181,6 @@
         <item quantity="other">Tendances actuelles masquées · seulement <xliff:g id="count">%1$d</xliff:g> correspondances</item>
     </plurals>
     <string name="shell_rail_detail_next">Suivant : <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Ignorer</string>
     <string name="database_migration_title">Migration de la base de données en cours</string>
     <string name="database_migration_body">Cette version enregistre vos chaînes, films et séries dans un nouveau format de base de données. Cela n\'arrive qu\'une fois et peut prendre jusqu\'à 2 minutes avec de grandes playlists.</string>

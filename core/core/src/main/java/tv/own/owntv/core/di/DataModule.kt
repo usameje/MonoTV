@@ -27,7 +27,6 @@ import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.core.sync.SyncManager
 import tv.own.owntv.core.sync.work.CatalogSyncScheduler
 import tv.own.owntv.core.sync.work.EpgSyncScheduler
-import tv.own.owntv.core.weather.WeatherRepository
 import java.util.concurrent.TimeUnit
 
 /** Networking, parsers, sync engine, and repositories. */
@@ -192,7 +191,6 @@ val dataModule = module {
     single { tv.own.owntv.core.subtitles.OpenSubtitlesAccountManager(get(), get()) }
     // context, client, accountManager, okHttpClient, subtitleDao — search/download/cache orchestration
     single { tv.own.owntv.core.subtitles.SubtitleRepository(androidContext(), get(), get(), get(), get()) }
-    single { WeatherRepository(get(), get()) }
     // Skip intro & credits: TheIntroDB straight from the device on the shared client (its terms forbid a
     // server in between), answers kept in memory only. The user's own key is read per lookup.
     single { tv.own.owntv.core.skip.TheIntroDbClient(get()) }
