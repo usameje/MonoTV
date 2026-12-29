@@ -252,6 +252,7 @@ internal fun SettingsInnerRow(
         on = (value as? SettingValue.Switch)?.on,
         okHint = when {
             fact -> null
+            about.okHint != null -> about.okHint
             actions.isNotEmpty() -> R.string.settings_key_actions
             value is SettingValue.Switch -> R.string.settings_key_switch
             value == null || value is SettingValue.Opens || value is SettingValue.Action -> R.string.settings_key_open

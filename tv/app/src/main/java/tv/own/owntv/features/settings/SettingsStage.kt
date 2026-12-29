@@ -71,6 +71,8 @@ data class SettingHelp(
     val hints: List<Pair<String, String>> = emptyList(),
     val extra: (@Composable () -> Unit)? = null,
     val footer: (@Composable () -> Unit)? = null,
+    /** What OK does (a string), when it is neither opening nor changing. */
+    val okHint: Int? = null,
 )
 
 /** In-panel editor hosted in the right-hand settings context pane instead of a popup. */
