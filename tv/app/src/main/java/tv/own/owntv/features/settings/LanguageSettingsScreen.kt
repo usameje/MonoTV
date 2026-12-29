@@ -136,9 +136,7 @@ private fun FirstRunLanguagePopup(
 
 /**
  * Settings › App › Language: System default, then every language A–Z by English name, each
- * with a radio; OK uses it. Same-script switches recompose instantly via
- * [tv.own.owntv.core.i18n.LocalizedContent]; cross-script switches trigger one
- * [android.app.Activity.recreate]. The panel explains the focused choice and carries the translation
+ * with a radio; OK uses it, in place ([tv.own.owntv.core.i18n.LocalizedContent]). The panel explains the focused choice and carries the translation
  * project's QR code, link and language-request note.
  */
 @Composable
@@ -149,8 +147,7 @@ fun LanguageSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
     val selectedFocus = remember { FocusRequester() }
     val rowsFocus = remember { FocusRequester() }
-    // Changing locale replaces the localized Compose subtree, and a cross-script change also recreates
-    // the Activity. Wait for the newly selected row to own selectedFocus, then restore focus there
+    // Wait for the newly selected row to own selectedFocus, then make sure the focus is there
     // instead of letting Compose's fallback search land on the rail.
     LaunchedEffect(currentTag) {
         kotlinx.coroutines.delay(80)

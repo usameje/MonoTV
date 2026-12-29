@@ -36,15 +36,6 @@ class LocalizedContentContextTest {
     }
 
     @Test
-    fun likely_subtags_supply_scripts_for_system_style_region_tags() {
-        assertEquals("Latn", scriptForTag("de-DE"))
-        assertEquals("Arab", scriptForTag("ar-EG"))
-        assertEquals("Hans", scriptForTag("zh-CN"))
-        assertTrue(sameScriptFamily("de-DE", "de"))
-        assertTrue(!sameScriptFamily("zh-CN", "zh-TW"))
-    }
-
-    @Test
     fun locale_store_write_path_updates_process_defaults() {
         val originalLocale = Locale.getDefault()
         val originalLocales = LocaleList.getDefault()
