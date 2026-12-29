@@ -1352,12 +1352,18 @@
     <string name="settings_line_quick_channel_numbers">Idatzi zenbaki bat urrutiko agintean sintonizatzeko</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> eta pertsonalizazio guztiak telefono honetan bakarrik daude.</string>
     <string name="more_backup_now">Egin babeskopia orain</string>
-    <string name="more_backup_now_body">Gorde fitxategi bat telebista honetan, edo bidali Urrutikoa bidez beste gailu batera</string>
+    <string name="more_backup_now_body">Babeskopia-fitxategi bat gordetzen du gailu honetan. Aukeratu zein profil eta atal sartu.</string>
     <string name="more_backup_now_body_mobile">Gorde fitxategi bat telefono honetan, edo bidali beste gailu batera</string>
     <string name="more_backup_file_tv">Fitxategia telebista honetan</string>
     <string name="more_backup_file_tv_mobile">Fitxategia telefono honetan</string>
-    <string name="more_restore_body">Telebista honetako fitxategi batetik, edo Urrutikoa bidez beste gailu batetik</string>
+    <string name="more_restore_body">Gailu honetako babeskopia-fitxategi batetik leheneratzen du. Aukeratu zein atal berreskuratu.</string>
     <string name="more_restore_body_mobile">Telefono honetako fitxategi batetik, edo urrunetik beste gailu batetik</string>
+    <string name="settings_backup_save_device">Gorde gailu honetan</string>
+    <string name="settings_backup_save_phone">Gorde telefono batean</string>
+    <string name="settings_backup_restore_device">Leheneratu gailu honetatik</string>
+    <string name="settings_backup_restore_phone">Leheneratu telefono batetik</string>
+    <string name="settings_backup_save_phone_help">Babeskopia-fitxategi bat bidaltzen du Wi-Fi bereko telefono batera, haren nabigatzailearen bidez.</string>
+    <string name="settings_backup_restore_phone_help">Babeskopia-fitxategi bat jasotzen du Wi-Fi bereko telefono batetik, haren nabigatzailearen bidez.</string>
     <string name="more_backup_included">Zer sartzen den</string>
     <string name="more_about_up_to_date">Eguneratuta</string>
     <string name="more_about_checked">Egiaztatuta: <xliff:g id="value">%1$s</xliff:g></string>

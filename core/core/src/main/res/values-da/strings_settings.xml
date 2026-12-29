@@ -1224,12 +1224,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> og alle tilpasninger findes kun på dette tv.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> og alle tilpasninger findes kun på denne telefon.</string>
     <string name="more_backup_now">Sikkerhedskopiér nu</string>
-    <string name="more_backup_now_body">Gem en fil på dette tv, eller send den eksternt til en anden enhed</string>
+    <string name="more_backup_now_body">Gemmer en sikkerhedskopi på denne enhed. Vælg hvilke profiler og dele der skal med.</string>
     <string name="more_backup_now_body_mobile">Gem en fil på denne telefon, eller send den til en anden enhed</string>
     <string name="more_backup_file_tv">Fil på dette tv</string>
     <string name="more_backup_file_tv_mobile">Fil på denne telefon</string>
-    <string name="more_restore_body">Fra en fil på dette tv eller via Fjern fra en anden enhed</string>
+    <string name="more_restore_body">Gendanner fra en sikkerhedskopi på denne enhed. Vælg hvilke dele der skal gendannes.</string>
     <string name="more_restore_body_mobile">Fra en fil på denne telefon eller via Fjern fra en anden enhed</string>
+    <string name="settings_backup_save_device">Gem på denne enhed</string>
+    <string name="settings_backup_save_phone">Gem på en telefon</string>
+    <string name="settings_backup_restore_device">Gendan fra denne enhed</string>
+    <string name="settings_backup_restore_phone">Gendan fra en telefon</string>
+    <string name="settings_backup_save_phone_help">Sender en sikkerhedskopi til en telefon på samme Wi-Fi via dens browser.</string>
+    <string name="settings_backup_restore_phone_help">Modtager en sikkerhedskopi fra en telefon på samme Wi-Fi via dens browser.</string>
     <string name="more_backup_included">Hvad er med</string>
     <string name="more_about_up_to_date">Opdateret</string>
     <string name="more_about_checked">Tjekket <xliff:g id="value">%1$s</xliff:g></string>

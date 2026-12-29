@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
-import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.more.MoreCountsViewModel
 import tv.own.owntv.ui.components.BrowseMode
@@ -150,6 +149,14 @@ private fun backupStatusPair(
     return title to body
 }
 
+/** Title string IDs of the four backup and restore rows, in page order. */
+internal val BACKUP_ROW_TITLES = listOf(
+    R.string.settings_backup_save_device,
+    R.string.settings_backup_save_phone,
+    R.string.settings_backup_restore_device,
+    R.string.settings_backup_restore_phone,
+)
+
 @Composable
 private fun BackupMainPage(
     onBack: () -> Unit,
@@ -165,20 +172,19 @@ private fun BackupMainPage(
     onRestoreLocal: () -> Unit,
     onRestoreRemote: () -> Unit,
 ) {
-    val here = stringResource(R.string.more_backup_file_tv)
-    val other = stringResource(R.string.settings_backup_remote)
-    val included = stringResource(R.string.more_backup_included) + "\n" + BackupManager.Section.entries.map { stringResource(sectionLabelRes(it)) }.joinToString("\n")
-    val export = stringResource(R.string.more_backup_now_body) + "\n\n" + included
-    val restore = stringResource(R.string.more_restore_body)
+    val saveDevice = stringResource(BACKUP_ROW_TITLES[0])
+    val savePhone = stringResource(BACKUP_ROW_TITLES[1])
+    val restoreDevice = stringResource(BACKUP_ROW_TITLES[2])
+    val restorePhone = stringResource(BACKUP_ROW_TITLES[3])
     StageFullPage(parents = emptyList(), title = stringResource(R.string.settings_backup_title), count = "", onBack = onBack, modifier = modifier, rowsFocus = remember { FocusRequester() }) {
         val outcome = backupOutcome(state)
         if (outcome != null) StageSettingsNote(outcome.first, outcome.second) else StageSettingsNote(status.first, status.second)
         StageSettingsHeading(stringResource(R.string.more_backup_now), null)
-        StageSettingRow(OwnTVIcon.FOLDER, here, null, SettingValue.Opens(null), onExportLocal, Modifier.focusRequester(firstFocus), help = SettingHelp(here, export))
-        StageSettingRow(OwnTVIcon.PHONE, other, null, SettingValue.Opens(null), onExportRemote, Modifier.focusRequester(phoneFocus), help = SettingHelp(other, export))
+        StageSettingRow(OwnTVIcon.FOLDER, saveDevice, null, SettingValue.Opens(null), onExportLocal, Modifier.focusRequester(firstFocus), help = SettingHelp(saveDevice, stringResource(R.string.more_backup_now_body)))
+        StageSettingRow(OwnTVIcon.PHONE, savePhone, null, SettingValue.Opens(null), onExportRemote, Modifier.focusRequester(phoneFocus), help = SettingHelp(savePhone, stringResource(R.string.settings_backup_save_phone_help)))
         StageSettingsHeading(stringResource(R.string.settings_backup_restore_action), null)
-        StageSettingRow(OwnTVIcon.FOLDER, here, null, SettingValue.Opens(null), onRestoreLocal, Modifier.focusRequester(restoreBtnFocus), help = SettingHelp(here, restore))
-        StageSettingRow(OwnTVIcon.PHONE, other, null, SettingValue.Opens(null), onRestoreRemote, Modifier.focusRequester(restoreRemoteFocus), help = SettingHelp(other, restore))
+        StageSettingRow(OwnTVIcon.FOLDER, restoreDevice, null, SettingValue.Opens(null), onRestoreLocal, Modifier.focusRequester(restoreBtnFocus), help = SettingHelp(restoreDevice, stringResource(R.string.more_restore_body)))
+        StageSettingRow(OwnTVIcon.PHONE, restorePhone, null, SettingValue.Opens(null), onRestoreRemote, Modifier.focusRequester(restoreRemoteFocus), help = SettingHelp(restorePhone, stringResource(R.string.settings_backup_restore_phone_help)))
     }
 }
 

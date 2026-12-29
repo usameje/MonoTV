@@ -1224,12 +1224,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> és minden testreszabás csak ezen a tévén van meg.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> és minden testreszabás csak ezen a telefonon van meg.</string>
     <string name="more_backup_now">Mentés most</string>
-    <string name="more_backup_now_body">Ments egy fájlt erre a tévére, vagy küldd el távolról egy másik eszközre</string>
+    <string name="more_backup_now_body">Biztonsági mentés fájlt ment erre az eszközre. Válaszd ki, mely profilok és részek kerüljenek bele.</string>
     <string name="more_backup_now_body_mobile">Ments egy fájlt erre a telefonra, vagy küldd el egy másik eszközre</string>
     <string name="more_backup_file_tv">Fájl ezen a tévén</string>
     <string name="more_backup_file_tv_mobile">Fájl ezen a telefonon</string>
-    <string name="more_restore_body">Fájlból ezen a tévén, vagy távolról egy másik eszközről</string>
+    <string name="more_restore_body">Visszaállít egy biztonsági mentés fájlból ezen az eszközön. Válaszd ki, mely részeket állítod vissza.</string>
     <string name="more_restore_body_mobile">Fájlból ezen a telefonon, vagy távolról egy másik eszközről</string>
+    <string name="settings_backup_save_device">Mentés erre az eszközre</string>
+    <string name="settings_backup_save_phone">Mentés telefonra</string>
+    <string name="settings_backup_restore_device">Visszaállítás erről az eszközről</string>
+    <string name="settings_backup_restore_phone">Visszaállítás telefonról</string>
+    <string name="settings_backup_save_phone_help">Biztonsági mentés fájlt küld egy ugyanazon a Wi-Fi-n lévő telefonra annak böngészőjén keresztül.</string>
+    <string name="settings_backup_restore_phone_help">Biztonsági mentés fájlt fogad egy ugyanazon a Wi-Fi-n lévő telefonról annak böngészőjén keresztül.</string>
     <string name="more_backup_included">Mit tartalmaz</string>
     <string name="more_about_up_to_date">Naprakész</string>
     <string name="more_about_checked">Ellenőrizve: <xliff:g id="value">%1$s</xliff:g></string>

@@ -1245,12 +1245,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> e todas as personalizações existem só nesta TV.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> e todas as personalizações existem só neste telemóvel.</string>
     <string name="more_backup_now">Criar cópia agora</string>
-    <string name="more_backup_now_body">Guardar um ficheiro nesta TV, ou enviá-lo remotamente para outro dispositivo</string>
+    <string name="more_backup_now_body">Guarda um ficheiro de cópia de segurança neste dispositivo. Escolha que perfis e secções incluir.</string>
     <string name="more_backup_now_body_mobile">Guardar um ficheiro neste telemóvel, ou enviá-lo para outro dispositivo</string>
     <string name="more_backup_file_tv">Ficheiro nesta TV</string>
     <string name="more_backup_file_tv_mobile">Ficheiro neste telemóvel</string>
-    <string name="more_restore_body">De um ficheiro nesta TV ou remotamente a partir de outro dispositivo</string>
+    <string name="more_restore_body">Restaura a partir de um ficheiro de cópia de segurança neste dispositivo. Escolha que secções repor.</string>
     <string name="more_restore_body_mobile">De um ficheiro neste telemóvel ou remotamente a partir de outro dispositivo</string>
+    <string name="settings_backup_save_device">Guardar neste dispositivo</string>
+    <string name="settings_backup_save_phone">Guardar num telemóvel</string>
+    <string name="settings_backup_restore_device">Restaurar deste dispositivo</string>
+    <string name="settings_backup_restore_phone">Restaurar de um telemóvel</string>
+    <string name="settings_backup_save_phone_help">Envia um ficheiro de cópia de segurança para um telemóvel na mesma rede Wi-Fi através do navegador.</string>
+    <string name="settings_backup_restore_phone_help">Recebe um ficheiro de cópia de segurança de um telemóvel na mesma rede Wi-Fi através do navegador.</string>
     <string name="more_backup_included">O que está incluído</string>
     <string name="more_about_up_to_date">Atualizado</string>
     <string name="more_about_checked">Verificado <xliff:g id="value">%1$s</xliff:g></string>

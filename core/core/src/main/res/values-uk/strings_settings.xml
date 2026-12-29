@@ -1266,12 +1266,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> і всі налаштування вмісту зберігаються лише на цьому телевізорі.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> і всі налаштування вмісту зберігаються лише на цьому телефоні.</string>
     <string name="more_backup_now">Створити копію зараз</string>
-    <string name="more_backup_now_body">Збережіть файл на цьому телевізорі або надішліть його на інший пристрій</string>
+    <string name="more_backup_now_body">Зберігає файл резервної копії на цьому пристрої. Виберіть, які профілі та розділи включити.</string>
     <string name="more_backup_now_body_mobile">Збережіть файл на цьому телефоні або надішліть його на інший пристрій</string>
     <string name="more_backup_file_tv">Файл на цьому телевізорі</string>
     <string name="more_backup_file_tv_mobile">Файл на цьому телефоні</string>
-    <string name="more_restore_body">З файлу на цьому телевізорі або з іншого пристрою</string>
+    <string name="more_restore_body">Відновлює дані з файлу резервної копії на цьому пристрої. Виберіть, які розділи повернути.</string>
     <string name="more_restore_body_mobile">З файлу на цьому телефоні або з іншого пристрою</string>
+    <string name="settings_backup_save_device">Зберегти на цей пристрій</string>
+    <string name="settings_backup_save_phone">Зберегти на телефон</string>
+    <string name="settings_backup_restore_device">Відновити з цього пристрою</string>
+    <string name="settings_backup_restore_phone">Відновити з телефону</string>
+    <string name="settings_backup_save_phone_help">Надсилає файл резервної копії на телефон у тій самій мережі Wi-Fi через його браузер.</string>
+    <string name="settings_backup_restore_phone_help">Отримує файл резервної копії з телефону в тій самій мережі Wi-Fi через його браузер.</string>
     <string name="more_backup_included">Що включено</string>
     <string name="more_about_up_to_date">Актуальна версія</string>
     <string name="more_about_checked">Перевірено <xliff:g id="value">%1$s</xliff:g></string>

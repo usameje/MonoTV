@@ -1245,12 +1245,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> y todas las personalizaciones solo están en este televisor.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> y todas las personalizaciones solo están en este móvil.</string>
     <string name="more_backup_now">Crear copia ahora</string>
-    <string name="more_backup_now_body">Guarda un archivo en esta tele o envíalo a distancia a otro dispositivo</string>
+    <string name="more_backup_now_body">Guarda un archivo de copia en este dispositivo. Elige qué perfiles y secciones incluir.</string>
     <string name="more_backup_now_body_mobile">Guarda un archivo en este móvil o envíalo a otro dispositivo</string>
     <string name="more_backup_file_tv">Archivo en este televisor</string>
     <string name="more_backup_file_tv_mobile">Archivo en este móvil</string>
-    <string name="more_restore_body">Desde un archivo en este televisor o en remoto desde otro dispositivo</string>
+    <string name="more_restore_body">Restaura desde un archivo de copia en este dispositivo. Elige qué secciones recuperar.</string>
     <string name="more_restore_body_mobile">Desde un archivo en este móvil o en remoto desde otro dispositivo</string>
+    <string name="settings_backup_save_device">Guardar en este dispositivo</string>
+    <string name="settings_backup_save_phone">Guardar en un móvil</string>
+    <string name="settings_backup_restore_device">Restaurar desde este dispositivo</string>
+    <string name="settings_backup_restore_phone">Restaurar desde un móvil</string>
+    <string name="settings_backup_save_phone_help">Envía un archivo de copia a un móvil en la misma red Wi-Fi mediante su navegador.</string>
+    <string name="settings_backup_restore_phone_help">Recibe un archivo de copia desde un móvil en la misma red Wi-Fi mediante su navegador.</string>
     <string name="more_backup_included">Qué incluye</string>
     <string name="more_about_up_to_date">Actualizado</string>
     <string name="more_about_checked">Comprobado <xliff:g id="value">%1$s</xliff:g></string>

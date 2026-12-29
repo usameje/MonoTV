@@ -1203,12 +1203,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>、<xliff:g id="favorites">%2$s</xliff:g>、<xliff:g id="history">%3$s</xliff:g>以及所有自定义设置都只保存在这台电视上。</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>、<xliff:g id="favorites">%2$s</xliff:g>、<xliff:g id="history">%3$s</xliff:g>以及所有自定义设置都只保存在这部手机上。</string>
     <string name="more_backup_now">立即备份</string>
-    <string name="more_backup_now_body">在这台电视上保存文件，或远程发送到另一台设备</string>
+    <string name="more_backup_now_body">在此设备上保存备份文件。可选择要包含的用户档案和项目。</string>
     <string name="more_backup_now_body_mobile">在这部手机上保存文件，或发送到另一台设备</string>
     <string name="more_backup_file_tv">保存到这台电视</string>
     <string name="more_backup_file_tv_mobile">保存到这部手机</string>
-    <string name="more_restore_body">从这台电视上的文件，或从另一台设备远程恢复</string>
+    <string name="more_restore_body">从此设备上的备份文件恢复。可选择要恢复的项目。</string>
     <string name="more_restore_body_mobile">从这部手机上的文件，或从另一台设备远程恢复</string>
+    <string name="settings_backup_save_device">保存到此设备</string>
+    <string name="settings_backup_save_phone">保存到手机</string>
+    <string name="settings_backup_restore_device">从此设备恢复</string>
+    <string name="settings_backup_restore_phone">从手机恢复</string>
+    <string name="settings_backup_save_phone_help">通过浏览器将备份文件发送到同一 Wi-Fi 下的手机。</string>
+    <string name="settings_backup_restore_phone_help">通过浏览器从同一 Wi-Fi 下的手机接收备份文件。</string>
     <string name="more_backup_included">包含的内容</string>
     <string name="more_about_up_to_date">已是最新</string>
     <string name="more_about_checked">检查于 <xliff:g id="value">%1$s</xliff:g></string>

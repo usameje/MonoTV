@@ -1266,12 +1266,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> и все настройки хранятся только на этом телевизоре.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> и все настройки хранятся только на этом телефоне.</string>
     <string name="more_backup_now">Создать копию</string>
-    <string name="more_backup_now_body">Сохранить файл на этом телевизоре или отправить его удалённо на другое устройство</string>
+    <string name="more_backup_now_body">Сохраняет файл резервной копии на этом устройстве. Выберите, какие профили и разделы включить.</string>
     <string name="more_backup_now_body_mobile">Сохранить файл на этом телефоне или отправить его на другое устройство</string>
     <string name="more_backup_file_tv">Файл на этом ТВ</string>
     <string name="more_backup_file_tv_mobile">Файл на этом телефоне</string>
-    <string name="more_restore_body">Из файла на этом телевизоре или удалённо с другого устройства</string>
+    <string name="more_restore_body">Восстанавливает данные из файла резервной копии на этом устройстве. Выберите, какие разделы вернуть.</string>
     <string name="more_restore_body_mobile">Из файла на этом телефоне или удалённо с другого устройства</string>
+    <string name="settings_backup_save_device">Сохранить на это устройство</string>
+    <string name="settings_backup_save_phone">Сохранить на телефон</string>
+    <string name="settings_backup_restore_device">Восстановить с этого устройства</string>
+    <string name="settings_backup_restore_phone">Восстановить с телефона</string>
+    <string name="settings_backup_save_phone_help">Отправляет файл резервной копии на телефон в той же сети Wi-Fi через его браузер.</string>
+    <string name="settings_backup_restore_phone_help">Получает файл резервной копии с телефона в той же сети Wi-Fi через его браузер.</string>
     <string name="more_backup_included">Что входит</string>
     <string name="more_about_up_to_date">Актуальная версия</string>
     <string name="more_about_checked">Проверено <xliff:g id="value">%1$s</xliff:g></string>

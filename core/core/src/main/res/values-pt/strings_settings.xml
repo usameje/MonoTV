@@ -1245,12 +1245,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> e todas as personalizações estão só nesta TV.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> e todas as personalizações estão só neste celular.</string>
     <string name="more_backup_now">Fazer backup agora</string>
-    <string name="more_backup_now_body">Salve um arquivo nesta TV ou envie-o remotamente para outro aparelho</string>
+    <string name="more_backup_now_body">Salva um arquivo de backup neste dispositivo. Escolha quais perfis e seções incluir.</string>
     <string name="more_backup_now_body_mobile">Salve um arquivo neste celular ou envie-o para outro aparelho</string>
     <string name="more_backup_file_tv">Arquivo nesta TV</string>
     <string name="more_backup_file_tv_mobile">Arquivo neste celular</string>
-    <string name="more_restore_body">De um arquivo nesta TV ou remotamente de outro dispositivo</string>
+    <string name="more_restore_body">Restaura a partir de um arquivo de backup neste dispositivo. Escolha quais seções trazer de volta.</string>
     <string name="more_restore_body_mobile">De um arquivo neste celular ou remotamente de outro dispositivo</string>
+    <string name="settings_backup_save_device">Salvar neste dispositivo</string>
+    <string name="settings_backup_save_phone">Salvar em um celular</string>
+    <string name="settings_backup_restore_device">Restaurar deste dispositivo</string>
+    <string name="settings_backup_restore_phone">Restaurar de um celular</string>
+    <string name="settings_backup_save_phone_help">Envia um arquivo de backup para um celular no mesmo Wi-Fi pelo navegador dele.</string>
+    <string name="settings_backup_restore_phone_help">Recebe um arquivo de backup de um celular no mesmo Wi-Fi pelo navegador dele.</string>
     <string name="more_backup_included">O que está incluído</string>
     <string name="more_about_up_to_date">Atualizado</string>
     <string name="more_about_checked">Verificado <xliff:g id="value">%1$s</xliff:g></string>

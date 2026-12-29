@@ -1224,12 +1224,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> och alla anpassningar finns bara på den här tv:n.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> och alla anpassningar finns bara på den här telefonen.</string>
     <string name="more_backup_now">Säkerhetskopiera nu</string>
-    <string name="more_backup_now_body">Spara en fil på den här tv:n eller skicka den via fjärrenhet till en annan enhet</string>
+    <string name="more_backup_now_body">Sparar en säkerhetskopia på den här enheten. Välj vilka profiler och delar som ska ingå.</string>
     <string name="more_backup_now_body_mobile">Spara en fil på den här telefonen eller skicka den till en annan enhet</string>
     <string name="more_backup_file_tv">Fil på den här tv:n</string>
     <string name="more_backup_file_tv_mobile">Fil på den här telefonen</string>
-    <string name="more_restore_body">Från en fil på den här tv:n, eller på distans från en annan enhet</string>
+    <string name="more_restore_body">Återställer från en säkerhetskopia på den här enheten. Välj vilka delar som ska återställas.</string>
     <string name="more_restore_body_mobile">Från en fil på den här telefonen, eller på distans från en annan enhet</string>
+    <string name="settings_backup_save_device">Spara på den här enheten</string>
+    <string name="settings_backup_save_phone">Spara på en telefon</string>
+    <string name="settings_backup_restore_device">Återställ från den här enheten</string>
+    <string name="settings_backup_restore_phone">Återställ från en telefon</string>
+    <string name="settings_backup_save_phone_help">Skickar en säkerhetskopia till en telefon på samma wifi via dess webbläsare.</string>
+    <string name="settings_backup_restore_phone_help">Tar emot en säkerhetskopia från en telefon på samma wifi via dess webbläsare.</string>
     <string name="more_backup_included">Vad som ingår</string>
     <string name="more_about_up_to_date">Uppdaterad</string>
     <string name="more_about_checked">Kontrollerad <xliff:g id="value">%1$s</xliff:g></string>

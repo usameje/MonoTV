@@ -2387,18 +2387,30 @@
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> and every customization live only on this phone.</string>
     <!-- Translators: More › Backup & Restore: tile that makes a backup. -->
     <string name="more_backup_now">Back up now</string>
-    <!-- Translators: More › Backup & Restore: line under Back up now. -->
-    <string name="more_backup_now_body">Save a file on this TV, or send it by Remote to another device</string>
+    <!-- Translators: Settings › Backup: explanation for saving a backup file on this device. -->
+    <string name="more_backup_now_body">Saves a backup file on this device. Choose which profiles and sections to include.</string>
     <!-- Translators: Phone version of more_backup_now_body: line under Back up now on More › Backup & Restore. -->
     <string name="more_backup_now_body_mobile">Save a file on this phone, or send it to another device</string>
     <!-- Translators: More › Backup & Restore: button that saves the backup as a file on this TV. -->
     <string name="more_backup_file_tv">File on this TV</string>
     <!-- Translators: Phone version of more_backup_file_tv: button that saves the backup as a file on the phone. -->
     <string name="more_backup_file_tv_mobile">File on this phone</string>
-    <!-- Translators: More › Backup & Restore: line under Restore. -->
-    <string name="more_restore_body">From a file on this TV, or by Remote from another device</string>
+    <!-- Translators: Settings › Backup: explanation for restoring from a backup file on this device. -->
+    <string name="more_restore_body">Restores from a backup file on this device. Choose which sections to bring back.</string>
     <!-- Translators: Phone version of more_restore_body: line under Restore on More › Backup & Restore. -->
     <string name="more_restore_body_mobile">From a file on this phone, or by Remote from another device</string>
+    <!-- Translators: Settings › Backup: row title to save a backup file on this device. -->
+    <string name="settings_backup_save_device">Save to this device</string>
+    <!-- Translators: Settings › Backup: row title to save a backup to a phone over Wi-Fi. -->
+    <string name="settings_backup_save_phone">Save to a phone</string>
+    <!-- Translators: Settings › Backup: row title to restore from a backup file on this device. -->
+    <string name="settings_backup_restore_device">Restore from this device</string>
+    <!-- Translators: Settings › Backup: row title to restore from a backup sent by a phone over Wi-Fi. -->
+    <string name="settings_backup_restore_phone">Restore from a phone</string>
+    <!-- Translators: Settings › Backup: explanation for saving a backup to a phone over Wi-Fi. -->
+    <string name="settings_backup_save_phone_help">Sends a backup file to a phone on the same Wi-Fi through its browser.</string>
+    <!-- Translators: Settings › Backup: explanation for restoring a backup from a phone over Wi-Fi. -->
+    <string name="settings_backup_restore_phone_help">Receives a backup file from a phone on the same Wi-Fi through its browser.</string>
     <!-- Translators: More › Backup & Restore: heading over the list of what a backup contains. Shown in capitals by the style. -->
     <string name="more_backup_included">What\'s included</string>
     <!-- Translators: More › About: tag beside the version after a check found no newer version. Shown in capitals by the style. -->

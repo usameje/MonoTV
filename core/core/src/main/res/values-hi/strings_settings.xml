@@ -1224,12 +1224,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> और हर कस्टमाइज़ेशन सिर्फ़ इसी टीवी पर हैं।</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> और हर कस्टमाइज़ेशन सिर्फ़ इसी फ़ोन पर हैं।</string>
     <string name="more_backup_now">अभी बैकअप लें</string>
-    <string name="more_backup_now_body">इस टीवी पर फ़ाइल सहेजें, या उसे दूर से किसी दूसरे डिवाइस पर भेजें</string>
+    <string name="more_backup_now_body">इस डिवाइस पर बैकअप फ़ाइल सहेजता है। चुनें कि कौन-से प्रोफ़ाइल और अनुभाग शामिल करने हैं।</string>
     <string name="more_backup_now_body_mobile">इस फ़ोन पर फ़ाइल सहेजें, या उसे किसी दूसरे डिवाइस पर भेजें</string>
     <string name="more_backup_file_tv">इस टीवी पर फ़ाइल</string>
     <string name="more_backup_file_tv_mobile">इस फ़ोन पर फ़ाइल</string>
-    <string name="more_restore_body">इस टीवी की फ़ाइल से, या किसी दूसरे डिवाइस से रिमोट से</string>
+    <string name="more_restore_body">इस डिवाइस की बैकअप फ़ाइल से रीस्टोर करता है। चुनें कि कौन-से अनुभाग वापस लाने हैं।</string>
     <string name="more_restore_body_mobile">इस फ़ोन की फ़ाइल से, या किसी दूसरे डिवाइस से रिमोट से</string>
+    <string name="settings_backup_save_device">इस डिवाइस पर सहेजें</string>
+    <string name="settings_backup_save_phone">फ़ोन पर सहेजें</string>
+    <string name="settings_backup_restore_device">इस डिवाइस से रीस्टोर करें</string>
+    <string name="settings_backup_restore_phone">फ़ोन से रीस्टोर करें</string>
+    <string name="settings_backup_save_phone_help">एक ही Wi-Fi पर मौजूद फ़ोन को उसके ब्राउज़र के ज़रिए बैकअप फ़ाइल भेजता है।</string>
+    <string name="settings_backup_restore_phone_help">एक ही Wi-Fi पर मौजूद फ़ोन से उसके ब्राउज़र के ज़रिए बैकअप फ़ाइल प्राप्त करता है।</string>
     <string name="more_backup_included">क्या शामिल है</string>
     <string name="more_about_up_to_date">अप-टू-डेट</string>
     <string name="more_about_checked">जाँचा गया <xliff:g id="value">%1$s</xliff:g></string>

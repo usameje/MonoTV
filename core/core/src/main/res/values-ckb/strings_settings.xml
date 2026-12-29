@@ -1224,12 +1224,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> and every customization live only on this TV.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> and every customization live only on this phone.</string>
     <string name="more_backup_now">Back up now</string>
-    <string name="more_backup_now_body">Save a file on this TV, or send it by Remote to another device</string>
+    <string name="more_backup_now_body">فایلێکی پاڵپشت لەم ئامێرەدا پاشەکەوت دەکات. هەڵبژێرە کام پرۆفایل و بەشانە لەخۆبگرێت.</string>
     <string name="more_backup_now_body_mobile">Save a file on this phone, or send it to another device</string>
     <string name="more_backup_file_tv">File on this TV</string>
     <string name="more_backup_file_tv_mobile">File on this phone</string>
-    <string name="more_restore_body">From a file on this TV, or by Remote from another device</string>
+    <string name="more_restore_body">لە فایلێکی پاڵپشتەوە لەم ئامێرەدا دەگەڕێنێتەوە. هەڵبژێرە کام بەشانە بگەڕێنیتەوە.</string>
     <string name="more_restore_body_mobile">From a file on this phone, or by Remote from another device</string>
+    <string name="settings_backup_save_device">پاشەکەوتکردن لەم ئامێرەدا</string>
+    <string name="settings_backup_save_phone">پاشەکەوتکردن لە مۆبایلێکدا</string>
+    <string name="settings_backup_restore_device">گەڕاندنەوە لەم ئامێرەوە</string>
+    <string name="settings_backup_restore_phone">گەڕاندنەوە لە مۆبایلێکەوە</string>
+    <string name="settings_backup_save_phone_help">فایلێکی پاڵپشت دەنێرێت بۆ مۆبایلێک لەسەر هەمان Wi-Fi لە ڕێگەی وێبگەڕەکەیەوە.</string>
+    <string name="settings_backup_restore_phone_help">فایلێکی پاڵپشت وەردەگرێت لە مۆبایلێکەوە لەسەر هەمان Wi-Fi لە ڕێگەی وێبگەڕەکەیەوە.</string>
     <string name="more_backup_included">What\'s included</string>
     <string name="more_about_up_to_date">Up to date</string>
     <string name="more_about_checked">Checked <xliff:g id="value">%1$s</xliff:g></string>

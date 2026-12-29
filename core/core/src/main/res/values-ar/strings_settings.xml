@@ -1327,12 +1327,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g> و<xliff:g id="favorites">%2$s</xliff:g> و<xliff:g id="history">%3$s</xliff:g> وكل التخصيصات موجودة على هذا التلفزيون فقط.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g> و<xliff:g id="favorites">%2$s</xliff:g> و<xliff:g id="history">%3$s</xliff:g> وكل التخصيصات موجودة على هذا الهاتف فقط.</string>
     <string name="more_backup_now">نسخ احتياطي الآن</string>
-    <string name="more_backup_now_body">احفظ ملفًا على هذا التلفزيون، أو أرسله عن بُعد إلى جهاز آخر</string>
+    <string name="more_backup_now_body">يحفظ ملف نسخة احتياطية على هذا الجهاز. اختر الملفات الشخصية والأقسام المراد تضمينها.</string>
     <string name="more_backup_now_body_mobile">احفظ ملفًا على هذا الهاتف، أو أرسله إلى جهاز آخر</string>
     <string name="more_backup_file_tv">ملف على هذا التلفزيون</string>
     <string name="more_backup_file_tv_mobile">ملف على هذا الهاتف</string>
-    <string name="more_restore_body">من ملف على هذا التلفزيون، أو عن بُعد من جهاز آخر</string>
+    <string name="more_restore_body">يستعيد من ملف نسخة احتياطية على هذا الجهاز. اختر الأقسام المراد استعادتها.</string>
     <string name="more_restore_body_mobile">من ملف على هذا الهاتف، أو عن بُعد من جهاز آخر</string>
+    <string name="settings_backup_save_device">الحفظ على هذا الجهاز</string>
+    <string name="settings_backup_save_phone">الحفظ على هاتف</string>
+    <string name="settings_backup_restore_device">الاستعادة من هذا الجهاز</string>
+    <string name="settings_backup_restore_phone">الاستعادة من هاتف</string>
+    <string name="settings_backup_save_phone_help">يرسل ملف نسخة احتياطية إلى هاتف على شبكة Wi-Fi نفسها عبر متصفحه.</string>
+    <string name="settings_backup_restore_phone_help">يستقبل ملف نسخة احتياطية من هاتف على شبكة Wi-Fi نفسها عبر متصفحه.</string>
     <string name="more_backup_included">ما الذي يتضمنه</string>
     <string name="more_about_up_to_date">محدّث</string>
     <string name="more_about_checked">تم التحقق <xliff:g id="value">%1$s</xliff:g></string>

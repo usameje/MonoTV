@@ -1245,12 +1245,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> et toutes vos personnalisations n’existent que sur ce téléviseur.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> et toutes vos personnalisations n’existent que sur ce téléphone.</string>
     <string name="more_backup_now">Sauvegarder maintenant</string>
-    <string name="more_backup_now_body">Enregistrer un fichier sur ce téléviseur, ou l’envoyer à distance vers un autre appareil</string>
+    <string name="more_backup_now_body">Enregistre un fichier de sauvegarde sur cet appareil. Choisissez les profils et sections à inclure.</string>
     <string name="more_backup_now_body_mobile">Enregistrer un fichier sur ce téléphone, ou l’envoyer vers un autre appareil</string>
     <string name="more_backup_file_tv">Fichier sur ce téléviseur</string>
     <string name="more_backup_file_tv_mobile">Fichier sur ce téléphone</string>
-    <string name="more_restore_body">Depuis un fichier sur ce téléviseur, ou à distance depuis un autre appareil</string>
+    <string name="more_restore_body">Restaure depuis un fichier de sauvegarde sur cet appareil. Choisissez les sections à récupérer.</string>
     <string name="more_restore_body_mobile">Depuis un fichier sur ce téléphone, ou à distance depuis un autre appareil</string>
+    <string name="settings_backup_save_device">Sauvegarder sur cet appareil</string>
+    <string name="settings_backup_save_phone">Sauvegarder sur un téléphone</string>
+    <string name="settings_backup_restore_device">Restaurer depuis cet appareil</string>
+    <string name="settings_backup_restore_phone">Restaurer depuis un téléphone</string>
+    <string name="settings_backup_save_phone_help">Envoie un fichier de sauvegarde vers un téléphone sur le même Wi-Fi via son navigateur.</string>
+    <string name="settings_backup_restore_phone_help">Reçoit un fichier de sauvegarde depuis un téléphone sur le même Wi-Fi via son navigateur.</string>
     <string name="more_backup_included">Contenu</string>
     <string name="more_about_up_to_date">À jour</string>
     <string name="more_about_checked">Vérifié <xliff:g id="value">%1$s</xliff:g></string>

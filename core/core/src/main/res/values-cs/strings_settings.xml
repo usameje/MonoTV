@@ -1266,12 +1266,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> a všechna přizpůsobení jsou jen v této televizi.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> a všechna přizpůsobení jsou jen v tomto telefonu.</string>
     <string name="more_backup_now">Zálohovat nyní</string>
-    <string name="more_backup_now_body">Uložit soubor v této televizi, nebo ho vzdáleně poslat do jiného zařízení</string>
+    <string name="more_backup_now_body">Uloží soubor zálohy do tohoto zařízení. Vyberte profily a části, které chcete zahrnout.</string>
     <string name="more_backup_now_body_mobile">Uložit soubor v tomto telefonu, nebo ho poslat do jiného zařízení</string>
     <string name="more_backup_file_tv">Soubor v této televizi</string>
     <string name="more_backup_file_tv_mobile">Soubor v tomto telefonu</string>
-    <string name="more_restore_body">Ze souboru v této televizi, nebo na dálku z jiného zařízení</string>
+    <string name="more_restore_body">Obnoví data ze souboru zálohy v tomto zařízení. Vyberte části, které chcete obnovit.</string>
     <string name="more_restore_body_mobile">Ze souboru v tomto telefonu, nebo na dálku z jiného zařízení</string>
+    <string name="settings_backup_save_device">Uložit do tohoto zařízení</string>
+    <string name="settings_backup_save_phone">Uložit do telefonu</string>
+    <string name="settings_backup_restore_device">Obnovit z tohoto zařízení</string>
+    <string name="settings_backup_restore_phone">Obnovit z telefonu</string>
+    <string name="settings_backup_save_phone_help">Pošle soubor zálohy do telefonu na stejné Wi-Fi přes jeho prohlížeč.</string>
+    <string name="settings_backup_restore_phone_help">Přijme soubor zálohy z telefonu na stejné Wi-Fi přes jeho prohlížeč.</string>
     <string name="more_backup_included">Co obsahuje</string>
     <string name="more_about_up_to_date">Aktuální</string>
     <string name="more_about_checked">Zkontrolováno <xliff:g id="value">%1$s</xliff:g></string>

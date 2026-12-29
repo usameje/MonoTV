@@ -1224,12 +1224,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> এবং প্রতিটি কাস্টমাইজেশন কেবল এই টিভিতেই আছে।</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> এবং প্রতিটি কাস্টমাইজেশন কেবল এই ফোনেই আছে।</string>
     <string name="more_backup_now">এখনই ব্যাকআপ নিন</string>
-    <string name="more_backup_now_body">এই টিভিতে একটি ফাইল সংরক্ষণ করুন, বা দূর থেকে অন্য ডিভাইসে পাঠান</string>
+    <string name="more_backup_now_body">এই ডিভাইসে একটি ব্যাকআপ ফাইল সংরক্ষণ করে। কোন প্রোফাইল ও বিভাগ অন্তর্ভুক্ত করবেন তা বেছে নিন।</string>
     <string name="more_backup_now_body_mobile">এই ফোনে একটি ফাইল সংরক্ষণ করুন, বা অন্য ডিভাইসে পাঠান</string>
     <string name="more_backup_file_tv">এই টিভিতে ফাইল</string>
     <string name="more_backup_file_tv_mobile">এই ফোনে ফাইল</string>
-    <string name="more_restore_body">এই টিভির একটি ফাইল থেকে, অথবা অন্য ডিভাইস থেকে রিমোটে</string>
+    <string name="more_restore_body">এই ডিভাইসের একটি ব্যাকআপ ফাইল থেকে পুনরুদ্ধার করে। কোন বিভাগগুলো ফিরিয়ে আনবেন তা বেছে নিন।</string>
     <string name="more_restore_body_mobile">এই ফোনের একটি ফাইল থেকে, অথবা অন্য ডিভাইস থেকে রিমোটে</string>
+    <string name="settings_backup_save_device">এই ডিভাইসে সংরক্ষণ করুন</string>
+    <string name="settings_backup_save_phone">ফোনে সংরক্ষণ করুন</string>
+    <string name="settings_backup_restore_device">এই ডিভাইস থেকে পুনরুদ্ধার করুন</string>
+    <string name="settings_backup_restore_phone">ফোন থেকে পুনরুদ্ধার করুন</string>
+    <string name="settings_backup_save_phone_help">একই Wi-Fi-এ থাকা একটি ফোনে তার ব্রাউজারের মাধ্যমে ব্যাকআপ ফাইল পাঠায়।</string>
+    <string name="settings_backup_restore_phone_help">একই Wi-Fi-এ থাকা একটি ফোন থেকে তার ব্রাউজারের মাধ্যমে ব্যাকআপ ফাইল গ্রহণ করে।</string>
     <string name="more_backup_included">যা অন্তর্ভুক্ত</string>
     <string name="more_about_up_to_date">আপ টু ডেট</string>
     <string name="more_about_checked">যাচাই করা হয়েছে <xliff:g id="value">%1$s</xliff:g></string>
