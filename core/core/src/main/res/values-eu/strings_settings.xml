@@ -1239,6 +1239,7 @@
     <string name="local_sync_error_unknown">Zerbait gaizki atera da. Saiatu berriro.</string>
     <string name="local_sync_mode">Sinkronizazio modua</string>
     <string name="local_sync_connect">Konektatu</string>
+    <string name="local_sync_connect_device">Konektatu beste gailu batera</string>
     <string name="local_sync_connect_description">Bilatu Sinkronizazio modua aktibatuta duen beste gailu bat</string>
     <string name="local_sync_last_synced">Azken sinkronizazioa: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Dagoeneko parekatuta</string>

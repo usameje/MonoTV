@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">Er is iets misgegaan. Probeer het opnieuw.</string>
     <string name="local_sync_mode">Synchronisatiemodus</string>
     <string name="local_sync_connect">Verbinden</string>
+    <string name="local_sync_connect_device">Verbinden met een ander apparaat</string>
     <string name="local_sync_connect_description">Zoek een ander apparaat waarop Synchronisatiemodus aan staat</string>
     <string name="local_sync_last_synced">Laatst gesynchroniseerd: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Al gekoppeld</string>

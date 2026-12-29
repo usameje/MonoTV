@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">Bir şeyler ters gitti. Tekrar deneyin.</string>
     <string name="local_sync_mode">Eşitleme modu</string>
     <string name="local_sync_connect">Bağlan</string>
+    <string name="local_sync_connect_device">Başka bir cihaza bağlan</string>
     <string name="local_sync_connect_description">Eşitleme modu açık olan başka bir cihaz bulun</string>
     <string name="local_sync_last_synced">Son eşitleme: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Zaten eşleştirildi</string>

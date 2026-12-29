@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">Något gick fel. Försök igen.</string>
     <string name="local_sync_mode">Synkroniseringsläge</string>
     <string name="local_sync_connect">Anslut</string>
+    <string name="local_sync_connect_device">Anslut till en annan enhet</string>
     <string name="local_sync_connect_description">Hitta en annan enhet som har Synkroniseringsläge på</string>
     <string name="local_sync_last_synced">Senast synkroniserad: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Redan parkopplad</string>

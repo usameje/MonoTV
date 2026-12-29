@@ -88,6 +88,7 @@
     <string name="local_sync_error_unknown">Something went wrong. Try again.</string>
     <string name="local_sync_mode">Sync mode</string>
     <string name="local_sync_connect">Connect</string>
+    <string name="local_sync_connect_device">Connect to another device</string>
     <string name="local_sync_connect_description">Find another device that has Sync mode on</string>
     <string name="local_sync_last_synced">Last synced: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Already paired</string>

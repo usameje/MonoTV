@@ -1159,6 +1159,7 @@
     <string name="local_sync_error_unknown">問題が発生しました。もう一度お試しください。</string>
     <string name="local_sync_mode">同期モード</string>
     <string name="local_sync_connect">接続</string>
+    <string name="local_sync_connect_device">ほかの端末に接続</string>
     <string name="local_sync_connect_description">同期モードがオンのほかの端末を探します</string>
     <string name="local_sync_last_synced">最終同期: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">ペアリング済み</string>

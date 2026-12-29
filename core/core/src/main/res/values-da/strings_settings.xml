@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">Noget gik galt. Prøv igen.</string>
     <string name="local_sync_mode">Synkroniseringstilstand</string>
     <string name="local_sync_connect">Forbind</string>
+    <string name="local_sync_connect_device">Forbind til en anden enhed</string>
     <string name="local_sync_connect_description">Find en anden enhed med Synkroniseringstilstand slået til</string>
     <string name="local_sync_last_synced">Sidst synkroniseret: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Allerede parret</string>

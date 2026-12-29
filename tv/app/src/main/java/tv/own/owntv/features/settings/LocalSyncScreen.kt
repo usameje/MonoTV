@@ -138,7 +138,7 @@ private fun LocalSyncRows(
     onToggleListenAlways: () -> Unit,
 ) {
     val mode = stringResource(R.string.local_sync_mode)
-    val connect = stringResource(R.string.local_sync_connect)
+    val connect = stringResource(R.string.local_sync_connect_device)
     val always = stringResource(R.string.local_auto_sync_listen)
     StageSettingRow(
         OwnTVIcon.PHONE, mode, null, SettingValue.Switch(isListening), onToggleHosting, Modifier.focusRequester(firstFocus),

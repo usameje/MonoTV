@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">Valami hiba történt. Próbálja újra.</string>
     <string name="local_sync_mode">Szinkronizálási mód</string>
     <string name="local_sync_connect">Csatlakozás</string>
+    <string name="local_sync_connect_device">Csatlakozás másik eszközhöz</string>
     <string name="local_sync_connect_description">Keressen másik eszközt, amelyen a Szinkronizálási mód be van kapcsolva</string>
     <string name="local_sync_last_synced">Utolsó szinkronizálás: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Már párosítva</string>

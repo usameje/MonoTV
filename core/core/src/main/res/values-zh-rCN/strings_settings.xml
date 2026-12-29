@@ -1159,6 +1159,7 @@
     <string name="local_sync_error_unknown">出了点问题，请重试。</string>
     <string name="local_sync_mode">同步模式</string>
     <string name="local_sync_connect">连接</string>
+    <string name="local_sync_connect_device">连接到另一台设备</string>
     <string name="local_sync_connect_description">查找另一台已开启同步模式的设备</string>
     <string name="local_sync_last_synced">上次同步：<xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">已配对</string>

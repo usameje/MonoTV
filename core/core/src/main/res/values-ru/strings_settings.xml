@@ -1222,6 +1222,7 @@
     <string name="local_sync_error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
     <string name="local_sync_mode">Режим синхронизации</string>
     <string name="local_sync_connect">Подключиться</string>
+    <string name="local_sync_connect_device">Подключиться к другому устройству</string>
     <string name="local_sync_connect_description">Найдите другое устройство с включённым режимом синхронизации</string>
     <string name="local_sync_last_synced">Последняя синхронизация: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Уже сопряжено</string>

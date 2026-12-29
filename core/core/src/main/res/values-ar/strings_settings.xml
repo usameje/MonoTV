@@ -1283,6 +1283,7 @@
     <string name="local_sync_error_unknown">حدث خطأ ما. حاول مرة أخرى.</string>
     <string name="local_sync_mode">وضع المزامنة</string>
     <string name="local_sync_connect">اتصال</string>
+    <string name="local_sync_connect_device">الاتصال بجهاز آخر</string>
     <string name="local_sync_connect_description">ابحث عن جهاز آخر مفعّل عليه وضع المزامنة</string>
     <string name="local_sync_last_synced">آخر مزامنة: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">مقترن بالفعل</string>

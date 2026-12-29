@@ -1222,6 +1222,7 @@
     <string name="local_sync_error_unknown">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="local_sync_mode">Tryb synchronizacji</string>
     <string name="local_sync_connect">Połącz</string>
+    <string name="local_sync_connect_device">Połącz z innym urządzeniem</string>
     <string name="local_sync_connect_description">Znajdź inne urządzenie z włączonym trybem synchronizacji</string>
     <string name="local_sync_last_synced">Ostatnia synchronizacja: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Już sparowane</string>

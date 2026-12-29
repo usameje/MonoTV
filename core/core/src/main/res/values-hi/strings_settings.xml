@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">कुछ ग़लत हो गया। दोबारा कोशिश करें।</string>
     <string name="local_sync_mode">सिंक मोड</string>
     <string name="local_sync_connect">कनेक्ट करें</string>
+    <string name="local_sync_connect_device">दूसरे डिवाइस से कनेक्ट करें</string>
     <string name="local_sync_connect_description">ऐसा दूसरा डिवाइस ढूँढें जिस पर सिंक मोड चालू है</string>
     <string name="local_sync_last_synced">पिछला सिंक: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">पहले से युग्मित</string>

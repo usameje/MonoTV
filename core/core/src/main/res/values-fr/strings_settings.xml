@@ -1201,6 +1201,7 @@
     <string name="local_sync_error_unknown">Une erreur s\'est produite. Réessayez.</string>
     <string name="local_sync_mode">Mode synchronisation</string>
     <string name="local_sync_connect">Se connecter</string>
+    <string name="local_sync_connect_device">Se connecter à un autre appareil</string>
     <string name="local_sync_connect_description">Trouvez un autre appareil dont le mode synchronisation est activé</string>
     <string name="local_sync_last_synced">Dernière synchronisation : <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Déjà associé</string>

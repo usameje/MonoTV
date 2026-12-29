@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">Etwas ist schiefgelaufen. Versuche es erneut.</string>
     <string name="local_sync_mode">Synchronisierungsmodus</string>
     <string name="local_sync_connect">Verbinden</string>
+    <string name="local_sync_connect_device">Mit anderem Gerät verbinden</string>
     <string name="local_sync_connect_description">Ein anderes Gerät mit eingeschaltetem Synchronisierungsmodus finden</string>
     <string name="local_sync_last_synced">Zuletzt synchronisiert: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Bereits gekoppelt</string>

@@ -1201,6 +1201,7 @@
     <string name="local_sync_error_unknown">Qualcosa è andato storto. Riprova.</string>
     <string name="local_sync_mode">Modalità sincronizzazione</string>
     <string name="local_sync_connect">Connetti</string>
+    <string name="local_sync_connect_device">Connetti a un altro dispositivo</string>
     <string name="local_sync_connect_description">Trova un altro dispositivo con la Modalità sincronizzazione attiva</string>
     <string name="local_sync_last_synced">Ultima sincronizzazione: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Già associato</string>

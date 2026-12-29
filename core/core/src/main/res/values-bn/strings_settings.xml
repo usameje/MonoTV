@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">কিছু ভুল হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="local_sync_mode">সিঙ্ক মোড</string>
     <string name="local_sync_connect">সংযোগ করুন</string>
+    <string name="local_sync_connect_device">অন্য ডিভাইসের সাথে সংযোগ করুন</string>
     <string name="local_sync_connect_description">সিঙ্ক মোড চালু আছে এমন অন্য ডিভাইস খুঁজুন</string>
     <string name="local_sync_last_synced">শেষ সিঙ্ক: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">ইতিমধ্যে যুক্ত</string>

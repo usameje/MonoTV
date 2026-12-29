@@ -1201,6 +1201,7 @@
     <string name="local_sync_error_unknown">Algo ha salido mal. Inténtalo de nuevo.</string>
     <string name="local_sync_mode">Modo de sincronización</string>
     <string name="local_sync_connect">Conectar</string>
+    <string name="local_sync_connect_device">Conectar a otro dispositivo</string>
     <string name="local_sync_connect_description">Busca otro dispositivo con el Modo de sincronización activado</string>
     <string name="local_sync_last_synced">Última sincronización: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Ya vinculado</string>

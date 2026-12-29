@@ -1159,6 +1159,7 @@
     <string name="local_sync_error_unknown">문제가 발생했습니다. 다시 시도하세요.</string>
     <string name="local_sync_mode">동기화 모드</string>
     <string name="local_sync_connect">연결</string>
+    <string name="local_sync_connect_device">다른 기기에 연결</string>
     <string name="local_sync_connect_description">동기화 모드가 켜진 다른 기기 찾기</string>
     <string name="local_sync_last_synced">마지막 동기화: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">이미 페어링됨</string>

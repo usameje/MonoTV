@@ -1180,6 +1180,7 @@
     <string name="local_sync_error_unknown">എന്തോ കുഴപ്പം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="local_sync_mode">സമന്വയ മോഡ്</string>
     <string name="local_sync_connect">കണക്റ്റ് ചെയ്യുക</string>
+    <string name="local_sync_connect_device">മറ്റൊരു ഉപകരണത്തിലേക്ക് കണക്റ്റ് ചെയ്യുക</string>
     <string name="local_sync_connect_description">സമന്വയ മോഡ് ഓണായ മറ്റൊരു ഉപകരണം കണ്ടെത്തുക</string>
     <string name="local_sync_last_synced">അവസാന സമന്വയം: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">ഇതിനകം ജോടിയാക്കി</string>

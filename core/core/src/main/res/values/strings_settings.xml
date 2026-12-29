@@ -2298,6 +2298,8 @@
     <string name="local_sync_mode">Sync mode</string>
     <!-- Translators: Button that goes looking for another device to pair with. -->
     <string name="local_sync_connect">Connect</string>
+    <!-- Translators: Row title on the Local sync screen that starts looking for another device to connect to. -->
+    <string name="local_sync_connect_device">Connect to another device</string>
     <!-- Translators: Description under the Connect button. -->
     <string name="local_sync_connect_description">Find another device that has Sync mode on</string>
     <!-- Translators: Subtitle of a paired device row. %1$s is a relative time such as “2 hours ago”. -->
