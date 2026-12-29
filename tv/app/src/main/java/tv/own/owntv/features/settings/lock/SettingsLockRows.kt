@@ -14,7 +14,8 @@ import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.features.profiles.PinPrompt
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoPinPanel
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
 
 /** Where Settings › App › Settings lock's popup is. */
 internal sealed interface LockStep {
@@ -51,25 +52,16 @@ internal fun SettingsLockDialogHost(state: SettingsLockState, vm: SettingsPinVie
     val lock by vm.lock.collectAsStateWithLifecycle()
     val close = { state.step = null }
     when (step) {
-        LockStep.Choose -> tv.own.owntv.ui.stage.StagePopup(
-            onDismiss = close,
+        LockStep.Choose -> MonoWindow(
             icon = OwnTVIcon.LOCK,
             title = stringResource(R.string.settings_lock),
-            body = stringResource(R.string.settings_lock_description),
-            width = 760.mpx,
-            buttons = {
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = close, height = 56.mpx, textSize = 19)
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.settings_lock_turn_off),
-                    onClick = { state.step = LockStep.Check(LockStep.TurnOff) },
-                    height = 56.mpx, textSize = 19,
-                )
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.settings_lock_change_pin),
-                    onClick = { state.step = LockStep.Check(LockStep.NewPin) },
-                    height = 56.mpx, textSize = 19, tinted = true,
-                )
-            },
+            line = stringResource(R.string.settings_lock_description),
+            onDismiss = close,
+            buttons = listOf(
+                MonoWindowButton(stringResource(R.string.common_cancel), close, focused = true),
+                MonoWindowButton(stringResource(R.string.settings_lock_turn_off), { state.step = LockStep.Check(LockStep.TurnOff) }),
+                MonoWindowButton(stringResource(R.string.settings_lock_change_pin), { state.step = LockStep.Check(LockStep.NewPin) }),
+            ),
         )
         is LockStep.Check -> {
             val pin = lock.pin

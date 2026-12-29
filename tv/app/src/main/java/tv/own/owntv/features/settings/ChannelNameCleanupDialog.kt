@@ -1,8 +1,6 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -15,11 +13,9 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.stage.StagePopup
-import tv.own.owntv.ui.stage.StagePopupOption
-import tv.own.owntv.ui.stage.StageSwitch
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSwitchRow
 
 /**
  * A playlist's "Clean channel names" popup, opened from its row on the Playlists page: the switch,
@@ -50,24 +46,23 @@ private fun ChannelNameCleanupDialog(
     var enabled by remember { mutableStateOf(source.cleanChannelNames) }
     var customText by remember { mutableStateOf(source.channelNameStrip.orEmpty()) }
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
-    StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.PENCIL,
         title = stringResource(R.string.settings_sources_clean_names_title, source.name),
-        body = stringResource(R.string.settings_sources_clean_names_description),
-        width = 820.mpx,
-        buttons = {
-            StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
-            StageButton(stringResource(R.string.common_save), onClick = { onSave(enabled, customText) }, height = 56.mpx, textSize = 19, tinted = true)
-        },
+        line = stringResource(R.string.settings_sources_clean_names_description),
+        onDismiss = onDismiss,
+        first = first,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.common_save), { onSave(enabled, customText) }),
+        ),
     ) {
-        StagePopupOption(
-            title = stringResource(R.string.settings_sources_clean_names_toggle),
+        MonoSwitchRow(
+            text = stringResource(R.string.settings_sources_clean_names_toggle),
             subtitle = stringResource(R.string.settings_sources_clean_names_example),
-            onClick = { enabled = !enabled },
+            on = enabled,
+            onToggle = { enabled = !enabled },
             modifier = Modifier.focusRequester(first),
-            trailing = { StageSwitch(enabled) },
         )
         StageFieldRow(
             icon = OwnTVIcon.PENCIL,
@@ -75,7 +70,6 @@ private fun ChannelNameCleanupDialog(
             value = customText,
             onValueChange = { customText = it },
             placeholder = stringResource(R.string.settings_sources_clean_names_custom_hint),
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

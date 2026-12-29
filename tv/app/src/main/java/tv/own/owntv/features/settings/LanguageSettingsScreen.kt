@@ -1,12 +1,6 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,12 +16,12 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.res.pluralStringResource
+import tv.own.owntv.features.settings.page.SettingsChoice
+import tv.own.owntv.features.settings.page.SettingsLongList
 
 /**
- * Setup's Language row: the current language with ▾, OK opens the list in a Stage popup (there
- * is no settings panel in the wizard).
+ * Setup's Language row: the current language with ▾, OK opens the same list as in Settings.
  */
 @Composable
 fun FirstRunLanguageSelector(modifier: Modifier = Modifier) {
@@ -68,70 +62,18 @@ private fun FirstRunLanguagePopup(
     currentTag: String,
     onDismiss: () -> Unit,
 ) {
-    val selectedIndex = remember(currentTag, viewModel.pickerRows) {
-        if (currentTag.isEmpty()) 0
-        else (viewModel.pickerRows.indexOfFirst { it.languageTag == currentTag } + 1).coerceAtLeast(0)
-    }
-    val selectedFocus = remember { FocusRequester() }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
-
-    fun choose(tag: String) {
-        viewModel.setLocale(tag)
-        onDismiss()
-    }
-
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(80)
-        runCatching { selectedFocus.requestFocus() }
-    }
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.LANGUAGE, title = stringResource(R.string.settings_language), width = 760.mpx, scroll = false) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-            verticalArrangement = Arrangement.spacedBy(4.mpx),
-        ) {
-            item(key = SupportedLocales.SYSTEM_DEFAULT_TAG) {
-                LanguageRow(
-                    endonym = stringResource(R.string.settings_language_system_default),
-                    englishName = stringResource(R.string.settings_language_system_default_description),
-                    coverage = null,
-                    selected = currentTag.isEmpty(),
-                    onClick = { choose(SupportedLocales.SYSTEM_DEFAULT_TAG) },
-                    modifier = if (currentTag.isEmpty()) Modifier.focusRequester(selectedFocus) else Modifier,
-                )
-            }
-            items(viewModel.pickerRows, key = { it.languageTag }) { locale ->
-                val selected = locale.languageTag == currentTag
-                LanguageRow(
-                    endonym = locale.endonym,
-                    englishName = locale.englishName,
-                    coverage = null,
-                    selected = selected,
-                    onClick = { choose(locale.languageTag) },
-                    modifier = if (selected) Modifier.focusRequester(selectedFocus) else Modifier,
-                )
-            }
-        }
-    }
-}
-
-/** `.opt` with a radio: the language in its own name over its English one, and its coverage when known. */
-@Composable
-private fun LanguageRow(
-    endonym: String,
-    englishName: String,
-    coverage: Int?,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    tv.own.owntv.ui.stage.StagePopupOption(
-        title = endonym,
-        subtitle = englishName,
-        onClick = onClick,
-        modifier = modifier,
-        chosen = selected,
-        leading = { f -> tv.own.owntv.ui.stage.StagePopupRadio(selected, f) },
-        value = coverage?.let { stringResource(R.string.settings_language_coverage, it) },
+    val system = SettingsChoice(
+        SupportedLocales.SYSTEM_DEFAULT_TAG,
+        stringResource(R.string.settings_language_system_default),
+        stringResource(R.string.settings_language_system_default_description),
+    )
+    SettingsLongList(
+        icon = OwnTVIcon.LANGUAGE,
+        title = stringResource(R.string.settings_language),
+        help = stringResource(R.string.settings_page_app_language_help),
+        choices = listOf(system) + viewModel.pickerRows.map { SettingsChoice(it.languageTag, it.endonym, it.englishName) },
+        chosen = currentTag,
+        onChoose = viewModel::setLocale,
+        onClose = onDismiss,
     )
 }

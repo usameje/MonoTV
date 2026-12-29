@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.components.mono.MonoStepRow
 import tv.own.owntv.ui.components.mono.MonoSwitchRow
 import tv.own.owntv.ui.components.mono.SideListRow
+import tv.own.owntv.ui.components.mono.searchWindow
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import java.text.Collator
@@ -134,6 +136,15 @@ private fun <T> orderChoices(choices: List<SettingsChoice<T>>, locale: Locale): 
     return pinned + choices.drop(pinned.size).sortedWith(compareBy(collator) { it.label })
 }
 
+/** What a [SettingsLongList] is searched for: the caller fits the choices to the words [onQuery] got, and says in [nothing] that none fit. */
+internal data class SettingsListSearch(val query: String, val nothing: String, val onQuery: (String) -> Unit)
+
+private const val SEARCH_KEY = "search-row"
+
+@Composable
+private fun searchRow(query: String, line: String?) =
+    SideListRow(name = CategoryLabel(query.ifBlank { stringResource(R.string.common_search) }), icon = OwnTVIcon.SEARCH, line = line)
+
 /**
  * A setting with many values, in the player's own channel list: it has the screen for itself, the row with the focus
  * grows and says a second name, and what the setting does stands at the end side.
@@ -147,23 +158,38 @@ internal fun <T : Any> SettingsLongList(
     chosen: T,
     onChoose: (T) -> Unit,
     onClose: () -> Unit,
+    /** Adds a first row that searches the list. */
+    search: SettingsListSearch? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val ordered = remember(choices, locale) { orderChoices(choices, locale) }
-    val entry = remember(ordered) { ordered.indexOfFirst { it.value == chosen }.coerceAtLeast(0) }
+    // The search is the list's first row, so the choices start one lower.
+    val before = if (search != null) 1 else 0
+    // It opens on the value in use. Without one a search opens on its first result, or on the search itself.
+    val entry = remember(ordered) {
+        val at = ordered.indexOfFirst { it.value == chosen }
+        when {
+            at >= 0 -> at + before
+            search?.query.isNullOrBlank() || ordered.isEmpty() -> 0
+            else -> before
+        }
+    }
     val current = stringResource(R.string.settings_page_current)
     OwnTVPopup(onDismissRequest = onClose, stageLayout = true, stageScaled = false) {
         Row(
             Modifier.fillMaxSize().background(MonoThemeTokens.colors.background),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            MonoSideList(
+            // Outside the key: a new set of results is a new list, and must not close the search window.
+            val openSearch = search?.let { searchWindow(stringResource(R.string.common_search_hint), it.query, it.onQuery) }
+            key(ordered.map { it.value }) { MonoSideList(
                 title = CategoryLabel(title.westernDigits()),
                 subtitle = null,
-                keys = ordered.map { it.value },
+                keys = (if (search != null) listOf(SEARCH_KEY) else emptyList()) + ordered.map { it.value },
                 entryIndex = entry,
-                row = { index ->
-                    val choice = ordered[index]
+                row = row@{ index ->
+                    if (index < before) return@row searchRow(search?.query.orEmpty(), search?.nothing.takeIf { ordered.isEmpty() })
+                    val choice = ordered[index - before]
                     val inUse = choice.value == chosen
                     SideListRow(
                         name = CategoryLabel(choice.label.westernDigits()),
@@ -173,11 +199,15 @@ internal fun <T : Any> SettingsLongList(
                     )
                 },
                 onClick = { index ->
-                    onChoose(ordered[index].value)
-                    onClose()
+                    if (index < before) {
+                        openSearch?.invoke()
+                    } else {
+                        onChoose(ordered[index - before].value)
+                        onClose()
+                    }
                 },
                 modifier = Modifier.padding(start = LIST_START, top = LIST_TOP).width(LIST_WIDTH).fillMaxHeight(),
-            )
+            ) }
             Box(
                 Modifier.padding(end = MonoThemeTokens.spacing.tvSafeHorizontal).width(LIST_TEXT_WIDTH).fillMaxHeight(),
                 contentAlignment = Alignment.CenterStart,

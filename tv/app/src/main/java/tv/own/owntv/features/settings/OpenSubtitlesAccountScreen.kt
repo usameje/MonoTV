@@ -1,9 +1,6 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,20 +15,22 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoNotice
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.format.localizedInteger
 import androidx.compose.foundation.rememberScrollState
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.components.restoreAfterDialogClose
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.MonoSwitchRow
+import tv.own.owntv.ui.components.mono.MonoPanelNote
+import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 
 /**
  * Languages the OpenSubtitles search can be restricted to (ISO 639-1, the codes their API expects).
@@ -431,26 +430,27 @@ private fun openSubtitlesResetLabel(raw: String?): String {
 @Composable
 private fun OpenSubtitlesSetupChooser(onRemote: () -> Unit, onLocal: () -> Unit, onDismiss: () -> Unit) {
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.settings_open_subtitles_setup_title),
-        body = stringResource(R.string.settings_open_subtitles_setup_description),
-        buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19) },
+        line = stringResource(R.string.settings_open_subtitles_setup_description),
+        onDismiss = onDismiss,
+        first = firstFocus,
     ) {
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_open_subtitles_setup_remote),
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_open_subtitles_setup_remote),
             subtitle = stringResource(R.string.settings_open_subtitles_setup_remote_description),
             onClick = onRemote,
+            icon = OwnTVIcon.SHARE,
+            wrapText = true,
             modifier = Modifier.focusRequester(firstFocus),
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.SHARE) },
         )
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_open_subtitles_setup_local),
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_open_subtitles_setup_local),
             subtitle = stringResource(R.string.settings_open_subtitles_setup_local_description),
             onClick = onLocal,
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.PERSON) },
+            icon = OwnTVIcon.PERSON,
+            wrapText = true,
         )
     }
 }
@@ -466,34 +466,35 @@ private fun OpenSubtitlesApiPopup(
     onDismiss: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.settings_open_subtitles_advanced),
-        body = stringResource(R.string.settings_open_subtitles_api_key_description),
-        buttons = {
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_remove_custom_access), onClick = onRemove, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_save), onClick = onSave, height = 56.mpx, textSize = 19, tinted = true)
-        },
+        line = stringResource(R.string.settings_open_subtitles_api_key_description),
+        onDismiss = onDismiss,
+        first = firstFocus,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.common_save), onSave),
+        ),
     ) {
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_open_subtitles_setup_remote),
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_open_subtitles_setup_remote),
             subtitle = stringResource(R.string.settings_metadata_key_from_phone_desc),
             onClick = onRemote,
+            icon = OwnTVIcon.SHARE,
+            wrapText = true,
             modifier = Modifier.focusRequester(firstFocus),
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.SHARE) },
         )
-        Column(Modifier.padding(top = 10.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.settings_open_subtitles_api_key),
-                value = key,
-                onValueChange = onKeyChange,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        StageFieldRow(
+            icon = OwnTVIcon.PENCIL,
+            label = stringResource(R.string.settings_open_subtitles_api_key),
+            value = key,
+            onValueChange = onKeyChange,
+        )
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_remove_custom_access), onClick = onRemove,
+            icon = OwnTVIcon.TRASH, danger = true, wrapText = true,
+        )
     }
 }
 
@@ -515,52 +516,45 @@ private fun OpenSubtitlesSignInDialog(
     onDismiss: () -> Unit,
 ) {
     val fieldFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { fieldFocus.requestFocus() } }
-    // One Stage popup; it scrolls and moves above the TV keyboard, so Sign in stays reachable while typing.
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.player_subtitles_sign_in_title),
-        body = stringResource(R.string.player_subtitles_sign_in_to_use),
-        buttons = {
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.player_subtitles_sign_in), onClick = onSubmit, height = 56.mpx, textSize = 19, tinted = true)
-        },
+        line = stringResource(R.string.player_subtitles_sign_in_to_use),
+        onDismiss = onDismiss,
+        first = fieldFocus,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.player_subtitles_sign_in), onSubmit),
+        ),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.player_subtitles_username),
-                value = username,
-                onValueChange = onUsernameChange,
-                modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus),
-            )
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.player_subtitles_password),
-                value = password,
-                onValueChange = onPasswordChange,
-                modifier = Modifier.fillMaxWidth(),
-                password = true,
-            )
-        }
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.player_subtitles_stay_signed_in), subtitle = stringResource(R.string.player_subtitles_session),
-            onClick = { onStayChange(!staySignedIn) }, modifier = Modifier.padding(top = 8.mpx),
-            trailing = { tv.own.owntv.ui.stage.StageSwitch(staySignedIn) },
+        StageFieldRow(
+            icon = OwnTVIcon.PERSON,
+            label = stringResource(R.string.player_subtitles_username),
+            value = username,
+            onValueChange = onUsernameChange,
+            modifier = Modifier.focusRequester(fieldFocus),
         )
-        tv.own.owntv.ui.stage.StagePopupDivider()
-        tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.settings_open_subtitles_api_key).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
-        Text(stringResource(R.string.settings_open_subtitles_api_key_description), style = tv.own.owntv.ui.theme.stageText(15, 500), color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(bottom = 12.mpx))
-        Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.settings_open_subtitles_api_key),
-                value = apiKey,
-                onValueChange = onApiKeyChange,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        StageFieldRow(
+            icon = OwnTVIcon.LOCK,
+            label = stringResource(R.string.player_subtitles_password),
+            value = password,
+            onValueChange = onPasswordChange,
+            password = true,
+        )
+        MonoSwitchRow(
+            text = stringResource(R.string.player_subtitles_stay_signed_in),
+            subtitle = stringResource(R.string.player_subtitles_session),
+            on = staySignedIn,
+            onToggle = { onStayChange(!staySignedIn) },
+        )
+        MonoSidePanelDivider()
+        StageFieldRow(
+            icon = OwnTVIcon.PENCIL,
+            label = stringResource(R.string.settings_open_subtitles_api_key),
+            value = apiKey,
+            onValueChange = onApiKeyChange,
+        )
+        MonoPanelNote(stringResource(R.string.settings_open_subtitles_api_key_description))
     }
 }
 

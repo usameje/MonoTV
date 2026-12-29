@@ -53,7 +53,7 @@ import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.stage.StageSearchField
+import tv.own.owntv.features.settings.mono.MonoSettingsSearchField
 
 private val CARDS_WIDTH = 520.dp
 private val EXPLANATION_WIDTH = 255.dp
@@ -279,7 +279,7 @@ private fun SettingsColumn(state: SettingsPageState, cards: List<SettingsCard>, 
 
 @Composable
 private fun SettingsSearchField(state: SettingsPageState, onFocusBar: () -> Unit) {
-    StageSearchField(
+    MonoSettingsSearchField(
         query = state.query,
         onQueryChange = { state.query = it },
         placeholder = stringResource(R.string.settings_search_empty_hint),

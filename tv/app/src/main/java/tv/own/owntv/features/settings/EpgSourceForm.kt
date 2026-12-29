@@ -1,8 +1,6 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,10 +18,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.ui.components.DayStepperDialog
 import tv.own.owntv.core.settings.EpgAutoRefresh
@@ -32,7 +28,10 @@ import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
-import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.MonoPanelNote
+import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun EpgSourceForm(
@@ -190,27 +189,27 @@ private fun PlaylistEpgPicker(
     onDismiss: () -> Unit,
 ) {
     val options by produceState<List<EpgSourcesViewModel.PlaylistEpg>?>(initialValue = null) { value = runCatching { load() }.getOrDefault(emptyList()) }
-    // A list picked from: in the page's panel, a Stage popup elsewhere.
-    val list: @Composable () -> Unit = {
-        val firstFocus = remember { FocusRequester() }
-        LaunchedEffect(options) { if (!options.isNullOrEmpty()) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } } }
+    val first = remember { FocusRequester() }
+    MonoActionPanel(
+        icon = OwnTVIcon.PLAYLIST,
+        title = stringResource(R.string.settings_epg_sources_fill_playlist),
+        line = null,
+        onDismiss = onDismiss,
+        first = first,
+        focusKey = options,
+    ) {
         val opts = options
         when {
-            opts == null -> Box(Modifier.fillMaxWidth().height(80.mpx), contentAlignment = Alignment.Center) { OwnTVSpinner(sizeDp = 28) }
-            opts.isEmpty() -> Text(stringResource(R.string.settings_epg_sources_none_playlist), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
-            else -> Column(Modifier.trapAllFocusExit().focusGroup()) {
-                opts.forEach { opt ->
-                    // A portal guide has no address to show — say what it is instead.
-                    val line = if (tv.own.owntv.core.repository.EpgRepository.stalkerSourceIdOf(opt.url) != null) stringResource(R.string.settings_epg_sources_portal_guide) else tv.own.owntv.core.network.HttpClient.redactUrl(opt.url)
-                    tv.own.owntv.ui.stage.StagePopupOption(
-                        title = opt.name, subtitle = line, onClick = { onPick(opt) },
-                        modifier = if (opt == opts.first()) Modifier.focusRequester(firstFocus) else Modifier,
-                        leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.EPG) },
-                    )
-                }
+            opts == null -> Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.Center) { OwnTVSpinner(sizeDp = 28) }
+            opts.isEmpty() -> MonoPanelNote(stringResource(R.string.settings_epg_sources_none_playlist))
+            else -> opts.forEachIndexed { index, opt ->
+                // A portal guide has no address to show — say what it is instead.
+                val line = if (tv.own.owntv.core.repository.EpgRepository.stalkerSourceIdOf(opt.url) != null) stringResource(R.string.settings_epg_sources_portal_guide) else tv.own.owntv.core.network.HttpClient.redactUrl(opt.url)
+                MonoSidePanelItem(
+                    text = opt.name, subtitle = line, onClick = { onPick(opt) }, icon = OwnTVIcon.EPG,
+                    modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+                )
             }
         }
     }
-    if (panelEditor(onDismiss) { list() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.PLAYLIST, title = stringResource(R.string.settings_epg_sources_fill_playlist)) { list() }
 }

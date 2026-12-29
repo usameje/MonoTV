@@ -1,7 +1,6 @@
 package tv.own.owntv.features.settings
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -9,7 +8,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 
 /**
  * Resync picker: an ordinary refresh, or one that is also allowed to drop titles the provider has
@@ -30,22 +30,21 @@ internal fun ResyncChoiceDialog(
     onClean: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { focus.requestFocus() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    val first = remember { FocusRequester() }
+    MonoActionPanel(
         icon = OwnTVIcon.REFRESH,
         title = stringResource(R.string.settings_sources_resync_title_full, sourceName),
-        body = stringResource(R.string.settings_sources_resync_description),
-        buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19) },
+        line = stringResource(R.string.settings_sources_resync_description),
+        onDismiss = onDismiss,
+        first = first,
     ) {
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_sources_resync_now_full), onClick = onNormal, modifier = Modifier.focusRequester(focus),
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.REFRESH) },
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_sources_resync_now_full), onClick = onNormal,
+            icon = OwnTVIcon.REFRESH, wrapText = true, modifier = Modifier.focusRequester(first),
         )
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_sources_resync_remove_full), onClick = onClean, danger = true,
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.TRASH, tv.own.owntv.ui.theme.StageColors.Danger) },
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_sources_resync_remove_full), onClick = onClean,
+            icon = OwnTVIcon.TRASH, wrapText = true, danger = true,
         )
     }
 }

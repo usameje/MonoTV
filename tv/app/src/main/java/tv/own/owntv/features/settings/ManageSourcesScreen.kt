@@ -2,18 +2,13 @@ package tv.own.owntv.features.settings
 
 import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
-import tv.own.owntv.ui.theme.stageText
-import tv.own.owntv.ui.theme.StageColors
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,10 +25,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.focus.onFocusChanged
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.model.SourceType
@@ -61,6 +54,14 @@ import tv.own.owntv.features.setup.SourceFailedWindow
 import tv.own.owntv.features.setup.SourceReadyWindow
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSwitchRow
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.text.MonoText
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 
 /** List / add / re-sync / delete the active profile's IPTV sources. */
 @Composable
@@ -558,73 +559,45 @@ internal fun SourceTestDialog(
     /** False while a confirmation dialog covers this popup; returning to true restores focus. */
     refocusKey: Boolean = true,
 ) {
-    val focus = remember { FocusRequester() }
-    // Keyed on *which* button carries the requester, not on first composition: while measuring it is
-    // Skip, then OK replaces it — a one-shot request left focus on a node that no longer existed, so
-    // the finished dialog could not be dismissed. A frame is waited for so the replacement exists.
+    val done = state is SourceTestUi.Done
     val measuring = state is SourceTestUi.Measuring
-    LaunchedEffect(measuring, refocusKey) {
-        if (!refocusKey) return@LaunchedEffect
-        withFrameNanos { }
-        kotlinx.coroutines.delay(60)
-        runCatching { focus.requestFocus() }
-    }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoWindow(
         icon = OwnTVIcon.NETWORK,
         title = stringResource(R.string.settings_sources_test_title),
-        body = state.sourceName,
-        buttons = {
+        line = state.sourceName,
+        onDismiss = onDismiss,
+        // The focus moves on when Skip gives way to OK, and comes back when a question over this window closes.
+        focusKey = measuring to refocusKey,
+        buttons = listOfNotNull(
             // Only once the quick check has finished: a measurement on top of a running request would
             // race it for the same connection.
-            if (onRetest != null && state is SourceTestUi.Done) {
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_retest), onClick = onRetest, height = 56.mpx, textSize = 19)
-            }
-            // Beside Re-test: for a provider that allows more than it says, when measuring cannot show it.
-            if (ignoreLimit != null && state is SourceTestUi.Done) {
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.settings_sources_ignore_limit),
-                    onClick = onToggleIgnoreLimit,
-                    trailing = stringResource(if (ignoreLimit) R.string.common_on else R.string.common_off),
-                    height = 56.mpx, textSize = 19,
-                )
-            }
-            if (providerGuide != null && state is SourceTestUi.Done) {
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.settings_sources_provider_guide),
-                    onClick = onToggleProviderGuide,
-                    trailing = stringResource(if (providerGuide) R.string.common_on else R.string.common_off),
-                    height = 56.mpx, textSize = 19,
-                )
-            }
+            onRetest?.takeIf { done }?.let { MonoWindowButton(stringResource(R.string.settings_sources_retest), it) },
             // While measuring, the only honest button abandons it: OK would suggest the answer is in.
-            if (state is SourceTestUi.Measuring) {
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_probe_skip), onClick = onSkip ?: onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
-            } else {
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_ok), onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
-            }
-        },
+            if (measuring) MonoWindowButton(stringResource(R.string.settings_sources_probe_skip), onSkip ?: onDismiss, focused = true)
+            else MonoWindowButton(stringResource(R.string.common_ok), onDismiss, focused = true),
+        ),
     ) {
-        val line = tv.own.owntv.ui.theme.stageText(18, 500)
         when (state) {
-            is SourceTestUi.Running -> Row(verticalAlignment = Alignment.CenterVertically) {
-                OwnTVSpinner(sizeDp = 22)
-                Spacer(Modifier.width(16.mpx))
-                Text(stringResource(R.string.setup_testing), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)
-            }
+            is SourceTestUi.Running -> SourceTestBusy(stringResource(R.string.setup_testing))
             // Slow by nature, so it says which stream it is on rather than looking like a hang.
-            is SourceTestUi.Measuring -> Row(verticalAlignment = Alignment.CenterVertically) {
-                OwnTVSpinner(sizeDp = 22)
-                Spacer(Modifier.width(16.mpx))
-                Text(stringResource(R.string.settings_sources_probe_running, state.progress.stream, state.progress.maxStreams).westernDigits(), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)
-            }
-            is SourceTestUi.Done -> Column(verticalArrangement = Arrangement.spacedBy(8.mpx)) {
+            is SourceTestUi.Measuring ->
+                SourceTestBusy(stringResource(R.string.settings_sources_probe_running, state.progress.stream, state.progress.maxStreams).westernDigits())
+            is SourceTestUi.Done -> {
                 SourceTestReport(state.result, state.limit)
-                if (ignoreLimit == true) {
-                    Text(stringResource(R.string.settings_sources_ignore_limit_on), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
+                // For a provider that allows more than it says, when measuring cannot show it.
+                if (ignoreLimit != null) {
+                    MonoSwitchRow(
+                        text = stringResource(R.string.settings_sources_ignore_limit),
+                        subtitle = if (ignoreLimit) stringResource(R.string.settings_sources_ignore_limit_on) else null,
+                        on = ignoreLimit, onToggle = onToggleIgnoreLimit,
+                    )
                 }
                 if (providerGuide != null) {
-                    Text(stringResource(R.string.settings_sources_provider_guide_info), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
+                    MonoSwitchRow(
+                        text = stringResource(R.string.settings_sources_provider_guide),
+                        subtitle = stringResource(R.string.settings_sources_provider_guide_info),
+                        on = providerGuide, onToggle = onToggleProviderGuide,
+                    )
                 }
             }
         }
@@ -632,15 +605,28 @@ internal fun SourceTestDialog(
 }
 
 @Composable
+private fun SourceTestBusy(text: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = MonoThemeTokens.spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OwnTVSpinner(sizeDp = 22)
+        MonoText(text, style = MonoThemeTokens.typography.body, color = MonoThemeTokens.colors.onSurfaceMuted)
+    }
+}
+
+/** What came out, on the rows' line: the answer, then its details. */
+@Composable
 private fun SourceTestReport(result: SourceTestResult, limit: tv.own.owntv.core.live.ConnectionLimit?) {
     val res = LocalResources.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.mpx)) {
-        Text(
-            result.headline(res).westernDigits(), style = tv.own.owntv.ui.theme.stageText(20, 700),
-            color = if (result is SourceTestResult.Ok) tv.own.owntv.ui.theme.StageColors.Ok else tv.own.owntv.ui.theme.StageColors.Danger,
-        )
-        result.detailLines(res, limit).forEach {
-            Text(it.westernDigits(), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
-        }
+    val colors = MonoThemeTokens.colors
+    val type = MonoThemeTokens.typography
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = MonoSidePanelDefaults.TextInset).padding(bottom = MonoThemeTokens.spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
+    ) {
+        MonoText(result.headline(res).westernDigits(), style = type.heading, color = if (result is SourceTestResult.Ok) colors.onBackground else colors.error)
+        result.detailLines(res, limit).forEach { MonoText(it.westernDigits(), style = type.body, color = colors.onSurfaceMuted) }
     }
 }

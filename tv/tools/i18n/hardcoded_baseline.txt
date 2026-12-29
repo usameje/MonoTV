@@ -5,10 +5,6 @@
 # Format: <count>\t<relative path>\t<content with \t/\n escaped>
 
 1	app/src/main/java/tv/own/owntv/features/customize/BulkRenameDialogs.kt	\0
-1	app/src/main/java/tv/own/owntv/features/customize/BulkRenameDialogs.kt	ADD
-1	app/src/main/java/tv/own/owntv/features/customize/BulkRenameDialogs.kt	PREFIX
-1	app/src/main/java/tv/own/owntv/features/customize/BulkRenameDialogs.kt	REMOVE
-1	app/src/main/java/tv/own/owntv/features/customize/BulkRenameDialogs.kt	SUFFIX
 2	app/src/main/java/tv/own/owntv/features/customize/BulkRenameDialogs.kt	▾
 1	app/src/main/java/tv/own/owntv/features/customize/BulkRenameDialogs.kt	✕
 3	app/src/main/java/tv/own/owntv/features/customize/CustomizeItemsViewModel.kt	\0
