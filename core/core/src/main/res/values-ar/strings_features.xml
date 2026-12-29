@@ -91,24 +91,24 @@
     <string name="home_last_watched_now">شوهد آخر مرة للتو</string>
     <plurals name="home_last_watched_minutes">
         <item quantity="zero">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
-        <item quantity="one">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
-        <item quantity="two">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقتين</item>
+        <item quantity="one">شوهد آخر مرة قبل دقيقة</item>
+        <item quantity="two">شوهد آخر مرة قبل دقيقتين</item>
         <item quantity="few">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقائق</item>
         <item quantity="many">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
         <item quantity="other">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
     </plurals>
     <plurals name="home_last_watched_hours">
         <item quantity="zero">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
-        <item quantity="one">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
-        <item quantity="two">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعتين</item>
+        <item quantity="one">شوهد آخر مرة قبل ساعة</item>
+        <item quantity="two">شوهد آخر مرة قبل ساعتين</item>
         <item quantity="few">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعات</item>
         <item quantity="many">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
         <item quantity="other">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
     </plurals>
     <plurals name="home_last_watched_days">
         <item quantity="zero">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="one">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="two">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يومين</item>
+        <item quantity="one">شوهد آخر مرة قبل يوم</item>
+        <item quantity="two">شوهد آخر مرة قبل يومين</item>
         <item quantity="few">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> أيام</item>
         <item quantity="many">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يومًا</item>
         <item quantity="other">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يوم</item>
@@ -453,8 +453,8 @@
     <string name="sports_unknown">غير معروفة</string>
     <string name="sports_any">الكل</string>
     <string name="sports_all_playlists">كل قوائم التشغيل</string>
-    <string name="sports_quality_hd">HD وأعلى</string>
-    <string name="sports_quality_fhd">FHD وأعلى</string>
+    <string name="sports_quality_hd">⁦HD⁩ وأعلى</string>
+    <string name="sports_quality_fhd">⁦FHD⁩ وأعلى</string>
     <string name="sports_quality_uhd">4K فقط</string>
     <string name="sports_only_confirmed">القنوات المؤكدة من الدليل فقط</string>
     <string name="sports_only_confirmed_description">إخفاء القنوات «المحتملة» والمحفوظة</string>

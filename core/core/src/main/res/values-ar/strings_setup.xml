@@ -5,7 +5,7 @@
     <string name="setup_from_device">محلي</string>
     <string name="setup_from_phone">عن بُعد</string>
     <string name="setup_send_from_phone">الإرسال من جهاز آخر</string>
-    <string name="setup_phone_background_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفاز آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا وأرسل صورة. ستصبح الخلفية فورًا.</string>
+    <string name="setup_phone_background_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا وأرسل صورة. ستصبح الخلفية فورًا.</string>
     <string name="setup_opening_server">جارٍ فتح الخادم…</string>
     <string name="setup_enter_pin_browser">أدخل PIN هذا في المتصفح</string>
     <string name="setup_open_url">أو افتح عنوان URL هذا</string>
@@ -23,7 +23,7 @@
     <string name="setup_use_folder">استخدام هذا المجلد</string>
     <string name="setup_new_folder">مجلد جديد</string>
     <string name="setup_folder_name">اسم المجلد</string>
-    <string name="setup_folder_example">مثلاً: تلفازي</string>
+    <string name="setup_folder_example">مثلاً: تلفزيوني</string>
     <string name="setup_from_current_folder">..</string>
     <string name="setup_move_indicator">↕</string>
     <string name="setup_get_started">البدء</string>
@@ -167,7 +167,7 @@
     <string name="setup_mag420">MAG420</string>
     <string name="companion_pin_page_title">MonoTV — إدخال PIN</string>
     <string name="companion_pin_heading">أدخل PIN</string>
-    <string name="companion_pin_description">اكتب PIN المكوّن من 6 أرقام والظاهر على تلفازك للمتابعة.</string>
+    <string name="companion_pin_description">اكتب PIN المكوّن من 6 أرقام والظاهر على تلفزيونك للمتابعة.</string>
     <string name="companion_pin_placeholder">••••••</string>
     <string name="companion_pin_aria">PIN</string>
     <string name="companion_continue">متابعة</string>
@@ -182,40 +182,40 @@
     <string name="companion_service_config_again">إرسال بيانات اتصال مختلفة</string>
     <string name="companion_add_page_title">MonoTV — إضافة مصدر</string>
     <string name="companion_add_heading">إضافة مصدر</string>
-    <string name="companion_add_description">أدخل بيانات مصدر واحد واضغط على «إرسال». سيظهر على التلفاز — وعندما تصبح جاهزًا، أمسك جهاز التحكم عن بُعد واضغط هناك على «بدء الاستيراد».</string>
+    <string name="companion_add_description">أدخل بيانات مصدر واحد واضغط على «إرسال». سيظهر على التلفزيون — وعندما تصبح جاهزًا، أمسك جهاز التحكم عن بُعد واضغط هناك على «بدء الاستيراد».</string>
     <string name="companion_default_playlist">قائمة التشغيل الافتراضية</string>
-    <string name="companion_send_to_tv">إرسال إلى التلفاز</string>
+    <string name="companion_send_to_tv">إرسال إلى التلفزيون</string>
     <string name="companion_sync_xtream_hint">ما المطلوب مزامنته — «الآن» يستورد أولًا، و«لاحقًا» يزامن في الخلفية، أما «إيقاف» فلا يجلب المحتوى مطلقًا.</string>
     <string name="companion_sync_stalker_hint">ما المطلوب مزامنته — الإعداد الافتراضي للبث المباشر هو «الآن»، وللأفلام والمسلسلات «لاحقًا» (VOD في Stalker بطيء).</string>
     <string name="companion_saved_page_title">MonoTV — تم الإرسال</string>
-    <string name="companion_saved_heading">تم الإرسال إلى تلفازك ✓</string>
-    <string name="companion_saved_source_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفاز. تحقّق من التفاصيل هناك واضغط على «بدء الاستيراد» باستخدام جهاز التحكم عن بُعد.</string>
-    <string name="companion_saved_server_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفاز. تحقّق من التفاصيل هناك واضغط على «حفظ» باستخدام جهاز التحكم عن بُعد.</string>
+    <string name="companion_saved_heading">تم الإرسال إلى تلفزيونك ✓</string>
+    <string name="companion_saved_source_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفزيون. تحقّق من التفاصيل هناك واضغط على «بدء الاستيراد» باستخدام جهاز التحكم عن بُعد.</string>
+    <string name="companion_saved_server_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفزيون. تحقّق من التفاصيل هناك واضغط على «حفظ» باستخدام جهاز التحكم عن بُعد.</string>
     <string name="companion_saved_send_another">إرسال مصدر آخر</string>
     <string name="companion_edit_page_title">MonoTV — تعديل المصدر</string>
     <string name="companion_edit_heading">تعديل <xliff:g id="name">%1$s</xliff:g></string>
-    <string name="companion_edit_description">غيّر ما تحتاج إليه واضغط إرسال إلى التلفاز. الحقل المتروك فارغًا يحتفظ بقيمته الحالية. تظهر التغييرات على التلفاز — اضغط حفظ هناك بجهاز التحكم.</string>
+    <string name="companion_edit_description">غيّر ما تحتاج إليه واضغط إرسال إلى التلفزيون. الحقل المتروك فارغًا يحتفظ بقيمته الحالية. تظهر التغييرات على التلفزيون — اضغط حفظ هناك بجهاز التحكم.</string>
     <string name="companion_keep_current">اتركه فارغًا للاحتفاظ بالقيمة الحالية</string>
-    <string name="companion_saved_edit_body">أصبحت تغييرات <xliff:g id="name">%1$s</xliff:g> الآن على شاشة التعديل في التلفاز. راجعها هناك واضغط حفظ بجهاز التحكم.</string>
+    <string name="companion_saved_edit_body">أصبحت تغييرات <xliff:g id="name">%1$s</xliff:g> الآن على شاشة التعديل في التلفزيون. راجعها هناك واضغط حفظ بجهاز التحكم.</string>
     <string name="companion_saved_edit_again">تغيير شيء آخر</string>
-    <string name="companion_saved_backup_body">أصبحت نسختك الاحتياطية الآن على التلفاز. أمسك جهاز التحكم عن بُعد واختر الأجزاء التي تريد استعادتها.</string>
+    <string name="companion_saved_backup_body">أصبحت نسختك الاحتياطية الآن على التلفزيون. أمسك جهاز التحكم عن بُعد واختر الأجزاء التي تريد استعادتها.</string>
     <string name="companion_saved_backup_link">إرسال ملف مختلف</string>
-    <string name="companion_saved_image_body">أصبحت صورتك الآن خلفية التلفاز.</string>
+    <string name="companion_saved_image_body">أصبحت صورتك الآن خلفية التلفزيون.</string>
     <string name="companion_saved_image_link">إرسال صورة مختلفة</string>
     <string name="companion_backup_page_title">MonoTV — استعادة نسخة احتياطية</string>
     <string name="companion_backup_heading">استعادة نسخة احتياطية</string>
-    <string name="companion_backup_description">اختر ملف نسخة احتياطية من MonoTV (بامتداد .own أو ملف .json أقدم) واضغط على «إرسال». سيُنقل إلى التلفاز — أمسك جهاز التحكم عن بُعد واختر هناك ما تريد استعادته.</string>
+    <string name="companion_backup_description">اختر ملف نسخة احتياطية من MonoTV (بامتداد .own أو ملف .json أقدم) واضغط على «إرسال». سيُنقل إلى التلفزيون — أمسك جهاز التحكم عن بُعد واختر هناك ما تريد استعادته.</string>
     <string name="companion_backup_file">ملف النسخة الاحتياطية</string>
     <string name="companion_choose_backup">يُرجى اختيار ملف نسخة احتياطية أولًا.</string>
     <string name="companion_playlist_file">أو حمِّل ملف قائمة تشغيل</string>
     <string name="companion_playlist_url_or_file">أدخل رابط قائمة تشغيل أو اختر ملفًا.</string>
     <string name="companion_sending">جارٍ الإرسال…</string>
     <string name="companion_upload_failed">فشل التحميل (HTTP <xliff:g id="status">%1$d</xliff:g>). تحقّق من PIN وحاول مجددًا.</string>
-    <string name="companion_could_not_reach">تعذّر الوصول إلى التلفاز. ابقَ متصلًا بشبكة Wi-Fi نفسها وحاول مجددًا.</string>
+    <string name="companion_could_not_reach">تعذّر الوصول إلى التلفزيون. ابقَ متصلًا بشبكة Wi-Fi نفسها وحاول مجددًا.</string>
     <string name="companion_could_not_read">تعذّرت قراءة هذا الملف.</string>
     <string name="companion_image_page_title">MonoTV — صورة الخلفية</string>
     <string name="companion_image_heading">إرسال صورة خلفية</string>
-    <string name="companion_image_description">اختر صورة (JPG أو PNG أو WebP) واضغط على «إرسال». ستصبح صورة الخلفية خلف واجهة التلفاز.</string>
+    <string name="companion_image_description">اختر صورة (JPG أو PNG أو WebP) واضغط على «إرسال». ستصبح صورة الخلفية خلف واجهة التلفزيون.</string>
     <string name="companion_image_file">ملف الصورة</string>
     <string name="companion_choose_image">يُرجى اختيار صورة أولًا.</string>
     <string name="companion_image_too_large">هذه الصورة كبيرة جدًا (الحد الأقصى 25 MB).</string>
@@ -240,8 +240,8 @@
     <string name="setup_prefer_hls_description">أعطِ الأولوية لـ HLS (.m3u8) على MPEG-TS في تلفزيون مباشر. يتراجع إلى MPEG-TS إذا فشل HLS.</string>
     <string name="setup_prefer_hls_description_supported">أعطِ الأولوية لـ HLS (.m3u8) على MPEG-TS في تلفزيون مباشر. يتراجع إلى MPEG-TS إذا فشل HLS. يُبلغ مزود الخدمة لديك عن دعم HLS.</string>
     <string name="setup_prefer_hls_description_unsupported">أعطِ الأولوية لـ HLS (.m3u8) على MPEG-TS في تلفزيون مباشر. يتراجع إلى MPEG-TS إذا فشل HLS. لا يُبلغ مزود الخدمة لديك عن دعم HLS — يمكنك تجربته على أي حال.</string>
-    <string name="setup_prefer_hls_catchup">تفضيل HLS للمشاهدة المتأخرة</string>
-    <string name="setup_prefer_hls_catchup_description">اطلب برامج المشاهدة المتأخرة بصيغة HLS (.m3u8) بدلاً من MPEG-TS. يتراجع إلى MPEG-TS إذا فشل HLS. لا يوفّر المشاهدة المتأخرة بصيغة HLS إلا بعض المزوّدين.</string>
+    <string name="setup_prefer_hls_catchup">تفضيل HLS للبث الفائت</string>
+    <string name="setup_prefer_hls_catchup_description">اطلب برامج البث الفائت بصيغة HLS (.m3u8) بدلاً من MPEG-TS. يتراجع إلى MPEG-TS إذا فشل HLS. لا يوفّر البث الفائت بصيغة HLS إلا بعض المزوّدين.</string>
     <string name="setup_hls_test_support">اختبر دعم HLS</string>
     <string name="setup_hls_testing">جارٍ اختبار HLS…</string>
     <string name="setup_hls_test_failed">فشل الاختبار: <xliff:g id="reason">%1$s</xliff:g></string>
@@ -281,7 +281,7 @@
         <item quantity="many">جميع اللغات (<xliff:g id="count">%1$d</xliff:g>)</item>
         <item quantity="other">جميع اللغات (<xliff:g id="count">%1$d</xliff:g>)</item>
     </plurals>
-    <string name="setup_display_sub">حجم الواجهة ونصها على هذا التلفاز. يتغيّر الصف أدناه أثناء الضبط.</string>
+    <string name="setup_display_sub">حجم الواجهة ونصها على هذا التلفزيون. يتغيّر الصف أدناه أثناء الضبط.</string>
     <string name="setup_display_sub_mobile">حجم الواجهة ونصها على هذا الهاتف. يتغيّر الصف أدناه أثناء الضبط.</string>
     <string name="setup_line_zoom">كل ما على الشاشة</string>
     <string name="setup_line_font">النص فقط</string>
