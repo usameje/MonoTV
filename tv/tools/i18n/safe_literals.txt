@@ -319,7 +319,6 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/DeleteSubtitlesScreen.kt	· S${season}E${episode}
 1	technical	app/src/main/java/tv/own/owntv/features/settings/DeleteSubtitlesViewModel.kt	MOVIE
 1	technical	app/src/main/java/tv/own/owntv/features/settings/DeleteSubtitlesViewModel.kt	SERIES
-1	empty	app/src/main/java/tv/own/owntv/features/settings/DeveloperScreen.kt	\0
 10	empty	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	\0
 6	empty	app/src/main/java/tv/own/owntv/features/settings/EpgSourceForm.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/settings/EpgSourceRow.kt	\0
@@ -669,7 +668,6 @@
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	activeProfileChanged profile=$pid androidTvHomeEnabled=${settings.androidTvHomeEnabled.first()}
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	manual_resync
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	resync enqueue sourceId=${source.id} from=playlist_menu
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/AvatarPickerDialog.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/shell/components/CategoryContextMenu.kt	\0
 4	technical	app/src/main/java/tv/own/owntv/features/shell/components/LiveEpgCard.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/PlaybackNames.kt	exo
@@ -964,7 +962,6 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	raw.githubusercontent.com
 1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoFallback.kt	upload.wikimedia.org
 1	technical	app/src/main/java/tv/own/owntv/ui/components/LogoMargins.kt	LogoArtCut-$art
-1	empty	app/src/main/java/tv/own/owntv/ui/components/NumberInputDialog.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVAvatar.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	${REC_LETTERS}M15.9 6.2h2.4v2.4h-2.4zM17.1 7.4h.01
 1	technical	app/src/main/java/tv/own/owntv/ui/components/OwnTVIcon.kt	${REC_LETTERS}M15.9 7.4a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0zM17.1 7.4h.01

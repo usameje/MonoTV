@@ -31,9 +31,9 @@ class NoOldSettingsWindowsTest {
         assertEquals(emptySet<String>(), users("""\bStage(Popup\w*|Button|Pill|Switch|SearchField|Surface|Segmented|Stepper|Menu\w*|ColorPopup)\b"""))
     }
 
-    /** [SettingsPanels] hosts the long list in the bare window; the row menu has no caller left. */
+    /** [SettingsPanels] hosts the long list in the bare window. */
     @Test
     fun `no window of its own`() {
-        assertEquals(setOf("SettingsPanels.kt", "MonoSettingsRowMenu.kt"), users("""\bOwnTVPopup\("""))
+        assertEquals(setOf("SettingsPanels.kt"), users("""\bOwnTVPopup\("""))
     }
 }
