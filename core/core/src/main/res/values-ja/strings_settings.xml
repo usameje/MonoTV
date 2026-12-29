@@ -37,6 +37,7 @@
     <string name="settings_username_optional">ユーザー名（任意）</string>
     <string name="settings_password_optional">パスワード（任意）</string>
     <string name="settings_test_proxy">プロキシをテスト</string>
+    <string name="settings_proxy_test_help">上で入力したプロキシ経由で MonoTV が接続できるか確認し、応答時間を表示します。</string>
     <string name="settings_testing">テスト中…</string>
     <string name="settings_proxy_privacy">プロキシプロバイダーは、接続先のサーバーとHTTPSで保護されていない通信の内容を確認できます。</string>
     <string name="settings_proxy_limitations">現在はHTTPプロキシのみに対応しています。SOCKSおよびプレイリストごとのプロキシにはまだ対応していません。</string>
@@ -948,7 +949,7 @@
     <string name="settings_dns_server">DNSサーバー</string>
     <string name="settings_dns_server_hint">8.8.8.8 または https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNSをテスト</string>
-    <string name="settings_dns_explanation">カスタムDNSを使用すると、ISPレベルのドメインブロックを回避したり、SmartDNSサービスを介して地域制限を解除したりできます。DNS-over-HTTPS (DoH)を推奨します — 名前解決が暗号化されます。</string>
+    <string name="settings_dns_explanation">ネットワークの DNS の代わりに、選んだ DNS サーバーでサーバーのアドレスを調べます。DNS-over-HTTPS (DoH) はこの問い合わせを暗号化します。MonoTV と ExoPlayer に適用され、mpv はシステムの DNS を使います。</string>
     <string name="settings_dns_limitations">この設定が影響するのは、OkHttpベースの通信（プレイリストの同期、EPG、API呼び出し、画像、ExoPlayerストリーム）のみです。mpvはシステムのリゾルバーを使用するため、影響を受けません。</string>
     <string name="settings_dns_resolved">名前解決済み (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">DNSサーバーのホストまたはDoH URLを入力してください。</string>
@@ -1284,6 +1285,7 @@
     <string name="settings_key_change">変更</string>
     <string name="settings_key_switch">オン/オフ</string>
     <string name="settings_key_open">開く</string>
+    <string name="settings_key_test">テスト</string>
     <string name="settings_key_unpin">固定を解除</string>
     <string name="settings_panel_choices">選択肢</string>
     <string name="settings_panel_recommended">おすすめ</string>

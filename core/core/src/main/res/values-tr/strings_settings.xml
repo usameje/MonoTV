@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Kullanıcı adı (isteğe bağlı)</string>
     <string name="settings_password_optional">Parola (isteğe bağlı)</string>
     <string name="settings_test_proxy">Proxy\'yi test et</string>
+    <string name="settings_proxy_test_help">MonoTV’nin yukarıda girilen proxy üzerinden bağlanabildiğini doğrular ve yanıt süresini gösterir.</string>
     <string name="settings_testing">Test ediliyor…</string>
     <string name="settings_proxy_privacy">Proxy sağlayıcınız hangi sunuculara bağlandığınızı ve HTTPS kullanmayan trafiğin içeriğini görebilir.</string>
     <string name="settings_proxy_limitations">Şimdilik yalnızca HTTP proxy desteklenir — SOCKS ve oynatma listesine özel proxy\'ler henüz desteklenmiyor.</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS sunucusu</string>
     <string name="settings_dns_server_hint">8.8.8.8 veya https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS’yi test et</string>
-    <string name="settings_dns_explanation">Özel DNS, internet servis sağlayıcısı düzeyindeki alan adı engellemelerini aşmaya veya SmartDNS hizmetleri aracılığıyla coğrafi engelleri kaldırmaya yardımcı olabilir. DNS-over-HTTPS (DoH) önerilir — sorgularınızı şifreler.</string>
+    <string name="settings_dns_explanation">Sunucu adreslerini ağınızınki yerine seçtiğiniz DNS sunucusuyla çözer. DNS-over-HTTPS (DoH) bu sorguları şifreler. MonoTV ve ExoPlayer için geçerlidir; mpv sistem DNS’sini kullanır.</string>
     <string name="settings_dns_limitations">Bu ayar yalnızca OkHttp tabanlı trafiği etkiler (oynatma listesi eşitlemesi, EPG, API çağrıları, görseller, ExoPlayer akışları). mpv sistem çözümleyicisini kullanır ve bu ayardan etkilenmez.</string>
     <string name="settings_dns_resolved">Çözümlendi (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Bir DNS sunucusu ana bilgisayar adı veya DoH URL’si girin.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Değiştir</string>
     <string name="settings_key_switch">Aç/kapat</string>
     <string name="settings_key_open">Aç</string>
+    <string name="settings_key_test">Test et</string>
     <string name="settings_key_unpin">Sabitlemeyi kaldır</string>
     <string name="settings_panel_choices">Seçenekler</string>
     <string name="settings_panel_recommended">Önerilen</string>

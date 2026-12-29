@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Uživatelské jméno (volitelné)</string>
     <string name="settings_password_optional">Heslo (volitelné)</string>
     <string name="settings_test_proxy">Otestovat proxy</string>
+    <string name="settings_proxy_test_help">Zkontroluje, zda se MonoTV může připojit přes výše zadanou proxy, a zobrazí dobu odezvy.</string>
     <string name="settings_testing">Testování…</string>
     <string name="settings_proxy_privacy">Poskytovatel proxy může zjistit, ke kterým serverům se připojujete, a zobrazit obsah veškerého provozu mimo HTTPS.</string>
     <string name="settings_proxy_limitations">Prozatím je podporována pouze HTTP proxy — SOCKS ani samostatné proxy pro jednotlivé playlisty zatím podporovány nejsou.</string>
@@ -1002,7 +1003,7 @@
     <string name="settings_dns_server">Server DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 nebo https://dns.google/dns-query</string>
     <string name="settings_dns_test">Otestovat DNS</string>
-    <string name="settings_dns_explanation">Vlastní DNS může pomoci obejít blokování domén poskytovatelem internetového připojení nebo zpřístupnit obsah omezený podle polohy pomocí služeb SmartDNS. Doporučujeme DNS-over-HTTPS (DoH) – šifruje vaše dotazy.</string>
+    <string name="settings_dns_explanation">Vyhledává adresy serverů přes vámi zvolený server DNS místo serveru vaší sítě. DNS-over-HTTPS (DoH) tyto dotazy šifruje. Platí pro MonoTV a ExoPlayer; mpv používá systémové DNS.</string>
     <string name="settings_dns_limitations">Toto nastavení má vliv pouze na provoz využívající OkHttp (synchronizaci playlistu, EPG, volání API, obrázky a streamy ExoPlayer). mpv používá systémový resolver a toto nastavení se ho netýká.</string>
     <string name="settings_dns_resolved">Přeloženo (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Zadejte název hostitele serveru DNS nebo adresu URL DoH.</string>
@@ -1368,6 +1369,7 @@
     <string name="settings_key_change">Změnit</string>
     <string name="settings_key_switch">Přepnout</string>
     <string name="settings_key_open">Otevřít</string>
+    <string name="settings_key_test">Otestovat</string>
     <string name="settings_key_unpin">Odepnout</string>
     <string name="settings_panel_choices">Možnosti</string>
     <string name="settings_panel_recommended">Doporučeno</string>

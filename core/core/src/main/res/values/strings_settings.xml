@@ -75,6 +75,8 @@
     <string name="settings_password_optional">Password (optional)</string>
     <!-- Translators: Button to test the proxy connection. -->
     <string name="settings_test_proxy">Test proxy</string>
+    <!-- Translators: Explanation shown in the side panel when the Test proxy row has focus. -->
+    <string name="settings_proxy_test_help">Checks that MonoTV can connect through the proxy entered above and shows the response time.</string>
     <!-- Translators: Loading status shown while testing the proxy connection. -->
     <string name="settings_testing">Testing…</string>
     <!-- Translators: Privacy notice about what the proxy provider can see. -->
@@ -1985,8 +1987,8 @@
     <string name="settings_dns_server_hint">8.8.8.8 or https://dns.google/dns-query</string>
     <!-- Translators: Button that tests the configured DNS server. -->
     <string name="settings_dns_test">Test DNS</string>
-    <!-- Translators: Explains possible reasons to use custom DNS. DNS-over-HTTPS and DoH stay unchanged. -->
-    <string name="settings_dns_explanation">Custom DNS can help bypass ISP-level domain blocking or enable geo-unblocking via SmartDNS services. DNS-over-HTTPS (DoH) is recommended — it encrypts your lookups.</string>
+    <!-- Translators: Explains what custom DNS does on the DNS page. Keep MonoTV, DNS-over-HTTPS (DoH), ExoPlayer and mpv unchanged. -->
+    <string name="settings_dns_explanation">Looks up server addresses with the DNS server you choose instead of your network\'s. DNS-over-HTTPS (DoH) encrypts these lookups. Applies to MonoTV and ExoPlayer; mpv uses the system DNS.</string>
     <!-- Translators: Technical limitation of custom DNS. Keep OkHttp, EPG, API, ExoPlayer and mpv unchanged. -->
     <string name="settings_dns_limitations">This setting only affects OkHttp-based traffic (playlist sync, EPG, API calls, images, ExoPlayer streams). mpv uses the system resolver and is not affected.</string>
     <!-- Translators: DNS test success result. 'millis' is latency in milliseconds. -->
@@ -2544,6 +2546,8 @@
     <string name="settings_key_switch">Switch</string>
     <!-- Translators: Remote-key hint in the Settings explanation panel: OK opens this setting's own screen. -->
     <string name="settings_key_open">Open</string>
+    <!-- Translators: Remote-key hint in the Settings explanation panel: OK runs a connection test. -->
+    <string name="settings_key_test">Test</string>
     <!-- Translators: Remote-key hint on the Quick settings group: holding OK removes this row from Quick. -->
     <string name="settings_key_unpin">Unpin</string>
     <!-- Translators: Heading in the Settings explanation panel above the list of values this setting can take. Shown in capitals. -->

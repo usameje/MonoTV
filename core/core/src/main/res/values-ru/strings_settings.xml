@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Имя пользователя (необязательно)</string>
     <string name="settings_password_optional">Пароль (необязательно)</string>
     <string name="settings_test_proxy">Проверить прокси</string>
+    <string name="settings_proxy_test_help">Проверяет, может ли MonoTV подключиться через указанный выше прокси, и показывает время отклика.</string>
     <string name="settings_testing">Проверка…</string>
     <string name="settings_proxy_privacy">Поставщик прокси может видеть, к каким серверам вы подключаетесь, а также содержимое всего трафика без HTTPS.</string>
     <string name="settings_proxy_limitations">Пока поддерживается только HTTP-прокси — SOCKS и отдельные прокси для каждого плейлиста ещё не поддерживаются.</string>
@@ -1002,7 +1003,7 @@
     <string name="settings_dns_server">DNS-сервер</string>
     <string name="settings_dns_server_hint">8.8.8.8 или https://dns.google/dns-query</string>
     <string name="settings_dns_test">Проверить DNS</string>
-    <string name="settings_dns_explanation">Пользовательский DNS может помочь обойти блокировку доменов на уровне интернет-провайдера или разблокировать контент по географическому признаку с помощью сервисов SmartDNS. Рекомендуется DNS-over-HTTPS (DoH) — он шифрует ваши запросы.</string>
+    <string name="settings_dns_explanation">Определяет адреса серверов через выбранный DNS-сервер вместо DNS вашей сети. DNS-over-HTTPS (DoH) шифрует эти запросы. Действует для MonoTV и ExoPlayer; mpv использует системный DNS.</string>
     <string name="settings_dns_limitations">Эта настройка влияет только на трафик на основе OkHttp (синхронизация плейлистов, EPG, вызовы API, изображения, потоки ExoPlayer). mpv использует системный резолвер, поэтому настройка на него не влияет.</string>
     <string name="settings_dns_resolved">Разрешено (<xliff:g id="millis">%1$d</xliff:g> мс)</string>
     <string name="settings_dns_enter_server">Введите адрес DNS-сервера или URL-адрес DoH.</string>
@@ -1368,6 +1369,7 @@
     <string name="settings_key_change">Изменить</string>
     <string name="settings_key_switch">Вкл./выкл.</string>
     <string name="settings_key_open">Открыть</string>
+    <string name="settings_key_test">Проверить</string>
     <string name="settings_key_unpin">Открепить</string>
     <string name="settings_panel_choices">Варианты</string>
     <string name="settings_panel_recommended">Рекомендуется</string>

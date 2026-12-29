@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Brukernavn (valgfritt)</string>
     <string name="settings_password_optional">Passord (valgfritt)</string>
     <string name="settings_test_proxy">Test proxy</string>
+    <string name="settings_proxy_test_help">Sjekker at MonoTV kan koble til via proxyen som er oppgitt ovenfor, og viser svartiden.</string>
     <string name="settings_testing">Tester…</string>
     <string name="settings_proxy_privacy">Proxy-leverandøren kan se hvilke servere du kobler til, samt innholdet i all trafikk som ikke bruker HTTPS.</string>
     <string name="settings_proxy_limitations">Foreløpig støttes bare HTTP-proxy — SOCKS og separate proxyer per spilleliste støttes ikke ennå.</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS-server</string>
     <string name="settings_dns_server_hint">8.8.8.8 eller https://dns.google/dns-query</string>
     <string name="settings_dns_test">Test DNS</string>
-    <string name="settings_dns_explanation">Egendefinert DNS kan bidra til å omgå blokkering av domener hos internettleverandøren eller oppheve geografisk blokkering via SmartDNS-tjenester. DNS-over-HTTPS (DoH) anbefales – det krypterer oppslagene dine.</string>
+    <string name="settings_dns_explanation">Slår opp serveradresser med DNS-serveren du velger i stedet for nettverkets. DNS-over-HTTPS (DoH) krypterer disse oppslagene. Gjelder MonoTV og ExoPlayer; mpv bruker systemets DNS.</string>
     <string name="settings_dns_limitations">Denne innstillingen påvirker bare OkHttp-basert trafikk (synkronisering av spillelister, EPG, API-kall, bilder og ExoPlayer-strømmer). mpv bruker systemets navneoppløser og påvirkes ikke.</string>
     <string name="settings_dns_resolved">Slått opp (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Angi et vertsnavn for en DNS-server eller en DoH-URL.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Endre</string>
     <string name="settings_key_switch">Slå av/på</string>
     <string name="settings_key_open">Åpne</string>
+    <string name="settings_key_test">Test</string>
     <string name="settings_key_unpin">Løsne</string>
     <string name="settings_panel_choices">Valg</string>
     <string name="settings_panel_recommended">Anbefalt</string>

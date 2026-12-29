@@ -37,6 +37,7 @@
     <string name="settings_username_optional">ഉപയോക്തൃനാമം (ഐച്ഛികം)</string>
     <string name="settings_password_optional">പാസ്‌വേഡ് (ഐച്ഛികം)</string>
     <string name="settings_test_proxy">പ്രോക്സി പരിശോധിക്കുക</string>
+    <string name="settings_proxy_test_help">മുകളിൽ നൽകിയ പ്രോക്സിയിലൂടെ MonoTV-യ്ക്ക് കണക്റ്റ് ചെയ്യാനാകുമോ എന്ന് പരിശോധിച്ച് പ്രതികരണ സമയം കാണിക്കുന്നു.</string>
     <string name="settings_testing">പരിശോധിക്കുന്നു…</string>
     <string name="settings_proxy_privacy">നിങ്ങൾ ഏതെല്ലാം സെർവറുകളിലേക്ക് കണക്റ്റ് ചെയ്യുന്നു എന്നും HTTPS അല്ലാത്ത ട്രാഫിക്കിന്റെ ഉള്ളടക്കവും നിങ്ങളുടെ പ്രോക്സി സേവനദാതാവിന് കാണാനാകും.</string>
     <string name="settings_proxy_limitations">നിലവിൽ HTTP പ്രോക്സി മാത്രമേ ലഭ്യമാകൂ — SOCKS-ഉം ഓരോ പ്ലേലിസ്റ്റിനുമുള്ള പ്രത്യേക പ്രോക്സികളും ഇതുവരെ പിന്തുണയ്ക്കുന്നില്ല.</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS സെർവർ</string>
     <string name="settings_dns_server_hint">8.8.8.8 അല്ലെങ്കിൽ https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS പരിശോധിക്കുക</string>
-    <string name="settings_dns_explanation">ഇഷ്ടാനുസൃത DNS ഉപയോഗിച്ച് ISP തലത്തിലുള്ള ഡൊമെയ്ൻ തടയൽ മറികടക്കാനോ SmartDNS സേവനങ്ങളിലൂടെ ഭൗമപ്രദേശ നിയന്ത്രണം നീക്കാനോ കഴിയും. DNS-over-HTTPS (DoH) ശുപാർശ ചെയ്യുന്നു — ഇത് നിങ്ങളുടെ ലുക്കപ്പുകൾ എൻക്രിപ്റ്റ് ചെയ്യുന്നു.</string>
+    <string name="settings_dns_explanation">നിങ്ങളുടെ നെറ്റ്‌വർക്കിന്റെ DNS-ന് പകരം നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന DNS സെർവർ ഉപയോഗിച്ച് സെർവർ വിലാസങ്ങൾ കണ്ടെത്തുന്നു. DNS-over-HTTPS (DoH) ഈ ലുക്കപ്പുകൾ എൻക്രിപ്റ്റ് ചെയ്യുന്നു. MonoTV, ExoPlayer എന്നിവയ്ക്ക് ബാധകമാണ്; mpv സിസ്റ്റം DNS ഉപയോഗിക്കുന്നു.</string>
     <string name="settings_dns_limitations">ഈ ക്രമീകരണം OkHttp അടിസ്ഥാനമാക്കിയുള്ള ട്രാഫിക്കിനെ മാത്രമേ ബാധിക്കൂ (പ്ലേലിസ്റ്റ് സമന്വയിപ്പിക്കൽ, EPG, API കോളുകൾ, ചിത്രങ്ങൾ, ExoPlayer സ്ട്രീമുകൾ). mpv സിസ്റ്റം റിസോൾവർ ഉപയോഗിക്കുന്നു, അതിനാൽ ഈ ക്രമീകരണം അതിനെ ബാധിക്കില്ല.</string>
     <string name="settings_dns_resolved">പരിഹരിച്ചു (<xliff:g id="millis">%1$d</xliff:g> മി.സെ.)</string>
     <string name="settings_dns_enter_server">ഒരു DNS സെർവർ ഹോസ്റ്റോ DoH URL-ഓ നൽകുക.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">മാറ്റുക</string>
     <string name="settings_key_switch">ഓൺ/ഓഫ്</string>
     <string name="settings_key_open">തുറക്കുക</string>
+    <string name="settings_key_test">പരിശോധിക്കുക</string>
     <string name="settings_key_unpin">അൺപിൻ</string>
     <string name="settings_panel_choices">തിരഞ്ഞെടുപ്പുകൾ</string>
     <string name="settings_panel_recommended">ശുപാർശ ചെയ്യുന്നത്</string>

@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Nazwa użytkownika (opcjonalnie)</string>
     <string name="settings_password_optional">Hasło (opcjonalnie)</string>
     <string name="settings_test_proxy">Testuj serwer proxy</string>
+    <string name="settings_proxy_test_help">Sprawdza, czy MonoTV może połączyć się przez wpisany powyżej serwer proxy, i pokazuje czas odpowiedzi.</string>
     <string name="settings_testing">Testowanie…</string>
     <string name="settings_proxy_privacy">Dostawca serwera proxy może zobaczyć, z którymi serwerami się łączysz, oraz zawartość ruchu innego niż HTTPS.</string>
     <string name="settings_proxy_limitations">Obecnie obsługiwany jest tylko serwer proxy HTTP — serwery SOCKS i osobne serwery proxy dla poszczególnych list odtwarzania nie są jeszcze obsługiwane.</string>
@@ -1002,7 +1003,7 @@
     <string name="settings_dns_server">Serwer DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 lub https://dns.google/dns-query</string>
     <string name="settings_dns_test">Testuj DNS</string>
-    <string name="settings_dns_explanation">Niestandardowy DNS może pomóc ominąć blokowanie domen przez dostawcę internetu lub umożliwić obchodzenie blokad regionalnych za pomocą usług SmartDNS. Zalecany jest DNS-over-HTTPS (DoH) — szyfruje on zapytania DNS.</string>
+    <string name="settings_dns_explanation">Wyszukuje adresy serwerów przez wybrany serwer DNS zamiast DNS sieci. DNS-over-HTTPS (DoH) szyfruje te zapytania. Dotyczy MonoTV i ExoPlayer; mpv używa systemowego DNS.</string>
     <string name="settings_dns_limitations">To ustawienie wpływa tylko na ruch oparty na OkHttp (synchronizacja listy odtwarzania, EPG, wywołania API, obrazy i strumienie ExoPlayer). mpv korzysta z systemowego mechanizmu rozpoznawania nazw i to ustawienie nie ma na niego wpływu.</string>
     <string name="settings_dns_resolved">Rozpoznano (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Wpisz nazwę hosta serwera DNS lub adres URL DoH.</string>
@@ -1368,6 +1369,7 @@
     <string name="settings_key_change">Zmień</string>
     <string name="settings_key_switch">Włącz/wyłącz</string>
     <string name="settings_key_open">Otwórz</string>
+    <string name="settings_key_test">Testuj</string>
     <string name="settings_key_unpin">Odepnij</string>
     <string name="settings_panel_choices">Opcje</string>
     <string name="settings_panel_recommended">Zalecane</string>

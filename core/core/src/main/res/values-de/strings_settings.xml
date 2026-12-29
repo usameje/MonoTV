@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Benutzername (optional)</string>
     <string name="settings_password_optional">Passwort (optional)</string>
     <string name="settings_test_proxy">Proxy testen</string>
+    <string name="settings_proxy_test_help">Prüft, ob MonoTV sich über den oben eingetragenen Proxy verbinden kann, und zeigt die Antwortzeit an.</string>
     <string name="settings_testing">Wird getestet…</string>
     <string name="settings_proxy_privacy">Ihr Proxy-Anbieter kann sehen, mit welchen Servern Sie sich verbinden, sowie die Inhalte des gesamten Datenverkehrs, der nicht über HTTPS erfolgt.</string>
     <string name="settings_proxy_limitations">Derzeit nur HTTP-Proxy — SOCKS und separate Proxys für einzelne Wiedergabelisten werden noch nicht unterstützt.</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS-Server</string>
     <string name="settings_dns_server_hint">8.8.8.8 oder https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS testen</string>
-    <string name="settings_dns_explanation">Benutzerdefiniertes DNS kann dabei helfen, Domain-Sperren durch den Internetanbieter oder Geoblocking mithilfe von SmartDNS-Diensten zu umgehen. DNS-over-HTTPS (DoH) wird empfohlen – dabei werden Ihre Abfragen verschlüsselt.</string>
+    <string name="settings_dns_explanation">Löst Serveradressen über den gewählten DNS-Server statt über Ihr Netzwerk auf. DNS-over-HTTPS (DoH) verschlüsselt diese Abfragen. Gilt für MonoTV und ExoPlayer; mpv nutzt das System-DNS.</string>
     <string name="settings_dns_limitations">Diese Einstellung betrifft nur OkHttp-basierten Datenverkehr (Synchronisieren von Wiedergabelisten, EPG, API-Aufrufe, Bilder, ExoPlayer-Streams). mpv verwendet den Systemresolver und ist nicht betroffen.</string>
     <string name="settings_dns_resolved">Aufgelöst (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Geben Sie den Host eines DNS-Servers oder eine DoH-URL ein.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Ändern</string>
     <string name="settings_key_switch">Umschalten</string>
     <string name="settings_key_open">Öffnen</string>
+    <string name="settings_key_test">Testen</string>
     <string name="settings_key_unpin">Lösen</string>
     <string name="settings_panel_choices">Optionen</string>
     <string name="settings_panel_recommended">Empfohlen</string>

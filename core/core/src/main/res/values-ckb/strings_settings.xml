@@ -37,6 +37,7 @@
     <string name="settings_username_optional">ناوی بەکارهێنەر (ئارەزوومەندانە)</string>
     <string name="settings_password_optional">وشەی نهێنی (ئارەزوومەندانە)</string>
     <string name="settings_test_proxy">تاقیکردنەوەی پرۆکسی</string>
+    <string name="settings_proxy_test_help">دڵنیا دەبێتەوە کە MonoTV دەتوانێت لە ڕێگەی پرۆکسی سەرەوە پەیوەندی ببەستێت و کاتی وەڵامدانەوە پیشان دەدات.</string>
     <string name="settings_testing">تاقیکردنەوە…</string>
     <string name="settings_proxy_privacy">دابینکەری پرۆکسییەکەت دەتوانێت ببینێت بە کام سێرڤەرەکانەوە پەیوەندی دەکەیت، و ناوەڕۆکی هەر هاتوچۆیەک کە HTTPS نەبێت.</string>
     <string name="settings_proxy_limitations">هێشتا تەنها پرۆکسی HTTP — SOCKS و پرۆکسی بۆ هەر لیستی پەخشێک پشتگیری ناکرێن.</string>
@@ -1005,7 +1006,7 @@
     <string name="settings_dns_server">DNS server</string>
     <string name="settings_dns_server_hint">8.8.8.8 or https://dns.google/dns-query</string>
     <string name="settings_dns_test">Test DNS</string>
-    <string name="settings_dns_explanation">DNSی تایبەت دەتوانێت یارمەتیت بدات لە تێپەڕاندنی بەربەستی دۆمەین لەلایەن دابینکەری ئینتەرنێتەوە یان بە SmartDNS سنووری جوگرافی تێپەڕێنیت. DNS-over-HTTPS (DoH) پێشنیار دەکرێت چونکە داواکارییەکانت کۆد دەکات.</string>
+    <string name="settings_dns_explanation">ناونیشانی سێرڤەرەکان بەو سێرڤەری DNSە دەدۆزێتەوە کە هەڵتبژاردووە لە جیاتی هی تۆڕەکەت. DNS-over-HTTPS (DoH) ئەم گەڕانانە کۆد دەکات. بۆ MonoTV و ExoPlayer کار دەکات؛ mpv هی سیستەم بەکاردەهێنێت.</string>
     <string name="settings_dns_limitations">ئەم ڕێکخستنە تەنها کاریگەری لەسەر هاتوچۆی OkHttp هەیە (هاوکاتکردنی لیستی پەخش، EPG، بانگکردنی API، وێنەکان و پەخشەکانی ExoPlayer). mpv DNSی سیستەم بەکاردەهێنێت و ئەم ڕێکخستنە کاریگەری لەسەری نییە.</string>
     <string name="settings_dns_resolved">Test passed (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Enter a DNS server host or a DoH URL.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Change</string>
     <string name="settings_key_switch">Switch</string>
     <string name="settings_key_open">Open</string>
+    <string name="settings_key_test">تاقیکردنەوە</string>
     <string name="settings_key_unpin">Unpin</string>
     <string name="settings_panel_choices">Choices</string>
     <string name="settings_panel_recommended">Recommended</string>

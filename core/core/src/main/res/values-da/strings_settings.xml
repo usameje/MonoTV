@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Brugernavn (valgfrit)</string>
     <string name="settings_password_optional">Adgangskode (valgfri)</string>
     <string name="settings_test_proxy">Test proxy</string>
+    <string name="settings_proxy_test_help">Kontrollerer, at MonoTV kan oprette forbindelse gennem den angivne proxy ovenfor, og viser svartiden.</string>
     <string name="settings_testing">Tester…</string>
     <string name="settings_proxy_privacy">Din proxyudbyder kan se, hvilke servere du opretter forbindelse til, og indholdet af al trafik, der ikke bruger HTTPS.</string>
     <string name="settings_proxy_limitations">Indtil videre understøttes kun HTTP-proxy — SOCKS og separate proxyer pr. afspilningsliste understøttes endnu ikke.</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS-server</string>
     <string name="settings_dns_server_hint">8.8.8.8 eller https://dns.google/dns-query</string>
     <string name="settings_dns_test">Test DNS</string>
-    <string name="settings_dns_explanation">Brugerdefineret DNS kan hjælpe med at omgå domæneblokering hos internetudbyderen eller aktivere geografisk afblokering via SmartDNS-tjenester. DNS-over-HTTPS (DoH) anbefales – det krypterer dine opslag.</string>
+    <string name="settings_dns_explanation">Slår serveradresser op med den DNS-server, du vælger, i stedet for dit netværks. DNS-over-HTTPS (DoH) krypterer disse opslag. Gælder MonoTV og ExoPlayer; mpv bruger systemets DNS.</string>
     <string name="settings_dns_limitations">Denne indstilling påvirker kun OkHttp-baseret trafik (synkronisering af afspilningslister, EPG, API-kald, billeder og ExoPlayer-streams). mpv bruger systemets resolver og påvirkes ikke.</string>
     <string name="settings_dns_resolved">Slået op (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Indtast værtsnavnet på en DNS-server eller en DoH-URL.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Skift</string>
     <string name="settings_key_switch">Slå til/fra</string>
     <string name="settings_key_open">Åbn</string>
+    <string name="settings_key_test">Test</string>
     <string name="settings_key_unpin">Frigør</string>
     <string name="settings_panel_choices">Valg</string>
     <string name="settings_panel_recommended">Anbefalet</string>

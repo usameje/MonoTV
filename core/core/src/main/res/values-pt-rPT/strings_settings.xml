@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Nome de utilizador (opcional)</string>
     <string name="settings_password_optional">Palavra-passe (opcional)</string>
     <string name="settings_test_proxy">Testar proxy</string>
+    <string name="settings_proxy_test_help">Verifica se o MonoTV consegue ligar-se através do proxy introduzido acima e mostra o tempo de resposta.</string>
     <string name="settings_testing">A testar…</string>
     <string name="settings_proxy_privacy">O fornecedor do seu proxy pode ver os servidores aos quais estabelece ligação e o conteúdo de qualquer tráfego que não utilize HTTPS.</string>
     <string name="settings_proxy_limitations">Por enquanto, apenas é possível utilizar um proxy HTTP — os proxies SOCKS e os proxies por lista de reprodução ainda não são suportados.</string>
@@ -984,7 +985,7 @@
     <string name="settings_dns_server">Servidor DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 ou https://dns.google/dns-query</string>
     <string name="settings_dns_test">Testar DNS</string>
-    <string name="settings_dns_explanation">O DNS personalizado pode ajudar a contornar o bloqueio de domínios pelo fornecedor de Internet ou permitir o desbloqueio geográfico através de serviços SmartDNS. Recomenda-se DNS-over-HTTPS (DoH) — encripta os pedidos de resolução.</string>
+    <string name="settings_dns_explanation">Consulta endereços de servidor com o servidor DNS que escolher em vez do da sua rede. DNS-over-HTTPS (DoH) encripta estas consultas. Aplica-se ao MonoTV e ao ExoPlayer; o mpv usa o DNS do sistema.</string>
     <string name="settings_dns_limitations">Esta definição afeta apenas o tráfego baseado em OkHttp (sincronização da lista de reprodução, EPG, chamadas de API, imagens e transmissões do ExoPlayer). O mpv utiliza o mecanismo de resolução do sistema e não é afetado.</string>
     <string name="settings_dns_resolved">Resolvido (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Introduza o nome de anfitrião de um servidor DNS ou um URL DoH.</string>
@@ -1340,6 +1341,7 @@
     <string name="settings_key_change">Alterar</string>
     <string name="settings_key_switch">Ligar/desligar</string>
     <string name="settings_key_open">Abrir</string>
+    <string name="settings_key_test">Testar</string>
     <string name="settings_key_unpin">Desafixar</string>
     <string name="settings_panel_choices">Opções</string>
     <string name="settings_panel_recommended">Recomendado</string>

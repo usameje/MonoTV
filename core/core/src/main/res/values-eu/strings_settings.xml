@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Erabiltzaile-izena (aukerakoa)</string>
     <string name="settings_password_optional">Pasahitza (aukerakoa)</string>
     <string name="settings_test_proxy">Probatu proxya</string>
+    <string name="settings_proxy_test_help">Goian sartutako proxyaren bidez MonoTV konekta daitekeen egiaztatzen du eta erantzun-denbora erakusten du.</string>
     <string name="settings_testing">Probatzen…</string>
     <string name="settings_proxy_privacy">Zure proxy-hornitzaileak ikus dezake zein zerbitzaritara konektatzen zaren, eta HTTPS ez den trafikoaren edukia.</string>
     <string name="settings_proxy_limitations">HTTP proxya soilik oraingoz — SOCKS eta erreprodukzio-zerrendako proxyak ez dira onartzen oraindik.</string>
@@ -1064,7 +1065,7 @@
     <string name="settings_dns_server">DNS zerbitzaria</string>
     <string name="settings_dns_server_hint">8.8.8.8 edo https://dns.google/dns-query</string>
     <string name="settings_dns_test">Probatu DNSa</string>
-    <string name="settings_dns_explanation">DNS pertsonalizatuak ISPren mailako domeinu-blokeoak saihesten edo geo-desblokeoa ahalbidetzen lagun dezake SmartDNS zerbitzuen bidez. DNS-over-HTTPS (DoH) gomendatzen da — zure bilaketak enkriptatzen ditu.</string>
+    <string name="settings_dns_explanation">Zerbitzari-helbideak zuk aukeratutako DNS zerbitzariarekin bilatzen ditu, zure sarearenaren ordez. DNS-over-HTTPS (DoH)-k bilaketa horiek enkriptatzen ditu. MonoTV eta ExoPlayer-i aplikatzen zaie; mpv-k sistemaren DNSa erabiltzen du.</string>
     <string name="settings_dns_limitations">Ezarpen honek OkHttp oinarritutako trafikoari soilik eragiten dio (erreprodukzio-zerrenden sinkronizazioa, EPG, API deiak, irudiak, ExoPlayer jarioak). mpv-k sistemaren ebazlea erabiltzen du eta ez du eraginik jasotzen.</string>
     <string name="settings_dns_resolved">Proba gainditu da (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Idatzi DNS zerbitzari baten ostalaria edo DoH URL bat.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Aldatu</string>
     <string name="settings_key_switch">Aldatu</string>
     <string name="settings_key_open">Ireki</string>
+    <string name="settings_key_test">Probatu</string>
     <string name="settings_key_unpin">Desainguratu</string>
     <string name="settings_panel_choices">Aukerak</string>
     <string name="settings_panel_recommended">Gomendatua</string>

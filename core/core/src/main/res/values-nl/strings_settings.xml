@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Gebruikersnaam (optioneel)</string>
     <string name="settings_password_optional">Wachtwoord (optioneel)</string>
     <string name="settings_test_proxy">Proxy testen</string>
+    <string name="settings_proxy_test_help">Controleert of MonoTV verbinding kan maken via de hierboven ingevoerde proxy en toont de reactietijd.</string>
     <string name="settings_testing">Testen…</string>
     <string name="settings_proxy_privacy">Je proxyaanbieder kan zien met welke servers je verbinding maakt en kan de inhoud van al het niet-HTTPS-verkeer bekijken.</string>
     <string name="settings_proxy_limitations">Voorlopig alleen een HTTP-proxy — SOCKS en afzonderlijke proxy\'s per afspeellijst worden nog niet ondersteund.</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS-server</string>
     <string name="settings_dns_server_hint">8.8.8.8 of https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS testen</string>
-    <string name="settings_dns_explanation">Aangepaste DNS kan helpen om domeinblokkades door je internetprovider te omzeilen of geografische blokkades via SmartDNS-services op te heffen. DNS-over-HTTPS (DoH) wordt aanbevolen — hiermee worden je zoekopdrachten versleuteld.</string>
+    <string name="settings_dns_explanation">Zoekt serveradressen op via de DNS-server die je kiest in plaats van die van je netwerk. DNS-over-HTTPS (DoH) versleutelt deze opzoekingen. Geldt voor MonoTV en ExoPlayer; mpv gebruikt de systeem-DNS.</string>
     <string name="settings_dns_limitations">Deze instelling is alleen van invloed op verkeer op basis van OkHttp (afspeellijsten synchroniseren, EPG, API-aanroepen, afbeeldingen en ExoPlayer-streams). mpv gebruikt de systeemresolver en wordt niet beïnvloed.</string>
     <string name="settings_dns_resolved">Omgezet (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Voer de host van een DNS-server of een DoH-URL in.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Wijzigen</string>
     <string name="settings_key_switch">Aan/uit</string>
     <string name="settings_key_open">Openen</string>
+    <string name="settings_key_test">Testen</string>
     <string name="settings_key_unpin">Losmaken</string>
     <string name="settings_panel_choices">Keuzes</string>
     <string name="settings_panel_recommended">Aanbevolen</string>

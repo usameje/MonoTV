@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Felhasználónév (nem kötelező)</string>
     <string name="settings_password_optional">Jelszó (nem kötelező)</string>
     <string name="settings_test_proxy">Proxy tesztelése</string>
+    <string name="settings_proxy_test_help">Ellenőrzi, hogy a MonoTV tud-e csatlakozni a fent megadott proxyn keresztül, és megmutatja a válaszidőt.</string>
     <string name="settings_testing">Tesztelés…</string>
     <string name="settings_proxy_privacy">A proxyszolgáltatód látja, mely kiszolgálókhoz csatlakozol, és a nem HTTPS-forgalom tartalmát.</string>
     <string name="settings_proxy_limitations">Egyelőre csak HTTP-proxy — a SOCKS és a lejátszásilistánkénti proxy még nem támogatott.</string>
@@ -1005,7 +1006,7 @@
     <string name="settings_dns_server">DNS-kiszolgáló</string>
     <string name="settings_dns_server_hint">8.8.8.8 vagy https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS tesztelése</string>
-    <string name="settings_dns_explanation">Az egyéni DNS segíthet megkerülni a szolgáltatói domaintiltást, vagy SmartDNS-szolgáltatásokkal földrajzi feloldást tenni lehetővé. A DNS-over-HTTPS (DoH) ajánlott — titkosítja a lekérdezéseidet.</string>
+    <string name="settings_dns_explanation">A hálózatod helyett az általad választott DNS-kiszolgálóval keresi meg a kiszolgálócímeket. A DNS-over-HTTPS (DoH) titkosítja ezeket a lekérdezéseket. A MonoTV-re és az ExoPlayerre vonatkozik; az mpv a rendszer DNS-ét használja.</string>
     <string name="settings_dns_limitations">Ez a beállítás csak az OkHttp-alapú forgalmat érinti (lejátszásilista-szinkron, EPG, API-hívások, képek, ExoPlayer-adatfolyamok). Az mpv a rendszer feloldóját használja, és nem érintett.</string>
     <string name="settings_dns_resolved">A teszt sikerült (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Adj meg egy DNS-kiszolgálót vagy egy DoH URL-t.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Módosítás</string>
     <string name="settings_key_switch">Be/ki</string>
     <string name="settings_key_open">Megnyitás</string>
+    <string name="settings_key_test">Teszt</string>
     <string name="settings_key_unpin">Rögzítés feloldása</string>
     <string name="settings_panel_choices">Lehetőségek</string>
     <string name="settings_panel_recommended">Ajánlott</string>

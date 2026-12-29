@@ -37,6 +37,7 @@
     <string name="settings_username_optional">ব্যবহারকারীর নাম (ঐচ্ছিক)</string>
     <string name="settings_password_optional">পাসওয়ার্ড (ঐচ্ছিক)</string>
     <string name="settings_test_proxy">প্রক্সি পরীক্ষা করুন</string>
+    <string name="settings_proxy_test_help">MonoTV উপরে দেওয়া প্রক্সির মাধ্যমে সংযোগ করতে পারে কিনা তা পরীক্ষা করে এবং প্রতিক্রিয়ার সময় দেখায়।</string>
     <string name="settings_testing">পরীক্ষা করা হচ্ছে…</string>
     <string name="settings_proxy_privacy">আপনার প্রক্সি প্রদানকারী দেখতে পারেন আপনি কোন সার্ভারে সংযোগ করছেন এবং HTTPS নয় এমন ট্রাফিকের বিষয়বস্তু।</string>
     <string name="settings_proxy_limitations">আপাতত শুধু HTTP প্রক্সি সমর্থিত — SOCKS ও প্রতি-প্লেলিস্ট প্রক্সি এখনো সমর্থিত নয়।</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS সার্ভার</string>
     <string name="settings_dns_server_hint">8.8.8.8 বা https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS পরীক্ষা করুন</string>
-    <string name="settings_dns_explanation">কাস্টম DNS ISP-স্তরের ডোমেইন ব্লকিং এড়াতে বা SmartDNS পরিষেবার মাধ্যমে ভৌগোলিক বাধা কাটাতে সাহায্য করতে পারে। DNS-over-HTTPS (DoH) ব্যবহারের পরামর্শ দেওয়া হয়—এটি আপনার লুকআপগুলো এনক্রিপ্ট করে।</string>
+    <string name="settings_dns_explanation">আপনার নেটওয়ার্কের পরিবর্তে আপনার নির্বাচিত DNS সার্ভার দিয়ে সার্ভারের ঠিকানা খোঁজে। DNS-over-HTTPS (DoH) এই লুকআপগুলো এনক্রিপ্ট করে। MonoTV ও ExoPlayer-এর ক্ষেত্রে প্রযোজ্য; mpv সিস্টেম DNS ব্যবহার করে।</string>
     <string name="settings_dns_limitations">এই সেটিংসটি শুধু OkHttp-ভিত্তিক ট্রাফিকে প্রভাব ফেলে (প্লেলিস্ট সিঙ্ক, EPG, API কল, ছবি, ExoPlayer স্ট্রিম)। mpv সিস্টেম রিজলভার ব্যবহার করে এবং এতে প্রভাবিত হয় না।</string>
     <string name="settings_dns_resolved">রিজলভ হয়েছে (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">একটি DNS সার্ভার হোস্ট বা DoH URL লিখুন।</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">বদলান</string>
     <string name="settings_key_switch">চালু/বন্ধ</string>
     <string name="settings_key_open">খুলুন</string>
+    <string name="settings_key_test">পরীক্ষা</string>
     <string name="settings_key_unpin">আনপিন</string>
     <string name="settings_panel_choices">বিকল্প</string>
     <string name="settings_panel_recommended">প্রস্তাবিত</string>

@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Nom d’utilisateur (facultatif)</string>
     <string name="settings_password_optional">Mot de passe (facultatif)</string>
     <string name="settings_test_proxy">Tester le proxy</string>
+    <string name="settings_proxy_test_help">Vérifie que MonoTV peut se connecter via le proxy saisi ci-dessus et affiche le temps de réponse.</string>
     <string name="settings_testing">Test en cours…</string>
     <string name="settings_proxy_privacy">Votre fournisseur de proxy peut voir les serveurs auxquels vous vous connectez ainsi que le contenu de tout trafic non-HTTPS.</string>
     <string name="settings_proxy_limitations">Seuls les proxys HTTP sont pris en charge pour le moment — les proxys SOCKS et les proxys propres à chaque liste de lecture ne sont pas encore pris en charge.</string>
@@ -984,7 +985,7 @@
     <string name="settings_dns_server">Serveur DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 ou https://dns.google/dns-query</string>
     <string name="settings_dns_test">Tester le DNS</string>
-    <string name="settings_dns_explanation">Un DNS personnalisé peut aider à contourner le blocage de domaines par le FAI ou permettre le déblocage géographique via des services SmartDNS. DNS-over-HTTPS (DoH) est recommandé — il chiffre vos requêtes DNS.</string>
+    <string name="settings_dns_explanation">Résout les adresses de serveur avec le serveur DNS de votre choix au lieu de celui de votre réseau. DNS-over-HTTPS (DoH) chiffre ces requêtes. S\'applique à MonoTV et ExoPlayer ; mpv utilise le DNS du système.</string>
     <string name="settings_dns_limitations">Ce paramètre concerne uniquement le trafic basé sur OkHttp (synchronisation des listes de lecture, EPG, appels d’API, images, flux ExoPlayer). mpv utilise le résolveur système et n’est pas concerné.</string>
     <string name="settings_dns_resolved">Résolu (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Saisissez l’hôte d’un serveur DNS ou une URL DoH.</string>
@@ -1340,6 +1341,7 @@
     <string name="settings_key_change">Modifier</string>
     <string name="settings_key_switch">Activer/désactiver</string>
     <string name="settings_key_open">Ouvrir</string>
+    <string name="settings_key_test">Tester</string>
     <string name="settings_key_unpin">Désépingler</string>
     <string name="settings_panel_choices">Choix</string>
     <string name="settings_panel_recommended">Recommandé</string>

@@ -37,6 +37,7 @@
     <string name="settings_username_optional">उपयोगकर्ता नाम (वैकल्पिक)</string>
     <string name="settings_password_optional">पासवर्ड (वैकल्पिक)</string>
     <string name="settings_test_proxy">प्रॉक्सी जाँचें</string>
+    <string name="settings_proxy_test_help">जाँचता है कि MonoTV ऊपर दर्ज प्रॉक्सी के माध्यम से कनेक्ट हो सकता है या नहीं और प्रतिक्रिया समय दिखाता है।</string>
     <string name="settings_testing">जाँच की जा रही है…</string>
     <string name="settings_proxy_privacy">आपका प्रॉक्सी प्रदाता देख सकता है कि आप किन सर्वरों से कनेक्ट होते हैं और किसी भी गैर-HTTPS ट्रैफ़िक में क्या सामग्री है।</string>
     <string name="settings_proxy_limitations">फ़िलहाल केवल HTTP प्रॉक्सी समर्थित है — SOCKS और प्रत्येक प्लेलिस्ट के लिए अलग प्रॉक्सी अभी समर्थित नहीं हैं।</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS सर्वर</string>
     <string name="settings_dns_server_hint">8.8.8.8 या https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS जाँचें</string>
-    <string name="settings_dns_explanation">कस्टम DNS, ISP-स्तर पर डोमेन ब्लॉकिंग को बायपास करने या SmartDNS सेवाओं के माध्यम से भौगोलिक प्रतिबंध हटाने में मदद कर सकता है। DNS-over-HTTPS (DoH) का सुझाव दिया जाता है — यह आपके लुकअप एन्क्रिप्ट करता है।</string>
+    <string name="settings_dns_explanation">आपके नेटवर्क के बजाय आपके चुने गए DNS सर्वर से सर्वर पते खोजता है। DNS-over-HTTPS (DoH) इन लुकअप को एन्क्रिप्ट करता है। MonoTV और ExoPlayer पर लागू होता है; mpv सिस्टम DNS उपयोग करता है।</string>
     <string name="settings_dns_limitations">यह सेटिंग केवल OkHttp-आधारित ट्रैफ़िक (प्लेलिस्ट सिंक, EPG, API कॉल, चित्र, ExoPlayer स्ट्रीम) को प्रभावित करती है। mpv सिस्टम रिज़ॉल्वर का इस्तेमाल करता है और इससे प्रभावित नहीं होता।</string>
     <string name="settings_dns_resolved">रिज़ॉल्व हुआ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">DNS सर्वर होस्ट या DoH URL दर्ज करें।</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">बदलें</string>
     <string name="settings_key_switch">चालू/बंद</string>
     <string name="settings_key_open">खोलें</string>
+    <string name="settings_key_test">जाँचें</string>
     <string name="settings_key_unpin">अनपिन करें</string>
     <string name="settings_panel_choices">विकल्प</string>
     <string name="settings_panel_recommended">अनुशंसित</string>

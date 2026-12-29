@@ -41,6 +41,7 @@
     <string name="settings_username_optional">Ім’я користувача (необов’язково)</string>
     <string name="settings_password_optional">Пароль (необов’язково)</string>
     <string name="settings_test_proxy">Перевірити проксі</string>
+    <string name="settings_proxy_test_help">Перевіряє, чи може MonoTV підключитися через указаний вище проксі, і показує час відповіді.</string>
     <string name="settings_testing">Перевірка…</string>
     <string name="settings_proxy_privacy">Ваш провайдер проксі бачить, до яких серверів ви підключаєтеся, і вміст будь-якого трафіку без HTTPS.</string>
     <string name="settings_proxy_limitations">Поки що лише HTTP-проксі — SOCKS і проксі для окремих плейлистів ще не підтримуються.</string>
@@ -1046,7 +1047,7 @@
     <string name="settings_dns_server">DNS-сервер</string>
     <string name="settings_dns_server_hint">8.8.8.8 або https://dns.google/dns-query</string>
     <string name="settings_dns_test">Перевірити DNS</string>
-    <string name="settings_dns_explanation">Власний DNS може допомогти обійти блокування доменів на рівні провайдера інтернету або забезпечити георозблокування через служби SmartDNS. Рекомендується DNS-over-HTTPS (DoH) — він шифрує ваші запити.</string>
+    <string name="settings_dns_explanation">Визначає адреси серверів через вибраний вами DNS-сервер замість DNS мережі. DNS-over-HTTPS (DoH) шифрує ці запити. Діє для MonoTV і ExoPlayer; mpv використовує системний DNS.</string>
     <string name="settings_dns_limitations">Це налаштування впливає лише на трафік на основі OkHttp (синхронізація плейлистів, EPG, виклики API, зображення, потоки ExoPlayer). mpv використовує системний розв’язувач і не зачіпається.</string>
     <string name="settings_dns_resolved">Перевірка пройдена (<xliff:g id="millis">%1$d</xliff:g> мс)</string>
     <string name="settings_dns_enter_server">Введіть хост DNS-сервера або URL DoH.</string>
@@ -1368,6 +1369,7 @@
     <string name="settings_key_change">Змінити</string>
     <string name="settings_key_switch">Перемкнути</string>
     <string name="settings_key_open">Відкрити</string>
+    <string name="settings_key_test">Перевірити</string>
     <string name="settings_key_unpin">Відкріпити</string>
     <string name="settings_panel_choices">Варіанти</string>
     <string name="settings_panel_recommended">Рекомендовано</string>

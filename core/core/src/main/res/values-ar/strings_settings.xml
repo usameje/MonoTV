@@ -37,6 +37,7 @@
     <string name="settings_username_optional">اسم المستخدم (اختياري)</string>
     <string name="settings_password_optional">كلمة المرور (اختيارية)</string>
     <string name="settings_test_proxy">اختبار الوكيل</string>
+    <string name="settings_proxy_test_help">يتحقق من قدرة MonoTV على الاتصال عبر الوكيل المُدخل أعلاه ويعرض زمن الاستجابة.</string>
     <string name="settings_testing">جارٍ الاختبار…</string>
     <string name="settings_proxy_privacy">يمكن لمزوّد الوكيل رؤية الخوادم التي تتصل بها ومحتويات أي حركة بيانات لا تستخدم HTTPS.</string>
     <string name="settings_proxy_limitations">يدعم وكيل HTTP فقط حاليًا — لم تُدعم بعد وكلاء SOCKS أو الوكلاء المنفصلة لكل قائمة تشغيل.</string>
@@ -1057,7 +1058,7 @@
     <string name="settings_dns_server">خادم DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 أو https://dns.google/dns-query</string>
     <string name="settings_dns_test">اختبار DNS</string>
-    <string name="settings_dns_explanation">يمكن أن يساعد DNS المخصص في تجاوز حظر النطاقات على مستوى مزوّد خدمة الإنترنت أو تمكين إلغاء الحظر الجغرافي عبر خدمات SmartDNS. يوصى باستخدام DNS-over-HTTPS (DoH) — فهو يشفّر استعلاماتك.</string>
+    <string name="settings_dns_explanation">يبحث عن عناوين الخوادم عبر خادم DNS الذي تختاره بدلًا من خادم شبكتك. يشفّر DNS-over-HTTPS (DoH) هذه الاستعلامات. ينطبق على MonoTV وExoPlayer، بينما يستخدم mpv خادم DNS الخاص بالنظام.</string>
     <string name="settings_dns_limitations">لا يؤثر هذا الإعداد إلا في حركة البيانات المستندة إلى OkHttp (مزامنة قائمة التشغيل، ودليل البرامج الإلكتروني، واستدعاءات API، والصور، وعمليات بث ExoPlayer). يستخدم mpv محلل النظام ولا يتأثر بهذا الإعداد.</string>
     <string name="settings_dns_resolved">تم الحلّ (<xliff:g id="millis">%1$d</xliff:g> مللي ثانية)</string>
     <string name="settings_dns_enter_server">أدخل مضيف خادم DNS أو عنوان URL لـ DoH.</string>
@@ -1443,6 +1444,7 @@
     <string name="settings_key_change">تغيير</string>
     <string name="settings_key_switch">تبديل</string>
     <string name="settings_key_open">فتح</string>
+    <string name="settings_key_test">اختبار</string>
     <string name="settings_key_unpin">إلغاء التثبيت</string>
     <string name="settings_panel_choices">الخيارات</string>
     <string name="settings_panel_recommended">موصى به</string>

@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -82,6 +83,8 @@ internal fun MonoFieldRow(
     onActivate: (() -> Unit)? = null,
     /** An address, a user name or a code: hidden like a password, but readable while it is typed. */
     secret: Boolean = false,
+    /** Off: dimmed and out of the focus order, the value stays. */
+    enabled: Boolean = true,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -118,10 +121,11 @@ internal fun MonoFieldRow(
             .focusRequester(rowFocus)
             .fillMaxWidth()
             .heightIn(min = if (inner) 58.dp else if (inPanel) MonoSidePanelDefaults.RowHeight else 56.dp)
+            .alpha(if (enabled) 1f else 0.5f)
             .then(border)
             .background(rowBg, corner)
             .then(passwordToggleKeyModifier(hides, editing) { shown = !shown })
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = onActivate ?: { editing = true })
+            .combinedClickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onActivate ?: { editing = true })
             // As tall as the settings rows around it.
             .padding(
                 horizontal = if (inPanel) MonoSidePanelDefaults.TextInset else spacing.lg,

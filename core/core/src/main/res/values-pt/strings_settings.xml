@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Nome de usuário (opcional)</string>
     <string name="settings_password_optional">Senha (opcional)</string>
     <string name="settings_test_proxy">Testar proxy</string>
+    <string name="settings_proxy_test_help">Verifica se o MonoTV consegue se conectar pelo proxy informado acima e mostra o tempo de resposta.</string>
     <string name="settings_testing">Testando…</string>
     <string name="settings_proxy_privacy">Seu provedor de proxy pode ver a quais servidores você se conecta e o conteúdo de qualquer tráfego que não use HTTPS.</string>
     <string name="settings_proxy_limitations">Por enquanto, somente proxy HTTP — proxies SOCKS e específicos por lista de reprodução ainda não são compatíveis.</string>
@@ -984,7 +985,7 @@
     <string name="settings_dns_server">Servidor DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 ou https://dns.google/dns-query</string>
     <string name="settings_dns_test">Testar DNS</string>
-    <string name="settings_dns_explanation">O DNS personalizado pode ajudar a contornar bloqueios de domínio impostos pelo provedor de internet ou permitir o desbloqueio geográfico por meio de serviços SmartDNS. DNS-over-HTTPS (DoH) é recomendado — ele criptografa suas consultas.</string>
+    <string name="settings_dns_explanation">Consulta endereços de servidor usando o servidor DNS escolhido por você em vez do DNS da rede. DNS-over-HTTPS (DoH) criptografa essas consultas. Aplica-se ao MonoTV e ao ExoPlayer; o mpv usa o DNS do sistema.</string>
     <string name="settings_dns_limitations">Esta configuração afeta apenas o tráfego baseado em OkHttp (sincronização da lista de reprodução, EPG, chamadas de API, imagens e transmissões do ExoPlayer). O mpv usa o resolvedor do sistema e não é afetado.</string>
     <string name="settings_dns_resolved">Resolvido (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Insira o host de um servidor DNS ou uma URL DoH.</string>
@@ -1340,6 +1341,7 @@
     <string name="settings_key_change">Alterar</string>
     <string name="settings_key_switch">Ligar/desligar</string>
     <string name="settings_key_open">Abrir</string>
+    <string name="settings_key_test">Testar</string>
     <string name="settings_key_unpin">Desafixar</string>
     <string name="settings_panel_choices">Opções</string>
     <string name="settings_panel_recommended">Recomendado</string>

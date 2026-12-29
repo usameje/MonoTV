@@ -37,6 +37,7 @@
     <string name="settings_username_optional">用户名（可选）</string>
     <string name="settings_password_optional">密码（可选）</string>
     <string name="settings_test_proxy">测试代理</string>
+    <string name="settings_proxy_test_help">检查 MonoTV 能否通过上方填写的代理连接，并显示响应时间。</string>
     <string name="settings_testing">正在测试…</string>
     <string name="settings_proxy_privacy">你的代理服务提供商可以看到你连接了哪些服务器，以及所有非 HTTPS 流量的内容。</string>
     <string name="settings_proxy_limitations">目前仅支持 HTTP 代理 — 暂不支持 SOCKS 和按播放列表设置代理。</string>
@@ -948,7 +949,7 @@
     <string name="settings_dns_server">DNS 服务器</string>
     <string name="settings_dns_server_hint">8.8.8.8 或 https://dns.google/dns-query</string>
     <string name="settings_dns_test">测试 DNS</string>
-    <string name="settings_dns_explanation">自定义 DNS 可帮助绕过 ISP 级域名封锁，也可通过 SmartDNS 服务启用地理解锁。建议使用 DNS-over-HTTPS (DoH)——它会加密您的查询。</string>
+    <string name="settings_dns_explanation">使用你选择的 DNS 服务器（而不是网络自带的）解析服务器地址。DNS-over-HTTPS (DoH) 会加密这些查询。适用于 MonoTV 和 ExoPlayer；mpv 使用系统 DNS。</string>
     <string name="settings_dns_limitations">此设置仅影响基于 OkHttp 的流量（播放列表同步、EPG、API 调用、图像和 ExoPlayer 流）。mpv 使用系统解析器，不受此设置影响。</string>
     <string name="settings_dns_resolved">已解析（<xliff:g id="millis">%1$d</xliff:g> 毫秒）</string>
     <string name="settings_dns_enter_server">请输入 DNS 服务器主机或 DoH URL。</string>
@@ -1284,6 +1285,7 @@
     <string name="settings_key_change">更改</string>
     <string name="settings_key_switch">开/关</string>
     <string name="settings_key_open">打开</string>
+    <string name="settings_key_test">测试</string>
     <string name="settings_key_unpin">取消固定</string>
     <string name="settings_panel_choices">选项</string>
     <string name="settings_panel_recommended">推荐</string>

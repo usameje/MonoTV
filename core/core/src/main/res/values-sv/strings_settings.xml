@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Användarnamn (valfritt)</string>
     <string name="settings_password_optional">Lösenord (valfritt)</string>
     <string name="settings_test_proxy">Testa proxy</string>
+    <string name="settings_proxy_test_help">Kontrollerar att MonoTV kan ansluta via proxyn som angetts ovan och visar svarstiden.</string>
     <string name="settings_testing">Testar…</string>
     <string name="settings_proxy_privacy">Din proxyleverantör kan se vilka servrar du ansluter till och innehållet i all trafik som inte använder HTTPS.</string>
     <string name="settings_proxy_limitations">För närvarande stöds endast HTTP-proxy — SOCKS och separata proxyservrar per spellista stöds inte än.</string>
@@ -966,7 +967,7 @@
     <string name="settings_dns_server">DNS-server</string>
     <string name="settings_dns_server_hint">8.8.8.8 eller https://dns.google/dns-query</string>
     <string name="settings_dns_test">Testa DNS</string>
-    <string name="settings_dns_explanation">Anpassad DNS kan hjälpa till att kringgå domänblockering på internetleverantörsnivå eller möjliggöra geografisk avblockering via SmartDNS-tjänster. DNS-over-HTTPS (DoH) rekommenderas – det krypterar dina uppslagningar.</string>
+    <string name="settings_dns_explanation">Slår upp serveradresser med den DNS-server du väljer i stället för nätverkets. DNS-over-HTTPS (DoH) krypterar dessa uppslagningar. Gäller MonoTV och ExoPlayer; mpv använder systemets DNS.</string>
     <string name="settings_dns_limitations">Den här inställningen påverkar endast OkHttp-baserad trafik (synkronisering av spellistor, EPG, API-anrop, bilder, ExoPlayer-strömmar). mpv använder systemets resolver och påverkas inte.</string>
     <string name="settings_dns_resolved">Uppslagning klar (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Ange ett värdnamn för en DNS-server eller en DoH-URL.</string>
@@ -1312,6 +1313,7 @@
     <string name="settings_key_change">Ändra</string>
     <string name="settings_key_switch">Slå på/av</string>
     <string name="settings_key_open">Öppna</string>
+    <string name="settings_key_test">Testa</string>
     <string name="settings_key_unpin">Lossa</string>
     <string name="settings_panel_choices">Val</string>
     <string name="settings_panel_recommended">Rekommenderas</string>

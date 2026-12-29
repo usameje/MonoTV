@@ -83,9 +83,8 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
     // The switch, then (while it is on) the presets, the server and Test DNS; the explanation in the panel.
     val explanation = stringResource(R.string.settings_dns_explanation)
-    val limits = stringResource(R.string.settings_dns_limitations)
     val missing = if (toggleOn && !serverConfigured) stringResource(R.string.settings_dns_server_missing) else null
-    val text = listOfNotNull(missing, explanation, limits).joinToString("\n\n")
+    val text = listOfNotNull(missing, explanation).joinToString("\n\n")
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_app)),
         title = stringResource(R.string.settings_dns),

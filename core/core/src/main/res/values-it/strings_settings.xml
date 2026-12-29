@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Nome utente (facoltativo)</string>
     <string name="settings_password_optional">Password (facoltativa)</string>
     <string name="settings_test_proxy">Verifica proxy</string>
+    <string name="settings_proxy_test_help">Verifica che MonoTV possa connettersi tramite il proxy inserito sopra e mostra il tempo di risposta.</string>
     <string name="settings_testing">Verifica in corso…</string>
     <string name="settings_proxy_privacy">Il fornitore del proxy può vedere a quali server ti connetti e il contenuto di tutto il traffico non HTTPS.</string>
     <string name="settings_proxy_limitations">Per ora è supportato solo il proxy HTTP — i proxy SOCKS e quelli specifici per playlist non sono ancora supportati.</string>
@@ -984,7 +985,7 @@
     <string name="settings_dns_server">Server DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 o https://dns.google/dns-query</string>
     <string name="settings_dns_test">Testa DNS</string>
-    <string name="settings_dns_explanation">Un DNS personalizzato può aiutare ad aggirare il blocco dei domini imposto dall\'ISP o ad abilitare lo sblocco geografico tramite servizi SmartDNS. DNS-over-HTTPS (DoH) è consigliato — crittografa le ricerche.</string>
+    <string name="settings_dns_explanation">Risolve gli indirizzi dei server con il server DNS scelto invece di quello della tua rete. DNS-over-HTTPS (DoH) crittografa queste ricerche. Si applica a MonoTV ed ExoPlayer; mpv usa il DNS di sistema.</string>
     <string name="settings_dns_limitations">Questa impostazione influisce solo sul traffico basato su OkHttp (sincronizzazione delle playlist, EPG, chiamate API, immagini, flussi ExoPlayer). mpv usa il resolver di sistema e non è interessato.</string>
     <string name="settings_dns_resolved">Risolto (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Inserisci l\'host di un server DNS o un URL DoH.</string>
@@ -1340,6 +1341,7 @@
     <string name="settings_key_change">Cambia</string>
     <string name="settings_key_switch">Attiva/disattiva</string>
     <string name="settings_key_open">Apri</string>
+    <string name="settings_key_test">Verifica</string>
     <string name="settings_key_unpin">Sblocca</string>
     <string name="settings_panel_choices">Opzioni</string>
     <string name="settings_panel_recommended">Consigliato</string>
