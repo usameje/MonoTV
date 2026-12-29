@@ -15,7 +15,7 @@ Approved by the owner on 2026-12-23. The count of 114 is from before the old int
 | 5 | Playlists and guide | Categories and hidden | new category, rename, order, hide, show again, what happens to the provider's new categories |
 | 6 | Look | Theme | the six themes |
 | 7 | Look | Display size | one control instead of three |
-| 8 | Look | Weather | off, or a city |
+| 8 | Look | Clock | 12H or 24H (the weather is removed) |
 | 9 | Watching | Next episode automatically | on / off |
 | 10 | Watching | Skip intro and credits | off / button / automatic |
 | 11 | Watching | Channel preview | off / muted / with sound |
@@ -89,12 +89,14 @@ After hiding something, a short message says where to show it again.
 ## Inner pages (28 December 2026)
 Every page opened from Settings uses one frame, `SettingsInnerPage` in `features/settings/page/SettingsInner.kt`: the menu stays, the rows stand in group cards with the value under the name, the explanation is at the end side and the hints at the bottom. Back returns to the row the page was opened from.
 
-- A row with several actions opens them in a panel at the end side on OK. A move keeps the panel open.
-- A row with a few values opens a list in the same panel, no copies of a switch.
+- A row with several actions opens them on their own page on OK. A move keeps the page open.
+- A row with a few values opens a list in the same way, no copies of a switch.
 - About is an entry of the side menu. The developer page and the component gallery are removed.
 - Slow audio and subtitle language lists: the names are made once, in core.
 - Questions such as "Delete?" stay in the app's shared window in the middle, as everywhere else.
-- **Windows that open from Settings:** a side panel is the rule, for a pick from a list, the options of an item, a short edit and the information about an item. It takes the full height at the end edge, always the same width, with the rows and the focus of the player's channel list, and nothing of the page shows through its text (`LocalSettledPanel`). One title, one short line, one clear main button; a plain choice applies at once and has no Cancel (Back closes it). Never a panel on a panel: the next step takes its place, Back goes one step back and the focus returns to its row. Panels outside Settings keep their own look for now.
+- **What opens from Settings is a full page, like the language list** (Usame, 29 December 2026): plain theme background, title and rows at the start side, icon and explanation at the end side (`LocalSettledPanel`). A plain choice applies at once and has no Cancel (Back closes it). The next step takes the page's place, Back goes one step back and the focus returns to its row. Panels outside Settings keep their own look.
+- **One rhythm:** `MonoListRhythm` holds the distances of all these lists. A row is as high with the focus as without it. The menu, the title and the explanation start on one height, on the settings page and on every page that opens from it.
+- The colours page wears the colours of the focused row and shows a small home page in them; only OK keeps them.
 - A centred `MonoWindow` is only for a short question (the focus on the safe answer), a running progress and a QR code. The colour picker and the bulk rename are wide centred windows. A long form is a page.
 - A long list (languages, channels, time zones) is `SettingsLongList`, like the channel list of the player, with search as its first row.
 - A main button is never out of reach: with something missing it says what, and OK goes to that field.
