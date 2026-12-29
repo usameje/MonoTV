@@ -35,7 +35,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.features.library.libraryPageStart
@@ -45,6 +44,7 @@ import tv.own.owntv.features.library.successorOf
 import tv.own.owntv.ui.components.mono.LocalMonoHint
 import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.MonoPageHeading
 import tv.own.owntv.ui.components.mono.SIDE_MENU_WIDTH
 import tv.own.owntv.ui.components.mono.SideMenu
 import tv.own.owntv.ui.components.mono.SideMenuItem
@@ -238,7 +238,6 @@ internal fun Modifier.settingsMenuPlace(): Modifier = this
 /** The open place's name over its cards; the search has its field in between. */
 @Composable
 private fun SettingsColumn(state: SettingsPageState, cards: List<SettingsCard>, onFocusBar: () -> Unit, modifier: Modifier) {
-    val spacing = MonoThemeTokens.spacing
     val back = if (towardsStart() == FocusDirection.Left) Key.DirectionLeft else Key.DirectionRight
     val searching = state.place == SettingsPlace.SEARCH
     Column(
@@ -251,14 +250,7 @@ private fun SettingsColumn(state: SettingsPageState, cards: List<SettingsCard>, 
             }
             .focusGroup(),
     ) {
-        MonoText(
-            stringResource(state.place.title),
-            style = MonoThemeTokens.typography.title,
-            color = MonoThemeTokens.colors.onBackground,
-            modifier = Modifier.padding(bottom = spacing.lg),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        MonoPageHeading(stringResource(state.place.title))
         if (searching) SettingsSearchField(state, onFocusBar)
         if (searching && cards.isEmpty()) {
             MonoText(

@@ -95,7 +95,7 @@ private fun WindowHeading(icon: OwnTVIcon, title: String, line: String?) {
         OwnTVIcon(icon, colors.onBackground, Modifier.size(WindowIcon), strokeWidth = WindowIconLine)
         MonoText(
             title,
-            style = type.title.copy(lineBreak = LineBreak.Heading),
+            style = monoHeadingStyle().copy(lineBreak = LineBreak.Heading),
             color = colors.onBackground,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,

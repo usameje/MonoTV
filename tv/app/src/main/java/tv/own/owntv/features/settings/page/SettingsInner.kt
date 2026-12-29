@@ -42,7 +42,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.LocalSettingsPanel
@@ -53,9 +52,9 @@ import tv.own.owntv.features.settings.SettingsPanelState
 import tv.own.owntv.features.settings.StageAction
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.edgeScrollSpec
+import tv.own.owntv.ui.components.mono.MonoPageHeading
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 /** What a page inside Settings needs to stand beside the menu, as the page it was opened from does. */
@@ -144,16 +143,9 @@ private fun tryFocus(to: FocusRequester?): Boolean = to != null && runCatching {
 
 @Composable
 private fun InnerHeading(title: String, toolbar: (@Composable RowScope.() -> Unit)?) {
-    val spacing = MonoThemeTokens.spacing
-    MonoText(
-        title,
-        style = MonoThemeTokens.typography.title,
-        color = MonoThemeTokens.colors.onBackground,
-        modifier = Modifier.padding(bottom = spacing.lg),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+    MonoPageHeading(title)
     if (toolbar != null) {
+        val spacing = MonoThemeTokens.spacing
         Row(
             Modifier.fillMaxWidth().padding(bottom = spacing.lg),
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),

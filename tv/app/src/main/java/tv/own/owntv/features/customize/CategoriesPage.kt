@@ -12,8 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -28,6 +28,7 @@ import tv.own.owntv.features.settings.page.settingsMenuPlace
 import tv.own.owntv.features.settings.page.softFoot
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.components.mono.MonoPageHeading
 import tv.own.owntv.ui.components.mono.SideMenu
 import tv.own.owntv.ui.components.mono.SideMenuItem
 import tv.own.owntv.ui.components.mono.rememberShownAgainNote
@@ -164,15 +165,10 @@ internal fun CategoriesView(
 /** The place's name under the page's own; while several are being chosen, how to go on. */
 @Composable
 private fun CategoriesHeading(place: CategoriesPlace, choosing: Boolean) {
-    val colors = MonoThemeTokens.colors
-    val type = MonoThemeTokens.typography
-    MonoText(
-        stringResource(if (choosing) R.string.settings_page_category_several_line else R.string.settings_page_categories),
-        style = type.meta, color = if (choosing) colors.onBackground else colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis,
-    )
-    MonoText(
-        stringResource(place.title), style = type.title, color = colors.onBackground,
-        modifier = Modifier.padding(bottom = MonoThemeTokens.spacing.lg), maxLines = 1, overflow = TextOverflow.Ellipsis,
+    MonoPageHeading(
+        title = stringResource(place.title),
+        line = stringResource(if (choosing) R.string.settings_page_category_several_line else R.string.settings_page_categories),
+        lineColor = if (choosing) MonoThemeTokens.colors.onBackground else Color.Unspecified,
     )
 }
 

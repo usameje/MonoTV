@@ -53,7 +53,10 @@ fun MonoPanelHeading(icon: OwnTVIcon, title: String, line: String?) {
         Column(Modifier.weight(1f)) {
             MonoText(title, style = type.heading, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!line.isNullOrBlank()) {
-                MonoText(line, style = type.meta, color = colors.onSurfaceMuted, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                MonoText(
+                    line, style = type.meta, color = colors.onSurfaceMuted, modifier = Modifier.padding(top = MonoThemeTokens.spacing.xs),
+                    maxLines = 4, overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
