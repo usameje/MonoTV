@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SubtitleStyle
 import tv.own.owntv.features.settings.page.SettingsStepper
@@ -30,12 +29,13 @@ import tv.own.owntv.player.alignment
 import tv.own.owntv.player.textAlign
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.ui.theme.asComposeFamily
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.rememberScrollState
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.text.MonoText
 
 /** Backdrop for both subtitle previews: a busy-ish frame, because a flat panel makes even a solid box look harmless. */
 private val SUB_PREVIEW_BRUSH = androidx.compose.ui.graphics.Brush.linearGradient(
@@ -121,7 +121,7 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier,
         scroll = scrollState,
         // The point of every row is how the subtitle looks, so the preview stays at the top of the panel.
-        panelTop = { Box(Modifier.padding(bottom = 20.mpx)) { SubtitlePreview(enabled = enabled, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity) } },
+        panelTop = { Box(Modifier.padding(bottom = MonoThemeTokens.spacing.sm)) { SubtitlePreview(enabled = enabled, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity) } },
     ) {
         val custom = stringResource(R.string.settings_subtitle_customize)
         val customValue = SettingValue.Switch(enabled)
@@ -196,8 +196,7 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
             SubEdit.COLOR -> {
                 val start = remember { color }
                 val white = Color(SubtitleStyle.colorArgb("#FFFFFF"))
-                StageColorPopup(
-                    eyebrow = stringResource(R.string.settings_subtitle_appearance),
+                MonoColorWindow(
                     title = stringResource(R.string.settings_subtitle_color),
                     // "Default" hands the colour back to the stream and the player.
                     presets = listOf(ColorChoice(white, stringResource(R.string.settings_subtitle_default)) { vm.setSubtitleColor(SubtitleStyle.COLOR_DEFAULT) }) +
@@ -209,7 +208,7 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     onDone = { hex -> if (hex != null) vm.setSubtitleColor(hex) },
                     onDismiss = close,
                 ) {
-                    Box(Modifier.padding(top = 20.mpx)) { SubtitlePreview(enabled = true, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity, height = 110.dp) }
+                    SubtitlePreview(enabled = true, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity, height = 90.dp)
                 }
             }
             null -> Unit
@@ -307,9 +306,9 @@ private fun SubtitlePreview(
                 .padding(horizontal = 10.dp, vertical = baseVertPad + extraVertPad),
         )
         if (!enabled) {
-            Text(
+            MonoText(
                 stringResource(R.string.settings_subtitle_preview_stock),
-                style = tv.own.owntv.ui.theme.stageText(20, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
+                style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
             )
         }
