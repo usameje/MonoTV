@@ -1,13 +1,20 @@
 package tv.own.owntv.ui.components
 
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.key
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoStepRow
+import tv.own.owntv.R
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /**
  * A day count, chosen with left and right.
@@ -42,7 +49,25 @@ internal fun DayStepperDialog(
             confirm = true,
         )
     }
-    // On a settings page it opens in the panel; elsewhere a Stage popup.
+    // On a page that has a panel of its own it opens there; everywhere else in the side panel.
     if (tv.own.owntv.features.settings.panelEditor(onDismiss) { stepper() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.CALENDAR, title = title, body = hint, width = 760.mpx) { stepper() }
+    val first = remember { FocusRequester() }
+    MonoActionPanel(
+        icon = OwnTVIcon.CALENDAR,
+        title = title,
+        line = hint,
+        onDismiss = onDismiss,
+        first = first,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.common_ok), { onConfirm(days) }),
+        ),
+    ) {
+        MonoStepRow(
+            OwnTVIcon.CALENDAR, title, label(days).westernDigits(),
+            onStep = { direction, _ -> days = (days + direction).coerceIn(minDays, maxDays) },
+            modifier = Modifier.focusRequester(first),
+            onClick = { onConfirm(days) },
+        )
+    }
 }

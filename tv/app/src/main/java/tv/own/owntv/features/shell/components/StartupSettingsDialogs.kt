@@ -1,30 +1,16 @@
 package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.features.shell.host.LocalShowChannelNumbers
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.features.settings.page.SettingsChoice
+import tv.own.owntv.features.settings.page.SettingsLongList
+import tv.own.owntv.features.settings.page.SettingsListSearch
 
 // Settings › App › App startup: the startup choice and the channel picker for "Specific channel".
 
@@ -37,67 +23,26 @@ private fun StartupChannelPickerDialog(
     onSelect: (tv.own.owntv.core.database.entity.ChannelEntity) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // A long list picked from: in the page's panel on a settings page, a Stage popup elsewhere.
-    val list: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-        StartupChannelList(query, channels, selected, onQueryChange, onSelect)
+    val numbers = LocalShowChannelNumbers.current
+    val chosen = channels.firstOrNull { channel ->
+        selected != null && selected.sourceId == channel.sourceId &&
+            if (!selected.remoteId.isNullOrBlank() && !channel.remoteId.isNullOrBlank()) selected.remoteId == channel.remoteId else selected.name == channel.name
     }
-    if (tv.own.owntv.features.settings.panelEditor(onDismiss) { list() }) return
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, icon = OwnTVIcon.LIVE_TV, title = stringResource(R.string.settings_startup_specific_channel), scroll = false, content = list)
+    val nothing = if (query.isBlank()) stringResource(R.string.content_no_channels_here) else stringResource(R.string.content_no_channels_found, query)
+    SettingsLongList(
+        icon = OwnTVIcon.LIVE_TV,
+        title = stringResource(R.string.settings_startup_specific_channel),
+        help = stringResource(R.string.settings_app_startup_description),
+        choices = channels.map { SettingsChoice(it.id, it.name, it.number?.toString()?.takeIf { numbers }) },
+        chosen = chosen?.id ?: NO_CHANNEL,
+        onChoose = { id -> channels.firstOrNull { it.id == id }?.let(onSelect) },
+        onClose = onDismiss,
+        search = SettingsListSearch(query, nothing, onQueryChange),
+    )
 }
 
-/** The search field, then the channels as radio rows (number, name); focus starts in the search. */
-@Composable
-private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
-    query: String,
-    channels: List<tv.own.owntv.core.database.entity.ChannelEntity>,
-    selected: tv.own.owntv.core.settings.StartupChannelRef?,
-    onQueryChange: (String) -> Unit,
-    onSelect: (tv.own.owntv.core.database.entity.ChannelEntity) -> Unit,
-) {
-    val searchFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { searchFocus.requestFocus() } }
-    tv.own.owntv.ui.stage.StageSearchField(
-        query = query,
-        onQueryChange = onQueryChange,
-        placeholder = stringResource(R.string.common_search_hint),
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.mpx).focusRequester(searchFocus),
-    )
-    if (channels.isEmpty()) {
-        Text(
-            if (query.isBlank()) stringResource(R.string.content_no_channels_here) else stringResource(R.string.content_no_channels_found, query),
-            style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
-            modifier = Modifier.padding(vertical = 20.mpx),
-        )
-        return
-    }
-    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
-        items(channels, key = { it.id }) { channel ->
-            val isSelected = selected?.let { ref ->
-                ref.sourceId == channel.sourceId &&
-                    if (!ref.remoteId.isNullOrBlank() && !channel.remoteId.isNullOrBlank()) ref.remoteId == channel.remoteId else ref.name == channel.name
-            } == true
-            tv.own.owntv.ui.stage.StageSurface(
-                onClick = { onSelect(channel) },
-                radius = 14.mpx,
-                focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-                modifier = Modifier.fillMaxWidth().height(52.mpx),
-            ) { focused ->
-                Row(Modifier.padding(horizontal = 14.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    tv.own.owntv.features.settings.StageRadio(isSelected)
-                    if (LocalShowChannelNumbers.current) Text(
-                        channel.number?.toString().orEmpty(), style = tv.own.owntv.ui.theme.stageText(16, 700),
-                        color = tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(54.mpx), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        channel.name, style = tv.own.owntv.ui.theme.stageText(18, 600),
-                        color = if (isSelected || focused) tv.own.owntv.ui.theme.StageColors.Text else tv.own.owntv.ui.theme.StageColors.Muted,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
-}
+/** No channel is chosen yet. */
+private const val NO_CHANNEL = -1L
 
 @Composable
 internal fun startupLabel(mode: tv.own.owntv.core.settings.StartupMode): String = stringResource(
