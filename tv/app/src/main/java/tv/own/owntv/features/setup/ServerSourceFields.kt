@@ -57,7 +57,7 @@ internal fun ServerSourceFields(
         }
     }
     val nameTitle = stringResource(R.string.setup_source_name_optional)
-    StageFieldRow(OwnTVIcon.PENCIL, nameTitle, name, onName, help = SettingHelp(nameTitle, stringResource(R.string.settings_form_field_help)))
+    StageFieldRow(OwnTVIcon.PENCIL, nameTitle, name, onName, help = SettingHelp(nameTitle, stringResource(R.string.setup_name_help)))
     val addressTitle = stringResource(R.string.setup_server_url)
     val addressHelp = listOfNotNull(
         stringResource(R.string.server_protocol_examples),
@@ -68,10 +68,10 @@ internal fun ServerSourceFields(
         placeholder = if (smb) SMB_EXAMPLE else WEBDAV_EXAMPLE, keyboardType = KeyboardType.Uri, secret = true,
     )
     val userTitle = stringResource(R.string.setup_username)
-    StageFieldRow(OwnTVIcon.PERSON, userTitle, user, onUser, secret = true, help = SettingHelp(userTitle, stringResource(R.string.settings_form_field_help)))
+    StageFieldRow(OwnTVIcon.PERSON, userTitle, user, onUser, secret = true, help = SettingHelp(userTitle, stringResource(R.string.setup_home_login_help)))
     val passwordTitle = stringResource(R.string.setup_password)
     StageFieldRow(OwnTVIcon.LOCK, passwordTitle, password, onPassword, password = true,
-        help = SettingHelp(passwordTitle, stringResource(R.string.settings_form_field_help)))
+        help = SettingHelp(passwordTitle, stringResource(R.string.setup_home_login_help)))
     val readOnlyTitle = stringResource(R.string.server_read_only)
     val readOnlyHelp = stringResource(R.string.server_read_only_help)
     StageSettingRow(

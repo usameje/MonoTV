@@ -103,7 +103,7 @@ internal fun EpgSourceForm(
         val uaLabel = stringResource(R.string.settings_epg_sources_user_agent)
         StageFieldRow(
             OwnTVIcon.PENCIL, uaLabel, ua, { ua = it },
-            help = SettingHelp(uaLabel, fieldHelp),
+            help = SettingHelp(uaLabel, stringResource(R.string.setup_asked_only_help) + " " + fieldHelp),
             placeholder = stringResource(R.string.settings_epg_sources_user_agent_hint), backLabel = parent,
         )
         val refreshTitle = stringResource(R.string.settings_epg_sources_auto_refresh_title)

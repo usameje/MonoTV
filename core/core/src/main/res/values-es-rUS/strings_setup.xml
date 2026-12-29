@@ -147,6 +147,12 @@
     <string name="setup_test_connection_help">Comprueba si el servidor responde y la cuenta funciona. No se guarda nada.</string>
     <string name="setup_add_help">Añade la lista de reproducción y comienza a cargar sus canales, películas y series.</string>
     <string name="setup_save_help">Guarda tus cambios. La lista de reproducción se vuelve a cargar solo cuando cambia el servidor, el inicio de sesión o lo que se va a sincronizar.</string>
+    <string name="setup_name_help">El nombre que se muestra en la app. Déjalo vacío para usar el predeterminado.</string>
+    <string name="setup_address_help">Cópialo exactamente como te lo envió tu proveedor.</string>
+    <string name="setup_login_help">Tu proveedor lo envía con la suscripción.</string>
+    <string name="setup_mac_help">La dirección que tu proveedor registró para tu suscripción.</string>
+    <string name="setup_asked_only_help">Déjalo vacío salvo que tu proveedor lo pida.</string>
+    <string name="setup_home_login_help">Los datos de acceso de tu servidor. Déjalos vacíos si no los necesita.</string>
     <string name="setup_server_save_help">Guarda este servidor, para que sus carpetas aparezcan en la Biblioteca en Archivos.</string>
     <string name="setup_add_with_remote">Con el control remoto</string>
     <string name="setup_add_with_remote_help">Ingresa los detalles de tu lista de reproducción aquí en el televisor.</string>

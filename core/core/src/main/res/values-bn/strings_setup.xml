@@ -144,6 +144,12 @@
     <string name="setup_test_connection_help">যাচাই করে যে সার্ভার উত্তর দিচ্ছে এবং অ্যাকাউন্টটি কাজ করছে। কিছু সংরক্ষিত হয় না।</string>
     <string name="setup_add_help">প্লেলিস্ট যোগ করে এবং এর চ্যানেল, সিনেমা ও সিরিজ লোড করা শুরু করে।</string>
     <string name="setup_save_help">আপনার পরিবর্তন সংরক্ষণ করে। কেবল সার্ভার, লগইন বা সিঙ্কের বিষয় পরিবর্তিত হলে প্লেলিস্টটি আবার লোড হয়।</string>
+    <string name="setup_name_help">অ্যাপে যে নাম দেখা যাবে। ডিফল্ট নামের জন্য খালি রাখুন।</string>
+    <string name="setup_address_help">আপনার প্রোভাইডার যেভাবে পাঠিয়েছে ঠিক সেভাবেই লিখুন।</string>
+    <string name="setup_login_help">আপনার প্রোভাইডার সাবস্ক্রিপশনের সঙ্গে এটি পাঠায়।</string>
+    <string name="setup_mac_help">আপনার সাবস্ক্রিপশনের জন্য প্রোভাইডার যে ঠিকানা নিবন্ধন করেছে।</string>
+    <string name="setup_asked_only_help">প্রোভাইডার না চাইলে খালি রাখুন।</string>
+    <string name="setup_home_login_help">আপনার সার্ভারের লগইন। সার্ভারে লগইন না লাগলে খালি রাখুন।</string>
     <string name="setup_server_save_help">এই সার্ভারটি সংরক্ষণ করে, যাতে এর ফোল্ডারগুলো ফাইলের অধীনে লাইব্রেরিতে উপস্থিত হয়।</string>
     <string name="setup_add_with_remote">রিমোটের মাধ্যমে</string>
     <string name="setup_add_with_remote_help">টিভিতে আপনার প্লেলিস্টের বিবরণ এখানে লিখুন।</string>

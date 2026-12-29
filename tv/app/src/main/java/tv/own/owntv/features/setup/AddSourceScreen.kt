@@ -586,14 +586,14 @@ fun AddSourceScreen(
                 help = help(remoteTitle, stringResource(R.string.settings_help_edit_from_phone), openKeys),
             )
         }
-        field(stringResource(R.string.setup_source_name_optional), name, { name = it }, placeholder = stringResource(R.string.setup_default_iptv))
+        field(stringResource(R.string.setup_source_name_optional), name, { name = it }, placeholder = stringResource(R.string.setup_default_iptv), about = stringResource(R.string.setup_name_help))
 
         when (kind) {
             SourceKind.WEBDAV, SourceKind.SMB -> Unit
             SourceKind.XTREAM -> {
-                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri, secret = true, modifier = Modifier.focusRequester(formFocus.server))
-                field(stringResource(R.string.setup_username), username, { username = it }, secret = true, modifier = Modifier.focusRequester(formFocus.username))
-                field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true, modifier = Modifier.focusRequester(formFocus.password))
+                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri, secret = true, about = stringResource(R.string.setup_address_help), modifier = Modifier.focusRequester(formFocus.server))
+                field(stringResource(R.string.setup_username), username, { username = it }, secret = true, about = stringResource(R.string.setup_login_help), modifier = Modifier.focusRequester(formFocus.username))
+                field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true, about = stringResource(R.string.setup_login_help), modifier = Modifier.focusRequester(formFocus.password))
             }
             SourceKind.M3U -> {
                 field(
@@ -614,21 +614,21 @@ fun AddSourceScreen(
                 )
             }
             SourceKind.STALKER -> {
-                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri, secret = true, modifier = Modifier.focusRequester(formFocus.portalUrl))
+                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri, secret = true, about = stringResource(R.string.setup_address_help), modifier = Modifier.focusRequester(formFocus.portalUrl))
                 field(
                     stringResource(R.string.setup_mac_address), mac, { mac = it },
                     placeholder = stringResource(R.string.setup_mac_example), secret = true,
-                    about = if (mac.isNotBlank() && !macValid) stringResource(R.string.setup_mac_invalid) else null,
+                    about = stringResource(if (mac.isNotBlank() && !macValid) R.string.setup_mac_invalid else R.string.setup_mac_help),
                     modifier = Modifier.focusRequester(formFocus.mac),
                 )
                 // Only for portals that ask for a login on top of the MAC; most do not.
-                field(stringResource(R.string.settings_username_optional), username, { username = it }, secret = true)
-                field(stringResource(R.string.settings_password_optional), password, { password = it }, password = true)
+                field(stringResource(R.string.settings_username_optional), username, { username = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.settings_password_optional), password, { password = it }, password = true, about = stringResource(R.string.setup_asked_only_help))
                 StageSettingsHeading(stringResource(R.string.setup_stalker_advanced_identity), 5)
-                field(stringResource(R.string.setup_stalker_serial_number_optional), stalkerSerialNumber, { stalkerSerialNumber = it }, secret = true)
-                field(stringResource(R.string.setup_stalker_device_id_optional), stalkerDeviceId, { stalkerDeviceId = it }, secret = true)
-                field(stringResource(R.string.setup_stalker_device_id2_optional), stalkerDeviceId2, { stalkerDeviceId2 = it }, secret = true)
-                field(stringResource(R.string.setup_stalker_signature_optional), stalkerSignature, { stalkerSignature = it }, secret = true)
+                field(stringResource(R.string.setup_stalker_serial_number_optional), stalkerSerialNumber, { stalkerSerialNumber = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.setup_stalker_device_id_optional), stalkerDeviceId, { stalkerDeviceId = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.setup_stalker_device_id2_optional), stalkerDeviceId2, { stalkerDeviceId2 = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.setup_stalker_signature_optional), stalkerSignature, { stalkerSignature = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
                 val presetTitle = stringResource(R.string.setup_device_model_preset)
                 StageSettingRow(
                     icon = OwnTVIcon.PHONE,
@@ -643,8 +643,8 @@ fun AddSourceScreen(
         }
 
         StageSettingsHeading(stringResource(R.string.settings_form_optional), null)
-        field(stringResource(R.string.setup_user_agent_optional), userAgent, { userAgent = it }, placeholder = stringResource(R.string.setup_user_agent_example))
-        field(stringResource(R.string.setup_referer_optional), referer, { referer = it }, placeholder = stringResource(R.string.setup_referer_example))
+        field(stringResource(R.string.setup_user_agent_optional), userAgent, { userAgent = it }, placeholder = stringResource(R.string.setup_user_agent_example), about = stringResource(R.string.setup_asked_only_help))
+        field(stringResource(R.string.setup_referer_optional), referer, { referer = it }, placeholder = stringResource(R.string.setup_referer_example), about = stringResource(R.string.setup_asked_only_help))
         val refreshTitle = stringResource(R.string.setup_auto_refresh)
         StageSettingRow(
             icon = OwnTVIcon.REFRESH,

@@ -144,6 +144,12 @@
     <string name="setup_test_connection_help">Kontrollerar om servern svarar och om kontot fungerar. Inget sparas.</string>
     <string name="setup_add_help">Lägger till spellistan och börjar ladda dess kanaler, filmer och serier.</string>
     <string name="setup_save_help">Sparar dina ändringar. Spellistan laddas om endast när servern, inloggningen eller vad som synkas har ändrats.</string>
+    <string name="setup_name_help">Namnet som visas i appen. Lämna tomt för standardnamnet.</string>
+    <string name="setup_address_help">Skriv det exakt som leverantören skickade det.</string>
+    <string name="setup_login_help">Leverantören skickar det med abonnemanget.</string>
+    <string name="setup_mac_help">Adressen som leverantören har registrerat för ditt abonnemang.</string>
+    <string name="setup_asked_only_help">Lämna tomt om inte leverantören ber om det.</string>
+    <string name="setup_home_login_help">Inloggningen till din server. Lämna tomt om servern inte kräver någon.</string>
     <string name="setup_server_save_help">Sparar denna server, så att dess mappar visas i Biblioteket under Filer.</string>
     <string name="setup_add_with_remote">Med fjärrkontrollen</string>
     <string name="setup_add_with_remote_help">Ange dina spellistdetaljer här på TV:n.</string>

@@ -150,6 +150,12 @@
     <string name="setup_test_connection_help">Sprawdza, czy serwer odpowiada i konto działa. Nic nie jest zapisywane.</string>
     <string name="setup_add_help">Dodaje listę odtwarzania i zaczyna ładować jej kanały, filmy i seriale.</string>
     <string name="setup_save_help">Zapisuje twoje zmiany. Lista odtwarzania jest ładowana ponownie tylko wtedy, gdy zmienił się serwer, login lub co jest synchronizowane.</string>
+    <string name="setup_name_help">Nazwa widoczna w aplikacji. Zostaw puste, aby użyć nazwy domyślnej.</string>
+    <string name="setup_address_help">Przepisz dokładnie to, co przysłał dostawca.</string>
+    <string name="setup_login_help">Dostawca przysyła to razem z abonamentem.</string>
+    <string name="setup_mac_help">Adres zarejestrowany przez dostawcę dla twojego abonamentu.</string>
+    <string name="setup_asked_only_help">Zostaw puste, chyba że dostawca tego wymaga.</string>
+    <string name="setup_home_login_help">Dane logowania do twojego serwera. Zostaw puste, jeśli serwer ich nie wymaga.</string>
     <string name="setup_server_save_help">Zapisuje ten serwer, dzięki czemu jego foldery pojawią się w Bibliotece w sekcji Pliki.</string>
     <string name="setup_add_with_remote">Pilotem</string>
     <string name="setup_add_with_remote_help">Wpisz tutaj dane swojej listy odtwarzania na TV.</string>

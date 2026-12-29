@@ -141,6 +141,12 @@
     <string name="setup_test_connection_help">检查服务器是否响应以及账户是否有效。不保存任何内容。</string>
     <string name="setup_add_help">添加播放列表并开始加载其频道、电影和系列。</string>
     <string name="setup_save_help">保存您的更改。仅在服务器、登录或同步内容发生更改时重新加载播放列表。</string>
+    <string name="setup_name_help">在应用中显示的名称。留空则使用默认名称。</string>
+    <string name="setup_address_help">请完全按照服务商发来的内容填写。</string>
+    <string name="setup_login_help">服务商会随订阅一起发给您。</string>
+    <string name="setup_mac_help">服务商为您的订阅登记的地址。</string>
+    <string name="setup_asked_only_help">除非服务商要求，否则请留空。</string>
+    <string name="setup_home_login_help">您服务器的登录信息。如果服务器不需要，请留空。</string>
     <string name="setup_server_save_help">保存此服务器，以便其文件夹出现在“资料库”的“文件”中。</string>
     <string name="setup_add_with_remote">使用遥控器</string>
     <string name="setup_add_with_remote_help">在此电视上输入您的播放列表详细信息。</string>

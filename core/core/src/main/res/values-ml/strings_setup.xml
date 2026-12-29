@@ -144,6 +144,12 @@
     <string name="setup_test_connection_help">സർവർ പ്രതികരിക്കുന്നുണ്ടോ അക്കൗണ്ട് പ്രവർത്തിക്കുന്നുണ്ടോ പരിശോധിക്കുന്നു. ഒന്നും സേവ് ചെയ്യുന്നില്ല.</string>
     <string name="setup_add_help">പ്ലേലിസ്റ്റ് ചേർക്കുകയും അതിന്റെ ചാനലുകൾ, സിനിമകൾ, സീരീസുകൾ ലോഡ് ചെയ്യാൻ ആരംഭിക്കുകയും ചെയ്യുന്നു.</string>
     <string name="setup_save_help">നിങ്ങളുടെ മാറ്റങ്ങൾ സേവ് ചെയ്യുന്നു. സർവർ, ലോഗിൻ അല്ലെങ്കിൽ സിങ്ക് ചെയ്യേണ്ട കാര്യങ്ങൾ മാറിയാൽ മാത്രമേ പ്ലേലിസ്റ്റ് വീണ്ടും ലോഡ് ചെയ്യൂ.</string>
+    <string name="setup_name_help">ആപ്പിൽ കാണിക്കുന്ന പേര്. ഡിഫോൾട്ട് പേരിന് ഒഴിച്ചിടുക.</string>
+    <string name="setup_address_help">നിങ്ങളുടെ ദാതാവ് അയച്ചതുപോലെ തന്നെ കൃത്യമായി നൽകുക.</string>
+    <string name="setup_login_help">സബ്സ്ക്രിപ്ഷനോടൊപ്പം ദാതാവ് ഇത് അയച്ചുതരും.</string>
+    <string name="setup_mac_help">നിങ്ങളുടെ സബ്സ്ക്രിപ്ഷനായി ദാതാവ് രജിസ്റ്റർ ചെയ്ത വിലാസം.</string>
+    <string name="setup_asked_only_help">ദാതാവ് ആവശ്യപ്പെട്ടാൽ മാത്രം പൂരിപ്പിക്കുക.</string>
+    <string name="setup_home_login_help">നിങ്ങളുടെ സെർവറിന്റെ ലോഗിൻ. സെർവറിന് ആവശ്യമില്ലെങ്കിൽ ഒഴിച്ചിടുക.</string>
     <string name="setup_server_save_help">ഈ സർവർ സേവ് ചെയ്യുന്നു, അതിനാൽ അതിന്റെ ഫോൾഡറുകൾ ലൈബ്രറിയിലെ ഫയലുകൾക്ക് കീഴെ കാണാം.</string>
     <string name="setup_add_with_remote">റിമോട്ട് ഉപയോഗിച്ച്</string>
     <string name="setup_add_with_remote_help">ടിവിയിൽ നിങ്ങളുടെ പ്ലേലിസ്റ്റ് വിശദാംശങ്ങൾ നൽകുക.</string>

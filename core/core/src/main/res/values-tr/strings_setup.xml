@@ -144,6 +144,12 @@
     <string name="setup_test_connection_help">Sunucunun yanıt verip vermediğini ve hesabın çalışıp çalışmadığını kontrol eder. Hiçbir şey kaydedilmez.</string>
     <string name="setup_add_help">Oynatma listesini ekler; kanallarını, filmlerini ve dizilerini yüklemeye başlar.</string>
     <string name="setup_save_help">Değişikliklerinizi kaydeder. Oynatma listesi yalnızca sunucu, giriş veya senkronize edilecek şey değiştiğinde tekrar yüklenir.</string>
+    <string name="setup_name_help">Uygulamada görünen ad. Varsayılan ad için boş bırakın.</string>
+    <string name="setup_address_help">Sağlayıcınızın gönderdiği gibi aynen yazın.</string>
+    <string name="setup_login_help">Sağlayıcınız bunu abonelikle birlikte gönderir.</string>
+    <string name="setup_mac_help">Sağlayıcınızın aboneliğiniz için kaydettiği adres.</string>
+    <string name="setup_asked_only_help">Sağlayıcınız istemedikçe boş bırakın.</string>
+    <string name="setup_home_login_help">Sunucunuzun giriş bilgileri. Sunucu istemiyorsa boş bırakın.</string>
     <string name="setup_server_save_help">Bu sunucuyu kaydeder, böylece klasörleri Kütüphane\'nin Dosyalar bölümünde görünür olur.</string>
     <string name="setup_add_with_remote">Uzak kumandayla</string>
     <string name="setup_add_with_remote_help">Oynatma listenizin ayrıntılarını buraya TV üzerinden girin.</string>

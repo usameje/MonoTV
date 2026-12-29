@@ -147,6 +147,12 @@
     <string name="setup_test_connection_help">Vérifie que le serveur répond et que le compte fonctionne. Rien n\'est enregistré.</string>
     <string name="setup_add_help">Ajoute la liste de lecture et commence à charger ses chaînes, films et séries.</string>
     <string name="setup_save_help">Enregistre vos modifications. La liste de lecture est rechargée uniquement lorsque le serveur, la connexion ou ce qui doit être synchronisé a changé.</string>
+    <string name="setup_name_help">Le nom affiché dans l’application. Laissez vide pour le nom par défaut.</string>
+    <string name="setup_address_help">Recopiez exactement ce que votre fournisseur a envoyé.</string>
+    <string name="setup_login_help">Votre fournisseur l’envoie avec l’abonnement.</string>
+    <string name="setup_mac_help">L’adresse que votre fournisseur a enregistrée pour votre abonnement.</string>
+    <string name="setup_asked_only_help">Laissez vide, sauf si votre fournisseur le demande.</string>
+    <string name="setup_home_login_help">Les identifiants de votre serveur. Laissez vide s’il n’en demande pas.</string>
     <string name="setup_server_save_help">Enregistre ce serveur, afin que ses dossiers apparaissent dans la Bibliothèque sous Fichiers.</string>
     <string name="setup_add_with_remote">Avec la télécommande</string>
     <string name="setup_add_with_remote_help">Saisissez ici, sur le téléviseur, les détails de votre liste de lecture.</string>

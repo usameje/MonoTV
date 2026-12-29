@@ -156,6 +156,12 @@
     <string name="setup_test_connection_help">يتحقق من استجابة الخادم وصلاحية الحساب. لا يُحفظ شيء.</string>
     <string name="setup_add_help">يضيف قائمة التشغيل ويبدأ بتحميل قنواتها وأفلامها ومسلسلاتها.</string>
     <string name="setup_save_help">يحفظ التغييرات. لا يُعاد تحميل القائمة إلا إذا تغيّر الخادم أو بيانات الدخول أو ما تختار مزامنته.</string>
+    <string name="setup_name_help">الاسم الذي يظهر في التطبيق. اتركه فارغًا لاستخدام الاسم الافتراضي.</string>
+    <string name="setup_address_help">انسخه تمامًا كما أرسله مزوّد الخدمة.</string>
+    <string name="setup_login_help">يرسلها مزوّد الخدمة مع الاشتراك.</string>
+    <string name="setup_mac_help">العنوان الذي سجّله مزوّد الخدمة لاشتراكك.</string>
+    <string name="setup_asked_only_help">اتركه فارغًا إلا إذا طلبه مزوّد الخدمة.</string>
+    <string name="setup_home_login_help">بيانات الدخول إلى خادمك. اتركها فارغة إذا كان الخادم لا يطلبها.</string>
     <string name="setup_server_save_help">يحفظ هذا الخادم لتظهر مجلداته في المكتبة ضمن الملفات.</string>
     <string name="setup_add_with_remote">بجهاز التحكم</string>
     <string name="setup_add_with_remote_help">أدخل بيانات قائمة التشغيل هنا على التلفزيون.</string>

@@ -149,6 +149,12 @@
     <string name="setup_test_connection_help">Zerbitzariak erantzuten duen eta kontuak funtzionatzen duen egiaztatzen du. Ez da ezer gordetzen.</string>
     <string name="setup_add_help">Erreprodukzio-zerrenda gehitzen du eta haren kanalak, filmak eta serieak kargatzen hasten da.</string>
     <string name="setup_save_help">Aldaketak gordetzen ditu. Zerrenda berriro kargatzen da zerbitzaria, saio-hasiera edo sinkronizatu beharrekoa aldatu bada soilik.</string>
+    <string name="setup_name_help">Aplikazioan agertzen den izena. Utzi hutsik izen lehenetsia erabiltzeko.</string>
+    <string name="setup_address_help">Idatzi hornitzaileak bidali dizun bezala-bezala.</string>
+    <string name="setup_login_help">Hornitzaileak harpidetzarekin batera bidaltzen du.</string>
+    <string name="setup_mac_help">Hornitzaileak zure harpidetzarako erregistratu duen helbidea.</string>
+    <string name="setup_asked_only_help">Utzi hutsik, hornitzaileak eskatzen ez badu.</string>
+    <string name="setup_home_login_help">Zure zerbitzariko saio-hasierako datuak. Utzi hutsik zerbitzariak behar ez baditu.</string>
     <string name="setup_server_save_help">Zerbitzari hau gordetzen du, haren karpetak Liburutegian, Fitxategiak atalean, ager daitezen.</string>
     <string name="setup_add_with_remote">Urrutiko agintearekin</string>
     <string name="setup_add_with_remote_help">Idatzi zure erreprodukzio-zerrendaren datuak hemen, telebistan.</string>

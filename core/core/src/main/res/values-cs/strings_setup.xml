@@ -150,6 +150,12 @@
     <string name="setup_test_connection_help">Zkontroluje, zda server odpovídá a účet funguje. Nic se neukládá.</string>
     <string name="setup_add_help">Přidá playlist a začne načítat jeho kanály, filmy a seriály.</string>
     <string name="setup_save_help">Uloží vaše změny. Playlist se znovu načte pouze v případě, že se změní server, přihlášení nebo co se má synchronizovat.</string>
+    <string name="setup_name_help">Název zobrazený v aplikaci. Pro výchozí název nechte prázdné.</string>
+    <string name="setup_address_help">Opište přesně to, co vám poslal poskytovatel.</string>
+    <string name="setup_login_help">Poskytovatel to posílá s předplatným.</string>
+    <string name="setup_mac_help">Adresa, kterou poskytovatel zaregistroval pro vaše předplatné.</string>
+    <string name="setup_asked_only_help">Nechte prázdné, pokud to poskytovatel nevyžaduje.</string>
+    <string name="setup_home_login_help">Přihlášení k vašemu serveru. Pokud žádné nevyžaduje, nechte prázdné.</string>
     <string name="setup_server_save_help">Uloží tento server, aby se jeho složky zobrazily v Knihovně v Souborech.</string>
     <string name="setup_add_with_remote">Dálkovým ovladačem</string>
     <string name="setup_add_with_remote_help">Zadejte údaje ke svému playlistu přímo v televizi.</string>

@@ -150,6 +150,12 @@
     <string name="setup_test_connection_help">Проверяет, отвечает ли сервер и работает ли аккаунт. Ничего не сохраняется.</string>
     <string name="setup_add_help">Добавляет плейлист и начинает загружать его каналы, фильмы и сериалы.</string>
     <string name="setup_save_help">Сохраняет ваши изменения. Плейлист загружается снова только при изменении сервера, логина или того, что синхронизировать.</string>
+    <string name="setup_name_help">Название, которое видно в приложении. Оставьте пустым, чтобы взять стандартное.</string>
+    <string name="setup_address_help">Введите точно так, как прислал провайдер.</string>
+    <string name="setup_login_help">Провайдер присылает это вместе с подпиской.</string>
+    <string name="setup_mac_help">Адрес, который провайдер зарегистрировал для вашей подписки.</string>
+    <string name="setup_asked_only_help">Оставьте пустым, если провайдер этого не требует.</string>
+    <string name="setup_home_login_help">Данные для входа на ваш сервер. Оставьте пустым, если они не нужны.</string>
     <string name="setup_server_save_help">Сохраняет этот сервер, чтобы его папки появились в Библиотеке в разделе Файлы.</string>
     <string name="setup_add_with_remote">С пульта</string>
     <string name="setup_add_with_remote_help">Введите данные плейлиста здесь, на ТВ.</string>

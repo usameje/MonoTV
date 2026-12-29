@@ -144,6 +144,12 @@
     <string name="setup_test_connection_help">Sjekker om serveren svarer og kontoen fungerer. Ingenting blir lagret.</string>
     <string name="setup_add_help">Legger til avspillingslista og starter å laste inn kanalene, filmene og seriene.</string>
     <string name="setup_save_help">Lagrer endringene dine. Avspillingslista lastes inn på nytt bare når serveren, innloggingen eller det som skal synkroniseres har endret seg.</string>
+    <string name="setup_name_help">Navnet som vises i appen. La feltet stå tomt for standardnavnet.</string>
+    <string name="setup_address_help">Skriv det nøyaktig slik leverandøren sendte det.</string>
+    <string name="setup_login_help">Leverandøren sender det sammen med abonnementet.</string>
+    <string name="setup_mac_help">Adressen leverandøren har registrert for abonnementet ditt.</string>
+    <string name="setup_asked_only_help">La feltet stå tomt med mindre leverandøren ber om det.</string>
+    <string name="setup_home_login_help">Innloggingen til serveren din. La feltet stå tomt hvis serveren ikke krever det.</string>
     <string name="setup_server_save_help">Lagrer denne serveren, så mapperne vises i Biblioteket under Filer.</string>
     <string name="setup_add_with_remote">Med fjernkontrollen</string>
     <string name="setup_add_with_remote_help">Skriv inn detaljene for avspillingslista her på TV-en.</string>

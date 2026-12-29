@@ -144,6 +144,12 @@
     <string name="setup_test_connection_help">Prüft, ob der Server antwortet und das Konto funktioniert. Nichts wird gespeichert.</string>
     <string name="setup_add_help">Fügt die Wiedergabeliste hinzu und beginnt, ihre Kanäle, Filme und Serien zu laden.</string>
     <string name="setup_save_help">Speichert Ihre Änderungen. Die Wiedergabeliste wird nur erneut geladen, wenn sich der Server, die Anmeldung oder das zu Synchronisierende geändert hat.</string>
+    <string name="setup_name_help">Der Name, der in der App erscheint. Leer lassen für den Standardnamen.</string>
+    <string name="setup_address_help">Genau so übernehmen, wie der Anbieter es geschickt hat.</string>
+    <string name="setup_login_help">Der Anbieter schickt es mit dem Abo.</string>
+    <string name="setup_mac_help">Die Adresse, die der Anbieter für Ihr Abo registriert hat.</string>
+    <string name="setup_asked_only_help">Leer lassen, außer der Anbieter verlangt es.</string>
+    <string name="setup_home_login_help">Die Anmeldung Ihres Servers. Leer lassen, wenn er keine verlangt.</string>
     <string name="setup_server_save_help">Speichert diesen Server, sodass seine Ordner in der Bibliothek unter Dateien erscheinen.</string>
     <string name="setup_add_with_remote">Mit der Fernbedienung</string>
     <string name="setup_add_with_remote_help">Geben Sie die Details Ihrer Wiedergabeliste hier auf dem Fernseher ein.</string>

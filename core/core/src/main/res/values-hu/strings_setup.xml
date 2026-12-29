@@ -149,6 +149,12 @@
     <string name="setup_test_connection_help">Ellenőrzi, hogy a szerver válaszol-e és a fiók működik-e. Semmit nem ment.</string>
     <string name="setup_add_help">Hozzáadja a lejátszási listát, és elindítja a csatornák, filmek és sorozatok betöltését.</string>
     <string name="setup_save_help">Menti a módosításokat. A lejátszási lista csak akkor töltődik be újra, ha a szerver, a bejelentkezés vagy a szinkronizálandó tartalom megváltozott.</string>
+    <string name="setup_name_help">Az alkalmazásban megjelenő név. Az alapértelmezett névhez hagyja üresen.</string>
+    <string name="setup_address_help">Pontosan úgy írja be, ahogy a szolgáltató elküldte.</string>
+    <string name="setup_login_help">A szolgáltató az előfizetéssel együtt küldi el.</string>
+    <string name="setup_mac_help">A cím, amelyet a szolgáltató az előfizetéséhez regisztrált.</string>
+    <string name="setup_asked_only_help">Hagyja üresen, hacsak a szolgáltató nem kéri.</string>
+    <string name="setup_home_login_help">A szerver bejelentkezési adatai. Hagyja üresen, ha a szerver nem kéri.</string>
     <string name="setup_server_save_help">Menti ezt a szervert, így a mappái megjelennek a Könyvtárban, a Fájlok alatt.</string>
     <string name="setup_add_with_remote">Távirányítóval</string>
     <string name="setup_add_with_remote_help">Írja be a lejátszási lista adatait itt a TV-n.</string>

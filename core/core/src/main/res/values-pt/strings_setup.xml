@@ -147,6 +147,12 @@
     <string name="setup_test_connection_help">Verifica se o servidor responde e se a conta funciona. Nada é salvo.</string>
     <string name="setup_add_help">Adiciona a playlist e começa a carregar seus canais, filmes e séries.</string>
     <string name="setup_save_help">Salva suas alterações. A playlist é carregada novamente apenas quando o servidor, o login ou o que sincronizar mudou.</string>
+    <string name="setup_name_help">O nome mostrado no app. Deixe vazio para usar o nome padrão.</string>
+    <string name="setup_address_help">Copie exatamente como seu provedor enviou.</string>
+    <string name="setup_login_help">Seu provedor envia junto com a assinatura.</string>
+    <string name="setup_mac_help">O endereço que seu provedor registrou para sua assinatura.</string>
+    <string name="setup_asked_only_help">Deixe vazio, a menos que seu provedor peça.</string>
+    <string name="setup_home_login_help">O login do seu servidor. Deixe vazio se ele não precisar.</string>
     <string name="setup_server_save_help">Salva este servidor, para que suas pastas apareçam na Biblioteca em Arquivos.</string>
     <string name="setup_add_with_remote">Com o controle remoto</string>
     <string name="setup_add_with_remote_help">Insira os detalhes da sua playlist aqui na TV.</string>

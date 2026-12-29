@@ -289,6 +289,12 @@
     <string name="setup_add_help">Adds the playlist and starts to load its channels, movies and series.</string>
     <!-- Translators: Explains the button that saves an edited playlist. -->
     <string name="setup_save_help">Saves your changes. The playlist is loaded again only when the server, the login or what to sync has changed.</string>
+    <string name="setup_name_help">The name shown in the app. Leave it empty for the default name.</string>
+    <string name="setup_address_help">Copy it exactly as your provider sent it.</string>
+    <string name="setup_login_help">Your provider sends it with the subscription.</string>
+    <string name="setup_mac_help">The address your provider registered for your subscription.</string>
+    <string name="setup_asked_only_help">Leave it empty unless your provider asks for it.</string>
+    <string name="setup_home_login_help">The login of your server. Leave it empty if the server needs none.</string>
     <!-- Translators: Explains the button that saves a home server. -->
     <string name="setup_server_save_help">Saves this server, so its folders appear in the Library under Files.</string>
     <!-- Translators: A way to add a playlist: type its details with the TV remote. -->

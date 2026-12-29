@@ -149,6 +149,12 @@
     <string name="setup_test_connection_help">دەپشکنێت ئایا سێرڤەر وەڵام دەداتەوە و هەژمارەکە کار دەکات. هیچ پاشەکەوت ناکرێت.</string>
     <string name="setup_add_help">لیستی پەخشەکە زیاد دەکات و دەست دەکات بە بارکردنی کەناڵ و فیلم و زنجیرەکانی.</string>
     <string name="setup_save_help">گۆڕانکارییەکان پاشەکەوت دەکات. لیستەکە تەنها کاتێک دووبارە بار دەکرێتەوە کە سێرڤەر یان چوونەژوورەوە یان ئەوەی هاوکات دەکرێت گۆڕابێت.</string>
+    <string name="setup_name_help">ئەو ناوەی لە ئەپەکەدا دەردەکەوێت. بۆ ناوی بنەڕەتی بە بەتاڵی جێی بهێڵە.</string>
+    <string name="setup_address_help">ڕێک وەک ئەوەی دابینکەرەکەت ناردوویەتی بینووسە.</string>
+    <string name="setup_login_help">دابینکەرەکەت لەگەڵ بەشدارییەکەدا دەینێرێت.</string>
+    <string name="setup_mac_help">ئەو ناونیشانەی دابینکەرەکەت بۆ بەشدارییەکەت تۆماری کردووە.</string>
+    <string name="setup_asked_only_help">بە بەتاڵی جێی بهێڵە مەگەر دابینکەرەکەت داوای بکات.</string>
+    <string name="setup_home_login_help">زانیاری چوونەژوورەوەی سێرڤەرەکەت. ئەگەر سێرڤەرەکە پێویستی پێی نییە بە بەتاڵی جێی بهێڵە.</string>
     <string name="setup_server_save_help">ئەم سێرڤەرە پاشەکەوت دەکات، بۆ ئەوەی بوخچەکانی لە کتێبخانە لە بەشی فایلەکان دەربکەون.</string>
     <string name="setup_add_with_remote">بە ڕیمۆت</string>
     <string name="setup_add_with_remote_help">زانیارییەکانی لیستی پەخشەکەت لێرە لەسەر تەلەفزیۆن بنووسە.</string>

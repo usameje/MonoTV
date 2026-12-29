@@ -144,6 +144,12 @@
     <string name="setup_test_connection_help">Controleert of de server reageert en het account werkt. Er wordt niets opgeslagen.</string>
     <string name="setup_add_help">Voegt de playlist toe en begint met het laden van de kanalen, films en series.</string>
     <string name="setup_save_help">Slaat je wijzigingen op. De playlist wordt alleen opnieuw geladen wanneer de server, de login of wat er gesynchroniseerd moet worden is veranderd.</string>
+    <string name="setup_name_help">De naam die in de app staat. Laat leeg voor de standaardnaam.</string>
+    <string name="setup_address_help">Neem het precies over zoals je provider het heeft gestuurd.</string>
+    <string name="setup_login_help">Je provider stuurt het mee met het abonnement.</string>
+    <string name="setup_mac_help">Het adres dat je provider voor je abonnement heeft geregistreerd.</string>
+    <string name="setup_asked_only_help">Laat leeg, tenzij je provider erom vraagt.</string>
+    <string name="setup_home_login_help">De login van je server. Laat leeg als de server er geen nodig heeft.</string>
     <string name="setup_server_save_help">Slaat deze server op, zodat de mappen verschijnen in de Bibliotheek onder Bestanden.</string>
     <string name="setup_add_with_remote">Met de afstandsbediening</string>
     <string name="setup_add_with_remote_help">Voer de details van je playlist hier in op de TV.</string>

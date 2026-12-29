@@ -141,6 +141,12 @@
     <string name="setup_test_connection_help">サーバーが応答し、アカウントが機能するかどうかを確認します。何も保存されません。</string>
     <string name="setup_add_help">プレイリストを追加し、そのチャンネル、映画、シリーズの読み込みを開始します。</string>
     <string name="setup_save_help">変更を保存します。サーバー、ログイン、または同期する内容が変更された場合にのみ、プレイリストが再読み込みされます。</string>
+    <string name="setup_name_help">アプリに表示される名前です。空欄にすると既定の名前になります。</string>
+    <string name="setup_address_help">プロバイダーから届いたとおりに正確に入力してください。</string>
+    <string name="setup_login_help">契約時にプロバイダーから送られてきます。</string>
+    <string name="setup_mac_help">契約用にプロバイダーが登録したアドレスです。</string>
+    <string name="setup_asked_only_help">プロバイダーから求められない限り空欄にしてください。</string>
+    <string name="setup_home_login_help">サーバーのログイン情報です。不要な場合は空欄にしてください。</string>
     <string name="setup_server_save_help">このサーバーを保存すると、そのフォルダがライブラリの「ファイル」に表示されます。</string>
     <string name="setup_add_with_remote">リモコンで</string>
     <string name="setup_add_with_remote_help">TV上でプレイリストの詳細を入力してください。</string>

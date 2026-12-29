@@ -141,6 +141,12 @@
     <string name="setup_test_connection_help">서버가 응답하고 계정이 작동하는지 확인합니다. 아무것도 저장되지 않습니다.</string>
     <string name="setup_add_help">재생 목록을 추가하고 해당 채널, 영화, 시리즈 로드를 시작합니다.</string>
     <string name="setup_save_help">변경 사항을 저장합니다. 서버, 로그인 또는 동기화할 항목이 변경된 경우에만 재생 목록이 다시 로드됩니다.</string>
+    <string name="setup_name_help">앱에 표시되는 이름입니다. 기본 이름을 쓰려면 비워 두세요.</string>
+    <string name="setup_address_help">제공업체가 보내 준 그대로 정확히 입력하세요.</string>
+    <string name="setup_login_help">제공업체가 구독과 함께 보내 줍니다.</string>
+    <string name="setup_mac_help">제공업체가 구독용으로 등록한 주소입니다.</string>
+    <string name="setup_asked_only_help">제공업체가 요구하지 않으면 비워 두세요.</string>
+    <string name="setup_home_login_help">서버의 로그인 정보입니다. 필요 없으면 비워 두세요.</string>
     <string name="setup_server_save_help">이 서버를 저장하므로, 해당 폴더가 라이브러리의 파일 아래에 표시됩니다.</string>
     <string name="setup_add_with_remote">리모컨으로</string>
     <string name="setup_add_with_remote_help">TV에서 재생 목록 세부 정보를 입력하세요.</string>
