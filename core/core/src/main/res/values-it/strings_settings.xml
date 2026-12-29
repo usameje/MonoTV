@@ -276,6 +276,15 @@
     <string name="settings_live_latency">Latenza della diretta</string>
     <string name="settings_no_settings_match">Nessuna impostazione corrisponde a “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Digita il nome di un’impostazione</string>
+    <string name="settings_tips_title">Buono a sapersi</string>
+    <string name="settings_tip_hold">Tieni premuto OK</string>
+    <string name="settings_tip_hold_line">Tieni premuto OK su un canale, un film o una categoria per aprire le opzioni (preferito, nascondi, sposta …).</string>
+    <string name="settings_tip_number">Numero di canale</string>
+    <string name="settings_tip_number_line">Mentre guardi la TV in diretta, digita un numero per aprire il canale con quel numero.</string>
+    <string name="settings_tip_channel">CH+ e CH−</string>
+    <string name="settings_tip_channel_line">Mentre guardi, passano al canale successivo o precedente.</string>
+    <string name="settings_tip_back">Indietro</string>
+    <string name="settings_tip_back_line">In Impostazioni, Indietro passa dalle righe al menu.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Home</string>
     <string name="settings_startup_last_channel">Ultimo canale</string>

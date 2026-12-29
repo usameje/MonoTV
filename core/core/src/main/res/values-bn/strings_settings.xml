@@ -274,6 +274,15 @@
     <string name="settings_live_latency">লাইভ বিলম্ব</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>”-এর সঙ্গে কোনো সেটিংস মেলেনি</string>
     <string name="settings_search_empty_hint">একটি সেটিংয়ের নাম লিখুন</string>
+    <string name="settings_tips_title">জেনে রাখা ভালো</string>
+    <string name="settings_tip_hold">OK চেপে ধরে রাখুন</string>
+    <string name="settings_tip_hold_line">কোনো চ্যানেল, সিনেমা বা বিভাগে OK চেপে ধরে রাখলে তার বিকল্পগুলো খুলবে (প্রিয়, লুকান, সরান …)।</string>
+    <string name="settings_tip_number">চ্যানেল নম্বর</string>
+    <string name="settings_tip_number_line">লাইভ টিভি দেখার সময় একটি নম্বর টাইপ করলে সেই নম্বরের চ্যানেল খুলবে।</string>
+    <string name="settings_tip_channel">CH+ এবং CH−</string>
+    <string name="settings_tip_channel_line">দেখার সময় এগুলো পরের বা আগের চ্যানেলে নিয়ে যায়।</string>
+    <string name="settings_tip_back">ব্যাক</string>
+    <string name="settings_tip_back_line">সেটিংসে ব্যাক চাপলে সারি থেকে মেনুতে ফিরে যাবে।</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">হোম</string>
     <string name="settings_startup_last_channel">সর্বশেষ চ্যানেল</string>

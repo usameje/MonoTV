@@ -274,6 +274,15 @@
     <string name="settings_live_latency">लाइव विलंबता</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>” से मेल खाने वाली कोई सेटिंग नहीं है</string>
     <string name="settings_search_empty_hint">किसी सेटिंग का नाम लिखें</string>
+    <string name="settings_tips_title">जानने योग्य</string>
+    <string name="settings_tip_hold">OK दबाकर रखें</string>
+    <string name="settings_tip_hold_line">किसी चैनल, फ़िल्म या श्रेणी पर OK दबाकर रखें, उसके विकल्प खुलेंगे (पसंदीदा, छिपाएँ, ले जाएँ …)।</string>
+    <string name="settings_tip_number">चैनल नंबर</string>
+    <string name="settings_tip_number_line">लाइव टीवी देखते समय एक नंबर टाइप करें, उस नंबर का चैनल खुलेगा।</string>
+    <string name="settings_tip_channel">CH+ और CH−</string>
+    <string name="settings_tip_channel_line">देखते समय ये अगले या पिछले चैनल पर ले जाते हैं।</string>
+    <string name="settings_tip_back">वापस</string>
+    <string name="settings_tip_back_line">सेटिंग्स में वापस दबाने पर पंक्तियों से मेन्यू पर लौटते हैं।</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">होम</string>
     <string name="settings_startup_last_channel">पिछला चैनल</string>

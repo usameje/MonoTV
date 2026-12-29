@@ -274,6 +274,15 @@
     <string name="settings_live_latency">Liveforsinkelse</string>
     <string name="settings_no_settings_match">Ingen indstillinger matcher “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Skriv navnet på en indstilling</string>
+    <string name="settings_tips_title">Værd at vide</string>
+    <string name="settings_tip_hold">Hold OK</string>
+    <string name="settings_tip_hold_line">Hold OK på en kanal, en film eller en kategori for at åbne dens valgmuligheder (favorit, skjul, flyt …).</string>
+    <string name="settings_tip_number">Kanalnummer</string>
+    <string name="settings_tip_number_line">Skriv et nummer, mens du ser live-TV, for at åbne kanalen med det nummer.</string>
+    <string name="settings_tip_channel">CH+ og CH−</string>
+    <string name="settings_tip_channel_line">De skifter til næste eller forrige kanal, mens du ser.</string>
+    <string name="settings_tip_back">Tilbage</string>
+    <string name="settings_tip_back_line">I Indstillinger går Tilbage fra rækkerne til menuen.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Start</string>
     <string name="settings_startup_last_channel">Seneste kanal</string>

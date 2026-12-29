@@ -323,6 +323,15 @@
     <string name="settings_live_latency">Élő késleltetés</string>
     <string name="settings_no_settings_match">Egyetlen beállítás sem egyezik ezzel: „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Írd be egy beállítás nevét</string>
+    <string name="settings_tips_title">Jó tudni</string>
+    <string name="settings_tip_hold">Tartsa nyomva az OK gombot</string>
+    <string name="settings_tip_hold_line">Nyomja hosszan az OK gombot egy csatornán, filmen vagy kategórián a beállításai megnyitásához (kedvenc, elrejtés, áthelyezés …).</string>
+    <string name="settings_tip_number">Csatornaszám</string>
+    <string name="settings_tip_number_line">Élő tévé nézése közben írjon be egy számot az adott számú csatorna megnyitásához.</string>
+    <string name="settings_tip_channel">CH+ és CH−</string>
+    <string name="settings_tip_channel_line">Nézés közben a következő vagy előző csatornára váltanak.</string>
+    <string name="settings_tip_back">Vissza</string>
+    <string name="settings_tip_back_line">A Beállításokban a Vissza a sorokból a menübe lép vissza.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Kezdőlap</string>
     <string name="settings_startup_last_channel">Utolsó csatorna</string>

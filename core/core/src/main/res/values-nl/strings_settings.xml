@@ -274,6 +274,15 @@
     <string name="settings_live_latency">Livevertraging</string>
     <string name="settings_no_settings_match">Geen instellingen gevonden voor ‘<xliff:g id="query">%1$s</xliff:g>’</string>
     <string name="settings_search_empty_hint">Typ de naam van een instelling</string>
+    <string name="settings_tips_title">Goed om te weten</string>
+    <string name="settings_tip_hold">OK ingedrukt houden</string>
+    <string name="settings_tip_hold_line">Houd OK ingedrukt op een kanaal, film of categorie om de opties te openen (favoriet, verbergen, verplaatsen …).</string>
+    <string name="settings_tip_number">Kanaalnummer</string>
+    <string name="settings_tip_number_line">Typ een nummer tijdens live tv om het kanaal met dat nummer te openen.</string>
+    <string name="settings_tip_channel">CH+ en CH−</string>
+    <string name="settings_tip_channel_line">Ze schakelen tijdens het kijken naar het volgende of vorige kanaal.</string>
+    <string name="settings_tip_back">Terug</string>
+    <string name="settings_tip_back_line">In Instellingen gaat Terug van de rijen naar het menu.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Startscherm</string>
     <string name="settings_startup_last_channel">Laatste zender</string>

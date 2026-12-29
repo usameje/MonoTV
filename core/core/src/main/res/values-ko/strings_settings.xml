@@ -272,6 +272,15 @@
     <string name="settings_live_latency">실시간 지연 시간</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>”과 일치하는 설정이 없습니다</string>
     <string name="settings_search_empty_hint">설정 이름을 입력하세요</string>
+    <string name="settings_tips_title">알아두면 좋은 점</string>
+    <string name="settings_tip_hold">OK 길게 누르기</string>
+    <string name="settings_tip_hold_line">채널, 영화 또는 카테고리에서 OK를 길게 누르면 옵션이 열립니다(즐겨찾기, 숨기기, 이동 …).</string>
+    <string name="settings_tip_number">채널 번호</string>
+    <string name="settings_tip_number_line">라이브 TV 시청 중 번호를 입력하면 해당 번호의 채널이 열립니다.</string>
+    <string name="settings_tip_channel">CH+ 및 CH−</string>
+    <string name="settings_tip_channel_line">시청 중 다음 또는 이전 채널로 이동합니다.</string>
+    <string name="settings_tip_back">뒤로</string>
+    <string name="settings_tip_back_line">설정에서 뒤로를 누르면 행에서 메뉴로 돌아갑니다.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">홈</string>
     <string name="settings_startup_last_channel">마지막 채널</string>

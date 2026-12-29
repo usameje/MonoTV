@@ -334,6 +334,15 @@
     <string name="settings_live_latency">Затримка наживо</string>
     <string name="settings_no_settings_match">Жодне налаштування не відповідає «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="settings_search_empty_hint">Введіть назву налаштування</string>
+    <string name="settings_tips_title">Корисно знати</string>
+    <string name="settings_tip_hold">Утримуйте OK</string>
+    <string name="settings_tip_hold_line">Утримуйте OK на каналі, фільмі або категорії, щоб відкрити параметри (у вибране, приховати, перемістити …).</string>
+    <string name="settings_tip_number">Номер каналу</string>
+    <string name="settings_tip_number_line">Під час перегляду прямого ефіру введіть номер, щоб відкрити канал із цим номером.</string>
+    <string name="settings_tip_channel">CH+ і CH−</string>
+    <string name="settings_tip_channel_line">Під час перегляду переходять на наступний або попередній канал.</string>
+    <string name="settings_tip_back">Назад</string>
+    <string name="settings_tip_back_line">У Налаштуваннях «Назад» повертає з рядків до меню.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Головна</string>
     <string name="settings_startup_last_channel">Останній канал</string>

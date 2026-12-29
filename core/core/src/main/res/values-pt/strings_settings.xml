@@ -276,6 +276,15 @@
     <string name="settings_live_latency">Latência da transmissão ao vivo</string>
     <string name="settings_no_settings_match">Nenhuma configuração corresponde a “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Digite o nome de uma configuração</string>
+    <string name="settings_tips_title">Bom saber</string>
+    <string name="settings_tip_hold">Segure OK</string>
+    <string name="settings_tip_hold_line">Segure OK em um canal, filme ou categoria para abrir as opções (favorito, ocultar, mover …).</string>
+    <string name="settings_tip_number">Número do canal</string>
+    <string name="settings_tip_number_line">Enquanto assiste à TV ao vivo, digite um número para abrir o canal com esse número.</string>
+    <string name="settings_tip_channel">CH+ e CH−</string>
+    <string name="settings_tip_channel_line">Eles mudam para o canal seguinte ou anterior enquanto assiste.</string>
+    <string name="settings_tip_back">Voltar</string>
+    <string name="settings_tip_back_line">Em Configurações, Voltar vai das linhas para o menu.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Início</string>
     <string name="settings_startup_last_channel">Último canal</string>

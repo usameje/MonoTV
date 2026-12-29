@@ -278,6 +278,15 @@
     <string name="settings_live_latency">Zpoždění živého vysílání</string>
     <string name="settings_no_settings_match">Výrazu „<xliff:g id="query">%1$s</xliff:g>“ neodpovídá žádné nastavení</string>
     <string name="settings_search_empty_hint">Napište název nastavení</string>
+    <string name="settings_tips_title">Dobré vědět</string>
+    <string name="settings_tip_hold">Podržte OK</string>
+    <string name="settings_tip_hold_line">Podržením OK na kanálu, filmu nebo kategorii otevřete možnosti (oblíbené, skrýt, přesunout …).</string>
+    <string name="settings_tip_number">Číslo kanálu</string>
+    <string name="settings_tip_number_line">Během sledování živého vysílání napište číslo a otevře se kanál s tímto číslem.</string>
+    <string name="settings_tip_channel">CH+ a CH−</string>
+    <string name="settings_tip_channel_line">Během sledování přepnou na další nebo předchozí kanál.</string>
+    <string name="settings_tip_back">Zpět</string>
+    <string name="settings_tip_back_line">V nastavení vás Zpět vrátí z řádků do nabídky.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Domů</string>
     <string name="settings_startup_last_channel">Poslední kanál</string>

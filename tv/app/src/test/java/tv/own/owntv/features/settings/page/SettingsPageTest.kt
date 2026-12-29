@@ -240,4 +240,20 @@ class SettingsPageTest {
         press(out)
         assertEquals(false, rule.runOnIdle { state.inRows })
     }
+
+    @Test
+    fun `search with a blank query shows the tips and not the hint twice`() {
+        show(start = SettingsPlace.SEARCH)
+        rule.onAllNodes(hasText("Good to know", substring = true), useUnmergedTree = true).assertCountEquals(1)
+        rule.onAllNodes(hasText("Type the name of a setting", substring = true), useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun `search with a query hides the tips`() {
+        show(start = SettingsPlace.SEARCH)
+        rule.runOnIdle { state.query = "missing setting" }
+        settle()
+        rule.onAllNodes(hasText("Good to know", substring = true), useUnmergedTree = true).assertCountEquals(0)
+        rule.onAllNodes(hasText("No settings match", substring = true), useUnmergedTree = true).assertCountEquals(1)
+    }
 }

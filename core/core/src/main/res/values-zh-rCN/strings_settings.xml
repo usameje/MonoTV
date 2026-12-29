@@ -272,6 +272,15 @@
     <string name="settings_live_latency">直播延迟</string>
     <string name="settings_no_settings_match">没有与“<xliff:g id="query">%1$s</xliff:g>”匹配的设置</string>
     <string name="settings_search_empty_hint">输入设置的名称</string>
+    <string name="settings_tips_title">值得了解</string>
+    <string name="settings_tip_hold">长按 OK</string>
+    <string name="settings_tip_hold_line">在频道、影片或分类上长按 OK，即可打开选项（收藏、隐藏、移动等）。</string>
+    <string name="settings_tip_number">频道号码</string>
+    <string name="settings_tip_number_line">观看直播电视时输入数字，即可打开对应号码的频道。</string>
+    <string name="settings_tip_channel">CH+ 和 CH−</string>
+    <string name="settings_tip_channel_line">观看时切换到下一个或上一个频道。</string>
+    <string name="settings_tip_back">返回</string>
+    <string name="settings_tip_back_line">在设置中，按返回键可从列表回到菜单。</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">主屏幕</string>
     <string name="settings_startup_last_channel">上次观看的频道</string>

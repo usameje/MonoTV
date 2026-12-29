@@ -323,6 +323,15 @@
     <string name="settings_live_latency">دواکەوتنی ڕاستەوخۆ</string>
     <string name="settings_no_settings_match">هیچ ڕێکخستنێک لەگەڵ “<xliff:g id="query">%1$s</xliff:g>” نەگونجا</string>
     <string name="settings_search_empty_hint">ناوی ڕێکخستنێک بنووسە</string>
+    <string name="settings_tips_title">زانیاری بەکەڵک</string>
+    <string name="settings_tip_hold">OK دابگرە</string>
+    <string name="settings_tip_hold_line">لە کەناڵ، فیلمێک یان پۆلێکدا OK دابگرە بۆ کردنەوەی هەڵبژاردەکانی (دڵخواز، شاردنەوە، گواستنەوە …).</string>
+    <string name="settings_tip_number">ژمارەی کەناڵ</string>
+    <string name="settings_tip_number_line">کاتێک پەخشی ڕاستەوخۆ دەبینیت ژمارەیەک بنووسە بۆ کردنەوەی ئەو کەناڵە.</string>
+    <string name="settings_tip_channel">CH+ و CH−</string>
+    <string name="settings_tip_channel_line">کاتێک دەبینیت دەگوازرێنەوە بۆ کەناڵی دواتر یان پێشوو.</string>
+    <string name="settings_tip_back">گەڕانەوە</string>
+    <string name="settings_tip_back_line">لە ڕێکخستنەکاندا گەڕانەوە لە ڕیزەکان دەتگەڕێنێتەوە بۆ لیستی لاتەنیشت.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">شاشەی سەرەکی</string>
     <string name="settings_startup_last_channel">دوایین کەناڵ</string>

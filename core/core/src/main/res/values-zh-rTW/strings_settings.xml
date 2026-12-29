@@ -272,6 +272,15 @@
     <string name="settings_live_latency">直播延遲</string>
     <string name="settings_no_settings_match">沒有符合「<xliff:g id="query">%1$s</xliff:g>」的設定</string>
     <string name="settings_search_empty_hint">輸入設定的名稱</string>
+    <string name="settings_tips_title">值得了解</string>
+    <string name="settings_tip_hold">長按 OK</string>
+    <string name="settings_tip_hold_line">在頻道、影片或分類上長按 OK，即可開啟選項（最愛、隱藏、移動等）。</string>
+    <string name="settings_tip_number">頻道號碼</string>
+    <string name="settings_tip_number_line">觀看直播電視時輸入數字，即可開啟對應號碼的頻道。</string>
+    <string name="settings_tip_channel">CH+ 和 CH−</string>
+    <string name="settings_tip_channel_line">觀看時切換到下一個或上一個頻道。</string>
+    <string name="settings_tip_back">返回</string>
+    <string name="settings_tip_back_line">在設定中，按返回鍵可從列表回到選單。</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">主畫面</string>
     <string name="settings_startup_last_channel">上一個頻道</string>

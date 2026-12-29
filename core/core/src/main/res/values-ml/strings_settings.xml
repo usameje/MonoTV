@@ -274,6 +274,15 @@
     <string name="settings_live_latency">തത്സമയ കാലതാമസം</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>” എന്നതിനോട് പൊരുത്തപ്പെടുന്ന ക്രമീകരണങ്ങളില്ല</string>
     <string name="settings_search_empty_hint">ഒരു ക്രമീകരണത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക</string>
+    <string name="settings_tips_title">അറിയാൻ</string>
+    <string name="settings_tip_hold">OK അമർത്തിപ്പിടിക്കുക</string>
+    <string name="settings_tip_hold_line">ഒരു ചാനൽ, സിനിമ അല്ലെങ്കിൽ വിഭാഗത്തിൽ OK അമർത്തിപ്പിടിച്ചാൽ അതിന്റെ ഓപ്ഷനുകൾ തുറക്കും (പ്രിയപ്പെട്ടത്, മറയ്ക്കുക, നീക്കുക …).</string>
+    <string name="settings_tip_number">ചാനൽ നമ്പർ</string>
+    <string name="settings_tip_number_line">ലൈവ് ടിവി കാണുമ്പോൾ ഒരു നമ്പർ ടൈപ്പ് ചെയ്താൽ ആ നമ്പറിലെ ചാനൽ തുറക്കും.</string>
+    <string name="settings_tip_channel">CH+ ഉം CH− ഉം</string>
+    <string name="settings_tip_channel_line">കാണുമ്പോൾ അടുത്തതോ മുൻപത്തെയോ ചാനലിലേക്ക് മാറ്റും.</string>
+    <string name="settings_tip_back">പിന്നിലേക്ക്</string>
+    <string name="settings_tip_back_line">സെറ്റിംഗ്സിൽ പിന്നിലേക്ക് അമർത്തിയാൽ വരികളിൽ നിന്ന് മെനുവിലേക്ക് പോകും.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">ഹോം</string>
     <string name="settings_startup_last_channel">അവസാന ചാനൽ</string>

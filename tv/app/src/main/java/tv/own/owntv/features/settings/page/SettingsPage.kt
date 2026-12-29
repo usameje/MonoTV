@@ -253,11 +253,15 @@ private fun SettingsColumn(state: SettingsPageState, cards: List<SettingsCard>, 
         MonoPageHeading(stringResource(state.place.title))
         if (searching) SettingsSearchField(state, onFocusBar)
         if (searching && cards.isEmpty()) {
-            MonoText(
-                if (state.query.isBlank()) stringResource(R.string.settings_search_empty_hint) else stringResource(R.string.settings_no_settings_match, state.query),
-                style = MonoThemeTokens.typography.body,
-                color = MonoThemeTokens.colors.onSurfaceMuted,
-            )
+            if (state.query.isBlank()) {
+                SettingsTips()
+            } else {
+                MonoText(
+                    stringResource(R.string.settings_no_settings_match, state.query),
+                    style = MonoThemeTokens.typography.body,
+                    color = MonoThemeTokens.colors.onSurfaceMuted,
+                )
+            }
         }
         key(state.place) {
             SettingsCards(

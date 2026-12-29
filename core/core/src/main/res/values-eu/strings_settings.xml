@@ -346,6 +346,15 @@
     <string name="settings_live_latency">Zuzeneko latentzia</string>
     <string name="settings_no_settings_match">Ez dago <xliff:g id="query">%1$s</xliff:g> bilaketarekin bat datorren ezarpenik</string>
     <string name="settings_search_empty_hint">Idatzi ezarpen baten izena</string>
+    <string name="settings_tips_title">Jakiteko</string>
+    <string name="settings_tip_hold">Mantendu OK</string>
+    <string name="settings_tip_hold_line">Kanal, film edo kategoria batean OK sakatuta mantenduta, haren aukerak irekitzen dira (gogokoa, ezkutatu, mugitu …).</string>
+    <string name="settings_tip_number">Kanalaren zenbakia</string>
+    <string name="settings_tip_number_line">Zuzeneko telebista ikusten duzun bitartean, idatzi zenbaki bat zenbaki hori duen kanala irekitzeko.</string>
+    <string name="settings_tip_channel">CH+ eta CH−</string>
+    <string name="settings_tip_channel_line">Ikusten ari zaren bitartean hurrengo edo aurreko kanalera pasatzen dute.</string>
+    <string name="settings_tip_back">Atzera</string>
+    <string name="settings_tip_back_line">Ezarpenetan, Atzera ilaratik menuera itzultzen da.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Hasiera</string>
     <string name="settings_startup_last_channel">Azken kanala</string>

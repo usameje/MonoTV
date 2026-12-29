@@ -274,6 +274,15 @@
     <string name="settings_live_latency">Livefördröjning</string>
     <string name="settings_no_settings_match">Inga inställningar matchar ”<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Skriv namnet på en inställning</string>
+    <string name="settings_tips_title">Bra att veta</string>
+    <string name="settings_tip_hold">Håll in OK</string>
+    <string name="settings_tip_hold_line">Håll in OK på en kanal, en film eller en kategori för att öppna alternativen (favorit, dölj, flytta …).</string>
+    <string name="settings_tip_number">Kanalnummer</string>
+    <string name="settings_tip_number_line">Skriv en siffra medan du tittar på live-tv för att öppna kanalen med det numret.</string>
+    <string name="settings_tip_channel">CH+ och CH−</string>
+    <string name="settings_tip_channel_line">De byter till nästa eller föregående kanal medan du tittar.</string>
+    <string name="settings_tip_back">Tillbaka</string>
+    <string name="settings_tip_back_line">I Inställningar går Tillbaka från raderna till menyn.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Start</string>
     <string name="settings_startup_last_channel">Senaste kanalen</string>

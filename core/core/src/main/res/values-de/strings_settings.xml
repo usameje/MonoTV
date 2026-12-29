@@ -274,6 +274,15 @@
     <string name="settings_live_latency">Live-Latenz</string>
     <string name="settings_no_settings_match">Keine Einstellungen entsprechen „<xliff:g id="query">%1$s</xliff:g>“</string>
     <string name="settings_search_empty_hint">Geben Sie den Namen einer Einstellung ein</string>
+    <string name="settings_tips_title">Gut zu wissen</string>
+    <string name="settings_tip_hold">OK gedrückt halten</string>
+    <string name="settings_tip_hold_line">OK auf einem Sender, einem Film oder einer Kategorie gedrückt halten, um die Optionen zu öffnen (Favorit, ausblenden, verschieben …).</string>
+    <string name="settings_tip_number">Kanalnummer</string>
+    <string name="settings_tip_number_line">Während Live-TV läuft eine Nummer eingeben, um den Sender mit dieser Nummer zu öffnen.</string>
+    <string name="settings_tip_channel">CH+ und CH−</string>
+    <string name="settings_tip_channel_line">Sie wechseln beim Zuschauen zum nächsten oder vorherigen Sender.</string>
+    <string name="settings_tip_back">Zurück</string>
+    <string name="settings_tip_back_line">In den Einstellungen führt Zurück von den Zeilen zurück zum Menü.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Startseite</string>
     <string name="settings_startup_last_channel">Letzter Sender</string>

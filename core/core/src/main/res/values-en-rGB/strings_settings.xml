@@ -139,4 +139,13 @@
     <string name="settings_page_reminder">When a programme starts</string>
     <string name="settings_page_hdr">HDR colours look pale</string>
     <string name="settings_service_guide_help">Wrong programmes may show under the channels. The update runs in the background, so you can go on watching.</string>
+    <string name="settings_tips_title">Good to know</string>
+    <string name="settings_tip_hold">Hold OK</string>
+    <string name="settings_tip_hold_line">Hold OK on a channel, a film or a category to open its options (favourite, hide, move …).</string>
+    <string name="settings_tip_number">Channel number</string>
+    <string name="settings_tip_number_line">While watching live TV, type a number to open the channel with that number.</string>
+    <string name="settings_tip_channel">CH+ and CH−</string>
+    <string name="settings_tip_channel_line">They change to the next or previous channel while watching.</string>
+    <string name="settings_tip_back">Back</string>
+    <string name="settings_tip_back_line">In Settings, Back goes from the rows to the menu.</string>
 </resources>

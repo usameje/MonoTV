@@ -298,6 +298,15 @@
     <string name="settings_live_latency">زمن استجابة البث المباشر</string>
     <string name="settings_no_settings_match">لا توجد إعدادات تطابق “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">اكتب اسم الإعداد</string>
+    <string name="settings_tips_title">معلومات مفيدة</string>
+    <string name="settings_tip_hold">اضغط مطولًا على OK</string>
+    <string name="settings_tip_hold_line">على قناة أو فيلم أو فئة، لتفتح خياراتها.</string>
+    <string name="settings_tip_number">اكتب رقم القناة</string>
+    <string name="settings_tip_number_line">أثناء مشاهدة البث المباشر، لتنتقل إليها مباشرة.</string>
+    <string name="settings_tip_channel">الزران CH+ و CH−</string>
+    <string name="settings_tip_channel_line">ينتقلان إلى القناة التالية أو السابقة أثناء المشاهدة.</string>
+    <string name="settings_tip_back">زر الرجوع</string>
+    <string name="settings_tip_back_line">يعيدك من الخيارات إلى القائمة الجانبية.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">الشاشة الرئيسية</string>
     <string name="settings_startup_last_channel">آخر قناة</string>

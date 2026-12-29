@@ -274,6 +274,15 @@
     <string name="settings_live_latency">Canlı yayın gecikmesi</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>” ile eşleşen ayar yok</string>
     <string name="settings_search_empty_hint">Bir ayarın adını yazın</string>
+    <string name="settings_tips_title">Bilmekte fayda var</string>
+    <string name="settings_tip_hold">OK tuşunu basılı tutun</string>
+    <string name="settings_tip_hold_line">Bir kanal, film veya kategoride OK tuşunu basılı tutarak seçeneklerini açın (favori, gizle, taşı …).</string>
+    <string name="settings_tip_number">Kanal numarası</string>
+    <string name="settings_tip_number_line">Canlı TV izlerken bir numara yazın; o numaradaki kanal açılır.</string>
+    <string name="settings_tip_channel">CH+ ve CH−</string>
+    <string name="settings_tip_channel_line">İzlerken bir sonraki veya önceki kanala geçerler.</string>
+    <string name="settings_tip_back">Geri</string>
+    <string name="settings_tip_back_line">Ayarlarda Geri, satırlardan menüye döner.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Ana ekran</string>
     <string name="settings_startup_last_channel">Son kanal</string>

@@ -659,6 +659,15 @@
     <string name="settings_no_settings_match">No settings match “<xliff:g id="query">%1$s</xliff:g>”</string>
     <!-- Translators: Shown on the Settings search page while the search field is still empty. -->
     <string name="settings_search_empty_hint">Type the name of a setting</string>
+    <string name="settings_tips_title">Good to know</string>
+    <string name="settings_tip_hold">Hold OK</string>
+    <string name="settings_tip_hold_line">Hold OK on a channel, a film or a category to open its options (favourite, hide, move …).</string>
+    <string name="settings_tip_number">Channel number</string>
+    <string name="settings_tip_number_line">While watching live TV, type a number to open the channel with that number.</string>
+    <string name="settings_tip_channel">CH+ and CH−</string>
+    <string name="settings_tip_channel_line">They change to the next or previous channel while watching.</string>
+    <string name="settings_tip_back">Back</string>
+    <string name="settings_tip_back_line">In Settings, Back goes from the rows to the menu.</string>
     <!-- Translators: Settings breadcrumb navigation display. 'group' is the group name, 'title' is the section title. -->
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <!-- Translators: App startup option: open to the Home screen. -->

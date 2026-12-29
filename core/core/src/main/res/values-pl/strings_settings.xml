@@ -278,6 +278,15 @@
     <string name="settings_live_latency">Opóźnienie transmisji na żywo</string>
     <string name="settings_no_settings_match">Brak ustawień pasujących do „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Wpisz nazwę ustawienia</string>
+    <string name="settings_tips_title">Dobrze wiedzieć</string>
+    <string name="settings_tip_hold">Przytrzymaj OK</string>
+    <string name="settings_tip_hold_line">Przytrzymaj OK na kanale, filmie lub kategorii, aby otworzyć opcje (ulubione, ukryj, przenieś …).</string>
+    <string name="settings_tip_number">Numer kanału</string>
+    <string name="settings_tip_number_line">Podczas oglądania telewizji na żywo wpisz numer, aby otworzyć kanał o tym numerze.</string>
+    <string name="settings_tip_channel">CH+ i CH−</string>
+    <string name="settings_tip_channel_line">Podczas oglądania przełączają na następny lub poprzedni kanał.</string>
+    <string name="settings_tip_back">Wstecz</string>
+    <string name="settings_tip_back_line">W Ustawieniach Wstecz przenosi z wierszy do menu.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Ekran główny</string>
     <string name="settings_startup_last_channel">Ostatni kanał</string>

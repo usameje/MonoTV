@@ -274,6 +274,15 @@
     <string name="settings_live_latency">Direkteforsinkelse</string>
     <string name="settings_no_settings_match">Ingen innstillinger samsvarer med «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="settings_search_empty_hint">Skriv navnet på en innstilling</string>
+    <string name="settings_tips_title">Verdt å vite</string>
+    <string name="settings_tip_hold">Hold OK</string>
+    <string name="settings_tip_hold_line">Hold OK på en kanal, en film eller en kategori for å åpne valgene (favoritt, skjul, flytt …).</string>
+    <string name="settings_tip_number">Kanalnummer</string>
+    <string name="settings_tip_number_line">Skriv et nummer mens du ser direktesendinger for å åpne kanalen med det nummeret.</string>
+    <string name="settings_tip_channel">CH+ og CH−</string>
+    <string name="settings_tip_channel_line">De bytter til neste eller forrige kanal mens du ser på.</string>
+    <string name="settings_tip_back">Tilbake</string>
+    <string name="settings_tip_back_line">I Innstillinger går Tilbake fra radene til menyen.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Startskjerm</string>
     <string name="settings_startup_last_channel">Siste kanal</string>
