@@ -40,7 +40,7 @@
     <string name="settings_proxy_test_help">يتحقق من قدرة MonoTV على الاتصال عبر الوكيل المُدخل أعلاه ويعرض زمن الاستجابة.</string>
     <string name="settings_testing">جارٍ الاختبار…</string>
     <string name="settings_proxy_privacy">يمكن لمزوّد الوكيل رؤية الخوادم التي تتصل بها ومحتويات أي حركة بيانات لا تستخدم HTTPS.</string>
-    <string name="settings_proxy_limitations">يدعم وكيل HTTP فقط حاليًا — لم تُدعم بعد وكلاء SOCKS أو الوكلاء المنفصلة لكل قائمة تشغيل.</string>
+    <string name="settings_proxy_limitations">يدعم وكيل HTTP فقط حاليًا. وكلاء SOCKS والوكلاء المنفصلة لكل قائمة تشغيل غير مدعومة بعد.</string>
     <string name="settings_proxy_connected"><xliff:g id="millis">%1$d</xliff:g> مللي ثانية</string>
     <string name="settings_proxy_invalid_address">أدخل مضيفًا ومنفذًا صالحين (1–65535).</string>
     <string name="settings_proxy_host_unreachable">يتعذر الوصول إلى مضيف الوكيل.</string>
@@ -156,10 +156,10 @@
     <string name="settings_metadata_language_description">لغة الملخصات والأنواع والعناوين من TMDB. الحقول التي لم يترجمها TMDB تبقى بالإنجليزية. يتم تخزين التفاصيل مؤقتًا لكل لغة، لذا فإن التبديل مرة أخرى فوري.</string>
     <string name="settings_metadata_key_hint">أضف مفتاح TMDB API المجاني للحصول على الملصقات والخلفيات وطاقم التمثيل والتقييمات</string>
     <string name="settings_metadata_key_from_phone">احصل على المفتاح من جهاز آخر</string>
-    <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز — هاتف أو حاسوب أو تلفزيون آخر — وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لا شيء لتكتبه بجهاز التحكم.</string>
+    <string name="settings_metadata_key_from_phone_desc">افتح العنوان في متصفح أي جهاز (هاتف أو حاسوب أو تلفزيون آخر)، وسجّل الدخول إلى TMDB هناك ثم أرسل المفتاح. لن تحتاج إلى كتابة أي شيء بجهاز التحكم.</string>
     <string name="settings_tmdb_api_key">مفتاح TMDB API ‏(v3)</string>
     <string name="settings_metadata_empty_title">أدخل عنوانًا للبحث عنه.</string>
-    <string name="settings_metadata_server_unavailable">تعذر الوصول إلى خادم البيانات الوصفية — تحقق من الشبكة / المفتاح / عنوان URL.</string>
+    <string name="settings_metadata_server_unavailable">تعذّر الوصول إلى خادم البيانات الوصفية. تحقق من الشبكة والمفتاح وعنوان URL.</string>
     <string name="settings_metadata_no_match">لا توجد نتيجة مطابقة في TMDB لـ \"<xliff:g id="query">%1$s</xliff:g>\".</string>
     <string name="settings_metadata_lookup_failed">فشل البحث.</string>
     <string name="settings_metadata_match_result"><xliff:g id="title">%1$s</xliff:g><xliff:g id="year">%2$s</xliff:g> · tmdb #<xliff:g id="id">%3$d</xliff:g></string>
@@ -216,7 +216,7 @@
     <string name="settings_clear_history">مسح سجل المشاهدة</string>
     <string name="settings_appearance_group">المظهر</string>
     <string name="settings_accent">اللون المميّز</string>
-    <string name="settings_accent_description">تلوين الواجهة — إعدادات مسبقة أو لوحة ألوان أو رمز سداسي عشري</string>
+    <string name="settings_accent_description">لون الواجهة: ألوان جاهزة أو لوحة ألوان أو رمز سداسي عشري</string>
     <string name="settings_focus_highlight">إبراز التحديد</string>
     <string name="settings_focus_highlight_description">لون وسُمك الإطار حول العنصر المحدد</string>
     <string name="settings_focus_highlight_chip"><xliff:g id="color">%1$s</xliff:g> · <xliff:g id="thickness">%2$s</xliff:g></string>
@@ -229,7 +229,7 @@
     <string name="settings_ui_zoom">تكبير الواجهة</string>
     <string name="settings_ui_zoom_description">تغيير حجم الواجهة بالكامل</string>
     <string name="settings_animations">الحركات</string>
-    <string name="settings_animations_description">تشغيل حركة الواجهة أو إيقافها — يبدو الأداء أسرع عند إيقافها على أجهزة التلفزيون منخفضة الإمكانات</string>
+    <string name="settings_animations_description">تشغيل حركة الواجهة أو إيقافها. إيقافها يجعل التلفزيون الضعيف يبدو أسرع.</string>
     <string name="settings_weather_description_root">شريحة الطقس في الشريط العلوي: إظهارها أو إخفاؤها وتحديد موقع مخصص والاختيار بين الدرجة المئوية والفهرنهايت.</string>
     <string name="settings_playback_group">التشغيل</string>
     <string name="settings_live_preview_description">تشغيل قناة تلقائيًا عند وضع التركيز عليها</string>
@@ -247,9 +247,9 @@
     <string name="settings_afr_pause">إيقاف مؤقت أثناء تبديل الشاشة</string>
     <string name="settings_afr_pause_description">للأفلام فقط. عندما يحتاج التلفزيون إلى إعادة المزامنة مع وضع شاشة جديد، ينتظر الفيلم هذه المدة حتى لا تضيع بدايته في الشاشة السوداء. التبديل السلس لا يوقف التشغيل أبدًا.</string>
     <string name="settings_afr_resolution">مطابقة الدقة</string>
-    <string name="settings_afr_resolution_description">للأفلام فقط. عندما يتغير وضع الشاشة لفيلم، ينتقل التلفزيون أيضًا إلى دقة الفيلم — 1080p لفيلم HD على تلفزيون 4K — دون أن يتجاوز الدقة التي بدأ بها. عند الإيقاف تبقى الدقة كما هي ويتولى التلفزيون تكبير الصورة، وهو غالبًا الأفضل.</string>
+    <string name="settings_afr_resolution_description">للأفلام فقط. عندما يغيّر التلفزيون وضع الشاشة لفيلم، ينتقل أيضًا إلى دقة الفيلم (مثل 1080p لفيلم HD على تلفزيون 4K) دون أن يتجاوز الدقة التي بدأ بها. عند الإيقاف تبقى الدقة كما هي ويتولى التلفزيون تكبير الصورة، وهو الأفضل عادةً.</string>
     <string name="settings_surround_sound">الصوت المحيطي</string>
-    <string name="settings_surround_description_mobile">فك ترميز Dolby/DTS إلى صوت محيطي (5.1/7.1) لجهاز استقبال حقيقي يدعم 5.1/7.1 متصل بهذا الجهاز. اتركه متوقفًا للسماعة المدمجة أو سماعات الرأس أو مكبّر صوت استريو — قد يتأخر الصوت متعدد القنوات عن الفيديو. إذا انحرفت المزامنة، فاضبط قليلًا قائمة الصوت في المشغّل ← مزامنة A/V.</string>
+    <string name="settings_surround_description_mobile">يفكّ ترميز Dolby/DTS إلى صوت محيطي (5.1/7.1) لجهاز استقبال حقيقي يدعمه ومتصل بهذا الجهاز. اتركه متوقفًا للسماعة المدمجة أو سماعات الرأس أو مكبّر صوت ستيريو، لأن الصوت متعدد القنوات قد يتأخر عن الصورة. إذا تأخر الصوت، فاضبط قليلًا مزامنة A/V من قائمة الصوت في المشغّل.</string>
     <string name="settings_audio_passthrough">تمرير Dolby وDTS</string>
     <string name="settings_audio_passthrough_description">تشغيل: يُرسَل Dolby وDTS دون فك ترميز إلى التلفزيون أو مكبر الصوت الشريطي أو جهاز الاستقبال عندما يفيد بأنه يستطيع تشغيلهما (ExoPlayer). إيقاف: يفك التطبيق ترميزهما، ويظل الصوت محيطيًا حيث يسمح الصوت المحيطي. يفك mpv الترميز دائمًا. لا يُستخدم أثناء تشغيل الوضع الليلي أو موازنة مستوى الصوت.</string>
     <string name="settings_ffmpeg_audio">صوت FFmpeg لمشغّل ExoPlayer</string>
@@ -268,7 +268,7 @@
     <string name="settings_tunneled_playback_description">البث المباشر على ExoPlayer: تُبقي أجهزة التلفزيون نفسها الصورة والصوت متزامنين، مع عبء أقل على المعالج. يعمل على بعض أجهزة التلفزيون فقط، ويوقف نفسه إذا فشلت قناة معه. لا يمكن ضبط مزامنة الصوت أثناء تشغيله.</string>
     <string name="settings_tunneled_playback_failed">أُوقف بعد فشل قناة معه على هذا الجهاز.</string>
     <string name="settings_autoplay_next">تشغيل الحلقة التالية تلقائيًا</string>
-    <string name="settings_autoplay_next_description">عند انتهاء حلقة، شغّل الحلقة التالية تلقائيًا — وانتقل إلى الموسم التالي. كما تتابع مشاهدة البث الفائت إلى البرنامج التالي.</string>
+    <string name="settings_autoplay_next_description">عند انتهاء حلقة، تُشغَّل الحلقة التالية تلقائيًا وينتقل التشغيل إلى الموسم التالي أيضًا. كما يتابع البث الفائت تلقائيًا إلى البرنامج التالي.</string>
     <string name="settings_catchup">مشاهدة البث الفائت</string>
     <plurals name="settings_catchup_supported">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قناة تدعم مشاهدة البث الفائت · المنطقة الزمنية والمشغّل لتشغيل الأرشيف</item>
@@ -489,7 +489,7 @@
     <string name="settings_live_rewind_step_description">مقدار تحريك الإرجاع والتقديم في قناة مباشرة: في أرشيف الإعادة، أو في النسخة المحفوظة عبر إيقاف البث المباشر مؤقتًا وإرجاعه.</string>
     <string name="settings_resume_playback">استئناف التشغيل</string>
     <string name="settings_subtitle_appearance">مظهر الترجمة</string>
-    <string name="settings_subtitle_appearance_description">الحجم ولون النص والموضع على الشاشة وعتامة الخلفية. عند تعطيل هذا الخيار، تحتفظ الترجمات بمظهرها الأصلي — بما في ذلك التنسيق الذي تضمّنه جهات البث في ترجمات البث التلفزيوني المباشر.</string>
+    <string name="settings_subtitle_appearance_description">الحجم ولون النص والموضع على الشاشة وعتامة الخلفية. عند إيقاف هذا الخيار، تبقى الترجمة بمظهرها الأصلي، بما في ذلك التنسيق الذي ترسله القناة في البث المباشر.</string>
     <string name="settings_subtitle_size">حجم الترجمة</string>
     <string name="settings_subtitle_size_description">تغيير حجم نص الترجمة.</string>
     <string name="settings_preferred_subtitle_language">لغة الترجمة المفضّلة</string>
@@ -506,7 +506,7 @@
     <string name="settings_open_subtitles_setup_title">إعداد OpenSubtitles</string>
     <string name="settings_open_subtitles_setup_description">سجّل الدخول بحساب OpenSubtitles الخاص بك.</string>
     <string name="settings_open_subtitles_setup_remote">عن بُعد</string>
-    <string name="settings_open_subtitles_setup_remote_description">أدخل بياناتك في متصفح جهاز آخر على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر.</string>
+    <string name="settings_open_subtitles_setup_remote_description">أدخل بياناتك في متصفح جهاز آخر على شبكة Wi-Fi نفسها (هاتف أو حاسوب أو تلفزيون آخر).</string>
     <string name="settings_open_subtitles_setup_local">الإدخال هنا</string>
     <string name="settings_open_subtitles_setup_local_description">أدخل بياناتك على هذا التلفزيون باستخدام جهاز التحكم.</string>
     <string name="settings_open_subtitles_api_key">مفتاح API لتطبيق OpenSubtitles</string>
@@ -521,9 +521,9 @@
     <string name="settings_audio_output_other">سماعات الرأس أو USB</string>
     <string name="settings_live_tv">البث التلفزيوني المباشر</string>
     <string name="settings_live_latency_description">مدى قرب التشغيل من البث المباشر. تعني القيمة الأقل قربًا أكبر من البث المباشر، ولكن مع مخزن مؤقت أصغر، لذلك قد تتقطّع عمليات البث الضعيفة أو تعيد الاتصال أكثر. ينطبق ذلك على القناة التالية التي تفتحها.</string>
-    <string name="settings_live_latency_bitrate_note">على قناة ذات معدل بت مرتفع جدًا — وخاصةً بدقة 4K — قد يحتفظ المخزن المؤقت بمدة أقل مما طلبت، لأن هناك حدًا لكمية الفيديو التي يمكن الاحتفاظ بها في الذاكرة دفعة واحدة.</string>
+    <string name="settings_live_latency_bitrate_note">على القنوات ذات معدل البت المرتفع جدًا (خاصةً 4K)، قد يحتفظ المخزن المؤقت بمدة أقل مما اخترت، لأن للذاكرة حدًّا لكمية الفيديو التي تحفظها دفعة واحدة.</string>
     <string name="settings_channel_numbers">أرقام القنوات</string>
-    <string name="settings_channel_numbers_description">اعرض رقم القناة الذي يحدده مزوّدك بجوار الاسم في قائمة البث التلفزيوني المباشر وطبقة قائمة القنوات المتراكبة والمشغّل — وأدخل رقمًا بجهاز التحكم عن بُعد أثناء التشغيل بملء الشاشة للانتقال مباشرةً إلى تلك القناة (ينتقل زر «موافق» فورًا، ويلغي زر «رجوع»). يؤدي إيقاف الخيار إلى إخفاء جميع الأرقام وتجاهل مفاتيح الأرقام؛ ولن تفقد شيئًا، إذ يعيد تشغيله إظهارها.</string>
+    <string name="settings_channel_numbers_description">يعرض رقم القناة من مزوّدك بجانب الاسم في قائمة البث المباشر وقائمة القنوات والمشغّل. يمكنك أيضًا كتابة رقم بجهاز التحكم أثناء التشغيل بملء الشاشة للانتقال فورًا إلى القناة (ينتقل زر «موافق» فورًا ويلغي زر «رجوع»). إيقاف الخيار يخفي الأرقام ويتجاهل أزرار الأرقام، وتعود كلها عند تشغيله مجددًا.</string>
     <string name="settings_live_left_right_rewinds">اليسار واليمين لإرجاع البث المباشر</string>
     <string name="settings_live_left_right_rewinds_description">عند إخفاء عناصر التحكم، يُرجع اليسار واليمين البث ويقدّمانه في القنوات التي يمكن إرجاعها (الإعادة، أو المحفوظة عبر إيقاف البث المباشر مؤقتًا وإرجاعه)، بدلاً من فتح قائمة القنوات والسجل.</string>
     <string name="settings_timeshift">إيقاف البث المباشر مؤقتًا وإرجاعه</string>
@@ -534,7 +534,7 @@
     <string name="settings_timeshift_resume_description">ما يحدث عند عودتك إلى قناة حُفظت أثناء غيابك.</string>
     <string name="settings_diagnostics">التشخيصات</string>
     <string name="settings_measured_stats">إحصاءات البث المقاسة</string>
-    <string name="settings_measured_stats_description">اعرض معدل الإطارات المباشر ومعدل البت والإطارات الساقطة في طبقة معلومات البث المتراكبة (تُقاس أثناء فتح الطبقة المتراكبة لعمليات البث التي لا تعلن هذه القيم). أوقفه فقط إذا كان التلفزيون منخفض الإمكانات يتقطّع — فهو لا يؤثر مطلقًا في الفيديو الفعلي، بل في أرقام التشخيصات فقط.</string>
+    <string name="settings_measured_stats_description">يعرض معدل الإطارات المباشر ومعدل البت والإطارات الساقطة في نافذة معلومات البث (تُقاس أثناء فتحها للبث الذي لا يرسل هذه القيم). أوقفه فقط إذا تقطّع تلفزيون ضعيف، فهو لا يغيّر الفيديو نفسه بل أرقام التشخيص فقط.</string>
     <string name="settings_none_auto">لا شيء / تلقائي</string>
     <string name="settings_view_grid">شبكة</string>
     <string name="settings_view_list">قائمة</string>
@@ -554,8 +554,8 @@
     <string name="settings_audio_delay"><xliff:g id="delay">%1$d</xliff:g> مللي ثانية</string>
     <string name="settings_external_player_description">اختر الأقسام التي تُفتح في تطبيق خارجي.</string>
     <string name="settings_audio_delay_value"><xliff:g id="delay">%1$d</xliff:g> مللي ثانية</string>
-    <string name="settings_movies_player_description">يوفّر mpv (موصى به) أوسع دعم للصيغ — صوت DTS/TrueHD والملفات غير المألوفة. ويشغّل ExoPlayer بعض المقاطع التي لا يستطيع mpv تشغيلها على أجهزة تلفزيون معيّنة، لكنه لا يفك ترميز صوت DTS/TrueHD. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على تلفزيونك.</string>
-    <string name="settings_movies_player_description_mobile">يوفّر mpv (موصى به) أوسع دعم للصيغ — صوت DTS/TrueHD والملفات غير المألوفة. ويشغّل ExoPlayer بعض المقاطع التي لا يستطيع mpv تشغيلها على أجهزة معيّنة، لكنه لا يفك ترميز صوت DTS/TrueHD. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على جهازك.</string>
+    <string name="settings_movies_player_description">يوفّر mpv (موصى به) أوسع دعم للصيغ، مثل صوت DTS/TrueHD والملفات غير المألوفة. يشغّل ExoPlayer بعض المقاطع التي لا يشغّلها mpv على بعض أجهزة التلفزيون، لكنه لا يفكّ ترميز صوت DTS/TrueHD. الخيارات المزدوجة تجرّب المشغّل الآخر تلقائيًا إذا فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل على تلفزيونك.</string>
+    <string name="settings_movies_player_description_mobile">يوفّر mpv (موصى به) أوسع دعم للصيغ، مثل صوت DTS/TrueHD والملفات غير المألوفة. يشغّل ExoPlayer بعض المقاطع التي لا يشغّلها mpv على بعض الأجهزة، لكنه لا يفكّ ترميز صوت DTS/TrueHD. الخيارات المزدوجة تجرّب المشغّل الآخر تلقائيًا إذا فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل على جهازك.</string>
     <string name="settings_live_player_description">يفتح ExoPlayer (موصى به) القنوات أسرع بكثير وهو الوحيد الذي يدعم الترجمة أثناء البث المباشر. ويشغّل mpv قنوات لا يستطيع ExoPlayer تشغيلها، بما فيها بعض القنوات ذات الصوت غير المألوف. تجرّب الخيارات المزدوجة المشغّل الآخر تلقائيًا عند فشل الأول، أما خيارات المشغّل الواحد فلا تفعل ذلك أبدًا، ما يوفّر بضع ثوانٍ من الشاشة السوداء إذا كان المشغّل الثاني لا يعمل أبدًا على تلفزيونك. وتحتفظ أي قناة تبدّلها يدويًا في المشغّل باختيارك في الحالتين.</string>
     <string name="settings_reset_player_choices_description">عند تبديل فيلم أو حلقة واحدة بين mpv وExoPlayer داخل المشغّل، يُحفظ هذا الخيار للمرة التالية. تعيد إعادة الضبط كل شيء إلى الإعداد أعلاه. أما الخيارات المحفوظة لقنوات البث المباشر فتبقى كما هي.</string>
     <string name="settings_reset_player_choices_none">لا شيء محفوظ</string>
@@ -597,11 +597,11 @@
     <string name="settings_guide_synced">تمت مزامنة دليل البرامج التلفزيونية</string>
     <string name="settings_guide_sync_failed">فشلت مزامنة دليل البرامج التلفزيونية</string>
     <string name="settings_restore_remote_title">الاستعادة من جهاز آخر</string>
-    <string name="settings_restore_remote_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا، واختر ملف النسخة الاحتياطية من MonoTV وأرسله. ثم تختار هنا ما تريد استعادته.</string>
+    <string name="settings_restore_remote_description">افتح العنوان أو امسح رمز QR من متصفح أي جهاز على شبكة Wi-Fi نفسها (هاتف أو حاسوب أو تلفزيون آخر). أدخل رمز PIN هذا، واختر ملف النسخة الاحتياطية من MonoTV وأرسله، ثم اختر هنا ما تريد استعادته.</string>
     <string name="settings_try_again">إعادة المحاولة</string>
     <string name="settings_new_pin">البدء من جديد باستخدام PIN جديد</string>
     <string name="settings_download_remote_title">التنزيل على جهاز آخر</string>
-    <string name="settings_download_remote_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا، ونزّل ملف النسخة الاحتياطية لحفظه بأمان.</string>
+    <string name="settings_download_remote_description">افتح العنوان أو امسح رمز QR من متصفح أي جهاز على شبكة Wi-Fi نفسها (هاتف أو حاسوب أو تلفزيون آخر). أدخل رمز PIN هذا، ونزّل ملف النسخة الاحتياطية لحفظه بأمان.</string>
     <string name="settings_preparing_backup">جارٍ إعداد النسخة الاحتياطية…</string>
     <string name="settings_ui_zoom_range">تغيير حجم الواجهة بالكامل (<xliff:g id="min">%1$d</xliff:g>%%–<xliff:g id="max">%2$d</xliff:g>%%).</string>
     <string name="settings_low_zoom_warning_title">⚠️ تحذير بشأن التكبير المنخفض</string>
@@ -637,7 +637,7 @@
     <string name="settings_catchup_player">تشغيل مشاهدة البث الفائت باستخدام</string>
     <string name="settings_customize_title">تخصيص الفئات والعناصر</string>
     <string name="settings_customize_pin_locked">هذه الشاشة مقفلة باستخدام PIN.</string>
-    <string name="settings_customize_wrong_pin">رمز PIN غير صحيح — حاول مرة أخرى</string>
+    <string name="settings_customize_wrong_pin">رمز PIN غير صحيح. حاول مرة أخرى.</string>
     <string name="settings_customize_enter_pin">إدخال PIN</string>
     <string name="settings_customize_set_pin">🔒 تعيين رمز PIN لقفل الفئات</string>
     <string name="settings_customize_change_pin">🔒 تغيير رمز PIN لقفل الفئات</string>
@@ -665,7 +665,7 @@
     <string name="settings_customize_hidden_series">المسلسلات المخفية</string>
     <string name="settings_customize_unhide_description">أظهر العنصر لإعادته إلى القوائم.</string>
     <string name="settings_customize_categories">الفئات</string>
-    <string name="settings_customize_empty">لا توجد فئات في هذا القسم بعد — أضف مصدرًا أولًا.</string>
+    <string name="settings_customize_empty">لا توجد فئات في هذا القسم بعد. أضف مصدرًا أولًا.</string>
     <string name="settings_customize_range_hide_start">بدأ تحديد النطاق. اضغط على «إظهار/إخفاء» عند العنصر الأخير لتحديد النطاق.</string>
     <string name="settings_customize_range_rename_start">بدأ نطاق إعادة التسمية. اضغط على «إعادة التسمية» عند العنصر الأخير لتحديد النطاق.</string>
     <string name="settings_customize_range_move_start">بدأ نطاق النقل. اضغط على ⤒ ↑ ↓ ⤓ عند العنصر الأخير لنقل النطاق بالكامل.</string>
@@ -705,7 +705,7 @@
     <string name="settings_customize_remove_pin_locks">سيُلغى أيضًا قفل كل فئة مقفلة بهذا الرمز.</string>
     <string name="settings_customize_remove">إزالة</string>
     <string name="settings_customize_confirm_pin">تأكيد PIN الجديد</string>
-    <string name="settings_customize_pin_mismatch">رمزا PIN غير متطابقين — أعد الإدخال</string>
+    <string name="settings_customize_pin_mismatch">رمزا PIN غير متطابقين. أعد الإدخال.</string>
     <string name="settings_customize_new_pin">إدخال PIN جديد</string>
     <plurals name="settings_customize_selected_categories">
         <item quantity="zero">تم تحديد <xliff:g id="count">%1$d</xliff:g> فئة.</item>
@@ -876,14 +876,14 @@
     <string name="settings_backup_what_backup">ما تريد نسخه احتياطيًا</string>
     <string name="settings_backup_what_restore">ما تريد استعادته</string>
     <string name="settings_backup_encrypt_title">هل تريد تشفير هذه النسخة الاحتياطية؟</string>
-    <string name="settings_backup_encrypt_message">عند استخدام كلمة مرور للنسخة الاحتياطية، يُشفّر الملف بالكامل — بما في ذلك قوائم التشغيل والملفات الشخصية وكلمات المرور المحفوظة — ولا يمكن قراءة أي شيء فيه دون كلمة المرور تلك. احتفظ بها في مكان آمن: إذا فقدتها، فلن يمكن فتح النسخة الاحتياطية مطلقًا. ودون كلمة مرور، لا يكون الملف مشفّرًا وتُستبعد منه كلمات المرور المحفوظة ورموز PIN.</string>
+    <string name="settings_backup_encrypt_message">عند وضع كلمة مرور، يُشفَّر ملف النسخة الاحتياطية بالكامل، بما في ذلك قوائم التشغيل والملفات الشخصية وكلمات المرور المحفوظة، ولا يمكن قراءة أي شيء فيه دونها. احتفظ بها في مكان آمن، فإذا فقدتها لن يمكن فتح النسخة الاحتياطية أبدًا. ومن دون كلمة مرور، لا يُشفَّر الملف وتُستبعد منه كلمات المرور المحفوظة ورموز PIN.</string>
     <string name="settings_backup_export_title">تصدير نسخة احتياطية</string>
     <string name="settings_backup_restore_title">استعادة نسخة احتياطية</string>
     <string name="settings_backup_password">كلمة مرور النسخة الاحتياطية</string>
     <string name="settings_backup_enter_password">إدخال كلمة مرور النسخة الاحتياطية</string>
     <string name="settings_backup_wrong_password">كلمة مرور النسخة الاحتياطية غير صحيحة</string>
     <string name="settings_backup_password_mismatch">كلمة المرور غير مطابقة. حاول مرة أخرى، أو تخطَّ ذلك لاستعادة كل شيء باستثناء كلمات المرور المحفوظة.</string>
-    <string name="settings_backup_password_encrypted_mismatch">كلمة المرور غير مطابقة. هذه النسخة الاحتياطية مشفّرة — ولا يمكن فتحها دون كلمة المرور التي أُنشئت بها.</string>
+    <string name="settings_backup_password_encrypted_mismatch">كلمة المرور غير صحيحة. هذه النسخة الاحتياطية مشفّرة ولا يمكن فتحها دون كلمة المرور التي أُنشئت بها.</string>
     <string name="settings_backup_encrypted_description">هذه النسخة الاحتياطية مشفّرة. أدخل كلمة مرور النسخة الاحتياطية لفتحها واختيار ما تريد استعادته.</string>
     <string name="settings_backup_saved_passwords_description">كلمات المرور في هذه النسخة الاحتياطية مشفّرة. أدخل كلمة مرور النسخة الاحتياطية لاستعادتها، أو تخطَّ ذلك لاستعادة كل شيء آخر وإعادة إدخال كلمات المرور لاحقًا.</string>
     <string name="settings_backup_choose_folder">اختيار مجلد لحفظ النسخة الاحتياطية</string>
@@ -948,7 +948,7 @@
     <string name="settings_backup_invalid_locale">احتوت هذه النسخة الاحتياطية على لغة تطبيق غير مدعومة. نجحت الاستعادة، ولكن تم الاحتفاظ بلغتك الحالية.</string>
     <string name="settings_backup_which_profiles">الملفات الشخصية المراد نسخها احتياطيًا</string>
     <string name="settings_backup_selected_profiles">ستحتوي النسخة الاحتياطية فقط على الملفات الشخصية المحددة وبياناتها. تحتاج الملفات الشخصية المقفلة إلى رمز PIN الخاص بها.</string>
-    <string name="settings_backup_profile_pin_description">هذا ليس ملفك الشخصي الحالي. أدخل رمز PIN الخاص به لتضمينه في النسخة الاحتياطية — ودون رمز PIN، لن تُنسخ بياناته احتياطيًا.</string>
+    <string name="settings_backup_profile_pin_description">هذا ليس ملفك الشخصي الحالي. أدخل رمز PIN الخاص به لتضمينه في النسخة الاحتياطية، ومن دونه لن تُنسخ بياناته.</string>
     <string name="settings_backup_profile_clash_title">«<xliff:g id="name">%1$s</xliff:g>» موجود بالفعل على هذا الجهاز</string>
     <string name="settings_backup_profile_clash_body">تحتوي النسخة الاحتياطية على ملف شخصي بالاسم نفسه. ماذا تريد أن تفعل به؟</string>
     <string name="settings_backup_profile_merge">الدمج معه</string>
@@ -973,8 +973,8 @@
     <string name="settings_bulk_rename_auto_cleanup">✨ تنظيف تلقائي</string>
     <string name="settings_bulk_rename_restore_original">↺ استعادة الأسماء الأصلية</string>
     <string name="settings_bulk_rename_rules_title">قواعد إعادة التسمية المجمّعة</string>
-    <string name="settings_bulk_rename_rules_description">تُنفّذ القواعد من الأعلى إلى الأسفل. افصل بين القيم المتعددة باستخدام «;» — وتتطلب «إضافة» قيمة واحدة بالضبط.</string>
-    <string name="settings_bulk_rename_add_single_value_error">تتطلب «إضافة» قيمة واحدة بالضبط — والفواصل المنقوطة مخصّصة لقواعد «إزالة».</string>
+    <string name="settings_bulk_rename_rules_description">تُطبَّق القواعد من الأعلى إلى الأسفل. افصل بين القيم المتعددة بـ «;»، بينما تقبل «إضافة» قيمة واحدة فقط.</string>
+    <string name="settings_bulk_rename_add_single_value_error">تقبل «إضافة» قيمة واحدة فقط. الفواصل المنقوطة مخصّصة لقواعد «إزالة».</string>
     <string name="settings_bulk_rename_rule_required">أضف قاعدة واحدة على الأقل.</string>
     <string name="settings_bulk_rename_rule_type">نوع القاعدة</string>
     <string name="settings_bulk_rename_action_add">إضافة</string>
@@ -983,17 +983,17 @@
     <string name="settings_bulk_rename_before">قبل الاسم (بادئة)</string>
     <string name="settings_bulk_rename_after">بعد الاسم (لاحقة)</string>
     <string name="settings_bulk_rename_rule_value">قيمة القاعدة</string>
-    <string name="settings_bulk_rename_value_hint">افصل بين القيم المتعددة باستخدام «;» — وتتطلب «إضافة» قيمة واحدة بالضبط.</string>
+    <string name="settings_bulk_rename_value_hint">افصل بين القيم المتعددة بـ «;». تقبل «إضافة» قيمة واحدة فقط.</string>
     <string name="settings_bulk_rename_value_example">قيمة;قيمة;قيمة</string>
     <string name="settings_bulk_rename_add_another_rule">＋ إضافة قاعدة أخرى</string>
     <string name="settings_bulk_rename_trim_spaces">إزالة المسافات الزائدة المتبقية</string>
     <string name="settings_bulk_rename_ignore_case">تجاهل حالة الأحرف</string>
     <string name="settings_bulk_rename_review">مراجعة تغييرات الأسماء</string>
-    <string name="settings_bulk_rename_review_description">لن يُكتب شيء حتى تطبّق صفًا — ويكتب زر «تم» كل الصفوف المطبّقة في خطوة واحدة.</string>
-    <string name="settings_bulk_rename_blank_rejected">رُفض الاسم الفارغ — تم الاحتفاظ بالأصل</string>
-    <string name="settings_bulk_rename_unchanged">دون تغيير — لم تتطابق أي قاعدة</string>
+    <string name="settings_bulk_rename_review_description">لن يُحفظ أي تغيير حتى تطبّق صفًا. يحفظ زر «تم» كل الصفوف المطبّقة دفعة واحدة.</string>
+    <string name="settings_bulk_rename_blank_rejected">رُفض الاسم الفارغ وبقي الاسم الأصلي</string>
+    <string name="settings_bulk_rename_unchanged">بلا تغيير: لم تنطبق أي قاعدة</string>
     <string name="settings_bulk_rename_result">→ <xliff:g id="name">%1$s</xliff:g></string>
-    <string name="settings_bulk_rename_duplicate">اسم مكرر — يستخدمه عنصر آخر بالفعل</string>
+    <string name="settings_bulk_rename_duplicate">اسم مكرر: يستخدمه عنصر آخر بالفعل</string>
     <string name="settings_bulk_rename_apply">تطبيق</string>
     <string name="settings_bulk_rename_decline">رفض</string>
     <plurals name="settings_bulk_rename_will_change">
@@ -1027,19 +1027,19 @@
     <string name="settings_bulk_rename_restore_description">سيعود كل اسم محدد إلى الاسم الأصلي لدى المزوّد. لن يتأثر سوى هذا التحديد.</string>
     <string name="settings_bulk_rename_restore">استعادة</string>
     <string name="settings_bulk_rename_too_many_title">عناصر كثيرة جدًا</string>
-    <string name="settings_bulk_rename_too_many_description">تحتوي هذه الفئة على عناصر أكثر مما يمكن إعادة تسميته دفعة واحدة — أعد تسميتها ضمن نطاقات أصغر.</string>
+    <string name="settings_bulk_rename_too_many_description">تحتوي هذه الفئة على عناصر أكثر مما يمكن إعادة تسميته دفعة واحدة. أعد تسميتها على دفعات أصغر.</string>
     <string name="settings_bulk_rename_auto_country_provider">تلقائي: وسوم البلد/المزوّد</string>
     <string name="settings_bulk_rename_auto_quality_codec">تلقائي: وسوم الجودة/برنامج الترميز أينما وُجدت</string>
     <string name="settings_bulk_rename_auto_emoji_symbols">تلقائي: الرموز التعبيرية والرموز</string>
     <string name="settings_customize_new_category_title">فئة جديدة</string>
-    <string name="settings_customize_new_category_description">فئة مجمّعة لهذا الملف الشخصي — انقل إليها القنوات أو الأفلام أو المسلسلات.</string>
+    <string name="settings_customize_new_category_description">فئة مجمّعة لهذا الملف الشخصي. انقل إليها القنوات أو الأفلام أو المسلسلات.</string>
     <string name="settings_customize_this_category">هذه الفئة</string>
     <string name="settings_customize_sort_categories">فرز الفئات</string>
     <string name="settings_customize_delete_category">حذف «<xliff:g id="name">%1$s</xliff:g>»؟</string>
     <string name="settings_customize_delete_category_description">تُزال الفئة المجمّعة. وتبقى عناصرها في فئاتها الأصلية.</string>
-    <string name="settings_customize_channels_description">قنوات هذه الفئة — إعادة التسمية أو الترتيب أو الإخفاء أو إلغاء الإخفاء.</string>
-    <string name="settings_customize_movies_description">أفلام هذه الفئة — إعادة الترتيب أو الإخفاء أو إلغاء الإخفاء.</string>
-    <string name="settings_customize_series_description">مسلسلات هذه الفئة — إعادة الترتيب أو الإخفاء أو إلغاء الإخفاء.</string>
+    <string name="settings_customize_channels_description">قنوات هذه الفئة: إعادة التسمية أو الترتيب أو الإخفاء أو الإظهار.</string>
+    <string name="settings_customize_movies_description">أفلام هذه الفئة: إعادة الترتيب أو الإخفاء أو الإظهار.</string>
+    <string name="settings_customize_series_description">مسلسلات هذه الفئة: إعادة الترتيب أو الإخفاء أو الإظهار.</string>
     <string name="settings_customize_hide_show_items">إخفاء العناصر أو إظهارها</string>
     <plurals name="settings_customize_selected_items">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> عنصر محدد.</item>
@@ -1080,9 +1080,9 @@
     <string name="settings_dns_enter_server">أدخل مضيف خادم DNS أو عنوان URL لـ DoH.</string>
     <string name="settings_dns_not_reachable">يتعذّر الوصول إلى خادم DNS.</string>
     <string name="settings_dns_timed_out">انتهت مهلة طلب DNS.</string>
-    <string name="settings_dns_network_unreachable">يتعذّر الوصول إلى الشبكة — تحقق من عنوان الخادم.</string>
-    <string name="settings_dns_connection_refused">رُفض الاتصال — تحقق من عنوان الخادم والمنفذ.</string>
-    <string name="settings_dns_test_failed">فشل اختبار DNS — تحقق من عنوان الخادم.</string>
+    <string name="settings_dns_network_unreachable">يتعذّر الوصول إلى الشبكة. تحقق من عنوان الخادم.</string>
+    <string name="settings_dns_connection_refused">رُفض الاتصال. تحقق من عنوان الخادم والمنفذ.</string>
+    <string name="settings_dns_test_failed">فشل اختبار DNS. تحقق من عنوان الخادم.</string>
     <string name="settings_dns_no_addresses">لم يُرجع DNS أي عناوين لـ <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">تخصيص الترجمة</string>
     <string name="settings_subtitle_customize_off">عند الإيقاف، تظل الترجمة تمامًا كما يرسمها البث والمشغّل.</string>
@@ -1097,7 +1097,7 @@
     <string name="settings_subtitle_position">موضع الترجمة</string>
     <string name="settings_subtitle_background_transparency">عتامة الخلفية</string>
     <string name="settings_subtitle_preview_sample">ما زال أمامنا وقت، هيا بنا.</string>
-    <string name="settings_subtitle_customize_description">فعّل هذا الخيار، ثم غيّر ما تريده فقط — كل ما يبقى على «افتراضي» يحتفظ بالمظهر الأصلي، بما في ذلك الألوان والمواضع التي تضمّنها جهات البث في ترجمة البث التلفزيوني المباشر.</string>
+    <string name="settings_subtitle_customize_description">فعّله لتختار شكل الترجمة بنفسك. كل خيار تتركه على «افتراضي» يبقى كما جاء من القناة.</string>
     <string name="settings_subtitle_default">افتراضي</string>
     <string name="settings_subtitle_color_short">اللون</string>
     <string name="settings_subtitle_color_description">لون نص الترجمة. اختر لونًا جاهزًا أو اصنع لونك.</string>
@@ -1105,7 +1105,7 @@
     <string name="settings_subtitle_position_description">موضع ظهور الترجمة على الشاشة.</string>
     <string name="settings_subtitle_background_description">مدى عتامة المربع خلف النص.</string>
     <string name="settings_subtitle_hex">سداسي عشري</string>
-    <string name="settings_subtitle_position_default_description">يترك الخيار الافتراضي تحديد الموضع للبث — بما في ذلك الموضع الذي تختاره جهة البث للنص المباشر. وتكون لأي خيار آخر الأولوية دائمًا.</string>
+    <string name="settings_subtitle_position_default_description">الخيار «افتراضي» يترك موضع الترجمة كما يرسله البث، بما في ذلك موضعها في البث المباشر. أما أي خيار آخر فيُطبَّق دائمًا.</string>
     <string name="settings_subtitle_background_none">بدون</string>
     <string name="settings_subtitle_background_solid">معتمة بالكامل</string>
     <string name="settings_subtitle_color_white">أبيض</string>
@@ -1138,11 +1138,11 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> قائمة تشغيل</item>
     </plurals>
     <string name="settings_surround_stereo">ستيريو فقط</string>
-    <string name="settings_surround_auto_description">تلقائي — جرّب صوت Dolby/DTS المحيطي، وارجع إلى الستيريو تلقائيًا إذا لم يشغّله التلفزيون أو شريط الصوت. موصى به.</string>
-    <string name="settings_surround_auto_description_mobile">تلقائي — جرّب صوت Dolby/DTS المحيطي، وارجع إلى الستيريو تلقائيًا إذا لم تشغّله السماعة أو سماعات الرأس أو جهاز الاستقبال المتصل. موصى به.</string>
-    <string name="settings_surround_stereo_description">ستيريو فقط — فكّ الترميز دائمًا داخل التطبيق وأرسل صوت 2.0 عاديًا. استخدم هذا مع مكبرات صوت التلفزيون أو شريط ستيريو، أو إذا تأخر الصوت خلف الصورة.</string>
-    <string name="settings_surround_stereo_description_mobile">ستيريو فقط — فكّ الترميز دائمًا داخل التطبيق وأرسل صوت 2.0 عاديًا. استخدم هذا مع السماعة المدمجة أو سماعات الرأس أو شريط ستيريو، أو إذا تأخر الصوت خلف الصورة.</string>
-    <string name="settings_surround_forced_description">صوت محيطي — أرسل Dolby/DTS إلى مستقبل 5.1/7.1 حقيقي. إذا انقطع الصوت أو تذبذب، يعود MonoTV إلى الستيريو ويخبرك.</string>
+    <string name="settings_surround_auto_description">تلقائي: يجرّب صوت Dolby/DTS المحيطي، ويعود إلى الستيريو تلقائيًا إذا لم يشغّله التلفزيون أو مكبّر الصوت. موصى به.</string>
+    <string name="settings_surround_auto_description_mobile">تلقائي: يجرّب صوت Dolby/DTS المحيطي، ويعود إلى الستيريو تلقائيًا إذا لم تشغّله السماعة أو سماعات الرأس أو جهاز الاستقبال المتصل. موصى به.</string>
+    <string name="settings_surround_stereo_description">ستيريو فقط: يفكّ الترميز دائمًا داخل التطبيق ويرسل صوت 2.0 عاديًا. استخدمه مع سماعات التلفزيون أو مكبّر صوت ستيريو، أو إذا تأخر الصوت عن الصورة.</string>
+    <string name="settings_surround_stereo_description_mobile">ستيريو فقط: يفكّ الترميز دائمًا داخل التطبيق ويرسل صوت 2.0 عاديًا. استخدمه مع السماعة المدمجة أو سماعات الرأس أو مكبّر صوت ستيريو، أو إذا تأخر الصوت عن الصورة.</string>
+    <string name="settings_surround_forced_description">صوت محيطي: يرسل Dolby/DTS إلى جهاز استقبال 5.1/7.1 حقيقي. إذا انقطع الصوت أو تقطّع، يعود MonoTV إلى الستيريو ويخبرك.</string>
     <string name="settings_search_keywords_epg_offset">دليل البرامج الإلكتروني دليل البرامج إزاحة الوقت تحويل المنطقة الزمنية شرق غرب ساعات</string>
     <string name="settings_search_keywords_live_preroll">تخزين مسبق تمهيد مسبق تخزين مؤقت قبل التشغيل إعادة التخزين المؤقت توقف تجمد لكل قائمة تشغيل</string>
     <string name="settings_detailed_playback_logging">تسجيل مفصّل للتشغيل</string>
@@ -1162,18 +1162,18 @@
     <string name="settings_log_solved">انتقل التطبيق وحده إلى طريقة تشغيل أخرى. لا يلزمك فعل شيء.</string>
     <string name="settings_log_unknown">توقف التشغيل. حاول مجددًا، وإن تكرر فصدّر هذا السجل.</string>
     <string name="settings_export">تصدير</string>
-    <string name="settings_detailed_playback_logging_description">احتفظ بسجل كامل لما يفعله محرك البث المباشر — كل ضبط وتراجع وإعادة اتصال — في Logcat وفي التقرير المُصدَّر. اتركه معطّلًا إلا إذا كنت تتعقّب مشكلة؛ فهو لا يغيّر التشغيل أبدًا، بل فقط مقدار ما يُدوَّن.</string>
+    <string name="settings_detailed_playback_logging_description">يحفظ سجلًا كاملًا لكل ما يفعله محرّك البث المباشر (كل تشغيل وتبديل وإعادة اتصال) في Logcat وفي التقرير المُصدَّر. اتركه معطّلًا إلا عند تتبّع مشكلة، فهو لا يغيّر التشغيل بل يزيد التفاصيل المسجّلة فقط.</string>
     <string name="settings_live_preroll_playlist_picker">أي قائمة تشغيل؟</string>
     <string name="settings_live_preroll_follow">اتبع الإعداد</string>
     <string name="settings_video_seconds"><xliff:g id="seconds">%1$d</xliff:g> ث من الفيديو</string>
-    <string name="settings_epg_offset_root_description">انقل الدليل بأكمله عندما لا تتطابق أوقات التغذية مع ما يُعرض فعليًا. يمكن إزاحة قناة واحدة بمفردها من قائمة الضغط المطوّل عليها (في تلفزيون مباشر أو الدليل) — وهذا هو الخيار المناسب للنسخ الشرقية/الغربية التي تشترك في دليل واحد.</string>
+    <string name="settings_epg_offset_root_description">يزيح أوقات الدليل كله عندما لا تطابق ما يُعرض فعليًا. ولإزاحة قناة واحدة فقط، اضغط عليها مطوّلًا في البث المباشر أو الدليل، وهو المناسب للنسخ الشرقية/الغربية التي تشترك في دليل واحد.</string>
     <string name="settings_epg_offset_dialog_description">ينقل كل برنامج في الدليل. استخدمه عندما تكون التغذية كلها على توقيت خاطئ؛ أما لقناة واحدة (نسخة شرقية/غربية تشترك في دليل واحد)، فاضغط مطوّلًا على القناة في تلفزيون مباشر أو الدليل وحدّد إزاحتها الخاصة هناك.</string>
     <string name="settings_panel_width_preview">معاينة</string>
     <string name="settings_auto_frame_rate_warning_suffix">غير موصى به على هذا التلفزيون: لا يمكن تغيير معدل الإطارات بسلاسة على الإصدارات الأقدم من Android 12.</string>
     <string name="settings_auto_frame_rate_warning_title">غير موصى به على هذا التلفزيون</string>
     <string name="settings_auto_frame_rate_warning_title_mobile">غير موصى به على هذا الجهاز</string>
-    <string name="settings_auto_frame_rate_warning_description">يعمل هذا الجهاز بنظام Android <xliff:g id="android_version">%1$s</xliff:g>. على الإصدارات الأقدم من Android 12، لا يستطيع التلفزيون إخبار MonoTV بمعدلات التحديث التي يمكنه التبديل إليها بسلاسة، لذا قد يؤدي تغيير معدل الإطارات إلى اسوداد الشاشة لثانية أو ثانيتين — وأحيانًا أكثر من مرة أثناء البرنامج.\n\nنوصي بترك معدل الإطارات التلقائي معطّلًا هنا. إذا كان تلفزيونك ينتقل بين معدلات التحديث بسلاسة، فعّله وجرّب: يمكنك تغييره مرة أخرى في أي وقت.</string>
-    <string name="settings_auto_frame_rate_warning_description_mobile">يعمل هذا الجهاز بنظام Android <xliff:g id="android_version">%1$s</xliff:g>. على الإصدارات الأقدم من Android 12، لا يستطيع الجهاز إخبار MonoTV بمعدلات التحديث التي يمكنه التبديل إليها بسلاسة، لذا قد يؤدي تغيير معدل الإطارات إلى اسوداد الشاشة لثانية أو ثانيتين — وأحيانًا أكثر من مرة أثناء البرنامج.\n\nنوصي بترك معدل الإطارات التلقائي معطّلًا هنا. إذا كانت شاشتك تنتقل بين معدلات التحديث بسلاسة، فعّله وجرّب: يمكنك تغييره مرة أخرى في أي وقت.</string>
+    <string name="settings_auto_frame_rate_warning_description">يعمل هذا الجهاز بنظام Android <xliff:g id="android_version">%1$s</xliff:g>. على الإصدارات الأقدم من Android 12، لا يستطيع التلفزيون إخبار MonoTV بمعدلات التحديث التي يبدّل بينها بسلاسة، لذا قد تسودّ الشاشة لثانية أو ثانيتين، وأحيانًا أكثر من مرة أثناء البرنامج.\n\nنوصي بترك معدل الإطارات التلقائي معطّلًا هنا. إذا كان تلفزيونك يبدّل بين معدلات التحديث بسلاسة، فعّله وجرّبه، ويمكنك إيقافه في أي وقت.</string>
+    <string name="settings_auto_frame_rate_warning_description_mobile">يعمل هذا الجهاز بنظام Android <xliff:g id="android_version">%1$s</xliff:g>. على الإصدارات الأقدم من Android 12، لا يستطيع الجهاز إخبار MonoTV بمعدلات التحديث التي يبدّل بينها بسلاسة، لذا قد تسودّ الشاشة لثانية أو ثانيتين، وأحيانًا أكثر من مرة أثناء البرنامج.\n\nنوصي بترك معدل الإطارات التلقائي معطّلًا هنا. إذا كانت شاشتك تبدّل بين معدلات التحديث بسلاسة، فعّله وجرّبه، ويمكنك إيقافه في أي وقت.</string>
     <string name="settings_auto_frame_rate_keep_off">إبقاؤه معطّلًا</string>
     <string name="settings_auto_frame_rate_turn_on_anyway">تفعيله على أي حال</string>
     <string name="settings_font_customization">تخصيص الخط</string>
@@ -1440,7 +1440,7 @@
     </plurals>
     <string name="settings_backup_location">الموقع</string>
     <string name="settings_multiview">العرض المتعدد</string>
-    <string name="settings_multiview_description">شاهد عدة قنوات مباشرة في وقت واحد. أنت تحدد العدد في كل مرة، بحد أقصى هذا الحد — ويستخدم كل مربع أحد اتصالات المزوّد.</string>
+    <string name="settings_multiview_description">شاهد عدة قنوات مباشرة في وقت واحد. تختار العدد في كل مرة حتى هذا الحد، ويستخدم كل مربع اتصالًا واحدًا من اتصالات المزوّد.</string>
     <string name="settings_multiview_tiles_max">أقصى عدد للمربعات</string>
     <string name="settings_multiview_tiles_max_value">بحد أقصى <xliff:g id="count">%1$d</xliff:g></string>
     <string name="settings_brand_accent">شعار بلون التمييز</string>
@@ -1590,7 +1590,7 @@
     <string name="settings_help_update_startup">يبحث عن إصدار جديد في كل مرة يبدأ فيها MonoTV ويخبرك عند توفره. لا يُثبَّت أي شيء دون سؤالك.</string>
     <string name="settings_help_auto_start_boot">يفتح MonoTV تلقائيًا بعد اكتمال تشغيل التلفزيون، على الشاشة المختارة في بدء تشغيل التطبيق. لا يسمح Android لتطبيق بأن يفتح نفسه إلا إذا كان مسموحًا له بالظهور فوق التطبيقات الأخرى، لذا يؤدي تفعيل هذا الخيار إلى فتح شاشة هذا الإذن. بعض أجهزة التلفزيون لا توفّره، ولا يمكن للتشغيل التلقائي أن يعمل عليها.</string>
     <string name="settings_help_auto_start_wake">يفتح MonoTV في كل مرة يستيقظ فيها التلفزيون من السكون، حتى لو أيقظته لاستخدام تطبيق آخر. إذا كان بدء تشغيل التطبيق يفتح قناة، فكل استيقاظ يبدأ ذلك البث. ما دام هذا الخيار مفعّلًا، يُبقي MonoTV خدمة صغيرة في الخلفية مع إشعار صامت. ومثل التشغيل التلقائي عند الإقلاع، يحتاج إلى إذن الظهور فوق التطبيقات الأخرى.</string>
-    <string name="settings_help_dns">يبحث عن عناوين مزوّدك عبر خادم DNS تختاره بدلًا من خادم شبكتك — مفيد عندما تحظرها شبكتك أو تعيد توجيهها.</string>
+    <string name="settings_help_dns">يبحث عن عناوين مزوّدك عبر خادم DNS تختاره بدلًا من خادم شبكتك. هذا مفيد عندما تحظر شبكتك تلك العناوين أو تعيد توجيهها.</string>
     <string name="settings_help_live_engine">يفتح ExoPlayer القنوات أسرع بكثير وهو الوحيد الذي يدعم الترجمة المباشرة. يشغّل mpv قنوات لا يستطيع ExoPlayer تشغيلها، ومنها بعض الصوت غير المعتاد. تجرّب الخيارات المركّبة المشغّل الآخر عند فشل الأول.</string>
     <string name="settings_help_hw">يستخدم وحدة فك الترميز في عتاد التلفزيون: 4K سلس وحرارة أقل. أوقفه فقط إذا تقطّعت بعض البثوث أو ظهرت فيها مربعات؛ عندها يتولى فك الترميز البرمجي العمل.</string>
     <string name="settings_help_volume">مستوى الصوت الذي تبدأ به كل قناة وفيلم وحلقة. فوق ‎100%%‎ تُضخَّم البثوث الهادئة. يُحفظ المستوى الذي تغيّره في المشغّل لذلك العنوان حتى تعيد ضبطه.</string>
@@ -1683,7 +1683,7 @@
     <string name="settings_line_add_from_phone">املأ النموذج في متصفح جهاز آخر</string>
     <string name="settings_add_type_here">اكتب هنا</string>
     <string name="settings_line_add_type_here">Xtream أو M3U أو Stalker بجهاز التحكم</string>
-    <string name="settings_help_add_from_phone">افتح العنوان أو امسح الرمز في متصفح أي جهاز على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر — واملأ قائمة التشغيل هناك ثم أرسلها إلى هنا. أسرع بكثير من كتابة عنوان URL بجهاز التحكم.</string>
+    <string name="settings_help_add_from_phone">افتح العنوان أو امسح الرمز في متصفح أي جهاز على شبكة Wi-Fi نفسها (هاتف أو حاسوب أو تلفزيون آخر)، واملأ قائمة التشغيل هناك ثم أرسلها إلى هنا. هذا أسرع بكثير من كتابة العنوان بجهاز التحكم.</string>
     <string name="settings_remote_waiting">في انتظار الجهاز الآخر</string>
     <string name="settings_remote_nothing_yet">لم يصل شيء بعد</string>
     <string name="settings_remote_new_pin">رمز PIN جديد</string>
@@ -1773,7 +1773,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> مخفي</item>
     </plurals>
     <string name="settings_catchup_timezone_label">المنطقة الزمنية</string>
-    <string name="settings_help_add_from_phone_mobile">افتح العنوان أو امسح الرمز في متصفح أي جهاز على شبكة Wi-Fi نفسها — حاسوب أو جهاز لوحي أو تلفزيون — واملأ قائمة التشغيل هناك ثم أرسلها إلى هنا. أسرع بكثير من كتابة عنوان URL على الهاتف.</string>
+    <string name="settings_help_add_from_phone_mobile">افتح العنوان أو امسح الرمز في متصفح أي جهاز على شبكة Wi-Fi نفسها (حاسوب أو جهاز لوحي أو تلفزيون)، واملأ قائمة التشغيل هناك ثم أرسلها إلى هنا. هذا أسرع بكثير من كتابة العنوان على الهاتف.</string>
     <string name="setup_local_file_hint_mobile">‏.m3u أو .m3u8 على هذا الهاتف</string>
     <plurals name="settings_sources_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> مصدر</item>
@@ -1863,7 +1863,7 @@
     <string name="settings_tmdb">TMDB</string>
     <string name="settings_theintrodb">TheIntroDB</string>
     <string name="settings_theintrodb_root_description">تخطي المقدمة والملخص والشارة</string>
-    <string name="settings_theintrodb_contribute">لا يضم TheIntroDB كل الأفلام والمسلسلات: يضيف المشاهدون الأوقات. إن كان أحدها ناقصًا فيمكنك إضافته بنفسك — سجّل الدخول إلى theintrodb.org وأرسل الأوقات، ليحصل الجميع على زر التخطي.</string>
+    <string name="settings_theintrodb_contribute">لا يضم TheIntroDB كل الأفلام والمسلسلات، فالمشاهدون هم من يضيفون الأوقات. إن كان أحدها ناقصًا يمكنك إضافته بنفسك: سجّل الدخول إلى theintrodb.org وأرسل الأوقات ليحصل الجميع على زر التخطي.</string>
     <string name="settings_verify_mpv_certificates">التحقق من الشهادات في mpv</string>
     <string name="settings_tier_built_in">مفتاح مدمج</string>
     <string name="settings_page_profile">الملف الشخصي</string>

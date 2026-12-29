@@ -19,13 +19,13 @@
     <string name="profiles_optional_pin">رمز PIN (اختياري)</string>
     <string name="profiles_pin_digits">من 4 إلى 6 أرقام</string>
     <string name="profiles_pin_placeholder">····</string>
-    <string name="profiles_name_taken">هذا الاسم مستخدم بالفعل — يرجى اختيار اسم آخر.</string>
+    <string name="profiles_name_taken">هذا الاسم مستخدم بالفعل. اختر اسمًا آخر.</string>
     <string name="profiles_create">إنشاء</string>
     <string name="profiles_save">حفظ</string>
     <string name="profiles_gate_title">من يشاهد الآن؟</string>
     <string name="profiles_gate_subtitle">يحتفظ كل ملف شخصي بمفضلاته وسجله الخاص</string>
-    <string name="profiles_wrong_pin">PIN غير صحيح — حاول مجددًا</string>
-    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — أدخل PIN</string>
+    <string name="profiles_wrong_pin">رمز PIN غير صحيح. حاول مجددًا.</string>
+    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g>: أدخل PIN</string>
     <string name="profiles_protected_edit">لهذا الملف قفل ملف شخصي أو قفل إعدادات. أدخل أيًا من الرمزين لتغييره.</string>
     <string name="profiles_kids_badge">أطفال</string>
     <string name="profiles_add">إضافة ملف شخصي</string>

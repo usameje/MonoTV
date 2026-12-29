@@ -5,7 +5,7 @@
     <string name="setup_from_device">محلي</string>
     <string name="setup_from_phone">عن بُعد</string>
     <string name="setup_send_from_phone">الإرسال من جهاز آخر</string>
-    <string name="setup_phone_background_description">على أي جهاز فيه متصفح على شبكة Wi-Fi نفسها — هاتف أو حاسوب أو تلفزيون آخر — امسح رمز QR (أو افتح العنوان)، وأدخل رمز PIN هذا وأرسل صورة. ستصبح الخلفية فورًا.</string>
+    <string name="setup_phone_background_description">افتح العنوان أو امسح رمز QR من متصفح أي جهاز على شبكة Wi-Fi نفسها (هاتف أو حاسوب أو تلفزيون آخر). أدخل رمز PIN هذا وأرسل صورة، وستصبح الخلفية فورًا.</string>
     <string name="setup_opening_server">جارٍ فتح الخادم…</string>
     <string name="setup_enter_pin_browser">أدخل PIN هذا في المتصفح</string>
     <string name="setup_open_url">أو افتح عنوان URL هذا</string>
@@ -14,7 +14,7 @@
     <string name="setup_companion_invalid_port">أدخل منفذًا صالحًا بين 1 و65535.</string>
     <string name="setup_companion_port_in_use">المنفذ <xliff:g id="port">%1$d</xliff:g> مستخدم بالفعل. جرّب منفذًا آخر.</string>
     <string name="setup_companion_unavailable">تعذّر فتح الخادم المحلي. حاول مجددًا.</string>
-    <string name="setup_companion_locked">تجاوزت محاولات PIN غير الصحيحة الحد المسموح — أُغلق الرابط حفاظًا على الأمان.</string>
+    <string name="setup_companion_locked">تجاوزت محاولات PIN غير الصحيحة الحد المسموح. أُغلق الرابط حفاظًا على الأمان.</string>
     <string name="setup_tmdb_name">تعيين اسم TMDB</string>
     <string name="setup_tmdb_description">اكتب عنوان TMDB الدقيق للمطابقة. السنة اختيارية، لكنها تساعد عندما تحمل عدة عناوين الاسم نفسه.</string>
     <string name="setup_year_optional">السنة (اختياري)</string>
@@ -58,7 +58,7 @@
     <string name="setup_restoring">جارٍ الاستعادة…</string>
     <string name="setup_wrong_backup_password">كلمة مرور النسخة الاحتياطية غير صحيحة</string>
     <string name="setup_enter_backup_password">أدخل كلمة مرور النسخة الاحتياطية</string>
-    <string name="setup_password_mismatch_sealed">كلمة المرور هذه غير مطابقة. هذه النسخة الاحتياطية مشفّرة — ولا يمكن فتحها دون كلمة المرور التي أُنشئت بها.</string>
+    <string name="setup_password_mismatch_sealed">كلمة المرور هذه غير صحيحة. هذه النسخة الاحتياطية مشفّرة ولا يمكن فتحها دون كلمة المرور التي أُنشئت بها.</string>
     <string name="setup_password_mismatch">كلمة المرور هذه غير مطابقة. حاول مجددًا، أو تخطَّ لاستعادة كل شيء باستثناء كلمات المرور المحفوظة.</string>
     <string name="setup_backup_encrypted_prompt">هذه النسخة الاحتياطية مشفّرة. أدخل كلمة مرور النسخة الاحتياطية لفتحها واستعادتها.</string>
     <string name="setup_backup_passwords_encrypted_prompt">كلمات المرور في هذه النسخة الاحتياطية مشفّرة. أدخل كلمة مرور النسخة الاحتياطية لاستعادتها، أو تخطَّ لاستعادة كل ما عداها وأعد إدخال كلمات المرور لاحقًا.</string>
@@ -67,7 +67,7 @@
     <string name="setup_restore">استعادة</string>
     <string name="setup_restore_failed">فشلت الاستعادة</string>
     <string name="setup_backup_read_failed">تعذّرت قراءة ملف النسخة الاحتياطية</string>
-    <string name="setup_invalid_mac">عنوان MAC غير صالح — استخدم التنسيق AA:BB:CC:DD:EE:FF</string>
+    <string name="setup_invalid_mac">عنوان MAC غير صالح. استخدم التنسيق AA:BB:CC:DD:EE:FF.</string>
     <string name="setup_pick_backup_file">اختيار ملف نسخة احتياطية لاستعادته</string>
     <string name="setup_restore_a_backup">استعادة نسخة احتياطية</string>
     <string name="setup_restore_choice_description">أرسل النسخة الاحتياطية عن بُعد من أي جهاز فيه متصفح على شبكة Wi-Fi نفسها، أو اختر ملف نسخة احتياطية موجودًا على هذا الجهاز.</string>
@@ -106,7 +106,7 @@
     <string name="setup_edit_source">تعديل المصدر</string>
     <string name="setup_edit_from_phone">التعديل من جهاز آخر</string>
     <string name="setup_edit_source_description">حدّث تفاصيل هذا المصدر، أو غيّر إعداد التحديث التلقائي الخاص به.</string>
-    <string name="setup_byo_source_description">MonoTV هو مشغّل — أضف مصدر Xtream أو M3U أو Stalker الخاص بك.</string>
+    <string name="setup_byo_source_description">MonoTV هو مشغّل فقط. أضف مصدر Xtream أو M3U أو Stalker الخاص بك.</string>
     <string name="setup_xtream">Xtream</string>
     <string name="setup_m3u">M3U / M3U8</string>
     <string name="setup_stalker_mac">Stalker (MAC)</string>
@@ -165,13 +165,13 @@
     <string name="setup_mag254">MAG254</string>
     <string name="setup_mag270">MAG270</string>
     <string name="setup_mag420">MAG420</string>
-    <string name="companion_pin_page_title">MonoTV — إدخال PIN</string>
+    <string name="companion_pin_page_title">MonoTV: إدخال PIN</string>
     <string name="companion_pin_heading">أدخل PIN</string>
     <string name="companion_pin_description">اكتب PIN المكوّن من 6 أرقام والظاهر على تلفزيونك للمتابعة.</string>
     <string name="companion_pin_placeholder">••••••</string>
     <string name="companion_pin_aria">PIN</string>
     <string name="companion_continue">متابعة</string>
-    <string name="companion_pin_mismatch">PIN هذا غير مطابق — حاول مجددًا.</string>
+    <string name="companion_pin_mismatch">رمز PIN هذا غير صحيح. حاول مجددًا.</string>
     <string name="companion_service_config_empty">أدخل مفتاح API أو عنوان Worker أو كليهما.</string>
     <string name="companion_service_config_invalid_key">لا يبدو مفتاح API هذا صحيحًا.</string>
     <string name="companion_service_config_invalid_url">أدخل عنوان Worker صحيحًا يبدأ بـ HTTPS.</string>
@@ -180,21 +180,21 @@
     <string name="companion_open_subtitles_description">سجّل الدخول إلى OpenSubtitles من أجل تلفزيونك. أضف بيانات API الخاصة بك أدناه فقط إن كانت لديك.</string>
     <string name="companion_service_config_sent">بيانات الاتصال في انتظارك على التلفزيون الآن. راجعها واحفظها هناك.</string>
     <string name="companion_service_config_again">إرسال بيانات اتصال مختلفة</string>
-    <string name="companion_add_page_title">MonoTV — إضافة مصدر</string>
+    <string name="companion_add_page_title">MonoTV: إضافة مصدر</string>
     <string name="companion_add_heading">إضافة مصدر</string>
-    <string name="companion_add_description">أدخل بيانات مصدر واحد واضغط على «إرسال». سيظهر على التلفزيون — وعندما تصبح جاهزًا، أمسك جهاز التحكم عن بُعد واضغط هناك على «بدء الاستيراد».</string>
+    <string name="companion_add_description">أدخل بيانات مصدر واحد واضغط على «إرسال» ليظهر على التلفزيون. عندما تصبح جاهزًا، اضغط على «بدء الاستيراد» بجهاز التحكم.</string>
     <string name="companion_default_playlist">قائمة التشغيل الافتراضية</string>
     <string name="companion_send_to_tv">إرسال إلى التلفزيون</string>
-    <string name="companion_sync_xtream_hint">ما المطلوب مزامنته — «الآن» يستورد أولًا، و«لاحقًا» يزامن في الخلفية، أما «إيقاف» فلا يجلب المحتوى مطلقًا.</string>
-    <string name="companion_sync_stalker_hint">ما المطلوب مزامنته — الإعداد الافتراضي للبث المباشر هو «الآن»، وللأفلام والمسلسلات «لاحقًا» (VOD في Stalker بطيء).</string>
-    <string name="companion_saved_page_title">MonoTV — تم الإرسال</string>
+    <string name="companion_sync_xtream_hint">ما المطلوب مزامنته: «الآن» يستورد أولًا، و«لاحقًا» يزامن في الخلفية، و«إيقاف» لا يجلب المحتوى أبدًا.</string>
+    <string name="companion_sync_stalker_hint">ما المطلوب مزامنته: الإعداد الافتراضي للبث المباشر هو «الآن»، وللأفلام والمسلسلات «لاحقًا» لأن VOD في Stalker بطيء.</string>
+    <string name="companion_saved_page_title">MonoTV: تم الإرسال</string>
     <string name="companion_saved_heading">تم الإرسال إلى تلفزيونك ✓</string>
     <string name="companion_saved_source_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفزيون. تحقّق من التفاصيل هناك واضغط على «بدء الاستيراد» باستخدام جهاز التحكم عن بُعد.</string>
     <string name="companion_saved_server_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفزيون. تحقّق من التفاصيل هناك واضغط على «حفظ» باستخدام جهاز التحكم عن بُعد.</string>
     <string name="companion_saved_send_another">إرسال مصدر آخر</string>
-    <string name="companion_edit_page_title">MonoTV — تعديل المصدر</string>
+    <string name="companion_edit_page_title">MonoTV: تعديل المصدر</string>
     <string name="companion_edit_heading">تعديل <xliff:g id="name">%1$s</xliff:g></string>
-    <string name="companion_edit_description">غيّر ما تحتاج إليه واضغط إرسال إلى التلفزيون. الحقل المتروك فارغًا يحتفظ بقيمته الحالية. تظهر التغييرات على التلفزيون — اضغط حفظ هناك بجهاز التحكم.</string>
+    <string name="companion_edit_description">غيّر ما تريد واضغط على «إرسال إلى التلفزيون»، وكل حقل تتركه فارغًا يحتفظ بقيمته الحالية. ستظهر التغييرات على التلفزيون، فاضغط «حفظ» هناك بجهاز التحكم.</string>
     <string name="companion_keep_current">اتركه فارغًا للاحتفاظ بالقيمة الحالية</string>
     <string name="companion_saved_edit_body">أصبحت تغييرات <xliff:g id="name">%1$s</xliff:g> الآن على شاشة التعديل في التلفزيون. راجعها هناك واضغط حفظ بجهاز التحكم.</string>
     <string name="companion_saved_edit_again">تغيير شيء آخر</string>
@@ -202,9 +202,9 @@
     <string name="companion_saved_backup_link">إرسال ملف مختلف</string>
     <string name="companion_saved_image_body">أصبحت صورتك الآن خلفية التلفزيون.</string>
     <string name="companion_saved_image_link">إرسال صورة مختلفة</string>
-    <string name="companion_backup_page_title">MonoTV — استعادة نسخة احتياطية</string>
+    <string name="companion_backup_page_title">MonoTV: استعادة نسخة احتياطية</string>
     <string name="companion_backup_heading">استعادة نسخة احتياطية</string>
-    <string name="companion_backup_description">اختر ملف نسخة احتياطية من MonoTV (بامتداد .own أو ملف .json أقدم) واضغط على «إرسال». سيُنقل إلى التلفزيون — أمسك جهاز التحكم عن بُعد واختر هناك ما تريد استعادته.</string>
+    <string name="companion_backup_description">اختر ملف نسخة احتياطية من MonoTV (بامتداد .own أو ملف .json أقدم) واضغط على «إرسال». سيصل الملف إلى التلفزيون، واختر هناك بجهاز التحكم ما تريد استعادته.</string>
     <string name="companion_backup_file">ملف النسخة الاحتياطية</string>
     <string name="companion_choose_backup">يُرجى اختيار ملف نسخة احتياطية أولًا.</string>
     <string name="companion_playlist_file">أو حمِّل ملف قائمة تشغيل</string>
@@ -213,15 +213,15 @@
     <string name="companion_upload_failed">فشل التحميل (HTTP <xliff:g id="status">%1$d</xliff:g>). تحقّق من PIN وحاول مجددًا.</string>
     <string name="companion_could_not_reach">تعذّر الوصول إلى التلفزيون. ابقَ متصلًا بشبكة Wi-Fi نفسها وحاول مجددًا.</string>
     <string name="companion_could_not_read">تعذّرت قراءة هذا الملف.</string>
-    <string name="companion_image_page_title">MonoTV — صورة الخلفية</string>
+    <string name="companion_image_page_title">MonoTV: صورة الخلفية</string>
     <string name="companion_image_heading">إرسال صورة خلفية</string>
     <string name="companion_image_description">اختر صورة (JPG أو PNG أو WebP) واضغط على «إرسال». ستصبح صورة الخلفية خلف واجهة التلفزيون.</string>
     <string name="companion_image_file">ملف الصورة</string>
     <string name="companion_choose_image">يُرجى اختيار صورة أولًا.</string>
     <string name="companion_image_too_large">هذه الصورة كبيرة جدًا (الحد الأقصى 25 MB).</string>
-    <string name="companion_download_page_title">MonoTV — تنزيل نسخة احتياطية</string>
+    <string name="companion_download_page_title">MonoTV: تنزيل نسخة احتياطية</string>
     <string name="companion_download_heading">تنزيل نسختك الاحتياطية</string>
-    <string name="companion_download_description">أعدّ تلفزيونك ملف نسخة احتياطية من MonoTV. اضغط على الزر لحفظه على هذا الجهاز (owntv-backup.own). احتفظ به في مكان آمن — يمكنك الاستعادة منه لاحقًا.</string>
+    <string name="companion_download_description">أعدّ تلفزيونك ملف نسخة احتياطية من MonoTV. اضغط على الزر لحفظه على هذا الجهاز (owntv-backup.own)، واحتفظ به في مكان آمن لتتمكن من الاستعادة منه لاحقًا.</string>
     <string name="companion_download_backup">تنزيل النسخة الاحتياطية</string>
     <string name="companion_error_bad_request">طلب غير صالح</string>
     <string name="companion_error_body_too_large">محتوى الطلب كبير جدًا.</string>
@@ -239,17 +239,17 @@
     <string name="setup_hide_new_categories_description">على مستوى الملف الشخصي: تبدأ الفئات التي تظهر في عمليات المزامنة المستقبلية مخفية. يمكنك رؤيتها في أي وقت في شاشة التخصيص.</string>
     <string name="setup_prefer_hls_description">أعطِ الأولوية لـ HLS (.m3u8) على MPEG-TS في تلفزيون مباشر. يتراجع إلى MPEG-TS إذا فشل HLS.</string>
     <string name="setup_prefer_hls_description_supported">أعطِ الأولوية لـ HLS (.m3u8) على MPEG-TS في تلفزيون مباشر. يتراجع إلى MPEG-TS إذا فشل HLS. يُبلغ مزود الخدمة لديك عن دعم HLS.</string>
-    <string name="setup_prefer_hls_description_unsupported">أعطِ الأولوية لـ HLS (.m3u8) على MPEG-TS في تلفزيون مباشر. يتراجع إلى MPEG-TS إذا فشل HLS. لا يُبلغ مزود الخدمة لديك عن دعم HLS — يمكنك تجربته على أي حال.</string>
+    <string name="setup_prefer_hls_description_unsupported">يفضّل HLS (.m3u8) على MPEG-TS في البث المباشر، ويعود إلى MPEG-TS إذا فشل HLS. لا يُعلن مزوّدك عن دعم HLS، لكن يمكنك تجربته على أي حال.</string>
     <string name="setup_prefer_hls_catchup">تفضيل HLS للبث الفائت</string>
     <string name="setup_prefer_hls_catchup_description">اطلب برامج البث الفائت بصيغة HLS (.m3u8) بدلاً من MPEG-TS. يتراجع إلى MPEG-TS إذا فشل HLS. لا يوفّر البث الفائت بصيغة HLS إلا بعض المزوّدين.</string>
     <string name="setup_hls_test_support">اختبر دعم HLS</string>
     <string name="setup_hls_testing">جارٍ اختبار HLS…</string>
     <string name="setup_hls_test_failed">فشل الاختبار: <xliff:g id="reason">%1$s</xliff:g></string>
-    <string name="setup_hls_test_provider_unreachable">تعذّر الوصول إلى مزود الخدمة — تحقق من عنوان URL للخادم واسم المستخدم وكلمة المرور.</string>
-    <string name="setup_hls_test_works">✓ يعمل HLS — أعاد مزود الخدمة قائمة تشغيل.</string>
-    <string name="setup_hls_test_works_unadvertised">✓ يعمل HLS — أعاد مزود الخدمة قائمة تشغيل رغم أنه لا يُعلن عن دعم HLS.</string>
-    <string name="setup_hls_test_busy">تعذّر إكمال الاختبار — نفدت اتصالات الحساب الآن (HTTP <xliff:g id="status">%1$d</xliff:g>). أوقف أي شيء آخر يبث حاليًا وجرّب الاختبار مرة أخرى.</string>
-    <string name="setup_hls_test_not_served">لم يعمل HLS — <xliff:g id="reason">%1$s</xliff:g>. اترك هذا الخيار معطّلًا وسيستخدم تلفزيون مباشر MPEG-TS.</string>
+    <string name="setup_hls_test_provider_unreachable">تعذّر الوصول إلى المزوّد. تحقق من عنوان الخادم واسم المستخدم وكلمة المرور.</string>
+    <string name="setup_hls_test_works">✓ يعمل HLS. أعاد المزوّد قائمة تشغيل.</string>
+    <string name="setup_hls_test_works_unadvertised">✓ يعمل HLS. أعاد المزوّد قائمة تشغيل رغم أنه لا يُعلن عن دعم HLS.</string>
+    <string name="setup_hls_test_busy">تعذّر إكمال الاختبار لأن اتصالات الحساب ممتلئة الآن (HTTP <xliff:g id="status">%1$d</xliff:g>). أوقف أي بث آخر يعمل حاليًا وجرّب الاختبار مجددًا.</string>
+    <string name="setup_hls_test_not_served">لم يعمل HLS: <xliff:g id="reason">%1$s</xliff:g>. اترك هذا الخيار معطّلًا وسيستخدم البث المباشر MPEG-TS.</string>
     <string name="setup_hls_test_reason_not_playlist">استجاب الخادم، لكن ليس بقائمة تشغيل</string>
     <string name="setup_hls_test_reason_no_endpoint">لا توجد نقطة وصول HLS لهذه القناة (HTTP <xliff:g id="status">%1$d</xliff:g>)</string>
     <string name="setup_hls_test_inconclusive">تعذّر التحقق (<xliff:g id="reason">%1$s</xliff:g>). <xliff:g id="provider_claim">%2$s</xliff:g></string>
@@ -292,7 +292,7 @@
     <string name="setup_avatar">الصورة الرمزية</string>
     <string name="setup_avatar_line">اختر واحدة أو أبقِ الحرف</string>
     <string name="setup_create_profile">إنشاء الملف الشخصي</string>
-    <string name="setup_phone_card_line">املأ النموذج في متصفح جهاز آخر — الأسرع</string>
+    <string name="setup_phone_card_line">املأ النموذج في متصفح جهاز آخر (الأسرع)</string>
     <string name="setup_importing_title">جارٍ استيراد <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">إضافة دليل البرامج</string>
     <string name="setup_add_guide_line">التثبيت الجديد ليس فيه دليل بعد</string>
