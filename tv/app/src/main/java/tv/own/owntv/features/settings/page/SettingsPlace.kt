@@ -46,6 +46,7 @@ internal data class SettingsRow(
     val value: String? = null,
     val on: Boolean? = null,
     val status: ServiceState? = null,
+    val badge: SettingsBadge? = null,
     val words: String = "",
     /** What OK does; null for a row that is only there to be read. */
     @StringRes val okHint: Int? = if (on != null) R.string.settings_key_switch else R.string.settings_key_change,
@@ -65,7 +66,7 @@ internal fun settingsMatching(rows: List<SettingsRow>, query: String): List<Sett
     if (words.isEmpty()) return emptyList()
     return rows
         .filter { row ->
-            val text = listOfNotNull(row.title, row.value, row.words, row.help).joinToString(" ").lowercase()
+            val text = listOfNotNull(row.title, row.badge?.text, row.value, row.words, row.help).joinToString(" ").lowercase()
             words.all { it in text }
         }
         // A setting found by its name comes before one that only mentions the words.

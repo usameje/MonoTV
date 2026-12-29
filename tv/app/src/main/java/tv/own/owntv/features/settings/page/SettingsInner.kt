@@ -224,6 +224,7 @@ internal fun SettingsInnerRow(
     actions: List<StageAction> = emptyList(),
     /** Only there to be read. */
     fact: Boolean = false,
+    badge: SettingsBadge? = null,
 ) {
     val panel = LocalSettingsPanel.current
     val self = remember { FocusRequester() }
@@ -242,6 +243,7 @@ internal fun SettingsInnerRow(
         help = about.text,
         value = value.words(line?.takeIf { it != about.text }),
         on = (value as? SettingValue.Switch)?.on,
+        badge = badge,
         okHint = when {
             fact -> null
             about.okHint != null -> about.okHint

@@ -1,5 +1,7 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.features.settings.page.BadgeTone
+import tv.own.owntv.features.settings.page.SettingsBadge
 import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import androidx.activity.compose.BackHandler
@@ -417,18 +419,16 @@ private fun SourceRow(
     )
     val visibleCounts = if (activeSync == null) counts?.breakdownText() else activeCounts?.displayText()
     val sep = stringResource(R.string.settings_sources_details_separator)
-    // The row's line: counts, refresh and expiry. The address is shown nowhere: it often carries the account.
+    // The row's line: counts and refresh. The address is shown nowhere: it often carries the account.
     val line = buildList {
         if (!visibleCounts.isNullOrBlank()) add(visibleCounts)
         else if (activeSync != null) add(stringResource(R.string.settings_sources_preparing_detail))
         if (autoRefresh.mode != PlaylistAutoRefresh.OFF) add(stringResource(R.string.settings_sources_auto_refresh, playlistAutoRefreshLabel(autoRefresh)))
-        if (!expiry.isNullOrBlank()) add(stringResource(R.string.settings_sources_expiry, expiry))
     }.joinToString(sep)
     val status = when {
         isDeleting -> stringResource(R.string.settings_sources_deleting)
         activeSync != null -> resyncProgressPercent(activeSync.baseItemCount, activeSync.totalProcessed)
             ?.let { stringResource(R.string.sync_progress_percent, it) } ?: stringResource(R.string.sync_progress_syncing)
-        isDefault -> stringResource(R.string.settings_sources_default)
         else -> null
     }
     val delete = StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true)
@@ -455,12 +455,18 @@ private fun SourceRow(
         modifier = Modifier
             .then(if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() },
-        // The type on one line, the counts on the next.
+        // The type on one line, the counts on the next, then the expiry when the provider gave one.
         help = SettingHelp(
             source.name,
-            listOfNotNull(typeName, visibleCounts, if (isDeleting) stringResource(R.string.settings_sources_removing_detail) else null).joinToString("\n"),
+            listOfNotNull(
+                typeName,
+                visibleCounts,
+                if (!expiry.isNullOrBlank()) stringResource(R.string.settings_sources_expiry, expiry) else null,
+                if (isDeleting) stringResource(R.string.settings_sources_removing_detail) else null,
+            ).joinToString("\n"),
         ),
         actions = actions,
+        badge = if (isDefault) SettingsBadge(stringResource(R.string.settings_sources_default), BadgeTone.ACCENT) else null,
     )
 }
 

@@ -143,13 +143,17 @@ internal fun SettingsRowItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            MonoText(
-                row.title.westernDigits(),
-                style = type.label,
-                color = if (focused) colors.onFocus else colors.onBackground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                MonoText(
+                    row.title.westernDigits(),
+                    style = type.label,
+                    color = if (focused) colors.onFocus else colors.onBackground,
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (row.badge != null) SettingsBadgeView(row.badge, focused)
+            }
             if (!row.value.isNullOrBlank()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     if (row.status != null) StatusDot(row.status, focused)
