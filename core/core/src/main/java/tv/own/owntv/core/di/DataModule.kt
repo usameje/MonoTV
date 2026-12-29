@@ -523,4 +523,18 @@ val dataModule = module {
     // launcherIntegration, catalogSyncScheduler, stalkerAuth, xtreamClient, context — onboarding: add a
     // source, sync it, undo it when it fails. Factory, not single: each wizard run owns its own state machine.
     factory { tv.own.owntv.core.setup.SourceImporter(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), androidContext()) }
+    // Local-only titles for the "Who is watching?" start screen.
+    single {
+        tv.own.owntv.core.home.GateTitlesReader(
+            movieDao = get(),
+            seriesDao = get(),
+            categoryDao = get(),
+            customize = get(),
+            sourceDao = get(),
+            settings = get(),
+            profileDao = get(),
+            trendingDao = get(),
+            metadataDao = get(),
+        )
+    }
 }
