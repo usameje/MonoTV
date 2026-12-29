@@ -5,7 +5,7 @@
     <string name="profiles_edit">Modifier le profil</string>
     <string name="profiles_name">Nom</string>
     <string name="profiles_name_hint">p. ex. Alex</string>
-    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar">Avatar</string>
     <string name="profiles_avatar_own_picture">Votre propre image</string>
     <string name="profiles_kids">Profil enfant</string>
     <string name="profiles_kids_description">Navigation simplifiée et sécurisée</string>

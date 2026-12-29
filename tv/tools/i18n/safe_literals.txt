@@ -257,9 +257,9 @@
 1	log	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	stalker resolve failed movieId=${movie.id}
 1	preference-key	app/src/main/java/tv/own/owntv/features/pip/PictureInPicture.kt	on_leave
 1	preference-key	app/src/main/java/tv/own/owntv/features/pip/PictureInPicture.kt	owntv_pip
+1	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileAvatarPanel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileAvatarPanel.kt	$title $number
-4	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileComponents.kt	\0
-1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileComponents.kt	profile_avatar
+4	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileEditor.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileGate.kt	add_profile
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileGate.kt	profile_tile
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	bmp

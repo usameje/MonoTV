@@ -6,7 +6,7 @@
     <string name="profiles_edit">Редагувати профіль</string>
     <string name="profiles_name">Ім’я</string>
     <string name="profiles_name_hint">наприклад, Олексій</string>
-    <string name="profiles_avatar">АВАТАР</string>
+    <string name="profiles_avatar">Аватар</string>
     <string name="profiles_avatar_own_picture">Власне зображення</string>
     <string name="profiles_kids">Дитячий профіль</string>
     <string name="profiles_kids_description">Спрощений безпечний перегляд</string>

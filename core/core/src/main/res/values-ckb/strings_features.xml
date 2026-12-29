@@ -16,7 +16,7 @@
     <string name="profiles_remove_pin">لابردنی قوفڵی PIN</string>
     <string name="profiles_no_pin">ئەم پرۆفایلە بەبێ PIN دەکرێتەوە</string>
     <string name="profiles_change_pin">گۆڕینی PIN (بەتاڵ = هێشتنەوە)</string>
-    <string name="profiles_optional_pin">PIN (ئارەزوومەندانە)</string>
+    <string name="profiles_optional_pin">کۆدی PIN (ئارەزوومەندانە)</string>
     <string name="profiles_pin_digits">4–6 ژمارە</string>
     <string name="profiles_pin_placeholder">····</string>
     <string name="profiles_name_taken">ئەم ناوە پێشتر بەکارهاتووە — تکایە ناوێکی تر هەڵبژێرە.</string>

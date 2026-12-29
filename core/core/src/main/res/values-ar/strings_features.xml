@@ -16,7 +16,7 @@
     <string name="profiles_remove_pin">إزالة قفل PIN</string>
     <string name="profiles_no_pin">يمكن فتح هذا الملف الشخصي من دون PIN</string>
     <string name="profiles_change_pin">تغيير PIN (اتركه فارغًا للاحتفاظ بالحالي)</string>
-    <string name="profiles_optional_pin">PIN (اختياري)</string>
+    <string name="profiles_optional_pin">رمز PIN (اختياري)</string>
     <string name="profiles_pin_digits">من 4 إلى 6 أرقام</string>
     <string name="profiles_pin_placeholder">····</string>
     <string name="profiles_name_taken">هذا الاسم مستخدم بالفعل — يرجى اختيار اسم آخر.</string>

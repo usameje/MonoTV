@@ -5,7 +5,7 @@
     <string name="profiles_edit">Redigera profil</string>
     <string name="profiles_name">Namn</string>
     <string name="profiles_name_hint">t.ex. Alex</string>
-    <string name="profiles_avatar">PROFILBILD</string>
+    <string name="profiles_avatar">Profilbild</string>
     <string name="profiles_avatar_own_picture">Din egen bild</string>
     <string name="profiles_kids">Barnprofil</string>
     <string name="profiles_kids_description">Förenklad och säker navigering</string>

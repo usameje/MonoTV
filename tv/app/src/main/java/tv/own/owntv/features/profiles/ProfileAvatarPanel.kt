@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -32,7 +31,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import tv.own.owntv.R
-import tv.own.owntv.ui.components.OwnTVAvatar
 import tv.own.owntv.ui.components.OwnTVAvatars
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoActionPanel
@@ -41,13 +39,11 @@ import tv.own.owntv.ui.components.mono.monoFocusBorder
 import tv.own.owntv.ui.components.mono.monoFocusScale
 import tv.own.owntv.ui.shared.components.MonoCheckMark
 import tv.own.owntv.ui.shared.profile.ProfileFaceIds
-import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private const val COLUMNS = 5
 private val TILE = 60.dp
 private val TILE_CHECK = 18.dp
-private val TILE_ICON = 28.dp
 
 /** The avatar ids in the grid: the letter tile, the old tile when kept, then the 20 faces. */
 internal fun avatarChoices(selectedId: Int): List<Int> =
@@ -173,28 +169,10 @@ private fun AvatarTile(
             },
         contentAlignment = Alignment.Center,
     ) {
-        if (id == -1) {
-            LetterAvatar(name)
-        } else {
-            OwnTVAvatar(avatarId = id, modifier = Modifier.fillMaxSize().clip(CircleShape))
-        }
+        ProfilePortrait(avatarId = id, name = name, picturePath = "", modifier = Modifier.fillMaxSize())
         if (isChosen) {
             MonoCheckMark(Color.White, Modifier.align(Alignment.BottomEnd).background(colors.background, CircleShape).size(TILE_CHECK))
         }
     }
 }
 
-@Composable
-private fun LetterAvatar(name: String) {
-    val colors = MonoThemeTokens.colors
-    if (name.isBlank()) {
-        OwnTVIcon(OwnTVIcon.PERSON, colors.onAccent, Modifier.size(TILE_ICON))
-    } else {
-        MonoText(
-            text = name.take(1).uppercase(),
-            style = MonoThemeTokens.typography.title,
-            color = colors.onAccent,
-            maxLines = 1,
-        )
-    }
-}
