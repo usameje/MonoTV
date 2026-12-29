@@ -62,8 +62,8 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.text.MonoText
 import androidx.compose.ui.unit.dp
 
-/** One preset swatch of [MonoColorWindow]: its colour, its name and what picking it stores. */
-class ColorChoice(val color: Color, val label: String, val pick: () -> Unit)
+/** One preset swatch of [MonoColorWindow]: its colour, its name, whether it is stored, and what picking it stores. */
+class ColorChoice(val color: Color, val label: String, val chosen: Boolean = false, val pick: () -> Unit)
 
 /**
  * The colour picker: presets, the colour in use ("Yours"), a hex code and the HSV field, with [preview] under
@@ -87,6 +87,7 @@ internal fun MonoColorWindow(
     var sat by remember { mutableFloatStateOf(seed[1]) }
     var value by remember { mutableFloatStateOf(seed[2]) }
     var moved by remember { mutableStateOf(false) }
+    var fromPicker by remember { mutableStateOf(false) }
     val picked = hsvToHex(hue, sat, value)
     var hexInput by remember { mutableStateOf(picked.removePrefix("#")) }
     // The picker applies as it moves, a beat behind so a held key does not write every step.
@@ -94,7 +95,7 @@ internal fun MonoColorWindow(
         if (!moved) return@LaunchedEffect
         kotlinx.coroutines.delay(120)
         onLive(picked)
-        hexInput = picked.removePrefix("#")
+        if (fromPicker) hexInput = picked.removePrefix("#")
     }
     val cancel = { onCancel(); onDismiss() }
     val setColor = { c: Color ->
@@ -108,6 +109,7 @@ internal fun MonoColorWindow(
             Column(Modifier.weight(1f)) {
                 ColorPresets(presets, current) { choice ->
                     moved = false
+                    fromPicker = false
                     choice.pick()
                     setColor(choice.color)
                     hexInput = hsvToHex(hue, sat, value).removePrefix("#")
@@ -118,6 +120,7 @@ internal fun MonoColorWindow(
                         label = stringResource(R.string.settings_hex_code),
                         value = hexInput,
                         onValueChange = { s ->
+                            fromPicker = false
                             hexInput = s.removePrefix("#").take(6)
                             parseAccentHex(hexInput)?.let { c -> moved = true; setColor(c) }
                         },
@@ -132,9 +135,9 @@ internal fun MonoColorWindow(
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     ColorField(
                         hue = hue, sat = sat, value = value,
-                        onHue = { moved = true; hue = it },
-                        onSat = { moved = true; sat = it },
-                        onValue = { moved = true; value = it },
+                        onHue = { moved = true; fromPicker = true; hue = it },
+                        onSat = { moved = true; fromPicker = true; sat = it },
+                        onValue = { moved = true; fromPicker = true; value = it },
                     )
                 }
                 MonoPanelNote(stringResource(R.string.settings_accent_picker_hint))
@@ -151,15 +154,14 @@ internal fun MonoColorWindow(
 
 private val WINDOW_WIDTH = 640.dp
 
-/** Which preset gets focus when the colour window opens: the one matching [current], else the first. */
-internal fun startingPresetIndex(presets: List<Color>, current: Color): Int =
-    presets.indexOfFirst { it == current }.takeIf { it >= 0 } ?: 0
+/** Which preset gets focus when the colour window opens: the chosen one, or -1 for "Yours". */
+internal fun startingPresetIndex(chosen: List<Boolean>): Int = chosen.indexOfFirst { it }
 
-/** The preset colours and the one in use; the focus starts on the preset equal to [current], else the first. */
+/** The preset colours, plus "Yours" when none matches; focus starts on whichever is chosen at opening. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ColorPresets(presets: List<ColorChoice>, current: Color, onPick: (ColorChoice) -> Unit) {
-    val start = remember { startingPresetIndex(presets.map { it.color }, current) }
+    val start = remember { startingPresetIndex(presets.map { it.chosen }) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
     MonoSidePanelSection(stringResource(R.string.settings_presets))
@@ -169,9 +171,11 @@ private fun ColorPresets(presets: List<ColorChoice>, current: Color, onPick: (Co
         verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
     ) {
         presets.forEachIndexed { i, choice ->
-            Swatch(choice.color, choice.label, chosen = false, onClick = { onPick(choice) }, modifier = if (i == start) Modifier.focusRequester(first) else Modifier)
+            Swatch(choice.color, choice.label, chosen = choice.chosen, onClick = { onPick(choice) }, modifier = if (i == start) Modifier.focusRequester(first) else Modifier)
         }
-        Swatch(current, stringResource(R.string.settings_accent_yours), chosen = true, onClick = {})
+        if (presets.none { it.chosen }) {
+            Swatch(current, stringResource(R.string.settings_accent_yours), chosen = true, onClick = {}, modifier = if (start < 0) Modifier.focusRequester(first) else Modifier)
+        }
     }
 }
 

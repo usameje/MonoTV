@@ -204,8 +204,15 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 MonoColorWindow(
                     title = stringResource(R.string.settings_subtitle_color),
                     // "Default" hands the colour back to the stream and the player.
-                    presets = listOf(ColorChoice(white, stringResource(R.string.settings_subtitle_default)) { vm.setSubtitleColor(SubtitleStyle.COLOR_DEFAULT) }) +
-                        SUB_COLOR_PRESETS.map { (label, hex) -> ColorChoice(Color(SubtitleStyle.colorArgb(hex)), stringResource(label)) { vm.setSubtitleColor(hex) } },
+                    presets = listOf(
+                        ColorChoice(white, stringResource(R.string.settings_subtitle_default), chosen = !SubtitleStyle.hasColor(color)) {
+                            vm.setSubtitleColor(SubtitleStyle.COLOR_DEFAULT)
+                        },
+                    ) + SUB_COLOR_PRESETS.map { (label, hex) ->
+                        ColorChoice(Color(SubtitleStyle.colorArgb(hex)), stringResource(label), chosen = color.equals(hex, ignoreCase = true)) {
+                            vm.setSubtitleColor(hex)
+                        }
+                    },
                     start = if (SubtitleStyle.hasColor(start)) Color(SubtitleStyle.colorArgb(start)) else white,
                     current = if (SubtitleStyle.hasColor(color)) Color(SubtitleStyle.colorArgb(color)) else white,
                     onLive = { vm.setSubtitleColor(it) },

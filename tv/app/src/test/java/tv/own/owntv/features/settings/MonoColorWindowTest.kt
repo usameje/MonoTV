@@ -1,28 +1,27 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.ui.graphics.Color
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MonoColorWindowTest {
 
-    private val white = Color(0xFFFFFFFF)
-    private val yellow = Color(0xFFFFEB3B)
-    private val cyan = Color(0xFF4FC3F7)
-    private val presets = listOf(white, white, yellow, cyan)
-
     @Test
-    fun equalColourPicksMatchingPreset() {
-        assertEquals(2, startingPresetIndex(presets, yellow))
+    fun defaultStoredOpensOnDefault() {
+        assertEquals(0, startingPresetIndex(listOf(true, false, false, false)))
     }
 
     @Test
-    fun noneEqualFallsBackToFirstPreset() {
-        assertEquals(0, startingPresetIndex(presets, Color(0xFFFF00FF)))
+    fun whiteStoredOpensOnWhiteNotDefault() {
+        assertEquals(1, startingPresetIndex(listOf(false, true, false, false)))
     }
 
     @Test
-    fun defaultColourPicksDefaultPreset() {
-        assertEquals(0, startingPresetIndex(presets, white))
+    fun chosenPresetOpensOnItsIndex() {
+        assertEquals(2, startingPresetIndex(listOf(false, false, true, false)))
+    }
+
+    @Test
+    fun customColourOpensOnYours() {
+        assertEquals(-1, startingPresetIndex(listOf(false, false, false, false)))
     }
 }

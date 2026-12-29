@@ -175,6 +175,7 @@ internal fun <T : Any> SettingsLongList(
         }
     }
     val current = stringResource(R.string.settings_page_current)
+    val sep = stringResource(R.string.content_epg_bits_separator)
     OwnTVPopup(onDismissRequest = onClose, stageLayout = true, stageScaled = false) {
         Row(
             Modifier.fillMaxSize().background(MonoThemeTokens.colors.background),
@@ -191,9 +192,10 @@ internal fun <T : Any> SettingsLongList(
                     if (index < before) return@row searchRow(search?.query.orEmpty(), search?.nothing.takeIf { ordered.isEmpty() })
                     val choice = ordered[index - before]
                     val inUse = choice.value == chosen
+                    val line = listOfNotNull(choice.line?.takeIf { it.isNotBlank() }, current.takeIf { inUse }).joinToString(sep).takeIf { it.isNotEmpty() }
                     SideListRow(
                         name = CategoryLabel(choice.label.westernDigits()),
-                        line = (if (inUse) current else choice.line)?.westernDigits(),
+                        line = line?.westernDigits(),
                         chosen = inUse,
                         checked = inUse,
                     )

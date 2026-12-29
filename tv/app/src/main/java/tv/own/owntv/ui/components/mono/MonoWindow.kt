@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -128,15 +129,18 @@ fun MonoWindowButtons(buttons: List<MonoWindowButton>, first: FocusRequester = r
         modifier = modifier.fillMaxWidth().padding(top = MonoSidePanelDefaults.ButtonsGap),
         content = {
             buttons.forEachIndexed { index, button ->
-                PillButton(
-                    text = button.label,
-                    onClick = button.onClick,
-                    enabled = button.enabled,
-                    translucent = true,
-                    horizontalPadding = MonoThemeTokens.spacing.md,
-                    modifier = if (index == start) Modifier.focusRequester(first) else Modifier,
-                    leadingIcon = button.icon?.let { { tint -> OwnTVIcon(it, tint, Modifier.size(18.dp)) } },
-                )
+                // Keep the marked button's node and focus if another button is inserted before it.
+                key(if (index == start) -1 else index) {
+                    PillButton(
+                        text = button.label,
+                        onClick = button.onClick,
+                        enabled = button.enabled,
+                        translucent = true,
+                        horizontalPadding = MonoThemeTokens.spacing.md,
+                        modifier = if (index == start) Modifier.focusRequester(first) else Modifier,
+                        leadingIcon = button.icon?.let { { tint -> OwnTVIcon(it, tint, Modifier.size(18.dp)) } },
+                    )
+                }
             }
         },
     ) { measurables, constraints ->
