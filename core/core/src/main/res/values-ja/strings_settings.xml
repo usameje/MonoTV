@@ -1029,6 +1029,17 @@
     <string name="settings_playback_kind_error">エラー</string>
     <string name="settings_playback_kind_event">イベント</string>
     <string name="settings_playback_kind_report">レポート</string>
+    <string name="settings_log_open">詳細を表示</string>
+    <string name="settings_log_close">詳細を隠す</string>
+    <string name="settings_log_report">プレーヤーでこのレポートを作成しました。再生中でした。</string>
+    <string name="settings_log_account">プロバイダーがアカウントを受け付けませんでした。プレイリストの情報とサブスクリプションが有効か確認してください。</string>
+    <string name="settings_log_busy">このアカウントでは同時に数本のストリームしか許可されていません。別のデバイスでの再生を停止してから、もう一度お試しください。</string>
+    <string name="settings_log_provider">問題はプロバイダー側にあります。しばらくしてからもう一度お試しください。続く場合はプロバイダーに伝えてください。</string>
+    <string name="settings_log_network">プロバイダーに接続できませんでした。インターネット接続を確認してから、もう一度お試しください。</string>
+    <string name="settings_log_device">このテレビではこの形式を再生できません。別のバージョンがあれば選択してください。</string>
+    <string name="settings_log_retry">テレビが忙しかったため再生できませんでした。他のアプリを閉じてから、もう一度お試しください。</string>
+    <string name="settings_log_solved">アプリが自動的に別の再生方法に切り替えました。操作は必要ありません。</string>
+    <string name="settings_log_unknown">再生が停止しました。もう一度お試しください。再び起きる場合はこのログをエクスポートしてください。</string>
     <string name="settings_export">エクスポート</string>
     <string name="settings_detailed_playback_logging_description">ライブエンジンの動作の完全なトレース（選局、フォールバック、再接続のすべて）を、Logcatとエクスポートしたレポートに記録します。問題を調査している場合以外はオフのままにしてください。再生には一切影響せず、書き込まれる量が変わるだけです。</string>
     <string name="settings_live_preroll_playlist_picker">どのプレイリスト？</string>

@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">Feil</string>
     <string name="settings_playback_kind_event">Hendelse</string>
     <string name="settings_playback_kind_report">Rapport</string>
+    <string name="settings_log_open">Vis detaljer</string>
+    <string name="settings_log_close">Skjul detaljer</string>
+    <string name="settings_log_report">Du lagde denne rapporten i avspilleren. Avspillingen kjørte.</string>
+    <string name="settings_log_account">Tilbyderen godtok ikke kontoen. Sjekk spillelistens opplysninger og om abonnementet fortsatt løper.</string>
+    <string name="settings_log_busy">Kontoen tillater bare noen få strømmer samtidig. Stopp avspillingen på en annen enhet, og prøv igjen.</string>
+    <string name="settings_log_provider">Feilen ligger hos tilbyderen. Prøv igjen senere; hvis den vedvarer, si fra til dem.</string>
+    <string name="settings_log_network">Tilbyderen kunne ikke nås. Sjekk internettforbindelsen, og prøv igjen.</string>
+    <string name="settings_log_device">Denne TV-en kan ikke spille dette formatet. Velg en annen versjon hvis det finnes en.</string>
+    <string name="settings_log_retry">TV-en var opptatt. Lukk andre apper, og prøv igjen.</string>
+    <string name="settings_log_solved">Appen byttet av seg selv til en annen måte å spille av på. Du trenger ikke gjøre noe.</string>
+    <string name="settings_log_unknown">Avspillingen stoppet. Prøv igjen; hvis det skjer igjen, eksporter denne loggen.</string>
     <string name="settings_export">Eksporter</string>
     <string name="settings_detailed_playback_logging_description">Behold et fullstendig spor av hva direktemotoren gjør – hver tuning, fallback og gjentilkobling – i Logcat og i den eksporterte rapporten. La den være av med mindre du jakter på et problem; den endrer aldri avspillingen, bare hvor mye som skrives ned.</string>
     <string name="settings_live_preroll_playlist_picker">Hvilken spilleliste?</string>

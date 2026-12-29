@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">Fel</string>
     <string name="settings_playback_kind_event">Händelse</string>
     <string name="settings_playback_kind_report">Rapport</string>
+    <string name="settings_log_open">Visa detaljer</string>
+    <string name="settings_log_close">Dölj detaljer</string>
+    <string name="settings_log_report">Du skapade den här rapporten i spelaren. Uppspelningen pågick.</string>
+    <string name="settings_log_account">Leverantören accepterade inte kontot. Kontrollera spellistans uppgifter och om prenumerationen fortfarande gäller.</string>
+    <string name="settings_log_busy">Kontot tillåter bara några få strömmar samtidigt. Stoppa uppspelningen på en annan enhet och försök igen.</string>
+    <string name="settings_log_provider">Felet ligger hos leverantören. Försök igen senare; om det kvarstår, säg till dem.</string>
+    <string name="settings_log_network">Leverantören kunde inte nås. Kontrollera internetanslutningen och försök igen.</string>
+    <string name="settings_log_device">Den här TV:n kan inte spela upp det här formatet. Välj en annan version om det finns en.</string>
+    <string name="settings_log_retry">TV:n var upptagen. Stäng andra appar och försök igen.</string>
+    <string name="settings_log_solved">Appen bytte av sig själv till ett annat sätt att spela upp. Du behöver inte göra något.</string>
+    <string name="settings_log_unknown">Uppspelningen stoppades. Försök igen; om det händer igen, exportera den här loggen.</string>
     <string name="settings_export">Exportera</string>
     <string name="settings_detailed_playback_logging_description">Spara en fullständig spårning av vad livemotorn gör – varje kanalbyte, fallback och återanslutning – i Logcat och i den exporterade rapporten. Ha den avstängd om du inte jagar ett problem; den ändrar aldrig uppspelningen, bara hur mycket som skrivs ner.</string>
     <string name="settings_live_preroll_playlist_picker">Vilken spellista?</string>

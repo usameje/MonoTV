@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">Hata</string>
     <string name="settings_playback_kind_event">Olay</string>
     <string name="settings_playback_kind_report">Rapor</string>
+    <string name="settings_log_open">Ayrıntıları göster</string>
+    <string name="settings_log_close">Ayrıntıları gizle</string>
+    <string name="settings_log_report">Bu raporu oynatıcıda siz oluşturdunuz. Oynatma sürüyordu.</string>
+    <string name="settings_log_account">Sağlayıcı hesabı kabul etmedi. Oynatma listesinin bilgilerini ve aboneliğin hâlâ sürüp sürmediğini kontrol edin.</string>
+    <string name="settings_log_busy">Hesap aynı anda yalnızca birkaç akışa izin veriyor. Başka bir cihazdaki oynatmayı durdurup tekrar deneyin.</string>
+    <string name="settings_log_provider">Sorun sağlayıcı tarafında. Daha sonra tekrar deneyin; sürerse onlara bildirin.</string>
+    <string name="settings_log_network">Sağlayıcıya ulaşılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.</string>
+    <string name="settings_log_device">Bu TV bu biçimi oynatamıyor. Varsa başka bir sürüm seçin.</string>
+    <string name="settings_log_retry">TV meşguldü. Diğer uygulamaları kapatıp tekrar deneyin.</string>
+    <string name="settings_log_solved">Uygulama kendiliğinden başka bir oynatma yoluna geçti. Bir şey yapmanıza gerek yok.</string>
+    <string name="settings_log_unknown">Oynatma durdu. Tekrar deneyin; yine olursa bu günlüğü dışa aktarın.</string>
     <string name="settings_export">Dışa aktar</string>
     <string name="settings_detailed_playback_logging_description">Canlı yayın motorunun yaptığı her şeyin tam izini — her kanal seçimini, yedek akışa geçişi ve yeniden bağlanmayı — Logcat\'te ve dışa aktarılan raporda tutar. Bir sorunu araştırmıyorsanız kapalı bırakın; oynatmayı asla değiştirmez, yalnızca ne kadar yazıldığını etkiler.</string>
     <string name="settings_live_preroll_playlist_picker">Hangi yayın listesi?</string>

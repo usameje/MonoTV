@@ -225,6 +225,7 @@ internal fun SettingsInnerRow(
     /** Only there to be read. */
     fact: Boolean = false,
     badge: SettingsBadge? = null,
+    below: (@Composable (focused: Boolean) -> Unit)? = null,
 ) {
     val panel = LocalSettingsPanel.current
     val self = remember { FocusRequester() }
@@ -263,6 +264,7 @@ internal fun SettingsInnerRow(
         modifier.innerRow().focusRequester(self).onFocusChanged { focused = it.isFocused },
         enabled = enabled,
         end = custom?.let { { _ -> it.content() } },
+        below = below,
     )
     if (acting) {
         val later = actions.map { action ->

@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">Fehler</string>
     <string name="settings_playback_kind_event">Ereignis</string>
     <string name="settings_playback_kind_report">Bericht</string>
+    <string name="settings_log_open">Details zeigen</string>
+    <string name="settings_log_close">Details ausblenden</string>
+    <string name="settings_log_report">Sie haben diesen Bericht im Player erstellt. Die Wiedergabe lief.</string>
+    <string name="settings_log_account">Der Anbieter hat das Konto nicht akzeptiert. Prüfen Sie die Playlist-Angaben und ob das Abo noch läuft.</string>
+    <string name="settings_log_busy">Das Konto erlaubt nur wenige Streams gleichzeitig. Beenden Sie die Wiedergabe auf einem anderen Gerät und versuchen Sie es erneut.</string>
+    <string name="settings_log_provider">Der Fehler liegt beim Anbieter. Versuchen Sie es später erneut; bleibt er bestehen, sagen Sie es ihnen.</string>
+    <string name="settings_log_network">Der Anbieter war nicht erreichbar. Prüfen Sie die Internetverbindung und versuchen Sie es erneut.</string>
+    <string name="settings_log_device">Dieser Fernseher kann dieses Format nicht abspielen. Wählen Sie eine andere Version, falls es eine gibt.</string>
+    <string name="settings_log_retry">Der Fernseher war beschäftigt. Schließen Sie andere Apps und versuchen Sie es erneut.</string>
+    <string name="settings_log_solved">Die App hat von selbst auf eine andere Wiedergabeart umgeschaltet. Sie müssen nichts tun.</string>
+    <string name="settings_log_unknown">Die Wiedergabe wurde beendet. Versuchen Sie es erneut; passiert es wieder, exportieren Sie dieses Protokoll.</string>
     <string name="settings_export">Exportieren</string>
     <string name="settings_detailed_playback_logging_description">In Logcat und im exportierten Bericht eine vollständige Aufzeichnung der Aktivitäten der Live-Engine führen – einschließlich jedes Senderwechsels, jedes Fallbacks und jeder Wiederverbindung. Deaktiviert lassen, außer wenn du einem Problem nachgehst; die Funktion verändert nie die Wiedergabe, sondern nur, wie viel protokolliert wird.</string>
     <string name="settings_live_preroll_playlist_picker">Welche Playlist?</string>

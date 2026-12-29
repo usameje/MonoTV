@@ -1086,6 +1086,17 @@
     <string name="settings_playback_kind_error">Ошибка</string>
     <string name="settings_playback_kind_event">Событие</string>
     <string name="settings_playback_kind_report">Отчёт</string>
+    <string name="settings_log_open">Показать подробности</string>
+    <string name="settings_log_close">Скрыть подробности</string>
+    <string name="settings_log_report">Вы создали этот отчёт в проигрывателе. Воспроизведение шло.</string>
+    <string name="settings_log_account">Провайдер не принял аккаунт. Проверьте данные плейлиста и активна ли подписка.</string>
+    <string name="settings_log_busy">Аккаунт разрешает лишь несколько потоков одновременно. Остановите воспроизведение на другом устройстве и попробуйте снова.</string>
+    <string name="settings_log_provider">Ошибка на стороне провайдера. Попробуйте позже; если не проходит, сообщите ему.</string>
+    <string name="settings_log_network">Не удалось связаться с провайдером. Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="settings_log_device">Этот телевизор не может воспроизвести этот формат. Выберите другую версию, если она есть.</string>
+    <string name="settings_log_retry">Телевизор был занят. Закройте другие приложения и попробуйте снова.</string>
+    <string name="settings_log_solved">Приложение само перешло на другой способ воспроизведения. Вам ничего не нужно делать.</string>
+    <string name="settings_log_unknown">Воспроизведение остановилось. Попробуйте снова; если повторится, экспортируйте этот журнал.</string>
     <string name="settings_export">Экспорт</string>
     <string name="settings_detailed_playback_logging_description">Ведёт полную трассировку действий движка прямого эфира — каждое переключение, откат и переподключение — в Logcat и в экспортируемом отчёте. Оставляйте выключенным, если вы не ищете причину проблемы: эта опция не влияет на воспроизведение, а только увеличивает объём записываемых данных.</string>
     <string name="settings_live_preroll_playlist_picker">Какой плейлист?</string>

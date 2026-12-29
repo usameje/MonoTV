@@ -1143,6 +1143,17 @@
     <string name="settings_playback_kind_error">خطأ</string>
     <string name="settings_playback_kind_event">حدث</string>
     <string name="settings_playback_kind_report">تقرير</string>
+    <string name="settings_log_open">عرض التفاصيل</string>
+    <string name="settings_log_close">إخفاء التفاصيل</string>
+    <string name="settings_log_report">أنشأتَ هذا التقرير من المشغّل أثناء التشغيل.</string>
+    <string name="settings_log_account">لم يقبل المزوّد الحساب. تحقق من بيانات قائمة التشغيل ومن صلاحية الاشتراك.</string>
+    <string name="settings_log_busy">يسمح الحساب بعدد محدود من عمليات التشغيل معًا. أوقف التشغيل على جهاز آخر ثم حاول مجددًا.</string>
+    <string name="settings_log_provider">الخلل من المزوّد. حاول لاحقًا، وإن تكرر فأخبره.</string>
+    <string name="settings_log_network">تعذّر الوصول إلى المزوّد. تحقق من الاتصال بالإنترنت ثم حاول مجددًا.</string>
+    <string name="settings_log_device">لا يستطيع هذا التلفاز تشغيل هذه الصيغة. اختر نسخة أخرى إن وُجدت.</string>
+    <string name="settings_log_retry">كان التلفاز مشغولًا. أغلق التطبيقات الأخرى ثم حاول مجددًا.</string>
+    <string name="settings_log_solved">انتقل التطبيق وحده إلى طريقة تشغيل أخرى. لا يلزمك فعل شيء.</string>
+    <string name="settings_log_unknown">توقف التشغيل. حاول مجددًا، وإن تكرر فصدّر هذا السجل.</string>
     <string name="settings_export">تصدير</string>
     <string name="settings_detailed_playback_logging_description">احتفظ بسجل كامل لما يفعله محرك البث المباشر — كل ضبط وتراجع وإعادة اتصال — في Logcat وفي التقرير المُصدَّر. اتركه معطّلًا إلا إذا كنت تتعقّب مشكلة؛ فهو لا يغيّر التشغيل أبدًا، بل فقط مقدار ما يُدوَّن.</string>
     <string name="settings_live_preroll_playlist_picker">أي قائمة تشغيل؟</string>

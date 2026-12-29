@@ -1086,6 +1086,17 @@
     <string name="settings_playback_kind_error">Chyba</string>
     <string name="settings_playback_kind_event">Událost</string>
     <string name="settings_playback_kind_report">Hlášení</string>
+    <string name="settings_log_open">Zobrazit podrobnosti</string>
+    <string name="settings_log_close">Skrýt podrobnosti</string>
+    <string name="settings_log_report">Tento report jsi vytvořil v přehrávači. Přehrávání běželo.</string>
+    <string name="settings_log_account">Poskytovatel účet nepřijal. Zkontroluj údaje playlistu a jestli předplatné stále běží.</string>
+    <string name="settings_log_busy">Účet povoluje jen několik streamů najednou. Zastav přehrávání na jiném zařízení a zkus to znovu.</string>
+    <string name="settings_log_provider">Chyba je na straně poskytovatele. Zkus to později; pokud přetrvává, řekni mu to.</string>
+    <string name="settings_log_network">Na poskytovatele se nepodařilo připojit. Zkontroluj připojení k internetu a zkus to znovu.</string>
+    <string name="settings_log_device">Tato TV nedokáže tento formát přehrát. Pokud existuje, vyber jinou verzi.</string>
+    <string name="settings_log_retry">TV byla zaneprázdněná. Zavři ostatní aplikace a zkus to znovu.</string>
+    <string name="settings_log_solved">Aplikace sama přešla na jiný způsob přehrávání. Nemusíš nic dělat.</string>
+    <string name="settings_log_unknown">Přehrávání se zastavilo. Zkus to znovu; pokud se to stane znovu, exportuj tento protokol.</string>
     <string name="settings_export">Exportovat</string>
     <string name="settings_detailed_playback_logging_description">Ukládá úplný záznam činnosti enginu živého vysílání – každé naladění, přepnutí na záložní zdroj a opětovné připojení – do Logcatu a do exportovaného hlášení. Nechte ho vypnuté, pokud zrovna neřešíte problém; nikdy nemění přehrávání, jen to, kolik se toho zapíše.</string>
     <string name="settings_live_preroll_playlist_picker">Který playlist?</string>

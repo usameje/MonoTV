@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">त्रुटि</string>
     <string name="settings_playback_kind_event">ईवेंट</string>
     <string name="settings_playback_kind_report">रिपोर्ट</string>
+    <string name="settings_log_open">विवरण दिखाएँ</string>
+    <string name="settings_log_close">विवरण छिपाएँ</string>
+    <string name="settings_log_report">आपने प्लेयर में यह रिपोर्ट बनाई। प्लेबैक चल रहा था।</string>
+    <string name="settings_log_account">प्रदाता ने खाता स्वीकार नहीं किया। प्लेलिस्ट का विवरण और सदस्यता अभी भी चल रही है या नहीं, जाँचें।</string>
+    <string name="settings_log_busy">खाता एक साथ केवल कुछ स्ट्रीम की अनुमति देता है। किसी दूसरे डिवाइस पर प्लेबैक रोकें, फिर फिर से कोशिश करें।</string>
+    <string name="settings_log_provider">गड़बड़ी प्रदाता की ओर से है। बाद में फिर से कोशिश करें; बनी रहे तो उन्हें बताएँ।</string>
+    <string name="settings_log_network">प्रदाता तक पहुँचा नहीं जा सका। इंटरनेट कनेक्शन जाँचें, फिर फिर से कोशिश करें।</string>
+    <string name="settings_log_device">यह टीवी यह फ़ॉर्मैट नहीं चला सकता। अगर कोई दूसरा संस्करण हो तो चुनें।</string>
+    <string name="settings_log_retry">टीवी व्यस्त था। दूसरे ऐप बंद करें, फिर फिर से कोशिश करें।</string>
+    <string name="settings_log_solved">ऐप अपने आप चलाने के किसी दूसरे तरीके पर चला गया। आपको कुछ करने की ज़रूरत नहीं है।</string>
+    <string name="settings_log_unknown">प्लेबैक रुक गया। फिर से कोशिश करें; दोबारा हो तो यह लॉग निर्यात करें।</string>
     <string name="settings_export">निर्यात</string>
     <string name="settings_detailed_playback_logging_description">लाइव इंजन जो करता है उसका पूरा ट्रेस रखें — हर ट्यून, फ़ॉलबैक और फिर से कनेक्शन — Logcat और निर्यात की गई रिपोर्ट में। जब तक आप किसी समस्या की तलाश में न हों, इसे बंद रखें; यह प्लेबैक में कभी बदलाव नहीं करता, केवल यह बदलता है कि कितना कुछ लिखा जाता है।</string>
     <string name="settings_live_preroll_playlist_picker">कौन सी प्लेलिस्ट?</string>

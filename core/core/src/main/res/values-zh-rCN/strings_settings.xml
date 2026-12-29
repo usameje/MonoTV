@@ -1029,6 +1029,17 @@
     <string name="settings_playback_kind_error">错误</string>
     <string name="settings_playback_kind_event">事件</string>
     <string name="settings_playback_kind_report">报告</string>
+    <string name="settings_log_open">显示详情</string>
+    <string name="settings_log_close">隐藏详情</string>
+    <string name="settings_log_report">你在播放器中创建了此报告。当时正在播放。</string>
+    <string name="settings_log_account">提供方不接受该账户。请检查播放列表的信息以及订阅是否仍然有效。</string>
+    <string name="settings_log_busy">该账户同时只允许少数几个流。请停止另一台设备上的播放，然后重试。</string>
+    <string name="settings_log_provider">问题出在提供方。请稍后重试；如果仍然存在，请告知他们。</string>
+    <string name="settings_log_network">无法连接到提供方。请检查网络连接，然后重试。</string>
+    <string name="settings_log_device">此电视无法播放此格式。如果有其他版本，请选择其他版本。</string>
+    <string name="settings_log_retry">电视当时正忙。请关闭其他应用，然后重试。</string>
+    <string name="settings_log_solved">应用已自动切换到另一种播放方式。你无需做任何操作。</string>
+    <string name="settings_log_unknown">播放已停止。请重试；如果再次发生，请导出此日志。</string>
     <string name="settings_export">导出</string>
     <string name="settings_detailed_playback_logging_description">完整记录直播引擎的所有操作——每一次调谐、回退和重新连接——并保存到 Logcat 和导出的报告中。除非你在排查问题，否则请保持关闭；它绝不会改变播放行为，只会影响记录量。</string>
     <string name="settings_live_preroll_playlist_picker">哪个播放列表？</string>

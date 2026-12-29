@@ -2123,6 +2123,17 @@
     <string name="settings_playback_kind_error">Error</string>
     <string name="settings_playback_kind_event">Event</string>
     <string name="settings_playback_kind_report">Report</string>
+    <string name="settings_log_open">Show details</string>
+    <string name="settings_log_close">Hide details</string>
+    <string name="settings_log_report">You made this report in the player. Playback was running.</string>
+    <string name="settings_log_account">The provider did not accept the account. Check the playlist\'s details and whether the subscription still runs.</string>
+    <string name="settings_log_busy">The account allows only a few streams at a time. Stop playback on another device, then try again.</string>
+    <string name="settings_log_provider">The fault is at the provider. Try again later; if it stays, tell them.</string>
+    <string name="settings_log_network">The provider could not be reached. Check the internet connection, then try again.</string>
+    <string name="settings_log_device">This TV cannot play this format. Choose another version if there is one.</string>
+    <string name="settings_log_retry">The TV was busy. Close other apps, then try again.</string>
+    <string name="settings_log_solved">The app switched to another way of playing by itself. You do not have to do anything.</string>
+    <string name="settings_log_unknown">Playback stopped. Try again; if it happens again, export this log.</string>
     <string name="settings_export">Export</string>
     <string name="settings_detailed_playback_logging_description">Keep a full trace of what the live engine does — every tune, fallback and reconnect — in Logcat and in the exported report. Leave it off unless you are chasing a problem; it never changes playback, only how much is written down.</string>
     <string name="settings_live_preroll_playlist_picker">Which playlist?</string>

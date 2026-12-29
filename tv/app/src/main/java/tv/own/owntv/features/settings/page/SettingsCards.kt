@@ -116,6 +116,7 @@ internal fun SettingsRowItem(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     end: (@Composable (focused: Boolean) -> Unit)? = null,
+    below: (@Composable (focused: Boolean) -> Unit)? = null,
 ) {
     val colors = MonoThemeTokens.colors
     val type = MonoThemeTokens.typography
@@ -166,6 +167,7 @@ internal fun SettingsRowItem(
                     )
                 }
             }
+            if (below != null) below(focused)
         }
         end?.invoke(focused)
         if (toggle != null) MonoToggle(toggle, onFocusSurface = focused)

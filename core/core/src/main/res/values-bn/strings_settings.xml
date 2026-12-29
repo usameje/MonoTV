@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">ত্রুটি</string>
     <string name="settings_playback_kind_event">ইভেন্ট</string>
     <string name="settings_playback_kind_report">রিপোর্ট</string>
+    <string name="settings_log_open">বিস্তারিত দেখান</string>
+    <string name="settings_log_close">বিস্তারিত লুকান</string>
+    <string name="settings_log_report">আপনি প্লেয়ারে এই রিপোর্টটি তৈরি করেছেন। প্লেব্যাক চলছিল।</string>
+    <string name="settings_log_account">প্রদানকারী অ্যাকাউন্টটি গ্রহণ করেনি। প্লেলিস্টের তথ্য এবং সাবস্ক্রিপশন এখনো চালু আছে কি না দেখে নিন।</string>
+    <string name="settings_log_busy">অ্যাকাউন্টটি একসাথে কয়েকটি স্ট্রিমের অনুমতি দেয়। অন্য ডিভাইসে প্লেব্যাক বন্ধ করে আবার চেষ্টা করুন।</string>
+    <string name="settings_log_provider">ত্রুটি প্রদানকারীর দিকে। পরে আবার চেষ্টা করুন; থেকে গেলে তাদের জানান।</string>
+    <string name="settings_log_network">প্রদানকারীর সাথে যোগাযোগ করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="settings_log_device">এই টিভি এই ফরম্যাট চালাতে পারবে না। থাকলে অন্য সংস্করণ বেছে নিন।</string>
+    <string name="settings_log_retry">টিভি ব্যস্ত ছিল। অন্য অ্যাপ বন্ধ করে আবার চেষ্টা করুন।</string>
+    <string name="settings_log_solved">অ্যাপটি নিজে থেকেই চালানোর অন্য উপায়ে চলে গেছে। আপনাকে কিছু করতে হবে না।</string>
+    <string name="settings_log_unknown">প্লেব্যাক বন্ধ হয়েছে। আবার চেষ্টা করুন; আবার হলে এই লগ রপ্তানি করুন।</string>
     <string name="settings_export">এক্সপোর্ট</string>
     <string name="settings_detailed_playback_logging_description">লাইভ ইঞ্জিন যা কিছু করে — প্রতিটি টিউন, ফলব্যাক ও পুনঃসংযোগ — তার সম্পূর্ণ ট্রেস Logcat এবং এক্সপোর্ট করা রিপোর্টে রাখে। কোনো সমস্যা খোঁজার চেষ্টা না করা পর্যন্ত এটি বন্ধ রাখুন; এটি প্লেব্যাক কখনো পরিবর্তন করে না, শুধু কতটুকু লেখা হয় তা-ই নির্ধারণ করে।</string>
     <string name="settings_live_preroll_playlist_picker">কোন প্লেলিস্ট?</string>

@@ -1067,6 +1067,17 @@
     <string name="settings_playback_kind_error">Error</string>
     <string name="settings_playback_kind_event">Evento</string>
     <string name="settings_playback_kind_report">Informe</string>
+    <string name="settings_log_open">Mostrar detalles</string>
+    <string name="settings_log_close">Ocultar detalles</string>
+    <string name="settings_log_report">Creaste este informe en el reproductor. La reproducción estaba en curso.</string>
+    <string name="settings_log_account">El proveedor no aceptó la cuenta. Revisa los datos de la lista de reproducción y si la suscripción sigue activa.</string>
+    <string name="settings_log_busy">La cuenta solo permite unos pocos streams a la vez. Detén la reproducción en otro dispositivo y vuelve a intentarlo.</string>
+    <string name="settings_log_provider">La falla es del proveedor. Inténtalo más tarde; si continúa, avísale.</string>
+    <string name="settings_log_network">No se pudo contactar al proveedor. Revisa la conexión a internet y vuelve a intentarlo.</string>
+    <string name="settings_log_device">Este televisor no puede reproducir este formato. Elige otra versión si existe.</string>
+    <string name="settings_log_retry">El televisor estaba ocupado. Cierra otras apps y vuelve a intentarlo.</string>
+    <string name="settings_log_solved">La app cambió sola a otra forma de reproducir. No tienes que hacer nada.</string>
+    <string name="settings_log_unknown">La reproducción se detuvo. Vuelve a intentarlo; si ocurre otra vez, exporta este registro.</string>
     <string name="settings_export">Exportar</string>
     <string name="settings_detailed_playback_logging_description">Mantén una traza completa de lo que hace el motor en vivo — cada sintonización, respaldo y reconexión — en Logcat y en el informe exportado. Déjalo desactivado a menos que estés investigando un problema; nunca cambia la reproducción, solo cuánto se registra.</string>
     <string name="settings_live_preroll_playlist_picker">¿Qué lista de reproducción?</string>

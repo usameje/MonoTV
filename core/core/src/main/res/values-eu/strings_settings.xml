@@ -1146,6 +1146,17 @@
     <string name="settings_playback_kind_error">Errorea</string>
     <string name="settings_playback_kind_event">Gertaera</string>
     <string name="settings_playback_kind_report">Txostena</string>
+    <string name="settings_log_open">Erakutsi xehetasunak</string>
+    <string name="settings_log_close">Ezkutatu xehetasunak</string>
+    <string name="settings_log_report">Zuk txosten hau egin duzu erreproduzitzailean. Erreprodukzioa abian zegoen.</string>
+    <string name="settings_log_account">Hornitzaileak ez zuen kontua onartu. Egiaztatu erreprodukzio-zerrendaren datuak eta harpidetza oraindik aktibo dagoen.</string>
+    <string name="settings_log_busy">Kontuak stream gutxi batzuk baino ez ditu onartzen aldi berean. Gelditu erreprodukzioa beste gailu batean, eta saiatu berriro.</string>
+    <string name="settings_log_provider">Akatsa hornitzailearen aldetik dago. Saiatu geroago; jarraitzen badu, esaiozu haiei.</string>
+    <string name="settings_log_network">Ezin izan da hornitzailearekin konektatu. Egiaztatu internet konexioa, eta saiatu berriro.</string>
+    <string name="settings_log_device">Telebista honek ezin du formatu hau erreproduzitu. Aukeratu beste bertsio bat, badago.</string>
+    <string name="settings_log_retry">Telebista lanpetuta zegoen. Itxi beste aplikazioak, eta saiatu berriro.</string>
+    <string name="settings_log_solved">Aplikazioak berak erreproduzitzeko beste modu batera aldatu da. Ez duzu ezer egin behar.</string>
+    <string name="settings_log_unknown">Erreprodukzioa gelditu da. Saiatu berriro; berriro gertatzen bada, esportatu erregistro hau.</string>
     <string name="settings_export">Esportatu</string>
     <string name="settings_detailed_playback_logging_description">Gorde zuzeneko motorrak egiten duenaren trazu osoa — sintonizazio, ordezko eta birkonexio guztiak — Logcat-en eta esportatutako txostenean. Utzi desaktibatuta arazo baten atzetik ez bazabiltza; ez du inoiz erreprodukzioa aldatzen, idatzitakoaren kopurua soilik.</string>
     <string name="settings_live_preroll_playlist_picker">Zein erreprodukzio-zerrenda?</string>

@@ -1087,6 +1087,17 @@
     <string name="settings_playback_kind_error">Hiba</string>
     <string name="settings_playback_kind_event">Esemény</string>
     <string name="settings_playback_kind_report">Jelentés</string>
+    <string name="settings_log_open">Részletek megjelenítése</string>
+    <string name="settings_log_close">Részletek elrejtése</string>
+    <string name="settings_log_report">Ezt a jelentést a lejátszóban készítetted. A lejátszás folyt.</string>
+    <string name="settings_log_account">A szolgáltató nem fogadta el a fiókot. Ellenőrizd a lejátszási lista adatait, és hogy az előfizetés még fut-e.</string>
+    <string name="settings_log_busy">A fiók egyszerre csak néhány streamet engedélyez. Állítsd le a lejátszást egy másik eszközön, majd próbáld újra.</string>
+    <string name="settings_log_provider">A hiba a szolgáltatónál van. Próbáld újra később; ha megmarad, szólj nekik.</string>
+    <string name="settings_log_network">A szolgáltató nem érhető el. Ellenőrizd az internetkapcsolatot, majd próbáld újra.</string>
+    <string name="settings_log_device">Ez a TV nem tudja lejátszani ezt a formátumot. Válassz másik verziót, ha van.</string>
+    <string name="settings_log_retry">A TV foglalt volt. Zárd be a többi alkalmazást, majd próbáld újra.</string>
+    <string name="settings_log_solved">Az alkalmazás magától másik lejátszási módra váltott. Nem kell semmit tenned.</string>
+    <string name="settings_log_unknown">A lejátszás leállt. Próbáld újra; ha újra előfordul, exportáld ezt a naplót.</string>
     <string name="settings_export">Exportálás</string>
     <string name="settings_detailed_playback_logging_description">Teljes nyomvonalat őriz meg arról, mit csinál az élő motor — minden hangolást, tartalékváltást és újracsatlakozást — a Logcatben és az exportált jelentésben. Hagyd kikapcsolva, hacsak nem egy problémát üldözöl; sosem változtat a lejátszáson, csak azon, mennyi kerül feljegyzésre.</string>
     <string name="settings_live_preroll_playlist_picker">Melyik lejátszási lista?</string>

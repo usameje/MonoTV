@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">Fout</string>
     <string name="settings_playback_kind_event">Gebeurtenis</string>
     <string name="settings_playback_kind_report">Rapport</string>
+    <string name="settings_log_open">Details tonen</string>
+    <string name="settings_log_close">Details verbergen</string>
+    <string name="settings_log_report">Je hebt dit rapport in de speler gemaakt. De afspeling liep.</string>
+    <string name="settings_log_account">De aanbieder accepteerde het account niet. Controleer de gegevens van de afspeellijst en of het abonnement nog loopt.</string>
+    <string name="settings_log_busy">Het account staat maar een paar streams tegelijk toe. Stop de afspeling op een ander apparaat en probeer het opnieuw.</string>
+    <string name="settings_log_provider">De fout zit bij de aanbieder. Probeer het later opnieuw; blijft het, zeg het dan tegen hen.</string>
+    <string name="settings_log_network">De aanbieder was niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.</string>
+    <string name="settings_log_device">Deze tv kan dit formaat niet afspelen. Kies een andere versie als die er is.</string>
+    <string name="settings_log_retry">De tv was bezet. Sluit andere apps en probeer het opnieuw.</string>
+    <string name="settings_log_solved">De app is vanzelf overgestapt op een andere manier van afspelen. Je hoeft niets te doen.</string>
+    <string name="settings_log_unknown">De afspeling is gestopt. Probeer het opnieuw; gebeurt het weer, exporteer dan dit logboek.</string>
     <string name="settings_export">Exporteren</string>
     <string name="settings_detailed_playback_logging_description">Leg een volledig spoor vast van wat de live-engine doet — elke afstemming, fallback en herverbinding — in Logcat en in het geëxporteerde rapport. Laat het uit staan tenzij je een probleem opspoort; het verandert nooit de weergave, alleen hoeveel er wordt vastgelegd.</string>
     <string name="settings_live_preroll_playlist_picker">Welke afspeellijst?</string>

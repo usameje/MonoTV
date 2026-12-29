@@ -1067,6 +1067,17 @@
     <string name="settings_playback_kind_error">Errore</string>
     <string name="settings_playback_kind_event">Evento</string>
     <string name="settings_playback_kind_report">Report</string>
+    <string name="settings_log_open">Mostra dettagli</string>
+    <string name="settings_log_close">Nascondi dettagli</string>
+    <string name="settings_log_report">Hai creato questo report nel lettore. La riproduzione era in corso.</string>
+    <string name="settings_log_account">Il provider non ha accettato l\'account. Controlla i dati della playlist e se l\'abbonamento è ancora attivo.</string>
+    <string name="settings_log_busy">L\'account consente solo pochi flussi alla volta. Interrompi la riproduzione su un altro dispositivo, poi riprova.</string>
+    <string name="settings_log_provider">Il guasto è del provider. Riprova più tardi; se persiste, segnalaglielo.</string>
+    <string name="settings_log_network">Impossibile raggiungere il provider. Controlla la connessione Internet, poi riprova.</string>
+    <string name="settings_log_device">Questa TV non può riprodurre questo formato. Scegli un\'altra versione, se disponibile.</string>
+    <string name="settings_log_retry">La TV era occupata. Chiudi altre app, poi riprova.</string>
+    <string name="settings_log_solved">L\'app è passata da sola a un altro modo di riproduzione. Non devi fare nulla.</string>
+    <string name="settings_log_unknown">La riproduzione si è fermata. Riprova; se si ripete, esporta questo registro.</string>
     <string name="settings_export">Esporta</string>
     <string name="settings_detailed_playback_logging_description">Mantiene una traccia completa di ciò che fa il motore live — ogni sintonizzazione, fallback e riconnessione — in Logcat e nel report esportato. Lascia l\'opzione disattivata a meno che tu non stia cercando la causa di un problema: non modifica mai la riproduzione, solo quanto viene registrato.</string>
     <string name="settings_live_preroll_playlist_picker">Quale playlist?</string>

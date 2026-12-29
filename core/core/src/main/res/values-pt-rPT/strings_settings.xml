@@ -1067,6 +1067,17 @@
     <string name="settings_playback_kind_error">Erro</string>
     <string name="settings_playback_kind_event">Evento</string>
     <string name="settings_playback_kind_report">Relatório</string>
+    <string name="settings_log_open">Mostrar detalhes</string>
+    <string name="settings_log_close">Ocultar detalhes</string>
+    <string name="settings_log_report">Criou este relatório no leitor. A reprodução estava em curso.</string>
+    <string name="settings_log_account">O fornecedor não aceitou a conta. Verifique os dados da playlist e se a subscrição ainda está ativa.</string>
+    <string name="settings_log_busy">A conta só permite alguns fluxos de cada vez. Pare a reprodução noutro dispositivo e tente novamente.</string>
+    <string name="settings_log_provider">A falha é do fornecedor. Tente mais tarde; se persistir, avise-o.</string>
+    <string name="settings_log_network">Não foi possível contactar o fornecedor. Verifique a ligação à Internet e tente novamente.</string>
+    <string name="settings_log_device">Esta TV não consegue reproduzir este formato. Escolha outra versão, se existir.</string>
+    <string name="settings_log_retry">A TV estava ocupada. Feche as outras aplicações e tente novamente.</string>
+    <string name="settings_log_solved">A aplicação mudou sozinha para outra forma de reprodução. Não precisa de fazer nada.</string>
+    <string name="settings_log_unknown">A reprodução parou. Tente novamente; se voltar a acontecer, exporte este registo.</string>
     <string name="settings_export">Exportar</string>
     <string name="settings_detailed_playback_logging_description">Mantenha um rasto completo do que o motor de TV em direto faz — cada sintonização, fallback e religação — no Logcat e no relatório exportado. Deixe-o desligado, a menos que esteja a investigar um problema; nunca altera a reprodução, apenas a quantidade de informação que é registada.</string>
     <string name="settings_live_preroll_playlist_picker">Qual é a lista de reprodução?</string>

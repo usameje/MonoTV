@@ -1048,6 +1048,17 @@
     <string name="settings_playback_kind_error">പിശക്</string>
     <string name="settings_playback_kind_event">ഇവന്റ്</string>
     <string name="settings_playback_kind_report">റിപ്പോർട്ട്</string>
+    <string name="settings_log_open">വിശദാംശങ്ങൾ കാണിക്കുക</string>
+    <string name="settings_log_close">വിശദാംശങ്ങൾ മറയ്ക്കുക</string>
+    <string name="settings_log_report">നിങ്ങൾ പ്ലെയറിൽ ഈ റിപ്പോർട്ട് സൃഷ്ടിച്ചു. പ്ലേബാക്ക് പ്രവർത്തിക്കുകയായിരുന്നു.</string>
+    <string name="settings_log_account">ദാതാവ് അക്കൗണ്ട് സ്വീകരിച്ചില്ല. പ്ലേലിസ്റ്റിന്റെ വിവരങ്ങളും സബ്സ്ക്രിപ്ഷൻ ഇപ്പോഴും സജീവമാണോ എന്നും പരിശോധിക്കുക.</string>
+    <string name="settings_log_busy">അക്കൗണ്ട് ഒരേ സമയം കുറച്ച് സ്ട്രീമുകൾക്ക് മാത്രം അനുമതി നൽകുന്നു. മറ്റൊരു ഉപകരണത്തിൽ പ്ലേബാക്ക് നിർത്തി വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="settings_log_provider">തകരാർ ദാതാവിന്റെ ഭാഗത്താണ്. പിന്നീട് വീണ്ടും ശ്രമിക്കുക; തുടർന്നാൽ അവരെ അറിയിക്കുക.</string>
+    <string name="settings_log_network">ദാതാവിനെ ബന്ധപ്പെടാനായില്ല. ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="settings_log_device">ഈ ടിവിക്ക് ഈ ഫോർമാറ്റ് പ്ലേ ചെയ്യാനാവില്ല. ഉണ്ടെങ്കിൽ മറ്റൊരു പതിപ്പ് തിരഞ്ഞെടുക്കുക.</string>
+    <string name="settings_log_retry">ടിവി തിരക്കിലായിരുന്നു. മറ്റ് ആപ്പുകൾ അടച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="settings_log_solved">ആപ്പ് സ്വയം പ്ലേ ചെയ്യാനുള്ള മറ്റൊരു മാർഗത്തിലേക്ക് മാറി. നിങ്ങൾ ഒന്നും ചെയ്യേണ്ടതില്ല.</string>
+    <string name="settings_log_unknown">പ്ലേബാക്ക് നിന്നു. വീണ്ടും ശ്രമിക്കുക; വീണ്ടും സംഭവിച്ചാൽ ഈ ലോഗ് എക്സ്പോർട്ട് ചെയ്യുക.</string>
     <string name="settings_export">എക്സ്പോർട്ട്</string>
     <string name="settings_detailed_playback_logging_description">ലൈവ് എഞ്ചിൻ ചെയ്യുന്നതിന്റെ പൂർണ്ണ ട്രേസ് Logcat-ലും എക്സ്പോർട്ട് ചെയ്ത റിപ്പോർട്ടിലും സൂക്ഷിക്കുക — ഓരോ ട്യൂൺ, ഫാൾബാക്ക്, റീകണക്ട് എന്നിവ ഉൾപ്പെടെ. നിങ്ങൾ ഒരു പ്രശ്നം അന്വേഷിക്കുന്നില്ലെങ്കിൽ ഇത് ഓഫ് ആയി വയ്ക്കുക; ഇത് പ്ലേബാക്കിനെ ഒരിക്കലും മാറ്റില്ല, എത്രത്തോളം രേഖപ്പെടുത്തുന്നു എന്നതിനെ മാത്രമേ ബാധിക്കുകയുള്ളൂ.</string>
     <string name="settings_live_preroll_playlist_picker">ഏത് പ്ലേലിസ്റ്റ്?</string>

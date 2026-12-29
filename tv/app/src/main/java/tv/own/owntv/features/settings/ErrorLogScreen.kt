@@ -1,6 +1,14 @@
 package tv.own.owntv.features.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -13,24 +21,32 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.R
-import tv.own.owntv.features.settings.page.SettingsFact
+import tv.own.owntv.features.settings.page.BadgeTone
+import tv.own.owntv.features.settings.page.SettingsBadge
+import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.features.shell.components.playbackDisplayName
 import tv.own.owntv.player.PlaybackErrorLog
-import tv.own.owntv.player.displayText
+import tv.own.owntv.player.displayText as mediaDisplayText
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.displayText
+import tv.own.owntv.ui.components.rememberDialogFocusRestore
 import tv.own.owntv.ui.format.formatBestDateTime
 import tv.own.owntv.ui.shared.format.westernDigits
-import androidx.compose.foundation.rememberScrollState
-import tv.own.owntv.ui.components.rememberDialogFocusRestore
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-/** What went wrong while playing: a row for each entry, with its details beside the list. */
+/** What went wrong while playing: a row for each entry, with its details under it when opened. */
 @Composable
 internal fun ErrorLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -69,22 +85,13 @@ internal fun ErrorLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.focusRequester(export),
             help = SettingHelp(exportTitle, exported?.let { stringResource(R.string.settings_backup_saved_to, it) } ?: about, okHint = R.string.settings_export),
         )
-        val list = entries ?: return@StageFullPage
-        if (list.isEmpty()) {
-            StageSettingsNote(stringResource(R.string.settings_no_playback_errors), null)
-            return@StageFullPage
-        }
-        StageSettingRow(
-            icon = OwnTVIcon.TRASH,
-            title = clearTitle,
-            desc = null,
-            value = null,
-            onClick = { dialogFocus.value = clearFocus; confirmClear = true },
-            modifier = Modifier.focusRequester(clearFocus),
-            help = SettingHelp(clearTitle, about, okHint = R.string.common_clear),
+        ErrorLogList(
+            entries = entries,
+            about = about,
+            clearTitle = clearTitle,
+            clearFocus = clearFocus,
+            onClear = { dialogFocus.value = clearFocus; confirmClear = true },
         )
-        StageSettingsHeading(stringResource(R.string.settings_playback_error_log), null)
-        list.forEach { ErrorLogRow(it) }
     }
     if (confirmClear) {
         ErrorLogClearDialog(
@@ -102,6 +109,40 @@ internal fun ErrorLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun ErrorLogList(
+    entries: List<PlaybackErrorLog.Entry>?,
+    about: String,
+    clearTitle: String,
+    clearFocus: FocusRequester,
+    onClear: () -> Unit,
+) {
+    val list = entries ?: return
+    if (list.isEmpty()) {
+        StageSettingsNote(stringResource(R.string.settings_no_playback_errors), null)
+        return
+    }
+    StageSettingRow(
+        icon = OwnTVIcon.TRASH,
+        title = clearTitle,
+        desc = null,
+        value = null,
+        onClick = onClear,
+        modifier = Modifier.focusRequester(clearFocus),
+        help = SettingHelp(clearTitle, about, okHint = R.string.common_clear),
+    )
+    StageSettingsHeading(stringResource(R.string.settings_playback_error_log), null)
+    ErrorLogRows(list)
+}
+
+@Composable
+internal fun ErrorLogRows(entries: List<PlaybackErrorLog.Entry>) {
+    var open by remember(entries) { mutableStateOf<Int?>(null) }
+    entries.forEachIndexed { index, entry ->
+        ErrorLogRow(entry, open == index) { open = if (open == index) null else index }
+    }
+}
+
+@Composable
 private fun ErrorLogClearDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = ConfirmDialog(
     title = stringResource(R.string.settings_clear_log_confirm),
     message = stringResource(R.string.settings_cannot_undo),
@@ -111,9 +152,8 @@ private fun ErrorLogClearDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = 
 )
 
 @Composable
-private fun ErrorLogRow(entry: PlaybackErrorLog.Entry) {
+private fun ErrorLogRow(entry: PlaybackErrorLog.Entry, open: Boolean, onToggle: () -> Unit) {
     val context = LocalContext.current
-    val dot = stringResource(R.string.content_epg_bits_separator)
     val kind = stringResource(
         when (entry.kind) {
             PlaybackErrorLog.Kind.ERROR -> R.string.settings_playback_kind_error
@@ -121,17 +161,78 @@ private fun ErrorLogRow(entry: PlaybackErrorLog.Entry) {
             PlaybackErrorLog.Kind.REPORT -> R.string.settings_playback_kind_report
         },
     )
+    val tone = when (entry.kind) {
+        PlaybackErrorLog.Kind.ERROR -> BadgeTone.BAD
+        PlaybackErrorLog.Kind.EVENT -> BadgeTone.NEUTRAL
+        PlaybackErrorLog.Kind.REPORT -> BadgeTone.ACCENT
+    }
     val fallback = if (entry.kind == PlaybackErrorLog.Kind.ERROR) stringResource(R.string.player_playback_error) else kind
     val title = entry.reason?.displayText() ?: entry.legacyReason?.takeIf { it.isNotBlank() } ?: fallback
     val at = formatBestDateTime(context, "dMMM", entry.atMs)
-    val details = listOfNotNull(
-        listOfNotNull(
-            entry.engine.playbackDisplayName(),
-            stringResource(if (entry.live) R.string.settings_live else R.string.settings_vod),
-            entry.mediaSpec()?.displayText() ?: entry.spec,
-        ).joinToString(dot),
-        entry.raw,
-        stringResource(R.string.settings_device_details, entry.model, entry.android),
-    ).joinToString("\n\n").westernDigits()
-    SettingsFact(if (entry.kind == PlaybackErrorLog.Kind.ERROR) OwnTVIcon.WARNING else OwnTVIcon.INFO, title, listOf(kind, at).joinToString(dot), details)
+    val logTitle = stringResource(R.string.settings_playback_error_log)
+    val about = stringResource(R.string.settings_playback_error_description_full)
+    SettingsInnerRow(
+        icon = if (entry.kind == PlaybackErrorLog.Kind.ERROR) OwnTVIcon.WARNING else OwnTVIcon.INFO,
+        title = title,
+        line = at,
+        value = null,
+        onClick = onToggle,
+        help = SettingHelp(
+            logTitle,
+            about,
+            okHint = if (open) R.string.settings_log_close else R.string.settings_log_open,
+        ),
+        badge = SettingsBadge(kind, tone),
+        below = if (open) { { focused -> ErrorLogDetails(entry, focused) } } else null,
+    )
 }
+
+@Composable
+private fun ErrorLogDetails(entry: PlaybackErrorLog.Entry, focused: Boolean) {
+    val colors = MonoThemeTokens.colors
+    val type = MonoThemeTokens.typography
+    val spacing = MonoThemeTokens.spacing
+    val dot = stringResource(R.string.content_epg_bits_separator)
+    val bring = remember { BringIntoViewRequester() }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        runCatching { bring.bringIntoView() }
+    }
+    val engine = listOfNotNull(
+        entry.engine.playbackDisplayName(),
+        stringResource(if (entry.live) R.string.settings_live else R.string.settings_vod),
+    ).joinToString(dot).westernDigits()
+    val media = (entry.mediaSpec()?.mediaDisplayText() ?: entry.spec)?.westernDigits()
+    val raw = entry.raw?.westernDigits()
+    val device = stringResource(R.string.settings_device_details, entry.model, entry.android).westernDigits()
+    Column(Modifier.fillMaxWidth().padding(top = spacing.sm).bringIntoViewRequester(bring)) {
+        MonoText(
+            stringResource(logAdvice(entry)),
+            style = type.body,
+            color = if (focused) colors.onFocus else colors.onBackground,
+        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column(
+                Modifier.fillMaxWidth().padding(top = spacing.sm)
+                    .background(if (focused) colors.onFocus.copy(alpha = 0.08f) else colors.surfaceVariant, MonoThemeTokens.shapes.small)
+                    .padding(spacing.sm),
+            ) {
+                val ink = if (focused) colors.onFocusMuted else colors.onSurfaceMuted
+                DetailLine(engine, ink)
+                if (!media.isNullOrBlank()) DetailLine(media, ink)
+                if (!raw.isNullOrBlank()) {
+                    MonoText(raw, style = type.meta, color = ink, maxLines = 6, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Left)
+                }
+                DetailLine(device, ink)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailLine(text: String, color: Color) = MonoText(
+    text = text,
+    style = MonoThemeTokens.typography.meta,
+    color = color,
+    textAlign = TextAlign.Left,
+)

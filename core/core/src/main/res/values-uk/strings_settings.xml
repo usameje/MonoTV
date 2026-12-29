@@ -1130,6 +1130,17 @@
     <string name="settings_playback_kind_error">Помилка</string>
     <string name="settings_playback_kind_event">Подія</string>
     <string name="settings_playback_kind_report">Звіт</string>
+    <string name="settings_log_open">Показати подробиці</string>
+    <string name="settings_log_close">Сховати подробиці</string>
+    <string name="settings_log_report">Ви створили цей звіт у програвачі. Відтворення тривало.</string>
+    <string name="settings_log_account">Провайдер не прийняв обліковий запис. Перевірте дані списку відтворення й чи досі діє підписка.</string>
+    <string name="settings_log_busy">Обліковий запис дозволяє лише кілька потоків одночасно. Зупиніть відтворення на іншому пристрої й спробуйте знову.</string>
+    <string name="settings_log_provider">Помилка на боці провайдера. Спробуйте пізніше; якщо не минає, повідомте йому.</string>
+    <string name="settings_log_network">Не вдалося підключитися до провайдера. Перевірте підключення до інтернету й спробуйте знову.</string>
+    <string name="settings_log_device">Цей телевізор не може відтворити цей формат. Виберіть іншу версію, якщо вона є.</string>
+    <string name="settings_log_retry">Телевізор був зайнятий. Закрийте інші застосунки й спробуйте знову.</string>
+    <string name="settings_log_solved">Застосунок сам перейшов на інший спосіб відтворення. Вам нічого не треба робити.</string>
+    <string name="settings_log_unknown">Відтворення зупинилося. Спробуйте знову; якщо повториться, експортуйте цей журнал.</string>
     <string name="settings_export">Експорт</string>
     <string name="settings_detailed_playback_logging_description">Вести повний журнал того, що робить рушій наживо — кожне перемикання, перехід на резерв і повторне підключення — у Logcat і в експортованому звіті. Залишайте вимкненим, якщо не шукаєте проблему; це ніколи не змінює відтворення, лише обсяг записаного.</string>
     <string name="settings_live_preroll_playlist_picker">Який плейлист?</string>

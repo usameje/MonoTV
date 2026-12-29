@@ -1029,6 +1029,17 @@
     <string name="settings_playback_kind_error">錯誤</string>
     <string name="settings_playback_kind_event">事件</string>
     <string name="settings_playback_kind_report">報告</string>
+    <string name="settings_log_open">顯示詳細資料</string>
+    <string name="settings_log_close">隱藏詳細資料</string>
+    <string name="settings_log_report">你在播放器中建立了這份報告。當時正在播放。</string>
+    <string name="settings_log_account">供應商不接受此帳號。請檢查播放清單的資訊以及訂閱是否仍然有效。</string>
+    <string name="settings_log_busy">此帳號同時只允許少數幾個串流。請停止另一部裝置上的播放，然後再試一次。</string>
+    <string name="settings_log_provider">問題出在供應商。請稍後再試；如果持續發生，請告知他們。</string>
+    <string name="settings_log_network">無法連線到供應商。請檢查網際網路連線，然後再試一次。</string>
+    <string name="settings_log_device">這台電視無法播放這種格式。如果有其他版本，請選擇其他版本。</string>
+    <string name="settings_log_retry">電視當時忙碌中。請關閉其他應用程式，然後再試一次。</string>
+    <string name="settings_log_solved">應用程式已自行切換到另一種播放方式。您不需要做任何事。</string>
+    <string name="settings_log_unknown">播放已停止。請再試一次；如果再次發生，請匯出此記錄。</string>
     <string name="settings_export">匯出</string>
     <string name="settings_detailed_playback_logging_description">在 Logcat 和匯出的報告中，完整記錄直播引擎的所做所為——包括每一次轉台、備援與重新連線。除非你在追查問題，否則請保持關閉；它絕不會改變播放，只會影響記錄下來的內容多寡。</string>
     <string name="settings_live_preroll_playlist_picker">哪個播放清單？</string>

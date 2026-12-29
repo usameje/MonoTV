@@ -1067,6 +1067,17 @@
     <string name="settings_playback_kind_error">Erro</string>
     <string name="settings_playback_kind_event">Evento</string>
     <string name="settings_playback_kind_report">Relatório</string>
+    <string name="settings_log_open">Mostrar detalhes</string>
+    <string name="settings_log_close">Ocultar detalhes</string>
+    <string name="settings_log_report">Você criou este relatório no player. A reprodução estava em andamento.</string>
+    <string name="settings_log_account">O provedor não aceitou a conta. Verifique os dados da playlist e se a assinatura ainda está ativa.</string>
+    <string name="settings_log_busy">A conta permite apenas alguns fluxos ao mesmo tempo. Pare a reprodução em outro dispositivo e tente novamente.</string>
+    <string name="settings_log_provider">A falha está no provedor. Tente novamente mais tarde; se continuar, avise-o.</string>
+    <string name="settings_log_network">Não foi possível acessar o provedor. Verifique a conexão com a internet e tente novamente.</string>
+    <string name="settings_log_device">Esta TV não consegue reproduzir este formato. Escolha outra versão, se houver.</string>
+    <string name="settings_log_retry">A TV estava ocupada. Feche outros apps e tente novamente.</string>
+    <string name="settings_log_solved">O app mudou sozinho para outra forma de reprodução. Você não precisa fazer nada.</string>
+    <string name="settings_log_unknown">A reprodução parou. Tente novamente; se acontecer de novo, exporte este log.</string>
     <string name="settings_export">Exportar</string>
     <string name="settings_detailed_playback_logging_description">Mantém um rastreamento completo do que o mecanismo de TV ao vivo faz — cada sintonia, fallback e reconexão — no Logcat e no relatório exportado. Deixe desativado, a menos que você esteja investigando um problema; ele nunca altera a reprodução, apenas o quanto é registrado.</string>
     <string name="settings_live_preroll_playlist_picker">Qual playlist?</string>

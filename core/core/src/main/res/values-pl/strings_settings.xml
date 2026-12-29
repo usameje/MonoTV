@@ -1086,6 +1086,17 @@
     <string name="settings_playback_kind_error">Błąd</string>
     <string name="settings_playback_kind_event">Zdarzenie</string>
     <string name="settings_playback_kind_report">Raport</string>
+    <string name="settings_log_open">Pokaż szczegóły</string>
+    <string name="settings_log_close">Ukryj szczegóły</string>
+    <string name="settings_log_report">Utworzono ten raport w odtwarzaczu. Odtwarzanie trwało.</string>
+    <string name="settings_log_account">Dostawca nie zaakceptował konta. Sprawdź dane playlisty i czy subskrypcja nadal działa.</string>
+    <string name="settings_log_busy">Konto pozwala na tylko kilka strumieni naraz. Zatrzymaj odtwarzanie na innym urządzeniu i spróbuj ponownie.</string>
+    <string name="settings_log_provider">Błąd leży po stronie dostawcy. Spróbuj później; jeśli się utrzymuje, powiedz mu o tym.</string>
+    <string name="settings_log_network">Nie udało się połączyć z dostawcą. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="settings_log_device">Ten telewizor nie może odtworzyć tego formatu. Wybierz inną wersję, jeśli jest.</string>
+    <string name="settings_log_retry">Telewizor był zajęty. Zamknij inne aplikacje i spróbuj ponownie.</string>
+    <string name="settings_log_solved">Aplikacja sama przeszła na inny sposób odtwarzania. Nie musisz nic robić.</string>
+    <string name="settings_log_unknown">Odtwarzanie się zatrzymało. Spróbuj ponownie; jeśli się powtórzy, wyeksportuj ten dziennik.</string>
     <string name="settings_export">Eksportuj</string>
     <string name="settings_detailed_playback_logging_description">Zapisuje pełny ślad działań silnika telewizji na żywo — każde przełączenie kanału, każde przejście na źródło zapasowe i każde ponowne połączenie — w Logcat i w eksportowanym raporcie. Pozostaw wyłączone, chyba że diagnozujesz problem; to nigdy nie zmienia odtwarzania, a jedynie ilość zapisywanych informacji.</string>
     <string name="settings_live_preroll_playlist_picker">Którą playlistę?</string>
