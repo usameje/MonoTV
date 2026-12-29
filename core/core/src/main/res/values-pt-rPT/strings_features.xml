@@ -24,6 +24,9 @@
     <string name="profiles_save">Guardar</string>
     <string name="profiles_gate_title">Quem está a ver?</string>
     <string name="profiles_gate_subtitle">Cada perfil guarda os seus próprios favoritos e histórico</string>
+    <string name="profiles_gate_new">Novo</string>
+    <string name="profiles_gate_pick_for_title">Escolha quem está a ver para abrir</string>
+    <string name="profiles_gate_new_title">Um perfil para cada pessoa da casa</string>
     <string name="profiles_wrong_pin">PIN incorreto — tente novamente</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — introduza o PIN</string>
     <string name="profiles_protected_edit">Tem um bloqueio de perfil ou um bloqueio das definições. Introduza qualquer um dos dois PIN para o alterar.</string>

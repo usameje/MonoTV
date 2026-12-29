@@ -24,6 +24,9 @@
     <string name="profiles_save">Kaydet</string>
     <string name="profiles_gate_title">Kim izliyor?</string>
     <string name="profiles_gate_subtitle">Her profil kendi favorilerini ve geçmişini tutar</string>
+    <string name="profiles_gate_new">Yeni</string>
+    <string name="profiles_gate_pick_for_title">Açmak için kimin izlediğini seçin</string>
+    <string name="profiles_gate_new_title">Evdeki herkes için bir profil</string>
     <string name="profiles_wrong_pin">Yanlış PIN — tekrar deneyin</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PIN\'i girin</string>
     <string name="profiles_protected_edit">Bir profil kilidi veya ayarlar kilidi var. Değiştirmek için iki PIN’den birini girin.</string>

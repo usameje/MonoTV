@@ -7,6 +7,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import tv.own.owntv.core.categorylock.PinAttempt
+import tv.own.owntv.core.categorylock.PinAttemptLimiters
+import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.profile.ProfileManager
@@ -22,6 +25,7 @@ class ProfilesViewModel(
     private val settings: SettingsRepository,
     private val manager: ProfileManager,
     private val protection: tv.own.owntv.core.profile.ProfileProtection,
+    private val limiters: PinAttemptLimiters,
 ) : ViewModel() {
 
     /**
@@ -79,7 +83,9 @@ class ProfilesViewModel(
         }
     }
 
-    fun verifyPin(profile: ProfileEntity, pin: String): Boolean = manager.verifyPin(profile, pin)
+    /** One entry of [profile]'s own PIN on the start screen. Only for a profile that has one. */
+    fun enterWithPin(profile: ProfileEntity, pin: String): PinAttempt =
+        limiters.of(PinDoor.PROFILE).attempt { manager.verifyPin(profile, pin) }
 
     /**
      * Create a new profile. New profiles inherit the existing sources (single-account, multi-viewer)

@@ -24,6 +24,9 @@
     <string name="profiles_save">Speichern</string>
     <string name="profiles_gate_title">Wer schaut gerade?</string>
     <string name="profiles_gate_subtitle">Jedes Profil hat eigene Favoriten und einen eigenen Verlauf</string>
+    <string name="profiles_gate_new">Neu</string>
+    <string name="profiles_gate_pick_for_title">Zum Öffnen auswählen, wer schaut</string>
+    <string name="profiles_gate_new_title">Ein Profil für alle zu Hause</string>
     <string name="profiles_wrong_pin">Falsche PIN — erneut versuchen</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PIN eingeben</string>
     <string name="profiles_protected_edit">Es hat eine Profilsperre oder eine Einstellungssperre. Gib eine der beiden PINs ein, um es zu ändern.</string>

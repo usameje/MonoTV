@@ -49,6 +49,12 @@
     <string name="profiles_gate_title">Who\'s watching?</string>
     <!-- Translators: Line under Who's watching? on the profile picker. -->
     <string name="profiles_gate_subtitle">Each profile keeps its own favorites and history</string>
+    <!-- Translators: Last entry of the profile list on the start screen, beside a plus: makes a new profile. One short word. -->
+    <string name="profiles_gate_new">New</string>
+    <!-- Translators: Heading of the start screen after a film or series was chosen there: it opens once a profile is picked. -->
+    <string name="profiles_gate_pick_for_title">Choose who is watching to open it</string>
+    <!-- Translators: Title on the start screen while the entry for a new profile has the focus. -->
+    <string name="profiles_gate_new_title">A profile for everyone at home</string>
     <!-- Translators: Error text on the PIN entry screen when the wrong PIN is entered. -->
     <string name="profiles_wrong_pin">Wrong PIN \u2014 try again</string>
     <!-- Translators: PIN entry prompt. "name" is the profile name. -->

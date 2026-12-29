@@ -24,6 +24,9 @@
     <string name="profiles_save">Salva</string>
     <string name="profiles_gate_title">Chi sta guardando?</string>
     <string name="profiles_gate_subtitle">Ogni profilo ha i propri preferiti e la propria cronologia</string>
+    <string name="profiles_gate_new">Nuovo</string>
+    <string name="profiles_gate_pick_for_title">Scegli chi sta guardando per aprirlo</string>
+    <string name="profiles_gate_new_title">Un profilo per ognuno in casa</string>
     <string name="profiles_wrong_pin">PIN errato — riprova</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — inserisci il PIN</string>
     <string name="profiles_protected_edit">Ha un blocco del profilo o un blocco impostazioni. Inserisci uno dei due PIN per modificarlo.</string>

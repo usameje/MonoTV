@@ -460,7 +460,7 @@ internal fun HeroHeading(
     }
 }
 
-private fun heroLogoRequest(context: Context, logo: Any?): ImageRequest {
+internal fun heroLogoRequest(context: Context, logo: Any?): ImageRequest {
     if (logo is ImageRequest) {
         val existing = logo.transformations
         val updated = if (DarkLogoTransformation in existing) existing else existing + DarkLogoTransformation

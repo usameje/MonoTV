@@ -24,6 +24,9 @@
     <string name="profiles_save">پاشەکەوتکردن</string>
     <string name="profiles_gate_title">کێ\' سەیر دەکات?</string>
     <string name="profiles_gate_subtitle">هەر پرۆفایلێک دڵخوازەکان و مێژووی خۆی دەپارێزێت</string>
+    <string name="profiles_gate_new">نوێ</string>
+    <string name="profiles_gate_pick_for_title">بۆ کردنەوەی، هەڵبژێرە کێ سەیر دەکات</string>
+    <string name="profiles_gate_new_title">پرۆفایلێک بۆ هەموو کەسێکی ماڵەوە</string>
     <string name="profiles_wrong_pin">PIN هەڵەیە — دووبارە هەوڵ بدەوە</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PIN بنووسە</string>
     <string name="profiles_kids_badge">منداڵان</string>

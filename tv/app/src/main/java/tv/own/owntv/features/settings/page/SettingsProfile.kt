@@ -16,9 +16,11 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.features.profiles.ProfileEditPanel
 import tv.own.owntv.features.profiles.ProfileEditorDialog
 import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
 import tv.own.owntv.features.profiles.ProtectedProfilePinDialog
+import tv.own.owntv.features.profiles.takenProfileNames
 import tv.own.owntv.features.settings.ConfirmDialog
 import tv.own.owntv.features.settings.lock.SettingsLockDialogHost
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -199,8 +201,6 @@ private fun ProfileEditors(env: SettingsEnv) {
     val sheets = env.profiles
     val profiles by vm.profiles.collectAsStateWithLifecycle()
     val defaultName = stringResource(R.string.profiles_default_name)
-    // Names stay unique: a backup finds its profile by name.
-    fun taken(except: Long?) = profiles.filter { it.id != except }.map { it.name.trim().lowercase() }.toSet()
     if (sheets.creating) {
         ProfileEditorDialog(
             initial = null,
@@ -209,24 +209,10 @@ private fun ProfileEditors(env: SettingsEnv) {
                 sheets.creating = false
             },
             onDismiss = { sheets.creating = false },
-            takenNames = taken(null),
+            takenNames = takenProfileNames(profiles),
         )
     }
-    sheets.editing?.let { profile ->
-        ProfileEditorDialog(
-            initial = profile,
-            onConfirm = { name, avatarId, isKids, pin, _, dropPicture ->
-                vm.edit(profile, name, avatarId, isKids, pin, dropPicture)
-                sheets.editing = null
-            },
-            onDismiss = { sheets.editing = null },
-            takenNames = taken(profile.id),
-            // From the live list: a picture chosen in the editor applies at once.
-            customPath = profiles.firstOrNull { it.id == profile.id }?.avatarPath.orEmpty(),
-            onPickPicture = { file -> vm.setPicture(profile.id, file) },
-            onClearPicture = { vm.clearPicture(profile.id) },
-        )
-    }
+    sheets.editing?.let { profile -> ProfileEditPanel(vm, profile, onClosed = { sheets.editing = null }) }
 }
 
 @Composable

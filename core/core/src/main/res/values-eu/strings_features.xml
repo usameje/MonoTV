@@ -24,6 +24,9 @@
     <string name="profiles_save">Gorde</string>
     <string name="profiles_gate_title">Nor ari da ikusten?</string>
     <string name="profiles_gate_subtitle">Profil bakoitzak bere gogokoak eta historia gordetzen ditu</string>
+    <string name="profiles_gate_new">Berria</string>
+    <string name="profiles_gate_pick_for_title">Irekitzeko, aukeratu nor ari den ikusten</string>
+    <string name="profiles_gate_new_title">Profil bat etxeko bakoitzarentzat</string>
     <string name="profiles_wrong_pin">PIN okerra — saiatu berriro</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — idatzi PINa</string>
     <string name="profiles_protected_edit">Profil-blokeoa edo ezarpenen blokeoa du. Sartu bi PINetako bat aldatzeko.</string>

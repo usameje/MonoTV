@@ -24,6 +24,9 @@
     <string name="profiles_save">Opslaan</string>
     <string name="profiles_gate_title">Wie kijkt er?</string>
     <string name="profiles_gate_subtitle">Elk profiel heeft eigen favorieten en een eigen geschiedenis</string>
+    <string name="profiles_gate_new">Nieuw</string>
+    <string name="profiles_gate_pick_for_title">Kies wie er kijkt om het te openen</string>
+    <string name="profiles_gate_new_title">Een profiel voor iedereen thuis</string>
     <string name="profiles_wrong_pin">Onjuiste PIN — probeer het opnieuw</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — voer PIN in</string>
     <string name="profiles_protected_edit">Het heeft een profielvergrendeling of een instellingenvergrendeling. Voer een van beide pincodes in om het te wijzigen.</string>

@@ -25,6 +25,9 @@
     <string name="profiles_save">Зберегти</string>
     <string name="profiles_gate_title">Хто дивиться?</string>
     <string name="profiles_gate_subtitle">Кожен профіль має власне обране та історію</string>
+    <string name="profiles_gate_new">Новий</string>
+    <string name="profiles_gate_pick_for_title">Виберіть, хто дивиться, щоб відкрити</string>
+    <string name="profiles_gate_new_title">Профіль для кожного вдома</string>
     <string name="profiles_wrong_pin">Неправильний PIN-код — спробуйте ще раз</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — введіть PIN-код</string>
     <string name="profiles_protected_edit">Цей профіль має блокування профілю або блокування налаштувань. Введіть будь-який із двох PIN-кодів, щоб його змінити.</string>

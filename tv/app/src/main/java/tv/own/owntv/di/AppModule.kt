@@ -37,6 +37,7 @@ import tv.own.owntv.features.live.mono.TimetableViewModel
 import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
 import tv.own.owntv.features.profiles.ProfilesViewModel
+import tv.own.owntv.features.profiles.gate.GateTitlesViewModel
 import tv.own.owntv.features.search.SearchViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.settings.LocalAutoSyncViewModel
@@ -236,6 +237,7 @@ val appModule = module {
     // Activity-scoped session state for the profile gate (configuration-only retention, no saved
     // state — see ProfileGateSessionViewModel).
     viewModelOf(::ProfileGateSessionViewModel)
+    viewModelOf(::GateTitlesViewModel)
     // 24 constructor parameters — past the highest arity Koin's `*Of` DSL generates, so this one
     // binding stays explicit. Named arguments give it the same guarantee viewModelOf gives the rest:
     // reordering the constructor is safe, and adding a parameter is a compile error here, not a

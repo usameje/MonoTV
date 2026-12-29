@@ -260,13 +260,16 @@
 1	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileAvatarPanel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileAvatarPanel.kt	$title $number
 4	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileEditor.kt	\0
-2	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileGate.kt	add_profile
-1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfileGate.kt	profile_tile
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	bmp
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	jpeg
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	jpg
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	png
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	webp
+1	technical	app/src/main/java/tv/own/owntv/features/profiles/gate/GateBackdrop.kt	w1280
+1	technical	app/src/main/java/tv/own/owntv/features/profiles/gate/GateProfileList.kt	new
+1	technical	app/src/main/java/tv/own/owntv/features/profiles/gate/GateProfileList.kt	profile
+1	technical	app/src/main/java/tv/own/owntv/features/profiles/gate/GateProfileRow.kt	gate_name_${profile.id}
+1	technical	app/src/main/java/tv/own/owntv/features/profiles/gate/GateProfileRow.kt	gate_pencil_${profile.id}
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M10 2H25a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H10a3 3 0 0 1-2.2-1L2.6 10.2a1.8 1.8 0 0 1 0-2.4L7.8 3A3 3 0 0 1 10 2z
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M14.5 6.2l5.6 5.6M20.1 6.2l-5.6 5.6
 1	technical	app/src/main/java/tv/own/owntv/features/search/KeyboardKeyIcons.kt	M2 3v6a2 2 0 0 0 2 2h64a2 2 0 0 0 2-2V3

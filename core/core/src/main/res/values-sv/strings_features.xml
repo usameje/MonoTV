@@ -24,6 +24,9 @@
     <string name="profiles_save">Spara</string>
     <string name="profiles_gate_title">Vem tittar?</string>
     <string name="profiles_gate_subtitle">Varje profil har egna favoriter och egen historik</string>
+    <string name="profiles_gate_new">Ny</string>
+    <string name="profiles_gate_pick_for_title">Välj vem som tittar för att öppna den</string>
+    <string name="profiles_gate_new_title">En profil för alla där hemma</string>
     <string name="profiles_wrong_pin">Fel PIN — försök igen</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — ange PIN</string>
     <string name="profiles_protected_edit">Den har ett profillås eller ett inställningslås. Ange någon av de två PIN-koderna för att ändra den.</string>

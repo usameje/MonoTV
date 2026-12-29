@@ -24,6 +24,9 @@
     <string name="profiles_save">儲存</string>
     <string name="profiles_gate_title">誰正在觀看？</string>
     <string name="profiles_gate_subtitle">每個設定檔都有自己的收藏和觀看記錄</string>
+    <string name="profiles_gate_new">新增</string>
+    <string name="profiles_gate_pick_for_title">選擇誰正在觀看即可開啟</string>
+    <string name="profiles_gate_new_title">為家中每個人準備一個設定檔</string>
     <string name="profiles_wrong_pin">PIN 錯誤——請再試一次</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — 輸入 PIN</string>
     <string name="profiles_protected_edit">它設有使用者檔案鎖或設定鎖。輸入其中任一 PIN 即可變更。</string>

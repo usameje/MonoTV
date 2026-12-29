@@ -24,6 +24,9 @@
     <string name="profiles_save">സംരക്ഷിക്കുക</string>
     <string name="profiles_gate_title">ആരാണ് കാണുന്നത്?</string>
     <string name="profiles_gate_subtitle">ഓരോ പ്രൊഫൈലും സ്വന്തം പ്രിയപ്പെട്ടവയും ചരിത്രവും സൂക്ഷിക്കുന്നു</string>
+    <string name="profiles_gate_new">പുതിയത്</string>
+    <string name="profiles_gate_pick_for_title">ഇത് തുറക്കാൻ ആരാണ് കാണുന്നതെന്ന് തിരഞ്ഞെടുക്കുക</string>
+    <string name="profiles_gate_new_title">വീട്ടിലെ ഓരോരുത്തർക്കും ഒരു പ്രൊഫൈൽ</string>
     <string name="profiles_wrong_pin">തെറ്റായ PIN — വീണ്ടും ശ്രമിക്കുക</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PIN നൽകുക</string>
     <string name="profiles_protected_edit">ഇതിന് പ്രൊഫൈൽ ലോക്കോ ക്രമീകരണ ലോക്കോ ഉണ്ട്. മാറ്റാൻ ഏതെങ്കിലും ഒരു PIN നൽകുക.</string>
