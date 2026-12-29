@@ -110,7 +110,7 @@ internal fun EpgRow(
         value = runCatching { counts() }.getOrNull()
     }
     val context = LocalContext.current
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val activeSync = syncState as? EpgSyncState.Syncing
     val errorText = source.lastError?.let { classifySyncFailure(it, online = true).displayText() }
     val portalGuide = tv.own.owntv.core.repository.EpgRepository.stalkerSourceIdOf(source.url) != null

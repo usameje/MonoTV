@@ -86,7 +86,7 @@ internal fun SourceRow(
     val refreshLabel = if (autoRefresh.mode != PlaylistAutoRefresh.OFF) playlistAutoRefreshLabel(autoRefresh) else null
     val line = sourceRowLine(activeSync != null, visibleCounts, refreshLabel)
     val status = sourceRowStatus(isDeleting, activeSync)
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val facts = buildPlaylistFacts(
         typeName = typeName,
         channels = if (activeSync != null) activeCounts?.live ?: 0 else counts?.channels ?: 0,
