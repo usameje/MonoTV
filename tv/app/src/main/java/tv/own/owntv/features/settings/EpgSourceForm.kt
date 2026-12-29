@@ -58,6 +58,7 @@ internal fun EpgSourceForm(
     val dialogFocus = rememberDialogFocusRestore(showPlaylistPicker || showAutoRefreshPicker || showManualDays, scrollState)
     val autoRefreshRowFocus = remember { FocusRequester() }
     val fillFocus = remember { FocusRequester() }
+    val urlFocus = remember { FocusRequester() }
 
     // The fields as rows, Add & sync under them.
     val parent = stringResource(R.string.settings_epg_sources_title)
@@ -83,7 +84,8 @@ internal fun EpgSourceForm(
         val urlLabel = stringResource(R.string.settings_epg_sources_url)
         StageFieldRow(
             OwnTVIcon.PENCIL, urlLabel, url, { url = it },
-            help = SettingHelp(urlLabel, fieldHelp),
+            modifier = Modifier.focusRequester(urlFocus),
+            help = SettingHelp(urlLabel, stringResource(R.string.settings_epg_sources_url_help) + " " + fieldHelp),
             placeholder = stringResource(R.string.settings_epg_sources_url_hint), keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
             backLabel = parent, secret = true,
         )
@@ -131,9 +133,12 @@ internal fun EpgSourceForm(
             ),
         )
         Spacer(Modifier.height(MonoThemeTokens.spacing.lg))
+        val missingUrl = if (url.isBlank()) stringResource(R.string.setup_form_missing, urlLabel) else null
+        val submitHelp = stringResource(if (initial == null) R.string.settings_epg_sources_add_help else R.string.settings_epg_sources_save_help)
         StageSettingRow(
-            OwnTVIcon.DOWNLOADS, submitLabel, null, null, { onSave(name, url, ua, autoRefresh, useLogos) }, enabled = url.isNotBlank(),
-            help = SettingHelp(submitLabel, "", okHint = R.string.common_save),
+            OwnTVIcon.DOWNLOADS, submitLabel, missingUrl, null,
+            { if (url.isBlank()) runCatching { urlFocus.requestFocus() } else onSave(name, url, ua, autoRefresh, useLogos) },
+            help = SettingHelp(submitLabel, submitHelp, okHint = R.string.common_save),
         )
     }
 

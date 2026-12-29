@@ -682,7 +682,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">來源</string>
     <string name="settings_sources_empty">目前沒有來源。請新增 M3U 或 Xtream 來源。</string>
-    <string name="settings_sources_add">新增來源</string>
+    <string name="settings_sources_add">新增播放清單</string>
+    <string name="settings_sources_add_help">新增 Xtream、M3U 或 Stalker 播放清單，來自其他裝置或使用遙控器。</string>
     <string name="settings_sources_deleting">正在刪除…</string>
     <string name="settings_sources_resync">重新同步</string>
     <string name="settings_sources_delete_title">要刪除「<xliff:g id="name">%1$s</xliff:g>」嗎？</string>
@@ -762,6 +763,10 @@
     <string name="settings_epg_sources_logos_description">顯示此 XMLTV 資料來源中的標誌，而非播放清單中的標誌。若此資料來源未提供某個頻道的標誌，該頻道會繼續使用播放清單中的標誌。</string>
     <string name="settings_epg_sources_name">名稱</string>
     <string name="settings_epg_sources_url">XMLTV 網址</string>
+    <string name="settings_epg_sources_add_help">新增電視節目指南並立即載入其節目。</string>
+    <string name="settings_epg_sources_save_help">儲存您的變更並重新載入電視節目指南。</string>
+    <string name="settings_epg_sources_url_help">XMLTV 電視節目指南的地址，通常以 .xml 或 .gz 結尾。</string>
+    <string name="settings_epg_sources_add_row_help">透過地址新增電視節目指南，或使用隨播放清單一起提供的電視節目指南。</string>
     <string name="settings_epg_sources_portal_guide">來自入口網站的節目表</string>
     <string name="settings_epg_sources_row_help">按 OK 可開啟此節目表的操作：同步、編輯、排序、刪除。</string>
     <string name="settings_epg_sources_user_agent">User-Agent（選填）</string>

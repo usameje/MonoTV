@@ -785,7 +785,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Iturburuak</string>
     <string name="settings_sources_empty">Oraindik ez dago iturbururik. Gehitu M3U edo Xtream iturburu bat.</string>
-    <string name="settings_sources_add">Gehitu iturburua</string>
+    <string name="settings_sources_add">Gehitu erreprodukzio-zerrenda bat</string>
+    <string name="settings_sources_add_help">Gehitu Xtream, M3U edo Stalker zerrenda bat, beste gailu batetik edo urrutiko agintearekin.</string>
     <string name="settings_sources_deleting">EZABATZEN…</string>
     <string name="settings_sources_resync">Birsinkronizatu</string>
     <string name="settings_sources_delete_title">Ezabatu “<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -867,6 +868,10 @@
     <string name="settings_epg_sources_logos_description">Erakutsi XMLTV jario honetako logoak zure erreprodukzio-zerrendakoen ordez. Jario honek logorik ez duen kanalek erreprodukzio-zerrendakoa mantentzen dute.</string>
     <string name="settings_epg_sources_name">Izena</string>
     <string name="settings_epg_sources_url">XMLTV URLa</string>
+    <string name="settings_epg_sources_add_help">Gida gehitzen du eta haren programak orain kargatzen ditu.</string>
+    <string name="settings_epg_sources_save_help">Aldaketak gordetzen ditu eta gida berriro kargatzen du.</string>
+    <string name="settings_epg_sources_url_help">XMLTV gida baten helbidea, normalean .xml edo .gz amaierakoa.</string>
+    <string name="settings_epg_sources_add_row_help">Gehitu gida bat helbidearen bidez, edo hartu erreprodukzio-zerrenda batekin etorri dena.</string>
     <string name="settings_epg_sources_portal_guide">Atariko gida</string>
     <string name="settings_epg_sources_row_help">OK sakatzeak gida honetarako ekintzak irekitzen ditu: sinkronizatu, editatu, berrantolatu, ezabatu.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (aukerakoa)</string>

@@ -145,7 +145,15 @@
     <string name="setup_vod_movie_catalog">Katalog filmů VOD</string>
     <string name="setup_series">Seriály</string>
     <string name="setup_tv_series_catalog">Katalog TV seriálů</string>
-    <string name="setup_start_import">Spustit import</string>
+    <string name="setup_start_import">Přidat</string>
+    <string name="setup_form_missing">Stále chybí: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Zkontroluje, zda server odpovídá a účet funguje. Nic se neukládá.</string>
+    <string name="setup_add_help">Přidá playlist a začne načítat jeho kanály, filmy a seriály.</string>
+    <string name="setup_save_help">Uloží vaše změny. Playlist se znovu načte pouze v případě, že se změní server, přihlášení nebo co se má synchronizovat.</string>
+    <string name="setup_server_save_help">Uloží tento server, aby se jeho složky zobrazily v Knihovně v Souborech.</string>
+    <string name="setup_add_with_remote">Dálkovým ovladačem</string>
+    <string name="setup_add_with_remote_help">Zadejte údaje ke svému playlistu přímo v televizi.</string>
+    <string name="setup_add_other_device">Z telefonu nebo počítače</string>
     <string name="setup_update_source_save">Uložit</string>
     <string name="setup_pick_playlist_file">Vybrat soubor playlistu (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Předvolba modelu zařízení</string>
@@ -176,14 +184,14 @@
     <string name="companion_service_config_again">Odeslat jiné údaje připojení</string>
     <string name="companion_add_page_title">MonoTV — Přidat zdroj</string>
     <string name="companion_add_heading">Přidat zdroj</string>
-    <string name="companion_add_description">Vyplňte jeden zdroj a stiskněte Odeslat. Zobrazí se na televizoru — až budete připraveni, vezměte dálkový ovladač a stiskněte tam Spustit import.</string>
+    <string name="companion_add_description">Vyplňte jeden zdroj a stiskněte Odeslat. Zobrazí se na televizoru — až budete připraveni, vezměte dálkový ovladač a stiskněte tam Přidat.</string>
     <string name="companion_default_playlist">Výchozí playlist</string>
     <string name="companion_send_to_tv">Odeslat do TV</string>
     <string name="companion_sync_xtream_hint">Co synchronizovat — Nyní importuje přednostně, Později synchronizuje na pozadí a Vypnuto se nikdy nenačítá.</string>
     <string name="companion_sync_stalker_hint">Co synchronizovat — výchozí volbou pro živé vysílání je Nyní; pro filmy a seriály je výchozí volbou Později (VOD přes Stalker je pomalé).</string>
     <string name="companion_saved_page_title">MonoTV — Odesláno</string>
     <string name="companion_saved_heading">Odesláno do televizoru ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> je nyní na obrazovce Přidat zdroj v televizoru. Zkontrolujte tam údaje a pomocí dálkového ovladače stiskněte Spustit import.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> je nyní na obrazovce Přidat zdroj v televizoru. Zkontrolujte tam údaje a pomocí dálkového ovladače stiskněte Přidat.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> je nyní na obrazovce Přidat zdroj v televizoru. Zkontrolujte tam údaje a pomocí dálkového ovladače stiskněte Uložit.</string>
     <string name="companion_saved_send_another">Odeslat další zdroj</string>
     <string name="companion_edit_page_title">MonoTV — Upravit zdroj</string>

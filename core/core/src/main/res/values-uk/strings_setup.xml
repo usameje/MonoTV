@@ -154,7 +154,15 @@
     <string name="setup_vod_movie_catalog">Каталог фільмів VOD</string>
     <string name="setup_series">Серіали</string>
     <string name="setup_tv_series_catalog">Каталог телесеріалів</string>
-    <string name="setup_start_import">Почати імпорт</string>
+    <string name="setup_start_import">Додати</string>
+    <string name="setup_form_missing">Бракує: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Перевіряє, чи відповідає сервер і чи працює обліковий запис. Нічого не зберігається.</string>
+    <string name="setup_add_help">Додає плейлист і починає завантажувати його канали, фільми та серіали.</string>
+    <string name="setup_save_help">Зберігає ваші зміни. Плейлист завантажується знову лише тоді, коли змінився сервер, логін або те, що синхронізується.</string>
+    <string name="setup_server_save_help">Зберігає цей сервер, щоб його папки з\'явилися в Бібліотеці в розділі Файли.</string>
+    <string name="setup_add_with_remote">З пульта</string>
+    <string name="setup_add_with_remote_help">Введіть деталі свого плейлиста тут, на телевізорі.</string>
+    <string name="setup_add_other_device">З телефона або комп\'ютера</string>
     <string name="setup_update_source_save">Зберегти</string>
     <string name="setup_pick_playlist_file">Виберіть файл плейлиста (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Шаблон моделі пристрою</string>
@@ -184,9 +192,9 @@
     <string name="companion_saved_page_title">MonoTV — Надіслано</string>
     <string name="companion_saved_heading">Надіслано на ваш телевізор ✓</string>
     <string name="companion_send_to_tv">Надіслати на ТВ</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> тепер на екрані «Додати джерело» на телевізорі. Перевірте там дані й натисніть «Почати імпорт» на пульті дистанційного керування.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> тепер на екрані «Додати джерело» на телевізорі. Перевірте там дані й натисніть «Додати» на пульті дистанційного керування.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> тепер на екрані «Додати джерело» на телевізорі. Перевірте там дані й натисніть «Зберегти» на пульті дистанційного керування.</string>
-    <string name="companion_add_description">Заповніть одне джерело й натисніть «Надіслати на ТВ». Воно зʼявиться на телевізорі, тож візьміть пульт і натисніть там «Почати імпорт», коли будете готові.</string>
+    <string name="companion_add_description">Заповніть одне джерело й натисніть «Надіслати на ТВ». Воно зʼявиться на телевізорі, тож візьміть пульт і натисніть там «Додати», коли будете готові.</string>
     <string name="companion_default_playlist">Плейлист за замовчуванням</string>
     <string name="companion_sync_xtream_hint">Що синхронізувати: «Одразу» імпортується першим, «У фоні» синхронізується у фоновому режимі, «Ніколи» не завантажується.</string>
     <string name="companion_sync_stalker_hint">Що синхронізувати: для «ТБ наживо» за замовчуванням «Одразу», для «Фільмів» і «Серіалів» «У фоні» (VOD у Stalker повільний).</string>

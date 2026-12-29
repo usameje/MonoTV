@@ -687,7 +687,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">উৎসগুলো</string>
     <string name="settings_sources_empty">এখনো কোনো উৎস নেই। একটি M3U বা Xtream উৎস যোগ করুন।</string>
-    <string name="settings_sources_add">উৎস যোগ করুন</string>
+    <string name="settings_sources_add">একটি প্লেলিস্ট যোগ করুন</string>
+    <string name="settings_sources_add_help">একটি Xtream, M3U বা Stalker প্লেলিস্ট যোগ করুন, অন্য ডিভাইস থেকে বা রিমোটের মাধ্যমে।</string>
     <string name="settings_sources_deleting">মুছে ফেলা হচ্ছে…</string>
     <string name="settings_sources_resync">পুনরায় সিঙ্ক করুন</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” মুছবেন?</string>
@@ -769,6 +770,10 @@
     <string name="settings_epg_sources_logos_description">আপনার প্লেলিস্টের বদলে এই XMLTV ফিডের লোগো দেখান। এই ফিডে যেসব চ্যানেলের লোগো নেই, সেগুলোতে প্লেলিস্টের লোগোই থাকবে।</string>
     <string name="settings_epg_sources_name">নাম</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">গাইড যোগ করে এবং এর প্রোগ্রামগুলো এখন লোড করে।</string>
+    <string name="settings_epg_sources_save_help">আপনার পরিবর্তন সংরক্ষণ করে এবং গাইডটি আবার লোড করে।</string>
+    <string name="settings_epg_sources_url_help">একটি XMLTV গাইডের ঠিকানা, সাধারণত .xml বা .gz এ শেষ হয়।</string>
+    <string name="settings_epg_sources_add_row_help">ঠিকানা দিয়ে একটি গাইড যোগ করুন, অথবা প্লেলিস্টের সঙ্গে আসা গাইডটি নিন।</string>
     <string name="settings_epg_sources_portal_guide">পোর্টাল থেকে গাইড</string>
     <string name="settings_epg_sources_row_help">OK চাপলে এই গাইডের কাজগুলো খোলে: সিঙ্ক, সম্পাদনা, ক্রম বদলানো, মুছুন।</string>
     <string name="settings_epg_sources_user_agent">User-Agent (ঐচ্ছিক)</string>

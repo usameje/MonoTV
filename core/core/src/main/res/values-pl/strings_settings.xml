@@ -697,7 +697,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Źródła</string>
     <string name="settings_sources_empty">Nie ma jeszcze źródeł. Dodaj źródło M3U lub Xtream.</string>
-    <string name="settings_sources_add">Dodaj źródło</string>
+    <string name="settings_sources_add">Dodaj listę odtwarzania</string>
+    <string name="settings_sources_add_help">Dodaj listę odtwarzania Xtream, M3U lub Stalker, z innego urządzenia lub z pilota.</string>
     <string name="settings_sources_deleting">USUWANIE…</string>
     <string name="settings_sources_resync">Synchronizuj ponownie</string>
     <string name="settings_sources_delete_title">Usunąć „<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -783,6 +784,10 @@
     <string name="settings_epg_sources_logos_description">Pokazuj logo z tego źródła XMLTV zamiast logo z listy odtwarzania. Kanały bez logo w tym źródle zachowają logo z listy odtwarzania.</string>
     <string name="settings_epg_sources_name">Nazwa</string>
     <string name="settings_epg_sources_url">Adres URL XMLTV</string>
+    <string name="settings_epg_sources_add_help">Dodaje program TV i ładuje jego audycje teraz.</string>
+    <string name="settings_epg_sources_save_help">Zapisuje twoje zmiany i ładuje program TV ponownie.</string>
+    <string name="settings_epg_sources_url_help">Adres programu TV w formacie XMLTV, zazwyczaj kończący się na .xml lub .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Dodaj program TV po adresie, lub weź ten, który przyszedł z listą odtwarzania.</string>
     <string name="settings_epg_sources_portal_guide">Program z portalu</string>
     <string name="settings_epg_sources_row_help">OK otwiera akcje dla tego przewodnika: synchronizuj, edytuj, zmień kolejność, usuń.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (opcjonalnie)</string>

@@ -66,8 +66,6 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import androidx.compose.foundation.rememberScrollState
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
 
-private enum class SourceKind { XTREAM, M3U, STALKER, WEBDAV, SMB }
-
 /** UI state of the Xtream "Test HLS support" probe. Local to this screen — the probe is one short
  *  request and saves nothing unless the source already exists. */
 private sealed interface HlsTestUi {
@@ -251,7 +249,7 @@ fun AddSourceScreen(
             SourceKind.WEBDAV, SourceKind.SMB -> error("A server is not a playlist")
             SourceKind.XTREAM -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.XTREAM,
-                url = server.trim(), username = username.trim(), password = password, userAgent = ua, httpReferer = ref,
+                url = server.trim(), username = username.trim(), password = password.ifBlank { initial?.password.orEmpty() }, userAgent = ua, httpReferer = ref,
             )
             SourceKind.M3U -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.M3U,
@@ -320,7 +318,7 @@ fun AddSourceScreen(
                 type = SourceType.XTREAM,
                 url = server.trim(),
                 username = username.trim(),
-                password = password,
+                password = password.ifBlank { initial?.password.orEmpty() },
                 userAgent = userAgent.trim().takeIf { it.isNotBlank() },
             )
             // Stream ids belong to the panel that issued them, so a saved channel is only a valid
@@ -457,19 +455,13 @@ fun AddSourceScreen(
     val showContentToggles = kind == SourceKind.XTREAM || kind == SourceKind.STALKER
     val hasAnySectionOn = syncLive != SyncScopeChoice.Off || syncMovies != SyncScopeChoice.Off || syncSeries != SyncScopeChoice.Off
     val macValid = tv.own.owntv.core.stalker.StalkerClient.canonicalizeMac(mac) != null
-    val canStart = when (kind) {
-        SourceKind.XTREAM -> server.isNotBlank() && username.isNotBlank() && password.isNotBlank() && hasAnySectionOn
-        SourceKind.M3U -> m3uUrl.isNotBlank()
-        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) && macValid && hasAnySectionOn
-        SourceKind.WEBDAV, SourceKind.SMB -> false
-    }
-
-    val canTest = when (kind) {
-        SourceKind.XTREAM -> server.isNotBlank() && username.isNotBlank() && password.isNotBlank()
-        SourceKind.M3U -> m3uUrl.isNotBlank() && !m3uUrl.startsWith("/")
-        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) && macValid
-        SourceKind.WEBDAV, SourceKind.SMB -> false
-    }
+    val keepExistingPassword = !initial?.password.isNullOrBlank()
+    val activeServer = if (kind == SourceKind.WEBDAV || kind == SourceKind.SMB) serverAddress else server
+    val missing = firstMissingField(kind, activeServer, username, password, m3uUrl, portalUrl, macValid, hasAnySectionOn, keepExistingPassword)
+    val canStart = missing == null
+    val missingForTest = missing?.takeUnless { it == MissingField.SECTIONS }
+    val canTest = missingForTest == null && (kind != SourceKind.M3U || !m3uUrl.startsWith("/")) && kind != SourceKind.WEBDAV && kind != SourceKind.SMB
+    val formFocus = remember { SourceFormFocus() }
 
     // Every field is a row (label + value or placeholder, OK = keyboard); Start import sits in the
     // panel, reached with ▶ from any row.
@@ -599,15 +591,15 @@ fun AddSourceScreen(
         when (kind) {
             SourceKind.WEBDAV, SourceKind.SMB -> Unit
             SourceKind.XTREAM -> {
-                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri, secret = true)
-                field(stringResource(R.string.setup_username), username, { username = it }, secret = true)
-                field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true)
+                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri, secret = true, modifier = Modifier.focusRequester(formFocus.server))
+                field(stringResource(R.string.setup_username), username, { username = it }, secret = true, modifier = Modifier.focusRequester(formFocus.username))
+                field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true, modifier = Modifier.focusRequester(formFocus.password))
             }
             SourceKind.M3U -> {
                 field(
                     stringResource(R.string.setup_playlist_url_local_file), m3uUrl, { m3uUrl = it },
                     placeholder = stringResource(R.string.setup_playlist_example), keyboardType = KeyboardType.Uri, secret = !m3uUrl.startsWith("/"),
-                    about = stringResource(R.string.settings_help_playlist_url),
+                    about = stringResource(R.string.settings_help_playlist_url), modifier = Modifier.focusRequester(formFocus.m3uUrl),
                 )
                 val picked = remember(m3uUrl) { if (m3uUrl.startsWith("/")) java.io.File(m3uUrl).name else null }
                 val fileTitle = stringResource(R.string.settings_choose_local_file)
@@ -622,11 +614,12 @@ fun AddSourceScreen(
                 )
             }
             SourceKind.STALKER -> {
-                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri, secret = true)
+                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri, secret = true, modifier = Modifier.focusRequester(formFocus.portalUrl))
                 field(
                     stringResource(R.string.setup_mac_address), mac, { mac = it },
                     placeholder = stringResource(R.string.setup_mac_example), secret = true,
                     about = if (mac.isNotBlank() && !macValid) stringResource(R.string.setup_mac_invalid) else null,
+                    modifier = Modifier.focusRequester(formFocus.mac),
                 )
                 // Only for portals that ask for a login on top of the MAC; most do not.
                 field(stringResource(R.string.settings_username_optional), username, { username = it }, secret = true)
@@ -679,12 +672,14 @@ fun AddSourceScreen(
         StageSettingRow(
             icon = OwnTVIcon.INFO,
             title = testTitle,
-            desc = null,
+            desc = missingForTest?.let { stringResource(R.string.setup_form_missing, stringResource(it.labelRes())) },
             value = null,
-            onClick = { if (sourceTest == null && canTest) { dialogFocus.value = testRowFocus; runSourceTest() } },
-            enabled = canTest,
+            onClick = {
+                if (missingForTest != null) runCatching { formFocus.forField(missingForTest).requestFocus() }
+                else if (sourceTest == null && canTest) { dialogFocus.value = testRowFocus; runSourceTest() }
+            },
             modifier = toSubmit.focusRequester(testRowFocus),
-            help = help(testTitle, stringResource(R.string.setup_byo_source_description), listOf(ok to testTitle, back to parent)).copy(okHint = R.string.settings_service_run),
+            help = help(testTitle, stringResource(R.string.setup_test_connection_help), listOf(ok to testTitle, back to parent)).copy(okHint = R.string.settings_service_run),
         )
         // Every Xtream source, add and edit: support is only known after a sync, so the choice is never hidden.
         if (kind == SourceKind.XTREAM) {
@@ -700,7 +695,7 @@ fun AddSourceScreen(
                 desc = hlsLine,
                 value = null,
                 // Re-entry blocked here, not by disabling: a disabled row would drop focus mid-probe.
-                onClick = { if (hlsTest !is HlsTestUi.Testing && server.isNotBlank() && username.isNotBlank() && password.isNotBlank()) runHlsTest() },
+                onClick = { if (hlsTest !is HlsTestUi.Testing && missingForTest == null) runHlsTest() },
                 modifier = toSubmit,
                 help = help(hlsTitle, hlsLine ?: stringResource(R.string.setup_prefer_hls_description), listOf(ok to hlsTitle, back to parent)).copy(okHint = R.string.settings_service_run),
             )
@@ -741,7 +736,7 @@ fun AddSourceScreen(
         if (showContentToggles) {
             StageSettingsHeading(stringResource(R.string.setup_what_to_sync), 3)
             val scopeHelp = stringResource(if (editing) R.string.setup_sync_off_editing else R.string.setup_sync_choices)
-            SyncScopeStageRow(OwnTVIcon.LIVE_TV, stringResource(R.string.setup_live_tv), stringResource(R.string.setup_channels_categories), syncLive, editing, help(stringResource(R.string.setup_live_tv), scopeHelp, changeKeys), toSubmit) { syncLive = it }
+            SyncScopeStageRow(OwnTVIcon.LIVE_TV, stringResource(R.string.setup_live_tv), stringResource(R.string.setup_channels_categories), syncLive, editing, help(stringResource(R.string.setup_live_tv), scopeHelp, changeKeys), toSubmit.focusRequester(formFocus.sections)) { syncLive = it }
             SyncScopeStageRow(OwnTVIcon.MOVIES, stringResource(R.string.setup_movies), stringResource(R.string.setup_vod_movie_catalog), syncMovies, editing, help(stringResource(R.string.setup_movies), scopeHelp, changeKeys), toSubmit) { syncMovies = it }
             SyncScopeStageRow(OwnTVIcon.SERIES, stringResource(R.string.setup_series), stringResource(R.string.setup_tv_series_catalog), syncSeries, editing, help(stringResource(R.string.setup_series), scopeHelp, changeKeys), toSubmit) { syncSeries = it }
         }
@@ -760,9 +755,13 @@ fun AddSourceScreen(
         }
         if (inSettings) {
             Spacer(Modifier.height(MonoThemeTokens.spacing.lg))
+            val submitHelp = stringResource(if (editing) R.string.setup_save_help else R.string.setup_add_help)
             StageSettingRow(
-                OwnTVIcon.DOWNLOADS, submitLabel, null, null, { submit() }, Modifier.focusRequester(startImportFocus), enabled = canStart,
-                help = SettingHelp(submitLabel, "", okHint = if (editing) R.string.setup_update_source_save else R.string.setup_start_import),
+                if (editing) OwnTVIcon.CHECK_BARE else OwnTVIcon.ADD, submitLabel,
+                missing?.let { stringResource(R.string.setup_form_missing, stringResource(it.labelRes())) }, null,
+                { if (missing != null) runCatching { formFocus.forField(missing).requestFocus() } else submit() },
+                Modifier.focusRequester(startImportFocus),
+                help = SettingHelp(submitLabel, submitHelp, okHint = if (editing) R.string.setup_update_source_save else R.string.setup_start_import),
             )
         }
     }

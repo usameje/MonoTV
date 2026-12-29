@@ -726,7 +726,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Sources</string>
     <string name="settings_sources_empty">No sources yet. Add an M3U or Xtream source.</string>
-    <string name="settings_sources_add">Add Source</string>
+    <string name="settings_sources_add">زیادکردنی لیستی پەخش</string>
+    <string name="settings_sources_add_help">لیستێکی Xtream یان M3U یان Stalker زیاد بکە، لە ئامێرێکی ترەوە یان بە ڕیمۆت.</string>
     <string name="settings_sources_deleting">DELETING…</string>
     <string name="settings_sources_resync">Re-sync</string>
     <string name="settings_sources_delete_title">Delete “<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -808,6 +809,10 @@
     <string name="settings_epg_sources_logos_description">Show logos from this XMLTV feed instead of your playlist\'s. Channels this feed has no logo for keep the playlist one.</string>
     <string name="settings_epg_sources_name">Name</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">ڕێبەرەکە زیاد دەکات و ئێستا بەرنامەکانی بار دەکات.</string>
+    <string name="settings_epg_sources_save_help">گۆڕانکارییەکان پاشەکەوت دەکات و ڕێبەرەکە دووبارە بار دەکاتەوە.</string>
+    <string name="settings_epg_sources_url_help">ناونیشانی ڕێبەری XMLTV، زۆرجار بە .xml یان .gz کۆتایی دێت.</string>
+    <string name="settings_epg_sources_add_row_help">ڕێبەرێک بە ناونیشانەکەی زیاد بکە، یان ئەوەی لەگەڵ لیستی پەخش هاتووە وەربگرە.</string>
     <string name="settings_epg_sources_portal_guide">Guide from the portal</string>
     <string name="settings_epg_sources_row_help">OK ئەو کارانە دەکاتەوە کە دەتوانیت لەسەر ئەم ڕێبەرە ئەنجامی بدەیت: هاوکاتکردن، دەستکاری، ڕیزکردن، سڕینەوە.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (optional)</string>

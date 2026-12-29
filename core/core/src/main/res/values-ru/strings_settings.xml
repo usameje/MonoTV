@@ -697,7 +697,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Источники</string>
     <string name="settings_sources_empty">Источников пока нет. Добавьте источник M3U или Xtream.</string>
-    <string name="settings_sources_add">Добавить источник</string>
+    <string name="settings_sources_add">Добавить плейлист</string>
+    <string name="settings_sources_add_help">Добавьте плейлист Xtream, M3U или Stalker, с другого устройства или с пульта.</string>
     <string name="settings_sources_deleting">УДАЛЕНИЕ…</string>
     <string name="settings_sources_resync">Повторная синхронизация</string>
     <string name="settings_sources_delete_title">Удалить «<xliff:g id="name">%1$s</xliff:g>»?</string>
@@ -783,6 +784,10 @@
     <string name="settings_epg_sources_logos_description">Показывать логотипы из этого источника XMLTV вместо логотипов из плейлиста. Если в источнике нет логотипа канала, сохраняется логотип из плейлиста.</string>
     <string name="settings_epg_sources_name">Название</string>
     <string name="settings_epg_sources_url">URL XMLTV</string>
+    <string name="settings_epg_sources_add_help">Добавляет телепрограмму и сразу загружает её передачи.</string>
+    <string name="settings_epg_sources_save_help">Сохраняет изменения и загружает телепрограмму заново.</string>
+    <string name="settings_epg_sources_url_help">Адрес телепрограммы XMLTV, обычно заканчивается на .xml или .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Добавьте телепрограмму по адресу или возьмите ту, что пришла с плейлистом.</string>
     <string name="settings_epg_sources_portal_guide">Телепрограмма с портала</string>
     <string name="settings_epg_sources_row_help">OK открывает действия с этой телепрограммой: синхронизировать, изменить, изменить порядок, удалить.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (необязательно)</string>

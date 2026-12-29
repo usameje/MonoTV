@@ -139,7 +139,15 @@
     <string name="setup_vod_movie_catalog">VOD-filmkatalog</string>
     <string name="setup_series">Serier</string>
     <string name="setup_tv_series_catalog">TV-seriekatalog</string>
-    <string name="setup_start_import">Importer</string>
+    <string name="setup_start_import">Legg til</string>
+    <string name="setup_form_missing">Mangler: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Sjekker om serveren svarer og kontoen fungerer. Ingenting blir lagret.</string>
+    <string name="setup_add_help">Legger til avspillingslista og starter å laste inn kanalene, filmene og seriene.</string>
+    <string name="setup_save_help">Lagrer endringene dine. Avspillingslista lastes inn på nytt bare når serveren, innloggingen eller det som skal synkroniseres har endret seg.</string>
+    <string name="setup_server_save_help">Lagrer denne serveren, så mapperne vises i Biblioteket under Filer.</string>
+    <string name="setup_add_with_remote">Med fjernkontrollen</string>
+    <string name="setup_add_with_remote_help">Skriv inn detaljene for avspillingslista her på TV-en.</string>
+    <string name="setup_add_other_device">Fra telefon eller datamaskin</string>
     <string name="setup_update_source_save">Lagre</string>
     <string name="setup_pick_playlist_file">Velg en spillelistefil (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Forhåndsinnstilling for enhetsmodell</string>
@@ -170,14 +178,14 @@
     <string name="companion_service_config_again">Send andre tilkoblingsopplysninger</string>
     <string name="companion_add_page_title">MonoTV – legg til kilde</string>
     <string name="companion_add_heading">Legg til en kilde</string>
-    <string name="companion_add_description">Fyll inn opplysningene for én kilde og trykk på Send. Den vises på TV-en — ta frem fjernkontrollen og trykk på Importer der når du er klar.</string>
+    <string name="companion_add_description">Fyll inn opplysningene for én kilde og trykk på Send. Den vises på TV-en — ta frem fjernkontrollen og trykk på Legg til der når du er klar.</string>
     <string name="companion_default_playlist">Standardspilleliste</string>
     <string name="companion_send_to_tv">Send til TV</string>
     <string name="companion_sync_xtream_hint">Hva som skal synkroniseres – Nå importerer først, Senere synkroniserer i bakgrunnen, og Av blir aldri hentet.</string>
     <string name="companion_sync_stalker_hint">Hva som skal synkroniseres – Direkte-TV er som standard satt til Nå, mens filmer/serier er satt til Senere (Stalker VOD er tregt).</string>
     <string name="companion_saved_page_title">MonoTV – sendt</string>
     <string name="companion_saved_heading">Sendt til TV-en ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> er nå på skjermbildet «Legg til kilde» på TV-en. Kontroller opplysningene der, og trykk på Importer med fjernkontrollen.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> er nå på skjermbildet «Legg til kilde» på TV-en. Kontroller opplysningene der, og trykk på Legg til med fjernkontrollen.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> er nå på skjermbildet «Legg til kilde» på TV-en. Kontroller opplysningene der, og trykk på Lagre med fjernkontrollen.</string>
     <string name="companion_saved_send_another">Send en annen kilde</string>
     <string name="companion_edit_page_title">MonoTV — Rediger kilde</string>

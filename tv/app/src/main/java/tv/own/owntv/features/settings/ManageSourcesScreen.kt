@@ -279,7 +279,12 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                 onBack = onBack,
                 handleBack = false,
             ) {
-                StageSettingRow(OwnTVIcon.ADD, stringResource(R.string.settings_sources_add), null, null, { contextId = null; fromAdd = true; showAdd = true }, Modifier.focusRequester(addFocus))
+                val addTitle = stringResource(R.string.settings_sources_add)
+                StageSettingRow(
+                    OwnTVIcon.ADD, addTitle, null, null, { contextId = null; fromAdd = true; showAdd = true },
+                    Modifier.focusRequester(addFocus),
+                    help = SettingHelp(addTitle, stringResource(R.string.settings_sources_add_help), okHint = R.string.settings_key_open),
+                )
                 if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
                 sources.forEachIndexed { index, source ->
                     if (index == 0) StageSettingsHeading(stringResource(R.string.settings_sources_online), null)

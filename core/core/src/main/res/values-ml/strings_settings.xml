@@ -687,7 +687,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">ഉറവിടങ്ങൾ</string>
     <string name="settings_sources_empty">ഇതുവരെ ഉറവിടങ്ങളൊന്നുമില്ല. ഒരു M3U അല്ലെങ്കിൽ Xtream ഉറവിടം ചേർക്കുക.</string>
-    <string name="settings_sources_add">ഉറവിടം ചേർക്കുക</string>
+    <string name="settings_sources_add">ഒരു പ്ലേലിസ്റ്റ് ചേർക്കുക</string>
+    <string name="settings_sources_add_help">ഒരു Xtream, M3U അല്ലെങ്കിൽ Stalker പ്ലേലിസ്റ്റ് മറ്റൊരു ഉപകരണത്തിൽ നിന്നോ റിമോട്ടിലൂടെ ചേർക്കുക.</string>
     <string name="settings_sources_deleting">ഇല്ലാതാക്കുന്നു…</string>
     <string name="settings_sources_resync">വീണ്ടും സമന്വയിപ്പിക്കുക</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” ഇല്ലാതാക്കണോ?</string>
@@ -769,6 +770,10 @@
     <string name="settings_epg_sources_logos_description">നിങ്ങളുടെ പ്ലേലിസ്റ്റിലുള്ളവയ്ക്ക് പകരം ഈ XMLTV ഫീഡിലെ ലോഗോകൾ കാണിക്കുക. ഈ ഫീഡിൽ ലോഗോ ഇല്ലാത്ത ചാനലുകൾ പ്ലേലിസ്റ്റിലെ ലോഗോ നിലനിർത്തും.</string>
     <string name="settings_epg_sources_name">പേര്</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">ഗൈഡ് ചേർക്കുകയും അതിന്റെ പ്രോഗ്രാമുകൾ ഇപ്പോൾ ലോഡ് ചെയ്യുകയും ചെയ്യുന്നു.</string>
+    <string name="settings_epg_sources_save_help">നിങ്ങളുടെ മാറ്റങ്ങൾ സേവ് ചെയ്യുകയും ഗൈഡ് വീണ്ടും ലോഡ് ചെയ്യുകയും ചെയ്യുന്നു.</string>
+    <string name="settings_epg_sources_url_help">ഒരു XMLTV ഗൈഡിന്റെ വിലാസം, സാധാരണയായി .xml അല്ലെങ്കിൽ .gzൽ അവസാനിക്കുന്നത്.</string>
+    <string name="settings_epg_sources_add_row_help">അതിന്റെ വിലാസം ഉപയോഗിച്ച് ഒരു ഗൈഡ് ചേർക്കുക, അല്ലെങ്കിൽ പ്ലേലിസ്റ്റിനൊപ്പം വന്നത് എടുക്കുക.</string>
     <string name="settings_epg_sources_portal_guide">പോർട്ടലിൽ നിന്നുള്ള ഗൈഡ്</string>
     <string name="settings_epg_sources_row_help">OK അമർത്തുമ്പോൾ ഈ ഗൈഡിൽ ചെയ്യാവുന്നവ തുറക്കും: സമന്വയിപ്പിക്കുക, തിരുത്തുക, ക്രമം മാറ്റുക, ഇല്ലാതാക്കുക.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (ഐച്ഛികം)</string>

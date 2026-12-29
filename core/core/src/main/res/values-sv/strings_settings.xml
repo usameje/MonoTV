@@ -687,7 +687,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Källor</string>
     <string name="settings_sources_empty">Det finns inga källor ännu. Lägg till en M3U- eller Xtream-källa.</string>
-    <string name="settings_sources_add">Lägg till källa</string>
+    <string name="settings_sources_add">Lägg till en spellista</string>
+    <string name="settings_sources_add_help">Lägg till en Xtream-, M3U- eller Stalker-spellista, från en annan enhet eller med fjärren.</string>
     <string name="settings_sources_deleting">TAR BORT…</string>
     <string name="settings_sources_resync">Omsynkronisera</string>
     <string name="settings_sources_delete_title">Ta bort ”<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -769,6 +770,10 @@
     <string name="settings_epg_sources_logos_description">Visa logotyper från detta XMLTV-flöde i stället för från spellistan. Kanaler som saknar en logotyp i flödet behåller spellistans logotyp.</string>
     <string name="settings_epg_sources_name">Namn</string>
     <string name="settings_epg_sources_url">XMLTV-webbadress</string>
+    <string name="settings_epg_sources_add_help">Lägger till guiden och laddar dess program nu.</string>
+    <string name="settings_epg_sources_save_help">Sparar dina ändringar och laddar om guiden.</string>
+    <string name="settings_epg_sources_url_help">Adressen till en XMLTV-guide, som vanligtvis slutar på .xml eller .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Lägg till en guide via dess adress, eller ta den som följde med spellistan.</string>
     <string name="settings_epg_sources_portal_guide">Guide från portalen</string>
     <string name="settings_epg_sources_row_help">OK öppnar åtgärder för den här guiden: synkronisera, redigera, ändra ordning, ta bort.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (valfritt)</string>

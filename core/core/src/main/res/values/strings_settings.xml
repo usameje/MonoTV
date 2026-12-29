@@ -1450,7 +1450,9 @@
     <!-- Translators: Empty-state message when no sources are configured. 'M3U' and 'Xtream' are protocol names. -->
     <string name="settings_sources_empty">No sources yet. Add an M3U or Xtream source.</string>
     <!-- Translators: Button to add a new source. -->
-    <string name="settings_sources_add">Add Source</string>
+    <string name="settings_sources_add">Add playlist</string>
+    <!-- Translators: Explains the row that adds a playlist. -->
+    <string name="settings_sources_add_help">Add an Xtream, M3U or Stalker playlist, from another device or with the remote.</string>
     <!-- Translators: Loading status shown while deleting a source. All caps is intentional. -->
     <string name="settings_sources_deleting">DELETING…</string>
     <!-- Translators: Button to re-sync a source. -->
@@ -1609,6 +1611,14 @@
     <string name="settings_epg_sources_name">Name</string>
     <!-- Translators: Text-field label for the EPG XMLTV URL. -->
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <!-- Translators: Explains the button that adds a TV guide. -->
+    <string name="settings_epg_sources_add_help">Adds the guide and loads its programmes now.</string>
+    <!-- Translators: Explains the button that saves an edited TV guide. -->
+    <string name="settings_epg_sources_save_help">Saves your changes and loads the guide again.</string>
+    <!-- Translators: Explains the address field of a TV guide. -->
+    <string name="settings_epg_sources_url_help">The address of an XMLTV guide, usually ending in .xml or .gz.</string>
+    <!-- Translators: Explains the row that adds a TV guide. -->
+    <string name="settings_epg_sources_add_row_help">Add a guide by its address, or take the one that came with a playlist.</string>
     <!-- Translators: Shown instead of a feed address for the guide that comes from a Stalker portal itself, which has no URL. -->
     <string name="settings_epg_sources_portal_guide">Guide from the portal</string>
     <!-- Translators: Side explanation help text for a TV guide source row in Settings. -->

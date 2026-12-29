@@ -139,7 +139,15 @@
     <string name="setup_vod_movie_catalog">VOD film kataloğu</string>
     <string name="setup_series">Diziler</string>
     <string name="setup_tv_series_catalog">TV dizileri kataloğu</string>
-    <string name="setup_start_import">İçe Aktarmayı Başlat</string>
+    <string name="setup_start_import">Ekle</string>
+    <string name="setup_form_missing">Eksik: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Sunucunun yanıt verip vermediğini ve hesabın çalışıp çalışmadığını kontrol eder. Hiçbir şey kaydedilmez.</string>
+    <string name="setup_add_help">Oynatma listesini ekler; kanallarını, filmlerini ve dizilerini yüklemeye başlar.</string>
+    <string name="setup_save_help">Değişikliklerinizi kaydeder. Oynatma listesi yalnızca sunucu, giriş veya senkronize edilecek şey değiştiğinde tekrar yüklenir.</string>
+    <string name="setup_server_save_help">Bu sunucuyu kaydeder, böylece klasörleri Kütüphane\'nin Dosyalar bölümünde görünür olur.</string>
+    <string name="setup_add_with_remote">Uzak kumandayla</string>
+    <string name="setup_add_with_remote_help">Oynatma listenizin ayrıntılarını buraya TV üzerinden girin.</string>
+    <string name="setup_add_other_device">Telefon veya bilgisayardan</string>
     <string name="setup_update_source_save">Kaydet</string>
     <string name="setup_pick_playlist_file">Bir oynatma listesi dosyası seçin (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Cihaz modeli ön ayarı</string>
@@ -170,14 +178,14 @@
     <string name="companion_service_config_again">Farklı bağlantı bilgileri gönder</string>
     <string name="companion_add_page_title">MonoTV — Kaynak ekle</string>
     <string name="companion_add_heading">Kaynak ekle</string>
-    <string name="companion_add_description">Bir kaynağın bilgilerini doldurup Gönder düğmesine basın. Kaynak TV\'de görünür — hazır olduğunuzda uzaktan kumandayı alın ve TV\'deki İçe Aktarmayı Başlat düğmesine basın.</string>
+    <string name="companion_add_description">Bir kaynağın bilgilerini doldurup Gönder düğmesine basın. Kaynak TV\'de görünür — hazır olduğunuzda uzaktan kumandayı alın ve TV\'deki Ekle düğmesine basın.</string>
     <string name="companion_default_playlist">Varsayılan oynatma listesi</string>
     <string name="companion_send_to_tv">TV\'ye Gönder</string>
     <string name="companion_sync_xtream_hint">Neler eşitlensin — Şimdi önce içe aktarır, Daha sonra arka planda eşitler, Kapalı hiçbir zaman alınmaz.</string>
     <string name="companion_sync_stalker_hint">Neler eşitlensin — Canlı için varsayılan Şimdi, Filmler/Diziler için Daha sonra seçeneğidir (Stalker VOD yavaştır).</string>
     <string name="companion_saved_page_title">MonoTV — Gönderildi</string>
     <string name="companion_saved_heading">TV\'nize gönderildi ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> artık TV\'deki Kaynak ekle ekranında. Bilgileri orada kontrol edin ve uzaktan kumandayla İçe Aktarmayı Başlat düğmesine basın.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> artık TV\'deki Kaynak ekle ekranında. Bilgileri orada kontrol edin ve uzaktan kumandayla Ekle düğmesine basın.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> artık TV\'deki Kaynak ekle ekranında. Bilgileri orada kontrol edin ve uzaktan kumandayla Kaydet düğmesine basın.</string>
     <string name="companion_saved_send_another">Başka bir kaynak gönder</string>
     <string name="companion_edit_page_title">MonoTV — Kaynağı düzenle</string>

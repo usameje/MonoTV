@@ -37,14 +37,14 @@ fun AddSourceChooserScreen(
     )
     StageFullPage(
         parents = listOf(playlists),
-        title = stringResource(R.string.setup_add_source),
+        title = stringResource(R.string.settings_sources_add),
         count = "",
         onBack = onBack,
         modifier = modifier,
         rowsFocus = rowsFocus,
         settingsRoot = false,
     ) {
-        val phone = stringResource(R.string.setup_from_phone)
+        val phone = stringResource(R.string.setup_add_other_device)
         StageSettingRow(
             icon = OwnTVIcon.PHONE,
             title = phone,
@@ -53,15 +53,16 @@ fun AddSourceChooserScreen(
             onClick = onRemote,
             help = SettingHelp(phone, stringResource(R.string.settings_help_add_from_phone), hints = hints),
         )
-        val here = stringResource(R.string.settings_add_type_here)
+        val here = stringResource(R.string.setup_add_with_remote)
+        val hereHelp = stringResource(R.string.setup_add_with_remote_help)
         StageSettingRow(
             icon = OwnTVIcon.PENCIL,
             title = here,
-            desc = stringResource(R.string.setup_add_playlist_description),
+            desc = hereHelp,
             value = SettingValue.Opens(null),
             onClick = onManual,
             modifier = Modifier.focusRequester(manualFocus),
-            help = SettingHelp(here, stringResource(R.string.setup_add_playlist_description), hints = hints),
+            help = SettingHelp(here, hereHelp, hints = hints),
         )
     }
 }

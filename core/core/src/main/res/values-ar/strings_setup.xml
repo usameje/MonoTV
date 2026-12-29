@@ -151,7 +151,15 @@
     <string name="setup_vod_movie_catalog">كتالوج أفلام VOD</string>
     <string name="setup_series">مسلسلات</string>
     <string name="setup_tv_series_catalog">كتالوج المسلسلات التلفزيونية</string>
-    <string name="setup_start_import">بدء الاستيراد</string>
+    <string name="setup_start_import">إضافة</string>
+    <string name="setup_form_missing">ينقص: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">يتحقق من استجابة الخادم وصلاحية الحساب. لا يُحفظ شيء.</string>
+    <string name="setup_add_help">يضيف قائمة التشغيل ويبدأ بتحميل قنواتها وأفلامها ومسلسلاتها.</string>
+    <string name="setup_save_help">يحفظ التغييرات. لا يُعاد تحميل القائمة إلا إذا تغيّر الخادم أو بيانات الدخول أو ما تختار مزامنته.</string>
+    <string name="setup_server_save_help">يحفظ هذا الخادم لتظهر مجلداته في المكتبة ضمن الملفات.</string>
+    <string name="setup_add_with_remote">بجهاز التحكم</string>
+    <string name="setup_add_with_remote_help">أدخل بيانات قائمة التشغيل هنا على التلفزيون.</string>
+    <string name="setup_add_other_device">من الهاتف أو الحاسوب</string>
     <string name="setup_update_source_save">حفظ</string>
     <string name="setup_pick_playlist_file">اختيار ملف قائمة تشغيل (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">إعداد مسبق لطراز الجهاز</string>
@@ -182,14 +190,14 @@
     <string name="companion_service_config_again">إرسال بيانات اتصال مختلفة</string>
     <string name="companion_add_page_title">MonoTV: إضافة مصدر</string>
     <string name="companion_add_heading">إضافة مصدر</string>
-    <string name="companion_add_description">أدخل بيانات مصدر واحد واضغط على «إرسال» ليظهر على التلفزيون. عندما تصبح جاهزًا، اضغط على «بدء الاستيراد» بجهاز التحكم.</string>
+    <string name="companion_add_description">أدخل بيانات مصدر واحد واضغط على «إرسال» ليظهر على التلفزيون. عندما تصبح جاهزًا، اضغط على «إضافة» بجهاز التحكم.</string>
     <string name="companion_default_playlist">قائمة التشغيل الافتراضية</string>
     <string name="companion_send_to_tv">إرسال إلى التلفزيون</string>
     <string name="companion_sync_xtream_hint">ما المطلوب مزامنته: «الآن» يستورد أولًا، و«لاحقًا» يزامن في الخلفية، و«إيقاف» لا يجلب المحتوى أبدًا.</string>
     <string name="companion_sync_stalker_hint">ما المطلوب مزامنته: الإعداد الافتراضي للبث المباشر هو «الآن»، وللأفلام والمسلسلات «لاحقًا» لأن VOD في Stalker بطيء.</string>
     <string name="companion_saved_page_title">MonoTV: تم الإرسال</string>
     <string name="companion_saved_heading">تم الإرسال إلى تلفزيونك ✓</string>
-    <string name="companion_saved_source_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفزيون. تحقّق من التفاصيل هناك واضغط على «بدء الاستيراد» باستخدام جهاز التحكم عن بُعد.</string>
+    <string name="companion_saved_source_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفزيون. تحقّق من التفاصيل هناك واضغط على «إضافة» باستخدام جهاز التحكم عن بُعد.</string>
     <string name="companion_saved_server_body">أصبح <xliff:g id="name">%1$s</xliff:g> الآن على شاشة إضافة مصدر في التلفزيون. تحقّق من التفاصيل هناك واضغط على «حفظ» باستخدام جهاز التحكم عن بُعد.</string>
     <string name="companion_saved_send_another">إرسال مصدر آخر</string>
     <string name="companion_edit_page_title">MonoTV: تعديل المصدر</string>

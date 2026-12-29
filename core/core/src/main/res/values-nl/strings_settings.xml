@@ -687,7 +687,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Bronnen</string>
     <string name="settings_sources_empty">Nog geen bronnen. Voeg een M3U- of Xtream-bron toe.</string>
-    <string name="settings_sources_add">Bron toevoegen</string>
+    <string name="settings_sources_add">Een afspeellijst toevoegen</string>
+    <string name="settings_sources_add_help">Voeg een Xtream-, M3U- of Stalker-playlist toe, vanaf een ander apparaat of met de afstandsbediening.</string>
     <string name="settings_sources_deleting">VERWIJDEREN…</string>
     <string name="settings_sources_resync">Opnieuw synchroniseren</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” verwijderen?</string>
@@ -769,6 +770,10 @@
     <string name="settings_epg_sources_logos_description">Toon logo\'s uit deze XMLTV-feed in plaats van die uit uw afspeellijst. Zenders waarvoor deze feed geen logo bevat, behouden het logo uit de afspeellijst.</string>
     <string name="settings_epg_sources_name">Naam</string>
     <string name="settings_epg_sources_url">XMLTV-URL</string>
+    <string name="settings_epg_sources_add_help">Voegt de tv-gids toe en laadt de programma\'s nu.</string>
+    <string name="settings_epg_sources_save_help">Slaat je wijzigingen op en laadt de tv-gids opnieuw.</string>
+    <string name="settings_epg_sources_url_help">Het adres van een XMLTV-gids, meestal eindigend op .xml of .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Voeg een tv-gids toe op basis van het adres, of neem de bij een playlist geleverde gids.</string>
     <string name="settings_epg_sources_portal_guide">Gids van de portal</string>
     <string name="settings_epg_sources_row_help">OK opent wat je met deze gids kunt doen: synchroniseren, bewerken, herschikken, verwijderen.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (optioneel)</string>

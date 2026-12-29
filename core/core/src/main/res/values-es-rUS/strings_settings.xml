@@ -692,7 +692,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Fuentes</string>
     <string name="settings_sources_empty">Aún no hay fuentes. Agrega una fuente M3U o Xtream.</string>
-    <string name="settings_sources_add">Agregar fuente</string>
+    <string name="settings_sources_add">Agregar una lista de reproducción</string>
+    <string name="settings_sources_add_help">Añade una lista de reproducción Xtream, M3U o Stalker, desde otro dispositivo o con el control remoto.</string>
     <string name="settings_sources_deleting">ELIMINANDO…</string>
     <string name="settings_sources_resync">Volver a sincronizar</string>
     <string name="settings_sources_delete_title">¿Eliminar “<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -776,6 +777,10 @@
     <string name="settings_epg_sources_logos_description">Muestra los logotipos de esta fuente XMLTV en lugar de los de tu lista de reproducción. Los canales para los que esta fuente no tenga un logotipo conservarán el de la lista de reproducción.</string>
     <string name="settings_epg_sources_name">Nombre</string>
     <string name="settings_epg_sources_url">URL de XMLTV</string>
+    <string name="settings_epg_sources_add_help">Añade la guía y carga ahora sus programas.</string>
+    <string name="settings_epg_sources_save_help">Guarda tus cambios y vuelve a cargar la guía.</string>
+    <string name="settings_epg_sources_url_help">La dirección de una guía XMLTV, que normalmente termina en .xml o .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Añade una guía por su dirección, o toma la que vino con la lista de reproducción.</string>
     <string name="settings_epg_sources_portal_guide">Guía del portal</string>
     <string name="settings_epg_sources_row_help">OK abre lo que puedes hacer con esta guía: sincronizar, editar, reordenar, eliminar.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (opcional)</string>

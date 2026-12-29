@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -58,6 +59,17 @@ class HiddenFieldsTest {
         ShadowSystemClock.advanceBy(Duration.ofSeconds(5))
         rule.onNode(hasText("Save & sync", substring = true) and hasClickAction()).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(address, saved)
+    }
+
+    @Test
+    fun `a new guide without an address saves nothing and goes to the address`() {
+        var saves = 0
+        show { EpgSourceForm(null, EpgRefresh(), false, { emptyList() }, { _, _, _, _, _ -> saves++ }, {}) }
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(5))
+        rule.onNode(hasText("Still missing", substring = true) and hasClickAction()).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(0, saves)
+        rule.onNode(hasText("XMLTV URL", substring = true) and !hasText("Still missing", substring = true) and hasClickAction()).assertIsFocused()
     }
 
     @Test

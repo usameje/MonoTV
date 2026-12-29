@@ -109,7 +109,12 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
         onBack = onBack,
         modifier = modifier,
     ) {
-        StageSettingRow(OwnTVIcon.ADD, stringResource(R.string.content_epg_add), null, null, { contextId = null; fromAdd = true; adding = true }, Modifier.focusRequester(addFocus))
+        val addTitle = stringResource(R.string.content_epg_add)
+        StageSettingRow(
+            OwnTVIcon.ADD, addTitle, null, null, { contextId = null; fromAdd = true; adding = true },
+            Modifier.focusRequester(addFocus),
+            help = SettingHelp(addTitle, stringResource(R.string.settings_epg_sources_add_row_help), okHint = R.string.settings_key_open),
+        )
         if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_epg_sources_empty), null)
         if (sources.isNotEmpty()) StageSettingsHeading(stringResource(R.string.settings_epg_sources_title), null)
         sources.forEachIndexed { index, source ->

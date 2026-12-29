@@ -136,7 +136,15 @@
     <string name="setup_vod_movie_catalog">VOD 電影目錄</string>
     <string name="setup_series">影集</string>
     <string name="setup_tv_series_catalog">電視影集目錄</string>
-    <string name="setup_start_import">開始匯入</string>
+    <string name="setup_start_import">新增</string>
+    <string name="setup_form_missing">還缺少：<xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">檢查伺服器是否回應以及帳戶是否有效。不會儲存任何內容。</string>
+    <string name="setup_add_help">新增播放清單並開始載入其頻道、電影和影集。</string>
+    <string name="setup_save_help">儲存您的變更。僅在伺服器、登入或同步內容變更時重新載入播放清單。</string>
+    <string name="setup_server_save_help">儲存此伺服器，使其資料夾出現在「資料庫」的「檔案」中。</string>
+    <string name="setup_add_with_remote">使用遙控器</string>
+    <string name="setup_add_with_remote_help">在此電視上輸入您的播放清單詳細資訊。</string>
+    <string name="setup_add_other_device">從手機或電腦</string>
     <string name="setup_update_source_save">儲存</string>
     <string name="setup_pick_playlist_file">選擇播放清單檔案（.m3u / .m3u8）</string>
     <string name="setup_device_model_preset_title">裝置型號預設值</string>
@@ -167,14 +175,14 @@
     <string name="companion_service_config_again">傳送其他連線資訊</string>
     <string name="companion_add_page_title">MonoTV — 新增來源</string>
     <string name="companion_add_heading">新增來源</string>
-    <string name="companion_add_description">填寫一個來源並按下「傳送」。來源會顯示在電視上，準備好後，拿起遙控器並在電視上按下「開始匯入」。</string>
+    <string name="companion_add_description">填寫一個來源並按下「傳送」。來源會顯示在電視上，準備好後，拿起遙控器並在電視上按下「新增」。</string>
     <string name="companion_default_playlist">預設播放清單</string>
     <string name="companion_send_to_tv">傳送至電視</string>
     <string name="companion_sync_xtream_hint">要同步的內容 — 「立即」會優先匯入，「稍後」會在背景同步，「關閉」則永不擷取。</string>
     <string name="companion_sync_stalker_hint">要同步的內容 — 電視直播預設為「立即」；電影／影集預設為「稍後」（Stalker VOD 速度較慢）。</string>
     <string name="companion_saved_page_title">MonoTV — 已傳送</string>
     <string name="companion_saved_heading">已傳送至您的電視 ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> 現已顯示在電視的「新增來源」畫面上。請在該處檢查詳細資料，然後使用遙控器按下「開始匯入」。</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> 現已顯示在電視的「新增來源」畫面上。請在該處檢查詳細資料，然後使用遙控器按下「新增」。</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> 現已顯示在電視的「新增來源」畫面上。請在該處檢查詳細資料，然後使用遙控器按下「儲存」。</string>
     <string name="companion_saved_send_another">傳送其他來源</string>
     <string name="companion_edit_page_title">MonoTV — 編輯來源</string>

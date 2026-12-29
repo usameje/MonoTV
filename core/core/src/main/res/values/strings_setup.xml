@@ -280,7 +280,23 @@
     <!-- Translators: Description beneath the Series sync scope row. -->
     <string name="setup_tv_series_catalog">TV series catalog</string>
     <!-- Translators: Primary button on the source form to begin importing the source catalog. Capitalized as a standalone button label. -->
-    <string name="setup_start_import">Start Import</string>
+    <string name="setup_start_import">Add</string>
+    <!-- Translators: Line on a form's save button while a needed field is empty. 'field' is that field's name. -->
+    <string name="setup_form_missing">Still missing: <xliff:g id="field">%1$s</xliff:g></string>
+    <!-- Translators: Explains the row that tests a playlist before it is saved. -->
+    <string name="setup_test_connection_help">Checks whether the server answers and the account works. Nothing is saved.</string>
+    <!-- Translators: Explains the button that adds a playlist. -->
+    <string name="setup_add_help">Adds the playlist and starts to load its channels, movies and series.</string>
+    <!-- Translators: Explains the button that saves an edited playlist. -->
+    <string name="setup_save_help">Saves your changes. The playlist is loaded again only when the server, the login or what to sync has changed.</string>
+    <!-- Translators: Explains the button that saves a home server. -->
+    <string name="setup_server_save_help">Saves this server, so its folders appear in the Library under Files.</string>
+    <!-- Translators: A way to add a playlist: type its details with the TV remote. -->
+    <string name="setup_add_with_remote">With the remote</string>
+    <!-- Translators: Explains the choice to type the details with the TV remote. -->
+    <string name="setup_add_with_remote_help">Enter the details of your playlist here on the TV.</string>
+    <!-- Translators: A way to add a playlist: fill the form on a phone or computer. -->
+    <string name="setup_add_other_device">From phone or computer</string>
     <!-- Translators: Button on the edit-source form to save changes. -->
     <string name="setup_update_source_save">Save</string>
     <!-- Translators: Title of the storage browser dialog when picking a local M3U playlist file. -->
@@ -340,7 +356,7 @@
     <!-- Translators: Heading on the companion add-source page. -->
     <string name="companion_add_heading">Add a source</string>
     <!-- Translators: Description on the companion add-source page. -->
-    <string name="companion_add_description">Fill in one source and press Send. It appears on the TV \u2014 pick up the remote and press Start Import there when you are ready.</string>
+    <string name="companion_add_description">Fill in one source and press Send. It appears on the TV \u2014 pick up the remote and press Add there when you are ready.</string>
     <!-- Translators: Label for the default-playlist toggle on the companion add-source page. -->
     <string name="companion_default_playlist">Default playlist</string>
     <!-- Translators: Button label on the companion add-source page to send the source to the TV. -->
@@ -354,7 +370,7 @@
     <!-- Translators: Heading on the companion success page after sending a source. The checkmark is a visual indicator. -->
     <string name="companion_saved_heading">Sent to your TV \u2713</string>
     <!-- Translators: Body text on the companion success page when a source was sent. "name" is the source name entered by the user. -->
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> is now on the TV\'s Add source screen. Check the details there and press Start Import on the remote.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> is now on the TV\'s Add source screen. Check the details there and press Add on the remote.</string>
     <!-- Translators: Shown in the browser after a WebDAV or SMB server was sent to the TV. %1$s is its name. -->
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> is now on the TV\'s Add source screen. Check the details there and press Save on the remote.</string>
     <!-- Translators: Button on the companion success page to send another source. -->

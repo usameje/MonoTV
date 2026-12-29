@@ -142,7 +142,15 @@
     <string name="setup_vod_movie_catalog">Catálogo de filmes VOD</string>
     <string name="setup_series">Séries</string>
     <string name="setup_tv_series_catalog">Catálogo de séries de TV</string>
-    <string name="setup_start_import">Iniciar importação</string>
+    <string name="setup_start_import">Adicionar</string>
+    <string name="setup_form_missing">Ainda falta: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Verifica se o servidor responde e se a conta funciona. Nada é guardado.</string>
+    <string name="setup_add_help">Adiciona a playlist e começa a carregar os seus canais, filmes e séries.</string>
+    <string name="setup_save_help">Guarda as suas alterações. A playlist é carregada novamente apenas quando o servidor, o início de sessão ou o que sincronizar mudou.</string>
+    <string name="setup_server_save_help">Guarda este servidor, para que as suas pastas apareçam na Biblioteca em Ficheiros.</string>
+    <string name="setup_add_with_remote">Com o comando</string>
+    <string name="setup_add_with_remote_help">Insira os detalhes da sua playlist aqui na TV.</string>
+    <string name="setup_add_other_device">Do telemóvel ou computador</string>
     <string name="setup_update_source_save">Guardar</string>
     <string name="setup_pick_playlist_file">Escolher um ficheiro de lista de reprodução (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Predefinição do modelo do dispositivo</string>
@@ -173,14 +181,14 @@
     <string name="companion_service_config_again">Enviar outros dados de ligação</string>
     <string name="companion_add_page_title">MonoTV — Adicionar origem</string>
     <string name="companion_add_heading">Adicionar uma origem</string>
-    <string name="companion_add_description">Preencha os dados de uma origem e prima Enviar. Esta aparece na TV — pegue no comando e prima Iniciar importação quando estiver tudo pronto.</string>
+    <string name="companion_add_description">Preencha os dados de uma origem e prima Enviar. Esta aparece na TV — pegue no comando e prima Adicionar quando estiver tudo pronto.</string>
     <string name="companion_default_playlist">Lista de reprodução predefinida</string>
     <string name="companion_send_to_tv">Enviar para a TV</string>
     <string name="companion_sync_xtream_hint">O que sincronizar — Agora importa primeiro, Mais tarde sincroniza em segundo plano e Desativado nunca é obtido.</string>
     <string name="companion_sync_stalker_hint">O que sincronizar — TV em direto utiliza Agora por predefinição; Filmes/Séries utilizam Mais tarde por predefinição (o VOD do Stalker é lento).</string>
     <string name="companion_saved_page_title">MonoTV — Enviado</string>
     <string name="companion_saved_heading">Enviado para a TV ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> encontra-se agora no ecrã Adicionar uma origem da TV. Verifique aí os dados e prima Iniciar importação com o comando.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> encontra-se agora no ecrã Adicionar uma origem da TV. Verifique aí os dados e prima Adicionar com o comando.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> encontra-se agora no ecrã Adicionar uma origem da TV. Verifique aí os dados e prima Guardar com o comando.</string>
     <string name="companion_saved_send_another">Enviar outra origem</string>
     <string name="companion_edit_page_title">MonoTV — Editar origem</string>

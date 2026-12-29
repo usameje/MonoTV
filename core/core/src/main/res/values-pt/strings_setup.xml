@@ -142,7 +142,15 @@
     <string name="setup_vod_movie_catalog">Catálogo de filmes sob demanda</string>
     <string name="setup_series">Séries</string>
     <string name="setup_tv_series_catalog">Catálogo de séries de TV</string>
-    <string name="setup_start_import">Iniciar importação</string>
+    <string name="setup_start_import">Adicionar</string>
+    <string name="setup_form_missing">Ainda falta: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Verifica se o servidor responde e se a conta funciona. Nada é salvo.</string>
+    <string name="setup_add_help">Adiciona a playlist e começa a carregar seus canais, filmes e séries.</string>
+    <string name="setup_save_help">Salva suas alterações. A playlist é carregada novamente apenas quando o servidor, o login ou o que sincronizar mudou.</string>
+    <string name="setup_server_save_help">Salva este servidor, para que suas pastas apareçam na Biblioteca em Arquivos.</string>
+    <string name="setup_add_with_remote">Com o controle remoto</string>
+    <string name="setup_add_with_remote_help">Insira os detalhes da sua playlist aqui na TV.</string>
+    <string name="setup_add_other_device">Do telefone ou computador</string>
     <string name="setup_update_source_save">Salvar</string>
     <string name="setup_pick_playlist_file">Escolha um arquivo de lista de reprodução (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Predefinição de modelo do dispositivo</string>
@@ -173,14 +181,14 @@
     <string name="companion_service_config_again">Enviar outros dados de conexão</string>
     <string name="companion_add_page_title">MonoTV — Adicionar fonte</string>
     <string name="companion_add_heading">Adicionar uma fonte</string>
-    <string name="companion_add_description">Preencha os dados de uma fonte e pressione Enviar. Ela aparecerá na TV — pegue o controle remoto e pressione Iniciar importação quando estiver tudo pronto.</string>
+    <string name="companion_add_description">Preencha os dados de uma fonte e pressione Enviar. Ela aparecerá na TV — pegue o controle remoto e pressione Adicionar quando estiver tudo pronto.</string>
     <string name="companion_default_playlist">Lista de reprodução padrão</string>
     <string name="companion_send_to_tv">Enviar para a TV</string>
     <string name="companion_sync_xtream_hint">O que sincronizar — Agora importa primeiro, Mais tarde sincroniza em segundo plano e Desativado nunca é baixado.</string>
     <string name="companion_sync_stalker_hint">O que sincronizar — TV ao vivo usa Agora por padrão; Filmes/Séries usam Mais tarde por padrão (o VOD do Stalker é lento).</string>
     <string name="companion_saved_page_title">MonoTV — Enviado</string>
     <string name="companion_saved_heading">Enviado para sua TV ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> agora está na tela Adicionar fonte da TV. Confira os dados e pressione Iniciar importação no controle remoto.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> agora está na tela Adicionar fonte da TV. Confira os dados e pressione Adicionar no controle remoto.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> agora está na tela Adicionar fonte da TV. Confira os dados e pressione Salvar no controle remoto.</string>
     <string name="companion_saved_send_another">Enviar outra fonte</string>
     <string name="companion_edit_page_title">MonoTV — Editar fonte</string>

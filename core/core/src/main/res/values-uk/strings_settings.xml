@@ -743,7 +743,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Джерела</string>
     <string name="settings_sources_empty">Джерел ще немає. Додайте джерело M3U або Xtream.</string>
-    <string name="settings_sources_add">Додати джерело</string>
+    <string name="settings_sources_add">Додати плейлист</string>
+    <string name="settings_sources_add_help">Додайте плейлист Xtream, M3U або Stalker, з іншого пристрою або з пульта.</string>
     <string name="settings_sources_deleting">ВИДАЛЕННЯ…</string>
     <string name="settings_sources_resync">Синхронізувати знову</string>
     <string name="settings_sources_delete_title">Видалити «<xliff:g id="name">%1$s</xliff:g>»?</string>
@@ -828,6 +829,10 @@
     <string name="settings_epg_sources_logos_description">Показувати логотипи з цієї стрічки XMLTV замість логотипів вашого плейлиста. Канали, для яких у цій стрічці немає логотипа, зберігають логотип плейлиста.</string>
     <string name="settings_epg_sources_name">Назва</string>
     <string name="settings_epg_sources_url">URL XMLTV</string>
+    <string name="settings_epg_sources_add_help">Додає гід і завантажує його програми зараз.</string>
+    <string name="settings_epg_sources_save_help">Зберігає ваші зміни і завантажує гід знову.</string>
+    <string name="settings_epg_sources_url_help">Адреса гіду XMLTV, зазвичай закінчується на .xml або .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Додайте гід за адресою або оберіть той, що йде разом з плейлистом.</string>
     <string name="settings_epg_sources_portal_guide">Програма передач із порталу</string>
     <string name="settings_epg_sources_row_help">OK відкриває дії для цієї програми передач: синхронізувати, змінити, змінити порядок, видалити.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (необов’язково)</string>

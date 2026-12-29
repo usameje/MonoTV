@@ -687,7 +687,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">स्रोत</string>
     <string name="settings_sources_empty">अभी कोई स्रोत नहीं है। एक M3U या Xtream स्रोत जोड़ें।</string>
-    <string name="settings_sources_add">स्रोत जोड़ें</string>
+    <string name="settings_sources_add">प्लेलिस्ट जोड़ें</string>
+    <string name="settings_sources_add_help">एक Xtream, M3U या Stalker प्लेलिस्ट जोड़ें, दूसरे डिवाइस से या रिमोट के साथ।</string>
     <string name="settings_sources_deleting">हटाया जा रहा है…</string>
     <string name="settings_sources_resync">रीसिंक करें</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” हटाएँ?</string>
@@ -769,6 +770,10 @@
     <string name="settings_epg_sources_logos_description">अपनी प्लेलिस्ट के बजाय इस XMLTV फ़ीड के लोगो दिखाएँ। जिन चैनल के लिए इस फ़ीड में लोगो नहीं है, वे प्लेलिस्ट वाला लोगो बनाए रखते हैं।</string>
     <string name="settings_epg_sources_name">नाम</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">गाइड जोड़ता है और उसके प्रोग्राम अब लोड करता है।</string>
+    <string name="settings_epg_sources_save_help">आपके बदलाव सेव करता है और गाइड फिर से लोड करता है।</string>
+    <string name="settings_epg_sources_url_help">एक XMLTV गाइड का पता, जो आमतौर पर .xml या .gz पर समाप्त होता है।</string>
+    <string name="settings_epg_sources_add_row_help">पते से गाइड जोड़ें, या प्लेलिस्ट के साथ आई गाइड लें।</string>
     <string name="settings_epg_sources_portal_guide">पोर्टल से गाइड</string>
     <string name="settings_epg_sources_row_help">OK दबाने पर इस गाइड के विकल्प खुलते हैं: सिंक, संपादित करें, क्रम बदलें, हटाएँ।</string>
     <string name="settings_epg_sources_user_agent">User-Agent (वैकल्पिक)</string>

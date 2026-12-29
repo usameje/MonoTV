@@ -726,7 +726,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">المصادر</string>
     <string name="settings_sources_empty">لا توجد مصادر بعد. أضف مصدر M3U أو Xtream.</string>
-    <string name="settings_sources_add">إضافة مصدر</string>
+    <string name="settings_sources_add">إضافة قائمة تشغيل</string>
+    <string name="settings_sources_add_help">أضف قائمة Xtream أو M3U أو Stalker، من جهاز آخر أو بجهاز التحكم.</string>
     <string name="settings_sources_deleting">جارٍ الحذف…</string>
     <string name="settings_sources_resync">إعادة المزامنة</string>
     <string name="settings_sources_delete_title">هل تريد حذف «<xliff:g id="name">%1$s</xliff:g>»؟</string>
@@ -816,6 +817,10 @@
     <string name="settings_epg_sources_logos_description">اعرض الشعارات من تغذية XMLTV هذه بدلًا من شعارات قائمة التشغيل. وتحتفظ القنوات التي لا تحتوي هذه التغذية على شعار لها بشعار قائمة التشغيل.</string>
     <string name="settings_epg_sources_name">الاسم</string>
     <string name="settings_epg_sources_url">عنوان URL لـ XMLTV</string>
+    <string name="settings_epg_sources_add_help">يضيف الدليل ويحمّل برامجه الآن.</string>
+    <string name="settings_epg_sources_save_help">يحفظ التغييرات ويحمّل الدليل من جديد.</string>
+    <string name="settings_epg_sources_url_help">عنوان دليل XMLTV، ينتهي عادة بـ .xml أو .gz.</string>
+    <string name="settings_epg_sources_add_row_help">أضف دليلًا بعنوانه، أو خذ الدليل المرفق بقائمة تشغيل.</string>
     <string name="settings_epg_sources_portal_guide">الدليل من البوابة</string>
     <string name="settings_epg_sources_row_help">اضغط OK لترى ما يمكنك فعله بهذا الدليل: مزامنة أو تعديل أو ترتيب أو حذف.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (اختياري)</string>

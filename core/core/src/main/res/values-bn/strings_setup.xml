@@ -139,7 +139,15 @@
     <string name="setup_vod_movie_catalog">VOD সিনেমার ক্যাটালগ</string>
     <string name="setup_series">সিরিজ</string>
     <string name="setup_tv_series_catalog">TV সিরিজের ক্যাটালগ</string>
-    <string name="setup_start_import">ইমপোর্ট শুরু করুন</string>
+    <string name="setup_start_import">যোগ করুন</string>
+    <string name="setup_form_missing">এখনও বাকি: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">যাচাই করে যে সার্ভার উত্তর দিচ্ছে এবং অ্যাকাউন্টটি কাজ করছে। কিছু সংরক্ষিত হয় না।</string>
+    <string name="setup_add_help">প্লেলিস্ট যোগ করে এবং এর চ্যানেল, সিনেমা ও সিরিজ লোড করা শুরু করে।</string>
+    <string name="setup_save_help">আপনার পরিবর্তন সংরক্ষণ করে। কেবল সার্ভার, লগইন বা সিঙ্কের বিষয় পরিবর্তিত হলে প্লেলিস্টটি আবার লোড হয়।</string>
+    <string name="setup_server_save_help">এই সার্ভারটি সংরক্ষণ করে, যাতে এর ফোল্ডারগুলো ফাইলের অধীনে লাইব্রেরিতে উপস্থিত হয়।</string>
+    <string name="setup_add_with_remote">রিমোটের মাধ্যমে</string>
+    <string name="setup_add_with_remote_help">টিভিতে আপনার প্লেলিস্টের বিবরণ এখানে লিখুন।</string>
+    <string name="setup_add_other_device">ফোন বা কম্পিউটার থেকে</string>
     <string name="setup_update_source_save">সংরক্ষণ করুন</string>
     <string name="setup_pick_playlist_file">একটি প্লেলিস্ট ফাইল বেছে নিন (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">ডিভাইস মডেলের প্রিসেট</string>
@@ -170,14 +178,14 @@
     <string name="companion_service_config_again">অন্য সংযোগ তথ্য পাঠান</string>
     <string name="companion_add_page_title">MonoTV — উৎস যোগ করুন</string>
     <string name="companion_add_heading">একটি উৎস যোগ করুন</string>
-    <string name="companion_add_description">একটি উৎসের তথ্য পূরণ করে পাঠান চাপুন। সেটি TV-তে দেখা যাবে — প্রস্তুত হলে রিমোট হাতে নিয়ে সেখানে ইমপোর্ট শুরু করুন চাপুন।</string>
+    <string name="companion_add_description">একটি উৎসের তথ্য পূরণ করে পাঠান চাপুন। সেটি TV-তে দেখা যাবে — প্রস্তুত হলে রিমোট হাতে নিয়ে সেখানে যোগ করুন চাপুন।</string>
     <string name="companion_default_playlist">ডিফল্ট প্লেলিস্ট</string>
     <string name="companion_send_to_tv">TV-তে পাঠান</string>
     <string name="companion_sync_xtream_hint">কী সিঙ্ক করা হবে — এখন দিলে প্রথমে ইমপোর্ট হবে, পরে দিলে পটভূমিতে সিঙ্ক হবে, আর বন্ধ থাকলে কখনোই আনা হবে না।</string>
     <string name="companion_sync_stalker_hint">কী সিঙ্ক করা হবে — লাইভের ডিফল্ট এখন; সিনেমা/সিরিজের ডিফল্ট পরে (Stalker VOD ধীরগতির)।</string>
     <string name="companion_saved_page_title">MonoTV — পাঠানো হয়েছে</string>
     <string name="companion_saved_heading">আপনার TV-তে পাঠানো হয়েছে ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> এখন TV-র উৎস যোগ করুন স্ক্রিনে রয়েছে। সেখানে তথ্যগুলো পরীক্ষা করে রিমোট দিয়ে ইমপোর্ট শুরু করুন চাপুন।</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> এখন TV-র উৎস যোগ করুন স্ক্রিনে রয়েছে। সেখানে তথ্যগুলো পরীক্ষা করে রিমোট দিয়ে যোগ করুন চাপুন।</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> এখন TV-র উৎস যোগ করুন স্ক্রিনে রয়েছে। সেখানে তথ্যগুলো পরীক্ষা করে রিমোট দিয়ে সংরক্ষণ করুন চাপুন।</string>
     <string name="companion_saved_send_another">আরেকটি উৎস পাঠান</string>
     <string name="companion_edit_page_title">MonoTV — উৎস সম্পাদনা করুন</string>

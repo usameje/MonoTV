@@ -144,7 +144,15 @@
     <string name="setup_vod_movie_catalog">VOD film-katalogoa</string>
     <string name="setup_series">Telesailak</string>
     <string name="setup_tv_series_catalog">Telebista-telesailen katalogoa</string>
-    <string name="setup_start_import">Hasi inportazioa</string>
+    <string name="setup_start_import">Gehitu</string>
+    <string name="setup_form_missing">Falta da: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Zerbitzariak erantzuten duen eta kontuak funtzionatzen duen egiaztatzen du. Ez da ezer gordetzen.</string>
+    <string name="setup_add_help">Erreprodukzio-zerrenda gehitzen du eta haren kanalak, filmak eta serieak kargatzen hasten da.</string>
+    <string name="setup_save_help">Aldaketak gordetzen ditu. Zerrenda berriro kargatzen da zerbitzaria, saio-hasiera edo sinkronizatu beharrekoa aldatu bada soilik.</string>
+    <string name="setup_server_save_help">Zerbitzari hau gordetzen du, haren karpetak Liburutegian, Fitxategiak atalean, ager daitezen.</string>
+    <string name="setup_add_with_remote">Urrutiko agintearekin</string>
+    <string name="setup_add_with_remote_help">Idatzi zure erreprodukzio-zerrendaren datuak hemen, telebistan.</string>
+    <string name="setup_add_other_device">Telefonotik edo ordenagailutik</string>
     <string name="setup_update_source_save">Gorde</string>
     <string name="setup_pick_playlist_file">Aukeratu erreprodukzio-zerrendaren fitxategi bat (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Gailu-ereduaren aurrezarpena</string>
@@ -175,14 +183,14 @@
     <string name="companion_service_config_again">Bidali beste konexio-datu batzuk</string>
     <string name="companion_add_page_title">MonoTV — Gehitu iturburua</string>
     <string name="companion_add_heading">Gehitu iturburu bat</string>
-    <string name="companion_add_description">Bete iturburu bat eta sakatu Bidali. Telebistan agertzen da — hartu urrutiko agintea eta sakatu Hasi inportazioa bertan prest zaudenean.</string>
+    <string name="companion_add_description">Bete iturburu bat eta sakatu Bidali. Telebistan agertzen da — hartu urrutiko agintea eta sakatu Gehitu bertan prest zaudenean.</string>
     <string name="companion_default_playlist">Erreprodukzio-zerrenda lehenetsia</string>
     <string name="companion_send_to_tv">Bidali telebistara</string>
     <string name="companion_sync_xtream_hint">Zer sinkronizatu — Orain lehenik inportatzen da, Geroago atzeko planoan sinkronizatzen da, Desaktibatuta inoiz ez da eskuratzen.</string>
     <string name="companion_sync_stalker_hint">Zer sinkronizatu — Zuzenekoak Orain lehenesten du; Filmak/Telesailak Geroago lehenesten dute (Stalker VOD motela da).</string>
     <string name="companion_saved_page_title">MonoTV — Bidalita</string>
     <string name="companion_saved_heading">Zure telebistara bidali da ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> telebistaren Gehitu iturburua pantailan dago orain. Egiaztatu datuak bertan eta sakatu Hasi inportazioa urrutiko agintean.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> telebistaren Gehitu iturburua pantailan dago orain. Egiaztatu datuak bertan eta sakatu Gehitu urrutiko agintean.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> telebistaren Gehitu iturburua pantailan dago orain. Egiaztatu datuak bertan eta sakatu Gorde urrutiko agintean.</string>
     <string name="companion_saved_send_another">Bidali beste iturburu bat</string>
     <string name="companion_edit_page_title">MonoTV — Editatu iturburua</string>

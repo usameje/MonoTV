@@ -687,7 +687,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Quellen</string>
     <string name="settings_sources_empty">Noch keine Quellen. Füge eine M3U- oder Xtream-Quelle hinzu.</string>
-    <string name="settings_sources_add">Quelle hinzufügen</string>
+    <string name="settings_sources_add">Wiedergabeliste hinzufügen</string>
+    <string name="settings_sources_add_help">Fügen Sie eine Xtream-, M3U- oder Stalker-Wiedergabeliste hinzu, von einem anderen Gerät oder mit der Fernbedienung.</string>
     <string name="settings_sources_deleting">WIRD GELÖSCHT…</string>
     <string name="settings_sources_resync">Erneut synchronisieren</string>
     <string name="settings_sources_delete_title">„<xliff:g id="name">%1$s</xliff:g>“ löschen?</string>
@@ -769,6 +770,10 @@
     <string name="settings_epg_sources_logos_description">Logos aus diesem XMLTV-Feed statt aus deiner Wiedergabeliste anzeigen. Für Sender, für die dieser Feed kein Logo enthält, wird weiterhin das Logo der Wiedergabeliste verwendet.</string>
     <string name="settings_epg_sources_name">Name</string>
     <string name="settings_epg_sources_url">XMLTV-URL</string>
+    <string name="settings_epg_sources_add_help">Fügt den Programmführer hinzu und lädt jetzt dessen Sendungen.</string>
+    <string name="settings_epg_sources_save_help">Speichert Ihre Änderungen und lädt den Programmführer erneut.</string>
+    <string name="settings_epg_sources_url_help">Die Adresse eines XMLTV-Programmführers, normalerweise endend auf .xml oder .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Fügen Sie einen Programmführer über dessen Adresse hinzu, oder nehmen Sie den, der mit der Wiedergabeliste mitgeliefert wurde.</string>
     <string name="settings_epg_sources_portal_guide">Programm vom Portal</string>
     <string name="settings_epg_sources_row_help">OK öffnet die Aktionen für diesen Programmführer: synchronisieren, bearbeiten, ordnen, löschen.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (optional)</string>

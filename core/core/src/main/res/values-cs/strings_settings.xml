@@ -697,7 +697,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Zdroje</string>
     <string name="settings_sources_empty">Zatím nejsou přidány žádné zdroje. Přidejte zdroj M3U nebo Xtream.</string>
-    <string name="settings_sources_add">Přidat zdroj</string>
+    <string name="settings_sources_add">Přidat playlist</string>
+    <string name="settings_sources_add_help">Přidejte playlist Xtream, M3U nebo Stalker, z jiného zařízení nebo pomocí dálkového ovladače.</string>
     <string name="settings_sources_deleting">ODSTRAŇOVÁNÍ…</string>
     <string name="settings_sources_resync">Opět synchronizovat</string>
     <string name="settings_sources_delete_title">Odstranit „<xliff:g id="name">%1$s</xliff:g>“?</string>
@@ -783,6 +784,10 @@
     <string name="settings_epg_sources_logos_description">Zobrazovat loga z tohoto zdroje XMLTV namísto log z playlistu. Kanály, pro které tento zdroj nemá logo, si ponechají logo z playlistu.</string>
     <string name="settings_epg_sources_name">Název</string>
     <string name="settings_epg_sources_url">Adresa URL XMLTV</string>
+    <string name="settings_epg_sources_add_help">Přidá TV program a hned načte jeho pořady.</string>
+    <string name="settings_epg_sources_save_help">Uloží vaše změny a znovu načte TV program.</string>
+    <string name="settings_epg_sources_url_help">Adresa TV programu XMLTV, obvykle končící na .xml nebo .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Přidejte TV program podle jeho adresy, nebo vezměte ten, který přišel s playlistem.</string>
     <string name="settings_epg_sources_portal_guide">Program z portálu</string>
     <string name="settings_epg_sources_row_help">OK otevře možnosti pro tohoto průvodce: synchronizovat, upravit, změnit pořadí, smazat.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (volitelné)</string>

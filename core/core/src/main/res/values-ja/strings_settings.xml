@@ -682,7 +682,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">ソース</string>
     <string name="settings_sources_empty">ソースはまだありません。M3UまたはXtreamソースを追加してください。</string>
-    <string name="settings_sources_add">ソースを追加</string>
+    <string name="settings_sources_add">プレイリストを追加</string>
+    <string name="settings_sources_add_help">Xtream、M3U、Stalkerプレイリストを、別のデバイスからまたはリモコンで追加してください。</string>
     <string name="settings_sources_deleting">削除中…</string>
     <string name="settings_sources_resync">再同期</string>
     <string name="settings_sources_delete_title">「<xliff:g id="name">%1$s</xliff:g>」を削除しますか？</string>
@@ -762,6 +763,10 @@
     <string name="settings_epg_sources_logos_description">プレイリストのロゴの代わりに、このXMLTVフィードのロゴを表示します。このフィードにロゴがないチャンネルでは、プレイリストのロゴが維持されます。</string>
     <string name="settings_epg_sources_name">名前</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">ガイドを追加し、その番組をすぐに読み込みます。</string>
+    <string name="settings_epg_sources_save_help">変更を保存し、ガイドを再度読み込みます。</string>
+    <string name="settings_epg_sources_url_help">XMLTVガイドのアドレス。通常は .xml または .gz で終わります。</string>
+    <string name="settings_epg_sources_add_row_help">アドレスでガイドを追加するか、プレイリストに付属のものを使用してください。</string>
     <string name="settings_epg_sources_portal_guide">ポータルの番組表</string>
     <string name="settings_epg_sources_row_help">OK でこの番組表の操作を開きます：同期、編集、並べ替え、削除。</string>
     <string name="settings_epg_sources_user_agent">User-Agent（任意）</string>

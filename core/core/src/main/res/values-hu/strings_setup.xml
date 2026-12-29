@@ -144,7 +144,15 @@
     <string name="setup_vod_movie_catalog">VOD-filmkatalógus</string>
     <string name="setup_series">Sorozatok</string>
     <string name="setup_tv_series_catalog">TV-sorozatok katalógusa</string>
-    <string name="setup_start_import">Importálás indítása</string>
+    <string name="setup_start_import">Hozzáadás</string>
+    <string name="setup_form_missing">Még hiányzik: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Ellenőrzi, hogy a szerver válaszol-e és a fiók működik-e. Semmit nem ment.</string>
+    <string name="setup_add_help">Hozzáadja a lejátszási listát, és elindítja a csatornák, filmek és sorozatok betöltését.</string>
+    <string name="setup_save_help">Menti a módosításokat. A lejátszási lista csak akkor töltődik be újra, ha a szerver, a bejelentkezés vagy a szinkronizálandó tartalom megváltozott.</string>
+    <string name="setup_server_save_help">Menti ezt a szervert, így a mappái megjelennek a Könyvtárban, a Fájlok alatt.</string>
+    <string name="setup_add_with_remote">Távirányítóval</string>
+    <string name="setup_add_with_remote_help">Írja be a lejátszási lista adatait itt a TV-n.</string>
+    <string name="setup_add_other_device">Telefonról vagy számítógépről</string>
     <string name="setup_update_source_save">Mentés</string>
     <string name="setup_pick_playlist_file">Válassz lejátszásilista-fájlt (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Eszközmodell-előbeállítás</string>
@@ -175,14 +183,14 @@
     <string name="companion_service_config_again">Másik kapcsolati adatok küldése</string>
     <string name="companion_add_page_title">MonoTV — Forrás hozzáadása</string>
     <string name="companion_add_heading">Forrás hozzáadása</string>
-    <string name="companion_add_description">Töltsd ki egy forrás adatait, és nyomd meg a Küldés gombot. Megjelenik a TV-n — vedd kézbe a távirányítót, és ott nyomd meg az Importálás indítása gombot, amikor készen állsz.</string>
+    <string name="companion_add_description">Töltsd ki egy forrás adatait, és nyomd meg a Küldés gombot. Megjelenik a TV-n — vedd kézbe a távirányítót, és ott nyomd meg az Hozzáadás gombot, amikor készen állsz.</string>
     <string name="companion_default_playlist">Alapértelmezett lejátszási lista</string>
     <string name="companion_send_to_tv">Küldés a TV-re</string>
     <string name="companion_sync_xtream_hint">Mit szinkronizáljon — a Most először importál, a Később a háttérben szinkronizál, a Ki pedig soha nem tölt le semmit.</string>
     <string name="companion_sync_stalker_hint">Mit szinkronizáljon — az Élő alapból Most; a Filmek/Sorozatok alapból Később (a Stalker VOD lassú).</string>
     <string name="companion_saved_page_title">MonoTV — Elküldve</string>
     <string name="companion_saved_heading">Elküldve a TV-dre ✓</string>
-    <string name="companion_saved_source_body">A(z) <xliff:g id="name">%1$s</xliff:g> már a TV Forrás hozzáadása képernyőjén van. Ellenőrizd ott az adatokat, és nyomd meg a távirányítón az Importálás indítása gombot.</string>
+    <string name="companion_saved_source_body">A(z) <xliff:g id="name">%1$s</xliff:g> már a TV Forrás hozzáadása képernyőjén van. Ellenőrizd ott az adatokat, és nyomd meg a távirányítón az Hozzáadás gombot.</string>
     <string name="companion_saved_server_body">A(z) <xliff:g id="name">%1$s</xliff:g> már a TV Forrás hozzáadása képernyőjén van. Ellenőrizd ott az adatokat, és nyomd meg a távirányítón az Mentés gombot.</string>
     <string name="companion_saved_send_another">Másik forrás küldése</string>
     <string name="companion_edit_page_title">MonoTV — Forrás szerkesztése</string>

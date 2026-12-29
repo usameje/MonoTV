@@ -726,7 +726,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Források</string>
     <string name="settings_sources_empty">Még nincs forrás. Adj hozzá egy M3U- vagy Xtream-forrást.</string>
-    <string name="settings_sources_add">Forrás hozzáadása</string>
+    <string name="settings_sources_add">Lejátszási lista hozzáadása</string>
+    <string name="settings_sources_add_help">Adjon hozzá egy Xtream, M3U vagy Stalker lejátszási listát egy másik eszközről vagy távirányítóval.</string>
     <string name="settings_sources_deleting">TÖRLÉS…</string>
     <string name="settings_sources_resync">Újraszinkronizálás</string>
     <string name="settings_sources_delete_title">Törlöd ezt: „<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -808,6 +809,10 @@
     <string name="settings_epg_sources_logos_description">A logók megjelenítése ebből az XMLTV-forrásból a lejátszási listád logói helyett. Azok a csatornák, amikhez ez a forrás nem ad logót, megtartják a lejátszási listáét.</string>
     <string name="settings_epg_sources_name">Név</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">Hozzáadja a műsorújságot, és most betölti a műsorait.</string>
+    <string name="settings_epg_sources_save_help">Menti a módosításokat, és újra betölti a műsorújságot.</string>
+    <string name="settings_epg_sources_url_help">Egy XMLTV műsorújság címe, általában .xml vagy .gz végződéssel.</string>
+    <string name="settings_epg_sources_add_row_help">Adjon hozzá műsorújságot a címe alapján, vagy válassza a lejátszási listával érkezőt.</string>
     <string name="settings_epg_sources_portal_guide">Műsorújság a portálról</string>
     <string name="settings_epg_sources_row_help">Az OK megnyitja a műsorújság műveleteit: szinkronizálás, szerkesztés, átrendezés, törlés.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (nem kötelező)</string>
