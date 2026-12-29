@@ -29,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -109,7 +110,9 @@ object MonoSidePanelDefaults {
 
     /** The words at the end side of a settled panel. */
     val SettledAsideWidth: Dp = 300.dp
-    val SettledEdgePadding: Dp = 24.dp
+
+    /** With the rows' own inset, their words start on the safe margin, as the menu does. */
+    val SettledEdgePadding: Dp = 34.dp
     val SettledTitleSize: TextUnit = 24.sp
     val SettledTitleLineHeight: TextUnit = 30.sp
     val SettledRowInset: Dp = 14.dp
@@ -123,6 +126,10 @@ object MonoSidePanelDefaults {
  * page: its title and rows at the start side, and at the end side what it is about.
  */
 val LocalSettledPanel = staticCompositionLocalOf { false }
+
+/** Between two rows of a panel that lays them out itself. */
+val monoPanelRowGap: Dp
+    @Composable @ReadOnlyComposable get() = if (LocalSettledPanel.current) MonoListRhythm.RowGap else MonoSidePanelDefaults.RowGap
 
 /**
  * The side a panel stands on, in reading direction. [END] is the rule; [START] is for the category picker, beside its
@@ -162,10 +169,13 @@ fun MonoSidePanel(
     /** What stands at the end side of a settled panel, and how wide its rows are there. */
     aside: (@Composable () -> Unit)? = null,
     settledWidth: Dp = MonoSidePanelDefaults.SettledWidth,
+    settledAsideWidth: Dp = MonoSidePanelDefaults.SettledAsideWidth,
+    /** The height a settled panel's title and what stands beside it start at. */
+    settledTop: Dp = MonoListRhythm.ScreenEdge,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalSettledPanel.current && edge == MonoPanelEdge.END) {
-        SettledPanelPage(title, modifier, scrimModifier, count, titleMaxLines, scrollable, scrollState, header, aside, settledWidth, content)
+        SettledPanelPage(title, modifier, scrimModifier, count, titleMaxLines, scrollable, scrollState, header, aside, settledWidth, settledAsideWidth, settledTop, content)
         return
     }
     val colors = MonoThemeTokens.colors
@@ -221,6 +231,8 @@ private fun SettledPanelPage(
     header: (@Composable () -> Unit)?,
     aside: (@Composable () -> Unit)?,
     width: Dp,
+    asideWidth: Dp,
+    top: Dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Row(
@@ -233,7 +245,7 @@ private fun SettledPanelPage(
                 .fillMaxHeight()
                 .padding(
                     start = MonoSidePanelDefaults.SettledEdgePadding,
-                    top = MonoListRhythm.ScreenEdge,
+                    top = top,
                     bottom = MonoListRhythm.ScreenEdge,
                 )
                 .width(width)
@@ -248,8 +260,10 @@ private fun SettledPanelPage(
         }
         if (aside != null) {
             Box(
-                Modifier.padding(end = MonoThemeTokens.spacing.tvSafeHorizontal).width(MonoSidePanelDefaults.SettledAsideWidth).fillMaxHeight(),
-                contentAlignment = Alignment.CenterStart,
+                Modifier
+                    .padding(start = MonoThemeTokens.spacing.xxl, end = MonoThemeTokens.spacing.tvSafeHorizontal, top = top + MonoListRhythm.TitleInk)
+                    .width(asideWidth)
+                    .fillMaxHeight(),
             ) { aside() }
         }
     }
@@ -276,6 +290,8 @@ private fun MonoSidePanelHeader(title: String, count: Int?, maxLines: Int) {
         MonoThemeTokens.typography.title.copy(
             fontSize = MonoSidePanelDefaults.SettledTitleSize,
             lineHeight = MonoSidePanelDefaults.SettledTitleLineHeight,
+            // As on every page: bold closes the Arabic letters up.
+            fontWeight = FontWeight.Medium,
         )
     } else {
         MonoThemeTokens.typography.heading

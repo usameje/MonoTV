@@ -31,7 +31,7 @@ import tv.own.owntv.ui.components.mono.MonoWindowButton
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.components.mono.MonoTextInputPanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
-import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
+import tv.own.owntv.ui.shared.components.monoPanelRowGap
 
 enum class BrowseMode { FOLDER, FILE }
 
@@ -119,7 +119,7 @@ fun StorageBrowser(
             MonoSidePanelItem(stringResource(R.string.setup_use_folder), { onPick(dir) }, icon = OwnTVIcon.CHECK)
             MonoSidePanelDivider()
         }
-        LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(MonoSidePanelDefaults.RowGap)) {
+        LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(monoPanelRowGap)) {
             if (dir == null) {
                 if (!hasAccess) {
                     item {

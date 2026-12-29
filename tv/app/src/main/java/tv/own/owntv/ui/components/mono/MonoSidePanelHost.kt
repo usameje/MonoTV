@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import tv.own.owntv.features.library.rememberLibraryTop
 import tv.own.owntv.features.settings.page.SettingsExplanation
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -85,6 +86,7 @@ fun MonoSidePanelHost(
     /** In a panel that has the screen for itself: what stands at the end side in place of [icon] and [line], and how wide the rows are. */
     aside: (@Composable () -> Unit)? = null,
     settledWidth: Dp = MonoSidePanelDefaults.SettledWidth,
+    settledAsideWidth: Dp = MonoSidePanelDefaults.SettledAsideWidth,
     /** Optional overlay rendered inside the popup ABOVE the background scrim (e.g. live subtitle sample). */
     overlay: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -124,6 +126,8 @@ fun MonoSidePanelHost(
                 edge = edge,
                 aside = aside ?: icon?.let { { SettingsExplanation(it, title, line.orEmpty()) } },
                 settledWidth = settledWidth,
+                settledAsideWidth = settledAsideWidth,
+                settledTop = rememberLibraryTop(),
                 content = content,
             )
         }

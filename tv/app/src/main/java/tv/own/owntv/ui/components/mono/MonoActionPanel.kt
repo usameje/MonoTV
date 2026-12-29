@@ -24,6 +24,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
+import tv.own.owntv.ui.shared.components.monoPanelRowGap
 
 /** Set inside a [MonoActionPanel]: a form row there is drawn as one of the panel's rows. */
 internal val LocalPanelRows = staticCompositionLocalOf { false }
@@ -61,7 +62,7 @@ internal fun MonoActionPanel(
     ) {
         val ime = LocalTvImeMetrics.current
         val settled = LocalSettledPanel.current
-        val rowGap = if (settled) MonoListRhythm.RowGap else MonoSidePanelDefaults.RowGap
+        val rowGap = monoPanelRowGap
         CompositionLocalProvider(LocalPanelRows provides true, LocalPopupButtons provides true) {
             Column(
                 Modifier.weight(1f, fill = false).then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),

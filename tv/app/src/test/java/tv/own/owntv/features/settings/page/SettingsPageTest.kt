@@ -5,6 +5,7 @@ import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +16,7 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
@@ -26,11 +28,13 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -39,6 +43,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
 
@@ -64,7 +69,7 @@ class SettingsPageTest {
         SettingsCard(
             "card $card",
             List(3) { "${place.name.lowercase()} ${card * 3 + it}" }.filter { it !in hidden }.map { name ->
-                SettingsRow(name, OwnTVIcon.GEAR, name, help = "about it", words = "old$name".replace(" ", ""), onClick = {
+                SettingsRow(name, OwnTVIcon.GEAR, name, help = "about it", words = "old$name".replace(" ", ""), preview = { Box(Modifier.size(40.dp).testTag("preview")) }, onClick = {
                     if (name.endsWith("4")) state.open(SettingsSub.DNS, name) else state.open(SettingsSheet.THEME, name)
                 })
             },
@@ -160,6 +165,20 @@ class SettingsPageTest {
         assertTrue(profile.top >= 80.dp)
         assertTrue(last.bottom <= 587.dp)
         row("Fix problems").assertIsDisplayed()
+    }
+
+    /** The portrait (8 dp into its row), the title's letters and the explanation. */
+    @Test
+    fun `the three columns start at the same height`() {
+        show()
+        press(Key.DirectionDown)
+        press(Key.DirectionRight)
+        val picture = rule.onNodeWithTag("preview").getUnclippedBoundsInRoot().top
+        val portrait = row("Someone").getUnclippedBoundsInRoot().top + 8.dp
+        val title = rule.onAllNodes(hasText(ApplicationProvider.getApplicationContext<Application>().getString(state.place.title), substring = true), useUnmergedTree = true)
+            .fetchSemanticsNodes().minOf { it.boundsInRoot.top / it.layoutInfo.density.density }
+        assertEquals(picture.value, portrait.value, 0.6f)
+        assertEquals(picture.value, title + MonoListRhythm.TitleInk.value, 0.6f)
     }
 
     @Test fun `the profile over the menu in English`() = profileOverTheMenu(LayoutDirection.Ltr)

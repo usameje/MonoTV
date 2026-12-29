@@ -71,7 +71,7 @@ enum class OwnTVIcon {
 }
 
 /**
- * TV redraws of three Stage glyphs, in the style of the top bar's search, profile and weather marks: a
+ * TV redraws of three Stage glyphs, in the style of the top bar's search and profile marks: a
  * 24-unit grid, 2-unit stroke, round caps and joins, outline only, about 18 units of ink (3 to 21), and
  * corners softened to the same ~2-unit radius as the bar's rounded boxes. They replace the shared
  * [StageGlyphPaths] entries of the same name everywhere the TV draws them (hero buttons, Details, menus,

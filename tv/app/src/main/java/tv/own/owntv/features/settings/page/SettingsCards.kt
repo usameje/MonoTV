@@ -57,7 +57,7 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
 private val ROW_INSET_H = 4.dp
 private val ARROW_SIZE = 18.dp
-private val FOOT_FADE = 40.dp
+private val FOOT_FADE = 56.dp
 private val DOT = 8.dp
 
 /**

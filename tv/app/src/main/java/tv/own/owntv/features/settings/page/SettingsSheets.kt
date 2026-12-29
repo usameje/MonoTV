@@ -27,8 +27,6 @@ import tv.own.owntv.core.skip.SkipMode
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.live.reminderLeadText
 import tv.own.owntv.features.settings.TMDB_LANGUAGE_CODES
-import tv.own.owntv.features.settings.mono.MonoThemeIconPreview
-import tv.own.owntv.features.settings.mono.monoThemeLabelRes
 import tv.own.owntv.features.settings.tmdbLangName
 import tv.own.owntv.features.settings.videoQualityLabel
 import tv.own.owntv.features.shell.components.AutoFrameRateWarningDialog
@@ -49,7 +47,6 @@ import tv.own.owntv.ui.shared.components.MonoSidePanelSection
 import tv.own.owntv.ui.shared.format.ClockHours
 import tv.own.owntv.ui.shared.format.clockFormat
 import tv.own.owntv.ui.shared.format.westernDigits
-import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -130,15 +127,10 @@ private fun EpgShiftSheet(env: SettingsEnv) {
 }
 
 @Composable
-private fun ThemeSheet(env: SettingsEnv) = SettingsChoices(
-    icon = OwnTVIcon.PALETTE,
-    title = stringResource(R.string.settings_mono_theme),
-    line = stringResource(R.string.settings_mono_theme_description),
-    choices = MonoThemePreviews.all.map { SettingsChoice(it.id, stringResource(monoThemeLabelRes(it.id))) },
-    chosen = LocalMonoThemeId.current,
+private fun ThemeSheet(env: SettingsEnv) = SettingsColors(
+    current = LocalMonoThemeId.current,
     onChoose = { env.vm.setMonoTheme(it.slug) },
     onClose = env.state::close,
-    leading = { id, _, _ -> MonoThemeIconPreview(MonoThemePreviews.of(id), size = 30.dp) },
 )
 
 /** 12 or 24 hours, each with an afternoon as it would be written. The device's own way is checked until one is picked. */

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -52,12 +53,13 @@ import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.features.settings.mono.MonoSettingsSearchField
 
-private val CARDS_WIDTH = 520.dp
-private val EXPLANATION_WIDTH = 255.dp
+private val CARDS_WIDTH = 480.dp
+private val EXPLANATION_WIDTH = MonoSidePanelDefaults.SettledAsideWidth
 
 /** How long the page waits for the row it came from before it takes the first one. */
 private const val ROW_FRAMES = 20
@@ -123,7 +125,7 @@ internal fun SettingsFrame(
             ) {
                 column(Modifier.weight(1f, fill = false).widthIn(max = CARDS_WIDTH).fillMaxHeight())
                 if (wide) {
-                    Box(Modifier.padding(start = spacing.xxl).width(EXPLANATION_WIDTH).fillMaxHeight()) {
+                    Box(Modifier.padding(start = spacing.xxl, top = MonoListRhythm.TitleInk).width(EXPLANATION_WIDTH).fillMaxHeight()) {
                         explanation?.invoke()
                     }
                 }
@@ -195,7 +197,8 @@ internal fun SettingsMenu(
     onInto: (SettingsPlace) -> Unit = state::enter,
 ) {
     Column(
-        Modifier.settingsMenuPlace().width(SIDE_MENU_WIDTH).onFocusChanged { if (it.hasFocus) state.inRows = false },
+        // The portrait stands on that height, and its row a little over it.
+        Modifier.settingsMenuPlace().offset(y = if (who != null) -MonoThemeTokens.spacing.sm else 0.dp).width(SIDE_MENU_WIDTH).onFocusChanged { if (it.hasFocus) state.inRows = false },
         verticalArrangement = Arrangement.spacedBy(MonoListRhythm.GroupGap),
     ) {
         if (who != null) ProfileRow(who, Modifier.focusRequester(state.header).profileKeys(state, onFocusBar) { onInto(state.place) })
@@ -228,13 +231,12 @@ private fun Modifier.profileKeys(state: SettingsPageState, onFocusBar: () -> Uni
     }
 }
 
-/** The same place as Library's menu: the middle of the screen, ending under the bar. */
+/** At the start side, from the height the page's title and the explanation start at too. */
 @Composable
 internal fun Modifier.settingsMenuPlace(): Modifier = this
-    .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal)
+    .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal, top = rememberLibraryTop() + MonoListRhythm.TitleInk, bottom = MonoListRhythm.ScreenEdge)
     .fillMaxHeight()
-    .padding(vertical = rememberLibraryTop())
-    .wrapContentHeight(Alignment.CenterVertically)
+    .wrapContentHeight(Alignment.Top)
 
 /** The open place's name over its cards; the search has its field in between. */
 @Composable

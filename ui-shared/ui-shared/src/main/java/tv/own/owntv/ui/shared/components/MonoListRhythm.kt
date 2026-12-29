@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.dp
  * same thing always has the same room around it. A row keeps its height when the focus comes to it.
  */
 object MonoListRhythm {
+    /** From the top of a title's line to its letters: what stands beside a title starts this much lower, on the same height. */
+    val TitleInk: Dp = 6.dp
+
     /** From a page's title to its first heading or row. */
     val TitleToContent: Dp = 20.dp
 

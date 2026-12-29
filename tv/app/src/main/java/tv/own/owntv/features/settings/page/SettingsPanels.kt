@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.live.CategoryLabel
 import tv.own.owntv.core.metadata.MetadataConfig
+import tv.own.owntv.features.library.rememberLibraryTop
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.mono.MonoSideList
@@ -32,14 +32,13 @@ import tv.own.owntv.ui.components.mono.MonoSwitchRow
 import tv.own.owntv.ui.components.mono.SideListRow
 import tv.own.owntv.ui.components.mono.searchWindow
 import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import java.text.Collator
 import java.util.Locale
 
 private val LIST_WIDTH = 400.dp
-private val LIST_START = 24.dp
-private val LIST_TEXT_WIDTH = 300.dp
 
 /** One value a setting can take, and a few words about it. */
 internal data class SettingsChoice<T>(val value: T, val label: String, val line: String? = null)
@@ -177,6 +176,7 @@ internal fun <T : Any> SettingsLongList(
     }
     val current = stringResource(R.string.settings_page_current)
     val sep = stringResource(R.string.content_epg_bits_separator)
+    val top = rememberLibraryTop()
     OwnTVPopup(onDismissRequest = onClose, stageLayout = true, stageScaled = false) {
         Row(
             Modifier.fillMaxSize().background(MonoThemeTokens.colors.background),
@@ -209,11 +209,13 @@ internal fun <T : Any> SettingsLongList(
                         if (closes) onClose()
                     }
                 },
-                modifier = Modifier.padding(start = LIST_START, top = MonoListRhythm.ScreenEdge).width(LIST_WIDTH).fillMaxHeight(),
+                modifier = Modifier.padding(start = MonoSidePanelDefaults.SettledEdgePadding, top = top).width(LIST_WIDTH).fillMaxHeight(),
             ) }
             Box(
-                Modifier.padding(end = MonoThemeTokens.spacing.tvSafeHorizontal).width(LIST_TEXT_WIDTH).fillMaxHeight(),
-                contentAlignment = Alignment.CenterStart,
+                Modifier
+                    .padding(end = MonoThemeTokens.spacing.tvSafeHorizontal, top = top + MonoListRhythm.TitleInk)
+                    .width(MonoSidePanelDefaults.SettledAsideWidth)
+                    .fillMaxHeight(),
             ) { SettingsExplanation(icon, title.westernDigits(), help.westernDigits()) }
         }
     }
