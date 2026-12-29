@@ -64,6 +64,7 @@ import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.DayStepperDialog
 import tv.own.owntv.ui.components.StorageBrowser
 import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.text.inPageDirection
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import androidx.compose.foundation.rememberScrollState
 import tv.own.owntv.ui.components.rememberDialogFocusRestore
@@ -567,7 +568,7 @@ fun AddSourceScreen(
         StageSettingRow(
             icon = OwnTVIcon.LIST,
             title = typeTitle,
-            desc = stringResource(R.string.settings_line_source_type),
+            desc = stringResource(R.string.settings_line_source_type).inPageDirection(),
             value = if (editing) SettingValue.Action(kindLabels[kinds.indexOf(kind)]) else SettingValue.Segmented(kindLabels, kinds.indexOf(kind)),
             onClick = { if (!editing) kind = kinds[(kinds.indexOf(kind) + 1) % kinds.size] },
             onStep = if (editing) null else { step -> kind = kinds[(kinds.indexOf(kind) + step).coerceIn(0, kinds.lastIndex)] },
