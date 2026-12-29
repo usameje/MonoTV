@@ -58,7 +58,9 @@ import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.components.LocalTvImeWatcher
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.LocalPanelRows
 import tv.own.owntv.ui.components.mono.searchWindow
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -96,11 +98,13 @@ internal fun MonoFieldRow(
     val stop = rememberFieldEditEffect(editing, fieldFocus, rowFocus, bring, onDone) { editing = false }
     PublishFieldHelp(panel, help, focused || editing, hides, shown, submitHint, backLabel)
     val inner = LocalSettingsInner.current != null
+    // In a side panel it is one of the panel's rows.
+    val inPanel = LocalPanelRows.current
     if (inner && panel != null && (focused || editing)) SideEffect { panel.icon = icon; panel.last = rowFocus }
     val corner = if (inner) shapes.large else shapes.medium
     val rowBg = when {
         focused && !editing -> colors.focusFill
-        inner && !editing -> Color.Transparent
+        (inner || inPanel) && !editing -> Color.Transparent
         editing -> colors.surfaceVariant
         else -> colors.surface
     }
@@ -113,17 +117,20 @@ internal fun MonoFieldRow(
             .then(if (inner) Modifier.innerRow().keyHint(MonoHint(R.string.settings_key_change)) else Modifier)
             .focusRequester(rowFocus)
             .fillMaxWidth()
-            .heightIn(min = if (inner) 58.dp else 56.dp)
+            .heightIn(min = if (inner) 58.dp else if (inPanel) MonoSidePanelDefaults.RowHeight else 56.dp)
             .then(border)
             .background(rowBg, corner)
             .then(passwordToggleKeyModifier(hides, editing) { shown = !shown })
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onActivate ?: { editing = true })
             // As tall as the settings rows around it.
-            .padding(horizontal = spacing.lg, vertical = if (inner) spacing.sm else spacing.md),
-        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+            .padding(
+                horizontal = if (inPanel) MonoSidePanelDefaults.TextInset else spacing.lg,
+                vertical = if (inPanel) MonoSidePanelDefaults.RowPadding else if (inner) spacing.sm else spacing.md,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(if (inPanel) 10.dp else spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (!inner) OwnTVIcon(icon, muted, Modifier.size(20.dp))
+        if (!inner) OwnTVIcon(icon, muted, Modifier.size(if (inPanel) 18.dp else 20.dp))
         MonoFieldInputColumn(label, value, placeholder, editing, password, hides && !shown && !(secret && editing), keyboardType, fg, muted, fieldFocus, bring, onValueChange, stop, Modifier.weight(1f), typedWords = !hides)
         MonoFieldTrailing(hides, shown, focused, editing, panel == null || inner, muted)
     }
@@ -210,11 +217,12 @@ private fun MonoFieldInputColumn(
     typedWords: Boolean = true,
 ) {
     Column(modifier) {
-        val name = if (LocalSettingsInner.current != null) MonoThemeTokens.typography.label else MonoThemeTokens.typography.heading
+        val asRow = LocalSettingsInner.current != null || LocalPanelRows.current
+        val name = if (asRow) MonoThemeTokens.typography.label else MonoThemeTokens.typography.heading
         MonoText(label, style = name, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(Modifier.padding(top = 2.dp)) {
-            // On an inner page an example shows only while typing; at rest it reads like a value that is set.
-            val rest = if (LocalSettingsInner.current != null) stringResource(R.string.player_subtitles_language_not_set) else placeholder
+            // On an inner page and in a panel an example shows only while typing; at rest it reads like a value that is set.
+            val rest = if (asRow) stringResource(R.string.player_subtitles_language_not_set) else placeholder
             if (value.isEmpty()) {
                 MonoText(if (editing) placeholder else rest, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -266,7 +274,7 @@ private fun MonoFieldTrailing(
             overflow = TextOverflow.Ellipsis,
         )
     }
-    if (focused && !editing && LocalSettingsInner.current == null) {
+    if (focused && !editing && LocalSettingsInner.current == null && !LocalPanelRows.current) {
         MonoText(
             stringResource(R.string.common_edit),
             style = MonoThemeTokens.typography.label,

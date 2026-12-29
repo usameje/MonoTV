@@ -237,7 +237,8 @@ fun MonoSidePanelDivider() {
  * One row. Focused it takes `focusFill` and every ink on it switches to `onFocus` / `onFocusMuted` (§3);
  * the check is a white disc on the panel and `onFocus` on the fill. [leading] and [trailing] get the tint
  * to draw an icon with. Order at the end: [value], [trailing], the check, then the count badge.
- * [wrapText] gives a long [text] a second line instead of cutting it after one; the row grows with it. [label]
+ * [wrapText] gives a long [text] a second line instead of cutting it after one, and [subtitle] up to four;
+ * the row grows with it. [label]
  * is a badge right after the text's last line ([MonoLabelledName]). [compact] is a low row with less room around it.
  * [lit] marks the chosen row of a list that stays open: a soft fill in place of a check, until the row is focused.
  */
@@ -327,7 +328,7 @@ fun MonoSidePanelRow(
                     text = subtitle,
                     style = MonoThemeTokens.typography.meta,
                     color = muted,
-                    maxLines = 2,
+                    maxLines = if (wrapText) 4 else 2,
                     overflow = TextOverflow.Ellipsis,
                     textDirection = TextDirection.Content,
                 )

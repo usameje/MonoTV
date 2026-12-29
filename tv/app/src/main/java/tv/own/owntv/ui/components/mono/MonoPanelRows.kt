@@ -139,10 +139,12 @@ fun MonoSwitchRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: OwnTVIcon? = null,
+    enabled: Boolean = true,
 ) {
     MonoSidePanelRow(
         text = text,
         subtitle = subtitle,
+        enabled = enabled,
         onClick = onToggle,
         wrapText = true,
         modifier = modifier.semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off },
