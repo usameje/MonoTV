@@ -113,12 +113,13 @@ internal fun MonoFieldRow(
             .then(if (inner) Modifier.innerRow().keyHint(MonoHint(R.string.settings_key_change)) else Modifier)
             .focusRequester(rowFocus)
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = if (inner) 58.dp else 56.dp)
             .then(border)
             .background(rowBg, corner)
             .then(passwordToggleKeyModifier(hides, editing) { shown = !shown })
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onActivate ?: { editing = true })
-            .padding(horizontal = spacing.lg, vertical = spacing.md),
+            // As tall as the settings rows around it.
+            .padding(horizontal = spacing.lg, vertical = if (inner) spacing.sm else spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -212,8 +213,10 @@ private fun MonoFieldInputColumn(
         val name = if (LocalSettingsInner.current != null) MonoThemeTokens.typography.label else MonoThemeTokens.typography.heading
         MonoText(label, style = name, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(Modifier.padding(top = 2.dp)) {
-            if (value.isEmpty() && !editing) {
-                MonoText(placeholder, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // On an inner page an example shows only while typing; at rest it reads like a value that is set.
+            val rest = if (LocalSettingsInner.current != null) stringResource(R.string.player_subtitles_language_not_set) else placeholder
+            if (value.isEmpty()) {
+                MonoText(if (editing) placeholder else rest, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             BasicTextField(
                 value = value,
