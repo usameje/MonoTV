@@ -45,6 +45,8 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
     // refocused the "Add EPG" button, which is why focus escaped the menu.
     var contextId by remember { mutableStateOf<Long?>(null) }
     var contextIndex by remember { mutableIntStateOf(-1) }
+    // The add row opened the form: Back lands on it.
+    var fromAdd by remember { mutableStateOf(false) }
     val contextFocus = remember { FocusRequester() }
     val firstRowFocus = remember { FocusRequester() }
 
@@ -55,7 +57,7 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
         val targetId = contextId
         if (targetId != null && sources.any { it.id == targetId }) {
             runCatching { contextFocus.requestFocus() }
-        } else if (sources.isNotEmpty()) {
+        } else if (sources.isNotEmpty() && !fromAdd) {
             runCatching { firstRowFocus.requestFocus() }
         } else {
             runCatching { addFocus.requestFocus() }
@@ -107,7 +109,7 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
         onBack = onBack,
         modifier = modifier,
     ) {
-        StageSettingRow(OwnTVIcon.ADD, stringResource(R.string.content_epg_add), null, null, { adding = true }, Modifier.focusRequester(addFocus))
+        StageSettingRow(OwnTVIcon.ADD, stringResource(R.string.content_epg_add), null, null, { contextId = null; fromAdd = true; adding = true }, Modifier.focusRequester(addFocus))
         if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_epg_sources_empty), null)
         if (sources.isNotEmpty()) StageSettingsHeading(stringResource(R.string.settings_epg_sources_title), null)
         sources.forEachIndexed { index, source ->

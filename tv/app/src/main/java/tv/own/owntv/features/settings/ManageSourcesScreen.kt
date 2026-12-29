@@ -100,6 +100,8 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     // else the nearest neighbour that slid into its slot, else the first row, else "Add Source".
     var contextId by remember { mutableStateOf<Long?>(null) }
     var contextIndex by remember { mutableIntStateOf(-1) }
+    // The add row opened the form: Back lands on it.
+    var fromAdd by remember { mutableStateOf(false) }
     val contextFocus = remember { FocusRequester() }
     val firstRowFocus = remember { FocusRequester() }
 
@@ -115,7 +117,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
         val targetId = contextId
         if (targetId != null && sources.any { it.id == targetId }) {
             runCatching { contextFocus.requestFocus() }
-        } else if (sources.isNotEmpty()) {
+        } else if (sources.isNotEmpty() && !fromAdd) {
             runCatching { firstRowFocus.requestFocus() }
         } else {
             runCatching { addFocus.requestFocus() }
@@ -286,7 +288,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                 onBack = onBack,
                 handleBack = false,
             ) {
-                StageSettingRow(OwnTVIcon.ADD, stringResource(R.string.settings_sources_add), null, null, { showAdd = true }, Modifier.focusRequester(addFocus))
+                StageSettingRow(OwnTVIcon.ADD, stringResource(R.string.settings_sources_add), null, null, { contextId = null; fromAdd = true; showAdd = true }, Modifier.focusRequester(addFocus))
                 if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
                 sources.forEachIndexed { index, source ->
                     if (index == 0) StageSettingsHeading(stringResource(R.string.settings_sources_online), null)
