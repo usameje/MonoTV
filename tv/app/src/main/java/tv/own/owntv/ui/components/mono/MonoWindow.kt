@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -25,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.longPressMenuGuard
+import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -68,8 +68,7 @@ fun MonoWindow(
 ) {
     val first = remember { FocusRequester() }
     LaunchedEffect(focusKey) {
-        withFrameNanos { }
-        runCatching { first.requestFocus() }
+        restoreAfterDialogClose(first)
     }
     MonoPopupDialog(
         onDismiss = { if (closable) onDismiss() },

@@ -71,6 +71,7 @@ fun LocalAutoSyncSheet(device: PairedDevice, onDismiss: () -> Unit) {
                 enabled = enabled && !asking && choicesValid,
             ),
         ),
+        focusKey = asking,
     ) {
         MonoSwitchRow(
             text = stringResource(R.string.local_auto_sync_enable),

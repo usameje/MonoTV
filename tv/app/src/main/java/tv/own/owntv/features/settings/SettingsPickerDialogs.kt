@@ -41,6 +41,7 @@ internal fun PickerDialog(
     val shown = if (query.isBlank()) choices else choices.filter { it.label.contains(query.trim(), ignoreCase = true) }
     SettingsLongList(
         OwnTVIcon.SETTINGS, title, subtitle.orEmpty(), shown, selected, onSelect, onDismiss,
+        closes = false,
         search = if (searchable) SettingsListSearch(query, stringResource(R.string.search_nothing_found, query)) { query = it } else null,
     )
 }

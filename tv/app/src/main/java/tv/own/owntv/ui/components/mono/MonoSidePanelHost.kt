@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
+import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanel
@@ -86,8 +87,7 @@ fun MonoSidePanelHost(
     val scrollState = rememberScrollState()
     LaunchedEffect(focusKey) {
         if (initialFocus == null) return@LaunchedEffect
-        withFrameNanos { }
-        runCatching { initialFocus.requestFocus() }
+        restoreAfterDialogClose(initialFocus)
         if (topFocus != null) {
             repeat(3) { withFrameNanos { } }
             var frames = 0

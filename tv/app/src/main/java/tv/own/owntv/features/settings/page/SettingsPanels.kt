@@ -158,6 +158,7 @@ internal fun <T : Any> SettingsLongList(
     chosen: T,
     onChoose: (T) -> Unit,
     onClose: () -> Unit,
+    closes: Boolean = true,
     /** Adds a first row that searches the list. */
     search: SettingsListSearch? = null,
 ) {
@@ -205,7 +206,7 @@ internal fun <T : Any> SettingsLongList(
                         openSearch?.invoke()
                     } else {
                         onChoose(ordered[index - before].value)
-                        onClose()
+                        if (closes) onClose()
                     }
                 },
                 modifier = Modifier.padding(start = LIST_START, top = LIST_TOP).width(LIST_WIDTH).fillMaxHeight(),
