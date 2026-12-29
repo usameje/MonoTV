@@ -320,7 +320,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/DeleteSubtitlesViewModel.kt	SERIES
 1	empty	app/src/main/java/tv/own/owntv/features/settings/DeveloperScreen.kt	\0
 10	empty	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	\0
-5	empty	app/src/main/java/tv/own/owntv/features/settings/EpgSourceForm.kt	\0
+6	empty	app/src/main/java/tv/own/owntv/features/settings/EpgSourceForm.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/settings/EpgSourceRow.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/settings/EpgSourcesScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/EpgSourcesViewModel.kt	add
@@ -643,7 +643,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsServices.kt	services
 2	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsSheets.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceChooserScreen.kt	\0
-16	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	\0
+17	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	\0
 3	file-path	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	/
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	A server is not a playlist
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	m3u
@@ -652,7 +652,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	◀ ▶
 2	empty	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	…
-1	technical	app/src/main/java/tv/own/owntv/features/setup/ServerSourceFields.kt	\0
+2	empty	app/src/main/java/tv/own/owntv/features/setup/ServerSourceFields.kt	\0
 1	url	app/src/main/java/tv/own/owntv/features/setup/ServerSourceFields.kt	https://server/dav
 1	url	app/src/main/java/tv/own/owntv/features/setup/ServerSourceFields.kt	smb://192.168.1.10/share
 14	empty	app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt	\0

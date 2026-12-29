@@ -3,6 +3,7 @@ package tv.own.owntv.features.setup
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.features.settings.mono.MonoSyncHostingCard
 import tv.own.owntv.features.settings.page.LocalSettingsInner
+import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.ui.theme.stageTone
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -108,9 +109,13 @@ fun RemoteSetupScreen(
             is CompanionServerState.Failed -> state.failure.displayText() to true
             CompanionServerState.Locked -> companionLockedText() to true
         }
-        StageSettingRow(
+        val waiting = stringResource(R.string.settings_remote_waiting)
+        // In Settings the row is only read, so it offers no OK.
+        if (LocalSettingsInner.current != null) {
+            SettingsInnerRow(OwnTVIcon.PHONE, waiting, line, null, {}, help = help, fact = true)
+        } else StageSettingRow(
             icon = OwnTVIcon.PHONE,
-            title = stringResource(R.string.settings_remote_waiting),
+            title = waiting,
             desc = line,
             value = if (problem) null else SettingValue.Custom {
                 Text("…", style = stageText(18, 700), color = StageColors.Dim)
@@ -125,7 +130,7 @@ fun RemoteSetupScreen(
             value = null,
             // Restarting mints a fresh PIN — also the way out of a failed or locked server.
             onClick = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) },
-            help = help,
+            help = help.copy(okHint = R.string.settings_key_change),
         )
     }
 }

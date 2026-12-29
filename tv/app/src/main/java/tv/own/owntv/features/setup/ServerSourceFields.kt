@@ -93,7 +93,7 @@ internal fun ServerSourceFields(
         value = null,
         onClick = { submit(save = false) },
         enabled = address.isNotBlank(),
-        help = SettingHelp(testTitle, status ?: testTitle),
+        help = SettingHelp(testTitle, status ?: testTitle, okHint = R.string.settings_service_run),
     )
     val saveTitle = stringResource(R.string.common_save)
     StageSettingRow(
@@ -103,7 +103,7 @@ internal fun ServerSourceFields(
         value = null,
         onClick = { submit(save = true) },
         enabled = address.isNotBlank(),
-        help = SettingHelp(saveTitle, readOnlyHelp),
+        help = SettingHelp(saveTitle, "", okHint = R.string.common_save),
     )
 }
 

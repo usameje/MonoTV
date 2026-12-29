@@ -82,6 +82,8 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     var showAdd by remember { mutableStateOf(startOnAdd) }
     // Within "Add source": null = the Remote|Manual chooser, else the chosen path.
     var addMode by remember { mutableStateOf<AddMode?>(null) }
+    // The way chosen last, so that Back from it lands on its row.
+    var typedHere by remember { mutableStateOf(false) }
     var editingSource by remember { mutableStateOf<SourceEntity?>(null) }
     // Within "Edit source": the Remote page that edits it from a browser on another device.
     var editRemote by remember { mutableStateOf(false) }
@@ -140,7 +142,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     }
     // Leaving "Add source" always returns to the Remote|Manual chooser next time (and drops any
     // running Remote listener), so a prior choice never skips the chooser.
-    LaunchedEffect(showAdd) { if (showAdd) vm.watchImport() else { addMode = null; vm.stopRemoteListener() } }
+    LaunchedEffect(showAdd) { if (showAdd) vm.watchImport() else { addMode = null; typedHere = false; vm.stopRemoteListener() } }
     BackHandler {
         when {
             showAdd -> { showAdd = false; addMode = null; vm.stopRemoteListener(); vm.cancelImport() }
@@ -204,8 +206,9 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
             when (val s = importState) {
                 SettingsViewModel.ImportState.Idle -> when (addMode) {
                     null -> AddSourceChooserScreen(
-                        onRemote = { addMode = AddMode.REMOTE },
-                        onManual = { addMode = AddMode.MANUAL },
+                        onRemote = { addMode = AddMode.REMOTE; typedHere = false },
+                        onManual = { addMode = AddMode.MANUAL; typedHere = true },
+                        startOnManual = typedHere,
                         onBack = { showAdd = false },
                         modifier = Modifier,
                     )

@@ -485,7 +485,7 @@ fun AddSourceScreen(
             SourceKind.WEBDAV, SourceKind.SMB -> Unit
         }
     }
-    val pageTitle = stringResource(if (editing) R.string.setup_edit_source else R.string.settings_add_type_here)
+    val pageTitle = stringResource(if (editing) R.string.setup_edit_source else R.string.setup_add_playlist)
     val parent = stringResource(if (editing) R.string.settings_playlists else R.string.setup_add_source)
     val ok = stringResource(R.string.common_ok)
     val back = stringResource(R.string.common_back)
@@ -570,7 +570,7 @@ fun AddSourceScreen(
             onStep = if (editing) null else { step -> kind = kinds[(kinds.indexOf(kind) + step).coerceIn(0, kinds.lastIndex)] },
             help = help(
                 typeTitle,
-                stringResource(if (editing) R.string.setup_edit_source_description else R.string.setup_add_playlist_description),
+                stringResource(if (editing) R.string.setup_edit_source_description else R.string.settings_line_source_type),
                 if (editing) listOf(back to parent) else listOf("◀ ▶" to stringResource(R.string.settings_key_change), back to parent),
             ),
         )
@@ -684,7 +684,7 @@ fun AddSourceScreen(
             onClick = { if (sourceTest == null && canTest) { dialogFocus.value = testRowFocus; runSourceTest() } },
             enabled = canTest,
             modifier = toSubmit.focusRequester(testRowFocus),
-            help = help(testTitle, stringResource(R.string.setup_byo_source_description), listOf(ok to testTitle, back to parent)),
+            help = help(testTitle, stringResource(R.string.setup_byo_source_description), listOf(ok to testTitle, back to parent)).copy(okHint = R.string.settings_service_run),
         )
         // Every Xtream source, add and edit: support is only known after a sync, so the choice is never hidden.
         if (kind == SourceKind.XTREAM) {
@@ -702,7 +702,7 @@ fun AddSourceScreen(
                 // Re-entry blocked here, not by disabling: a disabled row would drop focus mid-probe.
                 onClick = { if (hlsTest !is HlsTestUi.Testing && server.isNotBlank() && username.isNotBlank() && password.isNotBlank()) runHlsTest() },
                 modifier = toSubmit,
-                help = help(hlsTitle, hlsLine ?: stringResource(R.string.setup_prefer_hls_description), listOf(ok to hlsTitle, back to parent)),
+                help = help(hlsTitle, hlsLine ?: stringResource(R.string.setup_prefer_hls_description), listOf(ok to hlsTitle, back to parent)).copy(okHint = R.string.settings_service_run),
             )
             val preferTitle = stringResource(R.string.setup_prefer_hls_live_tv)
             val preferDesc = stringResource(
@@ -760,7 +760,10 @@ fun AddSourceScreen(
         }
         if (inSettings) {
             Spacer(Modifier.height(MonoThemeTokens.spacing.lg))
-            StageSettingRow(OwnTVIcon.DOWNLOADS, submitLabel, null, null, { submit() }, Modifier.focusRequester(startImportFocus), enabled = canStart)
+            StageSettingRow(
+                OwnTVIcon.DOWNLOADS, submitLabel, null, null, { submit() }, Modifier.focusRequester(startImportFocus), enabled = canStart,
+                help = SettingHelp(submitLabel, "", okHint = if (editing) R.string.setup_update_source_save else R.string.setup_start_import),
+            )
         }
     }
       // In-app, TV-safe file picker (SAF / system file picker is missing on many TVs).

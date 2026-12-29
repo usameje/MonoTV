@@ -132,7 +132,10 @@ internal fun EpgSourceForm(
             ),
         )
         Spacer(Modifier.height(MonoThemeTokens.spacing.lg))
-        StageSettingRow(OwnTVIcon.DOWNLOADS, submitLabel, null, null, { onSave(name, url, ua, autoRefresh, useLogos) }, enabled = url.isNotBlank())
+        StageSettingRow(
+            OwnTVIcon.DOWNLOADS, submitLabel, null, null, { onSave(name, url, ua, autoRefresh, useLogos) }, enabled = url.isNotBlank(),
+            help = SettingHelp(submitLabel, "", okHint = R.string.common_save),
+        )
     }
 
     if (showPlaylistPicker) {

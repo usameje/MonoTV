@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingHelp
@@ -23,9 +24,12 @@ fun AddSourceChooserScreen(
     onManual: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Back from the form lands on the row that opened it. */
+    startOnManual: Boolean = false,
 ) {
     val rowsFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { rowsFocus.requestFocus() } }
+    val manualFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { (if (startOnManual) manualFocus else rowsFocus).requestFocus() } }
     val playlists = stringResource(R.string.settings_playlists)
     val hints = listOf(
         stringResource(R.string.common_ok) to stringResource(R.string.settings_key_open),
@@ -56,6 +60,7 @@ fun AddSourceChooserScreen(
             desc = stringResource(R.string.setup_add_playlist_description),
             value = SettingValue.Opens(null),
             onClick = onManual,
+            modifier = Modifier.focusRequester(manualFocus),
             help = SettingHelp(here, stringResource(R.string.setup_add_playlist_description), hints = hints),
         )
     }
