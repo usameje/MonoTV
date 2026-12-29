@@ -295,6 +295,8 @@ class SettingsRepository(
     private val localeStore: LocaleStore,
     /** The UI zoom while the user has chosen none; each app has its own. */
     val defaultUiZoom: Int = UiZoom.DEFAULT,
+    /** What this app reads for the settings it has no row for; a backup still carries the stored values. */
+    private val fixed: FixedSettings = FixedSettings.NONE,
 ) :
     CustomizePinSettings by CustomizePinStore(context.dataStore) {
 
@@ -311,6 +313,9 @@ class SettingsRepository(
         val invalidLocale: Boolean = false,
     )
 
+    /** The settings as this app reads them. Backup and sync read the file itself, `context.dataStore`. */
+    private val readPrefs: Flow<Preferences> = context.dataStore.data.map(fixed::over)
+
     /**
      * Every settings flow below is derived through this.
      *
@@ -321,12 +326,12 @@ class SettingsRepository(
      * once, which is why this is a helper rather than 74 hand-edited call sites.
      */
     private fun <T> prefsFlow(transform: (Preferences) -> T): Flow<T> =
-        context.dataStore.data.map(transform).distinctUntilChanged()
+        readPrefs.map(transform).distinctUntilChanged()
 
     /** One stored string, parsed only when *it* changes — not on every write to the settings file, which
      *  is what [prefsFlow] costs a JSON or list parser. */
     private fun <V, T> parsedFlow(key: Preferences.Key<V>, parse: (V?) -> T): Flow<T> =
-        context.dataStore.data.map { it[key] }.distinctUntilChanged().map(parse)
+        readPrefs.map { it[key] }.distinctUntilChanged().map(parse)
 
     private fun <T> positionFlow(key: Preferences.Key<T>): Flow<T?> =
         context.positionStore.data.map { it[key] }.distinctUntilChanged()
@@ -852,7 +857,7 @@ class SettingsRepository(
         booleanPreferencesKey("$HISTORY_ENABLED_PREFIX${historySection(type)}_$profileId")
 
     // --- Home: per-profile row order / visibility / hero filters. ---
-    private fun homeConfigKey(profileId: Long) = stringPreferencesKey("home_config_$profileId")
+    private fun homeConfigKey(profileId: Long) = stringPreferencesKey("$HOME_CONFIG_PREFIX$profileId")
 
     fun homeConfig(profileId: Long): Flow<HomeConfig> = parsedFlow(homeConfigKey(profileId)) { HomeConfig.fromJson(it) }
 
@@ -1129,6 +1134,10 @@ class SettingsRepository(
     /** The user's own TheIntroDB key; blank = keyless (the per-network allowance). */
     val theIntroDbApiKey: Flow<String> = prefsFlow { it[Keys.THEINTRODB_API_KEY] ?: "" }
     suspend fun setTheIntroDbApiKey(key: String) { context.dataStore.edit { it[Keys.THEINTRODB_API_KEY] = key.trim() } }
+    /** The key requests are sent with. */
+    suspend fun theIntroDbApiKeyInUse(): String = theIntroDbApiKey.first()
+
+    /** The stored key, for a backup. */
     suspend fun currentTheIntroDbApiKey(): String = context.dataStore.data.first()[Keys.THEINTRODB_API_KEY] ?: ""
 
     /**
@@ -2211,7 +2220,7 @@ class SettingsRepository(
      * release add an action without it vanishing. [MenuLayout.downloads] follows the profile in use.
      */
     fun menuLayout(menu: ContentMenu): Flow<MenuLayout> = combine(
-        context.dataStore.data.map { it[menuOrderKey(menu)] to it[menuHiddenKey(menu)] }.distinctUntilChanged(),
+        readPrefs.map { it[menuOrderKey(menu)] to it[menuHiddenKey(menu)] }.distinctUntilChanged(),
         activeDownloadsAllowed,
     ) { (order, hidden), downloads ->
         MenuLayout(splitKeys(order), splitKeys(hidden).toSet(), downloads)
@@ -2227,8 +2236,8 @@ class SettingsRepository(
 
     private fun splitKeys(raw: String?) = (raw ?: "").split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
-    private fun menuOrderKey(menu: ContentMenu) = stringPreferencesKey("settings_menu_order_${menu.name.lowercase()}")
-    private fun menuHiddenKey(menu: ContentMenu) = stringPreferencesKey("settings_menu_hidden_${menu.name.lowercase()}")
+    private fun menuOrderKey(menu: ContentMenu) = stringPreferencesKey("$MENU_ORDER_PREFIX${menu.name.lowercase()}")
+    private fun menuHiddenKey(menu: ContentMenu) = stringPreferencesKey("$MENU_HIDDEN_PREFIX${menu.name.lowercase()}")
 
     // --- Per-source auto-refresh (Off / Startup / staleness threshold) ---
     // Stored as a JSON map { "<sourceId>": "<EnumName>" } in the owntv_settings DataStore — migration-safe
@@ -3845,7 +3854,10 @@ class SettingsRepository(
     }
 }
 
-/** Per-profile sports settings blob; the profile id follows. */
+/** Per-profile blobs; the profile id follows (a menu's name for the two menu ones). */
+internal const val HOME_CONFIG_PREFIX = "home_config_"
+internal const val MENU_ORDER_PREFIX = "settings_menu_order_"
+internal const val MENU_HIDDEN_PREFIX = "settings_menu_hidden_"
 internal const val SPORTS_CONFIG_PREFIX = "sports_config_"
 internal const val FILE_PLACES_PREFIX = "file_places_"
 internal const val DOWNLOADS_ALLOWED_PREFIX = "downloads_allowed_"

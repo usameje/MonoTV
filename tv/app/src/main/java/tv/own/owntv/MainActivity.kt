@@ -530,8 +530,6 @@ open class MainActivity : ComponentActivity() {
                                 onSelectSection = viewModel::selectSection,
                                 uiZoomPercent = uiZoomPercent,
                                 onSetZoom = viewModel::setUiZoom,
-                                fontCustomization = fontCustomization,
-                                onSetFontCustomization = viewModel::setFontCustomization,
                                 avatarId = avatarId,
                                 avatarPath = avatarPath,
                                 profileName = profileName,

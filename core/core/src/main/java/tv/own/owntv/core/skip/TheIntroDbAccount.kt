@@ -22,7 +22,7 @@ class TheIntroDbAccount(
     val quota: StateFlow<TheIntroDbClient.Quota?> = repository.quota
 
     suspend fun check(): Status {
-        val key = settings.currentTheIntroDbApiKey().trim()
+        val key = settings.theIntroDbApiKeyInUse().trim()
         val keyCheck = if (key.isEmpty()) null else client.checkKey(key)
         val (_, quota) = client.media(PROBE_TMDB_ID, PROBE_SEASON, PROBE_EPISODE, null, key.ifEmpty { null })
         quota?.let(repository::noteQuota)

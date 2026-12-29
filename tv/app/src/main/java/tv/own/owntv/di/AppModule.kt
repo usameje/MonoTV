@@ -47,7 +47,6 @@ import tv.own.owntv.features.settings.EpgSourcesViewModel
 import tv.own.owntv.features.settings.HomeSettingsViewModel
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.OpenSubtitlesViewModel
-import tv.own.owntv.features.settings.PlayerButtonsSettingsViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.setup.DisplaySizeViewModel
 import tv.own.owntv.features.setup.SetupViewModel
@@ -219,7 +218,6 @@ val appModule = module {
     viewModelOf(::SportsSettingsViewModel)
     viewModelOf(::LivePageViewModel)
     viewModelOf(::TimetableViewModel)
-    viewModelOf(::PlayerButtonsSettingsViewModel)
     // 24 constructor parameters — past the highest arity Koin's `*Of` DSL generates; named
     // arguments for the same reason as the binding below.
     viewModel {

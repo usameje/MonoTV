@@ -76,8 +76,7 @@ import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.lock.SettingsPinViewModel
 import tv.own.owntv.features.settings.mono.MonoKeyHints
 import tv.own.owntv.features.shell.belowShellTop
-import tv.own.owntv.features.shell.components.SettingsGroup
-import tv.own.owntv.features.shell.components.rememberSettingsGroupCounts
+import tv.own.owntv.features.settings.page.SettingsPlace
 import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.player.PlaybackErrorLog
 import tv.own.owntv.ui.components.OwnTVAvatar
@@ -110,7 +109,7 @@ fun MoreScreen(
     avatarPath: String,
     onSwitchProfile: () -> Unit,
     onPickAvatar: () -> Unit,
-    onOpenSettings: (group: Int?, search: Boolean) -> Unit,
+    onOpenSettings: (SettingsPlace) -> Unit,
     onPlayChannel: (Long) -> Unit,
     onPlayMovie: (Long, Long) -> Unit,
     onPlayEpisode: (seriesId: Long, episodeId: Long, positionMs: Long) -> Unit,
@@ -192,7 +191,7 @@ private fun MonoMoreScaffold(
     onChoose: (MoreItem) -> Unit,
     onEnterPage: () -> Boolean,
     backToSheet: () -> Unit,
-    onOpenSettings: (group: Int?, search: Boolean) -> Unit,
+    onOpenSettings: (SettingsPlace) -> Unit,
     onPlayChannel: (Long) -> Unit,
     onPlayMovie: (Long, Long) -> Unit,
     onPlayEpisode: (Long, Long, Long) -> Unit,
@@ -373,7 +372,7 @@ private fun MonoMorePageHost(
     onLogCountChanged: () -> Unit,
     onPageFocus: (Boolean) -> Unit,
     backToSheet: () -> Unit,
-    onOpenSettings: (group: Int?, search: Boolean) -> Unit,
+    onOpenSettings: (SettingsPlace) -> Unit,
     onPlayChannel: (Long) -> Unit,
     onPlayMovie: (Long, Long) -> Unit,
     onPlayEpisode: (Long, Long, Long) -> Unit,
@@ -387,16 +386,14 @@ private fun MonoMorePageHost(
         when (selected) {
             MoreItem.SETTINGS -> MonoSettingsLauncherPane(
                 entry = pageTarget,
-                groupCounts = rememberSettingsGroupCounts(settingsVm, pinVm),
-                onOpenGroup = { onOpenSettings(it, false) },
-                onSearch = { onOpenSettings(null, true) },
+                onOpen = onOpenSettings,
             )
             MoreItem.FAVORITES -> FavouritesPage(vm, setEntry, onPlayChannel, { onPlayMovie(it, 0L) }, onOpenSeries)
             MoreItem.HISTORY -> HistoryPage(vm, setEntry, { settingsVm.clearWatchHistory(it) }, onPlayChannel, onPlayMovie, onPlayEpisode, onOpenSeries)
             MoreItem.BACKUP -> BackupScreen(entry = pageTarget, modifier = Modifier.fillMaxSize())
             MoreItem.LOCAL_SYNC -> LocalSyncScreen(entry = pageTarget, modifier = Modifier.fillMaxSize())
             MoreItem.ERROR_LOG -> MonoErrorLogPane(setEntry = setEntry, onCountChanged = onLogCountChanged)
-            MoreItem.ABOUT -> MonoAboutPane(vm = vm, activeTheme = activeTheme, entry = pageTarget, onOpenLanguage = { onOpenSettings(SettingsGroup.APP.ordinal, false) })
+            MoreItem.ABOUT -> MonoAboutPane(vm = vm, activeTheme = activeTheme, entry = pageTarget, onOpenLanguage = { onOpenSettings(SettingsPlace.APP) })
             MoreItem.DEVELOPER -> Box(Modifier.focusRequester(pageTarget).focusGroup()) { DeveloperScreen(onBack = backToSheet) }
         }
     }

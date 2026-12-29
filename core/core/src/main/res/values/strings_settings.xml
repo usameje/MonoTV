@@ -3180,4 +3180,59 @@
     <string name="settings_theintrodb_contribute">TheIntroDB doesn’t have every film and series: its times are added by viewers. If one is missing, you can add it yourself — sign in at theintrodb.org and submit the times, and everyone watching it gets the skip button.</string>
     <!-- Translators: Switch in Settings › Network. When on, the mpv player refuses HTTPS streams whose security certificate the device does not trust. mpv is a player name: keep it. -->
     <string name="settings_verify_mpv_certificates">Check certificates on mpv</string>
+
+    <!-- The TV's Settings page: its six places, and rows named after what the user sees or hears. -->
+    <string name="settings_page_profile">Profile</string>
+    <string name="settings_page_profile_line">Profiles, what they keep, and the lock</string>
+    <string name="settings_page_playlists">Playlists and guide</string>
+    <string name="settings_page_playlists_line">Playlists, guide sources, categories</string>
+    <string name="settings_page_look">Look</string>
+    <string name="settings_page_look_line">Theme, display size and weather</string>
+    <string name="settings_page_watching">Watching</string>
+    <string name="settings_page_watching_line">Next episode, languages, reminders</string>
+    <string name="settings_page_app">App</string>
+    <string name="settings_page_app_line">Language, start and visible tabs</string>
+    <string name="settings_page_fix">Fix problems</string>
+    <string name="settings_page_fix_line">Picture, sound, network and error log</string>
+    <string name="settings_page_current">Current language</string>
+    <string name="settings_page_profile_in_use">The profile in use</string>
+    <string name="settings_page_guide">TV guide</string>
+    <string name="settings_page_categories">Categories and hidden</string>
+    <string name="settings_page_display_size">Display size</string>
+    <string name="settings_page_display_size_help">Makes everything on the screen larger or smaller, the text too. The change shows at once.</string>
+    <string name="settings_page_size">Size</string>
+    <string name="settings_page_shift">Shift</string>
+    <string name="settings_page_skip_help">What happens when an intro, a recap, the credits or a preview plays in a film or an episode.</string>
+    <string name="settings_page_preview">Channel preview</string>
+    <string name="settings_page_preview_muted">Muted</string>
+    <string name="settings_page_preview_sound">With sound</string>
+    <string name="settings_page_reminder">When a program starts</string>
+    <string name="settings_page_app_language">App language</string>
+    <string name="settings_page_app_language_help">The language of the menus and buttons. Films, channels and playlists do not change.</string>
+    <string name="settings_page_info_language">Language of film information</string>
+    <string name="settings_page_startup">Opens with</string>
+    <string name="settings_page_tabs">Visible tabs</string>
+    <string name="settings_page_tabs_help">The tabs in the top bar. Search and More always stay.</string>
+    <string name="settings_page_sports_help">Teams and leagues you follow, scores and what the Sports page shows.</string>
+    <string name="settings_page_sound">Sound</string>
+    <string name="settings_page_engine">Player engine</string>
+    <string name="settings_page_motion">Motion is not smooth</string>
+    <string name="settings_page_motion_help">Matches the TV to the frame rate of the video in full screen, for films, series and live TV. The screen may go black for a moment when a video starts.</string>
+    <string name="settings_page_hdr">HDR colors look pale</string>
+    <string name="settings_page_hdr_help">Plays the SDR picture when a stream offers both. A stream that has only HDR stays HDR.</string>
+    <string name="settings_page_surround_help">Automatic tries surround sound and goes back to stereo when the TV or the soundbar does not play it. Choose stereo if the sound stays silent.</string>
+    <string name="settings_page_sound_late">Sound is late or early</string>
+    <string name="settings_page_sound_late_help">Moves the sound until it fits the picture. Each output keeps its own delay, so set it while you listen on that one.</string>
+    <string name="settings_page_clear_choices">Clear saved player choices</string>
+    <string name="settings_page_clear_choices_help">Forgets the engine, zoom, volume and audio delay you changed in the player for single channels, films and episodes.</string>
+    <string name="settings_page_error_log_help">The last playback errors with their reason. You can export them for a report.</string>
+    <string name="settings_page_tmdb_key">Own TMDB key</string>
+    <!-- Translators: Button on a playlist's page. Opens the two repairs settings_page_stutters and settings_page_catchup_wrong. -->
+    <string name="settings_page_source_fix">Playback problems</string>
+    <!-- Translators: Toggle for one playlist. Stutters: live channels keep stopping for a moment. -->
+    <string name="settings_page_stutters">This playlist stutters</string>
+    <!-- Translators: Description of settings_page_stutters. -->
+    <string name="settings_page_stutters_help">Keeps more of each channel ready. Live TV then runs a few seconds later.</string>
+    <!-- Translators: Setting for one playlist: corrects the clock used for catch-up. Its values are Automatic, Device or an offset such as UTC+03:00. -->
+    <string name="settings_page_catchup_wrong">Catch-up plays the wrong time</string>
 </resources>

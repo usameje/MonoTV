@@ -26,7 +26,6 @@ import tv.own.owntv.features.movies.MovieViewModel
 import tv.own.owntv.features.search.SearchScreen
 import tv.own.owntv.features.search.SearchViewModel
 import tv.own.owntv.features.series.SeriesViewModel
-import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.host.PlayerMode
 import tv.own.owntv.features.shell.host.ShellHostScope
 
@@ -58,7 +57,7 @@ internal class ShellContentState(
     var openSourceAdd by mutableStateOf(false)
     var searchReturn by mutableStateOf<MainSection?>(null)
     // More › Settings opens Settings at a group, or with its search open.
-    var settingsStart by mutableStateOf<tv.own.owntv.features.shell.components.SettingsStart?>(null)
+    var settingsStart by mutableStateOf<tv.own.owntv.features.settings.page.SettingsStart?>(null)
     var homeEntry by mutableStateOf<(() -> Boolean)?>(null)
     // The Live page's entry hook, the guide's included.
     var guideEntry by mutableStateOf<(() -> Boolean)?>(null)
@@ -66,6 +65,7 @@ internal class ShellContentState(
     var searchEntry by mutableStateOf<(() -> Boolean)?>(null)
     var moreEntry by mutableStateOf<(() -> Boolean)?>(null)
     var sportsEntry by mutableStateOf<(() -> Boolean)?>(null)
+    var settingsEntry by mutableStateOf<(() -> Boolean)?>(null)
 
     // The Library: what moves focus into its open page, and the item last played or opened there.
     private var libraryEntry by mutableStateOf<(() -> Boolean)?>(null)
@@ -101,6 +101,7 @@ internal class ShellContentState(
         MainSection.SEARCH -> searchEntry
         MainSection.MORE -> moreEntry
         MainSection.SPORTS -> sportsEntry
+        MainSection.SETTINGS -> settingsEntry
         else -> null
     }
 
@@ -230,8 +231,7 @@ internal fun ShellContent(
     onContentFocused: () -> Unit,
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
-    fontCustomization: tv.own.owntv.core.theme.FontCustomization,
-    onSetFontCustomization: (tv.own.owntv.core.theme.FontCustomization) -> Unit,
+    onFocusBar: () -> Unit,
     profileName: String,
     avatarId: Int,
     avatarPath: String,
@@ -278,8 +278,8 @@ internal fun ShellContent(
                 avatarPath = avatarPath,
                 onSwitchProfile = onSwitchProfile,
                 onPickAvatar = { host.openAvatarPicker() },
-                onOpenSettings = { group, search ->
-                    settingsStart = tv.own.owntv.features.shell.components.SettingsStart(group, search)
+                onOpenSettings = { place ->
+                    settingsStart = tv.own.owntv.features.settings.page.SettingsStart(place)
                     onSelectSection(MainSection.SETTINGS)
                 },
                 onPlayChannel = ::playChannel,
@@ -297,30 +297,7 @@ internal fun ShellContent(
                     .focusGroup(),
             )
 
-            selectedSection == MainSection.SETTINGS -> tv.own.owntv.features.settings.lock.SettingsPinGate(onDismiss = { settingsStart = null; openEpgAdd = false; openSourceAdd = false; restoreFocus = true; onSelectSection(shellVm.sectionToLeaveLockedSettings()) }) { SettingsScreen(
-                uiZoomPercent = uiZoomPercent,
-                onSetZoom = onSetZoom,
-                fontCustomization = fontCustomization,
-                onSetFontCustomization = onSetFontCustomization,
-                onOpenPlaylist = {},
-                // Settings is reached through More now, so Back out of its root goes
-                // back there rather than to the rail — one level out, not two.
-                onBack = { restoreFocus = true; onSelectSection(MainSection.MORE) },
-                openEpgAdd = openEpgAdd,
-                onEpgAddConsumed = { openEpgAdd = false },
-                openSourceAdd = openSourceAdd,
-                onSourceAddConsumed = { openSourceAdd = false },
-                start = settingsStart,
-                onStartConsumed = { settingsStart = null },
-                onOpenSportsTeam = { t ->
-                    sportsMatchRequests.pendingTeam.value = t
-                    onSelectSection(MainSection.SPORTS)
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onFocusChanged { if (it.hasFocus) onContentFocused() }
-                    .focusGroup(),
-            ) }
+            selectedSection == MainSection.SETTINGS -> SettingsSection(state, uiZoomPercent, onSetZoom, onFocusBar, onContentFocused)
 
             selectedSection == MainSection.HOME && monoHome != null -> ShellHome(
                 state = state,

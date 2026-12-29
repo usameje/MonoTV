@@ -91,6 +91,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     var confirmDelete by remember { mutableStateOf<SourceEntity?>(null) }
     var resyncChoice by remember { mutableStateOf<SourceEntity?>(null) }
     var nameCleanup by remember { mutableStateOf<SourceEntity?>(null) }
+    var problemsOf by remember { mutableStateOf<Long?>(null) }
     // Set while the "this will stop playback and take a while" confirmation is on screen.
     var confirmRetest by remember { mutableStateOf<SourceEntity?>(null) }
     val addFocus = remember { FocusRequester() }
@@ -316,6 +317,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         onEdit = { contextId = source.id; contextIndex = index; editingSource = source },
                         onTest = { contextId = source.id; contextIndex = index; vm.testSource(source) },
                         onResync = { contextId = source.id; contextIndex = index; resyncChoice = source },
+                        onProblems = { contextId = source.id; contextIndex = index; problemsOf = source.id },
                         onCleanNames = { contextId = source.id; contextIndex = index; nameCleanup = source },
                         onCancelSync = { contextId = source.id; contextIndex = index; vm.cancelResync(source) },
                         onDelete = { contextId = source.id; contextIndex = index; confirmDelete = source },
@@ -339,6 +341,17 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
         }
 
         nameCleanup?.let { src -> ChannelNameCleanupHost(src, onNeedsResync = { vm.resync(it) }, onDismiss = { nameCleanup = null }) }
+
+        sources.firstOrNull { it.id == problemsOf }?.let { src ->
+            SourceProblemsPanel(
+                name = src.name,
+                problems = src.problems(),
+                offsets = vm.catchupOffsetChoicesMinutes,
+                onStutters = { vm.setStutters(src, it) },
+                onClock = { vm.setSourceCatchupTimezone(src.id, it.mode, it.offsetMin) },
+                onClose = { problemsOf = null },
+            )
+        }
 
         resyncChoice?.let { src ->
             ResyncChoiceDialog(
@@ -404,6 +417,7 @@ private fun SourceRow(
     onEdit: () -> Unit,
     onTest: () -> Unit,
     onResync: () -> Unit,
+    onProblems: () -> Unit,
     onCleanNames: () -> Unit,
     onCancelSync: () -> Unit,
     onDelete: () -> Unit,
@@ -448,6 +462,7 @@ private fun SourceRow(
         StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_sources_edit), onEdit),
         // "Info", not "Test": the expensive measurement lives behind Re-test inside the popup.
         StageAction(OwnTVIcon.INFO, stringResource(R.string.settings_sources_info), onTest),
+        StageAction(OwnTVIcon.GEAR, stringResource(R.string.settings_page_source_fix), onProblems),
         StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames),
         delete,
     )

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.nav.MainSection
@@ -14,10 +15,11 @@ import tv.own.owntv.features.profiles.PinLockedScreen
 
 /**
  * Shows [content] (Settings) only once the profile's Settings PIN has been entered, when its
- * Settings lock is on. Back from the PIN prompt calls [onDismiss] without opening Settings.
+ * Settings lock is on. Back from the PIN prompt calls [onDismiss] without opening Settings;
+ * [lockedModifier] places the screen behind the prompt.
  */
 @Composable
-fun SettingsPinGate(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+fun SettingsPinGate(onDismiss: () -> Unit, lockedModifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val vm = koinViewModel<SettingsPinViewModel>()
     val lock by vm.lock.collectAsState()
     if (!lock.loaded) return
@@ -32,6 +34,7 @@ fun SettingsPinGate(onDismiss: () -> Unit, content: @Composable () -> Unit) {
             door = tv.own.owntv.core.categorylock.PinDoor.SETTINGS,
             onUnlock = { unlocked = true },
             onDismiss = onDismiss,
+            modifier = lockedModifier,
         )
         return
     }

@@ -38,6 +38,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +55,7 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.settings.SubtitleStyle
+import tv.own.owntv.features.settings.mono.MonoToggle
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.shared.components.MonoCheckMark
@@ -233,6 +237,8 @@ internal fun PopoverOptionRow(
     line: String? = null,
     value: String? = null,
     icon: OwnTVIcon? = null,
+    /** A row that is switched in place: its toggle, on or off. */
+    on: Boolean? = null,
 ) {
     val palette = PlayerHudTheme.palette
     val interaction = remember { MutableInteractionSource() }
@@ -240,6 +246,7 @@ internal fun PopoverOptionRow(
     val ink = if (focused) palette.onFocus else palette.ink
     Row(
         modifier = modifier
+            .then(if (on == null) Modifier else Modifier.semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off })
             .fillMaxWidth()
             .heightIn(min = 42.dp)
             .clip(MonoThemeTokens.shapes.medium)
@@ -263,6 +270,7 @@ internal fun PopoverOptionRow(
             if (line != null) PopoverQuietText(line, focused)
         }
         if (value != null) PopoverQuietText(value, focused)
+        if (on != null) MonoToggle(on, onFocusSurface = focused)
         if (checked) {
             MonoCheckMark(tint = ink, modifier = Modifier.size(18.dp))
         }

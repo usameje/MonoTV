@@ -1,0 +1,166 @@
+package tv.own.owntv.features.settings.page
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import tv.own.owntv.features.library.onUpKey
+import tv.own.owntv.features.settings.mono.MonoToggle
+import tv.own.owntv.ui.components.edgeScrollSpec
+import tv.own.owntv.ui.components.mono.MonoHint
+import tv.own.owntv.ui.components.mono.keyHint
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+
+private val ROW_HEIGHT = 58.dp
+private val FOOT_FADE = 40.dp
+
+/**
+ * The settings of one place: a card for each group of them under a small heading. The focus moves through all the
+ * cards as through one list; Up from the first row goes to [onUp].
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun SettingsCards(
+    cards: List<SettingsCard>,
+    state: SettingsPageState,
+    scroll: ScrollState,
+    onUp: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = MonoThemeTokens.spacing
+    val first = cards.firstOrNull()?.rows?.firstOrNull()?.key
+    // The heading over the first card comes back with its first row.
+    LaunchedEffect(state.row == first) { if (state.row == first) scroll.animateScrollTo(0) }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
+        Column(
+            modifier.softFoot(scroll, MonoThemeTokens.colors.background).verticalScroll(scroll).padding(bottom = spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(spacing.lg),
+        ) {
+            cards.forEach { card ->
+                Column(Modifier.fillMaxWidth()) {
+                    if (card.title != null) {
+                        MonoText(
+                            card.title,
+                            style = MonoThemeTokens.typography.meta,
+                            color = MonoThemeTokens.colors.onSurfaceMuted,
+                            modifier = Modifier.padding(start = spacing.lg, bottom = spacing.sm),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Column(Modifier.fillMaxWidth().clip(MonoThemeTokens.shapes.large).background(MonoThemeTokens.colors.surface)) {
+                        card.rows.forEach { row ->
+                            SettingsRowItem(
+                                row,
+                                Modifier
+                                    .then(if (row.key == first) Modifier.onUpKey(onUp) else Modifier)
+                                    .focusRequester(state.requester(row.key))
+                                    .onFocusChanged { if (it.isFocused) state.row = row.key },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A setting's line: its name over what it is set to, or its name and a toggle. White with the focus. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SettingsRowItem(row: SettingsRow, modifier: Modifier = Modifier) {
+    val colors = MonoThemeTokens.colors
+    val type = MonoThemeTokens.typography
+    val spacing = MonoThemeTokens.spacing
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val toggle = row.on
+    Row(
+        modifier
+            .keyHint(MonoHint(row.okHint, row.holdHint))
+            .fillMaxWidth()
+            .heightIn(min = ROW_HEIGHT)
+            .clip(MonoThemeTokens.shapes.large)
+            .background(if (focused) colors.focusFill else Color.Transparent)
+            .semantics {
+                if (toggle != null) {
+                    role = Role.Switch
+                    toggleableState = ToggleableState(toggle)
+                }
+            }
+            .combinedClickable(interactionSource = interaction, indication = null, onLongClick = row.onHold, onClick = row.onClick)
+            .padding(horizontal = spacing.lg, vertical = spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            MonoText(
+                row.title,
+                style = type.label,
+                color = if (focused) colors.onFocus else colors.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!row.value.isNullOrBlank()) {
+                MonoText(
+                    row.value,
+                    style = type.meta,
+                    color = if (focused) colors.onFocusMuted else colors.onSurfaceMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (toggle != null) MonoToggle(toggle, onFocusSurface = focused)
+    }
+}
+
+/** What goes on under the lower end of the list fades out; nothing does when the list ends there. */
+private fun Modifier.softFoot(scroll: ScrollState, color: Color): Modifier = drawWithContent {
+    drawContent()
+    val left = (scroll.maxValue - scroll.value).toFloat()
+    val fade = FOOT_FADE.toPx()
+    if (left <= 0f || scroll.maxValue == Int.MAX_VALUE) return@drawWithContent
+    drawRect(
+        Brush.verticalGradient(
+            listOf(color.copy(alpha = 0f), color.copy(alpha = (left / fade).coerceAtMost(1f))),
+            startY = size.height - fade,
+            endY = size.height,
+        ),
+        topLeft = Offset(0f, size.height - fade),
+        size = Size(size.width, fade),
+    )
+}

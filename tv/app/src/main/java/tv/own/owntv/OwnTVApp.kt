@@ -137,7 +137,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.ERROR else Level.NONE)
             androidContext(this@OwnTVApp)
-            modules(coreModule(defaultUiZoom = MONO_TV_DEFAULT_ZOOM), appModule, databaseModule, dataModule, playerModule)
+            modules(coreModule(defaultUiZoom = MONO_TV_DEFAULT_ZOOM, fixedSettings = tv.own.owntv.core.settings.FixedSettings.TV), appModule, databaseModule, dataModule, playerModule)
         }
         appScope.launch {
             GlobalContext.get().get<tv.own.owntv.core.metadata.ImdbRatingsScheduler>().schedulePeriodic()

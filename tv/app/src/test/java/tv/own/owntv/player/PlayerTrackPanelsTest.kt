@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -44,6 +46,7 @@ import tv.own.owntv.ui.theme.OwnTVTheme
 class PlayerTrackPanelsTest {
     @get:Rule val rule = createComposeRule()
     private var dismissed = 0
+    private lateinit var settings: SettingsRepository
     private val sleepTimer = SleepTimer(active = MutableStateFlow(true))
 
     /** Otherwise the next test is given this one's sleep timer. */
@@ -81,6 +84,31 @@ class PlayerTrackPanelsTest {
         // The list closed and its pill has focus again, now naming the new track.
         assertFocusOn("Commentary")
         assertFocusOn("Audio")
+    }
+
+    @Test
+    fun audioList_switchesNightModeAndVolumeLevelling_andStaysOpen() {
+        showTracks(FakeTrackEngine(), startOpen = PlayerPill.AUDIO)
+        repeat(2) { press(Key.DirectionDown) }
+        assertFocusOn("Night mode")
+        press(Key.DirectionCenter)
+        rule.waitUntil(5_000) { runBlocking { settings.nightMode.first() } }
+        press(Key.DirectionDown)
+        assertFocusOn("Volume leveling")
+        press(Key.DirectionCenter)
+        rule.waitUntil(5_000) { runBlocking { settings.volumeLevelling.first() } }
+        assertFocusOn("Volume leveling")
+        press(Key.DirectionCenter)
+        rule.waitUntil(5_000) { runBlocking { !settings.volumeLevelling.first() } }
+        press(Key.DirectionUp)
+        press(Key.DirectionCenter)
+        rule.waitUntil(5_000) { runBlocking { !settings.nightMode.first() } }
+    }
+
+    @Test
+    fun audioList_opensOnItsTogglesWhenAVideoNamesNoTrack() {
+        showTracks(FakeTrackEngine().apply { startNext(emptyList()) }, startOpen = PlayerPill.AUDIO)
+        assertFocusOn("Night mode")
     }
 
     @Test
@@ -282,7 +310,7 @@ class PlayerTrackPanelsTest {
 
     private fun show(rtl: Boolean = false, content: @androidx.compose.runtime.Composable () -> Unit) {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        val settings = SettingsRepository(app, LocaleStore.from(app))
+        settings = SettingsRepository(app, LocaleStore.from(app))
         rule.setContent {
             KoinApplication(configuration = koinConfiguration { modules(module { single { settings }; single { sleepTimer }; single { ScreenOff(app) } }) }) {
                 OwnTVTheme(accent = AccentColor.TEAL, animationLevel = AnimationLevel.OFF) {

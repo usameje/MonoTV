@@ -7,15 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
 import tv.own.owntv.core.categorylock.PinDoor
 import tv.own.owntv.features.profiles.PinPrompt
-import tv.own.owntv.features.shell.components.RootRow
-import tv.own.owntv.features.shell.components.SettingsSearchEntry
-import tv.own.owntv.features.shell.components.TileTone
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoPinPanel
 import tv.own.owntv.ui.theme.mpx
@@ -31,10 +27,9 @@ internal sealed interface LockStep {
     data class Confirm(val first: String, val mismatch: Boolean = false) : LockStep
 }
 
-/** The Settings lock rows' popup state, and the row its focus returns to. */
+/** The Settings lock's popup state. */
 @Stable
 internal class SettingsLockState {
-    val rowFocus = FocusRequester()
     internal var step by mutableStateOf<LockStep?>(null)
     val open: Boolean get() = step != null
 
@@ -45,53 +40,6 @@ internal class SettingsLockState {
 
 @Composable
 internal fun rememberSettingsLockState(): SettingsLockState = remember { SettingsLockState() }
-
-/**
- * Settings › App › Settings lock, and — only while it is on — its "Also lock long-press menu changes"
- * switch. [onOpen] is the caller's bookkeeping before the popup opens (scroll, focus return).
- */
-@Composable
-internal fun settingsLockRootRows(state: SettingsLockState, vm: SettingsPinViewModel, onOpen: () -> Unit): List<RootRow> {
-    val lock by vm.lock.collectAsStateWithLifecycle()
-    return listOfNotNull(
-        RootRow(
-            "settings_lock", TileTone.SECONDARY, OwnTVIcon.LOCK,
-            title = stringResource(R.string.settings_lock), desc = stringResource(R.string.settings_lock_description),
-            chip = stringResource(if (lock.on) R.string.common_on else R.string.common_off),
-            chipTone = if (lock.on) TileTone.PRIMARY else TileTone.SECONDARY,
-            focus = state.rowFocus,
-            onClick = { onOpen(); state.start(lock.on) },
-        ),
-        RootRow(
-            "settings_lock_menus", TileTone.SECONDARY, OwnTVIcon.LOCK,
-            title = stringResource(R.string.settings_lock_menus), desc = stringResource(R.string.settings_lock_menus_description),
-            chip = stringResource(if (lock.lockMenus) R.string.common_on else R.string.common_off),
-            chipTone = if (lock.lockMenus) TileTone.PRIMARY else TileTone.SECONDARY,
-            onClick = { vm.setLockMenus(!lock.lockMenus) },
-        ).takeIf { lock.on },
-    )
-}
-
-/** The same rows in Settings search. */
-@Composable
-internal fun settingsLockSearchEntries(state: SettingsLockState, vm: SettingsPinViewModel, onOpen: () -> Unit): List<SettingsSearchEntry> {
-    val lock by vm.lock.collectAsStateWithLifecycle()
-    val group = stringResource(R.string.settings_group_app)
-    val keywords = stringResource(R.string.settings_search_keywords_settings_lock)
-    return listOfNotNull(
-        SettingsSearchEntry(
-            group, stringResource(R.string.settings_lock), keywords, OwnTVIcon.LOCK, TileTone.SECONDARY,
-            chip = stringResource(if (lock.on) R.string.common_on else R.string.common_off),
-            chipTone = if (lock.on) TileTone.PRIMARY else TileTone.SECONDARY,
-        ) { onOpen(); state.start(lock.on) },
-        SettingsSearchEntry(
-            group, stringResource(R.string.settings_lock_menus), keywords, OwnTVIcon.LOCK, TileTone.SECONDARY,
-            chip = stringResource(if (lock.lockMenus) R.string.common_on else R.string.common_off),
-            chipTone = if (lock.lockMenus) TileTone.PRIMARY else TileTone.SECONDARY,
-            showChevron = false,
-        ) { vm.setLockMenus(!lock.lockMenus) }.takeIf { lock.on },
-    )
-}
 
 /**
  * The popups behind the row. Off: a new PIN, twice, turns it on. On: Change PIN or Turn off, each
