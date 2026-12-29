@@ -225,6 +225,8 @@ fun AddSourceScreen(
     var sourceTest by remember { mutableStateOf<SourceTestUi?>(null) }
     // True while the "this stops playback and takes a while" confirmation is up.
     var confirmMeasure by remember { mutableStateOf(false) }
+    // A source without a name is not named after its address.
+    val defaultLabel = stringResource(R.string.setup_default_iptv)
     val scrollState = rememberScrollState()
     val dialogFocus = rememberDialogFocusRestore(
         showFileBrowser || showUaPresetPicker || showAutoRefreshPicker || showManualDaysPicker || sourceTest != null || confirmMeasure,
@@ -279,7 +281,7 @@ fun AddSourceScreen(
      */
     fun runSourceTest() {
         val probe = formSource()
-        val label = name.ifBlank { probe.url }
+        val label = name.ifBlank { defaultLabel }
         sourceTest = SourceTestUi.Running(label)
         scope.launch {
             val result = sourceTester.test(probe)
@@ -296,7 +298,7 @@ fun AddSourceScreen(
      */
     fun runConnectionMeasurement() {
         val source = initial ?: return
-        val label = name.ifBlank { source.url }
+        val label = name.ifBlank { defaultLabel }
         measureJob?.cancel()
         measureJob = scope.launch {
             runCatching { engines.stopAll() }
@@ -511,6 +513,7 @@ fun AddSourceScreen(
         onChange: (String) -> Unit,
         placeholder: String = "",
         password: Boolean = false,
+        secret: Boolean = false,
         keyboardType: KeyboardType = KeyboardType.Text,
         about: String? = null,
         modifier: Modifier = Modifier,
@@ -522,6 +525,8 @@ fun AddSourceScreen(
         help = SettingHelp(label, listOfNotNull(about, fieldHelp).joinToString(" "), extra = submitButton),
         placeholder = placeholder,
         password = password,
+        // The setup's ▶ goes to its button, and there is nothing stored yet to hide.
+        secret = secret && inSettings,
         keyboardType = keyboardType,
         backLabel = parent,
         submitHint = submitHint,
@@ -594,14 +599,14 @@ fun AddSourceScreen(
         when (kind) {
             SourceKind.WEBDAV, SourceKind.SMB -> Unit
             SourceKind.XTREAM -> {
-                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri)
-                field(stringResource(R.string.setup_username), username, { username = it })
+                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri, secret = true)
+                field(stringResource(R.string.setup_username), username, { username = it }, secret = true)
                 field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true)
             }
             SourceKind.M3U -> {
                 field(
                     stringResource(R.string.setup_playlist_url_local_file), m3uUrl, { m3uUrl = it },
-                    placeholder = stringResource(R.string.setup_playlist_example), keyboardType = KeyboardType.Uri,
+                    placeholder = stringResource(R.string.setup_playlist_example), keyboardType = KeyboardType.Uri, secret = !m3uUrl.startsWith("/"),
                     about = stringResource(R.string.settings_help_playlist_url),
                 )
                 val picked = remember(m3uUrl) { if (m3uUrl.startsWith("/")) java.io.File(m3uUrl).name else null }
@@ -617,20 +622,20 @@ fun AddSourceScreen(
                 )
             }
             SourceKind.STALKER -> {
-                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri)
+                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri, secret = true)
                 field(
                     stringResource(R.string.setup_mac_address), mac, { mac = it },
-                    placeholder = stringResource(R.string.setup_mac_example),
+                    placeholder = stringResource(R.string.setup_mac_example), secret = true,
                     about = if (mac.isNotBlank() && !macValid) stringResource(R.string.setup_mac_invalid) else null,
                 )
                 // Only for portals that ask for a login on top of the MAC; most do not.
-                field(stringResource(R.string.settings_username_optional), username, { username = it })
+                field(stringResource(R.string.settings_username_optional), username, { username = it }, secret = true)
                 field(stringResource(R.string.settings_password_optional), password, { password = it }, password = true)
                 StageSettingsHeading(stringResource(R.string.setup_stalker_advanced_identity), 5)
-                field(stringResource(R.string.setup_stalker_serial_number_optional), stalkerSerialNumber, { stalkerSerialNumber = it })
-                field(stringResource(R.string.setup_stalker_device_id_optional), stalkerDeviceId, { stalkerDeviceId = it })
-                field(stringResource(R.string.setup_stalker_device_id2_optional), stalkerDeviceId2, { stalkerDeviceId2 = it })
-                field(stringResource(R.string.setup_stalker_signature_optional), stalkerSignature, { stalkerSignature = it })
+                field(stringResource(R.string.setup_stalker_serial_number_optional), stalkerSerialNumber, { stalkerSerialNumber = it }, secret = true)
+                field(stringResource(R.string.setup_stalker_device_id_optional), stalkerDeviceId, { stalkerDeviceId = it }, secret = true)
+                field(stringResource(R.string.setup_stalker_device_id2_optional), stalkerDeviceId2, { stalkerDeviceId2 = it }, secret = true)
+                field(stringResource(R.string.setup_stalker_signature_optional), stalkerSignature, { stalkerSignature = it }, secret = true)
                 val presetTitle = stringResource(R.string.setup_device_model_preset)
                 StageSettingRow(
                     icon = OwnTVIcon.PHONE,

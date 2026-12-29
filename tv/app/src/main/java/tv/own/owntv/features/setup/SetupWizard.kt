@@ -521,7 +521,7 @@ private fun ExistingSourcesStep(sources: List<SourceEntity>, onAdd: (Set<Long>) 
             StageSettingRow(
                 icon = OwnTVIcon.PLAYLIST,
                 title = src.name,
-                desc = src.url,
+                desc = null,
                 value = SettingValue.Switch(checked),
                 onClick = { selected = if (checked) selected - src.id else selected + src.id },
                 modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,

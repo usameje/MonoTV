@@ -50,8 +50,8 @@ internal fun EpgRow(
     val subtitle = if (tv.own.owntv.core.repository.EpgRepository.stalkerSourceIdOf(source.url) != null) {
         stringResource(R.string.settings_epg_sources_portal_guide)
     } else {
-        // Never the account's user name and password: an XMLTV address often carries both.
-        tv.own.owntv.core.network.HttpClient.redactUrl(source.url)
+        // Never the address: it names the provider and often carries the account.
+        null
     }
     val status = epgSourceStatus(source, count, activeSync)
     val badge = when {
@@ -71,7 +71,7 @@ internal fun EpgRow(
         modifier = Modifier
             .then(if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() },
-        // The address on one line, how it stands under it.
+        // What the guide is on one line, how it stands under it.
         help = SettingHelp(source.name, listOfNotNull(subtitle, status, priority).joinToString("\n")),
         actions = actions,
     )

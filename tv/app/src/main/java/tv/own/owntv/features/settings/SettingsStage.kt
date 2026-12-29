@@ -322,6 +322,8 @@ fun StageFieldRow(
     backLabel: String? = null,
     submitHint: Pair<String, String>? = null,
     onActivate: (() -> Unit)? = null,
+    /** An address, a user name or a code: hidden like a password, but readable while it is typed. */
+    secret: Boolean = false,
 ) = MonoFieldRow(
     icon = icon,
     label = label,
@@ -336,6 +338,7 @@ fun StageFieldRow(
     backLabel = backLabel,
     submitHint = submitHint,
     onActivate = onActivate,
+    secret = secret,
 )
 
 /** A [StageFieldRow] that searches: OK opens the search window with our own keyboard. */

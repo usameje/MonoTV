@@ -86,7 +86,7 @@ internal fun EpgSourceForm(
             OwnTVIcon.PENCIL, urlLabel, url, { url = it },
             help = SettingHelp(urlLabel, fieldHelp),
             placeholder = stringResource(R.string.settings_epg_sources_url_hint), keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
-            backLabel = parent,
+            backLabel = parent, secret = true,
         )
         val fillTitle = stringResource(R.string.settings_epg_sources_fill_playlist)
         val fillLine = stringResource(R.string.settings_line_fill_from_playlist)

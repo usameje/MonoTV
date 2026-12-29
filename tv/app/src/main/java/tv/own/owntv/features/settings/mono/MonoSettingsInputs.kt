@@ -78,6 +78,8 @@ internal fun MonoFieldRow(
     submitHint: Pair<String, String>? = null,
     /** Set = OK calls this instead of typing here (a search row opens the search window). */
     onActivate: (() -> Unit)? = null,
+    /** An address, a user name or a code: hidden like a password, but readable while it is typed. */
+    secret: Boolean = false,
 ) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
@@ -90,8 +92,9 @@ internal fun MonoFieldRow(
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val bring = remember { BringIntoViewRequester() }
+    val hides = password || secret
     val stop = rememberFieldEditEffect(editing, fieldFocus, rowFocus, bring, onDone) { editing = false }
-    PublishFieldHelp(panel, help, focused || editing, password, shown, submitHint, backLabel)
+    PublishFieldHelp(panel, help, focused || editing, hides, shown, submitHint, backLabel)
     val inner = LocalSettingsInner.current != null
     if (inner && panel != null && (focused || editing)) SideEffect { panel.icon = icon; panel.last = rowFocus }
     val corner = if (inner) shapes.large else shapes.medium
@@ -113,15 +116,15 @@ internal fun MonoFieldRow(
             .heightIn(min = 56.dp)
             .then(border)
             .background(rowBg, corner)
-            .then(passwordToggleKeyModifier(password, editing) { shown = !shown })
+            .then(passwordToggleKeyModifier(hides, editing) { shown = !shown })
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onActivate ?: { editing = true })
             .padding(horizontal = spacing.lg, vertical = spacing.md),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!inner) OwnTVIcon(icon, muted, Modifier.size(20.dp))
-        MonoFieldInputColumn(label, value, placeholder, editing, password, shown, keyboardType, fg, muted, fieldFocus, bring, onValueChange, stop, Modifier.weight(1f))
-        MonoFieldTrailing(password, shown, focused, editing, panel == null || inner, muted)
+        MonoFieldInputColumn(label, value, placeholder, editing, password, hides && !shown && !(secret && editing), keyboardType, fg, muted, fieldFocus, bring, onValueChange, stop, Modifier.weight(1f), typedWords = !hides)
+        MonoFieldTrailing(hides, shown, focused, editing, panel == null || inner, muted)
     }
 }
 
@@ -193,7 +196,7 @@ private fun MonoFieldInputColumn(
     placeholder: String,
     editing: Boolean,
     password: Boolean,
-    shown: Boolean,
+    masked: Boolean,
     keyboardType: KeyboardType,
     fg: Color,
     muted: Color,
@@ -202,6 +205,8 @@ private fun MonoFieldInputColumn(
     onValueChange: (String) -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Words, that the keyboard may correct and learn. */
+    typedWords: Boolean = true,
 ) {
     Column(modifier) {
         val name = if (LocalSettingsInner.current != null) MonoThemeTokens.typography.label else MonoThemeTokens.typography.heading
@@ -231,10 +236,10 @@ private fun MonoFieldInputColumn(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = if (password && keyboardType == KeyboardType.Text) KeyboardType.Password else keyboardType,
                     imeAction = ImeAction.Done,
-                    autoCorrectEnabled = if (password) false else null,
+                    autoCorrectEnabled = if (typedWords) null else false,
                 ),
                 keyboardActions = KeyboardActions(onDone = { onStop() }),
-                visualTransformation = if (password && !shown) PasswordVisualTransformation() else VisualTransformation.None,
+                visualTransformation = if (masked) PasswordVisualTransformation() else VisualTransformation.None,
             )
         }
     }

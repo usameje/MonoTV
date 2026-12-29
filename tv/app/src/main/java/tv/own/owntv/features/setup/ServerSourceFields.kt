@@ -61,10 +61,10 @@ internal fun ServerSourceFields(
     ).joinToString("\n\n")
     StageFieldRow(
         OwnTVIcon.NETWORK, addressTitle, address, onAddress, help = SettingHelp(addressTitle, addressHelp),
-        placeholder = if (smb) SMB_EXAMPLE else WEBDAV_EXAMPLE, keyboardType = KeyboardType.Uri,
+        placeholder = if (smb) SMB_EXAMPLE else WEBDAV_EXAMPLE, keyboardType = KeyboardType.Uri, secret = true,
     )
     val userTitle = stringResource(R.string.setup_username)
-    StageFieldRow(OwnTVIcon.PERSON, userTitle, user, onUser, help = SettingHelp(userTitle, stringResource(R.string.settings_form_field_help)))
+    StageFieldRow(OwnTVIcon.PERSON, userTitle, user, onUser, secret = true, help = SettingHelp(userTitle, stringResource(R.string.settings_form_field_help)))
     val passwordTitle = stringResource(R.string.setup_password)
     StageFieldRow(OwnTVIcon.LOCK, passwordTitle, password, onPassword, password = true,
         help = SettingHelp(passwordTitle, stringResource(R.string.settings_form_field_help)))

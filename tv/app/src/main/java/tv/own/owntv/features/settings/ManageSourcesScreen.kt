@@ -60,6 +60,7 @@ import tv.own.owntv.features.setup.SourceAddingWindow
 import tv.own.owntv.features.setup.SourceFailedWindow
 import tv.own.owntv.features.setup.SourceReadyWindow
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /** List / add / re-sync / delete the active profile's IPTV sources. */
 @Composable
@@ -401,17 +402,16 @@ private fun SourceRow(
     val activeCounts = activeSync?.countsLabel(source.type, counts)
     val typeName = stringResource(
         when (source.type) {
-            SourceType.XTREAM -> R.string.settings_sources_type_xtream
-            SourceType.M3U -> R.string.settings_sources_type_m3u
-            SourceType.STALKER -> R.string.settings_sources_type_stalker
+            SourceType.XTREAM -> R.string.setup_xtream
+            SourceType.M3U -> R.string.setup_m3u
+            SourceType.STALKER -> R.string.setup_stalker_mac
             SourceType.JELLYFIN -> R.string.settings_sources_type_retired
             SourceType.LOCAL_BACKUP -> R.string.settings_sources_backup
         },
-        source.url,
     )
     val visibleCounts = if (activeSync == null) counts?.breakdownText() else activeCounts?.displayText()
     val sep = stringResource(R.string.settings_sources_details_separator)
-    // The row's line: counts, refresh and expiry; the URL itself goes to the panel.
+    // The row's line: counts, refresh and expiry. The address is shown nowhere: it often carries the account.
     val line = buildList {
         if (!visibleCounts.isNullOrBlank()) add(visibleCounts)
         else if (activeSync != null) add(stringResource(R.string.settings_sources_preparing_detail))
@@ -449,7 +449,7 @@ private fun SourceRow(
         modifier = Modifier
             .then(if (rowFocus != null) Modifier.focusRequester(rowFocus) else Modifier)
             .onFocusChanged { if (it.isFocused) onFocused() },
-        // The address on one line, the counts on the next.
+        // The type on one line, the counts on the next.
         help = SettingHelp(
             source.name,
             listOfNotNull(typeName, visibleCounts, if (isDeleting) stringResource(R.string.settings_sources_removing_detail) else null).joinToString("\n"),
@@ -611,7 +611,7 @@ internal fun SourceTestDialog(
             is SourceTestUi.Measuring -> Row(verticalAlignment = Alignment.CenterVertically) {
                 OwnTVSpinner(sizeDp = 22)
                 Spacer(Modifier.width(16.mpx))
-                Text(stringResource(R.string.settings_sources_probe_running, state.progress.stream, state.progress.maxStreams), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)
+                Text(stringResource(R.string.settings_sources_probe_running, state.progress.stream, state.progress.maxStreams).westernDigits(), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)
             }
             is SourceTestUi.Done -> Column(verticalArrangement = Arrangement.spacedBy(8.mpx)) {
                 SourceTestReport(state.result, state.limit)
@@ -631,11 +631,11 @@ private fun SourceTestReport(result: SourceTestResult, limit: tv.own.owntv.core.
     val res = LocalResources.current
     Column(verticalArrangement = Arrangement.spacedBy(8.mpx)) {
         Text(
-            result.headline(res), style = tv.own.owntv.ui.theme.stageText(20, 700),
+            result.headline(res).westernDigits(), style = tv.own.owntv.ui.theme.stageText(20, 700),
             color = if (result is SourceTestResult.Ok) tv.own.owntv.ui.theme.StageColors.Ok else tv.own.owntv.ui.theme.StageColors.Danger,
         )
         result.detailLines(res, limit).forEach {
-            Text(it, style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
+            Text(it.westernDigits(), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
         }
     }
 }
