@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -54,6 +53,8 @@ import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.trapVerticalFocusExit
 import tv.own.owntv.core.customize.MoveKind
 import tv.own.owntv.core.customize.SpanSelector
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
 
 /**
  * Category items screen — shows every item (channel/movie/series) in a category, including hidden
@@ -396,20 +397,16 @@ fun CustomizeItemsScreen(
 /** Confirms a range select over ITEMS: hide or show every item in the chosen span (or cancel). */
 @Composable
 private fun ItemsRangeHideDialog(count: Int, onHide: () -> Unit, onShow: () -> Unit, onDismiss: () -> Unit) {
-    val hideFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { hideFocus.requestFocus() } }
-    BackHandler { onDismiss() }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoWindow(
         icon = OwnTVIcon.EYE_OFF,
         title = stringResource(R.string.settings_customize_hide_show_items),
-        body = pluralStringResource(R.plurals.settings_customize_selected_items, count, count),
-        width = 864.mpx,
-        buttons = {
-            tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.common_cancel), onClick = onDismiss, primary = false)
-            tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.common_show), onClick = onShow, primary = false)
-            tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.common_hide), onClick = onHide, modifier = Modifier.focusRequester(hideFocus))
-        },
+        line = pluralStringResource(R.plurals.settings_customize_selected_items, count, count),
+        onDismiss = onDismiss,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.common_show), onShow),
+            MonoWindowButton(stringResource(R.string.common_hide), onHide, focused = true),
+        ),
     )
 }
 
