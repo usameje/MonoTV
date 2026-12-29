@@ -151,10 +151,15 @@ internal fun MonoColorWindow(
 
 private val WINDOW_WIDTH = 640.dp
 
-/** The preset colours and the one in use; the focus starts on the first. */
+/** Which preset gets focus when the colour window opens: the one matching [current], else the first. */
+internal fun startingPresetIndex(presets: List<Color>, current: Color): Int =
+    presets.indexOfFirst { it == current }.takeIf { it >= 0 } ?: 0
+
+/** The preset colours and the one in use; the focus starts on the preset equal to [current], else the first. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ColorPresets(presets: List<ColorChoice>, current: Color, onPick: (ColorChoice) -> Unit) {
+    val start = remember { startingPresetIndex(presets.map { it.color }, current) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { withFrameNanos { }; runCatching { first.requestFocus() } }
     MonoSidePanelSection(stringResource(R.string.settings_presets))
@@ -164,7 +169,7 @@ private fun ColorPresets(presets: List<ColorChoice>, current: Color, onPick: (Co
         verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm),
     ) {
         presets.forEachIndexed { i, choice ->
-            Swatch(choice.color, choice.label, chosen = false, onClick = { onPick(choice) }, modifier = if (i == 0) Modifier.focusRequester(first) else Modifier)
+            Swatch(choice.color, choice.label, chosen = false, onClick = { onPick(choice) }, modifier = if (i == start) Modifier.focusRequester(first) else Modifier)
         }
         Swatch(current, stringResource(R.string.settings_accent_yours), chosen = true, onClick = {})
     }

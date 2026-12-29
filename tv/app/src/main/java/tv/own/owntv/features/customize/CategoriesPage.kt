@@ -25,6 +25,7 @@ import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.settings.page.SettingsCardHeading
 import tv.own.owntv.features.settings.page.SettingsFrame
 import tv.own.owntv.features.settings.page.settingsMenuPlace
+import tv.own.owntv.features.settings.page.softFoot
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
 import tv.own.owntv.ui.components.mono.SideMenu
@@ -201,7 +202,7 @@ private fun CategoriesList(
             onMenu = { runCatching { state.menu.requestFocus() } },
         ),
         enterEmpty = { false },
-        modifier = modifier.chNavPaging(
+        modifier = modifier.softFoot(list.list, MonoThemeTokens.colors.background).chNavPaging(
             enabled = paging.on,
             upSkip = paging.up,
             downSkip = paging.down,
@@ -214,6 +215,7 @@ private fun CategoriesList(
         ),
         exits = setOf(towardsStart()),
         state = list,
+        softEnd = false,
         heading = { text, _ -> SettingsCardHeading(text, Modifier.padding(top = MonoThemeTokens.spacing.lg)) },
     ) { line, focus ->
         CategoriesLineItem(

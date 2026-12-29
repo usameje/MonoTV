@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -180,12 +181,47 @@ private fun StatusDot(status: ServiceState, focused: Boolean) {
     Box(Modifier.size(DOT).background(color, CircleShape))
 }
 
-/** What goes on under the lower end of the list fades out; nothing does when the list ends there. */
+/** What goes on past either end of the list fades out; nothing does when the list ends there. */
 internal fun Modifier.softFoot(scroll: ScrollState, color: Color): Modifier = drawWithContent {
     drawContent()
-    val left = (scroll.maxValue - scroll.value).toFloat()
+    if (scroll.maxValue == Int.MAX_VALUE) return@drawWithContent
     val fade = FOOT_FADE.toPx()
-    if (left <= 0f || scroll.maxValue == Int.MAX_VALUE) return@drawWithContent
+    val above = scroll.value.toFloat()
+    if (above > 0f) {
+        drawRect(
+            Brush.verticalGradient(
+                listOf(color.copy(alpha = (above / fade).coerceAtMost(1f)), color.copy(alpha = 0f)),
+                startY = 0f,
+                endY = fade,
+            ),
+            topLeft = Offset.Zero,
+            size = Size(size.width, fade),
+        )
+    }
+    val left = (scroll.maxValue - scroll.value).toFloat()
+    if (left > 0f) {
+        drawRect(
+            Brush.verticalGradient(
+                listOf(color.copy(alpha = 0f), color.copy(alpha = (left / fade).coerceAtMost(1f))),
+                startY = size.height - fade,
+                endY = size.height,
+            ),
+            topLeft = Offset(0f, size.height - fade),
+            size = Size(size.width, fade),
+        )
+    }
+}
+
+/** Same soft fade at the bottom of a lazy list, only while more lies below. */
+internal fun Modifier.softFoot(list: LazyListState, color: Color): Modifier = drawWithContent {
+    drawContent()
+    if (!list.canScrollForward) return@drawWithContent
+    val info = list.layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return@drawWithContent
+    val fade = FOOT_FADE.toPx()
+    val left = if (last.index < info.totalItemsCount - 1) fade
+        else (last.offset + last.size + info.afterContentPadding - info.viewportEndOffset).toFloat()
+    if (left <= 0f) return@drawWithContent
     drawRect(
         Brush.verticalGradient(
             listOf(color.copy(alpha = 0f), color.copy(alpha = (left / fade).coerceAtMost(1f))),

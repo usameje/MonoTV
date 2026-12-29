@@ -128,6 +128,7 @@ internal fun <T : Any> LibraryList(
     /** Up from the first row. */
     onUp: () -> Unit = host.onUp,
     state: LibraryListState = remember { LibraryListState() },
+    softEnd: Boolean = true,
     heading: @Composable (text: String, first: Boolean) -> Unit = { text, first -> GroupTitle(text, first) },
     row: @Composable (T, Modifier) -> Unit,
 ) {
@@ -137,7 +138,7 @@ internal fun <T : Any> LibraryList(
     LazyColumn(
         state = state.list,
         modifier = modifier
-            .softRowsEnd({ state.list.layoutInfo }, background) { true }
+            .softRowsEnd({ state.list.layoutInfo }, background) { softEnd }
             .onFocusChanged { state.hasFocus = it.hasFocus }
             .focusProperties { onExit = { if (requestedFocusDirection in ALL_MOVES - exits) cancelFocusChange() } }
             .focusGroup(),

@@ -179,7 +179,7 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             label = testLabel,
             value = testTitle,
             onValueChange = { testTitle = it },
-            placeholder = stringResource(R.string.settings_metadata_test_title),
+            placeholder = defaultTestTitle,
             help = SettingHelp(
                 testLabel,
                 stringResource(R.string.settings_lookup_movie),
@@ -208,10 +208,10 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             key = key,
             onKeyChange = { key = it },
             onRemote = { showAdvanced = false; showRemoteHandover = true },
-            onRemove = {
+            onRemove = if (storedKey.isNotBlank()) ({
                 showAdvanced = false
-                if (storedKey.isNotBlank()) confirmClearAdvanced = true
-            },
+                confirmClearAdvanced = true
+            }) else null,
             onSave = {
                 vm.setTmdbApiKey(key); vm.resetMetadataTest()
                 showAdvanced = false
@@ -294,7 +294,7 @@ private fun AdvancedMetadataPopup(
     key: String,
     onKeyChange: (String) -> Unit,
     onRemote: () -> Unit,
-    onRemove: () -> Unit,
+    onRemove: (() -> Unit)?,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -328,10 +328,12 @@ private fun AdvancedMetadataPopup(
             onValueChange = onKeyChange,
             placeholder = stringResource(R.string.settings_metadata_optional),
         )
-        MonoSidePanelItem(
-            text = stringResource(R.string.settings_metadata_clear_advanced_title), onClick = onRemove,
-            icon = OwnTVIcon.TRASH, danger = true, wrapText = true,
-        )
+        if (onRemove != null) {
+            MonoSidePanelItem(
+                text = stringResource(R.string.settings_metadata_clear_advanced_title), onClick = onRemove,
+                icon = OwnTVIcon.TRASH, danger = true, wrapText = true,
+            )
+        }
     }
 }
 
