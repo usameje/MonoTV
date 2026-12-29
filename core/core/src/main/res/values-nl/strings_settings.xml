@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses">DNS heeft geen adressen geretourneerd voor <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Ondertiteling aanpassen</string>
     <string name="settings_subtitle_customize_off">Als deze optie uitstaat, blijft de ondertiteling precies zoals de stream en de speler die weergeven.</string>
-    <string name="settings_subtitle_preview_stock">Voorbeeld — standaardweergave</string>
+    <string name="settings_subtitle_preview_stock">Zoals de speler het weergeeft</string>
     <string name="settings_subtitle_reset_all">Alles resetten</string>
     <string name="settings_subtitle_reset_all_description">Zet grootte, lettertype, kleur, positie en achtergrond terug op de standaardwaarden.</string>
     <string name="settings_subtitle_reset_all_confirm">Ondertitelingsstijl resetten?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">Standaard gebruiken</string>
     <string name="settings_subtitle_position">Positie van ondertiteling</string>
     <string name="settings_subtitle_background_transparency">Achtergrondtransparantie</string>
-    <string name="settings_subtitle_preview_sample">De snelle bruine vos</string>
+    <string name="settings_subtitle_preview_sample">We hebben nog tijd. Laten we gaan.</string>
     <string name="settings_subtitle_customize_description">Schakel dit in en wijzig vervolgens alleen wat je wilt — alles wat op Standaard blijft staan, behoudt de standaardweergave, inclusief de kleuren en plaatsing die omroepen in ondertiteling voor live-tv hebben vastgelegd.</string>
     <string name="settings_subtitle_default">Standaard</string>
     <string name="settings_subtitle_color_short">Kleur</string>
-    <string name="settings_subtitle_color_description">Tekstkleur — een voorinstelling, de kleurkiezer of een hexcode.</string>
+    <string name="settings_subtitle_color_description">De kleur van de tekst. Kies er een kant-en-klare of maak je eigen kleur.</string>
     <string name="settings_subtitle_position_short">Positie</string>
     <string name="settings_subtitle_position_description">Waar de ondertiteling op het scherm staat.</string>
     <string name="settings_subtitle_background_description">Hoe dekkend het vlak achter de tekst is.</string>

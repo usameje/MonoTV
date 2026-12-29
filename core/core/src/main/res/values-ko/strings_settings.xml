@@ -961,7 +961,7 @@
     <string name="settings_dns_no_addresses">DNS가 <xliff:g id="host">%1$s</xliff:g>에 대한 주소를 반환하지 않았습니다.</string>
     <string name="settings_subtitle_customize">자막 맞춤 설정</string>
     <string name="settings_subtitle_customize_off">끄면 스트림과 플레이어가 표시하는 모습 그대로 자막이 유지됩니다.</string>
-    <string name="settings_subtitle_preview_stock">미리보기 — 원본 스타일</string>
+    <string name="settings_subtitle_preview_stock">플레이어가 표시하는 그대로</string>
     <string name="settings_subtitle_reset_all">모두 초기화</string>
     <string name="settings_subtitle_reset_all_description">크기, 글꼴, 색상, 위치 및 배경을 기본값으로 초기화합니다.</string>
     <string name="settings_subtitle_reset_all_confirm">자막 스타일을 초기화할까요?</string>
@@ -971,11 +971,11 @@
     <string name="settings_subtitle_use_default">기본값 사용</string>
     <string name="settings_subtitle_position">자막 위치</string>
     <string name="settings_subtitle_background_transparency">배경 투명도</string>
-    <string name="settings_subtitle_preview_sample">오늘도 좋은 하루예요</string>
+    <string name="settings_subtitle_preview_sample">아직 시간이 있어. 가자.</string>
     <string name="settings_subtitle_customize_description">이 기능을 켠 후 원하는 항목만 변경하세요 — 기본값으로 둔 항목은 실시간 TV 자막에 방송사가 삽입한 색상과 위치를 포함한 원본 스타일을 유지합니다.</string>
     <string name="settings_subtitle_default">기본값</string>
     <string name="settings_subtitle_color_short">색상</string>
-    <string name="settings_subtitle_color_description">텍스트 색상 — 프리셋, 선택기 또는 16진수 코드로 지정합니다.</string>
+    <string name="settings_subtitle_color_description">텍스트 색상입니다. 준비된 색을 고르거나 직접 만드세요.</string>
     <string name="settings_subtitle_position_short">위치</string>
     <string name="settings_subtitle_position_description">화면에서 자막이 표시되는 위치입니다.</string>
     <string name="settings_subtitle_background_description">텍스트 뒤 배경 상자가 얼마나 불투명한지 설정합니다.</string>

@@ -961,7 +961,7 @@
     <string name="settings_dns_no_addresses">DNS 未傳回 <xliff:g id="host">%1$s</xliff:g> 的任何位址。</string>
     <string name="settings_subtitle_customize">自訂字幕</string>
     <string name="settings_subtitle_customize_off">關閉時，字幕會完全保留串流和播放器原本的呈現方式。</string>
-    <string name="settings_subtitle_preview_stock">預覽——原始樣式</string>
+    <string name="settings_subtitle_preview_stock">依播放器的顯示方式</string>
     <string name="settings_subtitle_reset_all">全部重設</string>
     <string name="settings_subtitle_reset_all_description">將大小、字型、色彩、位置與背景重設為預設值。</string>
     <string name="settings_subtitle_reset_all_confirm">重設字幕樣式？</string>
@@ -971,11 +971,11 @@
     <string name="settings_subtitle_use_default">使用預設值</string>
     <string name="settings_subtitle_position">字幕位置</string>
     <string name="settings_subtitle_background_transparency">背景透明度</string>
-    <string name="settings_subtitle_preview_sample">今天天氣真好</string>
+    <string name="settings_subtitle_preview_sample">我們還有時間。走吧。</string>
     <string name="settings_subtitle_customize_description">開啟後，只需變更您想調整的項目——任何維持「預設」的項目都會保留原始樣式，包括播送業者嵌入電視直播字幕的色彩與位置。</string>
     <string name="settings_subtitle_default">預設</string>
     <string name="settings_subtitle_color_short">色彩</string>
-    <string name="settings_subtitle_color_description">文字色彩——可選擇內建色彩、使用選擇器或輸入十六進位色碼。</string>
+    <string name="settings_subtitle_color_description">文字色彩。選擇一個現成的色彩，或自行建立。</string>
     <string name="settings_subtitle_position_short">位置</string>
     <string name="settings_subtitle_position_description">字幕在螢幕上的顯示位置。</string>
     <string name="settings_subtitle_background_description">文字後方方框的不透明程度。</string>

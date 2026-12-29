@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses">DNS returnerede ingen adresser for <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Tilpas undertekster</string>
     <string name="settings_subtitle_customize_off">Når funktionen er slået fra, bevares underteksterne præcis, som streamen og afspilleren gengiver dem.</string>
-    <string name="settings_subtitle_preview_stock">Forhåndsvisning – standardudseende</string>
+    <string name="settings_subtitle_preview_stock">Som afspilleren viser det</string>
     <string name="settings_subtitle_reset_all">Nulstil alt</string>
     <string name="settings_subtitle_reset_all_description">Nulstiller størrelse, skrifttype, farve, placering og baggrund til standard.</string>
     <string name="settings_subtitle_reset_all_confirm">Nulstil undertekststil?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">Brug standard</string>
     <string name="settings_subtitle_position">Undertekstplacering</string>
     <string name="settings_subtitle_background_transparency">Baggrundens gennemsigtighed</string>
-    <string name="settings_subtitle_preview_sample">Den hurtige brune ræv</string>
+    <string name="settings_subtitle_preview_sample">Vi har stadig tid. Lad os gå.</string>
     <string name="settings_subtitle_customize_description">Slå dette til, og ændr derefter kun det, du ønsker – alt, der står på Standard, bevarer standardudseendet, inklusive de farver og den placering, som tv-stationerne indlejrer i undertekster til Live-tv.</string>
     <string name="settings_subtitle_default">Standard</string>
     <string name="settings_subtitle_color_short">Farve</string>
-    <string name="settings_subtitle_color_description">Tekstfarve – en forudindstilling, vælgeren eller en hexkode.</string>
+    <string name="settings_subtitle_color_description">Tekstens farve. Vælg en færdig, eller lav din egen.</string>
     <string name="settings_subtitle_position_short">Placering</string>
     <string name="settings_subtitle_position_description">Underteksternes placering på skærmen.</string>
     <string name="settings_subtitle_background_description">Hvor uigennemsigtig boksen bag teksten er.</string>

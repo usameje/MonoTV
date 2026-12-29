@@ -1015,7 +1015,7 @@
     <string name="settings_dns_no_addresses">DNS nevrátil žádné adresy pro <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Přizpůsobit titulky</string>
     <string name="settings_subtitle_customize_off">Vypnutí ponechá titulky přesně v podobě, v jaké je vykreslují stream a přehrávač.</string>
-    <string name="settings_subtitle_preview_stock">Náhled – výchozí vzhled</string>
+    <string name="settings_subtitle_preview_stock">Jak to zobrazuje přehrávač</string>
     <string name="settings_subtitle_reset_all">Obnovit vše</string>
     <string name="settings_subtitle_reset_all_description">Obnoví výchozí velikost, písmo, barvu, polohu a pozadí.</string>
     <string name="settings_subtitle_reset_all_confirm">Obnovit styl titulků?</string>
@@ -1025,11 +1025,11 @@
     <string name="settings_subtitle_use_default">Použít výchozí</string>
     <string name="settings_subtitle_position">Umístění titulků</string>
     <string name="settings_subtitle_background_transparency">Průhlednost pozadí</string>
-    <string name="settings_subtitle_preview_sample">Toto je ukázka titulků.</string>
+    <string name="settings_subtitle_preview_sample">Ještě máme čas. Pojďme.</string>
     <string name="settings_subtitle_customize_description">Zapněte tuto možnost a pak změňte jen to, co chcete – vše ponechané na hodnotě Výchozí si zachová výchozí vzhled včetně barev a umístění, které vysílatelé vkládají do titulků živého vysílání.</string>
     <string name="settings_subtitle_default">Výchozí</string>
     <string name="settings_subtitle_color_short">Barva</string>
-    <string name="settings_subtitle_color_description">Barva textu – předvolba, volič nebo hexadecimální kód.</string>
+    <string name="settings_subtitle_color_description">Barva textu. Vyberte si hotovou, nebo si vytvořte vlastní.</string>
     <string name="settings_subtitle_position_short">Umístění</string>
     <string name="settings_subtitle_position_description">Umístění titulků na obrazovce.</string>
     <string name="settings_subtitle_background_description">Míra neprůhlednosti pole za textem.</string>

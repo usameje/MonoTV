@@ -997,7 +997,7 @@
     <string name="settings_dns_no_addresses">O DNS não devolveu endereços para <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Personalizar legendas</string>
     <string name="settings_subtitle_customize_off">Com esta opção desativada, as legendas são apresentadas exatamente como a transmissão e o leitor as definem.</string>
-    <string name="settings_subtitle_preview_stock">Pré-visualização — aspeto original</string>
+    <string name="settings_subtitle_preview_stock">Como o leitor mostra</string>
     <string name="settings_subtitle_reset_all">Repor tudo</string>
     <string name="settings_subtitle_reset_all_description">Repõe o tamanho, tipo de letra, cor, posição e fundo para as predefinições.</string>
     <string name="settings_subtitle_reset_all_confirm">Repor o estilo das legendas?</string>
@@ -1007,11 +1007,11 @@
     <string name="settings_subtitle_use_default">Utilizar predefinição</string>
     <string name="settings_subtitle_position">Posição das legendas</string>
     <string name="settings_subtitle_background_transparency">Transparência do fundo</string>
-    <string name="settings_subtitle_preview_sample">A raposa corre depressa</string>
+    <string name="settings_subtitle_preview_sample">Ainda temos tempo. Vamos.</string>
     <string name="settings_subtitle_customize_description">Ative esta opção e altere apenas o que pretender — qualquer opção mantida em Predefinição conserva o aspeto original, incluindo as cores e o posicionamento incorporados pelas emissoras nas legendas de TV em direto.</string>
     <string name="settings_subtitle_default">Predefinição</string>
     <string name="settings_subtitle_color_short">Cor</string>
-    <string name="settings_subtitle_color_description">Cor do texto — uma cor predefinida, o seletor ou um código hexadecimal.</string>
+    <string name="settings_subtitle_color_description">A cor do texto. Escolha uma pronta ou crie a sua.</string>
     <string name="settings_subtitle_position_short">Posição</string>
     <string name="settings_subtitle_position_description">Posição das legendas no ecrã.</string>
     <string name="settings_subtitle_background_description">Nível de opacidade da caixa por trás do texto.</string>

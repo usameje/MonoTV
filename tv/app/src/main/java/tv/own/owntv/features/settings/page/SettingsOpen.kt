@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import tv.own.owntv.BuildConfig
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -102,20 +101,6 @@ internal fun keepSafeRows(env: SettingsEnv): List<SettingsRow> {
             okHint = R.string.settings_key_open,
             onClick = env.opens(SettingsSub.LOCAL_SYNC, "local_sync"),
         ),
-    )
-}
-
-/** Only in builds made for trying things out. */
-@Composable
-internal fun developerRow(env: SettingsEnv): SettingsRow? {
-    if (!BuildConfig.DEV_TOOLS && !BuildConfig.DEBUG) return null
-    return SettingsRow(
-        key = "developer",
-        icon = OwnTVIcon.CODE,
-        title = stringResource(R.string.settings_dev_title),
-        help = stringResource(R.string.settings_dev_help),
-        okHint = R.string.settings_key_open,
-        onClick = env.opens(SettingsSub.DEVELOPER, "developer"),
     )
 }
 

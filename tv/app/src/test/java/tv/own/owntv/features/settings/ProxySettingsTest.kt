@@ -11,11 +11,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -39,7 +40,7 @@ class ProxySettingsTest {
     private val dependentRows = listOf("Host", "Port", "Username (optional)", "Password (optional)", "Test proxy")
 
     @Test
-    fun `proxy off disables rows and turning it on keeps stored host and port`() {
+    fun `proxy off keeps rows enabled and toggling keeps stored host and port`() {
         val stored = ProxyConfig(enabled = false, host = "proxy.local", port = 8080, username = "alice", password = "secret-password")
         var saved: ProxyConfig? = null
         show {
@@ -52,7 +53,7 @@ class ProxySettingsTest {
             )
         }
         row("Use proxy").assertIsEnabled()
-        dependentRows.forEach { row(it).assertIsNotEnabled() }
+        dependentRows.forEach { row(it).assertIsEnabled() }
         assertFalse(stored.password in shownFields())
 
         // Rows ignore OK during the startup hold-guard window.
@@ -70,7 +71,7 @@ class ProxySettingsTest {
         row("Use proxy").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(stored.copy(enabled = false), saved)
-        dependentRows.forEach { row(it).assertIsNotEnabled() }
+        dependentRows.forEach { row(it).assertIsEnabled() }
 
         row("Use proxy").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
@@ -79,6 +80,30 @@ class ProxySettingsTest {
         assertTrue("proxy.local" in fieldsBackOn)
         assertTrue("8080" in fieldsBackOn)
         assertFalse(stored.password in fieldsBackOn)
+    }
+
+    @Test
+    fun `saving a host while proxy is off keeps it off`() {
+        val stored = ProxyConfig(enabled = false, host = "proxy.local", port = 8080, username = "alice", password = "secret-password")
+        var saved: ProxyConfig? = null
+        show {
+            NetworkSettingsContent(
+                config = stored,
+                testState = SettingsViewModel.ProxyTestState.Idle,
+                onSave = { on, host, port, user, pass -> saved = ProxyConfig(on, host, port, user, pass) },
+                onTest = { _, _, _, _ -> },
+                onBack = {},
+            )
+        }
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(5))
+        row("Host").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText), useUnmergedTree = true)[0]
+            .performTextReplacement("new.local")
+        rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText), useUnmergedTree = true)[0]
+            .performImeAction()
+        rule.waitForIdle()
+        assertEquals(stored.copy(host = "new.local", enabled = false), saved)
     }
 
     @Test

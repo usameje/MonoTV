@@ -1018,7 +1018,7 @@
     <string name="settings_dns_no_addresses">A DNS nem adott vissza címet ehhez: <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Feliratok testreszabása</string>
     <string name="settings_subtitle_customize_off">Kikapcsolva a feliratok pontosan úgy jelennek meg, ahogy az adatfolyam és a lejátszó rajzolja őket.</string>
-    <string name="settings_subtitle_preview_stock">Előnézet — gyári megjelenés</string>
+    <string name="settings_subtitle_preview_stock">Ahogy a lejátszó megjeleníti</string>
     <string name="settings_subtitle_reset_all">Összes visszaállítása</string>
     <string name="settings_subtitle_reset_all_description">Visszaállítja a méretet, a betűtípust, a színt, a helyet és a hátteret az alapértelmezettre.</string>
     <string name="settings_subtitle_reset_all_confirm">Visszaállítod a felirat stílusát?</string>
@@ -1028,11 +1028,11 @@
     <string name="settings_subtitle_use_default">Alapértelmezett használata</string>
     <string name="settings_subtitle_position">Felirat helye</string>
     <string name="settings_subtitle_background_transparency">Háttér átlátszósága</string>
-    <string name="settings_subtitle_preview_sample">Árvíztűrő tükörfúrógép</string>
+    <string name="settings_subtitle_preview_sample">Még van időnk. Menjünk.</string>
     <string name="settings_subtitle_customize_description">Kapcsold be, majd csak azt módosítsd, amit szeretnél — ami Alapértelmezetten marad, megőrzi a gyári megjelenést, beleértve azokat a színeket és elhelyezést is, amiket a műsorszórók az élő TV feliratokba ágyaznak.</string>
     <string name="settings_subtitle_default">Alapértelmezett</string>
     <string name="settings_subtitle_color_short">Szín</string>
-    <string name="settings_subtitle_color_description">Szövegszín — előbeállítás, színválasztó vagy hexakód.</string>
+    <string name="settings_subtitle_color_description">A szöveg színe. Válasszon egy kész színt, vagy készítsen sajátot.</string>
     <string name="settings_subtitle_position_short">Hely</string>
     <string name="settings_subtitle_position_description">Hol helyezkedjenek el a feliratok a képernyőn.</string>
     <string name="settings_subtitle_background_description">Mennyire tömör a szöveg mögötti doboz.</string>

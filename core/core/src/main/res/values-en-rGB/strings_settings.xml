@@ -21,7 +21,7 @@
     <string name="settings_subtitle_color_default_description">Default leaves the colour to the stream and the player.</string>
     <string name="settings_subtitle_customize_description">Turn this on, then change only what you want — anything left on Default keeps the stock look, including the colours and placement broadcasters embed in Live TV subtitles.</string>
     <string name="settings_subtitle_color_short">Colour</string>
-    <string name="settings_subtitle_color_description">Text colour — a preset, the picker, or a hex code.</string>
+    <string name="settings_subtitle_color_description">The colour of the text. Choose a ready one or make your own.</string>
     <string name="settings_subtitle_reset_all_description">Resets size, font, colour, position and background to their defaults.</string>
     <string name="settings_subtitle_reset_all_confirm">Reset subtitle style?</string>
     <string name="settings_clear_log_confirm">Clear error log?</string>

@@ -1059,7 +1059,7 @@
     <string name="settings_dns_no_addresses">DNS не повернув адрес для <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Налаштувати субтитри</string>
     <string name="settings_subtitle_customize_off">Вимкнено: субтитри залишаються точно такими, як їх малюють потік і плеєр.</string>
-    <string name="settings_subtitle_preview_stock">Перегляд — стандартний вигляд</string>
+    <string name="settings_subtitle_preview_stock">Як показує плеєр</string>
     <string name="settings_subtitle_reset_all">Скинути все</string>
     <string name="settings_subtitle_reset_all_description">Скидає розмір, шрифт, колір, позицію та фон до типових значень.</string>
     <string name="settings_subtitle_reset_all_confirm">Скинути стиль субтитрів?</string>
@@ -1069,11 +1069,11 @@
     <string name="settings_subtitle_use_default">Використати типовий</string>
     <string name="settings_subtitle_position">Позиція субтитрів</string>
     <string name="settings_subtitle_background_transparency">Прозорість фону</string>
-    <string name="settings_subtitle_preview_sample">Швидка руда лисиця</string>
+    <string name="settings_subtitle_preview_sample">У нас ще є час. Ходімо.</string>
     <string name="settings_subtitle_customize_description">Увімкніть це, потім змініть лише те, що хочете — усе, що залишиться «Типовим», зберігає стандартний вигляд, зокрема кольори й розміщення, які мовники вбудовують у субтитри ТБ наживо.</string>
     <string name="settings_subtitle_default">Типовий</string>
     <string name="settings_subtitle_color_short">Колір</string>
-    <string name="settings_subtitle_color_description">Колір тексту — пресет, вибір або hex-код.</string>
+    <string name="settings_subtitle_color_description">Колір тексту. Виберіть готовий або створіть власний.</string>
     <string name="settings_subtitle_position_short">Позиція</string>
     <string name="settings_subtitle_position_description">Де субтитри розташовані на екрані.</string>
     <string name="settings_subtitle_background_description">Наскільки суцільна рамка за текстом.</string>

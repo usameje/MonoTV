@@ -626,7 +626,6 @@
 3	empty	app/src/main/java/tv/own/owntv/features/settings/page/SettingsLabels.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsOpen.kt	avatar
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsOpen.kt	backup
-2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsOpen.kt	developer
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsOpen.kt	error_log
 2	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsOpen.kt	local_sync
 1	technical	app/src/main/java/tv/own/owntv/features/settings/page/SettingsOpen.kt	playlist_in_use

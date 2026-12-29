@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses">DNS hat für <xliff:g id="host">%1$s</xliff:g> keine Adressen zurückgegeben.</string>
     <string name="settings_subtitle_customize">Untertitel anpassen</string>
     <string name="settings_subtitle_customize_off">Bei „Aus“ bleiben die Untertitel genau so, wie Stream und Player sie darstellen.</string>
-    <string name="settings_subtitle_preview_stock">Vorschau – Originaldarstellung</string>
+    <string name="settings_subtitle_preview_stock">Wie der Player es anzeigt</string>
     <string name="settings_subtitle_reset_all">Alles zurücksetzen</string>
     <string name="settings_subtitle_reset_all_description">Setzt Größe, Schriftart, Farbe, Position und Hintergrund auf Standard zurück.</string>
     <string name="settings_subtitle_reset_all_confirm">Untertitelstil zurücksetzen?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">Standard verwenden</string>
     <string name="settings_subtitle_position">Untertitelposition</string>
     <string name="settings_subtitle_background_transparency">Hintergrundtransparenz</string>
-    <string name="settings_subtitle_preview_sample">Der schnelle Fuchs springt.</string>
+    <string name="settings_subtitle_preview_sample">Wir haben noch Zeit. Los, gehen wir.</string>
     <string name="settings_subtitle_customize_description">Aktivieren Sie diese Option und ändern Sie dann nur das Gewünschte – alles, was auf „Standard“ bleibt, behält die Originaldarstellung einschließlich der Farben und Positionierung, die Sender in Live-TV-Untertiteln vorgeben.</string>
     <string name="settings_subtitle_default">Standard</string>
     <string name="settings_subtitle_color_short">Farbe</string>
-    <string name="settings_subtitle_color_description">Textfarbe – eine Voreinstellung, die Farbauswahl oder ein Hexadezimalcode.</string>
+    <string name="settings_subtitle_color_description">Die Farbe des Textes. Wähle eine fertige oder erstelle deine eigene.</string>
     <string name="settings_subtitle_position_short">Position</string>
     <string name="settings_subtitle_position_description">Position der Untertitel auf dem Bildschirm.</string>
     <string name="settings_subtitle_background_description">Deckkraft des Felds hinter dem Text.</string>

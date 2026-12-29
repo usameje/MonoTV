@@ -116,29 +116,28 @@ private fun ColumnScope.ProxySettingRows(
     StageFieldRow(
         OwnTVIcon.PENCIL, hostLabel, host, onHostChange,
         help = fieldHelp(hostLabel), placeholder = stringResource(R.string.settings_proxy_host_hint),
-        onDone = onSave, enabled = enabled,
+        onDone = onSave,
     )
     val portLabel = stringResource(R.string.settings_port)
     StageFieldRow(
         OwnTVIcon.PENCIL, portLabel, port, onPortChange,
         help = fieldHelp(portLabel), placeholder = stringResource(R.string.settings_proxy_port_hint),
-        keyboardType = KeyboardType.Number, onDone = onSave, enabled = enabled,
+        keyboardType = KeyboardType.Number, onDone = onSave,
     )
     val userLabel = stringResource(R.string.settings_username_optional)
     StageFieldRow(
         OwnTVIcon.PENCIL, userLabel, user, onUserChange,
-        help = fieldHelp(userLabel), onDone = onSave, enabled = enabled,
+        help = fieldHelp(userLabel), onDone = onSave,
     )
     val passLabel = stringResource(R.string.settings_password_optional)
     StageFieldRow(
         OwnTVIcon.PENCIL, passLabel, pass, onPassChange,
-        help = fieldHelp(passLabel), password = true, onDone = onSave, enabled = enabled,
+        help = fieldHelp(passLabel), password = true, onDone = onSave,
     )
     val testTitle = stringResource(if (testState is SettingsViewModel.ProxyTestState.Testing) R.string.settings_testing else R.string.settings_test_proxy)
     StageSettingRow(
         OwnTVIcon.REFRESH, testTitle, proxyTestText(testState), null, onTest,
         help = SettingHelp(testTitle, stringResource(R.string.settings_proxy_test_help), okHint = R.string.settings_key_test),
-        enabled = enabled,
     )
 }
 

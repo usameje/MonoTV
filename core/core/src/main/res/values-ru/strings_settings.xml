@@ -1015,7 +1015,7 @@
     <string name="settings_dns_no_addresses">DNS не вернул адресов для <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Настроить субтитры</string>
     <string name="settings_subtitle_customize_off">При отключении субтитры отображаются именно так, как их отрисовывают поток и плеер.</string>
-    <string name="settings_subtitle_preview_stock">Предпросмотр — стандартный вид</string>
+    <string name="settings_subtitle_preview_stock">Как показывает плеер</string>
     <string name="settings_subtitle_reset_all">Сбросить всё</string>
     <string name="settings_subtitle_reset_all_description">Сбрасывает размер, шрифт, цвет, положение и фон к значениям по умолчанию.</string>
     <string name="settings_subtitle_reset_all_confirm">Сбросить стиль субтитров?</string>
@@ -1025,11 +1025,11 @@
     <string name="settings_subtitle_use_default">Использовать значение по умолчанию</string>
     <string name="settings_subtitle_position">Положение субтитров</string>
     <string name="settings_subtitle_background_transparency">Прозрачность фона</string>
-    <string name="settings_subtitle_preview_sample">Это пример субтитров</string>
+    <string name="settings_subtitle_preview_sample">У нас ещё есть время. Пойдём.</string>
     <string name="settings_subtitle_customize_description">Включите эту функцию, а затем измените только нужные параметры — всё, для чего оставлено значение «По умолчанию», сохранит стандартный вид, включая цвета и расположение, заданные вещателями для субтитров прямого эфира.</string>
     <string name="settings_subtitle_default">По умолчанию</string>
     <string name="settings_subtitle_color_short">Цвет</string>
-    <string name="settings_subtitle_color_description">Цвет текста — готовый вариант, выбор цвета или шестнадцатеричный код.</string>
+    <string name="settings_subtitle_color_description">Цвет текста. Выберите готовый или создайте свой.</string>
     <string name="settings_subtitle_position_short">Положение</string>
     <string name="settings_subtitle_position_description">Расположение субтитров на экране.</string>
     <string name="settings_subtitle_background_description">Насколько непрозрачна подложка за текстом.</string>

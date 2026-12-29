@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses"><xliff:g id="host">%1$s</xliff:g> എന്ന ഹോസ്റ്റിനായി DNS വിലാസങ്ങളൊന്നും നൽകിയില്ല.</string>
     <string name="settings_subtitle_customize">സബ്‌ടൈറ്റിലുകൾ ഇഷ്ടാനുസൃതമാക്കുക</string>
     <string name="settings_subtitle_customize_off">ഓഫ് ആക്കിയാൽ സ്ട്രീമും പ്ലെയറും പ്രദർശിപ്പിക്കുന്നതുപോലെ തന്നെ സബ്‌ടൈറ്റിലുകൾ നിലനിർത്തും.</string>
-    <string name="settings_subtitle_preview_stock">പ്രിവ്യൂ — യഥാസ്ഥിതി രൂപം</string>
+    <string name="settings_subtitle_preview_stock">പ്ലെയർ കാണിക്കുന്നതുപോലെ</string>
     <string name="settings_subtitle_reset_all">എല്ലാം പുനഃസജ്ജമാക്കുക</string>
     <string name="settings_subtitle_reset_all_description">വലുപ്പം, ഫോണ്ട്, നിറം, സ്ഥാനം, പശ്ചാത്തലം എന്നിവ സ്ഥിരസ്ഥിതിയിലേക്ക് പുനഃസജ്ജമാക്കുന്നു.</string>
     <string name="settings_subtitle_reset_all_confirm">സബ്ടൈറ്റിൽ ശൈലി പുനഃസജ്ജമാക്കണോ?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">ഡിഫോൾട്ട് ഉപയോഗിക്കുക</string>
     <string name="settings_subtitle_position">സബ്‌ടൈറ്റിൽ സ്ഥാനം</string>
     <string name="settings_subtitle_background_transparency">പശ്ചാത്തല സുതാര്യത</string>
-    <string name="settings_subtitle_preview_sample">ഇന്ന് നല്ല ദിവസമാണ്</string>
+    <string name="settings_subtitle_preview_sample">നമുക്ക് ഇനിയും സമയമുണ്ട്. നമുക്ക് പോകാം.</string>
     <string name="settings_subtitle_customize_description">ഇത് ഓണാക്കിയ ശേഷം ആവശ്യമുള്ളവ മാത്രം മാറ്റുക — ഡിഫോൾട്ട് ആയി ശേഷിക്കുന്നവയെല്ലാം, പ്രക്ഷേപകർ തത്സമയ ടിവി സബ്‌ടൈറ്റിലുകളിൽ ഉൾച്ചേർക്കുന്ന നിറങ്ങളും സ്ഥാനവും ഉൾപ്പെടെയുള്ള യഥാസ്ഥിതി രൂപം നിലനിർത്തും.</string>
     <string name="settings_subtitle_default">ഡിഫോൾട്ട്</string>
     <string name="settings_subtitle_color_short">നിറം</string>
-    <string name="settings_subtitle_color_description">വാചകത്തിന്റെ നിറം — ഒരു പ്രീസെറ്റ്, നിറം തിരഞ്ഞെടുക്കൽ, അല്ലെങ്കിൽ ഹെക്സ് കോഡ്.</string>
+    <string name="settings_subtitle_color_description">വാചകത്തിന്റെ നിറം. തയ്യാറായ ഒന്ന് തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ നിങ്ങളുടേത് ഉണ്ടാക്കുക.</string>
     <string name="settings_subtitle_position_short">സ്ഥാനം</string>
     <string name="settings_subtitle_position_description">സ്ക്രീനിൽ സബ്‌ടൈറ്റിലുകൾ ദൃശ്യമാകുന്ന സ്ഥാനം.</string>
     <string name="settings_subtitle_background_description">വാചകത്തിന് പിന്നിലെ ബോക്സ് എത്രമാത്രം അതാര്യമായിരിക്കണം.</string>

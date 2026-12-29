@@ -997,7 +997,7 @@
     <string name="settings_dns_no_addresses">Il DNS non ha restituito alcun indirizzo per <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Personalizza sottotitoli</string>
     <string name="settings_subtitle_customize_off">Quando l\'opzione è disattivata, i sottotitoli restano esattamente come vengono visualizzati dal flusso e dal player.</string>
-    <string name="settings_subtitle_preview_stock">Anteprima — aspetto originale</string>
+    <string name="settings_subtitle_preview_stock">Come lo mostra il lettore</string>
     <string name="settings_subtitle_reset_all">Ripristina tutto</string>
     <string name="settings_subtitle_reset_all_description">Ripristina dimensione, carattere, colore, posizione e sfondo ai valori predefiniti.</string>
     <string name="settings_subtitle_reset_all_confirm">Ripristinare lo stile dei sottotitoli?</string>
@@ -1007,11 +1007,11 @@
     <string name="settings_subtitle_use_default">Usa impostazione predefinita</string>
     <string name="settings_subtitle_position">Posizione dei sottotitoli</string>
     <string name="settings_subtitle_background_transparency">Trasparenza dello sfondo</string>
-    <string name="settings_subtitle_preview_sample">La volpe corre veloce</string>
+    <string name="settings_subtitle_preview_sample">Abbiamo ancora tempo. Andiamo.</string>
     <string name="settings_subtitle_customize_description">Attiva questa opzione, poi modifica solo ciò che desideri — tutto ciò che resta su Predefinito mantiene l\'aspetto originale, inclusi i colori e il posizionamento incorporati dalle emittenti nei sottotitoli della TV in diretta.</string>
     <string name="settings_subtitle_default">Predefinito</string>
     <string name="settings_subtitle_color_short">Colore</string>
-    <string name="settings_subtitle_color_description">Colore del testo — un valore preimpostato, il selettore o un codice esadecimale.</string>
+    <string name="settings_subtitle_color_description">Il colore del testo. Scegline uno pronto o creane uno tuo.</string>
     <string name="settings_subtitle_position_short">Posizione</string>
     <string name="settings_subtitle_position_description">Posizione dei sottotitoli sullo schermo.</string>
     <string name="settings_subtitle_background_description">Quanto è opaco il riquadro dietro il testo.</string>

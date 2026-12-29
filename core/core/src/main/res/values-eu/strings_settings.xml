@@ -1077,7 +1077,7 @@
     <string name="settings_dns_no_addresses">DNSak ez du helbiderik itzuli <xliff:g id="host">%1$s</xliff:g> ostalarirako.</string>
     <string name="settings_subtitle_customize">Pertsonalizatu azpitituluak</string>
     <string name="settings_subtitle_customize_off">Desaktibatuta, azpitituluak jarioak eta erreproduzigailuak marrazten dituzten bezalaxe mantentzen dira.</string>
-    <string name="settings_subtitle_preview_stock">Aurrebista — jatorrizko itxura</string>
+    <string name="settings_subtitle_preview_stock">Grabagailuak erakusten duen bezala</string>
     <string name="settings_subtitle_reset_all">Berrezarri guztiak</string>
     <string name="settings_subtitle_reset_all_description">Tamaina, letra-tipoa, kolorea, kokalekua eta atzealdea lehenetsira berrezartzen ditu.</string>
     <string name="settings_subtitle_reset_all_confirm">Berrezarri azpitituluen estiloa?</string>
@@ -1087,11 +1087,11 @@
     <string name="settings_subtitle_use_default">Erabili lehenetsia</string>
     <string name="settings_subtitle_position">Azpitituluen kokalekua</string>
     <string name="settings_subtitle_background_transparency">Atzealdearen gardentasuna</string>
-    <string name="settings_subtitle_preview_sample">Zaldun beltz bat, hegazkin azkar bat</string>
+    <string name="settings_subtitle_preview_sample">Oraindik denbora dugu. Goazen.</string>
     <string name="settings_subtitle_customize_description">Aktibatu hau, eta gero aldatu nahi duzuna soilik — Lehenetsian geratzen den orok jatorrizko itxura mantentzen du, emisoreek Zuzeneko telebistako azpitituluetan txertatzen dituzten koloreak eta kokalekua barne.</string>
     <string name="settings_subtitle_default">Lehenetsia</string>
     <string name="settings_subtitle_color_short">Kolorea</string>
-    <string name="settings_subtitle_color_description">Testuaren kolorea — aurrezarpen bat, hautatzailea edo hex kode bat.</string>
+    <string name="settings_subtitle_color_description">Testuaren kolorea. Aukeratu prest dagoen bat edo sortu zurea.</string>
     <string name="settings_subtitle_position_short">Kokalekua</string>
     <string name="settings_subtitle_position_description">Azpitituluak pantailan non kokatzen diren.</string>
     <string name="settings_subtitle_background_description">Testuaren atzeko kutxa zein solidoa den.</string>

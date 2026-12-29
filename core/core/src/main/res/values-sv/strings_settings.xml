@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses">DNS returnerade inga adresser för <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Anpassa undertexter</string>
     <string name="settings_subtitle_customize_off">När inställningen är av visas undertexterna precis som strömmen och spelaren återger dem.</string>
-    <string name="settings_subtitle_preview_stock">Förhandsvisning – standardutseende</string>
+    <string name="settings_subtitle_preview_stock">Som spelaren visar det</string>
     <string name="settings_subtitle_reset_all">Återställ allt</string>
     <string name="settings_subtitle_reset_all_description">Återställer storlek, teckensnitt, färg, placering och bakgrund till standard.</string>
     <string name="settings_subtitle_reset_all_confirm">Återställa undertextstilen?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">Använd standard</string>
     <string name="settings_subtitle_position">Undertexternas placering</string>
     <string name="settings_subtitle_background_transparency">Bakgrundens genomskinlighet</string>
-    <string name="settings_subtitle_preview_sample">Den snabba räven hoppar.</string>
+    <string name="settings_subtitle_preview_sample">Vi har fortfarande tid. Nu går vi.</string>
     <string name="settings_subtitle_customize_description">Slå på detta och ändra sedan bara det du vill – allt som lämnas på Standard behåller standardutseendet, inklusive de färger och den placering som tv-bolagen bäddar in i undertexter för live-tv.</string>
     <string name="settings_subtitle_default">Standard</string>
     <string name="settings_subtitle_color_short">Färg</string>
-    <string name="settings_subtitle_color_description">Textfärg – en förinställning, väljaren eller en hexkod.</string>
+    <string name="settings_subtitle_color_description">Textens färg. Välj en färdig eller skapa din egen.</string>
     <string name="settings_subtitle_position_short">Placering</string>
     <string name="settings_subtitle_position_description">Var undertexterna placeras på skärmen.</string>
     <string name="settings_subtitle_background_description">Hur ogenomskinlig rutan bakom texten är.</string>

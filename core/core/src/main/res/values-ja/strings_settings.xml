@@ -961,7 +961,7 @@
     <string name="settings_dns_no_addresses">DNSから<xliff:g id="host">%1$s</xliff:g>のアドレスが返されませんでした。</string>
     <string name="settings_subtitle_customize">字幕をカスタマイズ</string>
     <string name="settings_subtitle_customize_off">オフでは、字幕はストリームとプレーヤーが描画するとおりに表示されます。</string>
-    <string name="settings_subtitle_preview_stock">プレビュー — 標準表示</string>
+    <string name="settings_subtitle_preview_stock">プレイヤーの表示どおり</string>
     <string name="settings_subtitle_reset_all">すべてリセット</string>
     <string name="settings_subtitle_reset_all_description">サイズ、フォント、色、位置、背景をデフォルトにリセットします。</string>
     <string name="settings_subtitle_reset_all_confirm">字幕スタイルをリセットしますか？</string>
@@ -971,11 +971,11 @@
     <string name="settings_subtitle_use_default">デフォルトを使用</string>
     <string name="settings_subtitle_position">字幕の位置</string>
     <string name="settings_subtitle_background_transparency">字幕背景の透明度</string>
-    <string name="settings_subtitle_preview_sample">明日はきっと晴れます</string>
+    <string name="settings_subtitle_preview_sample">まだ時間はある。行こう。</string>
     <string name="settings_subtitle_customize_description">オンにして、変更したい項目だけを設定してください — 「デフォルト」のままにした項目では、ライブTVの字幕に放送局が埋め込んだ色や配置を含む標準の表示が維持されます。</string>
     <string name="settings_subtitle_default">デフォルト</string>
     <string name="settings_subtitle_color_short">色</string>
-    <string name="settings_subtitle_color_description">文字色 — プリセット、ピッカー、または16進コードで指定します。</string>
+    <string name="settings_subtitle_color_description">テキストの色。用意された色を選ぶか、自分で作成できます。</string>
     <string name="settings_subtitle_position_short">位置</string>
     <string name="settings_subtitle_position_description">字幕が画面上に表示される位置です。</string>
     <string name="settings_subtitle_background_description">文字の背後にあるボックスの不透明度です。</string>

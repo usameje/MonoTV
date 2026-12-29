@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import tv.own.owntv.core.sports.FollowedTeam
 import tv.own.owntv.features.customize.CategoriesPage
 import tv.own.owntv.features.settings.BackupScreen
-import tv.own.owntv.features.settings.DeveloperScreen
 import tv.own.owntv.features.settings.DnsSettingsScreen
 import tv.own.owntv.features.settings.EpgSourcesScreen
 import tv.own.owntv.features.settings.ErrorLogScreen
@@ -107,7 +106,6 @@ private fun SimpleSubPage(sub: SettingsSub, onBack: () -> Unit, modifier: Modifi
     SettingsSub.BACKUP -> BackupScreen(onBack = onBack, modifier = modifier)
     SettingsSub.LOCAL_SYNC -> LocalSyncScreen(onBack = onBack, modifier = modifier)
     SettingsSub.ERROR_LOG -> ErrorLogScreen(onBack = onBack, modifier = modifier)
-    SettingsSub.DEVELOPER -> DeveloperScreen(onBack = onBack, modifier = modifier)
     else -> Unit
 }
 

@@ -1015,7 +1015,7 @@
     <string name="settings_dns_no_addresses">Serwer DNS nie zwrócił żadnych adresów dla <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Dostosuj napisy</string>
     <string name="settings_subtitle_customize_off">Po wyłączeniu wygląd napisów pozostaje dokładnie taki, jaki określają strumień i odtwarzacz.</string>
-    <string name="settings_subtitle_preview_stock">Podgląd — wygląd standardowy</string>
+    <string name="settings_subtitle_preview_stock">Tak jak pokazuje odtwarzacz</string>
     <string name="settings_subtitle_reset_all">Resetuj wszystko</string>
     <string name="settings_subtitle_reset_all_description">Przywraca domyślny rozmiar, czcionkę, kolor, położenie i tło.</string>
     <string name="settings_subtitle_reset_all_confirm">Zresetować styl napisów?</string>
@@ -1025,11 +1025,11 @@
     <string name="settings_subtitle_use_default">Użyj domyślnego</string>
     <string name="settings_subtitle_position">Położenie napisów</string>
     <string name="settings_subtitle_background_transparency">Przezroczystość tła</string>
-    <string name="settings_subtitle_preview_sample">Wkrótce zaczynamy.</string>
+    <string name="settings_subtitle_preview_sample">Mamy jeszcze czas. Chodźmy.</string>
     <string name="settings_subtitle_customize_description">Włącz tę opcję, a następnie zmień tylko to, co chcesz — wszystko, co pozostawisz jako Domyślne, zachowa standardowy wygląd, w tym kolory i rozmieszczenie osadzone przez nadawców w napisach telewizji na żywo.</string>
     <string name="settings_subtitle_default">Domyślne</string>
     <string name="settings_subtitle_color_short">Kolor</string>
-    <string name="settings_subtitle_color_description">Kolor tekstu — gotowy kolor, selektor lub kod szesnastkowy.</string>
+    <string name="settings_subtitle_color_description">Kolor tekstu. Wybierz gotowy lub utwórz własny.</string>
     <string name="settings_subtitle_position_short">Położenie</string>
     <string name="settings_subtitle_position_description">Miejsce wyświetlania napisów na ekranie.</string>
     <string name="settings_subtitle_background_description">Stopień krycia tła za tekstem.</string>

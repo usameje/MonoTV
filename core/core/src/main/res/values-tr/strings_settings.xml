@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses">DNS, <xliff:g id="host">%1$s</xliff:g> için hiçbir adres döndürmedi.</string>
     <string name="settings_subtitle_customize">Altyazıları özelleştir</string>
     <string name="settings_subtitle_customize_off">Kapalı olduğunda altyazılar, akışın ve oynatıcının çizdiği biçimde aynen kalır.</string>
-    <string name="settings_subtitle_preview_stock">Önizleme — özgün görünüm</string>
+    <string name="settings_subtitle_preview_stock">Oynatıcının gösterdiği gibi</string>
     <string name="settings_subtitle_reset_all">Tümünü sıfırla</string>
     <string name="settings_subtitle_reset_all_description">Boyut, yazı tipi, renk, konum ve arka planı varsayılanlara sıfırlar.</string>
     <string name="settings_subtitle_reset_all_confirm">Altyazı stili sıfırlansın mı?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">Varsayılanı kullan</string>
     <string name="settings_subtitle_position">Altyazı konumu</string>
     <string name="settings_subtitle_background_transparency">Arka plan saydamlığı</string>
-    <string name="settings_subtitle_preview_sample">Bu bir altyazı örneğidir.</string>
+    <string name="settings_subtitle_preview_sample">Hâlâ zamanımız var. Hadi gidelim.</string>
     <string name="settings_subtitle_customize_description">Bunu açın, ardından yalnızca istediğiniz ayarları değiştirin — Varsayılan olarak bırakılan her şey, yayıncıların Canlı TV altyazılarına yerleştirdiği renkler ve konumlandırma dâhil özgün görünümü korur.</string>
     <string name="settings_subtitle_default">Varsayılan</string>
     <string name="settings_subtitle_color_short">Renk</string>
-    <string name="settings_subtitle_color_description">Metin rengi — hazır ayar, renk seçici veya onaltılık kod.</string>
+    <string name="settings_subtitle_color_description">Metnin rengi. Hazır bir renk seçin veya kendinizinkini oluşturun.</string>
     <string name="settings_subtitle_position_short">Konum</string>
     <string name="settings_subtitle_position_description">Altyazıların ekranda bulunduğu yer.</string>
     <string name="settings_subtitle_background_description">Metnin arkasındaki kutunun ne kadar opak olduğu.</string>

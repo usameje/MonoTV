@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses">DNS returnerte ingen adresser for <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Tilpass undertekster</string>
     <string name="settings_subtitle_customize_off">Når funksjonen er av, beholdes undertekstene nøyaktig slik strømmen og avspilleren gjengir dem.</string>
-    <string name="settings_subtitle_preview_stock">Forhåndsvisning – standardutseende</string>
+    <string name="settings_subtitle_preview_stock">Slik spilleren viser det</string>
     <string name="settings_subtitle_reset_all">Tilbakestill alt</string>
     <string name="settings_subtitle_reset_all_description">Tilbakestiller størrelse, skrift, farge, posisjon og bakgrunn til standardverdiene.</string>
     <string name="settings_subtitle_reset_all_confirm">Tilbakestille tekstingsstilen?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">Bruk standard</string>
     <string name="settings_subtitle_position">Plassering av undertekst</string>
     <string name="settings_subtitle_background_transparency">Bakgrunnens gjennomsiktighet</string>
-    <string name="settings_subtitle_preview_sample">Dette er en undertekst</string>
+    <string name="settings_subtitle_preview_sample">Vi har fortsatt tid. La oss gå.</string>
     <string name="settings_subtitle_customize_description">Slå på dette, og endre deretter bare det du ønsker – alt som står på Standard, beholder standardutseendet, inkludert fargene og plasseringen som kringkasterne bygger inn i undertekstene på Direkte-TV.</string>
     <string name="settings_subtitle_default">Standard</string>
     <string name="settings_subtitle_color_short">Farge</string>
-    <string name="settings_subtitle_color_description">Tekstfarge – en forhåndsinnstilling, fargevelgeren eller en heksadesimal kode.</string>
+    <string name="settings_subtitle_color_description">Tekstens farge. Velg en ferdig, eller lag din egen.</string>
     <string name="settings_subtitle_position_short">Plassering</string>
     <string name="settings_subtitle_position_description">Hvor undertekstene plasseres på skjermen.</string>
     <string name="settings_subtitle_background_description">Hvor ugjennomsiktig feltet bak teksten er.</string>

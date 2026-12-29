@@ -1018,7 +1018,7 @@
     <string name="settings_dns_no_addresses">DNS returned no addresses for <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Customize subtitles</string>
     <string name="settings_subtitle_customize_off">Off keeps subtitles exactly as the stream and the player draw them.</string>
-    <string name="settings_subtitle_preview_stock">Preview — stock look</string>
+    <string name="settings_subtitle_preview_stock">وەک چۆن پلەیەر پیشانی دەدات</string>
     <string name="settings_subtitle_reset_all">Reset all</string>
     <string name="settings_subtitle_reset_all_description">قەبارە، فۆنت، ڕەنگ، شوێن و باکگراوند دەگەڕێنێتەوە بۆ بنەڕەتی.</string>
     <string name="settings_subtitle_reset_all_confirm">شێوازی ژێرنووس بگەڕێندرێتەوە بۆ بنەڕەتی؟</string>
@@ -1028,11 +1028,11 @@
     <string name="settings_subtitle_use_default">Use default</string>
     <string name="settings_subtitle_position">Subtitle position</string>
     <string name="settings_subtitle_background_transparency">Background transparency</string>
-    <string name="settings_subtitle_preview_sample">The quick brown fox</string>
+    <string name="settings_subtitle_preview_sample">هێشتا کاتمان هەیە. با بڕۆین.</string>
     <string name="settings_subtitle_customize_description">Turn this on, then change only what you want — anything left on Default keeps the stock look, including the colors and placement broadcasters embed in Live TV subtitles.</string>
     <string name="settings_subtitle_default">Default</string>
     <string name="settings_subtitle_color_short">Color</string>
-    <string name="settings_subtitle_color_description">Text color — a preset, the picker, or a hex code.</string>
+    <string name="settings_subtitle_color_description">ڕەنگی نووسینەکە. ڕەنگێکی ئامادە هەڵبژێرە یان ڕەنگی خۆت دروست بکە.</string>
     <string name="settings_subtitle_position_short">Position</string>
     <string name="settings_subtitle_position_description">Where subtitles sit on screen.</string>
     <string name="settings_subtitle_background_description">How solid the box behind the text is.</string>

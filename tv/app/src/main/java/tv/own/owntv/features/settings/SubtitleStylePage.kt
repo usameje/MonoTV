@@ -1,6 +1,7 @@
 package tv.own.owntv.features.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,10 +39,6 @@ import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 
-/** Backdrop for both subtitle previews: a busy-ish frame, because a flat panel makes even a solid box look harmless. */
-private val SUB_PREVIEW_BRUSH = androidx.compose.ui.graphics.Brush.linearGradient(
-    listOf(Color(0xFF2E4A6B), Color(0xFF7A5C3E), Color(0xFF3B6B4A)),
-)
 internal val SUB_SIZES = listOf(0.8f to R.string.settings_subtitle_small, 1.0f to R.string.settings_subtitle_normal, 1.3f to R.string.settings_subtitle_large, 1.6f to R.string.settings_subtitle_extra_large)
 
 private fun nearestSubSize(scale: Float) = SUB_SIZES.minByOrNull { kotlin.math.abs(it.first - scale) } ?: SUB_SIZES[1]
@@ -326,8 +323,9 @@ private fun SubtitlePreview(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(12.dp))
-            .background(SUB_PREVIEW_BRUSH),
+            .clip(MonoThemeTokens.shapes.medium)
+            .previewScene()
+            .border(1.dp, MonoThemeTokens.colors.popupBorder, MonoThemeTokens.shapes.medium),
         contentAlignment = anchor.alignment(),
     ) {
         BasicText(

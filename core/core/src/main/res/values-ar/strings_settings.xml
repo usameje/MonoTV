@@ -1070,7 +1070,7 @@
     <string name="settings_dns_no_addresses">لم يُرجع DNS أي عناوين لـ <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">تخصيص الترجمة</string>
     <string name="settings_subtitle_customize_off">عند الإيقاف، تظل الترجمة تمامًا كما يرسمها البث والمشغّل.</string>
-    <string name="settings_subtitle_preview_stock">معاينة — المظهر الأصلي</string>
+    <string name="settings_subtitle_preview_stock">كما يعرضها المشغّل</string>
     <string name="settings_subtitle_reset_all">إعادة ضبط الكل</string>
     <string name="settings_subtitle_reset_all_description">يعيد الحجم والخط واللون والموضع والخلفية إلى الإعدادات الافتراضية.</string>
     <string name="settings_subtitle_reset_all_confirm">إعادة ضبط نمط الترجمة؟</string>
@@ -1080,11 +1080,11 @@
     <string name="settings_subtitle_use_default">استخدام الافتراضي</string>
     <string name="settings_subtitle_position">موضع الترجمة</string>
     <string name="settings_subtitle_background_transparency">عتامة الخلفية</string>
-    <string name="settings_subtitle_preview_sample">قفز الثعلب البني سريعًا</string>
+    <string name="settings_subtitle_preview_sample">ما زال أمامنا وقت، هيا بنا.</string>
     <string name="settings_subtitle_customize_description">فعّل هذا الخيار، ثم غيّر ما تريده فقط — كل ما يبقى على «افتراضي» يحتفظ بالمظهر الأصلي، بما في ذلك الألوان والمواضع التي تضمّنها جهات البث في ترجمة البث التلفزيوني المباشر.</string>
     <string name="settings_subtitle_default">افتراضي</string>
     <string name="settings_subtitle_color_short">اللون</string>
-    <string name="settings_subtitle_color_description">لون النص — قيمة مسبقة الضبط أو أداة الاختيار أو رمز سداسي عشري.</string>
+    <string name="settings_subtitle_color_description">لون نص الترجمة. اختر لونًا جاهزًا أو اصنع لونك.</string>
     <string name="settings_subtitle_position_short">الموضع</string>
     <string name="settings_subtitle_position_description">موضع ظهور الترجمة على الشاشة.</string>
     <string name="settings_subtitle_background_description">مدى عتامة المربع خلف النص.</string>

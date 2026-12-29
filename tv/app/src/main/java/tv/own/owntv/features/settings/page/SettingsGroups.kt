@@ -247,12 +247,11 @@ private fun reminderRows(env: SettingsEnv): List<SettingsRow> {
 }
 
 @Composable
-internal fun appCards(env: SettingsEnv): List<SettingsCard> = listOfNotNull(
+internal fun appCards(env: SettingsEnv): List<SettingsCard> = listOf(
     SettingsCard(stringResource(R.string.settings_language), languageRows(env)),
     SettingsCard(stringResource(R.string.settings_app_startup), startRows(env)),
     SettingsCard(null, partRows(env)),
     SettingsCard(stringResource(R.string.more_group_keep_safe), keepSafeRows(env)),
-    developerRow(env)?.let { SettingsCard(null, listOf(it)) },
 )
 
 @Composable

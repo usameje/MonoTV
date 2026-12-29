@@ -83,7 +83,7 @@ internal enum class SettingsSheet {
 /** The settings that have a whole page of their own. */
 internal enum class SettingsSub {
     PLAYLISTS, GUIDES, CATEGORIES, WEATHER, SUBTITLE_STYLE, SPORTS, OPEN_SUBTITLES, PROXY, DNS, TMDB, ERROR_LOG,
-    BACKUP, LOCAL_SYNC, DEVELOPER,
+    BACKUP, LOCAL_SYNC,
 }
 
 /** Where the user is in Settings. It outlives the player, a page of its own and a change of language. */

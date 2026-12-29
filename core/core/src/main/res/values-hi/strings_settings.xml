@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses">DNS ने <xliff:g id="host">%1$s</xliff:g> के लिए कोई पता नहीं दिया।</string>
     <string name="settings_subtitle_customize">सबटाइटल कस्टमाइज़ करें</string>
     <string name="settings_subtitle_customize_off">बंद रखने पर सबटाइटल ठीक वैसे ही रहते हैं, जैसे स्ट्रीम और प्लेयर उन्हें दिखाते हैं।</string>
-    <string name="settings_subtitle_preview_stock">पूर्वावलोकन — मूल दिखावट</string>
+    <string name="settings_subtitle_preview_stock">जैसा प्लेयर दिखाता है</string>
     <string name="settings_subtitle_reset_all">सभी रीसेट करें</string>
     <string name="settings_subtitle_reset_all_description">आकार, फ़ॉन्ट, रंग, स्थान और पृष्ठभूमि को डिफ़ॉल्ट पर रीसेट करता है।</string>
     <string name="settings_subtitle_reset_all_confirm">सबटाइटल स्टाइल रीसेट करें?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">डिफ़ॉल्ट इस्तेमाल करें</string>
     <string name="settings_subtitle_position">सबटाइटल का स्थान</string>
     <string name="settings_subtitle_background_transparency">पृष्ठभूमि की पारदर्शिता</string>
-    <string name="settings_subtitle_preview_sample">यह एक नमूना है</string>
+    <string name="settings_subtitle_preview_sample">हमारे पास अभी भी समय है। चलो चलें।</string>
     <string name="settings_subtitle_customize_description">इसे चालू करें, फिर केवल वही बदलें जो आप चाहते हैं — डिफ़ॉल्ट पर छोड़ी गई हर चीज़ मूल दिखावट बनाए रखती है, जिसमें लाइव टीवी के सबटाइटल में प्रसारकों द्वारा एम्बेड किए गए रंग और स्थान शामिल हैं।</string>
     <string name="settings_subtitle_default">डिफ़ॉल्ट</string>
     <string name="settings_subtitle_color_short">रंग</string>
-    <string name="settings_subtitle_color_description">टेक्स्ट का रंग — कोई प्रीसेट, चयनकर्ता या हेक्स कोड।</string>
+    <string name="settings_subtitle_color_description">टेक्स्ट का रंग। कोई तैयार रंग चुनें या अपना खुद बनाएं।</string>
     <string name="settings_subtitle_position_short">स्थान</string>
     <string name="settings_subtitle_position_description">स्क्रीन पर सबटाइटल कहाँ दिखाई दें।</string>
     <string name="settings_subtitle_background_description">टेक्स्ट के पीछे का बॉक्स कितना ठोस हो।</string>

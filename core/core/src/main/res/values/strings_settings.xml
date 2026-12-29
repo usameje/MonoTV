@@ -2013,7 +2013,7 @@
     <!-- Translators: Description when custom subtitle styling is disabled. -->
     <string name="settings_subtitle_customize_off">Off keeps subtitles exactly as the stream and the player draw them.</string>
     <!-- Translators: Heading above the custom subtitle preview. -->
-    <string name="settings_subtitle_preview_stock">Preview — stock look</string>
+    <string name="settings_subtitle_preview_stock">As the player shows it</string>
     <!-- Translators: Button that restores every subtitle appearance setting to its default. -->
     <string name="settings_subtitle_reset_all">Reset all</string>
     <!-- Translators: Description of the Reset all row on Subtitle appearance, and body of its confirmation dialog. -->
@@ -2033,7 +2033,7 @@
     <!-- Translators: Subtitle background transparency setting title. -->
     <string name="settings_subtitle_background_transparency">Background transparency</string>
     <!-- Translators: Preview sentence for subtitle appearance. Replace with a short, natural sample sentence in the target language. -->
-    <string name="settings_subtitle_preview_sample">The quick brown fox</string>
+    <string name="settings_subtitle_preview_sample">We still have time. Let\'s go.</string>
     <!-- Translators: Description of how custom subtitle appearance options inherit defaults. -->
     <string name="settings_subtitle_customize_description">Turn this on, then change only what you want — anything left on Default keeps the stock look, including the colors and placement broadcasters embed in Live TV subtitles.</string>
     <!-- Translators: Short label for a default or inherited subtitle appearance value. -->
@@ -2041,7 +2041,7 @@
     <!-- Translators: Short subtitle color row title. -->
     <string name="settings_subtitle_color_short">Color</string>
     <!-- Translators: Description of the subtitle text color control. -->
-    <string name="settings_subtitle_color_description">Text color — a preset, the picker, or a hex code.</string>
+    <string name="settings_subtitle_color_description">The color of the text. Choose a ready one or make your own.</string>
     <!-- Translators: Short subtitle position row title. -->
     <string name="settings_subtitle_position_short">Position</string>
     <!-- Translators: Description of the subtitle position control. -->

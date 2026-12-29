@@ -979,7 +979,7 @@
     <string name="settings_dns_no_addresses"><xliff:g id="host">%1$s</xliff:g>-এর জন্য DNS কোনো ঠিকানা ফেরত দেয়নি।</string>
     <string name="settings_subtitle_customize">সাবটাইটেল নিজের মতো সাজান</string>
     <string name="settings_subtitle_customize_off">বন্ধ রাখলে স্ট্রিম ও প্লেয়ার সাবটাইটেল যেভাবে দেখায়, তা ঠিক সেভাবেই থাকে।</string>
-    <string name="settings_subtitle_preview_stock">প্রিভিউ—অপরিবর্তিত রূপ</string>
+    <string name="settings_subtitle_preview_stock">প্লেয়ার যেভাবে দেখায়</string>
     <string name="settings_subtitle_reset_all">সব রিসেট করুন</string>
     <string name="settings_subtitle_reset_all_description">আকার, ফন্ট, রঙ, অবস্থান এবং পটভূমি ডিফল্টে রিসেট করে।</string>
     <string name="settings_subtitle_reset_all_confirm">সাবটাইটেল স্টাইল রিসেট করবেন?</string>
@@ -989,11 +989,11 @@
     <string name="settings_subtitle_use_default">ডিফল্ট ব্যবহার করুন</string>
     <string name="settings_subtitle_position">সাবটাইটেলের অবস্থান</string>
     <string name="settings_subtitle_background_transparency">পটভূমির স্বচ্ছতা</string>
-    <string name="settings_subtitle_preview_sample">আজ আকাশ খুব সুন্দর</string>
+    <string name="settings_subtitle_preview_sample">আমাদের এখনও সময় আছে। চলো যাই।</string>
     <string name="settings_subtitle_customize_description">এটি চালু করুন, তারপর শুধু আপনার পছন্দের বিষয়গুলো পরিবর্তন করুন — ডিফল্টে রাখা সবকিছু মূল চেহারা বজায় রাখবে, যার মধ্যে লাইভ টিভির সাবটাইটেলে সম্প্রচারকারীদের যুক্ত করে দেওয়া রং ও অবস্থানও রয়েছে।</string>
     <string name="settings_subtitle_default">ডিফল্ট</string>
     <string name="settings_subtitle_color_short">রং</string>
-    <string name="settings_subtitle_color_description">লেখার রং — কোনো প্রিসেট, রং নির্বাচনকারী অথবা হেক্স কোড।</string>
+    <string name="settings_subtitle_color_description">লেখার রং। একটি তৈরি রং বেছে নিন অথবা নিজের রং তৈরি করুন।</string>
     <string name="settings_subtitle_position_short">অবস্থান</string>
     <string name="settings_subtitle_position_description">স্ক্রিনে সাবটাইটেল কোথায় থাকবে।</string>
     <string name="settings_subtitle_background_description">লেখার পেছনের বাক্সটি কতটা অস্বচ্ছ হবে।</string>

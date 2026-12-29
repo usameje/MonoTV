@@ -21,7 +21,7 @@ class SettingsRowsTest {
         "frame_rate", "prefer_sdr", "max_quality", "surround", "audio_delay", "external_player", "clear_choices",
         "proxy", "dns", "tmdb_key", "error_log", "detailed_log",
         // From the old More page.
-        "playlist_in_use", "backup", "local_sync", "developer",
+        "playlist_in_use", "backup", "local_sync",
         // About, a place of its own in the menu.
         "about_app", "about_update", "about_languages", "about_data", "about_sent", "about_code",
     )
@@ -34,6 +34,12 @@ class SettingsRowsTest {
         // "unlock" and "avatar" are there only while Settings is locked.
         assertEquals(agreed + setOf("services", "unlock", "avatar"), keys.toSet())
         assertEquals("a key stands for one row", keys.distinct(), keys)
+    }
+
+    @Test
+    fun `no settings row is developer`() {
+        val keys = Regex("""(?:key = |toggle\(\s*)"([^"]+)"""").findAll(all).map { it.groupValues[1] }.toList()
+        assertTrue("developer" !in keys)
     }
 
     private fun entries(name: String): Set<String> {

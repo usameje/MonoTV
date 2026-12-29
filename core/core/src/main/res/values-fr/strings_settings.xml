@@ -997,7 +997,7 @@
     <string name="settings_dns_no_addresses">Le DNS n’a renvoyé aucune adresse pour <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Personnaliser les sous-titres</string>
     <string name="settings_subtitle_customize_off">Lorsque cette option est désactivée, les sous-titres restent exactement tels que le flux et le lecteur les affichent.</string>
-    <string name="settings_subtitle_preview_stock">Aperçu — apparence d’origine</string>
+    <string name="settings_subtitle_preview_stock">Comme le lecteur l’affiche</string>
     <string name="settings_subtitle_reset_all">Tout réinitialiser</string>
     <string name="settings_subtitle_reset_all_description">Réinitialise la taille, la police, la couleur, la position et l’arrière-plan par défaut.</string>
     <string name="settings_subtitle_reset_all_confirm">Réinitialiser le style des sous-titres ?</string>
@@ -1007,11 +1007,11 @@
     <string name="settings_subtitle_use_default">Utiliser la valeur par défaut</string>
     <string name="settings_subtitle_position">Position des sous-titres</string>
     <string name="settings_subtitle_background_transparency">Transparence de l’arrière-plan</string>
-    <string name="settings_subtitle_preview_sample">Le renard agile bondit</string>
+    <string name="settings_subtitle_preview_sample">Nous avons encore le temps. Allons-y.</string>
     <string name="settings_subtitle_customize_description">Activez cette option, puis ne modifiez que ce que vous souhaitez — tout réglage laissé sur Par défaut conserve l’apparence d’origine, y compris les couleurs et le positionnement intégrés par les diffuseurs aux sous-titres de la TV en direct.</string>
     <string name="settings_subtitle_default">Par défaut</string>
     <string name="settings_subtitle_color_short">Couleur</string>
-    <string name="settings_subtitle_color_description">Couleur du texte — une valeur prédéfinie, le sélecteur de couleur ou un code hexadécimal.</string>
+    <string name="settings_subtitle_color_description">La couleur du texte. Choisissez-en une prête ou créez la vôtre.</string>
     <string name="settings_subtitle_position_short">Position</string>
     <string name="settings_subtitle_position_description">Emplacement des sous-titres à l’écran.</string>
     <string name="settings_subtitle_background_description">Degré d’opacité du fond derrière le texte.</string>
