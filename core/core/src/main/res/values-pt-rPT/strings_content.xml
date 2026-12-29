@@ -403,4 +403,5 @@
     </plurals>
     <string name="content_sort_highest_rated">Melhor classificados</string>
     <string name="content_sort_highest_rated_hint">Melhor classificados primeiro; os títulos com poucos votos ficam de fora</string>
+    <string name="files_app_storage">Ficheiros da app</string>
 </resources>

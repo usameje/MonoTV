@@ -45,8 +45,8 @@ android {
         applicationId = "dev.usameje.monotv"
         minSdk = 26
         targetSdk = 36
-        versionCode = (System.getenv("VERSION_CODE") ?: "302").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "0.3.2"
+        versionCode = (System.getenv("VERSION_CODE") ?: "400").toInt()
+        versionName = System.getenv("VERSION_NAME") ?: "0.4.0"
 
         // ARM-only single APK (arm64-v8a + armeabi-v7a) for Android TV / Fire TV devices.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

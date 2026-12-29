@@ -3,18 +3,15 @@ package tv.own.owntv.features.settings.page
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.os.Build
 import tv.own.owntv.R
 import tv.own.owntv.core.player.AudioOutputWatch
-import tv.own.owntv.core.player.FfmpegAudioSetting
 import tv.own.owntv.core.settings.SettingsRepository.ExternalPlayerSection
 import tv.own.owntv.features.settings.DNS_SEARCH_ROWS
 import tv.own.owntv.features.settings.PROXY_SEARCH_ROWS
 import tv.own.owntv.features.settings.SettingsViewModel
-import tv.own.owntv.features.settings.engineLabel
 import tv.own.owntv.features.settings.videoQualityLabel
 import tv.own.owntv.features.shell.components.surroundModeLabel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -23,12 +20,12 @@ import tv.own.owntv.ui.components.OwnTVIcon
 
 @Composable
 internal fun fixCards(env: SettingsEnv): List<SettingsCard> = listOf(
+    serviceCard(env),
     SettingsCard(stringResource(R.string.settings_vp_cat_picture), pictureRows(env)),
     SettingsCard(stringResource(R.string.settings_page_sound), soundRows(env)),
     SettingsCard(stringResource(R.string.settings_vp_cat_player), playerRows(env)),
     SettingsCard(stringResource(R.string.settings_group_network), networkRows(env)),
-    SettingsCard(stringResource(R.string.settings_playback_error_log), logRows(env)),
-    SettingsCard(stringResource(R.string.settings_page_engine), engineRows(env) + decoderRows(env)),
+    SettingsCard(null, logRows(env)),
 )
 
 @Composable
@@ -201,14 +198,7 @@ private fun networkRows(env: SettingsEnv): List<SettingsRow> {
 private fun logRows(env: SettingsEnv): List<SettingsRow> {
     val detailed by env.vm.detailedDiagnostics.collectAsStateWithLifecycle()
     return listOf(
-        SettingsRow(
-            key = "error_log",
-            icon = OwnTVIcon.INFO,
-            title = stringResource(R.string.settings_playback_error_log),
-            help = stringResource(R.string.settings_page_error_log_help),
-            okHint = R.string.settings_key_open,
-            onClick = env.opens(SettingsSub.ERROR_LOG, "error_log"),
-        ),
+        errorLogRow(env),
         SettingsRow(
             key = "detailed_log",
             icon = OwnTVIcon.CODE,
@@ -218,99 +208,5 @@ private fun logRows(env: SettingsEnv): List<SettingsRow> {
             words = stringResource(R.string.settings_search_keywords_detailed_logging),
             onClick = { env.vm.setDetailedDiagnostics(!detailed) },
         ),
-    )
-}
-
-/** Which engine plays what. These rows go once the player picks for itself on the owner's channels. */
-@Composable
-private fun engineRows(env: SettingsEnv): List<SettingsRow> {
-    val live by env.vm.liveEnginePreference.collectAsStateWithLifecycle()
-    val films by env.vm.vodEnginePreference.collectAsStateWithLifecycle()
-    val sources by env.vm.sources.collectAsStateWithLifecycle()
-
-    @Composable
-    fun own(count: Int) = if (count == 0) onOff(false) else pluralStringResource(R.plurals.settings_live_preroll_overrides, count, count)
-    val general = listOf(
-        SettingsRow(
-            key = "live_engine",
-            icon = OwnTVIcon.LIVE_TV,
-            title = stringResource(R.string.settings_live_tv_player),
-            help = stringResource(R.string.settings_live_player_description),
-            value = engineLabel(live),
-            onClick = env.opens(SettingsSheet.LIVE_ENGINE, "live_engine"),
-        ),
-        SettingsRow(
-            key = "film_engine",
-            icon = OwnTVIcon.MOVIES,
-            title = stringResource(R.string.settings_movies_series_player),
-            help = stringResource(R.string.settings_movies_player_description),
-            value = engineLabel(films),
-            onClick = env.opens(SettingsSheet.FILM_ENGINE, "film_engine"),
-        ),
-    )
-    if (sources.isEmpty()) return general
-    return general + listOf(
-        SettingsRow(
-            key = "live_engine_playlist",
-            icon = OwnTVIcon.LIVE_TV,
-            title = stringResource(R.string.settings_live_engine_per_playlist),
-            help = stringResource(R.string.settings_live_engine_per_playlist_description),
-            value = own(sources.count { it.liveEnginePreference != null }),
-            onClick = env.opens(SettingsSheet.LIVE_ENGINE_PLAYLIST, "live_engine_playlist"),
-        ),
-        SettingsRow(
-            key = "film_engine_playlist",
-            icon = OwnTVIcon.MOVIES,
-            title = stringResource(R.string.settings_vod_engine_per_playlist),
-            help = stringResource(R.string.settings_vod_engine_per_playlist_description),
-            value = own(sources.count { it.vodEnginePreference != null }),
-            onClick = env.opens(SettingsSheet.FILM_ENGINE_PLAYLIST, "film_engine_playlist"),
-        ),
-    )
-}
-
-@Composable
-private fun decoderRows(env: SettingsEnv): List<SettingsRow> {
-    val vm = env.vm
-    val hardware by vm.hwDecoding.collectAsStateWithLifecycle()
-    val software by vm.softwareDecodeAbove1080p.collectAsStateWithLifecycle()
-    val passthrough by vm.audioPassthrough.collectAsStateWithLifecycle()
-    fun toggle(key: String, icon: OwnTVIcon, title: String, help: String, on: Boolean, change: () -> Unit) =
-        SettingsRow(key = key, icon = icon, title = title, help = help, on = on, onClick = change)
-    return listOfNotNull(
-        toggle(
-            "hardware_decoding", OwnTVIcon.VIDEO, stringResource(R.string.settings_hardware_decoding),
-            stringResource(R.string.settings_help_hw), hardware,
-        ) { vm.setHwDecoding(!hardware) },
-        toggle(
-            "software_above_1080p", OwnTVIcon.VIDEO, stringResource(R.string.settings_software_decode_above_1080p),
-            stringResource(R.string.settings_software_decode_above_1080p_description), software,
-        ) { vm.setSoftwareDecodeAbove1080p(!software) },
-        if (vm.tunnelingSupported) tunnelRow(vm) else null,
-        toggle(
-            "ffmpeg_audio", OwnTVIcon.AUDIO, stringResource(R.string.settings_ffmpeg_audio),
-            stringResource(R.string.settings_ffmpeg_audio_description), FfmpegAudioSetting.active,
-            env.opens(SettingsSheet.FFMPEG, "ffmpeg_audio"),
-        ),
-        toggle(
-            "passthrough", OwnTVIcon.AUDIO, stringResource(R.string.settings_audio_passthrough),
-            stringResource(R.string.settings_audio_passthrough_description), passthrough,
-        ) { vm.setAudioPassthrough(!passthrough) },
-    )
-}
-
-/** Only where a decoder can do it; after a failure the explanation says why it is off. */
-@Composable
-private fun tunnelRow(vm: SettingsViewModel): SettingsRow {
-    val on by vm.tunneledPlayback.collectAsStateWithLifecycle()
-    val failed by vm.tunnelingFailed.collectAsStateWithLifecycle()
-    return SettingsRow(
-        key = "tunneled",
-        icon = OwnTVIcon.VIDEO,
-        title = stringResource(R.string.settings_tunneled_playback),
-        help = stringResource(R.string.settings_tunneled_playback_description) +
-            if (failed && !on) " " + stringResource(R.string.settings_tunneled_playback_failed) else "",
-        on = on,
-        onClick = { vm.setTunneledPlayback(!on) },
     )
 }

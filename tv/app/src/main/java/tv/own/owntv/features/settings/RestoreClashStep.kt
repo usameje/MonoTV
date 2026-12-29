@@ -1,8 +1,5 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,10 +18,8 @@ import tv.own.owntv.core.categorylock.PinAttempt
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.features.profiles.ProtectedProfilePinDialog
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.restoreAfterDialogClose
-import tv.own.owntv.ui.stage.StagePopup
-import tv.own.owntv.ui.stage.StagePopupOption
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 
 /**
  * A restore's profiles that have the name of one already here, asked about one at a time: Merge into it,
@@ -68,31 +63,32 @@ internal fun RestoreClashStep(
             )
         } else {
             val first = remember { FocusRequester() }
-            LaunchedEffect(Unit) { restoreAfterDialogClose(first) }
-            StagePopup(
-                onDismiss = onCancel,
+            MonoActionPanel(
                 icon = OwnTVIcon.PERSON,
                 title = stringResource(R.string.settings_backup_profile_clash_title, clash.name),
-                body = stringResource(R.string.settings_backup_profile_clash_body),
-                width = 820.mpx,
+                line = stringResource(R.string.settings_backup_profile_clash_body),
+                onDismiss = onCancel,
+                first = first,
             ) {
-                Column(Modifier.focusGroup().focusRequester(first), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
-                    StagePopupOption(
-                        title = stringResource(R.string.settings_backup_profile_merge),
-                        subtitle = stringResource(R.string.settings_backup_profile_merge_description),
-                        onClick = { pick(ProfileRestoreChoice.Merge) },
-                    )
-                    StagePopupOption(
-                        title = stringResource(R.string.settings_backup_profile_replace),
-                        subtitle = stringResource(R.string.settings_backup_profile_replace_description),
-                        onClick = { pick(ProfileRestoreChoice.Replace) },
-                    )
-                    StagePopupOption(
-                        title = stringResource(R.string.settings_backup_profile_keep_both),
-                        subtitle = stringResource(R.string.settings_backup_profile_keep_both_description, keepName),
-                        onClick = { pick(ProfileRestoreChoice.KeepBoth(keepName)) },
-                    )
-                }
+                MonoSidePanelItem(
+                    text = stringResource(R.string.settings_backup_profile_merge),
+                    subtitle = stringResource(R.string.settings_backup_profile_merge_description),
+                    onClick = { pick(ProfileRestoreChoice.Merge) },
+                    wrapText = true,
+                    modifier = Modifier.focusRequester(first),
+                )
+                MonoSidePanelItem(
+                    text = stringResource(R.string.settings_backup_profile_replace),
+                    subtitle = stringResource(R.string.settings_backup_profile_replace_description),
+                    onClick = { pick(ProfileRestoreChoice.Replace) },
+                    wrapText = true,
+                )
+                MonoSidePanelItem(
+                    text = stringResource(R.string.settings_backup_profile_keep_both),
+                    subtitle = stringResource(R.string.settings_backup_profile_keep_both_description, keepName),
+                    onClick = { pick(ProfileRestoreChoice.KeepBoth(keepName)) },
+                    wrapText = true,
+                )
             }
         }
     }

@@ -142,7 +142,21 @@
     <string name="setup_vod_movie_catalog">Catalogue de films à la demande</string>
     <string name="setup_series">Séries</string>
     <string name="setup_tv_series_catalog">Catalogue de séries TV</string>
-    <string name="setup_start_import">Démarrer l’importation</string>
+    <string name="setup_start_import">Ajouter</string>
+    <string name="setup_form_missing">Il manque : <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Vérifie que le serveur répond et que le compte fonctionne. Rien n\'est enregistré.</string>
+    <string name="setup_add_help">Ajoute la liste de lecture et commence à charger ses chaînes, films et séries.</string>
+    <string name="setup_save_help">Enregistre vos modifications. La liste de lecture est rechargée uniquement lorsque le serveur, la connexion ou ce qui doit être synchronisé a changé.</string>
+    <string name="setup_name_help">Le nom affiché dans l’application. Laissez vide pour le nom par défaut.</string>
+    <string name="setup_address_help">Recopiez exactement ce que votre fournisseur a envoyé.</string>
+    <string name="setup_login_help">Votre fournisseur l’envoie avec l’abonnement.</string>
+    <string name="setup_mac_help">L’adresse que votre fournisseur a enregistrée pour votre abonnement.</string>
+    <string name="setup_asked_only_help">Laissez vide, sauf si votre fournisseur le demande.</string>
+    <string name="setup_home_login_help">Les identifiants de votre serveur. Laissez vide s’il n’en demande pas.</string>
+    <string name="setup_server_save_help">Enregistre ce serveur, afin que ses dossiers apparaissent dans la Bibliothèque sous Fichiers.</string>
+    <string name="setup_add_with_remote">Avec la télécommande</string>
+    <string name="setup_add_with_remote_help">Saisissez ici, sur le téléviseur, les détails de votre liste de lecture.</string>
+    <string name="setup_add_other_device">Depuis un téléphone ou un ordinateur</string>
     <string name="setup_update_source_save">Enregistrer</string>
     <string name="setup_pick_playlist_file">Choisir un fichier de liste de lecture (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Préréglage du modèle d’appareil</string>
@@ -173,14 +187,14 @@
     <string name="companion_service_config_again">Envoyer d’autres informations de connexion</string>
     <string name="companion_add_page_title">MonoTV — Ajouter une source</string>
     <string name="companion_add_heading">Ajouter une source</string>
-    <string name="companion_add_description">Renseignez une source et appuyez sur Envoyer. Elle apparaît sur la TV — prenez la télécommande et appuyez sur Démarrer l’importation lorsque vous êtes prêt.</string>
+    <string name="companion_add_description">Renseignez une source et appuyez sur Envoyer. Elle apparaît sur la TV — prenez la télécommande et appuyez sur Ajouter lorsque vous êtes prêt.</string>
     <string name="companion_default_playlist">Liste de lecture par défaut</string>
     <string name="companion_send_to_tv">Envoyer vers la TV</string>
     <string name="companion_sync_xtream_hint">Éléments à synchroniser — Maintenant lance d’abord l’importation, Plus tard synchronise en arrière-plan et Désactivé n’est jamais récupéré.</string>
     <string name="companion_sync_stalker_hint">Éléments à synchroniser — la TV en direct est réglée par défaut sur Maintenant ; les films et séries sont réglés par défaut sur Plus tard, car la VOD Stalker est lente.</string>
     <string name="companion_saved_page_title">MonoTV — Envoyé</string>
     <string name="companion_saved_heading">Envoyé vers votre TV ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> se trouve maintenant sur l’écran Ajouter une source de la TV. Vérifiez les informations qui y figurent et appuyez sur Démarrer l’importation avec la télécommande.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> se trouve maintenant sur l’écran Ajouter une source de la TV. Vérifiez les informations qui y figurent et appuyez sur Ajouter avec la télécommande.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> se trouve maintenant sur l’écran Ajouter une source de la TV. Vérifiez les informations qui y figurent et appuyez sur Enregistrer avec la télécommande.</string>
     <string name="companion_saved_send_another">Envoyer une autre source</string>
     <string name="companion_edit_page_title">MonoTV — Modifier la source</string>
@@ -284,4 +298,8 @@
     <string name="setup_importing_title">Import de <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Ajouter un guide TV</string>
     <string name="setup_add_guide_line">Une nouvelle installation n’a pas encore de guide</string>
+    <string name="setup_stalker_serial_number">Numéro de série</string>
+    <string name="setup_stalker_device_id">Identifiant de l’appareil</string>
+    <string name="setup_stalker_device_id2">Identifiant de l’appareil 2</string>
+    <string name="setup_stalker_signature">Signature</string>
 </resources>

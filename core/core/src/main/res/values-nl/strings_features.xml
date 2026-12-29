@@ -5,7 +5,7 @@
     <string name="profiles_edit">Profiel bewerken</string>
     <string name="profiles_name">Naam</string>
     <string name="profiles_name_hint">bijv. Alex</string>
-    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar">Avatar</string>
     <string name="profiles_avatar_own_picture">Je eigen foto</string>
     <string name="profiles_kids">Kinderprofiel</string>
     <string name="profiles_kids_description">Vereenvoudigd en veilig bladeren</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Opslaan</string>
     <string name="profiles_gate_title">Wie kijkt er?</string>
     <string name="profiles_gate_subtitle">Elk profiel heeft eigen favorieten en een eigen geschiedenis</string>
+    <string name="profiles_gate_new">Nieuw</string>
+    <string name="profiles_gate_pick_for_title">Kies wie er kijkt om het te openen</string>
+    <string name="profiles_gate_new_title">Een profiel voor iedereen thuis</string>
     <string name="profiles_wrong_pin">Onjuiste PIN — probeer het opnieuw</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — voer PIN in</string>
     <string name="profiles_protected_edit">Het heeft een profielvergrendeling of een instellingenvergrendeling. Voer een van beide pincodes in om het te wijzigen.</string>
@@ -548,4 +551,13 @@
     <string name="sports_broadcasts_espn">Van ESPN (alleen Verenigde Staten)</string>
     <string name="sports_broadcasts_find_first">Gebruik Zenders zoeken om de zenders in je gids te zien die deze wedstrijd uitzenden.</string>
     <string name="sports_broadcasts_none">Geen vermeld</string>
+    <string name="sports_none_chosen">Geen</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> team</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> teams</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> van <xliff:g id="total">%2$d</xliff:g> gekozen</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> van <xliff:g id="total">%2$d</xliff:g> gekozen</item>
+    </plurals>
 </resources>

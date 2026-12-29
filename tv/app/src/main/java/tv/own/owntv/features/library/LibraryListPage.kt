@@ -128,6 +128,8 @@ internal fun <T : Any> LibraryList(
     /** Up from the first row. */
     onUp: () -> Unit = host.onUp,
     state: LibraryListState = remember { LibraryListState() },
+    softEnd: Boolean = true,
+    heading: @Composable (text: String, first: Boolean) -> Unit = { text, first -> GroupTitle(text, first) },
     row: @Composable (T, Modifier) -> Unit,
 ) {
     val keys = remember(groups) { groups.orEmpty().flatMap { group -> group.items.map(keyOf) } }
@@ -136,13 +138,13 @@ internal fun <T : Any> LibraryList(
     LazyColumn(
         state = state.list,
         modifier = modifier
-            .softRowsEnd({ state.list.layoutInfo }, background) { true }
+            .softRowsEnd({ state.list.layoutInfo }, background) { softEnd }
             .onFocusChanged { state.hasFocus = it.hasFocus }
             .focusProperties { onExit = { if (requestedFocusDirection in ALL_MOVES - exits) cancelFocusChange() } }
             .focusGroup(),
     ) {
         groups.orEmpty().forEachIndexed { at, group ->
-            group(group, first = at == 0, keyOf) { item ->
+            group(group, first = at == 0, keyOf, heading) { item ->
                 val key = keyOf(item)
                 val up = if (key == keys.firstOrNull()) Modifier.onUpKey(onUp) else Modifier
                 row(item, up.focusRequester(state.requester(key)).onFocusChanged { if (it.hasFocus) state.focusedKey = key })
@@ -151,8 +153,14 @@ internal fun <T : Any> LibraryList(
     }
 }
 
-private fun <T : Any> LazyListScope.group(group: LibraryRow<T>, first: Boolean, keyOf: (T) -> String, row: @Composable (T) -> Unit) {
-    if (group.title.isNotEmpty()) item(key = "title:${group.key}") { GroupTitle(group.title, first) }
+private fun <T : Any> LazyListScope.group(
+    group: LibraryRow<T>,
+    first: Boolean,
+    keyOf: (T) -> String,
+    heading: @Composable (String, Boolean) -> Unit,
+    row: @Composable (T) -> Unit,
+) {
+    if (group.title.isNotEmpty()) item(key = "title:${group.key}") { heading(group.title, first) }
     items(group.items, key = keyOf) { row(it) }
 }
 

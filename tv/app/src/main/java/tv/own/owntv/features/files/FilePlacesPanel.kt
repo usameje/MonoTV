@@ -54,7 +54,8 @@ private fun FilePlaceKind.icon(): OwnTVIcon = when (this) {
 }
 
 /**
- * Files' Manage panel, drawn from core's [FilePlacePicker]: the added folders with Remove, then Add →
+ * Files' Manage panel, drawn from core's [FilePlacePicker]: the added folders with Remove, the home
+ * servers, then Add →
  * kind → server → folders, "Add this folder" as often as the user likes. Back always goes one step back.
  * A new WebDAV server is added in the shell's own
  * server form, opened on its own with this panel closed — a popup over a popup keeps the first one's focus trap.
@@ -83,6 +84,7 @@ internal fun FilePlacesPanel(picker: FilePlacePicker = koinInject()) {
                 if (added.isNotEmpty()) StagePopupLabel(kind.label().uppercase(), Modifier.padding(top = 8.mpx))
                 added.forEach { place -> PlaceRow(place, picker) }
             }
+            ServerRows(picker)
             StagePopupOption(stringResource(R.string.files_add_folder), picker::add, modifier = Modifier.focusRequester(first),
                 leading = { StagePopupIcon(OwnTVIcon.ADD) })
         }
@@ -106,6 +108,28 @@ private fun PlaceRow(place: FilePlace, picker: FilePlacePicker) {
     }
     StagePopupOption(place.name, { picker.remove(place) }, subtitle = where, value = stringResource(R.string.settings_customize_remove),
         leading = { StagePopupIcon(place.kind.icon()) })
+}
+
+@Composable
+private fun ServerRows(picker: FilePlacePicker) {
+    val destination = koinInject<DownloadDestination>()
+    val servers by picker.webdavServers.collectAsStateWithLifecycle()
+    if (servers.isEmpty()) return
+    StagePopupLabel(stringResource(R.string.settings_sources_home).uppercase(), Modifier.padding(top = 8.mpx))
+    servers.forEach { server ->
+        val desc = listOfNotNull(
+            stringResource(if (server.smb) R.string.setup_smb else R.string.setup_webdav),
+            server.root.substringAfter("://").takeIf { it != server.title },
+            stringResource(R.string.server_read_only).takeIf { server.readOnly },
+        ).joinToString(stringResource(R.string.settings_sources_details_separator))
+        StagePopupOption(
+            server.title,
+            { picker.close(); destination.edit(server) },
+            subtitle = desc,
+            value = stringResource(R.string.common_edit),
+            leading = { StagePopupIcon(OwnTVIcon.NETWORK) },
+        )
+    }
 }
 
 @Composable

@@ -1,9 +1,6 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,15 +15,22 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoNotice
-import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.format.localizedInteger
+import androidx.compose.foundation.rememberScrollState
+import tv.own.owntv.ui.components.rememberDialogFocusRestore
+import tv.own.owntv.ui.components.restoreAfterDialogClose
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.MonoSwitchRow
+import tv.own.owntv.ui.components.mono.MonoPanelNote
+import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 
 /**
  * Languages the OpenSubtitles search can be restricted to (ISO 639-1, the codes their API expects).
@@ -90,7 +94,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
     var showDeleteSubs by remember { mutableStateOf(false) }
     var showLangPicker by remember { mutableStateOf(false) }
     var showApiAccess by remember { mutableStateOf(false) }
-    var apiWasOpen by remember { mutableStateOf(false) }
     val apiRowFocus = remember { FocusRequester() }
     var showRemoteSetup by remember { mutableStateOf(false) }
     // Which door opened Remote: the sign-in chooser (credentials + advanced) or the standalone
@@ -131,7 +134,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
         // at the delay above, so the payload would silently never be applied.
         pendingRemote = null
     }
-    var langPickerWasOpen by remember { mutableStateOf(false) }
     val langRowFocus = remember { FocusRequester() }
     // Returning from the Delete-subtitles screen should land back on the row that opened it,
     // not the first row (Sign out / Sign in).
@@ -145,41 +147,52 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
     }
     val firstFocus = remember { FocusRequester() }
     val deleteFocus = remember { FocusRequester() }
-    // Entry focus once, on first composition (keying on `state` stole focus on every refresh).
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(60)
-        runCatching { firstFocus.requestFocus() }
-    }
-    // Returning from Delete subtitles lands back on the row that opened it.
-    LaunchedEffect(showDeleteSubs) {
-        if (!showDeleteSubs && returnedFromDelete) {
-            returnedFromDelete = false
-            kotlinx.coroutines.delay(60)
-            runCatching { deleteFocus.requestFocus() }
-        }
+    val scrollState = rememberScrollState()
+    val anyDialogOpen = showSetupChooser || showSignIn || showApiAccess || showRemoteSetup || pendingRemote != null || showLangPicker || error != null
+    val dialogFocus = rememberDialogFocusRestore(anyDialogOpen, scrollState)
+    LaunchedEffect(error) {
+        if (error != null && dialogFocus.value == null) dialogFocus.value = firstFocus
     }
     val deleteVm: DeleteSubtitlesViewModel = koinViewModel()
-    val movieSubs by deleteVm.movieCount.collectAsStateWithLifecycle()
-    val seriesSubs by deleteVm.seriesCount.collectAsStateWithLifecycle()
-    val downloaded = movieSubs + seriesSubs
+    val downloadedSubs by deleteVm.items.collectAsStateWithLifecycle()
+    val downloaded = downloadedSubs.values.sumOf { it.size }
+    // Entry focus once, or back on Delete subtitles after returning from it (keying on `state` stole focus on every refresh).
+    LaunchedEffect(Unit) {
+        val target = if (returnedFromDelete) {
+            returnedFromDelete = false
+            if (downloaded > 0) deleteFocus else firstFocus
+        } else {
+            firstFocus
+        }
+        if (!anyDialogOpen) restoreAfterDialogClose(target)
+    }
+    // Sign-out/sign-in swaps the top account row; re-focus it without stealing focus on in-place SignedIn refreshes.
+    val stateKind = state.javaClass
+    var prevStateKind by remember { mutableStateOf(stateKind) }
+    LaunchedEffect(stateKind) {
+        val changed = stateKind != prevStateKind
+        prevStateKind = stateKind
+        if (changed && state !is OpenSubtitlesViewModel.UiState.Busy && !anyDialogOpen) {
+            restoreAfterDialogClose(firstFocus)
+        }
+    }
 
     // ACCOUNT, SEARCH and ON THIS TV as rows; the account's details in the panel.
     val ok = stringResource(R.string.common_ok)
     val back = stringResource(R.string.common_back)
     val content = stringResource(R.string.settings_group_content_metadata)
-    val signedIn = state as? OpenSubtitlesViewModel.UiState.SignedIn
     val connection = if (storedApiKey.isNotBlank()) {
         stringResource(R.string.settings_open_subtitles_key_set)
     } else {
         stringResource(R.string.settings_open_subtitles_key_missing)
     }
-    val rowCount = (if (signedIn != null) 3 else 1) + (if (filterEnabled) 2 else 1) + 1
     StageFullPage(
         parents = listOf(content),
         title = stringResource(R.string.settings_open_subtitles),
-        count = pluralStringResource(R.plurals.settings_setting_count, rowCount, rowCount),
+        count = "",
         onBack = onBack,
         modifier = modifier,
+        scroll = scrollState,
         rowsFocus = firstFocus,
     ) {
         val accountTitle = stringResource(R.string.player_subtitles_account)
@@ -198,15 +211,14 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     else -> null
                 }
                 val resets = openSubtitlesResetLabel(session.resetTime)
-                val accountLines: @Composable () -> Unit = {
-                    Column(Modifier.padding(top = 10.mpx), verticalArrangement = Arrangement.spacedBy(4.mpx)) {
-                        SettingPanelLine(stringResource(R.string.player_subtitles_connected_as), session.username)
-                        SettingPanelLine(accountTitle, account)
-                        if (downloads != null) SettingPanelLine(stringResource(R.string.player_subtitles_downloads), downloads)
-                        SettingPanelLine(stringResource(R.string.player_subtitles_resets), resets)
-                        SettingPanelLine(stringResource(R.string.settings_metadata_connection), connection)
-                    }
-                }
+                val line: @Composable (Int, String) -> String = { label, text -> stringResource(label) + ": " + text }
+                val accountLines = listOfNotNull(
+                    line(R.string.player_subtitles_connected_as, session.username),
+                    line(R.string.player_subtitles_account, account),
+                    downloads?.let { line(R.string.player_subtitles_downloads, it) },
+                    line(R.string.player_subtitles_resets, resets),
+                    line(R.string.settings_metadata_connection, connection),
+                ).joinToString("\n")
                 val signOut = stringResource(R.string.player_subtitles_sign_out)
                 StageSettingRow(
                     icon = OwnTVIcon.PERSON,
@@ -215,12 +227,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     value = null,
                     onClick = { vm.signOut() },
                     modifier = Modifier.focusRequester(firstFocus),
-                    help = SettingHelp(
-                        accountTitle,
-                        stringResource(R.string.player_subtitles_delete_login_message),
-                        hints = listOf(ok to signOut, back to content),
-                        extra = accountLines,
-                    ),
+                    help = SettingHelp(accountTitle, accountLines + "\n\n" + stringResource(R.string.player_subtitles_delete_login_message)),
                 )
                 val refresh = stringResource(R.string.player_subtitles_refresh)
                 StageSettingRow(
@@ -229,7 +236,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     desc = resets,
                     value = null,
                     onClick = { vm.refresh() },
-                    help = SettingHelp(accountTitle, refresh, hints = listOf(ok to refresh, back to content), extra = accountLines),
+                    help = SettingHelp(accountTitle, accountLines, okHint = R.string.player_subtitles_refresh),
                 )
                 val advTitle = stringResource(R.string.settings_open_subtitles_advanced)
                 StageSettingRow(
@@ -237,7 +244,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     title = advTitle,
                     desc = stringResource(R.string.settings_line_os_advanced),
                     value = SettingValue.Opens(connection),
-                    onClick = { showApiAccess = true },
+                    onClick = { dialogFocus.value = apiRowFocus; showApiAccess = true },
                     modifier = Modifier.focusRequester(apiRowFocus),
                     help = SettingHelp(advTitle, stringResource(R.string.settings_open_subtitles_api_key_description), hints = listOf(ok to stringResource(R.string.settings_key_open), back to content)),
                 )
@@ -251,7 +258,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     title = signIn,
                     desc = stringResource(R.string.settings_signed_out),
                     value = SettingValue.Opens(null),
-                    onClick = { showSetupChooser = true },
+                    onClick = { dialogFocus.value = firstFocus; showSetupChooser = true },
                     modifier = Modifier.focusRequester(firstFocus),
                     help = SettingHelp(accountTitle, connect, hints = listOf(ok to signIn, back to content)),
                 )
@@ -281,7 +288,7 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                 title = langTitle,
                 desc = stringResource(R.string.settings_line_os_search_language),
                 value = SettingValue.Choice(searchLanguageName),
-                onClick = { showLangPicker = true },
+                onClick = { dialogFocus.value = langRowFocus; showLangPicker = true },
                 modifier = Modifier.focusRequester(langRowFocus),
                 help = SettingHelp(langTitle, stringResource(R.string.player_subtitles_search_language_description), hints = listOf(ok to stringResource(R.string.settings_key_change), back to content)),
             )
@@ -297,19 +304,18 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             onClick = { showDeleteSubs = true },
             modifier = Modifier.focusRequester(deleteFocus),
             help = SettingHelp(deleteTitle, stringResource(R.string.player_subtitles_delete_description), hints = listOf(ok to stringResource(R.string.settings_key_open), back to content)),
+            enabled = downloaded > 0,
         )
 
         // OpenSubtitles attribution — logo + line, mirroring the TMDB credit in Metadata.
-        Column(Modifier.padding(start = 22.mpx, top = 28.mpx)) {
+        Column(Modifier.padding(MonoThemeTokens.spacing.lg)) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(tv.own.owntv.R.drawable.ic_opensubtitles_logo),
                 contentDescription = stringResource(R.string.settings_open_subtitles),
             )
-            Text(
-                stringResource(R.string.player_subtitles_api_notice),
-                style = stageText(15, 500),
-                color = StageColors.Muted,
-                modifier = Modifier.padding(top = 8.mpx),
+            MonoText(
+                stringResource(R.string.player_subtitles_api_notice), style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
+                modifier = Modifier.padding(top = MonoThemeTokens.spacing.sm),
             )
         }
     }
@@ -359,14 +365,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             onDismiss = { showApiAccess = false },
         )
     }
-    LaunchedEffect(showApiAccess) {
-        if (showApiAccess) apiWasOpen = true
-        else if (apiWasOpen && !showRemoteSetup) {
-            apiWasOpen = false
-            kotlinx.coroutines.delay(80)
-            runCatching { apiRowFocus.requestFocus() }
-        }
-    }
 
     if (showRemoteSetup) {
         CompanionKeyDialog(
@@ -392,17 +390,6 @@ fun OpenSubtitlesAccountScreen(onBack: () -> Unit, modifier: Modifier = Modifier
             },
             onDismiss = { showLangPicker = false },
         )
-    }
-    // Return focus to the language row after the dialog closes instead of letting it fall to the first
-    // row (same pattern as MetadataSettingsScreen). Gated so it can't steal entry focus on first compose.
-    LaunchedEffect(showLangPicker) {
-        if (showLangPicker) {
-            langPickerWasOpen = true
-        } else if (langPickerWasOpen) {
-            langPickerWasOpen = false
-            kotlinx.coroutines.delay(80)
-            runCatching { langRowFocus.requestFocus() }
-        }
     }
 
     error?.let { err ->
@@ -444,26 +431,27 @@ private fun openSubtitlesResetLabel(raw: String?): String {
 @Composable
 private fun OpenSubtitlesSetupChooser(onRemote: () -> Unit, onLocal: () -> Unit, onDismiss: () -> Unit) {
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.settings_open_subtitles_setup_title),
-        body = stringResource(R.string.settings_open_subtitles_setup_description),
-        buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19) },
+        line = stringResource(R.string.settings_open_subtitles_setup_description),
+        onDismiss = onDismiss,
+        first = firstFocus,
     ) {
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_open_subtitles_setup_remote),
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_open_subtitles_setup_remote),
             subtitle = stringResource(R.string.settings_open_subtitles_setup_remote_description),
             onClick = onRemote,
+            icon = OwnTVIcon.SHARE,
+            wrapText = true,
             modifier = Modifier.focusRequester(firstFocus),
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.SHARE) },
         )
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_open_subtitles_setup_local),
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_open_subtitles_setup_local),
             subtitle = stringResource(R.string.settings_open_subtitles_setup_local_description),
             onClick = onLocal,
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.PERSON) },
+            icon = OwnTVIcon.PERSON,
+            wrapText = true,
         )
     }
 }
@@ -479,34 +467,35 @@ private fun OpenSubtitlesApiPopup(
     onDismiss: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.settings_open_subtitles_advanced),
-        body = stringResource(R.string.settings_open_subtitles_api_key_description),
-        buttons = {
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_remove_custom_access), onClick = onRemove, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_save), onClick = onSave, height = 56.mpx, textSize = 19, tinted = true)
-        },
+        line = stringResource(R.string.settings_open_subtitles_api_key_description),
+        onDismiss = onDismiss,
+        first = firstFocus,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.common_save), onSave),
+        ),
     ) {
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_open_subtitles_setup_remote),
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_open_subtitles_setup_remote),
             subtitle = stringResource(R.string.settings_metadata_key_from_phone_desc),
             onClick = onRemote,
+            icon = OwnTVIcon.SHARE,
+            wrapText = true,
             modifier = Modifier.focusRequester(firstFocus),
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.SHARE) },
         )
-        Column(Modifier.padding(top = 10.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.settings_open_subtitles_api_key),
-                value = key,
-                onValueChange = onKeyChange,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        StageFieldRow(
+            icon = OwnTVIcon.PENCIL,
+            label = stringResource(R.string.settings_open_subtitles_api_key),
+            value = key,
+            onValueChange = onKeyChange,
+        )
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_remove_custom_access), onClick = onRemove,
+            icon = OwnTVIcon.TRASH, danger = true, wrapText = true,
+        )
     }
 }
 
@@ -528,52 +517,45 @@ private fun OpenSubtitlesSignInDialog(
     onDismiss: () -> Unit,
 ) {
     val fieldFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { fieldFocus.requestFocus() } }
-    // One Stage popup; it scrolls and moves above the TV keyboard, so Sign in stays reachable while typing.
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.SUBTITLE,
         title = stringResource(R.string.player_subtitles_sign_in_title),
-        body = stringResource(R.string.player_subtitles_sign_in_to_use),
-        buttons = {
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.player_subtitles_sign_in), onClick = onSubmit, height = 56.mpx, textSize = 19, tinted = true)
-        },
+        line = stringResource(R.string.player_subtitles_sign_in_to_use),
+        onDismiss = onDismiss,
+        first = fieldFocus,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.player_subtitles_sign_in), onSubmit),
+        ),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.player_subtitles_username),
-                value = username,
-                onValueChange = onUsernameChange,
-                modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus),
-            )
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.player_subtitles_password),
-                value = password,
-                onValueChange = onPasswordChange,
-                modifier = Modifier.fillMaxWidth(),
-                password = true,
-            )
-        }
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.player_subtitles_stay_signed_in), subtitle = stringResource(R.string.player_subtitles_session),
-            onClick = { onStayChange(!staySignedIn) }, modifier = Modifier.padding(top = 8.mpx),
-            trailing = { tv.own.owntv.ui.stage.StageSwitch(staySignedIn) },
+        StageFieldRow(
+            icon = OwnTVIcon.PERSON,
+            label = stringResource(R.string.player_subtitles_username),
+            value = username,
+            onValueChange = onUsernameChange,
+            modifier = Modifier.focusRequester(fieldFocus),
         )
-        tv.own.owntv.ui.stage.StagePopupDivider()
-        tv.own.owntv.ui.stage.StagePopupLabel(stringResource(R.string.settings_open_subtitles_api_key).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]))
-        Text(stringResource(R.string.settings_open_subtitles_api_key_description), style = tv.own.owntv.ui.theme.stageText(15, 500), color = tv.own.owntv.ui.theme.StageColors.Muted, modifier = Modifier.padding(bottom = 12.mpx))
-        Column(verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.settings_open_subtitles_api_key),
-                value = apiKey,
-                onValueChange = onApiKeyChange,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        StageFieldRow(
+            icon = OwnTVIcon.LOCK,
+            label = stringResource(R.string.player_subtitles_password),
+            value = password,
+            onValueChange = onPasswordChange,
+            password = true,
+        )
+        MonoSwitchRow(
+            text = stringResource(R.string.player_subtitles_stay_signed_in),
+            subtitle = stringResource(R.string.player_subtitles_session),
+            on = staySignedIn,
+            onToggle = { onStayChange(!staySignedIn) },
+        )
+        MonoSidePanelDivider()
+        StageFieldRow(
+            icon = OwnTVIcon.PENCIL,
+            label = stringResource(R.string.settings_open_subtitles_api_key),
+            value = apiKey,
+            onValueChange = onApiKeyChange,
+        )
+        MonoPanelNote(stringResource(R.string.settings_open_subtitles_api_key_description))
     }
 }
 

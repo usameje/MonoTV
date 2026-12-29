@@ -2,4 +2,13 @@
 <resources>
     <!-- Launch-window background. Matches Midnight (#0F1222) so cold start is seamless. -->
     <color name="owntv_window_bg">#0F1222</color>
+
+    <!-- Behind the logo before the app runs: near all six themes. Then each theme's own background, as in MonoColors. -->
+    <color name="start_neutral">#141417</color>
+    <color name="start_midnight">#0F1222</color>
+    <color name="start_graphite">#17181B</color>
+    <color name="start_violet">#1A1226</color>
+    <color name="start_emerald">#0D1A15</color>
+    <color name="start_amber">#1C150C</color>
+    <color name="start_rose">#1F1017</color>
 </resources>

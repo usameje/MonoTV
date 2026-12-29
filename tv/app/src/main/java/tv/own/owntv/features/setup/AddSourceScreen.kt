@@ -1,7 +1,9 @@
 package tv.own.owntv.features.setup
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,8 +13,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +42,7 @@ import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.sync.SyncScopeChoice
 import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingHelp
+import tv.own.owntv.features.settings.page.LocalSettingsInner
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageAction
@@ -58,8 +63,11 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.DayStepperDialog
 import tv.own.owntv.ui.components.StorageBrowser
-
-private enum class SourceKind { XTREAM, M3U, STALKER, WEBDAV, SMB }
+import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.text.inPageDirection
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import androidx.compose.foundation.rememberScrollState
+import tv.own.owntv.ui.components.rememberDialogFocusRestore
 
 /** UI state of the Xtream "Test HLS support" probe. Local to this screen — the probe is one short
  *  request and saves nothing unless the source already exists. */
@@ -218,6 +226,17 @@ fun AddSourceScreen(
     var sourceTest by remember { mutableStateOf<SourceTestUi?>(null) }
     // True while the "this stops playback and takes a while" confirmation is up.
     var confirmMeasure by remember { mutableStateOf(false) }
+    // A source without a name is not named after its address.
+    val defaultLabel = stringResource(R.string.setup_default_iptv)
+    val scrollState = rememberScrollState()
+    val dialogFocus = rememberDialogFocusRestore(
+        showFileBrowser || showUaPresetPicker || showAutoRefreshPicker || showManualDaysPicker || sourceTest != null || confirmMeasure,
+        scrollState,
+    )
+    val fileRowFocus = remember { FocusRequester() }
+    val uaPresetRowFocus = remember { FocusRequester() }
+    val autoRefreshRowFocus = remember { FocusRequester() }
+    val testRowFocus = remember { FocusRequester() }
     // Cancelling this closes the probe's streams — it releases them in a `finally` — so Skip hands
     // the provider's connections straight back instead of leaving them held.
     var measureJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -233,7 +252,7 @@ fun AddSourceScreen(
             SourceKind.WEBDAV, SourceKind.SMB -> error("A server is not a playlist")
             SourceKind.XTREAM -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.XTREAM,
-                url = server.trim(), username = username.trim(), password = password, userAgent = ua, httpReferer = ref,
+                url = server.trim(), username = username.trim(), password = password.ifBlank { initial?.password.orEmpty() }, userAgent = ua, httpReferer = ref,
             )
             SourceKind.M3U -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.M3U,
@@ -263,7 +282,7 @@ fun AddSourceScreen(
      */
     fun runSourceTest() {
         val probe = formSource()
-        val label = name.ifBlank { probe.url }
+        val label = name.ifBlank { defaultLabel }
         sourceTest = SourceTestUi.Running(label)
         scope.launch {
             val result = sourceTester.test(probe)
@@ -280,7 +299,7 @@ fun AddSourceScreen(
      */
     fun runConnectionMeasurement() {
         val source = initial ?: return
-        val label = name.ifBlank { source.url }
+        val label = name.ifBlank { defaultLabel }
         measureJob?.cancel()
         measureJob = scope.launch {
             runCatching { engines.stopAll() }
@@ -302,7 +321,7 @@ fun AddSourceScreen(
                 type = SourceType.XTREAM,
                 url = server.trim(),
                 username = username.trim(),
-                password = password,
+                password = password.ifBlank { initial?.password.orEmpty() },
                 userAgent = userAgent.trim().takeIf { it.isNotBlank() },
             )
             // Stream ids belong to the panel that issued them, so a saved channel is only a valid
@@ -439,18 +458,21 @@ fun AddSourceScreen(
     val showContentToggles = kind == SourceKind.XTREAM || kind == SourceKind.STALKER
     val hasAnySectionOn = syncLive != SyncScopeChoice.Off || syncMovies != SyncScopeChoice.Off || syncSeries != SyncScopeChoice.Off
     val macValid = tv.own.owntv.core.stalker.StalkerClient.canonicalizeMac(mac) != null
-    val canStart = when (kind) {
-        SourceKind.XTREAM -> server.isNotBlank() && username.isNotBlank() && password.isNotBlank() && hasAnySectionOn
-        SourceKind.M3U -> m3uUrl.isNotBlank()
-        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) && macValid && hasAnySectionOn
-        SourceKind.WEBDAV, SourceKind.SMB -> false
-    }
-
-    val canTest = when (kind) {
-        SourceKind.XTREAM -> server.isNotBlank() && username.isNotBlank() && password.isNotBlank()
-        SourceKind.M3U -> m3uUrl.isNotBlank() && !m3uUrl.startsWith("/")
-        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) && macValid
-        SourceKind.WEBDAV, SourceKind.SMB -> false
+    val keepExistingPassword = !initial?.password.isNullOrBlank()
+    val activeServer = if (kind == SourceKind.WEBDAV || kind == SourceKind.SMB) serverAddress else server
+    val missing = firstMissingField(kind, activeServer, username, password, m3uUrl, portalUrl, macValid, hasAnySectionOn, keepExistingPassword)
+    val canStart = missing == null
+    val missingForTest = missing?.takeUnless { it == MissingField.SECTIONS }
+    val canTest = missingForTest == null && (kind != SourceKind.M3U || !m3uUrl.startsWith("/")) && kind != SourceKind.WEBDAV && kind != SourceKind.SMB
+    val formFocus = remember { SourceFormFocus() }
+    // The options a playlist does not need start closed.
+    var advanced by remember { mutableStateOf(false) }
+    var toSections by remember { mutableStateOf(false) }
+    LaunchedEffect(toSections) {
+        if (!toSections) return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { formFocus.sections.requestFocus() }
+        toSections = false
     }
 
     // Every field is a row (label + value or placeholder, OK = keyboard); Start import sits in the
@@ -467,19 +489,21 @@ fun AddSourceScreen(
             SourceKind.WEBDAV, SourceKind.SMB -> Unit
         }
     }
-    val pageTitle = stringResource(if (editing) R.string.setup_edit_source else R.string.settings_add_type_here)
+    val pageTitle = stringResource(if (editing) R.string.setup_edit_source else R.string.setup_add_playlist)
     val parent = stringResource(if (editing) R.string.settings_playlists else R.string.setup_add_source)
     val ok = stringResource(R.string.common_ok)
     val back = stringResource(R.string.common_back)
     val fieldHelp = stringResource(R.string.settings_form_field_help)
     val submitLabel = stringResource(if (editing) R.string.setup_update_source_save else R.string.setup_start_import)
+    // In Settings the button is the last row; the setup has it in its panel.
+    val inSettings = LocalSettingsInner.current != null
     // The panel's button: only while the form can be sent, so ▶ never lands on a dead control.
     val submitButton: @Composable () -> Unit = {
-        if (canStart) StageActionColumn(listOf(StageAction(OwnTVIcon.DOWNLOADS, submitLabel, { submit() })), back = null, first = startImportFocus)
+        if (canStart && !inSettings) StageActionColumn(listOf(StageAction(OwnTVIcon.DOWNLOADS, submitLabel, { submit() })), back = null, first = startImportFocus)
     }
-    val toSubmit = Modifier.focusProperties { right = startImportFocus }
+    val toSubmit = if (inSettings) Modifier else Modifier.focusProperties { right = startImportFocus }
     // ▶ reaches the panel's button from any row; said in the keys while the button is there.
-    val submitHint = if (canStart) "▶" to submitLabel else null
+    val submitHint = if (canStart && !inSettings) "▶" to submitLabel else null
     fun help(title: String, text: String, keys: List<Pair<String, String>>) =
         SettingHelp(title, text, hints = if (submitHint != null) keys.dropLast(1) + submitHint + keys.last() else keys, extra = submitButton)
     val openKeys = listOf(ok to stringResource(R.string.settings_key_open), back to parent)
@@ -493,6 +517,7 @@ fun AddSourceScreen(
         onChange: (String) -> Unit,
         placeholder: String = "",
         password: Boolean = false,
+        secret: Boolean = false,
         keyboardType: KeyboardType = KeyboardType.Text,
         about: String? = null,
         modifier: Modifier = Modifier,
@@ -504,6 +529,8 @@ fun AddSourceScreen(
         help = SettingHelp(label, listOfNotNull(about, fieldHelp).joinToString(" "), extra = submitButton),
         placeholder = placeholder,
         password = password,
+        // The setup's ▶ goes to its button, and there is nothing stored yet to hide.
+        secret = secret && inSettings,
         keyboardType = keyboardType,
         backLabel = parent,
         submitHint = submitHint,
@@ -516,6 +543,7 @@ fun AddSourceScreen(
         title = pageTitle,
         count = "",
         onBack = onBack,
+        scroll = scrollState,
         rowsFocus = firstFocus,
         settingsRoot = false,
     ) {
@@ -540,13 +568,13 @@ fun AddSourceScreen(
         StageSettingRow(
             icon = OwnTVIcon.LIST,
             title = typeTitle,
-            desc = stringResource(R.string.settings_line_source_type),
+            desc = stringResource(R.string.settings_line_source_type).inPageDirection(),
             value = if (editing) SettingValue.Action(kindLabels[kinds.indexOf(kind)]) else SettingValue.Segmented(kindLabels, kinds.indexOf(kind)),
             onClick = { if (!editing) kind = kinds[(kinds.indexOf(kind) + 1) % kinds.size] },
             onStep = if (editing) null else { step -> kind = kinds[(kinds.indexOf(kind) + step).coerceIn(0, kinds.lastIndex)] },
             help = help(
                 typeTitle,
-                stringResource(if (editing) R.string.setup_edit_source_description else R.string.setup_add_playlist_description),
+                stringResource(if (editing) R.string.setup_edit_source_description else R.string.settings_line_source_type),
                 if (editing) listOf(back to parent) else listOf("◀ ▶" to stringResource(R.string.settings_key_change), back to parent),
             ),
         )
@@ -570,20 +598,20 @@ fun AddSourceScreen(
                 help = help(remoteTitle, stringResource(R.string.settings_help_edit_from_phone), openKeys),
             )
         }
-        field(stringResource(R.string.setup_source_name_optional), name, { name = it }, placeholder = stringResource(R.string.setup_default_iptv))
+        field(stringResource(R.string.setup_source_name_optional), name, { name = it }, placeholder = stringResource(R.string.setup_default_iptv), about = stringResource(R.string.setup_name_help))
 
         when (kind) {
             SourceKind.WEBDAV, SourceKind.SMB -> Unit
             SourceKind.XTREAM -> {
-                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri)
-                field(stringResource(R.string.setup_username), username, { username = it })
-                field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true)
+                field(stringResource(R.string.setup_server_url), server, { server = it }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri, secret = true, about = stringResource(R.string.setup_address_help), modifier = Modifier.focusRequester(formFocus.server))
+                field(stringResource(R.string.setup_username), username, { username = it }, secret = true, about = stringResource(R.string.setup_login_help), modifier = Modifier.focusRequester(formFocus.username))
+                field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true, about = stringResource(R.string.setup_login_help), modifier = Modifier.focusRequester(formFocus.password))
             }
             SourceKind.M3U -> {
                 field(
                     stringResource(R.string.setup_playlist_url_local_file), m3uUrl, { m3uUrl = it },
-                    placeholder = stringResource(R.string.setup_playlist_example), keyboardType = KeyboardType.Uri,
-                    about = stringResource(R.string.settings_help_playlist_url),
+                    placeholder = stringResource(R.string.setup_playlist_example), keyboardType = KeyboardType.Uri, secret = !m3uUrl.startsWith("/"),
+                    about = stringResource(R.string.settings_help_playlist_url), modifier = Modifier.focusRequester(formFocus.m3uUrl),
                 )
                 val picked = remember(m3uUrl) { if (m3uUrl.startsWith("/")) java.io.File(m3uUrl).name else null }
                 val fileTitle = stringResource(R.string.settings_choose_local_file)
@@ -592,147 +620,188 @@ fun AddSourceScreen(
                     title = fileTitle,
                     desc = picked?.let { stringResource(R.string.setup_local_file_prefix, it) } ?: stringResource(R.string.settings_line_local_file),
                     value = SettingValue.Opens(null),
-                    onClick = { showFileBrowser = true },
-                    modifier = toSubmit,
+                    onClick = { dialogFocus.value = fileRowFocus; showFileBrowser = true },
+                    modifier = toSubmit.focusRequester(fileRowFocus),
                     help = help(fileTitle, stringResource(R.string.setup_local_file_choose), openKeys),
                 )
             }
             SourceKind.STALKER -> {
-                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri)
+                field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri, secret = true, about = stringResource(R.string.setup_address_help), modifier = Modifier.focusRequester(formFocus.portalUrl))
                 field(
                     stringResource(R.string.setup_mac_address), mac, { mac = it },
-                    placeholder = stringResource(R.string.setup_mac_example),
-                    about = if (mac.isNotBlank() && !macValid) stringResource(R.string.setup_mac_invalid) else null,
+                    placeholder = stringResource(R.string.setup_mac_example), secret = true,
+                    about = stringResource(if (mac.isNotBlank() && !macValid) R.string.setup_mac_invalid else R.string.setup_mac_help),
+                    modifier = Modifier.focusRequester(formFocus.mac),
                 )
+            }
+        }
+
+        if (inSettings) {
+            Spacer(Modifier.height(MonoListRhythm.GroupGap))
+            val submitHelp = stringResource(if (editing) R.string.setup_save_help else R.string.setup_add_help)
+            StageSettingRow(
+                if (editing) OwnTVIcon.CHECK_BARE else OwnTVIcon.ADD, submitLabel,
+                missing?.let { stringResource(R.string.setup_form_missing, stringResource(it.labelRes())) }, null,
+                {
+                    when (missing) {
+                        null -> submit()
+                        // What to sync is under the advanced options: they open for it.
+                        MissingField.SECTIONS -> { advanced = true; toSections = true }
+                        else -> runCatching { formFocus.forField(missing).requestFocus() }
+                    }
+                },
+                Modifier.focusRequester(startImportFocus),
+                help = SettingHelp(submitLabel, submitHelp, okHint = if (editing) R.string.setup_update_source_save else R.string.setup_start_import),
+            )
+            Spacer(Modifier.height(MonoListRhythm.GroupGap))
+        }
+        val changed = listOfNotNull(
+            stringResource(R.string.setup_username).takeIf { kind == SourceKind.STALKER && username.isNotBlank() },
+            stringResource(R.string.setup_stalker_advanced_identity).takeIf {
+                kind == SourceKind.STALKER && listOf(stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2, stalkerSignature).any { it.isNotBlank() }
+            },
+            stringResource(R.string.setup_user_agent).takeIf { userAgent.isNotBlank() },
+            stringResource(R.string.setup_referer).takeIf { referer.isNotBlank() },
+            stringResource(R.string.setup_auto_refresh).takeIf { autoRefresh.mode != PlaylistAutoRefresh.OFF },
+            stringResource(R.string.setup_prefer_hls_live_tv).takeIf { kind == SourceKind.XTREAM && preferHls },
+            stringResource(R.string.setup_prefer_hls_catchup).takeIf { kind != SourceKind.STALKER && catchupPreferHls },
+            stringResource(R.string.setup_what_to_sync).takeIf { showContentToggles && SyncScopeChoice.Off in listOf(syncLive, syncMovies, syncSeries) },
+        )
+        AdvancedOptionsRow(
+            advanced, changed, { advanced = !advanced }, toSubmit,
+            help(stringResource(R.string.settings_open_subtitles_advanced), stringResource(R.string.settings_form_advanced_line), openKeys),
+        )
+        if (advanced) {
+            if (kind == SourceKind.STALKER) {
                 // Only for portals that ask for a login on top of the MAC; most do not.
-                field(stringResource(R.string.settings_username_optional), username, { username = it })
-                field(stringResource(R.string.settings_password_optional), password, { password = it }, password = true)
+                field(stringResource(R.string.setup_username), username, { username = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.setup_password), password, { password = it }, password = true, about = stringResource(R.string.setup_asked_only_help))
                 StageSettingsHeading(stringResource(R.string.setup_stalker_advanced_identity), 5)
-                field(stringResource(R.string.setup_stalker_serial_number_optional), stalkerSerialNumber, { stalkerSerialNumber = it })
-                field(stringResource(R.string.setup_stalker_device_id_optional), stalkerDeviceId, { stalkerDeviceId = it })
-                field(stringResource(R.string.setup_stalker_device_id2_optional), stalkerDeviceId2, { stalkerDeviceId2 = it })
-                field(stringResource(R.string.setup_stalker_signature_optional), stalkerSignature, { stalkerSignature = it })
+                field(stringResource(R.string.setup_stalker_serial_number), stalkerSerialNumber, { stalkerSerialNumber = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.setup_stalker_device_id), stalkerDeviceId, { stalkerDeviceId = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.setup_stalker_device_id2), stalkerDeviceId2, { stalkerDeviceId2 = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
+                field(stringResource(R.string.setup_stalker_signature), stalkerSignature, { stalkerSignature = it }, secret = true, about = stringResource(R.string.setup_asked_only_help))
                 val presetTitle = stringResource(R.string.setup_device_model_preset)
                 StageSettingRow(
                     icon = OwnTVIcon.PHONE,
                     title = presetTitle,
                     desc = MAG_USER_AGENTS.firstOrNull { it.userAgent == userAgent }?.let { stringResource(it.labelRes) },
                     value = SettingValue.Opens(null),
-                    onClick = { showUaPresetPicker = true },
-                    modifier = toSubmit,
+                    onClick = { dialogFocus.value = uaPresetRowFocus; showUaPresetPicker = true },
+                    modifier = toSubmit.focusRequester(uaPresetRowFocus),
                     help = help(presetTitle, stringResource(R.string.setup_device_model_preset_title), openKeys),
                 )
             }
-        }
-
-        StageSettingsHeading(stringResource(R.string.settings_form_optional), null)
-        field(stringResource(R.string.setup_user_agent_optional), userAgent, { userAgent = it }, placeholder = stringResource(R.string.setup_user_agent_example))
-        field(stringResource(R.string.setup_referer_optional), referer, { referer = it }, placeholder = stringResource(R.string.setup_referer_example))
-        val refreshTitle = stringResource(R.string.setup_auto_refresh)
-        StageSettingRow(
-            icon = OwnTVIcon.REFRESH,
-            title = refreshTitle,
-            desc = stringResource(R.string.setup_auto_refresh_description),
-            value = SettingValue.Choice(playlistAutoRefreshLabel(autoRefresh)),
-            onClick = { showAutoRefreshPicker = true },
-            modifier = toSubmit,
-            help = help(refreshTitle, stringResource(R.string.setup_auto_refresh_description), changeKeys),
-        )
-        if (showDefaultToggle) {
-            val defaultTitle = stringResource(R.string.setup_default_playlist)
-            val defaultDesc = stringResource(R.string.setup_default_playlist_description)
+            field(stringResource(R.string.setup_user_agent), userAgent, { userAgent = it }, placeholder = stringResource(R.string.setup_user_agent_example), about = stringResource(R.string.setup_asked_only_help))
+            field(stringResource(R.string.setup_referer), referer, { referer = it }, placeholder = stringResource(R.string.setup_referer_example), about = stringResource(R.string.setup_asked_only_help))
+            val refreshTitle = stringResource(R.string.setup_auto_refresh)
             StageSettingRow(
-                icon = OwnTVIcon.STAR,
-                title = defaultTitle,
-                desc = defaultDesc,
-                value = SettingValue.Switch(isDefault),
-                onClick = { isDefault = !isDefault },
-                modifier = toSubmit,
-                help = help(defaultTitle, defaultDesc, switchKeys),
+                icon = OwnTVIcon.REFRESH,
+                title = refreshTitle,
+                desc = stringResource(R.string.setup_auto_refresh_description),
+                value = SettingValue.Choice(playlistAutoRefreshLabel(autoRefresh)),
+                onClick = { dialogFocus.value = autoRefreshRowFocus; showAutoRefreshPicker = true },
+                modifier = toSubmit.focusRequester(autoRefreshRowFocus),
+                help = help(refreshTitle, stringResource(R.string.setup_auto_refresh_description), changeKeys),
             )
-        }
-        val testTitle = stringResource(if (sourceTest is SourceTestUi.Running) R.string.setup_testing else R.string.setup_test_connection)
-        StageSettingRow(
-            icon = OwnTVIcon.INFO,
-            title = testTitle,
-            desc = null,
-            value = null,
-            onClick = { if (sourceTest == null && canTest) runSourceTest() },
-            enabled = canTest,
-            modifier = toSubmit,
-            help = help(testTitle, stringResource(R.string.setup_byo_source_description), listOf(ok to testTitle, back to parent)),
-        )
-        // Every Xtream source, add and edit: support is only known after a sync, so the choice is never hidden.
-        if (kind == SourceKind.XTREAM) {
-            val hlsTitle = stringResource(if (hlsTest is HlsTestUi.Testing) R.string.setup_hls_testing else R.string.setup_hls_test_support)
-            val hlsLine = when (val t = hlsTest) {
-                is HlsTestUi.Complete -> t.test.displayText(LocalResources.current)
-                is HlsTestUi.Failed -> stringResource(R.string.setup_hls_test_failed, t.rawMessage)
-                else -> null
+            if (showDefaultToggle) {
+                val defaultTitle = stringResource(R.string.setup_default_playlist)
+                val defaultDesc = stringResource(R.string.setup_default_playlist_description)
+                StageSettingRow(
+                    icon = OwnTVIcon.STAR,
+                    title = defaultTitle,
+                    desc = defaultDesc,
+                    value = SettingValue.Switch(isDefault),
+                    onClick = { isDefault = !isDefault },
+                    modifier = toSubmit,
+                    help = help(defaultTitle, defaultDesc, switchKeys),
+                )
             }
+            val testTitle = stringResource(if (sourceTest is SourceTestUi.Running) R.string.setup_testing else R.string.setup_test_connection)
             StageSettingRow(
-                icon = OwnTVIcon.LIVE_TV,
-                title = hlsTitle,
-                desc = hlsLine,
+                icon = OwnTVIcon.INFO,
+                title = testTitle,
+                desc = missingForTest?.let { stringResource(R.string.setup_form_missing, stringResource(it.labelRes())) },
                 value = null,
-                // Re-entry blocked here, not by disabling: a disabled row would drop focus mid-probe.
-                onClick = { if (hlsTest !is HlsTestUi.Testing && server.isNotBlank() && username.isNotBlank() && password.isNotBlank()) runHlsTest() },
-                modifier = toSubmit,
-                help = help(hlsTitle, hlsLine ?: stringResource(R.string.setup_prefer_hls_description), listOf(ok to hlsTitle, back to parent)),
-            )
-            val preferTitle = stringResource(R.string.setup_prefer_hls_live_tv)
-            val preferDesc = stringResource(
-                when (testedSupport ?: initial?.hlsSupported ?: HlsSupport.UNKNOWN) {
-                    HlsSupport.SUPPORTED -> R.string.setup_prefer_hls_description_supported
-                    HlsSupport.UNSUPPORTED -> R.string.setup_prefer_hls_description_unsupported
-                    HlsSupport.UNKNOWN -> R.string.setup_prefer_hls_description
+                onClick = {
+                    if (missingForTest != null) runCatching { formFocus.forField(missingForTest).requestFocus() }
+                    else if (sourceTest == null && canTest) { dialogFocus.value = testRowFocus; runSourceTest() }
                 },
+                modifier = toSubmit.focusRequester(testRowFocus),
+                help = help(testTitle, stringResource(R.string.setup_test_connection_help), listOf(ok to testTitle, back to parent)).copy(okHint = R.string.settings_service_run),
             )
-            StageSettingRow(
-                icon = OwnTVIcon.LIVE_TV,
-                title = preferTitle,
-                desc = preferDesc,
-                value = SettingValue.Switch(preferHls),
-                onClick = { preferHls = !preferHls },
-                modifier = toSubmit,
-                help = help(preferTitle, preferDesc, switchKeys),
-            )
-        }
-        // Xtream and M3U: on an M3U playlist it changes only Flussonic catch-up, whose finished
-        // programmes it opens as a seekable HLS playlist.
-        if (kind == SourceKind.XTREAM || kind == SourceKind.M3U) {
-            val catchupTitle = stringResource(R.string.setup_prefer_hls_catchup)
-            val catchupDesc = stringResource(R.string.setup_prefer_hls_catchup_description)
-            StageSettingRow(
-                icon = OwnTVIcon.LIVE_TV,
-                title = catchupTitle,
-                desc = catchupDesc,
-                value = SettingValue.Switch(catchupPreferHls),
-                onClick = { catchupPreferHls = !catchupPreferHls },
-                modifier = toSubmit,
-                help = help(catchupTitle, catchupDesc, switchKeys),
-            )
-        }
+            // Every Xtream source, add and edit: support is only known after a sync, so the choice is never hidden.
+            if (kind == SourceKind.XTREAM) {
+                val hlsTitle = stringResource(if (hlsTest is HlsTestUi.Testing) R.string.setup_hls_testing else R.string.setup_hls_test_support)
+                val hlsLine = when (val t = hlsTest) {
+                    is HlsTestUi.Complete -> t.test.displayText(LocalResources.current)
+                    is HlsTestUi.Failed -> stringResource(R.string.setup_hls_test_failed, t.rawMessage)
+                    else -> null
+                }
+                StageSettingRow(
+                    icon = OwnTVIcon.LIVE_TV,
+                    title = hlsTitle,
+                    desc = hlsLine,
+                    value = null,
+                    // Re-entry blocked here, not by disabling: a disabled row would drop focus mid-probe.
+                    onClick = { if (hlsTest !is HlsTestUi.Testing && missingForTest == null) runHlsTest() },
+                    modifier = toSubmit,
+                    help = help(hlsTitle, hlsLine ?: stringResource(R.string.setup_prefer_hls_description), listOf(ok to hlsTitle, back to parent)).copy(okHint = R.string.settings_service_run),
+                )
+                val preferTitle = stringResource(R.string.setup_prefer_hls_live_tv)
+                val preferDesc = stringResource(
+                    when (testedSupport ?: initial?.hlsSupported ?: HlsSupport.UNKNOWN) {
+                        HlsSupport.SUPPORTED -> R.string.setup_prefer_hls_description_supported
+                        HlsSupport.UNSUPPORTED -> R.string.setup_prefer_hls_description_unsupported
+                        HlsSupport.UNKNOWN -> R.string.setup_prefer_hls_description
+                    },
+                )
+                StageSettingRow(
+                    icon = OwnTVIcon.LIVE_TV,
+                    title = preferTitle,
+                    desc = preferDesc,
+                    value = SettingValue.Switch(preferHls),
+                    onClick = { preferHls = !preferHls },
+                    modifier = toSubmit,
+                    help = help(preferTitle, preferDesc, switchKeys),
+                )
+            }
+            // Xtream and M3U: on an M3U playlist it changes only Flussonic catch-up, whose finished
+            // programmes it opens as a seekable HLS playlist.
+            if (kind == SourceKind.XTREAM || kind == SourceKind.M3U) {
+                val catchupTitle = stringResource(R.string.setup_prefer_hls_catchup)
+                val catchupDesc = stringResource(R.string.setup_prefer_hls_catchup_description)
+                StageSettingRow(
+                    icon = OwnTVIcon.LIVE_TV,
+                    title = catchupTitle,
+                    desc = catchupDesc,
+                    value = SettingValue.Switch(catchupPreferHls),
+                    onClick = { catchupPreferHls = !catchupPreferHls },
+                    modifier = toSubmit,
+                    help = help(catchupTitle, catchupDesc, switchKeys),
+                )
+            }
 
-        if (showContentToggles) {
-            StageSettingsHeading(stringResource(R.string.setup_what_to_sync), 3)
-            val scopeHelp = stringResource(if (editing) R.string.setup_sync_off_editing else R.string.setup_sync_choices)
-            SyncScopeStageRow(OwnTVIcon.LIVE_TV, stringResource(R.string.setup_live_tv), stringResource(R.string.setup_channels_categories), syncLive, editing, help(stringResource(R.string.setup_live_tv), scopeHelp, changeKeys), toSubmit) { syncLive = it }
-            SyncScopeStageRow(OwnTVIcon.MOVIES, stringResource(R.string.setup_movies), stringResource(R.string.setup_vod_movie_catalog), syncMovies, editing, help(stringResource(R.string.setup_movies), scopeHelp, changeKeys), toSubmit) { syncMovies = it }
-            SyncScopeStageRow(OwnTVIcon.SERIES, stringResource(R.string.setup_series), stringResource(R.string.setup_tv_series_catalog), syncSeries, editing, help(stringResource(R.string.setup_series), scopeHelp, changeKeys), toSubmit) { syncSeries = it }
-        }
-        if (!editing && hideNewCatsProfile >= 0) {
-            val hideTitle = stringResource(R.string.setup_hide_new_categories)
-            val hideDesc = stringResource(R.string.setup_hide_new_categories_description)
-            StageSettingRow(
-                icon = OwnTVIcon.EYE_OFF,
-                title = hideTitle,
-                desc = hideDesc,
-                value = SettingValue.Switch(hideNewCats),
-                onClick = { scope.launch { settings.setHideNewCategoriesDefault(hideNewCatsProfile, !hideNewCats) } },
-                modifier = toSubmit,
-                help = help(hideTitle, hideDesc, switchKeys),
-            )
+            if (showContentToggles) {
+                StageSettingsHeading(stringResource(R.string.setup_what_to_sync), 3)
+                val scopeHelp = stringResource(if (editing) R.string.setup_sync_off_editing else R.string.setup_sync_choices)
+                SyncScopeStageRow(OwnTVIcon.LIVE_TV, stringResource(R.string.setup_live_tv), stringResource(R.string.setup_channels_categories), syncLive, editing, help(stringResource(R.string.setup_live_tv), scopeHelp, changeKeys), toSubmit.focusRequester(formFocus.sections)) { syncLive = it }
+                SyncScopeStageRow(OwnTVIcon.MOVIES, stringResource(R.string.setup_movies), stringResource(R.string.setup_vod_movie_catalog), syncMovies, editing, help(stringResource(R.string.setup_movies), scopeHelp, changeKeys), toSubmit) { syncMovies = it }
+                SyncScopeStageRow(OwnTVIcon.SERIES, stringResource(R.string.setup_series), stringResource(R.string.setup_tv_series_catalog), syncSeries, editing, help(stringResource(R.string.setup_series), scopeHelp, changeKeys), toSubmit) { syncSeries = it }
+            }
+            if (!editing && hideNewCatsProfile >= 0) {
+                val hideTitle = stringResource(R.string.setup_hide_new_categories)
+                val hideDesc = stringResource(R.string.setup_hide_new_categories_description)
+                StageSettingRow(
+                    icon = OwnTVIcon.EYE_OFF,
+                    title = hideTitle,
+                    desc = hideDesc,
+                    value = SettingValue.Switch(hideNewCats),
+                    onClick = { scope.launch { settings.setHideNewCategoriesDefault(hideNewCatsProfile, !hideNewCats) } },
+                    modifier = toSubmit,
+                    help = help(hideTitle, hideDesc, switchKeys),
+                )
+            }
         }
     }
       // In-app, TV-safe file picker (SAF / system file picker is missing on many TVs).
@@ -788,6 +857,17 @@ fun AddSourceScreen(
               onDismiss = { showManualDaysPicker = false },
           )
       }
+      sourceTest?.let { state ->
+          val closeTest = { measureJob?.cancel(); measureJob = null; sourceTest = null }
+          SourceTestDialog(
+              state = state,
+              onDismiss = closeTest,
+              // Editing only: an unsaved playlist has nowhere to keep the answer.
+              onRetest = if (initial != null) { { confirmMeasure = true } } else null,
+              onSkip = closeTest,
+              refocusKey = !confirmMeasure,
+          )
+      }
       if (confirmMeasure) {
           tv.own.owntv.features.settings.ConfirmDialog(
               title = stringResource(R.string.settings_sources_probe_title),
@@ -795,15 +875,6 @@ fun AddSourceScreen(
               onConfirm = { confirmMeasure = false; runConnectionMeasurement() },
               onDismiss = { confirmMeasure = false },
               confirmLabel = R.string.settings_sources_retest,
-          )
-      }
-      sourceTest?.let { state ->
-          SourceTestDialog(
-              state = state,
-              onDismiss = { sourceTest = null },
-              // Editing only: an unsaved playlist has nowhere to keep the answer.
-              onRetest = if (initial != null) { { confirmMeasure = true } } else null,
-              onSkip = { measureJob?.cancel(); measureJob = null; sourceTest = null },
           )
       }
     }

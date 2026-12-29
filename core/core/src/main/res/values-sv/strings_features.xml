@@ -5,7 +5,7 @@
     <string name="profiles_edit">Redigera profil</string>
     <string name="profiles_name">Namn</string>
     <string name="profiles_name_hint">t.ex. Alex</string>
-    <string name="profiles_avatar">PROFILBILD</string>
+    <string name="profiles_avatar">Profilbild</string>
     <string name="profiles_avatar_own_picture">Din egen bild</string>
     <string name="profiles_kids">Barnprofil</string>
     <string name="profiles_kids_description">Förenklad och säker navigering</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Spara</string>
     <string name="profiles_gate_title">Vem tittar?</string>
     <string name="profiles_gate_subtitle">Varje profil har egna favoriter och egen historik</string>
+    <string name="profiles_gate_new">Ny</string>
+    <string name="profiles_gate_pick_for_title">Välj vem som tittar för att öppna den</string>
+    <string name="profiles_gate_new_title">En profil för alla där hemma</string>
     <string name="profiles_wrong_pin">Fel PIN — försök igen</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — ange PIN</string>
     <string name="profiles_protected_edit">Den har ett profillås eller ett inställningslås. Ange någon av de två PIN-koderna för att ändra den.</string>
@@ -548,4 +551,13 @@
     <string name="sports_broadcasts_espn">Från ESPN (endast USA)</string>
     <string name="sports_broadcasts_find_first">Använd Hitta kanaler för att se kanalerna i din tablå som visar matchen.</string>
     <string name="sports_broadcasts_none">Inga angivna</string>
+    <string name="sports_none_chosen">Ingen</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> lag</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> lag</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g> valda</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g> valda</item>
+    </plurals>
 </resources>

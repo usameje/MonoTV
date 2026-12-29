@@ -4,10 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.LaunchedEffect
@@ -18,12 +16,20 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.tv.material3.Text
 import tv.own.owntv.R
-import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.core.companion.CompanionServerState
+import androidx.compose.ui.unit.em
 import java.io.File
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.text.MonoText
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.dp
 
 /**
  * Background image picker chooser — mirrors Backup's Local/Remote chooser UX:
@@ -46,28 +52,18 @@ fun BackgroundImageChooserDialog(
     onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // A Stage popup with the three sources as rows: from this TV, by Remote, or clear.
+    // The sources as rows: from this TV, from a phone, or none.
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.IMAGE,
         title = stringResource(R.string.setup_background_image),
-        body = stringResource(R.string.setup_background_image_description),
-        width = 760.mpx,
+        line = stringResource(R.string.setup_background_image_description),
+        onDismiss = onDismiss,
+        first = first,
     ) {
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.setup_from_device), onClick = onPickLocal, modifier = Modifier.focusRequester(first),
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.FOLDER) },
-        )
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.setup_from_phone), onClick = onPickRemote,
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.PHONE) },
-        )
-        if (hasImage) tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.common_clear), onClick = onClear, danger = true,
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.TRASH, tv.own.owntv.ui.theme.StageColors.Danger) },
-        )
+        MonoSidePanelItem(stringResource(R.string.setup_from_device), onPickLocal, Modifier.focusRequester(first), icon = OwnTVIcon.FOLDER)
+        MonoSidePanelItem(stringResource(R.string.setup_from_phone), onPickRemote, icon = OwnTVIcon.PHONE)
+        if (hasImage) MonoSidePanelItem(stringResource(R.string.common_clear), onClear, icon = OwnTVIcon.TRASH, danger = true)
     }
 }
 
@@ -79,79 +75,68 @@ fun BackgroundImageChooserDialog(
  */
 @Composable
 fun RemoteBackgroundDialog(
-    state: tv.own.owntv.core.companion.CompanionServerState,
+    state: CompanionServerState,
     images: kotlinx.coroutines.flow.Flow<File>,
     onStart: (port: Int) -> Unit,
     onStop: () -> Unit,
     onImageReceived: (File) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     // Open a fresh image-upload session on entry; stop it when the dialog leaves.
     LaunchedEffect(Unit) { onStart(tv.own.owntv.core.companion.CompanionLink.DEFAULT_PORT) }
     LaunchedEffect(images) { images.collect(onImageReceived) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onStop() } }
     val restart = { onStart(tv.own.owntv.core.companion.CompanionLink.DEFAULT_PORT) }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoWindow(
         icon = OwnTVIcon.PHONE,
         title = stringResource(R.string.setup_send_from_phone),
-        body = stringResource(R.string.setup_phone_background_description),
-        width = 820.mpx,
-        buttons = {
+        line = stringResource(R.string.setup_phone_background_description),
+        onDismiss = onDismiss,
+        buttons = listOfNotNull(
             when (state) {
-                is tv.own.owntv.core.companion.CompanionServerState.Failed ->
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.setup_try_again), onClick = restart, height = 56.mpx, textSize = 19)
+                is CompanionServerState.Failed -> MonoWindowButton(stringResource(R.string.setup_try_again), restart)
                 // Restarting mints a fresh PIN, so this is the recovery path — not a retry of a failure.
-                tv.own.owntv.core.companion.CompanionServerState.Locked ->
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.setup_start_again_new_pin), onClick = restart, height = 56.mpx, textSize = 19)
-                else -> Unit
-            }
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(firstFocus))
-        },
-    ) {
-        StageCompanionStatus(state)
-    }
+                CompanionServerState.Locked -> MonoWindowButton(stringResource(R.string.setup_start_again_new_pin), restart)
+                else -> null
+            },
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss, focused = true),
+        ),
+    ) { MonoCompanionStatus(state) }
 }
 
 /**
- * The companion server's state as a Stage popup shows it: opening…, then the QR (on white, so it
- * scans) beside the PIN in large accent digits and the address to open; or what went wrong. Shared by
- * every "send it from another device" popup, so they all read the same.
+ * The companion server's state inside a window: opening…, then the QR (on white, so it scans) beside the PIN in
+ * large digits and the address to open; or what went wrong. Shared by every "send it from another device" window.
  */
 @Composable
-internal fun StageCompanionStatus(state: tv.own.owntv.core.companion.CompanionServerState) {
-    val text = tv.own.owntv.ui.theme.StageColors.Text
-    val muted = tv.own.owntv.ui.theme.StageColors.Muted
-    val danger = tv.own.owntv.ui.theme.StageColors.Danger
-    val body = tv.own.owntv.ui.theme.stageText(18, 500)
-    when (state) {
-        tv.own.owntv.core.companion.CompanionServerState.Idle,
-        tv.own.owntv.core.companion.CompanionServerState.Starting,
-        -> Text(stringResource(R.string.setup_opening_server), style = body, color = muted)
-        is tv.own.owntv.core.companion.CompanionServerState.Listening -> Row(horizontalArrangement = Arrangement.spacedBy(28.mpx), verticalAlignment = Alignment.CenterVertically) {
-            state.qr?.let { qr ->
-                androidx.compose.foundation.Image(
-                    bitmap = qr.asImageBitmap(),
-                    contentDescription = stringResource(R.string.common_qr_code_companion_url),
-                    // White backing like the backup screens — a QR on a dark/glass panel may not scan.
-                    modifier = Modifier.size(200.mpx).clip(RoundedCornerShape(16.mpx)).background(Color.White).padding(12.mpx),
-                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                )
+internal fun MonoCompanionStatus(state: CompanionServerState) {
+    val colors = MonoThemeTokens.colors
+    val type = MonoThemeTokens.typography
+    val spacing = MonoThemeTokens.spacing
+    Box(Modifier.fillMaxWidth().padding(vertical = spacing.sm), contentAlignment = Alignment.Center) {
+        when (state) {
+            CompanionServerState.Idle, CompanionServerState.Starting ->
+                MonoText(stringResource(R.string.setup_opening_server), style = type.body, color = colors.onSurfaceMuted)
+            is CompanionServerState.Listening -> Row(horizontalArrangement = Arrangement.spacedBy(spacing.lg), verticalAlignment = Alignment.CenterVertically) {
+                state.qr?.let { qr ->
+                    androidx.compose.foundation.Image(
+                        bitmap = qr.asImageBitmap(),
+                        contentDescription = stringResource(R.string.common_qr_code_companion_url),
+                        // White backing: a QR on a dark panel may not scan.
+                        modifier = Modifier.size(120.dp).clip(MonoThemeTokens.shapes.medium).background(Color.White).padding(6.dp),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    )
+                }
+                Column(Modifier.weight(1f, fill = false)) {
+                    MonoText(stringResource(R.string.setup_enter_pin_browser), style = type.body, color = colors.onSurfaceMuted)
+                    MonoText(state.pin, style = type.display.copy(letterSpacing = 0.18.em), color = colors.onBackground)
+                    MonoText(stringResource(R.string.setup_open_url), style = type.body, color = colors.onSurfaceMuted, modifier = Modifier.padding(top = spacing.xs))
+                    state.urls.forEach { url -> MonoText(url, style = type.label, color = colors.onBackground) }
+                }
             }
-            Column {
-                Text(stringResource(R.string.setup_enter_pin_browser), style = body, color = muted)
-                Text(
-                    state.pin, style = tv.own.owntv.ui.theme.stageText(52, 800, androidx.compose.ui.unit.TextUnit(0.18f, androidx.compose.ui.unit.TextUnitType.Em)),
-                    color = tv.own.owntv.ui.theme.stageAccent.accent,
-                )
-                Text(stringResource(R.string.setup_open_url), style = body, color = muted, modifier = Modifier.padding(top = 12.mpx))
-                state.urls.forEach { url -> Text(url, style = tv.own.owntv.ui.theme.stageText(20, 700), color = text) }
-            }
+            is CompanionServerState.Failed -> MonoText(state.failure.displayText(), style = type.body, color = colors.error)
+            CompanionServerState.Locked -> MonoText(companionLockedText(), style = type.body, color = colors.error)
         }
-        is tv.own.owntv.core.companion.CompanionServerState.Failed -> Text(state.failure.displayText(), style = body, color = danger)
-        tv.own.owntv.core.companion.CompanionServerState.Locked -> Text(companionLockedText(), style = body, color = danger)
     }
 }
 

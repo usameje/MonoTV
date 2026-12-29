@@ -195,7 +195,6 @@
         <item quantity="other">Sekcja Teraz popularne jest ukryta · tylko <xliff:g id="count">%1$d</xliff:g> dopasowań</item>
     </plurals>
     <string name="shell_rail_detail_next">Następny: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Odrzuć</string>
     <string name="database_migration_title">Trwa migracja bazy danych</string>
     <string name="database_migration_body">Ta wersja zapisuje Twoje kanały, filmy i seriale w nowym formacie bazy danych. Dzieje się to tylko raz i przy dużych playlistach może potrwać do 2 minut.</string>

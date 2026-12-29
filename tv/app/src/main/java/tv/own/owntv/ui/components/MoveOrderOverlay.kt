@@ -30,8 +30,8 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
-import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
+import tv.own.owntv.ui.shared.components.monoPanelRowGap
 
 /**
  * The list one item is moved in: ▲ ▼ carry it, OK puts it down and saves, Back leaves the order as it was.
@@ -79,7 +79,7 @@ fun MoveOrderOverlay(
             state = listState,
             modifier = Modifier.weight(1f, fill = false)
                 .carryKeys(lastIndex = { itemNames.lastIndex }, place = { place }, carryTo = ::carryTo),
-            verticalArrangement = Arrangement.spacedBy(MonoSidePanelDefaults.RowGap),
+            verticalArrangement = Arrangement.spacedBy(monoPanelRowGap),
         ) {
             itemsIndexed(itemNames) { index, name ->
                 val carried = index == place

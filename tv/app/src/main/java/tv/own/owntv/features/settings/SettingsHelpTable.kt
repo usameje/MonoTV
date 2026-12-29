@@ -28,7 +28,6 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
     "fonts" to R.string.settings_line_fonts,
     "popup_size" to R.string.settings_line_popup_size,
     "animations" to R.string.settings_line_animations,
-    "tab_WEATHER" to R.string.settings_line_weather,
     "browsing_lists" to R.string.settings_line_browsing,
     "tab_HOME" to R.string.settings_help_home,
     "tab_CH_NAV" to R.string.settings_line_remote_shortcuts,
@@ -103,7 +102,6 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
 /** A row's name where the page words it differently from the app's older screens. */
 internal val SETTING_TITLE: Map<String, Int> = mapOf(
     "fonts" to R.string.settings_title_fonts,
-    "tab_WEATHER" to R.string.settings_weather,
     "vp_reset_live_pins" to R.string.settings_title_saved_live_choices,
     "vp_reset_pins" to R.string.settings_title_saved_choices,
     "vp_tunneled" to R.string.settings_title_tunneled,
@@ -133,7 +131,6 @@ internal val SETTING_HELP: Map<String, Int> = mapOf(
     "popup_size" to R.string.settings_help_popup_size,
     "ui_zoom" to R.string.settings_help_zoom,
     "animations" to R.string.settings_help_animations,
-    "tab_WEATHER" to R.string.settings_help_weather_manual,
     "navigation" to R.string.settings_nav_menu_items_desc,
     "browsing_lists" to R.string.settings_browsing_description,
     "tab_HOME" to R.string.settings_help_home,

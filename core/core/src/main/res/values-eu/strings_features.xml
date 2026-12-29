@@ -5,7 +5,7 @@
     <string name="profiles_edit">Editatu profila</string>
     <string name="profiles_name">Izena</string>
     <string name="profiles_name_hint">adib. Ane</string>
-    <string name="profiles_avatar">AVATARRA</string>
+    <string name="profiles_avatar">Avatarra</string>
     <string name="profiles_avatar_own_picture">Zure irudia</string>
     <string name="profiles_kids">Haurren profila</string>
     <string name="profiles_kids_description">Arakatze sinplifikatu eta segurua</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Gorde</string>
     <string name="profiles_gate_title">Nor ari da ikusten?</string>
     <string name="profiles_gate_subtitle">Profil bakoitzak bere gogokoak eta historia gordetzen ditu</string>
+    <string name="profiles_gate_new">Berria</string>
+    <string name="profiles_gate_pick_for_title">Irekitzeko, aukeratu nor ari den ikusten</string>
+    <string name="profiles_gate_new_title">Profil bat etxeko bakoitzarentzat</string>
     <string name="profiles_wrong_pin">PIN okerra — saiatu berriro</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — idatzi PINa</string>
     <string name="profiles_protected_edit">Profil-blokeoa edo ezarpenen blokeoa du. Sartu bi PINetako bat aldatzeko.</string>
@@ -548,4 +551,13 @@
     <string name="sports_broadcasts_espn">ESPNtik (Estatu Batuak soilik)</string>
     <string name="sports_broadcasts_find_first">Erabili Bilatu kateak partida hau ematen duten gidako kateak ikusteko.</string>
     <string name="sports_broadcasts_none">Bat ere ez</string>
+    <string name="sports_none_chosen">Bat ere ez</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> talde</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> talde</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="total">%2$d</xliff:g>-(e)tik <xliff:g id="chosen">%1$d</xliff:g> hautatuta</item>
+        <item quantity="other"><xliff:g id="total">%2$d</xliff:g>-(e)tik <xliff:g id="chosen">%1$d</xliff:g> hautatuta</item>
+    </plurals>
 </resources>

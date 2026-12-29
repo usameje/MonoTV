@@ -138,7 +138,7 @@ fun OwnTVPopup(
                 fontScale = appDensity.fontScale / tv.own.owntv.ui.theme.LocalUiFontScaleFactor.current *
                     tv.own.owntv.ui.theme.LocalPopupFontScaleFactor.current,
             )
-            CompositionLocalProvider(LocalDensity provides stageDensity, LocalTvImeWatcher provides watcher, LocalTvImeMetrics provides metrics, tv.own.owntv.features.settings.LocalSettingsPanel provides null) {
+            CompositionLocalProvider(LocalDensity provides stageDensity, LocalTvImeWatcher provides watcher, LocalTvImeMetrics provides metrics, tv.own.owntv.features.settings.LocalSettingsPanel provides null, tv.own.owntv.features.settings.page.LocalSettingsInner provides null) {
                 // A full-screen player or page keeps its own look; every popup has the one of the new popups.
                 Box(Modifier.fillMaxSize()) { 
                     if (stageScaled) {
@@ -174,7 +174,7 @@ fun OwnTVPopup(
                     LocalDensity provides popupDensity,
                     LocalTvImeWatcher provides watcher,
                     LocalTvImeMetrics provides metrics,
-                    tv.own.owntv.features.settings.LocalSettingsPanel provides null,
+                    tv.own.owntv.features.settings.LocalSettingsPanel provides null, tv.own.owntv.features.settings.page.LocalSettingsInner provides null,
                 ) {
                     PopupFontTheme(fontScale = fontScale) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

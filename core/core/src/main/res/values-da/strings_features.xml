@@ -5,7 +5,7 @@
     <string name="profiles_edit">Rediger profil</string>
     <string name="profiles_name">Navn</string>
     <string name="profiles_name_hint">f.eks. Alex</string>
-    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar">Avatar</string>
     <string name="profiles_avatar_own_picture">Dit eget billede</string>
     <string name="profiles_kids">Børneprofil</string>
     <string name="profiles_kids_description">Forenklet, sikker browsing</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Gem</string>
     <string name="profiles_gate_title">Hvem ser med?</string>
     <string name="profiles_gate_subtitle">Hver profil har sine egne favoritter og sin egen historik</string>
+    <string name="profiles_gate_new">Ny</string>
+    <string name="profiles_gate_pick_for_title">Vælg, hvem der ser med, for at åbne den</string>
+    <string name="profiles_gate_new_title">En profil til alle derhjemme</string>
     <string name="profiles_wrong_pin">Forkert PIN — prøv igen</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — indtast PIN</string>
     <string name="profiles_protected_edit">Den har en profillås eller en lås af indstillinger. Indtast en af de to pinkoder for at ændre den.</string>
@@ -548,4 +551,13 @@
     <string name="sports_broadcasts_espn">Fra ESPN (kun USA)</string>
     <string name="sports_broadcasts_find_first">Brug Find kanaler for at se de kanaler i din guide, der viser kampen.</string>
     <string name="sports_broadcasts_none">Ingen angivet</string>
+    <string name="sports_none_chosen">Ingen</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> hold</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> hold</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> af <xliff:g id="total">%2$d</xliff:g> valgt</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> af <xliff:g id="total">%2$d</xliff:g> valgt</item>
+    </plurals>
 </resources>

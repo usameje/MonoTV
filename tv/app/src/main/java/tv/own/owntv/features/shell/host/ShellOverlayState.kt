@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.geometry.Rect
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.player.MediaKind
 import tv.own.owntv.player.PlaybackEngine
@@ -55,7 +54,6 @@ internal interface ShellHostScope {
     fun openPlaylistPicker()
 
     /** Where the shell's playlist pill is on screen, so the menu can redraw it above its scrim. */
-    fun updatePlaylistPillBounds(bounds: Rect?)
 
     /** [hooks] is asked on every use, so it must return the latest ones. Returns the call that unregisters. */
     fun registerNavigationHooks(hooks: () -> ShellNavigationHooks): () -> Unit
@@ -78,8 +76,6 @@ internal class ShellOverlayState(
 
     override val playlistLabel: String get() = playlistLabelState.value
     override var showPlaylistPicker by mutableStateOf(false)
-    var playlistPillBounds by mutableStateOf<Rect?>(null)
-        private set
     override var showExit by mutableStateOf(false)
 
     override var showAvatarPicker by mutableStateOf(false)
@@ -101,10 +97,6 @@ internal class ShellOverlayState(
 
     override fun openPlaylistPicker() {
         showPlaylistPicker = true
-    }
-
-    override fun updatePlaylistPillBounds(bounds: Rect?) {
-        playlistPillBounds = bounds
     }
 
     fun showToast(message: String, kind: ToastKind = ToastKind.INFO) {
@@ -150,7 +142,6 @@ internal enum class BackAction {
     CLOSE_AVATAR_PICKER,
     CLOSE_PLAYLIST_PICKER,
     CLOSE_EXIT_DIALOG,
-    SETTINGS_TO_MORE,
     RETURN_TO_SEARCH,
     OPEN_EXIT_DIALOG,
     FOCUS_CHROME,
@@ -173,13 +164,6 @@ internal fun resolveBackAction(
     showAvatarPicker -> BackAction.CLOSE_AVATAR_PICKER
     showPlaylistPicker -> BackAction.CLOSE_PLAYLIST_PICKER
     showExit -> BackAction.CLOSE_EXIT_DIALOG
-    // Settings is reached through More now, so Back out of its root goes back there — one
-    // level out, not two. `SettingsScreen` passes its own `onBack` for the same purpose, but
-    // its root handler does not always win against this one, which left Back looking dead on
-    // the first press: the fallback below simply moved focus to the rail and nothing else
-    // happened. Handled here as well so the answer is the same whichever handler fires; a
-    // sub-screen of Settings still wins, because its handler is composed deeper than this.
-    selectedSection == MainSection.SETTINGS -> BackAction.SETTINGS_TO_MORE
     // Reached from a Search result: Back returns to Search once, its query, tab and row kept.
     searchReturn == selectedSection && !chromeFocused -> BackAction.RETURN_TO_SEARCH
     chromeFocused -> BackAction.OPEN_EXIT_DIALOG

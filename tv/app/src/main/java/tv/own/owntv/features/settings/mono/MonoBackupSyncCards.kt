@@ -3,7 +3,6 @@ package tv.own.owntv.features.settings.mono
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,10 +10,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -40,14 +36,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.monoFocusBorder
-import tv.own.owntv.ui.components.mono.monoFocusScale
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.theme.StageColors
 
 internal data class MonoRowAction(
     val text: String,
@@ -170,118 +163,6 @@ internal fun MonoActionPill(
     ) {
         OwnTVIcon(icon, fg, Modifier.size(16.dp))
         MonoText(text, style = MonoThemeTokens.typography.button, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-internal fun MonoBackupStatusCard(
-    title: String,
-    body: String,
-    warning: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MonoThemeTokens.colors
-    val shapes = MonoThemeTokens.shapes
-    val spacing = MonoThemeTokens.spacing
-    val bg = if (warning) colors.error.copy(alpha = 0.14f) else colors.surface
-    val borderMod = if (warning) Modifier.border(1.dp, colors.error.copy(alpha = 0.45f), shapes.medium) else Modifier
-    val icon = if (warning) OwnTVIcon.WARNING else OwnTVIcon.CHECK
-    val iconTint = if (warning) colors.error else StageColors.Ink
-    Row(
-        modifier
-            .fillMaxWidth()
-            .then(borderMod)
-            .background(bg, shapes.medium)
-            .padding(spacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OwnTVIcon(icon, iconTint, Modifier.size(28.dp))
-        Column(Modifier.weight(1f)) {
-            MonoText(title, style = MonoThemeTokens.typography.heading, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            MonoText(body, style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
-        }
-    }
-}
-
-@Composable
-internal fun MonoBackupActionCard(
-    icon: OwnTVIcon,
-    title: String,
-    body: String,
-    modifier: Modifier = Modifier,
-    buttons: @Composable RowScope.() -> Unit,
-) {
-    val colors = MonoThemeTokens.colors
-    val shapes = MonoThemeTokens.shapes
-    val spacing = MonoThemeTokens.spacing
-    var hasFocus by remember { mutableStateOf(false) }
-    Column(
-        modifier
-            .onFocusChanged { hasFocus = it.hasFocus }
-            .background(if (hasFocus) colors.surfaceVariant else colors.surface, shapes.medium)
-            .monoFocusBorder(hasFocus, shapes.medium, colors.accent)
-            .focusGroup()
-            .padding(spacing.lg),
-    ) {
-        OwnTVIcon(icon, if (hasFocus) colors.onBackground else colors.onSurfaceMuted, Modifier.size(24.dp))
-        MonoText(title, style = MonoThemeTokens.typography.heading, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = spacing.sm))
-        MonoText(body, style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = spacing.xs))
-        Row(Modifier.padding(top = spacing.md), horizontalArrangement = Arrangement.spacedBy(spacing.sm), content = buttons)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun MonoBackupIncludedChips(labels: List<String>, modifier: Modifier = Modifier) {
-    val colors = MonoThemeTokens.colors
-    val shapes = MonoThemeTokens.shapes
-    val spacing = MonoThemeTokens.spacing
-    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        labels.forEach { label ->
-            Row(
-                Modifier.height(36.dp).background(colors.surface, shapes.medium).padding(horizontal = spacing.md),
-                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OwnTVIcon(OwnTVIcon.CHECK, StageColors.Ink, Modifier.size(16.dp))
-                MonoText(label, style = MonoThemeTokens.typography.label, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
-
-@Composable
-internal fun MonoSyncActionTile(
-    icon: OwnTVIcon,
-    title: String,
-    body: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    trailing: @Composable (focused: Boolean) -> Unit,
-) {
-    val colors = MonoThemeTokens.colors
-    val shapes = MonoThemeTokens.shapes
-    val spacing = MonoThemeTokens.spacing
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    Row(
-        modifier
-            .zIndex(if (focused) 1f else 0f)
-            .monoFocusScale(focused)
-            .monoFocusBorder(focused, shapes.medium, colors.accent)
-            .background(if (focused) colors.surfaceVariant else colors.surface, shapes.medium)
-            .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(spacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OwnTVIcon(icon, if (focused) colors.onBackground else colors.onSurfaceMuted, Modifier.size(24.dp))
-        Column(Modifier.weight(1f)) {
-            MonoText(title, style = MonoThemeTokens.typography.heading, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            MonoText(body, style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
-        }
-        trailing(focused)
     }
 }
 

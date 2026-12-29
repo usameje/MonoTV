@@ -59,4 +59,16 @@
         <item quantity="many">%1$d položky</item>
         <item quantity="other">%1$d položek</item>
     </plurals>
+    <string name="library_files_hidden">Vaše soubory jsou skryté</string>
+    <string name="library_files_hidden_help">Povolte přístup k úložišti, abyste viděli videa a hudbu v tomto zařízení a na USB discích.</string>
+    <string name="library_files_allow">Povolit přístup</string>
+    <string name="settings_dev_title">Pro vývojáře</string>
+    <string name="settings_dev_help">Nástroje pro testování aplikace. Jsou jen v testovacích verzích.</string>
+    <string name="settings_dev_trending">Aktualizovat trendy nyní</string>
+    <string name="settings_dev_trending_help">Znovu načte populární filmy a seriály pro všechny playlisty, bez čekání na další plánovanou aktualizaci.</string>
+    <string name="settings_about_app">Aplikace</string>
+    <string name="settings_about_data">Plakáty a podrobnosti</string>
+    <string name="settings_about_sent">Co se odesílá</string>
+    <string name="settings_about_sent_help">Názvy, které si prohlížíte, se odesílají do TMDB, aby se našly plakáty a podrobnosti.</string>
+    <string name="settings_about_code">Zdrojový kód</string>
 </resources>

@@ -24,6 +24,9 @@
     <string name="profiles_save">保存</string>
     <string name="profiles_gate_title">どなたが視聴しますか？</string>
     <string name="profiles_gate_subtitle">プロフィールごとにお気に入りと履歴が分かれます</string>
+    <string name="profiles_gate_new">新規</string>
+    <string name="profiles_gate_pick_for_title">開くには視聴する人を選んでください</string>
+    <string name="profiles_gate_new_title">家族それぞれにプロフィールを</string>
     <string name="profiles_wrong_pin">PINが正しくありません — もう一度お試しください</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PINを入力</string>
     <string name="profiles_protected_edit">プロフィールロックまたは設定ロックがあります。変更するにはどちらかの PIN を入力してください。</string>
@@ -524,4 +527,11 @@
     <string name="sports_broadcasts_espn">ESPN より（米国のみ）</string>
     <string name="sports_broadcasts_find_first">「チャンネルを探す」で、この試合を放送する番組表のチャンネルを表示します。</string>
     <string name="sports_broadcasts_none">なし</string>
+    <string name="sports_none_chosen">なし</string>
+    <plurals name="sports_team_count">
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g>チーム</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="other"><xliff:g id="total">%2$d</xliff:g>件中<xliff:g id="chosen">%1$d</xliff:g>件を選択</item>
+    </plurals>
 </resources>

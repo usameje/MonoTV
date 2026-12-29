@@ -68,7 +68,7 @@ class LibraryRulesTest {
 
     @Test
     fun `a saved folder opens in the closest place above it`() {
-        val drive = DevicePlace(File("/storage/main"), "This device", drive = true)
+        val drive = DevicePlace(File("/storage/main"), "This device", DevicePlaceKind.DRIVE)
         val added = DevicePlace(File("/storage/main/Videos"), "Videos")
         val places = listOf(drive, added)
         assertEquals(OpenFolder(added.key, listOf("Trips", "2026")), folderAt("/storage/main/Videos/Trips/2026", places))

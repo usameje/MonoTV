@@ -367,4 +367,5 @@
     </plurals>
     <string name="content_sort_highest_rated">评分最高</string>
     <string name="content_sort_highest_rated_hint">评分最高的在前；投票数较少的影片将被排除</string>
+    <string name="files_app_storage">应用文件</string>
 </resources>

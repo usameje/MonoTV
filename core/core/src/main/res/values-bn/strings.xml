@@ -167,7 +167,6 @@
         <item quantity="other">এখন ট্রেন্ডিং লুকানো · মাত্র <xliff:g id="count">%1$d</xliff:g>টি মিল</item>
     </plurals>
     <string name="shell_rail_detail_next">পরবর্তী: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">খারিজ করুন</string>
     <string name="database_migration_title">ডেটাবেস মাইগ্রেশন চলছে</string>
     <string name="database_migration_body">এই সংস্করণ আপনার চ্যানেল, সিনেমা ও সিরিজ একটি নতুন ডেটাবেস ফরম্যাটে সংরক্ষণ করে। এটি শুধু একবারই হয় এবং বড় প্লেলিস্টে ২ মিনিট পর্যন্ত লাগতে পারে।</string>

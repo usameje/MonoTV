@@ -10,12 +10,16 @@ import kotlinx.coroutines.flow.first
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.R
+import tv.own.owntv.core.home.GateOpenTarget
+import tv.own.owntv.core.home.GateTitle
+import tv.own.owntv.core.home.GateTitlesReader
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.launcher.LauncherLaunch
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MovieViewModel
+import tv.own.owntv.features.profiles.ProfileGateSessionViewModel
 import tv.own.owntv.features.series.SeriesViewModel
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.ui.components.ToastKind
@@ -40,6 +44,8 @@ internal fun ShellStartupEffects(
     val movieVm = koinViewModel<MovieViewModel>()
     val seriesVm = koinViewModel<SeriesViewModel>()
     val launcherIntegrationRepository = koinInject<LauncherIntegrationRepository>()
+    val gateSession = koinViewModel<ProfileGateSessionViewModel>()
+    val gateTitles = koinInject<GateTitlesReader>()
     var restoreFocus by state::restoreFocus
     // Per-profile startup action runs once when the authenticated shell first appears. With one unlocked
     // profile that is immediately; profile/PIN gates keep the shell out of composition until authorized.
@@ -48,8 +54,12 @@ internal fun ShellStartupEffects(
     LaunchedEffect(Unit) {
         // Not before the shell is there to be steered.
         snapshotFlow { state.isShellRegistered }.first { it }
+        val wanted = gateSession.takeWantedTitle()
         if (playerMode != PlayerMode.NONE) { onStartupSettled(); return@LaunchedEffect }
         val pid = resumeSettings.activeProfileId.first()
+        // The title chosen on the start screen comes before the start-up choice, if this profile may open it.
+        val opened = wanted?.let { openWantedTitle(gateTitles, pid, it, movieVm, seriesVm) { restoreFocus = false } } ?: false
+        if (opened) { onStartupSettled(); return@LaunchedEffect }
         when (val startupMode = resumeSettings.startupMode(pid).first()) {
             tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL -> {
                 val ch = liveVm.lastWatchedLiveChannel()
@@ -165,4 +175,20 @@ internal fun ShellStartupEffects(
             }
         }
     }
+}
+
+/** Opens [title]'s details, never playback. False when [profileId] may not open it, or it is gone. */
+internal suspend fun openWantedTitle(
+    titles: GateTitlesReader,
+    profileId: Long,
+    title: GateTitle,
+    movieVm: MovieViewModel,
+    seriesVm: SeriesViewModel,
+    onOpen: () -> Unit,
+): Boolean {
+    when (val target = titles.opensFor(profileId, title) ?: return false) {
+        is GateOpenTarget.Movie -> movieVm.openMovie(target.movie) { onOpen(); seriesVm.closeAllSeries() }
+        is GateOpenTarget.Series -> seriesVm.openSeries(target.series) { onOpen(); movieVm.closeAllMovies() }
+    }
+    return true
 }

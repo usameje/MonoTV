@@ -73,7 +73,6 @@ import tv.own.owntv.ui.components.mono.EmptyState
 import tv.own.owntv.ui.components.mono.HeroContent
 import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.TabBar
-import tv.own.owntv.ui.components.mono.TabBarWeather
 import tv.own.owntv.ui.components.mono.towardsStart
 import tv.own.owntv.ui.shared.theme.MonoFormFactor
 import tv.own.owntv.ui.shared.theme.MonoTheme
@@ -124,7 +123,7 @@ class LibraryMenuTest {
     @Composable
     private fun PlacesAndFiles(host: LibraryPageHost) {
         val chosen = remember { FocusRequester() }
-        val places = remember { LibraryPlaces(listOf("disk", "stick").map { DevicePlace(File("/$it"), it) }, access = true) }
+        val places = remember { LibraryPlaces(listOf("disk", "stick").map { DevicePlace(File("/$it"), it) }) }
         DisposableEffect(host) {
             host.setEntry { chosen.requestFocus() }
             onDispose { }
@@ -158,7 +157,6 @@ class LibraryMenuTest {
                             tabs = listOf("Library"), selected = 0, onSelect = {}, searchLabel = "Search", onSearch = {},
                             profileLabel = "Profile", onProfile = {}, clock = { "2:42 PM" },
                             modifier = Modifier.padding(top = MonoThemeTokens.spacing.tvSafeVertical).testTag("bar"),
-                            weather = { TabBarWeather(OwnTVIcon.SUN, "10°", "10° North") },
                         )
                         LibraryMenu(
                             LibraryPage.entries, open, focus, menuRow,

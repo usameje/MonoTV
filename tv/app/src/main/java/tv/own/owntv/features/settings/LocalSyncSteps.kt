@@ -4,7 +4,6 @@ import android.text.format.DateUtils
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +22,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
@@ -36,12 +34,16 @@ import tv.own.owntv.features.setup.WizardAction
 import tv.own.owntv.features.setup.WizardFrame
 import tv.own.owntv.features.setup.WizardStep
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.mono.LocalPanelRows
+import tv.own.owntv.ui.components.mono.MonoActionPanel
 import tv.own.owntv.ui.components.mono.MonoCheckOptionRow
-import tv.own.owntv.ui.components.mono.MonoMenuDivider
-import tv.own.owntv.ui.components.mono.MonoMenuItem
-import tv.own.owntv.ui.components.mono.MonoPopupDialog
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoWindowButtons
 import tv.own.owntv.ui.components.mono.PillButton
-import tv.own.owntv.ui.components.restoreAfterDialogClose
+import tv.own.owntv.ui.components.mono.panelWordsInset
+import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -151,7 +153,7 @@ private fun SetupFindDeviceRows(
 private fun SetupResultBlock(step: LocalSyncViewModel.Step.Result, onDone: () -> Unit) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
         MonoText(stringResource(R.string.local_sync_done), style = MonoThemeTokens.typography.title, color = colors.onBackground)
         step.received?.let {
             MonoText(stringResource(R.string.local_sync_received_items, it.items).westernDigits(), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
@@ -161,37 +163,72 @@ private fun SetupResultBlock(step: LocalSyncViewModel.Step.Result, onDone: () ->
     }
 }
 
+/** The steps of a sync, one after the other in the same side panel. Back leaves the sync. */
 @Composable
-internal fun LocalSyncStepPopup(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val panel = remember { FocusRequester() }
-    LaunchedEffect(Unit) { restoreAfterDialogClose(panel) }
-    MonoPopupDialog(onDismiss = onDismiss, title = stringResource(R.string.local_sync_title), width = 540.dp) {
-        Column(Modifier.focusGroup().focusRequester(panel), verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs), content = content)
+internal fun LocalSyncStepPanel(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step) {
+    val first = remember { FocusRequester() }
+    val (title, line) = stepWords(step)
+    MonoActionPanel(icon = OwnTVIcon.PHONE, title = title, line = line, onDismiss = vm::cancel, first = first, focusKey = step::class) {
+        Column(Modifier.focusGroup().focusRequester(first), verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
+            when (step) {
+                is LocalSyncViewModel.Step.FindDevice -> FindDeviceBlock(vm)
+                is LocalSyncViewModel.Step.EnterPin -> PinBlock(vm)
+                is LocalSyncViewModel.Step.ChooseDirection -> DirectionBlock(vm, step)
+                is LocalSyncViewModel.Step.ChooseSections -> SectionsBlock(vm, step)
+                is LocalSyncViewModel.Step.Confirm -> ConfirmBlock(vm, step)
+                is LocalSyncViewModel.Step.Result -> ResultBlock(vm, step)
+            }
+        }
     }
 }
+
+/** A step's title and the line under it. */
+@Composable
+private fun stepWords(step: LocalSyncViewModel.Step): Pair<String, String?> = when (step) {
+    is LocalSyncViewModel.Step.FindDevice -> stringResource(R.string.local_sync_title) to stringResource(R.string.local_sync_find_hint)
+    is LocalSyncViewModel.Step.EnterPin -> stringResource(R.string.local_sync_title) to stringResource(R.string.local_sync_enter_pin_description)
+    is LocalSyncViewModel.Step.ChooseDirection -> step.device.name to lastSyncedText(step.device.lastSyncAt)
+    is LocalSyncViewModel.Step.ChooseSections -> stringResource(step.direction.whatRes()) to stringResource(R.string.local_sync_sections_hint)
+    is LocalSyncViewModel.Step.Confirm -> stringResource(R.string.local_sync_confirm_title) to
+        stringResource(if (step.preview.isEmpty) R.string.local_sync_nothing_to_change else R.string.local_sync_confirm_hint)
+    is LocalSyncViewModel.Step.Result -> stringResource(R.string.local_sync_done) to null
+}
+
+private fun SyncDirection.whatRes(): Int = when (this) {
+    SyncDirection.SEND -> R.string.local_sync_what_to_send
+    SyncDirection.RECEIVE -> R.string.local_sync_what_to_receive
+    SyncDirection.MERGE -> R.string.local_sync_what_to_merge
+}
+
+/** The words of a step inside the setup page; the side panel has them at its top. */
+@Composable
+private fun PageOnly(words: @Composable () -> Unit) {
+    if (!LocalPanelRows.current) words()
+}
+
+/** Plain words stand on the line of the panel's rows. */
+@Composable
+private fun wordsInset(): Modifier = if (LocalPanelRows.current) Modifier.padding(horizontal = panelWordsInset) else Modifier
 
 @Composable
 internal fun FindDeviceBlock(vm: LocalSyncViewModel) {
     var manual by remember { mutableStateOf(String()) }
-    val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        MonoText(stringResource(R.string.local_sync_find_hint), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
-        Spacer(Modifier.height(spacing.sm))
+    Column(verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
         if (vm.found.isEmpty()) {
-            MonoText(stringResource(R.string.local_sync_searching), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
+            MonoText(stringResource(R.string.local_sync_searching), wordsInset(), style = MonoThemeTokens.typography.body, color = MonoThemeTokens.colors.onSurfaceMuted)
         } else {
             vm.found.forEach { device ->
                 val known = vm.pairedMatch(device)
-                MonoMenuItem(
+                MonoSidePanelItem(
                     text = device.name,
                     icon = OwnTVIcon.PHONE,
-                    value = if (known != null) stringResource(R.string.local_sync_already_paired) else device.address,
+                    subtitle = if (known != null) stringResource(R.string.local_sync_already_paired) else device.address,
                     onClick = { vm.choose(device) },
                 )
             }
         }
-        Spacer(Modifier.height(spacing.sm))
+        Spacer(Modifier.height(MonoListRhythm.GroupGap))
         StageFieldRow(
             icon = OwnTVIcon.PENCIL,
             label = stringResource(R.string.local_sync_manual_address_label),
@@ -212,9 +249,11 @@ internal fun PinBlock(vm: LocalSyncViewModel) {
     var pin by remember { mutableStateOf(String()) }
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        MonoText(stringResource(R.string.local_sync_enter_pin_description), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
-        Spacer(Modifier.height(spacing.sm))
+    Column(verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
+        PageOnly {
+            MonoText(stringResource(R.string.local_sync_enter_pin_description), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
+            Spacer(Modifier.height(spacing.sm))
+        }
         StageFieldRow(
             icon = OwnTVIcon.PENCIL,
             label = stringResource(R.string.local_sync_pin_label),
@@ -234,20 +273,12 @@ internal fun PinBlock(vm: LocalSyncViewModel) {
 @Composable
 internal fun DirectionBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.ChooseDirection) {
     val name = step.device.name
-    val colors = MonoThemeTokens.colors
-    val spacing = MonoThemeTokens.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        MonoText(name, style = MonoThemeTokens.typography.heading, color = colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        MonoText(lastSyncedText(step.device.lastSyncAt), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(spacing.sm))
-        MonoMenuItem(stringResource(R.string.local_sync_send_to, name), { vm.chooseDirection(SyncDirection.SEND) }, icon = OwnTVIcon.SEND)
-        MonoMenuItem(stringResource(R.string.local_sync_receive_from, name), { vm.chooseDirection(SyncDirection.RECEIVE) }, icon = OwnTVIcon.DOWNLOADS)
-        MonoMenuItem(stringResource(R.string.local_sync_merge_with, name), { vm.chooseDirection(SyncDirection.MERGE) }, icon = OwnTVIcon.SWAP)
-        MonoMenuDivider()
-        MonoMenuItem(stringResource(R.string.local_sync_unpair), { vm.unpair(step.device); vm.cancel() }, icon = OwnTVIcon.CLOSE, danger = true)
-        Row(Modifier.fillMaxWidth().padding(top = spacing.md), horizontalArrangement = Arrangement.End) {
-            PillButton(stringResource(R.string.common_cancel), onClick = vm::cancel, primary = false)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
+        MonoSidePanelItem(stringResource(R.string.local_sync_send_to, name), { vm.chooseDirection(SyncDirection.SEND) }, icon = OwnTVIcon.SEND, wrapText = true)
+        MonoSidePanelItem(stringResource(R.string.local_sync_receive_from, name), { vm.chooseDirection(SyncDirection.RECEIVE) }, icon = OwnTVIcon.DOWNLOADS, wrapText = true)
+        MonoSidePanelItem(stringResource(R.string.local_sync_merge_with, name), { vm.chooseDirection(SyncDirection.MERGE) }, icon = OwnTVIcon.SWAP, wrapText = true)
+        MonoSidePanelDivider()
+        MonoSidePanelItem(stringResource(R.string.local_sync_unpair), { vm.unpair(step.device); vm.cancel() }, icon = OwnTVIcon.CLOSE, danger = true)
     }
 }
 
@@ -257,16 +288,13 @@ internal fun SectionsBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
     val profile by vm.activeProfileName.collectAsStateWithLifecycle()
-    val titleRes = when (step.direction) {
-        SyncDirection.SEND -> R.string.local_sync_what_to_send
-        SyncDirection.RECEIVE -> R.string.local_sync_what_to_receive
-        SyncDirection.MERGE -> R.string.local_sync_what_to_merge
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        MonoText(stringResource(titleRes), style = MonoThemeTokens.typography.heading, color = colors.onBackground)
-        MonoText(stringResource(R.string.local_sync_sections_hint), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
-        MonoText(stringResource(R.string.local_sync_profile_note, profile), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
-        Spacer(Modifier.height(spacing.xs))
+    Column(verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
+        PageOnly {
+            MonoText(stringResource(step.direction.whatRes()), style = MonoThemeTokens.typography.heading, color = colors.onBackground)
+            MonoText(stringResource(R.string.local_sync_sections_hint), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+        }
+        MonoText(stringResource(R.string.local_sync_profile_note, profile), wordsInset(), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+        Spacer(Modifier.height(MonoListRhythm.HeadingToRows))
         BackupManager.Section.entries.forEach { section ->
             MonoCheckOptionRow(
                 label = stringResource(section.labelRes()),
@@ -290,15 +318,15 @@ internal fun ConfirmBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.
     var deviceSettings by remember(step.file) { mutableStateOf(false) }
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        MonoText(stringResource(R.string.local_sync_confirm_title), style = MonoThemeTokens.typography.heading, color = colors.onBackground)
+    Column(verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
+        PageOnly { MonoText(stringResource(R.string.local_sync_confirm_title), style = MonoThemeTokens.typography.heading, color = colors.onBackground) }
         if (preview.isEmpty) {
-            MonoText(stringResource(R.string.local_sync_nothing_to_change), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
+            PageOnly { MonoText(stringResource(R.string.local_sync_nothing_to_change), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted) }
         } else {
             ConfirmChangesList(preview)
         }
         if (preview.hasDeviceSettings) {
-            Spacer(Modifier.height(spacing.xs))
+            Spacer(Modifier.height(MonoListRhythm.HeadingToRows))
             MonoCheckOptionRow(
                 label = stringResource(R.string.settings_backup_device_settings),
                 desc = stringResource(R.string.settings_backup_device_settings_desc),
@@ -307,7 +335,7 @@ internal fun ConfirmBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.
             )
         }
         if (step.direction == SyncDirection.MERGE) {
-            MonoText(stringResource(R.string.local_sync_merge_note), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+            MonoText(stringResource(R.string.local_sync_merge_note), wordsInset(), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
         }
         StepButtons(
             cancelLabel = stringResource(R.string.common_cancel),
@@ -321,7 +349,7 @@ internal fun ConfirmBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.
 @Composable
 private fun ConfirmChangesList(preview: BackupManager.Preview) {
     val colors = MonoThemeTokens.colors
-    MonoText(stringResource(R.string.local_sync_confirm_hint), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted)
+    PageOnly { MonoText(stringResource(R.string.local_sync_confirm_hint), style = MonoThemeTokens.typography.meta, color = colors.onSurfaceMuted) }
     ChangeLine(R.string.local_sync_change_profiles, preview.newProfiles)
     ChangeLine(R.string.local_sync_change_sources, preview.newSources)
     ChangeLine(R.string.local_sync_change_favorites, preview.newFavorites)
@@ -331,31 +359,28 @@ private fun ConfirmChangesList(preview: BackupManager.Preview) {
     ChangeLine(R.string.local_sync_change_settings, preview.changedSettings)
     ChangeLine(R.string.local_sync_change_deletions, preview.deletions)
     if (preview.hasCustomizations) {
-        MonoText(stringResource(R.string.local_sync_change_customize), style = MonoThemeTokens.typography.label, color = colors.onBackground)
+        MonoText(stringResource(R.string.local_sync_change_customize), wordsInset(), style = MonoThemeTokens.typography.label, color = colors.onBackground)
     }
 }
 
 @Composable
 private fun ChangeLine(labelRes: Int, count: Int) {
     if (count <= 0) return
-    MonoText(stringResource(labelRes, count).westernDigits(), style = MonoThemeTokens.typography.label, color = MonoThemeTokens.colors.onBackground)
+    MonoText(stringResource(labelRes, count).westernDigits(), wordsInset(), style = MonoThemeTokens.typography.label, color = MonoThemeTokens.colors.onBackground)
 }
 
 @Composable
 internal fun ResultBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.Result) {
     val colors = MonoThemeTokens.colors
     val spacing = MonoThemeTokens.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        MonoText(stringResource(R.string.local_sync_done), style = MonoThemeTokens.typography.heading, color = colors.onBackground)
+    Column(verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap)) {
         step.received?.let {
-            MonoText(stringResource(R.string.local_sync_received_items, it.items).westernDigits(), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
+            MonoText(stringResource(R.string.local_sync_received_items, it.items).westernDigits(), wordsInset(), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
         }
         if (step.sent) {
-            MonoText(stringResource(R.string.local_sync_sent), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
+            MonoText(stringResource(R.string.local_sync_sent), wordsInset(), style = MonoThemeTokens.typography.body, color = colors.onSurfaceMuted)
         }
-        Row(Modifier.fillMaxWidth().padding(top = spacing.md), horizontalArrangement = Arrangement.End) {
-            PillButton(stringResource(R.string.common_done), onClick = vm::cancel, primary = true)
-        }
+        MonoWindowButtons(listOf(MonoWindowButton(stringResource(R.string.common_done), vm::cancel, primary = true)))
     }
 }
 
@@ -366,6 +391,10 @@ private fun StepButtons(
     confirmLabel: String,
     onConfirm: () -> Unit,
 ) {
+    if (LocalPanelRows.current) {
+        MonoWindowButtons(listOf(MonoWindowButton(confirmLabel, onConfirm, primary = true), MonoWindowButton(cancelLabel, onCancel)))
+        return
+    }
     val spacing = MonoThemeTokens.spacing
     Row(
         Modifier.fillMaxWidth().padding(top = spacing.md),

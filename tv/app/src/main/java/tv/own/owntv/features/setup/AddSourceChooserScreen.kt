@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingHelp
@@ -23,9 +24,12 @@ fun AddSourceChooserScreen(
     onManual: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Back from the form lands on the row that opened it. */
+    startOnManual: Boolean = false,
 ) {
     val rowsFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { rowsFocus.requestFocus() } }
+    val manualFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { (if (startOnManual) manualFocus else rowsFocus).requestFocus() } }
     val playlists = stringResource(R.string.settings_playlists)
     val hints = listOf(
         stringResource(R.string.common_ok) to stringResource(R.string.settings_key_open),
@@ -33,14 +37,14 @@ fun AddSourceChooserScreen(
     )
     StageFullPage(
         parents = listOf(playlists),
-        title = stringResource(R.string.setup_add_source),
+        title = stringResource(R.string.settings_sources_add),
         count = "",
         onBack = onBack,
         modifier = modifier,
         rowsFocus = rowsFocus,
         settingsRoot = false,
     ) {
-        val phone = stringResource(R.string.setup_from_phone)
+        val phone = stringResource(R.string.setup_add_other_device)
         StageSettingRow(
             icon = OwnTVIcon.PHONE,
             title = phone,
@@ -49,14 +53,16 @@ fun AddSourceChooserScreen(
             onClick = onRemote,
             help = SettingHelp(phone, stringResource(R.string.settings_help_add_from_phone), hints = hints),
         )
-        val here = stringResource(R.string.settings_add_type_here)
+        val here = stringResource(R.string.setup_add_with_remote)
+        val hereHelp = stringResource(R.string.setup_add_with_remote_help)
         StageSettingRow(
             icon = OwnTVIcon.PENCIL,
             title = here,
-            desc = stringResource(R.string.setup_add_playlist_description),
+            desc = hereHelp,
             value = SettingValue.Opens(null),
             onClick = onManual,
-            help = SettingHelp(here, stringResource(R.string.setup_add_playlist_description), hints = hints),
+            modifier = Modifier.focusRequester(manualFocus),
+            help = SettingHelp(here, hereHelp, hints = hints),
         )
     }
 }

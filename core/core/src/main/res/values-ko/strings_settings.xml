@@ -37,6 +37,7 @@
     <string name="settings_username_optional">사용자 이름(선택 사항)</string>
     <string name="settings_password_optional">비밀번호(선택 사항)</string>
     <string name="settings_test_proxy">프록시 테스트</string>
+    <string name="settings_proxy_test_help">위에 입력한 프록시를 통해 MonoTV가 연결할 수 있는지 확인하고 응답 시간을 표시합니다.</string>
     <string name="settings_testing">테스트 중…</string>
     <string name="settings_proxy_privacy">프록시 제공업체는 사용자가 연결하는 서버와 HTTPS로 암호화되지 않은 트래픽의 내용을 볼 수 있습니다.</string>
     <string name="settings_proxy_limitations">현재는 HTTP 프록시만 지원하며 SOCKS 및 플레이리스트별 프록시는 아직 지원하지 않습니다.</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">즐겨찾기 추가/삭제</string>
     <string name="settings_remote_action_record_or_download">녹화 또는 다운로드</string>
     <string name="settings_large_skips_warning">건너뛸 항목 수가 크면 짧은 목록을 지나칠 수 있고 사양이 낮은 TV에서는 움직임이 불안정하게 느껴질 수 있습니다.</string>
-    <string name="settings_weather">날씨</string>
-    <string name="settings_show_weather">날씨 표시</string>
-    <string name="settings_show_weather_description">상단 표시줄에 현재 날씨를 표시합니다.</string>
-    <string name="settings_temperature_unit">온도 단위</string>
-    <string name="settings_temperature_description">온도를 섭씨 또는 화씨로 표시합니다.</string>
     <string name="settings_auto">자동</string>
-    <string name="settings_city_latlon">도시 또는 위도,경도</string>
     <string name="settings_metadata">메타데이터(TMDB)</string>
     <string name="settings_metadata_source">메타데이터 소스</string>
     <string name="settings_metadata_source_description">영화 및 시리즈 상세 정보를 가져올 위치를 선택합니다.</string>
@@ -208,7 +203,6 @@
     <string name="settings_ui_zoom_description">전체 인터페이스 크기 조절</string>
     <string name="settings_animations">애니메이션</string>
     <string name="settings_animations_description">인터페이스 움직임을 켜거나 끕니다. 끄면 사양이 낮은 TV 박스에서 더 빠르게 느껴집니다.</string>
-    <string name="settings_weather_description_root">상단 표시줄 날씨 칩의 표시 여부, 사용자 지정 위치, 섭씨/화씨를 설정합니다.</string>
     <string name="settings_playback_group">재생</string>
     <string name="settings_live_preview_description">채널에 포커스를 맞추면 자동으로 재생합니다</string>
     <string name="settings_preview_audio">미리보기 오디오</string>
@@ -271,6 +265,15 @@
     <string name="settings_live_latency">실시간 지연 시간</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>”과 일치하는 설정이 없습니다</string>
     <string name="settings_search_empty_hint">설정 이름을 입력하세요</string>
+    <string name="settings_tips_title">알아두면 좋은 점</string>
+    <string name="settings_tip_hold">OK 길게 누르기</string>
+    <string name="settings_tip_hold_line">채널, 영화 또는 카테고리에서 OK를 길게 누르면 옵션이 열립니다(즐겨찾기, 숨기기, 이동 …).</string>
+    <string name="settings_tip_number">채널 번호</string>
+    <string name="settings_tip_number_line">라이브 TV 시청 중 번호를 입력하면 해당 번호의 채널이 열립니다.</string>
+    <string name="settings_tip_channel">CH+ 및 CH−</string>
+    <string name="settings_tip_channel_line">시청 중 다음 또는 이전 채널로 이동합니다.</string>
+    <string name="settings_tip_back">뒤로</string>
+    <string name="settings_tip_back_line">설정에서 뒤로를 누르면 행에서 메뉴로 돌아갑니다.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">홈</string>
     <string name="settings_startup_last_channel">마지막 채널</string>
@@ -298,6 +301,7 @@
     <string name="settings_live">실시간</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">로그 삭제</string>
+    <string name="settings_clear_log_confirm">오류 로그를 삭제할까요?</string>
     <string name="settings_browsing_description_full">실시간 TV, 영화 및 시리즈로 돌아올 때 표시할 위치입니다.</string>
     <string name="settings_catchup_timezone_description">다시보기 타임스탬프를 전송하는 방식입니다. 자동은 제공업체 서버가 알려 주는 시간대를 사용하고, 알려 주지 않으면 기기의 시간대를 사용합니다. 기기를 선택하거나 오프셋을 직접 설정할 수도 있습니다.</string>
     <string name="settings_manual">수동</string>
@@ -349,7 +353,6 @@
     <string name="settings_search_keywords_focus">포커스 테두리 경계 선택 커서 윤곽</string>
     <string name="settings_search_keywords_zoom">배율 인터페이스 크기</string>
     <string name="settings_search_keywords_animation">움직임 빠른 성능</string>
-    <string name="settings_search_keywords_weather">상단 표시줄 칩 위치 섭씨 화씨</string>
     <string name="settings_search_keywords_live_preview">자동 재생 포커스 채널</string>
     <string name="settings_search_keywords_sound">소리 실시간 미리보기</string>
     <string name="settings_search_keywords_audio">볼륨 크게 작게 립싱크 지연 오디오 트랙 언어</string>
@@ -671,7 +674,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">소스</string>
     <string name="settings_sources_empty">아직 소스가 없습니다. M3U 또는 Xtream 소스를 추가하세요.</string>
-    <string name="settings_sources_add">소스 추가</string>
+    <string name="settings_sources_add">플레이리스트 추가</string>
+    <string name="settings_sources_add_help">Xtream, M3U 또는 Stalker 재생 목록을 다른 기기 또는 리모컨으로 추가하세요.</string>
     <string name="settings_sources_deleting">삭제 중…</string>
     <string name="settings_sources_resync">다시 동기화</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>”을(를) 삭제하시겠습니까?</string>
@@ -681,6 +685,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">만료일: <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">만료일</string>
     <string name="settings_sources_test_title">소스 테스트</string>
     <string name="settings_sources_test_ok">연결 정상</string>
     <string name="settings_sources_test_auth">제공업체가 이 정보를 거부했습니다. 사용자 이름, 비밀번호 또는 MAC 주소를 확인하세요.</string>
@@ -715,6 +720,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">카탈로그 준비 중</string>
     <string name="settings_sources_removing_detail">제거 중…</string>
+    <string name="settings_sources_row_help">OK를 누르면 이 재생목록의 작업을 엽니다: 동기화, 수정, 확인, 삭제.</string>
     <string name="settings_sources_edit">수정</string>
     <string name="settings_sources_delete">삭제</string>
     <string name="settings_sources_cancel">취소</string>
@@ -749,7 +755,12 @@
     <string name="settings_epg_sources_logos_description">플레이리스트의 로고 대신 이 XMLTV 피드의 로고를 표시합니다. 이 피드에 로고가 없는 채널은 플레이리스트의 로고를 유지합니다.</string>
     <string name="settings_epg_sources_name">이름</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">가이드를 추가하고 해당 프로그램을 지금 로드합니다.</string>
+    <string name="settings_epg_sources_save_help">변경 사항을 저장하고 가이드를 다시 로드합니다.</string>
+    <string name="settings_epg_sources_url_help">XMLTV 가이드의 주소이며, 일반적으로 .xml 또는 .gz로 끝납니다.</string>
+    <string name="settings_epg_sources_add_row_help">주소로 가이드를 추가하거나, 재생 목록과 함께 제공된 가이드를 사용하세요.</string>
     <string name="settings_epg_sources_portal_guide">포털 편성표</string>
+    <string name="settings_epg_sources_row_help">OK를 누르면 이 편성표의 작업을 엽니다: 동기화, 수정, 순서 변경, 삭제.</string>
     <string name="settings_epg_sources_user_agent">User-Agent(선택 사항)</string>
     <string name="settings_epg_sources_name_hint">예: 영국 편성표</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -764,7 +775,11 @@
     <string name="settings_epg_sources_auto_refresh_title">자동 새로 고침</string>
     <string name="settings_epg_sources_auto_refresh_description">꺼짐, 앱 시작 시 또는 데이터가 오래되었을 때</string>
     <string name="settings_epg_sources_not_synced">아직 동기화되지 않음</string>
+    <string name="settings_epg_badge_failed">실패</string>
+    <string name="settings_epg_badge_not_synced">동기화 안 됨</string>
+    <string name="settings_epg_fact_last_sync">마지막 동기화</string>
     <string name="settings_epg_sources_priority">편성표 우선순위 <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. 두 소스에 같은 채널이 있으면 이 목록에서 더 위에 있는 소스가 사용됩니다.</string>
+    <string name="settings_epg_fact_priority">우선순위</string>
     <string name="settings_epg_refresh_1h">1시간</string>
     <string name="settings_epg_refresh_3h">3시간</string>
     <string name="settings_epg_refresh_6h">6시간</string>
@@ -947,7 +962,7 @@
     <string name="settings_dns_server">DNS 서버</string>
     <string name="settings_dns_server_hint">8.8.8.8 또는 https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS 테스트</string>
-    <string name="settings_dns_explanation">사용자 지정 DNS를 사용하면 ISP 수준의 도메인 차단을 우회하거나 SmartDNS 서비스를 통해 지역 제한을 해제할 수 있습니다. DNS-over-HTTPS (DoH)를 권장합니다 — DNS 조회를 암호화합니다.</string>
+    <string name="settings_dns_explanation">네트워크의 DNS 대신 선택한 DNS 서버로 서버 주소를 조회합니다. DNS-over-HTTPS (DoH)는 이 조회를 암호화합니다. MonoTV와 ExoPlayer에 적용되며, mpv는 시스템 DNS를 사용합니다.</string>
     <string name="settings_dns_limitations">이 설정은 OkHttp 기반 트래픽(플레이리스트 동기화, EPG, API 호출, 이미지, ExoPlayer 스트림)에만 영향을 줍니다. mpv는 시스템 리졸버를 사용하므로 영향을 받지 않습니다.</string>
     <string name="settings_dns_resolved">조회 성공 (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">DNS 서버 호스트 또는 DoH URL을 입력하세요.</string>
@@ -959,19 +974,21 @@
     <string name="settings_dns_no_addresses">DNS가 <xliff:g id="host">%1$s</xliff:g>에 대한 주소를 반환하지 않았습니다.</string>
     <string name="settings_subtitle_customize">자막 맞춤 설정</string>
     <string name="settings_subtitle_customize_off">끄면 스트림과 플레이어가 표시하는 모습 그대로 자막이 유지됩니다.</string>
-    <string name="settings_subtitle_preview_stock">미리보기 — 원본 스타일</string>
+    <string name="settings_subtitle_preview_stock">플레이어가 표시하는 그대로</string>
     <string name="settings_subtitle_reset_all">모두 초기화</string>
+    <string name="settings_subtitle_reset_all_description">크기, 글꼴, 색상, 위치 및 배경을 기본값으로 초기화합니다.</string>
+    <string name="settings_subtitle_reset_all_confirm">자막 스타일을 초기화할까요?</string>
     <string name="settings_subtitle_color">자막 색상</string>
     <string name="settings_subtitle_color_default_description">기본값을 사용하면 자막 색상이 스트림 및 플레이어 설정을 따릅니다.</string>
     <string name="settings_subtitle_color_hex_hint">FFEB3B과 같이 16진수 숫자 6자리를 입력하세요.</string>
     <string name="settings_subtitle_use_default">기본값 사용</string>
     <string name="settings_subtitle_position">자막 위치</string>
     <string name="settings_subtitle_background_transparency">배경 투명도</string>
-    <string name="settings_subtitle_preview_sample">오늘도 좋은 하루예요</string>
+    <string name="settings_subtitle_preview_sample">아직 시간이 있어. 가자.</string>
     <string name="settings_subtitle_customize_description">이 기능을 켠 후 원하는 항목만 변경하세요 — 기본값으로 둔 항목은 실시간 TV 자막에 방송사가 삽입한 색상과 위치를 포함한 원본 스타일을 유지합니다.</string>
     <string name="settings_subtitle_default">기본값</string>
     <string name="settings_subtitle_color_short">색상</string>
-    <string name="settings_subtitle_color_description">텍스트 색상 — 프리셋, 선택기 또는 16진수 코드로 지정합니다.</string>
+    <string name="settings_subtitle_color_description">텍스트 색상입니다. 준비된 색을 고르거나 직접 만드세요.</string>
     <string name="settings_subtitle_position_short">위치</string>
     <string name="settings_subtitle_position_description">화면에서 자막이 표시되는 위치입니다.</string>
     <string name="settings_subtitle_background_description">텍스트 뒤 배경 상자가 얼마나 불투명한지 설정합니다.</string>
@@ -1016,6 +1033,17 @@
     <string name="settings_playback_kind_error">오류</string>
     <string name="settings_playback_kind_event">이벤트</string>
     <string name="settings_playback_kind_report">보고서</string>
+    <string name="settings_log_open">세부 정보 보기</string>
+    <string name="settings_log_close">세부 정보 숨기기</string>
+    <string name="settings_log_report">플레이어에서 이 보고서를 만들었습니다. 재생 중이었습니다.</string>
+    <string name="settings_log_account">제공자가 계정을 받아들이지 않았습니다. 재생 목록 정보와 구독이 아직 유효한지 확인하세요.</string>
+    <string name="settings_log_busy">계정에서 동시에 허용하는 스트림 수가 적습니다. 다른 기기에서 재생을 멈춘 뒤 다시 시도하세요.</string>
+    <string name="settings_log_provider">문제는 제공자 쪽에 있습니다. 나중에 다시 시도하고, 계속되면 제공자에게 알리세요.</string>
+    <string name="settings_log_network">제공자에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도하세요.</string>
+    <string name="settings_log_device">이 TV는 이 형식을 재생할 수 없습니다. 다른 버전이 있으면 선택하세요.</string>
+    <string name="settings_log_retry">TV가 바빴습니다. 다른 앱을 닫고 다시 시도하세요.</string>
+    <string name="settings_log_solved">앱이 스스로 다른 재생 방식으로 전환했습니다. 할 일이 없습니다.</string>
+    <string name="settings_log_unknown">재생이 멈췄습니다. 다시 시도하고, 다시 발생하면 이 로그를 내보내세요.</string>
     <string name="settings_export">내보내기</string>
     <string name="settings_detailed_playback_logging_description">실시간 엔진이 수행하는 모든 채널 튜닝, 대체, 재연결에 대한 전체 추적을 Logcat과 내보낸 보고서에 남깁니다. 문제를 추적할 때가 아니면 꺼 두세요. 이 기능은 재생을 변경하지 않으며 기록되는 양만 달라집니다.</string>
     <string name="settings_live_preroll_playlist_picker">어느 재생목록?</string>
@@ -1149,12 +1177,13 @@
     <string name="local_sync_received_items">받은 항목: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">데이터를 보냈습니다</string>
     <string name="local_sync_failed">동기화 실패</string>
-    <string name="local_sync_error_unreachable">이 기기에 연결할 수 없습니다. 그 기기에서 MonoTV → 더보기 → 로컬 동기화를 열고 동기화 모드를 켜세요. 두 기기가 같은 Wi‑Fi에 있어야 합니다.</string>
+    <string name="local_sync_error_unreachable">이 기기에 연결할 수 없습니다. 그 기기에서 MonoTV → 로컬 동기화를 열고 동기화 모드를 켜세요. 두 기기가 같은 Wi‑Fi에 있어야 합니다.</string>
     <string name="local_sync_error_unauthorized">다른 기기가 거부했습니다. PIN이 틀렸거나 이 기기를 삭제했을 수 있습니다.</string>
     <string name="local_sync_error_bad_payload">받은 내용을 읽을 수 없습니다. 비밀번호를 사용했다면 두 기기에서 같은지 확인하세요.</string>
     <string name="local_sync_error_unknown">문제가 발생했습니다. 다시 시도하세요.</string>
     <string name="local_sync_mode">동기화 모드</string>
     <string name="local_sync_connect">연결</string>
+    <string name="local_sync_connect_device">다른 기기에 연결</string>
     <string name="local_sync_connect_description">동기화 모드가 켜진 다른 기기 찾기</string>
     <string name="local_sync_last_synced">마지막 동기화: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">이미 페어링됨</string>
@@ -1188,7 +1217,7 @@
     <string name="more_pane_last_backup">마지막 백업</string>
     <string name="more_pane_encrypted">암호화됨</string>
     <string name="more_group_your_things">내 항목</string>
-    <string name="more_group_keep_safe">안전하게 보관</string>
+    <string name="more_group_keep_safe">백업 및 동기화</string>
     <string name="more_profile_switch">전환</string>
     <string name="more_fav_movies_series">영화 및 시리즈</string>
     <string name="more_fav_empty_title">아직 즐겨찾기가 없습니다</string>
@@ -1199,12 +1228,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> 및 모든 사용자 설정이 이 TV에만 있습니다.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> 및 모든 사용자 설정이 이 휴대폰에만 있습니다.</string>
     <string name="more_backup_now">지금 백업</string>
-    <string name="more_backup_now_body">이 TV에 파일을 저장하거나 원격으로 다른 기기에 보내기</string>
+    <string name="more_backup_now_body">이 기기에 백업 파일을 저장합니다. 포함할 프로필과 항목을 선택할 수 있습니다.</string>
     <string name="more_backup_now_body_mobile">이 휴대폰에 파일을 저장하거나 다른 기기에 보내기</string>
     <string name="more_backup_file_tv">이 TV에 파일로</string>
     <string name="more_backup_file_tv_mobile">이 휴대폰에 파일로</string>
-    <string name="more_restore_body">이 TV의 파일에서, 또는 다른 기기에서 원격으로</string>
+    <string name="more_restore_body">이 기기의 백업 파일에서 복원합니다. 복원할 항목을 선택할 수 있습니다.</string>
     <string name="more_restore_body_mobile">이 휴대폰의 파일에서, 또는 다른 기기에서 원격으로</string>
+    <string name="settings_backup_save_device">이 기기에 저장</string>
+    <string name="settings_backup_save_phone">휴대폰에 저장</string>
+    <string name="settings_backup_restore_device">이 기기에서 복원</string>
+    <string name="settings_backup_restore_phone">휴대폰에서 복원</string>
+    <string name="settings_backup_save_phone_help">같은 Wi-Fi에 연결된 휴대폰의 브라우저로 백업 파일을 보냅니다.</string>
+    <string name="settings_backup_restore_phone_help">같은 Wi-Fi에 연결된 휴대폰의 브라우저에서 백업 파일을 받습니다.</string>
     <string name="more_backup_included">포함 항목</string>
     <string name="more_about_up_to_date">최신 버전</string>
     <string name="more_about_checked">확인함: <xliff:g id="value">%1$s</xliff:g></string>
@@ -1281,6 +1316,7 @@
     <string name="settings_key_change">변경</string>
     <string name="settings_key_switch">켜기/끄기</string>
     <string name="settings_key_open">열기</string>
+    <string name="settings_key_test">테스트</string>
     <string name="settings_key_unpin">고정 해제</string>
     <string name="settings_panel_choices">선택지</string>
     <string name="settings_panel_recommended">권장</string>
@@ -1299,7 +1335,6 @@
     <string name="settings_line_fonts">기본 화면과 팝업에 쓰는 하나의 글꼴</string>
     <string name="settings_line_popup_size">글자 크기는 그대로 두고 대화상자와 메뉴 크기 조절</string>
     <string name="settings_line_animations">끄면 저사양 TV 박스에서 더 빠르게 느껴짐</string>
-    <string name="settings_line_weather">오른쪽 위 날씨: 위치와 °C / °F</string>
     <string name="settings_line_live_opens_in">채널 목록 또는 가이드 표</string>
     <string name="settings_line_browsing">마지막 카테고리와 항목 기억</string>
     <string name="settings_line_home">행 선택, 순서 변경, 필터</string>
@@ -1425,8 +1460,6 @@
     <plurals name="settings_epg_feed_count">
         <item quantity="other">피드 <xliff:g id="count">%1$d</xliff:g>개</item>
     </plurals>
-    <string name="settings_line_show_weather">상단 표시줄의 현재 날씨</string>
-    <string name="settings_line_temperature_unit">섭씨 또는 화씨</string>
     <string name="settings_clock_color_white">흰색</string>
     <string name="settings_home_shown">표시됨</string>
     <string name="settings_line_remote_shortcuts_on">꺼도 지정은 유지됩니다</string>
@@ -1606,17 +1639,11 @@
     <string name="settings_verify_mpv_certificates">mpv에서 인증서 확인</string>
     <string name="settings_tier_built_in">내장 키</string>
     <string name="settings_page_profile">프로필</string>
-    <string name="settings_page_profile_line">프로필, 저장 항목, 잠금</string>
     <string name="settings_page_playlists">재생 목록 및 편성표</string>
-    <string name="settings_page_playlists_line">재생 목록, 편성표 소스, 카테고리</string>
     <string name="settings_page_look">화면</string>
-    <string name="settings_page_look_line">테마, 표시 크기, 날씨</string>
     <string name="settings_page_watching">시청</string>
-    <string name="settings_page_watching_line">다음 에피소드, 언어, 알림</string>
     <string name="settings_page_app">앱</string>
-    <string name="settings_page_app_line">언어, 시작 화면, 표시할 탭</string>
     <string name="settings_page_fix">문제 해결</string>
-    <string name="settings_page_fix_line">영상, 소리, 네트워크 및 오류 로그</string>
     <string name="settings_page_current">현재 언어</string>
     <string name="settings_page_profile_in_use">사용 중인 프로필</string>
     <string name="settings_page_guide">TV 편성표</string>
@@ -1635,10 +1662,9 @@
     <string name="settings_page_info_language">영화 정보 언어</string>
     <string name="settings_page_startup">시작 화면</string>
     <string name="settings_page_tabs">표시할 탭</string>
-    <string name="settings_page_tabs_help">상단 바의 탭입니다. 검색과 더보기는 항상 표시됩니다.</string>
+    <string name="settings_page_tabs_help">상단 바의 탭입니다.</string>
     <string name="settings_page_sports_help">팔로우하는 팀과 리그, 점수, 스포츠 페이지에 표시할 항목입니다.</string>
     <string name="settings_page_sound">소리</string>
-    <string name="settings_page_engine">플레이어 엔진</string>
     <string name="settings_page_motion">화면 움직임이 부드럽지 않음</string>
     <string name="settings_page_motion_help">전체 화면 동영상의 프레임률에 TV를 맞춥니다. 영화, 시리즈, 실시간 TV에 적용됩니다. 동영상이 시작될 때 화면이 잠시 꺼질 수 있습니다.</string>
     <string name="settings_page_hdr">HDR 색상이 흐리게 보임</string>
@@ -1654,4 +1680,72 @@
     <string name="settings_page_stutters">이 재생 목록이 끊김</string>
     <string name="settings_page_stutters_help">채널마다 미리 준비하는 양을 늘립니다. 그러면 실시간 TV가 몇 초 늦게 재생됩니다.</string>
     <string name="settings_page_catchup_wrong">다시보기가 잘못된 시간을 재생함</string>
+    <string name="settings_service_title">서비스 점검</string>
+    <string name="settings_service_help">각 서비스가 제대로 작동하는지 한 번씩 확인합니다. 아무것도 재생하거나 변경하지 않습니다.</string>
+    <string name="settings_service_run">확인</string>
+    <string name="settings_service_checking">확인 중…</string>
+    <string name="settings_service_all">모든 서비스</string>
+    <string name="settings_service_others">기타 서비스</string>
+    <string name="settings_service_working">정상 작동: %1$d</string>
+    <string name="settings_service_working_help">응답한 서비스: %1$s.</string>
+    <string name="settings_service_problem">문제: %1$s</string>
+    <string name="settings_service_not_set_up">설정 안 됨</string>
+    <string name="settings_service_internet">인터넷</string>
+    <string name="settings_service_state_works">정상 작동</string>
+    <string name="settings_service_state_problem">문제</string>
+    <string name="settings_service_works_help">이 서비스가 응답했습니다. 할 일이 없습니다.</string>
+    <string name="settings_service_film_info">영화 정보</string>
+    <string name="settings_service_trailers">예고편</string>
+    <string name="settings_service_subtitles">OpenSubtitles 계정</string>
+    <string name="settings_service_storage">저장 공간</string>
+    <string name="settings_service_offline">연결 안 됨</string>
+    <string name="settings_service_ended">구독 종료</string>
+    <string name="settings_service_refused">로그인 거부됨</string>
+    <string name="settings_service_silent">응답 없음</string>
+    <string name="settings_service_guide_failed">마지막 업데이트 실패</string>
+    <string name="settings_service_guide_never">업데이트된 적 없음</string>
+    <string name="settings_service_guide_old">%1$s 동안 업데이트 안 됨</string>
+    <string name="settings_service_key_refused">키 거부됨</string>
+    <string name="settings_service_signed_out">로그아웃됨</string>
+    <string name="settings_service_space">여유 공간 %1$s뿐</string>
+    <string name="settings_service_offline_help">TV에 인터넷 연결이 없습니다. TV 자체 설정에서 Wi-Fi나 케이블 연결을 확인하세요.</string>
+    <string name="settings_service_ended_help">MonoTV는 작동하지만 제공업체가 더 이상 채널을 보내지 않습니다. 갱신은 제공업체만 할 수 있습니다.</string>
+    <string name="settings_service_refused_help">제공업체가 응답했지만 로그인을 거부했습니다. 재생 목록을 열어 세부 정보를 수정하세요.</string>
+    <string name="settings_service_silent_playlist_help">제공업체의 서버가 응답하지 않습니다. 제공업체만 해결할 수 있습니다. 나중에 다시 시도하세요.</string>
+    <string name="settings_service_silent_help">이 서비스는 지금 응답하지 않습니다. 앱이나 재생 목록의 문제가 아닙니다. 나중에 다시 시도하세요.</string>
+    <string name="settings_service_no_playlist_help">재생 목록을 추가하면 시청할 수 있습니다.</string>
+    <string name="settings_service_guide_help">채널 아래에 잘못된 프로그램이 표시될 수 있습니다. 업데이트는 백그라운드에서 실행되므로 계속 시청할 수 있습니다.</string>
+    <string name="settings_service_no_guide_help">편성표는 지금 방송 중인 프로그램과 다음 프로그램을 보여 줍니다. 편성표 주소를 추가하세요.</string>
+    <string name="settings_service_no_film_info_help">이미지, 설명, 평점은 TMDB에서 가져옵니다. 키가 필요합니다.</string>
+    <string name="settings_service_key_refused_help">TMDB가 직접 입력한 키를 거부했습니다. 키를 수정하거나 삭제해 앱의 키를 사용하세요.</string>
+    <string name="settings_service_no_subtitles_help">무료 계정이 있으면 플레이어에서 자막을 검색할 수 있습니다.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles에서 로그아웃되었습니다. 자막을 검색하려면 다시 로그인하세요.</string>
+    <string name="settings_service_space_help">다운로드와 녹화에 쓸 공간이 얼마 남지 않았습니다. 공간을 확보하려면 일부를 삭제하세요.</string>
+    <string name="settings_service_update">업데이트</string>
+    <string name="settings_service_updating">업데이트 중…</string>
+    <string name="settings_page_category_help">이 카테고리를 옮기거나 이름을 바꾸거나 숨길 수 있고, 열어서 내용을 변경할 수 있습니다.</string>
+    <string name="settings_page_category_open">포함된 항목</string>
+    <string name="settings_page_category_several">여러 개 선택</string>
+    <string name="settings_page_category_several_line">마지막 카테고리로 이동한 후 OK를 누르세요. 그 사이의 모든 카테고리도 함께 선택됩니다.</string>
+    <string name="settings_page_category_order">순서</string>
+    <string name="settings_page_category_order_help">여기와 각 페이지에 표시되는 카테고리의 순서입니다.</string>
+    <string name="settings_page_category_new_help">직접 만든 카테고리입니다. 채널, 영화, 시리즈에서 OK를 길게 눌러 항목을 채우세요.</string>
+    <string name="settings_page_category_from_provider">제공업체의 새 카테고리</string>
+    <string name="settings_page_category_from_provider_help">제공업체가 나중에 추가한 카테고리를 바로 표시할지, 처음에는 숨길지 설정합니다.</string>
+    <string name="settings_page_category_more">추가 옵션</string>
+    <string name="settings_page_category_more_help">여러 카테고리의 이름을 한 번에 바꾸거나, 잠긴 카테고리의 PIN을 설정하거나, 모든 항목을 제공업체 기본 상태로 되돌립니다.</string>
+    <string name="settings_page_hidden_help">페이지와 검색에서 숨겨집니다. 다시 표시하면 원래 자리로 돌아갑니다.</string>
+    <string name="settings_page_hidden_none">숨긴 항목이 없습니다.</string>
+    <string name="content_playlist_resync_line">최신 채널과 영화를 가져옵니다</string>
+    <string name="settings_line_categories">숨기기, 이름 변경 및 정렬</string>
+    <string name="settings_action_edit_help">이름, 주소 및 기타 옵션을 변경합니다.</string>
+    <string name="settings_action_info_help">서버 응답 여부, 구독 기간, 허용되는 연결 수를 확인합니다.</string>
+    <string name="settings_action_fix_help">재생이 끊기거나 다시보기가 잘못된 시간에 시작되는 재생목록에 사용합니다.</string>
+    <string name="settings_action_guide_resync_help">이 편성표의 최신 프로그램을 가져옵니다.</string>
+    <string name="settings_action_sync_help">지금 이 기기로 보내거나 받을 항목을 선택하세요.</string>
+    <string name="settings_form_advanced_line">거의 필요하지 않음</string>
+    <string name="settings_clock">시계</string>
+    <string name="settings_clock_help">상단 시계, 프로그램, 플레이어 등 앱에 표시되는 모든 시각의 표기 방식입니다.</string>
+    <string name="settings_colors">색상</string>
+    <string name="settings_colors_help">앱 전체의 색상입니다. 선택하기 전에 미리보기로 볼 수 있습니다.</string>
 </resources>

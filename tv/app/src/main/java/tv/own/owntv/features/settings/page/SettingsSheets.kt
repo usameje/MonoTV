@@ -14,11 +14,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tv.own.owntv.R
-import tv.own.owntv.core.brand.AppRestarter
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.player.AudioOutputWatch
-import tv.own.owntv.core.player.EnginePreference
-import tv.own.owntv.core.player.FfmpegAudioSetting
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.reminder.ReminderSchedule
 import tv.own.owntv.core.settings.SettingsRepository
@@ -27,13 +24,9 @@ import tv.own.owntv.core.timeshift.TimeshiftRules
 import tv.own.owntv.core.theme.UiZoom
 import tv.own.owntv.core.skip.SkipKind
 import tv.own.owntv.core.skip.SkipMode
-import tv.own.owntv.core.ui.findActivity
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.live.reminderLeadText
 import tv.own.owntv.features.settings.TMDB_LANGUAGE_CODES
-import tv.own.owntv.features.settings.engineLabel
-import tv.own.owntv.features.settings.mono.MonoThemeIconPreview
-import tv.own.owntv.features.settings.mono.monoThemeLabelRes
 import tv.own.owntv.features.settings.tmdbLangName
 import tv.own.owntv.features.settings.videoQualityLabel
 import tv.own.owntv.features.shell.components.AutoFrameRateWarningDialog
@@ -43,16 +36,27 @@ import tv.own.owntv.features.shell.components.surroundModeLabel
 import tv.own.owntv.features.shell.mono.LocalMonoThemeId
 import tv.own.owntv.features.shell.mono.MONO_TV_DEFAULT_ZOOM
 import tv.own.owntv.features.shell.mono.MONO_TV_LOW_RAM_ZOOM
+import tv.own.owntv.features.shell.mono.MonoTab
+import tv.own.owntv.features.shell.mono.label
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
-import tv.own.owntv.ui.components.mono.MonoSidePanelItem
-import tv.own.owntv.ui.shared.settings.MonoThemePreviews
+import tv.own.owntv.ui.components.mono.MonoSwitchRow
+import tv.own.owntv.features.update.UpdateDialog
+import tv.own.owntv.ui.shared.components.MonoSidePanelSection
+import tv.own.owntv.ui.shared.format.ClockHours
+import tv.own.owntv.ui.shared.format.clockFormat
+import tv.own.owntv.ui.shared.format.westernDigits
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 private const val EPG_SHIFT_STEP = 30
 private const val AUDIO_DELAY_STEP = 25
 private const val AUDIO_DELAY_LIMIT = 5000
+
+/** 14:18 of any day. */
+private const val CLOCK_EXAMPLE_MS = (14 * 60 + 18) * 60_000L
 
 /** The panel, list or question that is open over the page. */
 @Composable
@@ -67,6 +71,7 @@ internal fun SettingsSheetHost(env: SettingsEnv, uiZoomPercent: Int, onSetZoom: 
         SettingsSheet.PREVIEW -> PreviewSheet(env)
         SettingsSheet.TIMESHIFT -> TimeshiftSheet(env)
         SettingsSheet.AUDIO_LANGUAGE -> AudioLanguageSheet(env)
+        SettingsSheet.CLOCK -> ClockSheet(env)
         SettingsSheet.SUBTITLE_LANGUAGE -> SubtitleLanguageSheet(env)
         SettingsSheet.REMINDER -> ReminderSheet(env)
         SettingsSheet.REMINDER_LEAD -> ReminderLeadSheet(env)
@@ -87,12 +92,14 @@ internal fun SettingsSheetHost(env: SettingsEnv, uiZoomPercent: Int, onSetZoom: 
             externalPlayerSwitches(env), close,
         )
         SettingsSheet.CLEAR_CHOICES -> ClearChoicesSheet(env)
-        SettingsSheet.LIVE_ENGINE -> EngineSheet(env, live = true)
-        SettingsSheet.FILM_ENGINE -> EngineSheet(env, live = false)
-        SettingsSheet.LIVE_ENGINE_PLAYLIST -> PlaylistEngineSheet(env, live = true)
-        SettingsSheet.FILM_ENGINE_PLAYLIST -> PlaylistEngineSheet(env, live = false)
-        SettingsSheet.FFMPEG -> FfmpegSheet(close)
+        SettingsSheet.UPDATE -> UpdateSheet(env.state)
     }
+}
+
+/** The one window that opens without the PIN too. */
+@Composable
+internal fun UpdateSheet(state: SettingsPageState) {
+    if (state.sheet == SettingsSheet.UPDATE) UpdateDialog(onDismiss = state::close, checkOnOpen = true)
 }
 
 @Composable
@@ -120,16 +127,30 @@ private fun EpgShiftSheet(env: SettingsEnv) {
 }
 
 @Composable
-private fun ThemeSheet(env: SettingsEnv) = SettingsChoices(
-    icon = OwnTVIcon.PALETTE,
-    title = stringResource(R.string.settings_mono_theme),
-    line = stringResource(R.string.settings_mono_theme_description),
-    choices = MonoThemePreviews.all.map { SettingsChoice(it.id, stringResource(monoThemeLabelRes(it.id))) },
-    chosen = LocalMonoThemeId.current,
+private fun ThemeSheet(env: SettingsEnv) = SettingsColors(
+    current = LocalMonoThemeId.current,
     onChoose = { env.vm.setMonoTheme(it.slug) },
     onClose = env.state::close,
-    leading = { id, _, _ -> MonoThemeIconPreview(MonoThemePreviews.of(id), size = 30.dp) },
 )
+
+/** 12 or 24 hours, each with an afternoon as it would be written. The device's own way is checked until one is picked. */
+@Composable
+private fun ClockSheet(env: SettingsEnv) {
+    val locale = LocalConfiguration.current.locales[0]
+    fun example(is24: Boolean) = clockFormat(locale, is24, TimeZone.getTimeZone("UTC")).format(Date(CLOCK_EXAMPLE_MS))
+    SettingsChoices(
+        icon = OwnTVIcon.CLOCK,
+        title = stringResource(R.string.settings_clock),
+        line = stringResource(R.string.settings_clock_help),
+        choices = listOf(
+            SettingsChoice(false, stringResource(R.string.settings_clock_12), example(false)),
+            SettingsChoice(true, stringResource(R.string.settings_clock_24), example(true)),
+        ),
+        chosen = ClockHours.is24(LocalContext.current),
+        onChoose = env.vm::setClock24,
+        onClose = env.state::close,
+    )
+}
 
 /** Below [MONO_TV_LOW_RAM_ZOOM] a TV with little memory can run out of it, so the first step there asks. */
 @Composable
@@ -238,7 +259,7 @@ private fun ReminderSheet(env: SettingsEnv) {
     val mode by env.vm.reminderMode.collectAsStateWithLifecycle()
     SettingsChoices(
         icon = OwnTVIcon.BELL,
-        title = stringResource(R.string.settings_reminders),
+        title = stringResource(R.string.settings_page_reminder),
         line = stringResource(R.string.settings_reminders_description),
         choices = SettingsRepository.ReminderMode.entries.map { SettingsChoice(it, reminderLabel(it)) },
         chosen = mode,
@@ -319,14 +340,35 @@ private fun StartupSheet(env: SettingsEnv) {
 @Composable
 private fun TabsSheet(env: SettingsEnv) {
     val hidden by env.vm.navMenuHidden.collectAsStateWithLifecycle()
-    SettingsSwitches(
-        OwnTVIcon.GRID, stringResource(R.string.settings_page_tabs), stringResource(R.string.settings_page_tabs_help),
-        MENU_SECTIONS.map { section ->
-            val shown = section !in hidden
-            SettingsSwitch(stringResource(section.labelRes), shown) { env.vm.setNavSectionHidden(section, shown) }
-        },
-        env.state::close,
-    )
+    val first = remember { FocusRequester() }
+    MonoSidePanelHost(
+        title = stringResource(R.string.settings_page_tabs).westernDigits(),
+        onBack = env.state::close,
+        icon = OwnTVIcon.GRID,
+        line = stringResource(R.string.settings_page_tabs_help).westernDigits(),
+        initialFocus = first,
+    ) {
+        VISIBLE_TOP_BAR_TABS.forEachIndexed { index, item ->
+            val shown = item.section !in hidden
+            MonoSwitchRow(
+                text = stringResource(item.labelRes).westernDigits(),
+                on = shown,
+                onToggle = { env.vm.setNavSectionHidden(item.section, shown) },
+                icon = item.icon,
+                modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
+            )
+        }
+        MonoSidePanelSection(stringResource(MonoTab.LIBRARY.label).westernDigits())
+        VISIBLE_LIBRARY_TABS.forEach { item ->
+            val shown = item.section !in hidden
+            MonoSwitchRow(
+                text = stringResource(item.labelRes).westernDigits(),
+                on = shown,
+                onToggle = { env.vm.setNavSectionHidden(item.section, shown) },
+                icon = item.icon,
+            )
+        }
+    }
 }
 
 @Composable
@@ -384,94 +426,3 @@ private fun ClearChoicesSheet(env: SettingsEnv) = MonoConfirmDialog(
     onCancel = env.state::close,
     focusCancel = true,
 )
-
-@Composable
-private fun engineChoices(): List<SettingsChoice<EnginePreference?>> = EnginePreference.entries.map { engine ->
-    val label = engineLabel(engine)
-    SettingsChoice(engine, if (engine == EnginePreference.EXO_FIRST) stringResource(R.string.settings_engine_default, label) else label)
-}
-
-@Composable
-private fun EngineSheet(env: SettingsEnv, live: Boolean) {
-    val chosen by (if (live) env.vm.liveEnginePreference else env.vm.vodEnginePreference).collectAsStateWithLifecycle()
-    SettingsChoices(
-        icon = if (live) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES,
-        title = stringResource(if (live) R.string.settings_live_tv_player else R.string.settings_movies_series_player),
-        line = null,
-        choices = engineChoices(),
-        chosen = chosen,
-        onChoose = { engine -> engine?.let { if (live) env.vm.setLiveEnginePreference(it) else env.vm.setVodEnginePreference(it) } },
-        onClose = env.state::close,
-    )
-}
-
-/** First the playlist, then its engine; Back from the engine goes to the playlists. */
-@Composable
-private fun PlaylistEngineSheet(env: SettingsEnv, live: Boolean) {
-    val sources by env.vm.sources.collectAsStateWithLifecycle()
-    var open by remember { mutableStateOf<Long?>(null) }
-    val source = sources.firstOrNull { it.id == open }
-    fun stored(name: String?): EnginePreference? = EnginePreference.entries.firstOrNull { it.name == name }
-    val follow = stringResource(R.string.settings_live_preroll_follow)
-    val icon = if (live) OwnTVIcon.LIVE_TV else OwnTVIcon.MOVIES
-    val first = remember { FocusRequester() }
-    var last by remember { mutableStateOf<Long?>(null) }
-    // One panel for both steps: a second window would not take the focus to its chosen row.
-    MonoSidePanelHost(
-        title = source?.name ?: stringResource(if (live) R.string.settings_live_engine_per_playlist else R.string.settings_vod_engine_per_playlist),
-        onBack = { if (source == null) env.state.close() else open = null },
-        icon = icon,
-        line = stringResource(
-            when {
-                source == null -> R.string.settings_live_preroll_playlist_picker
-                live -> R.string.settings_live_tv_player
-                else -> R.string.settings_movies_series_player
-            },
-        ),
-        initialFocus = first,
-        focusKey = open,
-    ) {
-        if (source == null) {
-            val playlists = sources.map { item ->
-                val engine = stored(if (live) item.liveEnginePreference else item.vodEnginePreference)
-                SettingsChoice(item.id, item.name, engine?.let { engineLabel(it) } ?: follow)
-            }
-            // No check here: the row that was open only gets the focus back.
-            playlists.forEachIndexed { index, playlist ->
-                val lands = playlist.value == last || (last == null && index == 0)
-                MonoSidePanelItem(
-                    text = playlist.label,
-                    subtitle = playlist.line,
-                    onClick = { last = playlist.value; open = playlist.value },
-                    modifier = if (lands) Modifier.focusRequester(first) else Modifier,
-                )
-            }
-        } else {
-            SettingsChoiceRows(
-                choices = listOf(SettingsChoice<EnginePreference?>(null, follow)) + engineChoices(),
-                chosen = stored(if (live) source.liveEnginePreference else source.vodEnginePreference),
-                first = first,
-            ) {
-                if (live) env.vm.setSourceLiveEngine(source.id, it?.name) else env.vm.setSourceVodEngine(source.id, it?.name)
-                open = null
-            }
-        }
-    }
-}
-
-/** The decoder is chosen when the app starts, so a change starts it again. */
-@Composable
-private fun FfmpegSheet(onClose: () -> Unit) {
-    val activity = LocalContext.current.findActivity()
-    MonoConfirmDialog(
-        icon = OwnTVIcon.REFRESH,
-        title = stringResource(R.string.app_icon_restart_title),
-        body = stringResource(R.string.settings_ffmpeg_audio_restart_message),
-        confirmLabel = stringResource(R.string.app_icon_restart_now),
-        onConfirm = {
-            if (activity != null && FfmpegAudioSetting.save(activity, !FfmpegAudioSetting.active)) AppRestarter.restart(activity) else onClose()
-        },
-        onCancel = onClose,
-        focusCancel = true,
-    )
-}

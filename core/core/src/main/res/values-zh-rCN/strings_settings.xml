@@ -37,6 +37,7 @@
     <string name="settings_username_optional">用户名（可选）</string>
     <string name="settings_password_optional">密码（可选）</string>
     <string name="settings_test_proxy">测试代理</string>
+    <string name="settings_proxy_test_help">检查 MonoTV 能否通过上方填写的代理连接，并显示响应时间。</string>
     <string name="settings_testing">正在测试…</string>
     <string name="settings_proxy_privacy">你的代理服务提供商可以看到你连接了哪些服务器，以及所有非 HTTPS 流量的内容。</string>
     <string name="settings_proxy_limitations">目前仅支持 HTTP 代理 — 暂不支持 SOCKS 和按播放列表设置代理。</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">添加或移除收藏</string>
     <string name="settings_remote_action_record_or_download">录制或下载</string>
     <string name="settings_large_skips_warning">较大的跳过数量会越过短列表中的项目，并且在低端电视上可能显得卡顿突兀。</string>
-    <string name="settings_weather">天气</string>
-    <string name="settings_show_weather">显示天气</string>
-    <string name="settings_show_weather_description">在顶部栏中显示当前天气。</string>
-    <string name="settings_temperature_unit">温度单位</string>
-    <string name="settings_temperature_description">以摄氏度或华氏度显示温度。</string>
     <string name="settings_auto">自动</string>
-    <string name="settings_city_latlon">城市或纬度,经度</string>
     <string name="settings_metadata">元数据（TMDB）</string>
     <string name="settings_metadata_source">元数据源</string>
     <string name="settings_metadata_source_description">选择电影和剧集详细信息的来源。</string>
@@ -208,7 +203,6 @@
     <string name="settings_ui_zoom_description">缩放整个界面</string>
     <string name="settings_animations">动画</string>
     <string name="settings_animations_description">开启或关闭界面动画 — 关闭后在低端电视盒上会感觉更流畅</string>
-    <string name="settings_weather_description_root">顶部栏天气标签：显示或隐藏、自定义位置，以及摄氏度/华氏度。</string>
     <string name="settings_playback_group">播放</string>
     <string name="settings_live_preview_description">聚焦频道时自动播放</string>
     <string name="settings_preview_audio">预览音频</string>
@@ -271,6 +265,15 @@
     <string name="settings_live_latency">直播延迟</string>
     <string name="settings_no_settings_match">没有与“<xliff:g id="query">%1$s</xliff:g>”匹配的设置</string>
     <string name="settings_search_empty_hint">输入设置的名称</string>
+    <string name="settings_tips_title">值得了解</string>
+    <string name="settings_tip_hold">长按 OK</string>
+    <string name="settings_tip_hold_line">在频道、影片或分类上长按 OK，即可打开选项（收藏、隐藏、移动等）。</string>
+    <string name="settings_tip_number">频道号码</string>
+    <string name="settings_tip_number_line">观看直播电视时输入数字，即可打开对应号码的频道。</string>
+    <string name="settings_tip_channel">CH+ 和 CH−</string>
+    <string name="settings_tip_channel_line">观看时切换到下一个或上一个频道。</string>
+    <string name="settings_tip_back">返回</string>
+    <string name="settings_tip_back_line">在设置中，按返回键可从列表回到菜单。</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">主屏幕</string>
     <string name="settings_startup_last_channel">上次观看的频道</string>
@@ -298,6 +301,7 @@
     <string name="settings_live">直播</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">清除日志</string>
+    <string name="settings_clear_log_confirm">清除错误日志？</string>
     <string name="settings_browsing_description_full">返回直播电视、电影和剧集时要回到的位置。</string>
     <string name="settings_catchup_timezone_description">回看时间戳的发送方式。自动使用服务提供商服务器报告的时区，如未报告则使用设备时区。也可以选择设备时区，或自行设置时差。</string>
     <string name="settings_manual">手动</string>
@@ -349,7 +353,6 @@
     <string name="settings_search_keywords_focus">焦点 边框 边界 选中 光标 轮廓</string>
     <string name="settings_search_keywords_zoom">缩放 界面 大小</string>
     <string name="settings_search_keywords_animation">动画 流畅 性能</string>
-    <string name="settings_search_keywords_weather">顶部栏 标签 位置 摄氏度 华氏度</string>
     <string name="settings_search_keywords_live_preview">自动播放 焦点 频道</string>
     <string name="settings_search_keywords_sound">声音 直播 预览</string>
     <string name="settings_search_keywords_audio">音量 大声 小声 口型同步 延迟 音轨 语言</string>
@@ -671,7 +674,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">源</string>
     <string name="settings_sources_empty">尚无源。请添加 M3U 或 Xtream 源。</string>
-    <string name="settings_sources_add">添加源</string>
+    <string name="settings_sources_add">添加播放列表</string>
+    <string name="settings_sources_add_help">添加 Xtream、M3U 或 Stalker 播放列表，从其他设备或使用遥控器。</string>
     <string name="settings_sources_deleting">正在删除…</string>
     <string name="settings_sources_resync">重新同步</string>
     <string name="settings_sources_delete_title">删除“<xliff:g id="name">%1$s</xliff:g>”？</string>
@@ -681,6 +685,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">到期日期：<xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">到期日期</string>
     <string name="settings_sources_test_title">源测试</string>
     <string name="settings_sources_test_ok">连接正常</string>
     <string name="settings_sources_test_auth">服务商拒绝了这些信息。请检查用户名、密码或 MAC 地址。</string>
@@ -715,6 +720,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">正在准备目录</string>
     <string name="settings_sources_removing_detail">正在移除…</string>
+    <string name="settings_sources_row_help">按 OK 可打开此播放列表的操作：同步、编辑、检查、删除。</string>
     <string name="settings_sources_edit">编辑</string>
     <string name="settings_sources_delete">删除</string>
     <string name="settings_sources_cancel">取消</string>
@@ -749,7 +755,12 @@
     <string name="settings_epg_sources_logos_description">显示此 XMLTV 源中的台标，而不是播放列表中的台标。如果此源未提供某个频道的台标，则保留播放列表中的台标。</string>
     <string name="settings_epg_sources_name">名称</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">添加节目指南并立即加载其节目。</string>
+    <string name="settings_epg_sources_save_help">保存您的更改并重新加载节目指南。</string>
+    <string name="settings_epg_sources_url_help">XMLTV 节目指南的地址，通常以 .xml 或 .gz 结尾。</string>
+    <string name="settings_epg_sources_add_row_help">通过地址添加节目指南，或使用随播放列表一起提供的节目指南。</string>
     <string name="settings_epg_sources_portal_guide">来自门户的节目单</string>
+    <string name="settings_epg_sources_row_help">按 OK 可打开此节目指南的操作：同步、编辑、排序、删除。</string>
     <string name="settings_epg_sources_user_agent">User-Agent（可选）</string>
     <string name="settings_epg_sources_name_hint">例如：英国节目指南</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -764,7 +775,11 @@
     <string name="settings_epg_sources_auto_refresh_title">自动刷新</string>
     <string name="settings_epg_sources_auto_refresh_description">关闭、启动时刷新或数据过期时刷新</string>
     <string name="settings_epg_sources_not_synced">尚未同步</string>
+    <string name="settings_epg_badge_failed">失败</string>
+    <string name="settings_epg_badge_not_synced">未同步</string>
+    <string name="settings_epg_fact_last_sync">上次同步</string>
     <string name="settings_epg_sources_priority">节目指南优先级：第 <xliff:g id="position">%1$d</xliff:g> 位，共 <xliff:g id="total">%2$d</xliff:g> 个。当两个来源包含同一频道时，使用此列表中靠上的来源。</string>
+    <string name="settings_epg_fact_priority">优先级</string>
     <string name="settings_epg_refresh_1h">1 小时</string>
     <string name="settings_epg_refresh_3h">3 小时</string>
     <string name="settings_epg_refresh_6h">6 小时</string>
@@ -947,7 +962,7 @@
     <string name="settings_dns_server">DNS 服务器</string>
     <string name="settings_dns_server_hint">8.8.8.8 或 https://dns.google/dns-query</string>
     <string name="settings_dns_test">测试 DNS</string>
-    <string name="settings_dns_explanation">自定义 DNS 可帮助绕过 ISP 级域名封锁，也可通过 SmartDNS 服务启用地理解锁。建议使用 DNS-over-HTTPS (DoH)——它会加密您的查询。</string>
+    <string name="settings_dns_explanation">使用你选择的 DNS 服务器（而不是网络自带的）解析服务器地址。DNS-over-HTTPS (DoH) 会加密这些查询。适用于 MonoTV 和 ExoPlayer；mpv 使用系统 DNS。</string>
     <string name="settings_dns_limitations">此设置仅影响基于 OkHttp 的流量（播放列表同步、EPG、API 调用、图像和 ExoPlayer 流）。mpv 使用系统解析器，不受此设置影响。</string>
     <string name="settings_dns_resolved">已解析（<xliff:g id="millis">%1$d</xliff:g> 毫秒）</string>
     <string name="settings_dns_enter_server">请输入 DNS 服务器主机或 DoH URL。</string>
@@ -959,19 +974,21 @@
     <string name="settings_dns_no_addresses">DNS 没有为 <xliff:g id="host">%1$s</xliff:g> 返回任何地址。</string>
     <string name="settings_subtitle_customize">自定义字幕</string>
     <string name="settings_subtitle_customize_off">关闭后，字幕将完全按照流和播放器的原始方式呈现。</string>
-    <string name="settings_subtitle_preview_stock">预览——原始外观</string>
+    <string name="settings_subtitle_preview_stock">按播放器的显示效果</string>
     <string name="settings_subtitle_reset_all">全部重置</string>
+    <string name="settings_subtitle_reset_all_description">将大小、字体、颜色、位置和背景重置为默认值。</string>
+    <string name="settings_subtitle_reset_all_confirm">重置字幕样式？</string>
     <string name="settings_subtitle_color">字幕颜色</string>
     <string name="settings_subtitle_color_default_description">使用默认值时，颜色由流和播放器决定。</string>
     <string name="settings_subtitle_color_hex_hint">请输入 6 位十六进制数，例如 FFEB3B</string>
     <string name="settings_subtitle_use_default">使用默认值</string>
     <string name="settings_subtitle_position">字幕位置</string>
     <string name="settings_subtitle_background_transparency">背景透明度</string>
-    <string name="settings_subtitle_preview_sample">今天天气真好</string>
+    <string name="settings_subtitle_preview_sample">我们还有时间。走吧。</string>
     <string name="settings_subtitle_customize_description">开启后，只需更改您需要的选项——任何保留为“默认”的选项都会沿用原始外观，包括播出方嵌入直播电视字幕中的颜色和位置。</string>
     <string name="settings_subtitle_default">默认</string>
     <string name="settings_subtitle_color_short">颜色</string>
-    <string name="settings_subtitle_color_description">文本颜色——可使用预设、选择器或十六进制代码。</string>
+    <string name="settings_subtitle_color_description">文本颜色。选择一个现成的颜色，或自己创建一个。</string>
     <string name="settings_subtitle_position_short">位置</string>
     <string name="settings_subtitle_position_description">字幕在屏幕上的显示位置。</string>
     <string name="settings_subtitle_background_description">文本后方背景框的不透明程度。</string>
@@ -1016,6 +1033,17 @@
     <string name="settings_playback_kind_error">错误</string>
     <string name="settings_playback_kind_event">事件</string>
     <string name="settings_playback_kind_report">报告</string>
+    <string name="settings_log_open">显示详情</string>
+    <string name="settings_log_close">隐藏详情</string>
+    <string name="settings_log_report">你在播放器中创建了此报告。当时正在播放。</string>
+    <string name="settings_log_account">提供方不接受该账户。请检查播放列表的信息以及订阅是否仍然有效。</string>
+    <string name="settings_log_busy">该账户同时只允许少数几个流。请停止另一台设备上的播放，然后重试。</string>
+    <string name="settings_log_provider">问题出在提供方。请稍后重试；如果仍然存在，请告知他们。</string>
+    <string name="settings_log_network">无法连接到提供方。请检查网络连接，然后重试。</string>
+    <string name="settings_log_device">此电视无法播放此格式。如果有其他版本，请选择其他版本。</string>
+    <string name="settings_log_retry">电视当时正忙。请关闭其他应用，然后重试。</string>
+    <string name="settings_log_solved">应用已自动切换到另一种播放方式。你无需做任何操作。</string>
+    <string name="settings_log_unknown">播放已停止。请重试；如果再次发生，请导出此日志。</string>
     <string name="settings_export">导出</string>
     <string name="settings_detailed_playback_logging_description">完整记录直播引擎的所有操作——每一次调谐、回退和重新连接——并保存到 Logcat 和导出的报告中。除非你在排查问题，否则请保持关闭；它绝不会改变播放行为，只会影响记录量。</string>
     <string name="settings_live_preroll_playlist_picker">哪个播放列表？</string>
@@ -1149,12 +1177,13 @@
     <string name="local_sync_received_items">已接收的项目: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">你的数据已发送</string>
     <string name="local_sync_failed">同步失败</string>
-    <string name="local_sync_error_unreachable">无法连接到该设备。请在那台设备上打开 MonoTV → 更多 → 本地同步，并开启同步模式。两台设备必须连接同一个 Wi-Fi。</string>
+    <string name="local_sync_error_unreachable">无法连接到该设备。请在那台设备上打开 MonoTV → 本地同步，并开启同步模式。两台设备必须连接同一个 Wi-Fi。</string>
     <string name="local_sync_error_unauthorized">另一台设备拒绝了连接。可能是 PIN 码不对，或者它已忘记本机。</string>
     <string name="local_sync_error_bad_payload">无法读取收到的内容。如果使用了密码，请确认两台设备上的密码相同。</string>
     <string name="local_sync_error_unknown">出了点问题，请重试。</string>
     <string name="local_sync_mode">同步模式</string>
     <string name="local_sync_connect">连接</string>
+    <string name="local_sync_connect_device">连接到另一台设备</string>
     <string name="local_sync_connect_description">查找另一台已开启同步模式的设备</string>
     <string name="local_sync_last_synced">上次同步：<xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">已配对</string>
@@ -1188,7 +1217,7 @@
     <string name="more_pane_last_backup">上次备份</string>
     <string name="more_pane_encrypted">已加密</string>
     <string name="more_group_your_things">我的内容</string>
-    <string name="more_group_keep_safe">安全备份</string>
+    <string name="more_group_keep_safe">备份与同步</string>
     <string name="more_profile_switch">切换</string>
     <string name="more_fav_movies_series">电影和剧集</string>
     <string name="more_fav_empty_title">还没有收藏</string>
@@ -1199,12 +1228,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>、<xliff:g id="favorites">%2$s</xliff:g>、<xliff:g id="history">%3$s</xliff:g>以及所有自定义设置都只保存在这台电视上。</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>、<xliff:g id="favorites">%2$s</xliff:g>、<xliff:g id="history">%3$s</xliff:g>以及所有自定义设置都只保存在这部手机上。</string>
     <string name="more_backup_now">立即备份</string>
-    <string name="more_backup_now_body">在这台电视上保存文件，或远程发送到另一台设备</string>
+    <string name="more_backup_now_body">在此设备上保存备份文件。可选择要包含的用户档案和项目。</string>
     <string name="more_backup_now_body_mobile">在这部手机上保存文件，或发送到另一台设备</string>
     <string name="more_backup_file_tv">保存到这台电视</string>
     <string name="more_backup_file_tv_mobile">保存到这部手机</string>
-    <string name="more_restore_body">从这台电视上的文件，或从另一台设备远程恢复</string>
+    <string name="more_restore_body">从此设备上的备份文件恢复。可选择要恢复的项目。</string>
     <string name="more_restore_body_mobile">从这部手机上的文件，或从另一台设备远程恢复</string>
+    <string name="settings_backup_save_device">保存到此设备</string>
+    <string name="settings_backup_save_phone">保存到手机</string>
+    <string name="settings_backup_restore_device">从此设备恢复</string>
+    <string name="settings_backup_restore_phone">从手机恢复</string>
+    <string name="settings_backup_save_phone_help">通过浏览器将备份文件发送到同一 Wi-Fi 下的手机。</string>
+    <string name="settings_backup_restore_phone_help">通过浏览器从同一 Wi-Fi 下的手机接收备份文件。</string>
     <string name="more_backup_included">包含的内容</string>
     <string name="more_about_up_to_date">已是最新</string>
     <string name="more_about_checked">检查于 <xliff:g id="value">%1$s</xliff:g></string>
@@ -1281,6 +1316,7 @@
     <string name="settings_key_change">更改</string>
     <string name="settings_key_switch">开/关</string>
     <string name="settings_key_open">打开</string>
+    <string name="settings_key_test">测试</string>
     <string name="settings_key_unpin">取消固定</string>
     <string name="settings_panel_choices">选项</string>
     <string name="settings_panel_recommended">推荐</string>
@@ -1299,7 +1335,6 @@
     <string name="settings_line_fonts">主界面和弹出窗口使用同一字体</string>
     <string name="settings_line_popup_size">缩放对话框和菜单，文字大小不变</string>
     <string name="settings_line_animations">关闭后在低端电视盒上更流畅</string>
-    <string name="settings_line_weather">右上角天气：位置和 °C / °F</string>
     <string name="settings_line_live_opens_in">频道列表或节目表网格</string>
     <string name="settings_line_browsing">记住上次的分类和条目</string>
     <string name="settings_line_home">选择、排序和筛选各行</string>
@@ -1425,8 +1460,6 @@
     <plurals name="settings_epg_feed_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 个来源</item>
     </plurals>
-    <string name="settings_line_show_weather">在顶栏显示当前天气</string>
-    <string name="settings_line_temperature_unit">摄氏或华氏</string>
     <string name="settings_clock_color_white">白色</string>
     <string name="settings_home_shown">显示</string>
     <string name="settings_line_remote_shortcuts_on">关闭后保留按键分配</string>
@@ -1606,17 +1639,11 @@
     <string name="settings_verify_mpv_certificates">在 mpv 中验证证书</string>
     <string name="settings_tier_built_in">内置密钥</string>
     <string name="settings_page_profile">用户档案</string>
-    <string name="settings_page_profile_line">用户档案、保存内容及锁定</string>
     <string name="settings_page_playlists">播放列表与节目指南</string>
-    <string name="settings_page_playlists_line">播放列表、节目指南来源、分类</string>
     <string name="settings_page_look">外观</string>
-    <string name="settings_page_look_line">主题、显示大小和天气</string>
     <string name="settings_page_watching">观看</string>
-    <string name="settings_page_watching_line">下一集、语言、提醒</string>
     <string name="settings_page_app">应用</string>
-    <string name="settings_page_app_line">语言、启动和可见标签页</string>
     <string name="settings_page_fix">解决问题</string>
-    <string name="settings_page_fix_line">画面、声音、网络和错误日志</string>
     <string name="settings_page_current">当前语言</string>
     <string name="settings_page_profile_in_use">当前使用的用户档案</string>
     <string name="settings_page_guide">节目指南</string>
@@ -1635,10 +1662,9 @@
     <string name="settings_page_info_language">电影信息语言</string>
     <string name="settings_page_startup">启动时打开</string>
     <string name="settings_page_tabs">可见标签页</string>
-    <string name="settings_page_tabs_help">顶部栏中的标签页。搜索和更多始终保留。</string>
+    <string name="settings_page_tabs_help">顶部栏中的标签页。</string>
     <string name="settings_page_sports_help">你关注的球队和联赛、比分以及体育页面显示的内容。</string>
     <string name="settings_page_sound">声音</string>
-    <string name="settings_page_engine">播放器引擎</string>
     <string name="settings_page_motion">画面不流畅</string>
     <string name="settings_page_motion_help">全屏播放电影、剧集和直播电视时，让电视匹配视频的帧率。视频开始播放时，屏幕可能会短暂黑屏。</string>
     <string name="settings_page_hdr">HDR 颜色偏淡</string>
@@ -1654,4 +1680,72 @@
     <string name="settings_page_stutters">此播放列表卡顿</string>
     <string name="settings_page_stutters_help">让每个频道保留更多缓冲内容。直播电视会因此晚几秒播放。</string>
     <string name="settings_page_catchup_wrong">回看播放时间不正确</string>
+    <string name="settings_service_title">服务检查</string>
+    <string name="settings_service_help">向每个服务询问一次是否可用。不播放内容，也不做更改。</string>
+    <string name="settings_service_run">检查</string>
+    <string name="settings_service_checking">检查中…</string>
+    <string name="settings_service_all">全部服务</string>
+    <string name="settings_service_others">其他服务</string>
+    <string name="settings_service_working">正常: %1$d</string>
+    <string name="settings_service_working_help">这些服务已响应: %1$s。</string>
+    <string name="settings_service_problem">问题: %1$s</string>
+    <string name="settings_service_not_set_up">未设置</string>
+    <string name="settings_service_internet">网络</string>
+    <string name="settings_service_state_works">正常</string>
+    <string name="settings_service_state_problem">问题</string>
+    <string name="settings_service_works_help">此服务已响应。你无需做任何操作。</string>
+    <string name="settings_service_film_info">影片信息</string>
+    <string name="settings_service_trailers">预告片</string>
+    <string name="settings_service_subtitles">OpenSubtitles 账号</string>
+    <string name="settings_service_storage">存储</string>
+    <string name="settings_service_offline">无连接</string>
+    <string name="settings_service_ended">订阅已结束</string>
+    <string name="settings_service_refused">登录被拒绝</string>
+    <string name="settings_service_silent">无响应</string>
+    <string name="settings_service_guide_failed">上次更新失败</string>
+    <string name="settings_service_guide_never">从未更新</string>
+    <string name="settings_service_guide_old">已%1$s未更新</string>
+    <string name="settings_service_key_refused">密钥被拒绝</string>
+    <string name="settings_service_signed_out">已退出登录</string>
+    <string name="settings_service_space">仅剩%1$s可用</string>
+    <string name="settings_service_offline_help">电视未连接互联网。请在电视的设置中检查 Wi-Fi 或网线。</string>
+    <string name="settings_service_ended_help">MonoTV 仍可使用，但你的供应商不再发送频道。只有他们可以续订。</string>
+    <string name="settings_service_refused_help">供应商已响应，但未接受登录。打开播放列表并更正详情。</string>
+    <string name="settings_service_silent_playlist_help">供应商服务器无响应。只有他们能修复。请稍后再试。</string>
+    <string name="settings_service_silent_help">该服务暂无响应。问题不在应用或你的播放列表。请稍后再试。</string>
+    <string name="settings_service_no_playlist_help">添加播放列表才有内容可看。</string>
+    <string name="settings_service_guide_help">频道下可能显示错误的节目。更新在后台运行，你可以继续观看。</string>
+    <string name="settings_service_no_guide_help">节目指南显示当前和接下来的节目。添加一个指南地址。</string>
+    <string name="settings_service_no_film_info_help">图片、描述和评分来自 TMDB。需要密钥。</string>
+    <string name="settings_service_key_refused_help">TMDB 未接受你的密钥。更正它，或将其删除以使用应用的密钥。</string>
+    <string name="settings_service_no_subtitles_help">免费账号可让播放器搜索字幕。</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles 已将你登出。重新登录以搜索字幕。</string>
+    <string name="settings_service_space_help">下载和录制的剩余空间不足。删除一些以腾出空间。</string>
+    <string name="settings_service_update">更新</string>
+    <string name="settings_service_updating">更新中…</string>
+    <string name="settings_page_category_help">移动、重命名或隐藏此分类，或打开它以更改其中的内容。</string>
+    <string name="settings_page_category_open">其中的内容</string>
+    <string name="settings_page_category_several">选择多个</string>
+    <string name="settings_page_category_several_line">前往最后一个分类并按 OK。中间的所有内容也会被选中。</string>
+    <string name="settings_page_category_order">顺序</string>
+    <string name="settings_page_category_order_help">此处和页面上的分类顺序。</string>
+    <string name="settings_page_category_new_help">你自己的分类。在频道、电影或系列上长按 OK，将其加入。</string>
+    <string name="settings_page_category_from_provider">供应商的新分类</string>
+    <string name="settings_page_category_from_provider_help">供应商稍后添加的分类，是立即显示还是一开始隐藏。</string>
+    <string name="settings_page_category_more">更多选项</string>
+    <string name="settings_page_category_more_help">批量重命名，为锁定的分类设置 PIN，或恢复为供应商设置的状态。</string>
+    <string name="settings_page_hidden_help">从页面和搜索中隐藏。显示后会回到原来的位置。</string>
+    <string name="settings_page_hidden_none">没有隐藏任何内容。</string>
+    <string name="content_playlist_resync_line">获取最新的频道和电影</string>
+    <string name="settings_line_categories">隐藏、重命名和排序</string>
+    <string name="settings_action_edit_help">更改名称、地址和其他选项。</string>
+    <string name="settings_action_info_help">服务器是否响应、订阅有效期以及允许的连接数。</string>
+    <string name="settings_action_fix_help">用于播放卡顿或回看开始时间不正确的播放列表。</string>
+    <string name="settings_action_guide_resync_help">获取此节目指南的最新节目。</string>
+    <string name="settings_action_sync_help">选择现在要发送到此设备或从中接收的内容。</string>
+    <string name="settings_form_advanced_line">很少需要</string>
+    <string name="settings_clock">时钟</string>
+    <string name="settings_clock_help">应用中所有时刻的显示方式：顶部时钟、节目和播放器。</string>
+    <string name="settings_colors">颜色</string>
+    <string name="settings_colors_help">整个应用的颜色。选择前可在预览中查看每一种。</string>
 </resources>

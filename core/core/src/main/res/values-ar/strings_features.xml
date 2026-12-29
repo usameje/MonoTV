@@ -16,16 +16,19 @@
     <string name="profiles_remove_pin">إزالة قفل PIN</string>
     <string name="profiles_no_pin">يمكن فتح هذا الملف الشخصي من دون PIN</string>
     <string name="profiles_change_pin">تغيير PIN (اتركه فارغًا للاحتفاظ بالحالي)</string>
-    <string name="profiles_optional_pin">PIN (اختياري)</string>
+    <string name="profiles_optional_pin">رمز PIN (اختياري)</string>
     <string name="profiles_pin_digits">من 4 إلى 6 أرقام</string>
     <string name="profiles_pin_placeholder">····</string>
-    <string name="profiles_name_taken">هذا الاسم مستخدم بالفعل — يرجى اختيار اسم آخر.</string>
+    <string name="profiles_name_taken">هذا الاسم مستخدم بالفعل. اختر اسمًا آخر.</string>
     <string name="profiles_create">إنشاء</string>
     <string name="profiles_save">حفظ</string>
     <string name="profiles_gate_title">من يشاهد الآن؟</string>
     <string name="profiles_gate_subtitle">يحتفظ كل ملف شخصي بمفضلاته وسجله الخاص</string>
-    <string name="profiles_wrong_pin">PIN غير صحيح — حاول مجددًا</string>
-    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — أدخل PIN</string>
+    <string name="profiles_gate_new">جديد</string>
+    <string name="profiles_gate_pick_for_title">اختر من يشاهد لفتح التفاصيل</string>
+    <string name="profiles_gate_new_title">ملف شخصي لكل فرد في البيت</string>
+    <string name="profiles_wrong_pin">رمز PIN غير صحيح. حاول مجددًا.</string>
+    <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g>: أدخل PIN</string>
     <string name="profiles_protected_edit">لهذا الملف قفل ملف شخصي أو قفل إعدادات. أدخل أيًا من الرمزين لتغييره.</string>
     <string name="profiles_kids_badge">أطفال</string>
     <string name="profiles_add">إضافة ملف شخصي</string>
@@ -91,24 +94,24 @@
     <string name="home_last_watched_now">شوهد آخر مرة للتو</string>
     <plurals name="home_last_watched_minutes">
         <item quantity="zero">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
-        <item quantity="one">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
-        <item quantity="two">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقتين</item>
+        <item quantity="one">شوهد آخر مرة قبل دقيقة</item>
+        <item quantity="two">شوهد آخر مرة قبل دقيقتين</item>
         <item quantity="few">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقائق</item>
         <item quantity="many">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
         <item quantity="other">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> دقيقة</item>
     </plurals>
     <plurals name="home_last_watched_hours">
         <item quantity="zero">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
-        <item quantity="one">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
-        <item quantity="two">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعتين</item>
+        <item quantity="one">شوهد آخر مرة قبل ساعة</item>
+        <item quantity="two">شوهد آخر مرة قبل ساعتين</item>
         <item quantity="few">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعات</item>
         <item quantity="many">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
         <item quantity="other">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
     </plurals>
     <plurals name="home_last_watched_days">
         <item quantity="zero">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="one">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="two">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يومين</item>
+        <item quantity="one">شوهد آخر مرة قبل يوم</item>
+        <item quantity="two">شوهد آخر مرة قبل يومين</item>
         <item quantity="few">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> أيام</item>
         <item quantity="many">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يومًا</item>
         <item quantity="other">شوهد آخر مرة قبل <xliff:g id="count">%1$d</xliff:g> يوم</item>
@@ -272,7 +275,7 @@
     <plurals name="recording_minutes">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> دقيقتان</item>
+        <item quantity="two">دقيقتان</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> دقائق</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> دقيقة</item>
@@ -453,8 +456,8 @@
     <string name="sports_unknown">غير معروفة</string>
     <string name="sports_any">الكل</string>
     <string name="sports_all_playlists">كل قوائم التشغيل</string>
-    <string name="sports_quality_hd">HD وأعلى</string>
-    <string name="sports_quality_fhd">FHD وأعلى</string>
+    <string name="sports_quality_hd">⁦HD⁩ وأعلى</string>
+    <string name="sports_quality_fhd">⁦FHD⁩ وأعلى</string>
     <string name="sports_quality_uhd">4K فقط</string>
     <string name="sports_only_confirmed">القنوات المؤكدة من الدليل فقط</string>
     <string name="sports_only_confirmed_description">إخفاء القنوات «المحتملة» والمحفوظة</string>
@@ -613,7 +616,7 @@
     <plurals name="sports_auto_rebuild_hours">
         <item quantity="zero">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
         <item quantity="one">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
-        <item quantity="two">كل <xliff:g id="count">%1$d</xliff:g> ساعتين</item>
+        <item quantity="two">كل ساعتين</item>
         <item quantity="few">كل <xliff:g id="count">%1$d</xliff:g> ساعات</item>
         <item quantity="many">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
         <item quantity="other">كل <xliff:g id="count">%1$d</xliff:g> ساعة</item>
@@ -624,7 +627,7 @@
     <plurals name="sports_calendar_refresh_days">
         <item quantity="zero">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
         <item quantity="one">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
-        <item quantity="two">كل <xliff:g id="count">%1$d</xliff:g> يومين</item>
+        <item quantity="two">كل يومين</item>
         <item quantity="few">كل <xliff:g id="count">%1$d</xliff:g> أيام</item>
         <item quantity="many">كل <xliff:g id="count">%1$d</xliff:g> يومًا</item>
         <item quantity="other">كل <xliff:g id="count">%1$d</xliff:g> يوم</item>
@@ -645,6 +648,23 @@
     <string name="sports_broadcasts_espn">من ESPN (الولايات المتحدة فقط)</string>
     <string name="sports_broadcasts_find_first">استخدم «البحث عن القنوات» لعرض قنوات دليلك التي تبث هذه المباراة.</string>
     <string name="sports_broadcasts_none">لا شيء مُدرج</string>
+    <string name="sports_none_chosen">لا شيء</string>
+    <plurals name="sports_team_count">
+        <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> فريق</item>
+        <item quantity="one">فريق واحد</item>
+        <item quantity="two">فريقان</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> فرق</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> فريقًا</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> فريق</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="zero">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="one">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="two">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="few">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="many">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="other">تم اختيار <xliff:g id="chosen">%1$d</xliff:g> من <xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
     <string name="home_row_new_movies">أفلام جديدة</string>
     <string name="home_row_new_series">مسلسلات جديدة</string>
     <string name="home_see_all">عرض الكل</string>

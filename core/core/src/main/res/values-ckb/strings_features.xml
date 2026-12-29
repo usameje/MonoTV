@@ -16,7 +16,7 @@
     <string name="profiles_remove_pin">لابردنی قوفڵی PIN</string>
     <string name="profiles_no_pin">ئەم پرۆفایلە بەبێ PIN دەکرێتەوە</string>
     <string name="profiles_change_pin">گۆڕینی PIN (بەتاڵ = هێشتنەوە)</string>
-    <string name="profiles_optional_pin">PIN (ئارەزوومەندانە)</string>
+    <string name="profiles_optional_pin">کۆدی PIN (ئارەزوومەندانە)</string>
     <string name="profiles_pin_digits">4–6 ژمارە</string>
     <string name="profiles_pin_placeholder">····</string>
     <string name="profiles_name_taken">ئەم ناوە پێشتر بەکارهاتووە — تکایە ناوێکی تر هەڵبژێرە.</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">پاشەکەوتکردن</string>
     <string name="profiles_gate_title">کێ\' سەیر دەکات?</string>
     <string name="profiles_gate_subtitle">هەر پرۆفایلێک دڵخوازەکان و مێژووی خۆی دەپارێزێت</string>
+    <string name="profiles_gate_new">نوێ</string>
+    <string name="profiles_gate_pick_for_title">بۆ کردنەوەی، هەڵبژێرە کێ سەیر دەکات</string>
+    <string name="profiles_gate_new_title">پرۆفایلێک بۆ هەموو کەسێکی ماڵەوە</string>
     <string name="profiles_wrong_pin">PIN هەڵەیە — دووبارە هەوڵ بدەوە</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PIN بنووسە</string>
     <string name="profiles_kids_badge">منداڵان</string>
@@ -547,5 +550,14 @@
     <string name="sports_broadcasts_espn">لە ESPN (تەنها ویلایەتە یەکگرتووەکان)</string>
     <string name="sports_broadcasts_find_first">دۆزینەوەی کەناڵەکان بەکاربهێنە بۆ لیستکردنی ئەو کەناڵانەی ڕێبەری پەخشەکەت کە ئەم یارییە پیشان دەدەن.</string>
     <string name="sports_broadcasts_none">هیچیان لیست نەکراوە</string>
+    <string name="sports_none_chosen">هیچ</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> تیپ</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> تیپ</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> لە <xliff:g id="total">%2$d</xliff:g> هەڵبژێردراوە</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> لە <xliff:g id="total">%2$d</xliff:g> هەڵبژێردراوە</item>
+    </plurals>
     <string name="profiles_protected_edit">ئەمە قفڵی پڕۆفایل یان قفڵی ڕێکخستنی هەیە. یەکێک لە پینەکان بنووسە بۆ گۆڕینی.</string>
 </resources>

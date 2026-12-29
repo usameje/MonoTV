@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Kullanıcı adı (isteğe bağlı)</string>
     <string name="settings_password_optional">Parola (isteğe bağlı)</string>
     <string name="settings_test_proxy">Proxy\'yi test et</string>
+    <string name="settings_proxy_test_help">MonoTV’nin yukarıda girilen proxy üzerinden bağlanabildiğini doğrular ve yanıt süresini gösterir.</string>
     <string name="settings_testing">Test ediliyor…</string>
     <string name="settings_proxy_privacy">Proxy sağlayıcınız hangi sunuculara bağlandığınızı ve HTTPS kullanmayan trafiğin içeriğini görebilir.</string>
     <string name="settings_proxy_limitations">Şimdilik yalnızca HTTP proxy desteklenir — SOCKS ve oynatma listesine özel proxy\'ler henüz desteklenmiyor.</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Favorilere ekle veya kaldır</string>
     <string name="settings_remote_action_record_or_download">Kaydet veya indir</string>
     <string name="settings_large_skips_warning">Büyük atlama değerleri kısa listelerin sonunu aşar ve düşük donanımlı TV\'lerde geçişlerin fazla sıçramalı hissedilmesine neden olabilir.</string>
-    <string name="settings_weather">Hava durumu</string>
-    <string name="settings_show_weather">Hava durumunu göster</string>
-    <string name="settings_show_weather_description">Güncel hava durumunu üst çubukta gösterin.</string>
-    <string name="settings_temperature_unit">Sıcaklık birimi</string>
-    <string name="settings_temperature_description">Sıcaklığı Celsius veya Fahrenheit cinsinden gösterin.</string>
     <string name="settings_auto">Otomatik</string>
-    <string name="settings_city_latlon">Şehir veya enlem,boylam</string>
     <string name="settings_metadata">Meta veri (TMDB)</string>
     <string name="settings_metadata_source">Meta veri kaynağı</string>
     <string name="settings_metadata_source_description">Film ve dizi ayrıntılarının nereden alınacağını seçin.</string>
@@ -209,7 +204,6 @@
     <string name="settings_ui_zoom_description">Tüm arayüzü ölçeklendirin</string>
     <string name="settings_animations">Animasyonlar</string>
     <string name="settings_animations_description">Arayüz hareketlerini açın veya kapatın — Kapalı seçeneği, düşük donanımlı TV kutularında daha hızlı hissettirir</string>
-    <string name="settings_weather_description_root">Üst çubuktaki hava durumu çipi: gösterin veya gizleyin, özel konumu ve Celsius / Fahrenheit birimini ayarlayın.</string>
     <string name="settings_playback_group">Oynatma</string>
     <string name="settings_live_preview_description">Odaklandığınız kanalı otomatik olarak oynatın</string>
     <string name="settings_preview_audio">Önizleme sesi</string>
@@ -273,6 +267,15 @@
     <string name="settings_live_latency">Canlı yayın gecikmesi</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>” ile eşleşen ayar yok</string>
     <string name="settings_search_empty_hint">Bir ayarın adını yazın</string>
+    <string name="settings_tips_title">Bilmekte fayda var</string>
+    <string name="settings_tip_hold">OK tuşunu basılı tutun</string>
+    <string name="settings_tip_hold_line">Bir kanal, film veya kategoride OK tuşunu basılı tutarak seçeneklerini açın (favori, gizle, taşı …).</string>
+    <string name="settings_tip_number">Kanal numarası</string>
+    <string name="settings_tip_number_line">Canlı TV izlerken bir numara yazın; o numaradaki kanal açılır.</string>
+    <string name="settings_tip_channel">CH+ ve CH−</string>
+    <string name="settings_tip_channel_line">İzlerken bir sonraki veya önceki kanala geçerler.</string>
+    <string name="settings_tip_back">Geri</string>
+    <string name="settings_tip_back_line">Ayarlarda Geri, satırlardan menüye döner.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Ana ekran</string>
     <string name="settings_startup_last_channel">Son kanal</string>
@@ -300,6 +303,7 @@
     <string name="settings_live">Canlı</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Günlüğü temizle</string>
+    <string name="settings_clear_log_confirm">Hata günlüğü temizlensin mi?</string>
     <string name="settings_browsing_description_full">Canlı TV, Filmler ve Diziler bölümlerine döndüğünüzde hangi konuma gidileceği.</string>
     <string name="settings_catchup_timezone_description">Geri izleme zaman damgalarının nasıl gönderileceği. Otomatik, sağlayıcınızın sunucusunun bildirdiği saat dilimini, bildirmiyorsa cihazınızın saat dilimini kullanır. Cihaz seçeneğini de seçebilir veya zaman farkını kendiniz ayarlayabilirsiniz.</string>
     <string name="settings_manual">Manuel</string>
@@ -351,7 +355,6 @@
     <string name="settings_search_keywords_focus">odak çerçeve kenarlık seçim imleç dış hat</string>
     <string name="settings_search_keywords_zoom">ölçek arayüz boyut</string>
     <string name="settings_search_keywords_animation">hareket hız performans</string>
-    <string name="settings_search_keywords_weather">üst çubuk çip konum Celsius Fahrenheit</string>
     <string name="settings_search_keywords_live_preview">otomatik oynat odak kanal</string>
     <string name="settings_search_keywords_sound">ses canlı önizleme</string>
     <string name="settings_search_keywords_audio">ses düzeyi yüksek alçak dudak senkronu gecikme ses parçası dil</string>
@@ -676,7 +679,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Kaynaklar</string>
     <string name="settings_sources_empty">Henüz kaynak yok. Bir M3U veya Xtream kaynağı ekleyin.</string>
-    <string name="settings_sources_add">Kaynak ekle</string>
+    <string name="settings_sources_add">Oynatma listesi ekle</string>
+    <string name="settings_sources_add_help">Xtream, M3U veya Stalker oynatma listesini başka bir cihazdan veya uzak kumandayla ekleyin.</string>
     <string name="settings_sources_deleting">SİLİNİYOR…</string>
     <string name="settings_sources_resync">Yeniden eşitle</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” silinsin mi?</string>
@@ -686,6 +690,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Son kullanma tarihi: <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Son kullanma</string>
     <string name="settings_sources_test_title">Kaynak testi</string>
     <string name="settings_sources_test_ok">Bağlantı sorunsuz</string>
     <string name="settings_sources_test_auth">Sağlayıcı bu bilgileri reddetti. Kullanıcı adını, parolayı veya MAC adresini kontrol edin.</string>
@@ -720,6 +725,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Katalog hazırlanıyor</string>
     <string name="settings_sources_removing_detail">Kaldırılıyor…</string>
+    <string name="settings_sources_row_help">OK bu oynatma listesiyle yapabileceklerinizi açar: eşitle, düzenle, kontrol et, sil.</string>
     <string name="settings_sources_edit">Düzenle</string>
     <string name="settings_sources_delete">Sil</string>
     <string name="settings_sources_cancel">İptal</string>
@@ -756,7 +762,12 @@
     <string name="settings_epg_sources_logos_description">Oynatma listenizin logoları yerine bu XMLTV akışındaki logoları gösterin. Bu akışta logosu olmayan kanallar oynatma listesindeki logoyu kullanmaya devam eder.</string>
     <string name="settings_epg_sources_name">Ad</string>
     <string name="settings_epg_sources_url">XMLTV URL\'si</string>
+    <string name="settings_epg_sources_add_help">Rehberi ekleyip programlarını hemen yükler.</string>
+    <string name="settings_epg_sources_save_help">Değişikliklerinizi kaydeder ve rehberi tekrar yükler.</string>
+    <string name="settings_epg_sources_url_help">XMLTV rehberinin adresi, genellikle .xml veya .gz ile biter.</string>
+    <string name="settings_epg_sources_add_row_help">Bir rehberi adresiyle ekleyin veya bir oynatma listesiyle gelen olanı alın.</string>
     <string name="settings_epg_sources_portal_guide">Portaldan yayın rehberi</string>
+    <string name="settings_epg_sources_row_help">OK bu rehberle yapabileceklerinizi açar: eşitle, düzenle, yeniden sırala, sil.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (isteğe bağlı)</string>
     <string name="settings_epg_sources_name_hint">ör. Birleşik Krallık Rehberi</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -772,7 +783,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Otomatik yenileme</string>
     <string name="settings_epg_sources_auto_refresh_description">Kapalı, başlangıçta veya veriler eskidiğinde</string>
     <string name="settings_epg_sources_not_synced">Henüz eşitlenmedi</string>
+    <string name="settings_epg_badge_failed">Başarısız</string>
+    <string name="settings_epg_badge_not_synced">Eşitlenmedi</string>
+    <string name="settings_epg_fact_last_sync">Son eşitleme</string>
     <string name="settings_epg_sources_priority">Rehber önceliği: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. İki kaynak aynı kanalı içerdiğinde bu listede daha yukarıda olan kullanılır.</string>
+    <string name="settings_epg_fact_priority">Öncelik</string>
     <string name="settings_epg_refresh_1h">1 saat</string>
     <string name="settings_epg_refresh_3h">3 saat</string>
     <string name="settings_epg_refresh_6h">6 saat</string>
@@ -965,7 +980,7 @@
     <string name="settings_dns_server">DNS sunucusu</string>
     <string name="settings_dns_server_hint">8.8.8.8 veya https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS’yi test et</string>
-    <string name="settings_dns_explanation">Özel DNS, internet servis sağlayıcısı düzeyindeki alan adı engellemelerini aşmaya veya SmartDNS hizmetleri aracılığıyla coğrafi engelleri kaldırmaya yardımcı olabilir. DNS-over-HTTPS (DoH) önerilir — sorgularınızı şifreler.</string>
+    <string name="settings_dns_explanation">Sunucu adreslerini ağınızınki yerine seçtiğiniz DNS sunucusuyla çözer. DNS-over-HTTPS (DoH) bu sorguları şifreler. MonoTV ve ExoPlayer için geçerlidir; mpv sistem DNS’sini kullanır.</string>
     <string name="settings_dns_limitations">Bu ayar yalnızca OkHttp tabanlı trafiği etkiler (oynatma listesi eşitlemesi, EPG, API çağrıları, görseller, ExoPlayer akışları). mpv sistem çözümleyicisini kullanır ve bu ayardan etkilenmez.</string>
     <string name="settings_dns_resolved">Çözümlendi (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Bir DNS sunucusu ana bilgisayar adı veya DoH URL’si girin.</string>
@@ -977,19 +992,21 @@
     <string name="settings_dns_no_addresses">DNS, <xliff:g id="host">%1$s</xliff:g> için hiçbir adres döndürmedi.</string>
     <string name="settings_subtitle_customize">Altyazıları özelleştir</string>
     <string name="settings_subtitle_customize_off">Kapalı olduğunda altyazılar, akışın ve oynatıcının çizdiği biçimde aynen kalır.</string>
-    <string name="settings_subtitle_preview_stock">Önizleme — özgün görünüm</string>
+    <string name="settings_subtitle_preview_stock">Oynatıcının gösterdiği gibi</string>
     <string name="settings_subtitle_reset_all">Tümünü sıfırla</string>
+    <string name="settings_subtitle_reset_all_description">Boyut, yazı tipi, renk, konum ve arka planı varsayılanlara sıfırlar.</string>
+    <string name="settings_subtitle_reset_all_confirm">Altyazı stili sıfırlansın mı?</string>
     <string name="settings_subtitle_color">Altyazı rengi</string>
     <string name="settings_subtitle_color_default_description">Varsayılan seçeneği renk seçimini akışa ve oynatıcıya bırakır.</string>
     <string name="settings_subtitle_color_hex_hint">6 onaltılık basamak girin, ör. FFEB3B</string>
     <string name="settings_subtitle_use_default">Varsayılanı kullan</string>
     <string name="settings_subtitle_position">Altyazı konumu</string>
     <string name="settings_subtitle_background_transparency">Arka plan saydamlığı</string>
-    <string name="settings_subtitle_preview_sample">Bu bir altyazı örneğidir.</string>
+    <string name="settings_subtitle_preview_sample">Hâlâ zamanımız var. Hadi gidelim.</string>
     <string name="settings_subtitle_customize_description">Bunu açın, ardından yalnızca istediğiniz ayarları değiştirin — Varsayılan olarak bırakılan her şey, yayıncıların Canlı TV altyazılarına yerleştirdiği renkler ve konumlandırma dâhil özgün görünümü korur.</string>
     <string name="settings_subtitle_default">Varsayılan</string>
     <string name="settings_subtitle_color_short">Renk</string>
-    <string name="settings_subtitle_color_description">Metin rengi — hazır ayar, renk seçici veya onaltılık kod.</string>
+    <string name="settings_subtitle_color_description">Metnin rengi. Hazır bir renk seçin veya kendinizinkini oluşturun.</string>
     <string name="settings_subtitle_position_short">Konum</string>
     <string name="settings_subtitle_position_description">Altyazıların ekranda bulunduğu yer.</string>
     <string name="settings_subtitle_background_description">Metnin arkasındaki kutunun ne kadar opak olduğu.</string>
@@ -1035,6 +1052,17 @@
     <string name="settings_playback_kind_error">Hata</string>
     <string name="settings_playback_kind_event">Olay</string>
     <string name="settings_playback_kind_report">Rapor</string>
+    <string name="settings_log_open">Ayrıntıları göster</string>
+    <string name="settings_log_close">Ayrıntıları gizle</string>
+    <string name="settings_log_report">Bu raporu oynatıcıda siz oluşturdunuz. Oynatma sürüyordu.</string>
+    <string name="settings_log_account">Sağlayıcı hesabı kabul etmedi. Oynatma listesinin bilgilerini ve aboneliğin hâlâ sürüp sürmediğini kontrol edin.</string>
+    <string name="settings_log_busy">Hesap aynı anda yalnızca birkaç akışa izin veriyor. Başka bir cihazdaki oynatmayı durdurup tekrar deneyin.</string>
+    <string name="settings_log_provider">Sorun sağlayıcı tarafında. Daha sonra tekrar deneyin; sürerse onlara bildirin.</string>
+    <string name="settings_log_network">Sağlayıcıya ulaşılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.</string>
+    <string name="settings_log_device">Bu TV bu biçimi oynatamıyor. Varsa başka bir sürüm seçin.</string>
+    <string name="settings_log_retry">TV meşguldü. Diğer uygulamaları kapatıp tekrar deneyin.</string>
+    <string name="settings_log_solved">Uygulama kendiliğinden başka bir oynatma yoluna geçti. Bir şey yapmanıza gerek yok.</string>
+    <string name="settings_log_unknown">Oynatma durdu. Tekrar deneyin; yine olursa bu günlüğü dışa aktarın.</string>
     <string name="settings_export">Dışa aktar</string>
     <string name="settings_detailed_playback_logging_description">Canlı yayın motorunun yaptığı her şeyin tam izini — her kanal seçimini, yedek akışa geçişi ve yeniden bağlanmayı — Logcat\'te ve dışa aktarılan raporda tutar. Bir sorunu araştırmıyorsanız kapalı bırakın; oynatmayı asla değiştirmez, yalnızca ne kadar yazıldığını etkiler.</string>
     <string name="settings_live_preroll_playlist_picker">Hangi yayın listesi?</string>
@@ -1170,12 +1198,13 @@
     <string name="local_sync_received_items">Alınan öğeler: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Verileriniz gönderildi</string>
     <string name="local_sync_failed">Eşitleme başarısız oldu</string>
-    <string name="local_sync_error_unreachable">Bu cihaza ulaşılamadı. O cihazda MonoTV → Daha fazla → Yerel eşitleme yolunu açıp Eşitleme modunu açın. Her iki cihaz da aynı Wi-Fi ağında olmalıdır.</string>
+    <string name="local_sync_error_unreachable">Bu cihaza ulaşılamadı. O cihazda MonoTV → Yerel eşitleme yolunu açıp Eşitleme modunu açın. Her iki cihaz da aynı Wi-Fi ağında olmalıdır.</string>
     <string name="local_sync_error_unauthorized">Diğer cihaz reddetti. PIN yanlış olabilir ya da bu cihazı unutmuş olabilir.</string>
     <string name="local_sync_error_bad_payload">Gelen veri okunamadı. Parola kullandıysanız her iki cihazda da aynı olduğunu kontrol edin.</string>
     <string name="local_sync_error_unknown">Bir şeyler ters gitti. Tekrar deneyin.</string>
     <string name="local_sync_mode">Eşitleme modu</string>
     <string name="local_sync_connect">Bağlan</string>
+    <string name="local_sync_connect_device">Başka bir cihaza bağlan</string>
     <string name="local_sync_connect_description">Eşitleme modu açık olan başka bir cihaz bulun</string>
     <string name="local_sync_last_synced">Son eşitleme: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Zaten eşleştirildi</string>
@@ -1209,7 +1238,7 @@
     <string name="more_pane_last_backup">Son yedek</string>
     <string name="more_pane_encrypted">Şifreli</string>
     <string name="more_group_your_things">Senin içeriklerin</string>
-    <string name="more_group_keep_safe">Güvende tut</string>
+    <string name="more_group_keep_safe">Yedekleme ve eşitleme</string>
     <string name="more_profile_switch">Değiştir</string>
     <string name="more_fav_movies_series">Filmler ve diziler</string>
     <string name="more_fav_empty_title">Henüz favori yok</string>
@@ -1220,12 +1249,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> ve tüm özelleştirmeler yalnızca bu TV’de.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> ve tüm özelleştirmeler yalnızca bu telefonda.</string>
     <string name="more_backup_now">Şimdi yedekle</string>
-    <string name="more_backup_now_body">Bu TV’ye bir dosya kaydedin veya uzaktan başka bir cihaza gönderin</string>
+    <string name="more_backup_now_body">Bu cihaza bir yedek dosyası kaydeder. Hangi profillerin ve bölümlerin dahil edileceğini seçin.</string>
     <string name="more_backup_now_body_mobile">Bu telefona bir dosya kaydedin veya başka bir cihaza gönderin</string>
     <string name="more_backup_file_tv">Bu TV’de dosya</string>
     <string name="more_backup_file_tv_mobile">Bu telefonda dosya</string>
-    <string name="more_restore_body">Bu TV’deki bir dosyadan ya da başka bir cihazdan uzaktan</string>
+    <string name="more_restore_body">Bu cihazdaki bir yedek dosyasından geri yükler. Hangi bölümlerin geri getirileceğini seçin.</string>
     <string name="more_restore_body_mobile">Bu telefondaki bir dosyadan ya da başka bir cihazdan uzaktan</string>
+    <string name="settings_backup_save_device">Bu cihaza kaydet</string>
+    <string name="settings_backup_save_phone">Telefona kaydet</string>
+    <string name="settings_backup_restore_device">Bu cihazdan geri yükle</string>
+    <string name="settings_backup_restore_phone">Telefondan geri yükle</string>
+    <string name="settings_backup_save_phone_help">Aynı Wi-Fi ağındaki bir telefona tarayıcısı üzerinden yedek dosyası gönderir.</string>
+    <string name="settings_backup_restore_phone_help">Aynı Wi-Fi ağındaki bir telefondan tarayıcısı üzerinden yedek dosyası alır.</string>
     <string name="more_backup_included">Neler dahil</string>
     <string name="more_about_up_to_date">Güncel</string>
     <string name="more_about_checked">Kontrol edildi: <xliff:g id="value">%1$s</xliff:g></string>
@@ -1309,6 +1344,7 @@
     <string name="settings_key_change">Değiştir</string>
     <string name="settings_key_switch">Aç/kapat</string>
     <string name="settings_key_open">Aç</string>
+    <string name="settings_key_test">Test et</string>
     <string name="settings_key_unpin">Sabitlemeyi kaldır</string>
     <string name="settings_panel_choices">Seçenekler</string>
     <string name="settings_panel_recommended">Önerilen</string>
@@ -1327,7 +1363,6 @@
     <string name="settings_line_fonts">Arayüz ve açılır pencereler için tek yazı tipi</string>
     <string name="settings_line_popup_size">Metni değiştirmeden iletişim kutularını ve menüleri ölçekleyin</string>
     <string name="settings_line_animations">Kapalıyken düşük güçlü TV kutularında daha akıcı</string>
-    <string name="settings_line_weather">Sağ üstte hava durumu: konum ve °C / °F</string>
     <string name="settings_line_live_opens_in">Kanal listesi veya rehber tablosu</string>
     <string name="settings_line_browsing">Son kategoriyi ve öğeyi hatırlayın</string>
     <string name="settings_line_home">Satırları seçin, sıralayın ve süzün</string>
@@ -1456,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kaynak</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kaynak</item>
     </plurals>
-    <string name="settings_line_show_weather">Üst çubukta güncel hava durumu</string>
-    <string name="settings_line_temperature_unit">Celsius veya Fahrenheit</string>
     <string name="settings_clock_color_white">Beyaz</string>
     <string name="settings_home_shown">Gösteriliyor</string>
     <string name="settings_line_remote_shortcuts_on">Kapalıyken atamalarınız korunur</string>
@@ -1646,17 +1679,11 @@
     <string name="settings_verify_mpv_certificates">mpv sertifikalarını doğrula</string>
     <string name="settings_tier_built_in">Yerleşik anahtar</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profiller, neleri sakladıkları ve kilit</string>
     <string name="settings_page_playlists">Oynatma listeleri ve rehber</string>
-    <string name="settings_page_playlists_line">Oynatma listeleri, rehber kaynakları, kategoriler</string>
     <string name="settings_page_look">Görünüm</string>
-    <string name="settings_page_look_line">Tema, ekran boyutu ve hava durumu</string>
     <string name="settings_page_watching">İzleme</string>
-    <string name="settings_page_watching_line">Sonraki bölüm, diller, hatırlatıcılar</string>
     <string name="settings_page_app">Uygulama</string>
-    <string name="settings_page_app_line">Dil, başlangıç ve görünen sekmeler</string>
     <string name="settings_page_fix">Sorunları gider</string>
-    <string name="settings_page_fix_line">Görüntü, ses, ağ ve hata günlüğü</string>
     <string name="settings_page_current">Geçerli dil</string>
     <string name="settings_page_profile_in_use">Kullanılan profil</string>
     <string name="settings_page_guide">TV rehberi</string>
@@ -1675,10 +1702,9 @@
     <string name="settings_page_info_language">Film bilgilerinin dili</string>
     <string name="settings_page_startup">Şununla açılır</string>
     <string name="settings_page_tabs">Görünen sekmeler</string>
-    <string name="settings_page_tabs_help">Üst çubuktaki sekmeler. Arama ve Diğer her zaman kalır.</string>
+    <string name="settings_page_tabs_help">Üst çubuktaki sekmeler.</string>
     <string name="settings_page_sports_help">Takip ettiğiniz takımlar ve ligler, skorlar ve Spor sayfasının gösterdikleri.</string>
     <string name="settings_page_sound">Ses</string>
-    <string name="settings_page_engine">Oynatıcı motoru</string>
     <string name="settings_page_motion">Hareket akıcı değil</string>
     <string name="settings_page_motion_help">Tam ekranda filmler, diziler ve Canlı TV için TV\'yi videonun kare hızına uydurur. Bir video başladığında ekran bir an siyah olabilir.</string>
     <string name="settings_page_hdr">HDR renkleri soluk görünüyor</string>
@@ -1694,4 +1720,72 @@
     <string name="settings_page_stutters">Bu oynatma listesi takılıyor</string>
     <string name="settings_page_stutters_help">Her kanalın daha fazlasını hazırda tutar. Canlı TV bu yüzden birkaç saniye gecikmeli çalışır.</string>
     <string name="settings_page_catchup_wrong">Geriye dönük izleme yanlış zamanı oynatıyor</string>
+    <string name="settings_service_title">Servis kontrolü</string>
+    <string name="settings_service_help">Her bir servis, çalışıp çalışmadığını bir kez sorar. Hiçbir şey oynatılmaz ve hiçbir şey değiştirilmez.</string>
+    <string name="settings_service_run">Kontrol et</string>
+    <string name="settings_service_checking">Kontrol ediliyor…</string>
+    <string name="settings_service_all">Tüm servisler</string>
+    <string name="settings_service_others">Diğer servisler</string>
+    <string name="settings_service_working">Çalışıyor: %1$d</string>
+    <string name="settings_service_working_help">Bu servisler yanıtladı: %1$s.</string>
+    <string name="settings_service_problem">Sorun: %1$s</string>
+    <string name="settings_service_not_set_up">Kurulmamış</string>
+    <string name="settings_service_internet">İnternet</string>
+    <string name="settings_service_state_works">Çalışıyor</string>
+    <string name="settings_service_state_problem">Sorun</string>
+    <string name="settings_service_works_help">Bu hizmet yanıtladı. Bir şey yapmanıza gerek yok.</string>
+    <string name="settings_service_film_info">Film bilgisi</string>
+    <string name="settings_service_trailers">Fragmanlar</string>
+    <string name="settings_service_subtitles">OpenSubtitles hesabı</string>
+    <string name="settings_service_storage">Depolama</string>
+    <string name="settings_service_offline">bağlantı yok</string>
+    <string name="settings_service_ended">abonelik sona erdi</string>
+    <string name="settings_service_refused">giriş reddedildi</string>
+    <string name="settings_service_silent">yanıt yok</string>
+    <string name="settings_service_guide_failed">son güncelleme başarısız oldu</string>
+    <string name="settings_service_guide_never">hiç güncellenmedi</string>
+    <string name="settings_service_guide_old">%1$s süredir güncellenmedi</string>
+    <string name="settings_service_key_refused">anahtar reddedildi</string>
+    <string name="settings_service_signed_out">çıkış yapıldı</string>
+    <string name="settings_service_space">sadece %1$s boş</string>
+    <string name="settings_service_offline_help">TV\'ye internet bağlantısı yok. TV\'nin kendi ayarlarında Wi-Fi\'yi veya kablo bağlantısını kontrol edin.</string>
+    <string name="settings_service_ended_help">MonoTV çalışıyor, ama sağlayıcınız artık kanal göndermiyor. Aboneliği yalnızca o yenileyebilir.</string>
+    <string name="settings_service_refused_help">Sağlayıcı yanıtladı ama girişi kabul etmedi. Oynatma listesini açın ve ayrıntılarını düzeltin.</string>
+    <string name="settings_service_silent_playlist_help">Sağlayıcının sunucusu yanıt vermiyor. Sorunu düzeltebilecek yalnız onlardır. Daha sonra tekrar deneyin.</string>
+    <string name="settings_service_silent_help">Bu hizmet şu anda yanıt vermiyor. Hata uygulama veya oynatma listenizle ilgili değil. Daha sonra tekrar deneyin.</string>
+    <string name="settings_service_no_playlist_help">İzlemek için bir oynatma listesi ekleyin.</string>
+    <string name="settings_service_guide_help">Kanalların altında yanlış programlar görünebilir. Güncelleme arka planda çalışır, bu yüzden izlemeye devam edebilirsiniz.</string>
+    <string name="settings_service_no_guide_help">Rehber şu an ve sonra nelerin yayınlandığını göster. Bir tanesinin adresini ekleyin.</string>
+    <string name="settings_service_no_film_info_help">Fotoğraflar, açıklamalar ve puanlar TMDB\'den gelir. Bunun bir anahtarı gerekir.</string>
+    <string name="settings_service_key_refused_help">TMDB kendi anahtarınızı kabul etmedi. Düzeltin veya uygulamadaki anahtarı kullanmak için silin.</string>
+    <string name="settings_service_no_subtitles_help">Ücretsiz bir hesapla oynatıcı altyazı arayabilir.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles sizi çıkış yaptı. Altyazı aramak için tekrar giriş yapın.</string>
+    <string name="settings_service_space_help">İndirme ve kayıt için az yer kaldı. Yer açmak için bunlardan bazılarını silin.</string>
+    <string name="settings_service_update">Güncelle</string>
+    <string name="settings_service_updating">Güncelleniyor…</string>
+    <string name="settings_page_category_help">Bu kategoriyi taşıyın, yeniden adlandırın veya gizleyin; içindeki şeyleri değiştirmek için de açın.</string>
+    <string name="settings_page_category_open">İçindekiler</string>
+    <string name="settings_page_category_several">Birkaçını seç</string>
+    <string name="settings_page_category_several_line">Son kategoriye gidin ve OK tuşuna basın. Aradakilerin hepsi de seçilmiş olur.</string>
+    <string name="settings_page_category_order">Sıralama</string>
+    <string name="settings_page_category_order_help">Buradaki ve sayfalardaki kategorilerin sırası.</string>
+    <string name="settings_page_category_new_help">Kendi kategoriniz. Onlarda OK tuşuna basılı tutarak kanallar, filmler veya dizilerle doldurun.</string>
+    <string name="settings_page_category_from_provider">Sağlayıcıdan gelen yeni</string>
+    <string name="settings_page_category_from_provider_help">Sağlayıcınız daha sonra eklediği bir kategorinin hemen görünür olup gizli başlayıp başlamayacağı.</string>
+    <string name="settings_page_category_more">Daha fazla seçenek</string>
+    <string name="settings_page_category_more_help">Birden fazlasını aynı anda yeniden adlandırın, kilitli kategoriler için PIN belirleyin veya hepsini sağlayıcının sunduğu gibi geri getirin.</string>
+    <string name="settings_page_hidden_help">Sayfalardan ve aramadan gizli. Görüntülediğinizde eski yerine döner.</string>
+    <string name="settings_page_hidden_none">Hiçbir şey gizli değil.</string>
+    <string name="content_playlist_resync_line">En yeni kanalları ve filmleri getirir</string>
+    <string name="settings_line_categories">Gizle, yeniden adlandır ve sırala</string>
+    <string name="settings_action_edit_help">Adını, adresini ve diğer seçeneklerini değiştirin.</string>
+    <string name="settings_action_info_help">Sunucunun yanıt verip vermediği, aboneliğin ne kadar sürdüğü ve kaç bağlantıya izin verdiği.</string>
+    <string name="settings_action_fix_help">Takılan veya tekrar izlemesi yanlış saatte başlayan bir oynatma listesi için.</string>
+    <string name="settings_action_guide_resync_help">Bu rehberin en yeni programlarını getirir.</string>
+    <string name="settings_action_sync_help">Şimdi bu cihaza ne göndereceğinizi veya ondan ne alacağınızı seçin.</string>
+    <string name="settings_form_advanced_line">Nadiren gerekir</string>
+    <string name="settings_clock">Saat</string>
+    <string name="settings_clock_help">Uygulamanın tüm saatleri nasıl yazdığı: üstteki saat, programlar ve oynatıcı.</string>
+    <string name="settings_colors">Renkler</string>
+    <string name="settings_colors_help">Tüm uygulamanın renkleri. Önizleme, seçmeden önce her birini gösterir.</string>
 </resources>

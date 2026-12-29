@@ -25,6 +25,7 @@ import tv.own.owntv.ui.components.mono.MonoHint
 import tv.own.owntv.ui.components.mono.MonoOptionsPanel
 import tv.own.owntv.ui.components.mono.PanelAction
 import tv.own.owntv.ui.components.mono.PanelPages
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /** A film, show or channel watched, and where its playback stands. */
 internal class WatchedCard(val card: TitleCard, val entry: HistoryEntry)
@@ -94,7 +95,7 @@ private fun watchedContent(item: WatchedCard, title: HeroContent): HeroContent {
     val episode = entry.episode?.let { stringResource(R.string.content_season_episode, it.seasonNumber, it.episodeNumber) }
     val left = minutesLeft(entry.positionMs, entry.durationMs)?.let { timeLeftText(it) }
     val at = stringResource(R.string.library_watched_at, recordingWhen(entry.watchedAt))
-    return title.copy(details = listOfNotNull(episode, left, at), rating = null, ageRating = null, genresIndex = null)
+    return title.copy(details = listOfNotNull(episode, left, at).map { it.westernDigits() }, rating = null, ageRating = null, genresIndex = null)
 }
 
 /** Whole minutes from [positionMs] to the end, or null when it was not started, is over or has no length. */

@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Nome utente (facoltativo)</string>
     <string name="settings_password_optional">Password (facoltativa)</string>
     <string name="settings_test_proxy">Verifica proxy</string>
+    <string name="settings_proxy_test_help">Verifica che MonoTV possa connettersi tramite il proxy inserito sopra e mostra il tempo di risposta.</string>
     <string name="settings_testing">Verifica in corso…</string>
     <string name="settings_proxy_privacy">Il fornitore del proxy può vedere a quali server ti connetti e il contenuto di tutto il traffico non HTTPS.</string>
     <string name="settings_proxy_limitations">Per ora è supportato solo il proxy HTTP — i proxy SOCKS e quelli specifici per playlist non sono ancora supportati.</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Aggiungi o rimuovi dai preferiti</string>
     <string name="settings_remote_action_record_or_download">Registra o scarica</string>
     <string name="settings_large_skips_warning">I salti ampi superano la fine degli elenchi brevi e possono risultare bruschi sui TV meno potenti.</string>
-    <string name="settings_weather">Meteo</string>
-    <string name="settings_show_weather">Mostra meteo</string>
-    <string name="settings_show_weather_description">Mostra le condizioni meteo attuali nella barra superiore.</string>
-    <string name="settings_temperature_unit">Unità di temperatura</string>
-    <string name="settings_temperature_description">Mostra la temperatura in gradi Celsius o Fahrenheit.</string>
     <string name="settings_auto">Automatico</string>
-    <string name="settings_city_latlon">Città o lat,lon</string>
     <string name="settings_metadata">Metadati (TMDB)</string>
     <string name="settings_metadata_source">Fonte dei metadati</string>
     <string name="settings_metadata_source_description">Scegli da dove ottenere i dettagli di film e serie.</string>
@@ -210,7 +205,6 @@
     <string name="settings_ui_zoom_description">Ridimensiona l\'intera interfaccia</string>
     <string name="settings_animations">Animazioni</string>
     <string name="settings_animations_description">Attiva o disattiva i movimenti dell\'interfaccia — la disattivazione offre maggiore reattività sui TV box meno potenti</string>
-    <string name="settings_weather_description_root">Chip del meteo nella barra superiore: mostra o nascondi, località personalizzata e gradi Celsius/Fahrenheit.</string>
     <string name="settings_playback_group">Riproduzione</string>
     <string name="settings_live_preview_description">Riproduci automaticamente un canale quando lo evidenzi</string>
     <string name="settings_preview_audio">Audio dell\'anteprima</string>
@@ -275,6 +269,15 @@
     <string name="settings_live_latency">Latenza della diretta</string>
     <string name="settings_no_settings_match">Nessuna impostazione corrisponde a “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Digita il nome di un’impostazione</string>
+    <string name="settings_tips_title">Buono a sapersi</string>
+    <string name="settings_tip_hold">Tieni premuto OK</string>
+    <string name="settings_tip_hold_line">Tieni premuto OK su un canale, un film o una categoria per aprire le opzioni (preferito, nascondi, sposta …).</string>
+    <string name="settings_tip_number">Numero di canale</string>
+    <string name="settings_tip_number_line">Mentre guardi la TV in diretta, digita un numero per aprire il canale con quel numero.</string>
+    <string name="settings_tip_channel">CH+ e CH−</string>
+    <string name="settings_tip_channel_line">Mentre guardi, passano al canale successivo o precedente.</string>
+    <string name="settings_tip_back">Indietro</string>
+    <string name="settings_tip_back_line">In Impostazioni, Indietro passa dalle righe al menu.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Home</string>
     <string name="settings_startup_last_channel">Ultimo canale</string>
@@ -302,6 +305,7 @@
     <string name="settings_live">Diretta</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Cancella registro</string>
+    <string name="settings_clear_log_confirm">Cancellare il registro degli errori?</string>
     <string name="settings_browsing_description_full">L\'elemento a cui tornano TV in diretta, Film e Serie quando li riapri.</string>
     <string name="settings_catchup_timezone_description">Modalità di invio dei timestamp per la visione in differita. Automatico usa il fuso orario indicato dal server del fornitore oppure, se non ne indica uno, quello del dispositivo. Puoi anche scegliere Dispositivo o impostare tu la differenza.</string>
     <string name="settings_manual">Manuale</string>
@@ -353,7 +357,6 @@
     <string name="settings_search_keywords_focus">focus bordo cornice selezione cursore contorno</string>
     <string name="settings_search_keywords_zoom">scala interfaccia dimensione</string>
     <string name="settings_search_keywords_animation">movimento reattività prestazioni</string>
-    <string name="settings_search_keywords_weather">barra superiore chip località celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">riproduzione automatica evidenziazione canale</string>
     <string name="settings_search_keywords_sound">audio diretta anteprima</string>
     <string name="settings_search_keywords_audio">volume alto basso sincronizzazione labiale ritardo traccia audio lingua</string>
@@ -681,7 +684,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Fonti</string>
     <string name="settings_sources_empty">Non ci sono ancora fonti. Aggiungi una fonte M3U o Xtream.</string>
-    <string name="settings_sources_add">Aggiungi fonte</string>
+    <string name="settings_sources_add">Aggiungi una playlist</string>
+    <string name="settings_sources_add_help">Aggiungi una playlist Xtream, M3U o Stalker, da un altro dispositivo o con il telecomando.</string>
     <string name="settings_sources_deleting">ELIMINAZIONE…</string>
     <string name="settings_sources_resync">Risincronizza</string>
     <string name="settings_sources_delete_title">Eliminare “<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -691,6 +695,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Scade il <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Scadenza</string>
     <string name="settings_sources_test_title">Test della fonte</string>
     <string name="settings_sources_test_ok">Connessione corretta</string>
     <string name="settings_sources_test_auth">Il provider ha rifiutato questi dati. Controlla nome utente, password o indirizzo MAC.</string>
@@ -725,6 +730,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Preparazione del catalogo</string>
     <string name="settings_sources_removing_detail">Rimozione…</string>
+    <string name="settings_sources_row_help">OK apre le azioni per questa playlist: sincronizza, modifica, controlla, elimina.</string>
     <string name="settings_sources_edit">Modifica</string>
     <string name="settings_sources_delete">Elimina</string>
     <string name="settings_sources_cancel">Annulla</string>
@@ -763,7 +769,12 @@
     <string name="settings_epg_sources_logos_description">Mostra i loghi di questo feed XMLTV anziché quelli della playlist. I canali per i quali il feed non dispone di un logo mantengono quello della playlist.</string>
     <string name="settings_epg_sources_name">Nome</string>
     <string name="settings_epg_sources_url">URL XMLTV</string>
+    <string name="settings_epg_sources_add_help">Aggiunge la guida e carica subito i suoi programmi.</string>
+    <string name="settings_epg_sources_save_help">Salva le tue modifiche e ricarica la guida.</string>
+    <string name="settings_epg_sources_url_help">L\'indirizzo di una guida XMLTV, solitamente terminante in .xml o .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Aggiungi una guida tramite il suo indirizzo, oppure prendi quella inclusa con una playlist.</string>
     <string name="settings_epg_sources_portal_guide">Guida dal portale</string>
+    <string name="settings_epg_sources_row_help">OK apre le azioni per questa guida: sincronizza, modifica, riordina, elimina.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (facoltativo)</string>
     <string name="settings_epg_sources_name_hint">es. Guida Regno Unito</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -780,7 +791,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Aggiornamento automatico</string>
     <string name="settings_epg_sources_auto_refresh_description">Disattivato, all\'avvio o quando i dati non sono aggiornati</string>
     <string name="settings_epg_sources_not_synced">Non ancora sincronizzata</string>
+    <string name="settings_epg_badge_failed">Non riuscita</string>
+    <string name="settings_epg_badge_not_synced">Non sincronizzata</string>
+    <string name="settings_epg_fact_last_sync">Ultima sincronizzazione</string>
     <string name="settings_epg_sources_priority">Priorità guida <xliff:g id="position">%1$d</xliff:g> di <xliff:g id="total">%2$d</xliff:g>. Quando due fonti elencano lo stesso canale, viene usata quella più in alto in questo elenco.</string>
+    <string name="settings_epg_fact_priority">Priorità</string>
     <string name="settings_epg_refresh_1h">1 ora</string>
     <string name="settings_epg_refresh_3h">3 ore</string>
     <string name="settings_epg_refresh_6h">6 ore</string>
@@ -983,7 +998,7 @@
     <string name="settings_dns_server">Server DNS</string>
     <string name="settings_dns_server_hint">8.8.8.8 o https://dns.google/dns-query</string>
     <string name="settings_dns_test">Testa DNS</string>
-    <string name="settings_dns_explanation">Un DNS personalizzato può aiutare ad aggirare il blocco dei domini imposto dall\'ISP o ad abilitare lo sblocco geografico tramite servizi SmartDNS. DNS-over-HTTPS (DoH) è consigliato — crittografa le ricerche.</string>
+    <string name="settings_dns_explanation">Risolve gli indirizzi dei server con il server DNS scelto invece di quello della tua rete. DNS-over-HTTPS (DoH) crittografa queste ricerche. Si applica a MonoTV ed ExoPlayer; mpv usa il DNS di sistema.</string>
     <string name="settings_dns_limitations">Questa impostazione influisce solo sul traffico basato su OkHttp (sincronizzazione delle playlist, EPG, chiamate API, immagini, flussi ExoPlayer). mpv usa il resolver di sistema e non è interessato.</string>
     <string name="settings_dns_resolved">Risolto (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Inserisci l\'host di un server DNS o un URL DoH.</string>
@@ -995,19 +1010,21 @@
     <string name="settings_dns_no_addresses">Il DNS non ha restituito alcun indirizzo per <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Personalizza sottotitoli</string>
     <string name="settings_subtitle_customize_off">Quando l\'opzione è disattivata, i sottotitoli restano esattamente come vengono visualizzati dal flusso e dal player.</string>
-    <string name="settings_subtitle_preview_stock">Anteprima — aspetto originale</string>
+    <string name="settings_subtitle_preview_stock">Come lo mostra il lettore</string>
     <string name="settings_subtitle_reset_all">Ripristina tutto</string>
+    <string name="settings_subtitle_reset_all_description">Ripristina dimensione, carattere, colore, posizione e sfondo ai valori predefiniti.</string>
+    <string name="settings_subtitle_reset_all_confirm">Ripristinare lo stile dei sottotitoli?</string>
     <string name="settings_subtitle_color">Colore dei sottotitoli</string>
     <string name="settings_subtitle_color_default_description">Con l\'impostazione predefinita, il colore è determinato dal flusso e dal player.</string>
     <string name="settings_subtitle_color_hex_hint">Inserisci 6 cifre esadecimali, ad es. FFEB3B</string>
     <string name="settings_subtitle_use_default">Usa impostazione predefinita</string>
     <string name="settings_subtitle_position">Posizione dei sottotitoli</string>
     <string name="settings_subtitle_background_transparency">Trasparenza dello sfondo</string>
-    <string name="settings_subtitle_preview_sample">La volpe corre veloce</string>
+    <string name="settings_subtitle_preview_sample">Abbiamo ancora tempo. Andiamo.</string>
     <string name="settings_subtitle_customize_description">Attiva questa opzione, poi modifica solo ciò che desideri — tutto ciò che resta su Predefinito mantiene l\'aspetto originale, inclusi i colori e il posizionamento incorporati dalle emittenti nei sottotitoli della TV in diretta.</string>
     <string name="settings_subtitle_default">Predefinito</string>
     <string name="settings_subtitle_color_short">Colore</string>
-    <string name="settings_subtitle_color_description">Colore del testo — un valore preimpostato, il selettore o un codice esadecimale.</string>
+    <string name="settings_subtitle_color_description">Il colore del testo. Scegline uno pronto o creane uno tuo.</string>
     <string name="settings_subtitle_position_short">Posizione</string>
     <string name="settings_subtitle_position_description">Posizione dei sottotitoli sullo schermo.</string>
     <string name="settings_subtitle_background_description">Quanto è opaco il riquadro dietro il testo.</string>
@@ -1054,6 +1071,17 @@
     <string name="settings_playback_kind_error">Errore</string>
     <string name="settings_playback_kind_event">Evento</string>
     <string name="settings_playback_kind_report">Report</string>
+    <string name="settings_log_open">Mostra dettagli</string>
+    <string name="settings_log_close">Nascondi dettagli</string>
+    <string name="settings_log_report">Hai creato questo report nel lettore. La riproduzione era in corso.</string>
+    <string name="settings_log_account">Il provider non ha accettato l\'account. Controlla i dati della playlist e se l\'abbonamento è ancora attivo.</string>
+    <string name="settings_log_busy">L\'account consente solo pochi flussi alla volta. Interrompi la riproduzione su un altro dispositivo, poi riprova.</string>
+    <string name="settings_log_provider">Il guasto è del provider. Riprova più tardi; se persiste, segnalaglielo.</string>
+    <string name="settings_log_network">Impossibile raggiungere il provider. Controlla la connessione Internet, poi riprova.</string>
+    <string name="settings_log_device">Questa TV non può riprodurre questo formato. Scegli un\'altra versione, se disponibile.</string>
+    <string name="settings_log_retry">La TV era occupata. Chiudi altre app, poi riprova.</string>
+    <string name="settings_log_solved">L\'app è passata da sola a un altro modo di riproduzione. Non devi fare nulla.</string>
+    <string name="settings_log_unknown">La riproduzione si è fermata. Riprova; se si ripete, esporta questo registro.</string>
     <string name="settings_export">Esporta</string>
     <string name="settings_detailed_playback_logging_description">Mantiene una traccia completa di ciò che fa il motore live — ogni sintonizzazione, fallback e riconnessione — in Logcat e nel report esportato. Lascia l\'opzione disattivata a meno che tu non stia cercando la causa di un problema: non modifica mai la riproduzione, solo quanto viene registrato.</string>
     <string name="settings_live_preroll_playlist_picker">Quale playlist?</string>
@@ -1191,12 +1219,13 @@
     <string name="local_sync_received_items">Elementi ricevuti: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">I tuoi dati sono stati inviati</string>
     <string name="local_sync_failed">Sincronizzazione non riuscita</string>
-    <string name="local_sync_error_unreachable">Impossibile raggiungere questo dispositivo. Su di esso apri MonoTV → Altro → Sincronizzazione locale e attiva la Modalità sincronizzazione. Entrambi devono essere sulla stessa rete Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Impossibile raggiungere questo dispositivo. Su di esso apri MonoTV → Sincronizzazione locale e attiva la Modalità sincronizzazione. Entrambi devono essere sulla stessa rete Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">L\'altro dispositivo ha rifiutato. Il PIN potrebbe essere errato, oppure ha dimenticato questo dispositivo.</string>
     <string name="local_sync_error_bad_payload">Non è stato possibile leggere ciò che è arrivato. Se hai usato una password, verifica che sia la stessa su entrambi i dispositivi.</string>
     <string name="local_sync_error_unknown">Qualcosa è andato storto. Riprova.</string>
     <string name="local_sync_mode">Modalità sincronizzazione</string>
     <string name="local_sync_connect">Connetti</string>
+    <string name="local_sync_connect_device">Connetti a un altro dispositivo</string>
     <string name="local_sync_connect_description">Trova un altro dispositivo con la Modalità sincronizzazione attiva</string>
     <string name="local_sync_last_synced">Ultima sincronizzazione: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Già associato</string>
@@ -1230,7 +1259,7 @@
     <string name="more_pane_last_backup">Ultimo backup</string>
     <string name="more_pane_encrypted">Crittografato</string>
     <string name="more_group_your_things">Le tue cose</string>
-    <string name="more_group_keep_safe">Al sicuro</string>
+    <string name="more_group_keep_safe">Backup e sincronizzazione</string>
     <string name="more_profile_switch">Cambia</string>
     <string name="more_fav_movies_series">Film e serie</string>
     <string name="more_fav_empty_title">Ancora nessun preferito</string>
@@ -1241,12 +1270,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> e ogni personalizzazione si trovano solo su questa TV.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> e ogni personalizzazione si trovano solo su questo telefono.</string>
     <string name="more_backup_now">Esegui backup ora</string>
-    <string name="more_backup_now_body">Salva un file su questa TV, o invialo da remoto a un altro dispositivo</string>
+    <string name="more_backup_now_body">Salva un file di backup su questo dispositivo. Scegli quali profili e sezioni includere.</string>
     <string name="more_backup_now_body_mobile">Salva un file su questo telefono, o invialo a un altro dispositivo</string>
     <string name="more_backup_file_tv">File su questa TV</string>
     <string name="more_backup_file_tv_mobile">File su questo telefono</string>
-    <string name="more_restore_body">Da un file su questa TV o da remoto da un altro dispositivo</string>
+    <string name="more_restore_body">Ripristina da un file di backup su questo dispositivo. Scegli quali sezioni ripristinare.</string>
     <string name="more_restore_body_mobile">Da un file su questo telefono o da remoto da un altro dispositivo</string>
+    <string name="settings_backup_save_device">Salva su questo dispositivo</string>
+    <string name="settings_backup_save_phone">Salva su un telefono</string>
+    <string name="settings_backup_restore_device">Ripristina da questo dispositivo</string>
+    <string name="settings_backup_restore_phone">Ripristina da un telefono</string>
+    <string name="settings_backup_save_phone_help">Invia un file di backup a un telefono sulla stessa rete Wi-Fi tramite il suo browser.</string>
+    <string name="settings_backup_restore_phone_help">Riceve un file di backup da un telefono sulla stessa rete Wi-Fi tramite il suo browser.</string>
     <string name="more_backup_included">Cosa include</string>
     <string name="more_about_up_to_date">Aggiornato</string>
     <string name="more_about_checked">Controllato <xliff:g id="value">%1$s</xliff:g></string>
@@ -1337,6 +1372,7 @@
     <string name="settings_key_change">Cambia</string>
     <string name="settings_key_switch">Attiva/disattiva</string>
     <string name="settings_key_open">Apri</string>
+    <string name="settings_key_test">Verifica</string>
     <string name="settings_key_unpin">Sblocca</string>
     <string name="settings_panel_choices">Opzioni</string>
     <string name="settings_panel_recommended">Consigliato</string>
@@ -1355,7 +1391,6 @@
     <string name="settings_line_fonts">Un solo carattere per interfaccia e finestre</string>
     <string name="settings_line_popup_size">Ridimensiona finestre e menu senza cambiarne il testo</string>
     <string name="settings_line_animations">Disattivate, è più reattivo sui box TV meno potenti</string>
-    <string name="settings_line_weather">Meteo in alto a destra: località e °C / °F</string>
     <string name="settings_line_live_opens_in">L’elenco dei canali o la griglia della guida</string>
     <string name="settings_line_browsing">Ricorda l’ultima categoria e l’ultimo elemento</string>
     <string name="settings_line_home">Scegli, riordina e filtra le righe</string>
@@ -1487,8 +1522,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> fonti</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> fonti</item>
     </plurals>
-    <string name="settings_line_show_weather">Il meteo attuale nella barra in alto</string>
-    <string name="settings_line_temperature_unit">Celsius o Fahrenheit</string>
     <string name="settings_clock_color_white">Bianco</string>
     <string name="settings_home_shown">Visibile</string>
     <string name="settings_line_remote_shortcuts_on">Disattivato mantiene le tue assegnazioni</string>
@@ -1686,17 +1719,11 @@
     <string name="settings_verify_mpv_certificates">Verifica i certificati in mpv</string>
     <string name="settings_tier_built_in">Chiave integrata</string>
     <string name="settings_page_profile">Profilo</string>
-    <string name="settings_page_profile_line">Profili, cosa conservano e blocco</string>
     <string name="settings_page_playlists">Playlist e guida</string>
-    <string name="settings_page_playlists_line">Playlist, sorgenti della guida, categorie</string>
     <string name="settings_page_look">Aspetto</string>
-    <string name="settings_page_look_line">Tema, dimensioni schermo e meteo</string>
     <string name="settings_page_watching">Visione</string>
-    <string name="settings_page_watching_line">Prossimo episodio, lingue, promemoria</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Lingua, avvio e schede visibili</string>
     <string name="settings_page_fix">Risolvi problemi</string>
-    <string name="settings_page_fix_line">Immagine, audio, rete e registro degli errori</string>
     <string name="settings_page_current">Lingua attuale</string>
     <string name="settings_page_profile_in_use">Il profilo in uso</string>
     <string name="settings_page_guide">Guida TV</string>
@@ -1715,10 +1742,9 @@
     <string name="settings_page_info_language">Lingua delle informazioni sui film</string>
     <string name="settings_page_startup">Si apre con</string>
     <string name="settings_page_tabs">Schede visibili</string>
-    <string name="settings_page_tabs_help">Le schede nella barra in alto. Cerca e Altro restano sempre.</string>
+    <string name="settings_page_tabs_help">Le schede nella barra in alto.</string>
     <string name="settings_page_sports_help">Squadre e campionati che segui, punteggi e cosa mostra la pagina Sport.</string>
     <string name="settings_page_sound">Audio</string>
-    <string name="settings_page_engine">Motore del player</string>
     <string name="settings_page_motion">Movimento non fluido</string>
     <string name="settings_page_motion_help">Allinea la TV alla frequenza dei fotogrammi del video a schermo intero, per film, serie e TV in diretta. Lo schermo può diventare nero per un attimo quando inizia un video.</string>
     <string name="settings_page_hdr">Colori HDR sbiaditi</string>
@@ -1734,4 +1760,72 @@
     <string name="settings_page_stutters">Questa playlist va a scatti</string>
     <string name="settings_page_stutters_help">Tiene pronti più dati per ogni canale. La TV in diretta va così in onda con qualche secondo di ritardo.</string>
     <string name="settings_page_catchup_wrong">Il recupero riproduce il momento sbagliato</string>
+    <string name="settings_service_title">Verifica servizi</string>
+    <string name="settings_service_help">Chiede una volta a ogni servizio se funziona. Non viene riprodotto nulla e nulla viene modificato.</string>
+    <string name="settings_service_run">Verifica</string>
+    <string name="settings_service_checking">Verifica in corso…</string>
+    <string name="settings_service_all">Tutti i servizi</string>
+    <string name="settings_service_others">Altri servizi</string>
+    <string name="settings_service_working">Funzionanti: %1$d</string>
+    <string name="settings_service_working_help">Questi servizi hanno risposto: %1$s.</string>
+    <string name="settings_service_problem">Problema: %1$s</string>
+    <string name="settings_service_not_set_up">Non configurato</string>
+    <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Funziona</string>
+    <string name="settings_service_state_problem">Problema</string>
+    <string name="settings_service_works_help">Questo servizio ha risposto. Non devi fare nulla.</string>
+    <string name="settings_service_film_info">Informazioni sui film</string>
+    <string name="settings_service_trailers">Trailer</string>
+    <string name="settings_service_subtitles">Account OpenSubtitles</string>
+    <string name="settings_service_storage">Archiviazione</string>
+    <string name="settings_service_offline">nessuna connessione</string>
+    <string name="settings_service_ended">abbonamento scaduto</string>
+    <string name="settings_service_refused">accesso rifiutato</string>
+    <string name="settings_service_silent">nessuna risposta</string>
+    <string name="settings_service_guide_failed">ultimo aggiornamento non riuscito</string>
+    <string name="settings_service_guide_never">mai aggiornata</string>
+    <string name="settings_service_guide_old">non aggiornata da %1$s</string>
+    <string name="settings_service_key_refused">chiave rifiutata</string>
+    <string name="settings_service_signed_out">disconnesso</string>
+    <string name="settings_service_space">solo %1$s liberi</string>
+    <string name="settings_service_offline_help">La TV non ha una connessione Internet. Controlla il Wi-Fi o il cavo nelle impostazioni della TV.</string>
+    <string name="settings_service_ended_help">MonoTV funziona, ma il tuo fornitore non invia più canali. Solo lui può rinnovarlo.</string>
+    <string name="settings_service_refused_help">Il fornitore ha risposto ma non ha accettato l\'accesso. Apri la playlist e correggi i suoi dati.</string>
+    <string name="settings_service_silent_playlist_help">Il server del fornitore non risponde. Solo lui può risolverlo. Riprova più tardi.</string>
+    <string name="settings_service_silent_help">Questo servizio al momento non risponde. Il problema non dipende dall\'app né dalla playlist. Riprova più tardi.</string>
+    <string name="settings_service_no_playlist_help">Aggiungi una playlist per avere qualcosa da guardare.</string>
+    <string name="settings_service_guide_help">Sotto i canali potrebbero apparire programmi sbagliati. L\'aggiornamento avviene in background, quindi puoi continuare a guardare.</string>
+    <string name="settings_service_no_guide_help">La guida mostra cosa è in onda ora e dopo. Aggiungi l\'indirizzo di una guida.</string>
+    <string name="settings_service_no_film_info_help">Immagini, descrizioni e valutazioni provengono da TMDB. Serve una chiave.</string>
+    <string name="settings_service_key_refused_help">TMDB non ha accettato la tua chiave. Correggila oppure eliminala per usare la chiave dell\'app.</string>
+    <string name="settings_service_no_subtitles_help">Con un account gratuito il lettore può cercare i sottotitoli.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles ti ha disconnesso. Accedi di nuovo per cercare i sottotitoli.</string>
+    <string name="settings_service_space_help">È rimasto poco spazio per download e registrazioni. Elimina alcuni contenuti per liberare spazio.</string>
+    <string name="settings_service_update">Aggiorna</string>
+    <string name="settings_service_updating">Aggiornamento…</string>
+    <string name="settings_page_category_help">Sposta, rinomina o nascondi questa categoria, oppure aprila per cambiare il suo contenuto.</string>
+    <string name="settings_page_category_open">Cosa contiene</string>
+    <string name="settings_page_category_several">Sceglierne più di una</string>
+    <string name="settings_page_category_several_line">Vai all\'ultima categoria e premi OK. Viene selezionato anche tutto quello che sta in mezzo.</string>
+    <string name="settings_page_category_order">Ordine</string>
+    <string name="settings_page_category_order_help">L\'ordine delle categorie, qui e nelle pagine.</string>
+    <string name="settings_page_category_new_help">Una categoria personale. Riempila con canali, film o serie tenendo premuto OK su di essi.</string>
+    <string name="settings_page_category_from_provider">Nuove dal fornitore</string>
+    <string name="settings_page_category_from_provider_help">Se una categoria aggiunta in seguito dal fornitore appare subito o resta nascosta inizialmente.</string>
+    <string name="settings_page_category_more">Altre opzioni</string>
+    <string name="settings_page_category_more_help">Rinomina più categorie insieme, imposta il PIN per le categorie bloccate o riporta tutto allo stato originale del fornitore.</string>
+    <string name="settings_page_hidden_help">Nascosta dalle pagine e dalla ricerca. Quando la mostri, torna al suo posto.</string>
+    <string name="settings_page_hidden_none">Non c\'è nulla di nascosto.</string>
+    <string name="content_playlist_resync_line">Recupera i canali e i film più recenti</string>
+    <string name="settings_line_categories">Nascondi, rinomina e ordina</string>
+    <string name="settings_action_edit_help">Cambia il nome, l’indirizzo e le altre opzioni.</string>
+    <string name="settings_action_info_help">Se il server risponde, quanto dura l’abbonamento e quante connessioni consente.</string>
+    <string name="settings_action_fix_help">Per una playlist che va a scatti o il cui catch-up inizia all’ora sbagliata.</string>
+    <string name="settings_action_guide_resync_help">Recupera i programmi più recenti di questa guida.</string>
+    <string name="settings_action_sync_help">Scegli cosa inviare a questo dispositivo o ricevere da esso ora.</string>
+    <string name="settings_form_advanced_line">Raramente necessarie</string>
+    <string name="settings_clock">Orologio</string>
+    <string name="settings_clock_help">Come l’app scrive ogni orario: l’orologio in alto, i programmi e il player.</string>
+    <string name="settings_colors">Colori</string>
+    <string name="settings_colors_help">I colori di tutta l’app. L’anteprima mostra ognuno prima della scelta.</string>
 </resources>

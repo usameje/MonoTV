@@ -50,4 +50,12 @@ class TrackLanguagesTest {
         assertEquals("de", TrackLanguages.twoLetter("deu"))
         assertEquals("zh", TrackLanguages.twoLetter("zho"))
     }
+
+    /** The sort once looked every name up again at each step, which held the list back for seconds on a TV. */
+    @Test
+    fun aListAsksForEachNameOnce() {
+        val asked = mutableListOf<String>()
+        TrackLanguages.sortedBy(java.util.Locale.ENGLISH) { asked += it; it }
+        assertEquals(TrackLanguages.CODES, asked)
+    }
 }

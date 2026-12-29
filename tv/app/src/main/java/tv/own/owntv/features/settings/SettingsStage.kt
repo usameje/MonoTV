@@ -19,6 +19,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
+import tv.own.owntv.features.settings.page.LocalSettingsInner
+import tv.own.owntv.features.settings.page.SettingsInnerPage
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.features.settings.mono.MonoAccentSwatches
@@ -32,12 +34,10 @@ import tv.own.owntv.features.settings.mono.MonoPopupSizeSample
 import tv.own.owntv.features.settings.mono.MonoRadio
 import tv.own.owntv.features.settings.mono.MonoSearchResultRow
 import tv.own.owntv.features.settings.mono.MonoSettingPanelHeading
-import tv.own.owntv.features.settings.mono.MonoSettingPanelLine
 import tv.own.owntv.features.settings.mono.MonoSettingRow
 import tv.own.owntv.features.settings.mono.MonoSettingsHeading
 import tv.own.owntv.features.settings.mono.MonoSettingsNote
 import tv.own.owntv.features.settings.mono.MonoSettingsPageScaffold
-import tv.own.owntv.features.settings.mono.MonoSpanHelpBlock
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /** What a settings row shows on its right. */
@@ -60,6 +60,14 @@ sealed interface SettingValue {
     class Custom(val content: @Composable () -> Unit) : SettingValue
 }
 
+/** One icon-label-value fact shown in a settings explanation column. */
+@Stable
+data class SettingFact(
+    val icon: OwnTVIcon,
+    val label: String,
+    val value: String,
+)
+
 /** Context panel explanation for one focused settings row. */
 @Stable
 data class SettingHelp(
@@ -71,6 +79,9 @@ data class SettingHelp(
     val hints: List<Pair<String, String>> = emptyList(),
     val extra: (@Composable () -> Unit)? = null,
     val footer: (@Composable () -> Unit)? = null,
+    /** What OK does (a string), when it is neither opening nor changing. */
+    val okHint: Int? = null,
+    val facts: List<SettingFact> = emptyList(),
 )
 
 /** In-panel editor hosted in the right-hand settings context pane instead of a popup. */
@@ -96,6 +107,10 @@ class SettingsPanelState {
     var help by mutableStateOf<SettingHelp?>(null)
     var editor by mutableStateOf<PanelEditor?>(null)
     var opener: FocusRequester? = null
+
+    /** The focused row's icon, and the row itself, on a page inside Settings. */
+    var icon by mutableStateOf(OwnTVIcon.GEAR)
+    var last: FocusRequester? = null
 }
 
 val LocalSettingsPanel = staticCompositionLocalOf<SettingsPanelState?> { null }
@@ -171,6 +186,8 @@ fun SettingPanelHeading(text: String, modifier: Modifier = Modifier) =
 /** Hosts [content] in the page's right-hand panel; returns false when no panel is present. */
 @Composable
 fun panelEditor(onDismiss: () -> Unit, content: @Composable ColumnScope.(help: SettingHelp?) -> Unit): Boolean {
+    // A page inside Settings has no panel of its own: its editors are windows, as on the first page.
+    if (LocalSettingsInner.current != null) return false
     val panel = LocalSettingsPanel.current ?: return false
     val token = remember { Any() }
     val editor = PanelEditor(token, onDismiss, content)
@@ -201,9 +218,6 @@ fun PanelSwitches(items: List<Triple<String, Boolean, () -> Unit>>, onDone: () -
 fun PopupSizeSample(sizePercent: Int) = MonoPopupSizeSample(sizePercent)
 
 @Composable
-fun SettingPanelLine(label: String, value: String) = MonoSettingPanelLine(label, value)
-
-@Composable
 fun StageRadio(on: Boolean) = MonoRadio(on)
 
 @Composable
@@ -224,7 +238,6 @@ fun StageSettingRow(
     pinned: Boolean = false,
     enabled: Boolean = true,
     marked: Boolean = false,
-    keepPanel: Boolean = false,
     descTextDirection: TextDirection? = null,
 ) = MonoSettingRow(
     icon = icon,
@@ -239,7 +252,6 @@ fun StageSettingRow(
     pinned = pinned,
     enabled = enabled,
     marked = marked,
-    keepPanel = keepPanel,
     descTextDirection = descTextDirection,
 )
 
@@ -277,6 +289,12 @@ fun StageFullPage(
     rows: @Composable ColumnScope.() -> Unit = {},
 ) {
     BackHandler(enabled = handleBack) { onBack() }
+    val inner = LocalSettingsInner.current
+    if (inner != null) {
+        val panel = remember { SettingsPanelState() }
+        SettingsInnerPage(inner, title, panel, scroll, rowsFocus, modifier, panelTop, toolbar, list, rows)
+        return
+    }
     val search = LocalSettingsSearch.current
     MonoSettingsPageScaffold(
         group = title,
@@ -313,6 +331,9 @@ fun StageFieldRow(
     backLabel: String? = null,
     submitHint: Pair<String, String>? = null,
     onActivate: (() -> Unit)? = null,
+    /** An address, a user name or a code: hidden like a password, but readable while it is typed. */
+    secret: Boolean = false,
+    enabled: Boolean = true,
 ) = MonoFieldRow(
     icon = icon,
     label = label,
@@ -327,6 +348,8 @@ fun StageFieldRow(
     backLabel = backLabel,
     submitHint = submitHint,
     onActivate = onActivate,
+    secret = secret,
+    enabled = enabled,
 )
 
 /** A [StageFieldRow] that searches: OK opens the search window with our own keyboard. */
@@ -344,7 +367,7 @@ fun StageSearchFieldRow(
     value = query,
     onValueChange = onQueryChange,
     modifier = modifier,
-    help = help,
+    help = help?.copy(okHint = help.okHint ?: R.string.common_search),
     placeholder = placeholder,
     onActivate = tv.own.owntv.ui.components.mono.searchWindow(label, query, onQueryChange),
 )
@@ -356,14 +379,15 @@ class StageAction(
     val onClick: () -> Unit,
     val onLongClick: (() -> Unit)? = null,
     val danger: Boolean = false,
+    /** Done step by step, as a move is: the panel stays open for the next press. */
+    val repeats: Boolean = false,
+    /** What it does, said at the end side while it has the focus. */
+    val about: String? = null,
 )
 
 @Composable
 fun StageActionColumn(actions: List<StageAction>, back: FocusRequester?, first: FocusRequester? = null) =
     MonoActionColumn(actions, back, first)
-
-@Composable
-fun SpanHelpBlock() = MonoSpanHelpBlock()
 
 @Composable
 fun dotSeparator(): String = stringResource(R.string.settings_breadcrumb_eyebrow, "", "")

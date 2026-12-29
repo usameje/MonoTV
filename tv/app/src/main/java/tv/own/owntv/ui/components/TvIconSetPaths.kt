@@ -25,8 +25,6 @@ internal val TvIconSetPaths: Map<OwnTVIcon, String> = mapOf(
     OwnTVIcon.DNS to "M5.5 3H12a2.5 2.5 0 0 1 1.8.7l6.4 6.5a2.5 2.5 0 0 1 0 3.5l-6.5 6.5a2.5 2.5 0 0 1-3.5 0L3.7 13.8A2.5 2.5 0 0 1 3 12V5.5A2.5 2.5 0 0 1 5.5 3zM8 8h.01",
     // LIVE_TV with clock hands: television from an earlier time.
     OwnTVIcon.CATCHUP to "M5.5 6H18.5A3 3 0 0 1 21.5 9V17A3 3 0 0 1 18.5 20H5.5A3 3 0 0 1 2.5 17V9A3 3 0 0 1 5.5 6zM8 2.5l4 3.5 4-3.5M12 9.8V13.3l2.8 1.7",
-    // The sun behind a cloud.
-    OwnTVIcon.WEATHER to "M8.2 2.4v.5M2 8.6h.5M3.8 4.2l.3.3M12.6 4.2l-.3.3M5.9 10.6A3 3 0 1 1 11 7.5M9 21h8.3a3.7 3.7 0 0 0 .4-7.4a5 5 0 0 0-9.5 1a3.2 3.2 0 0 0 .8 6.4z",
     // An arrow to a wall: to the first place, to the last.
     OwnTVIcon.PAGE_TOWARD_FIRST to "M4 5v14M20 12H9M13.5 7L8.5 12l5 5",
     OwnTVIcon.PAGE_TOWARD_LAST to "M20 5v14M4 12h11M10.5 7l5 5-5 5",

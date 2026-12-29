@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Felhasználónév (nem kötelező)</string>
     <string name="settings_password_optional">Jelszó (nem kötelező)</string>
     <string name="settings_test_proxy">Proxy tesztelése</string>
+    <string name="settings_proxy_test_help">Ellenőrzi, hogy a MonoTV tud-e csatlakozni a fent megadott proxyn keresztül, és megmutatja a válaszidőt.</string>
     <string name="settings_testing">Tesztelés…</string>
     <string name="settings_proxy_privacy">A proxyszolgáltatód látja, mely kiszolgálókhoz csatlakozol, és a nem HTTPS-forgalom tartalmát.</string>
     <string name="settings_proxy_limitations">Egyelőre csak HTTP-proxy — a SOCKS és a lejátszásilistánkénti proxy még nem támogatott.</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Kedvenc hozzáadása vagy eltávolítása</string>
     <string name="settings_remote_action_record_or_download">Felvétel vagy letöltés</string>
     <string name="settings_large_skips_warning">A nagy ugrások túllőnek a rövid listákon, és gyengébb TV-ken akadozónak tűnhetnek.</string>
-    <string name="settings_weather">Időjárás</string>
-    <string name="settings_show_weather">Időjárás megjelenítése</string>
-    <string name="settings_show_weather_description">A jelenlegi időjárás megjelenítése a felső sávban.</string>
-    <string name="settings_temperature_unit">Hőmérséklet mértékegysége</string>
-    <string name="settings_temperature_description">A hőmérséklet megjelenítése Celsiusban vagy Fahrenheitben.</string>
     <string name="settings_auto">Automatikus</string>
-    <string name="settings_city_latlon">Város vagy szél,hossz</string>
     <string name="settings_metadata">Metaadatok (TMDB)</string>
     <string name="settings_metadata_source">Metaadatok forrása</string>
     <string name="settings_metadata_source_description">Válaszd ki, honnan érkezzenek a Filmek és Sorozatok részletei.</string>
@@ -251,7 +246,6 @@
     <string name="settings_subtitle_font">Felirat betűtípusa</string>
     <string name="settings_animations">Animációk</string>
     <string name="settings_animations_description">A felület mozgásának be- vagy kikapcsolása — kikapcsolva gyorsabbnak hat a gyengébb TV-boxokon</string>
-    <string name="settings_weather_description_root">Időjárásjelző a felső sávban: megjelenítés vagy elrejtés, egyéni helyszín, Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Lejátszás</string>
     <string name="settings_live_preview_description">Csatorna automatikus lejátszása, amikor ráfókuszálsz</string>
     <string name="settings_preview_audio">Előnézet hangja</string>
@@ -322,6 +316,15 @@
     <string name="settings_live_latency">Élő késleltetés</string>
     <string name="settings_no_settings_match">Egyetlen beállítás sem egyezik ezzel: „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Írd be egy beállítás nevét</string>
+    <string name="settings_tips_title">Jó tudni</string>
+    <string name="settings_tip_hold">Tartsa nyomva az OK gombot</string>
+    <string name="settings_tip_hold_line">Nyomja hosszan az OK gombot egy csatornán, filmen vagy kategórián a beállításai megnyitásához (kedvenc, elrejtés, áthelyezés …).</string>
+    <string name="settings_tip_number">Csatornaszám</string>
+    <string name="settings_tip_number_line">Élő tévé nézése közben írjon be egy számot az adott számú csatorna megnyitásához.</string>
+    <string name="settings_tip_channel">CH+ és CH−</string>
+    <string name="settings_tip_channel_line">Nézés közben a következő vagy előző csatornára váltanak.</string>
+    <string name="settings_tip_back">Vissza</string>
+    <string name="settings_tip_back_line">A Beállításokban a Vissza a sorokból a menübe lép vissza.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Kezdőlap</string>
     <string name="settings_startup_last_channel">Utolsó csatorna</string>
@@ -349,6 +352,7 @@
     <string name="settings_live">Élő</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Napló törlése</string>
+    <string name="settings_clear_log_confirm">Törlöd a hibanaplót?</string>
     <string name="settings_browsing_description_full">Mihez tér vissza az Élő TV, a Filmek és a Sorozatok, amikor visszalépsz.</string>
     <string name="settings_catchup_timezone_description">Hogyan küldjük a visszanézési időbélyegeket. Az Automatikus a szolgáltatód kiszolgálója által jelzett időzónát használja, ha pedig az nem jelez semmit, az eszközödét. Választhatod az Eszköz lehetőséget is, vagy magad is megadhatod az eltolást.</string>
     <string name="settings_manual">Kézi</string>
@@ -400,7 +404,6 @@
     <string name="settings_search_keywords_focus">fókusz keret szegély kijelölés kurzor körvonal</string>
     <string name="settings_search_keywords_zoom">méretezés felület méret</string>
     <string name="settings_search_keywords_animation">mozgás gyorsabb teljesítmény</string>
-    <string name="settings_search_keywords_weather">felső sáv jelvény helyszín celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatikus lejátszás fókusz csatorna</string>
     <string name="settings_search_keywords_sound">hang élő előnézet</string>
     <string name="settings_search_keywords_audio">hangerő hangos halk szájszinkron késleltetés hangsáv nyelv</string>
@@ -715,7 +718,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Források</string>
     <string name="settings_sources_empty">Még nincs forrás. Adj hozzá egy M3U- vagy Xtream-forrást.</string>
-    <string name="settings_sources_add">Forrás hozzáadása</string>
+    <string name="settings_sources_add">Lejátszási lista hozzáadása</string>
+    <string name="settings_sources_add_help">Adjon hozzá egy Xtream, M3U vagy Stalker lejátszási listát egy másik eszközről vagy távirányítóval.</string>
     <string name="settings_sources_deleting">TÖRLÉS…</string>
     <string name="settings_sources_resync">Újraszinkronizálás</string>
     <string name="settings_sources_delete_title">Törlöd ezt: „<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -725,6 +729,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Lejár: <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Lejár</string>
     <string name="settings_sources_test_title">Forrás tesztelése</string>
     <string name="settings_sources_test_ok">A kapcsolat rendben</string>
     <string name="settings_sources_test_auth">A szolgáltató elutasította ezeket az adatokat. Ellenőrizd a felhasználónevet, a jelszót vagy a MAC-címet.</string>
@@ -759,6 +764,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Katalógus előkészítése</string>
     <string name="settings_sources_removing_detail">Eltávolítás…</string>
+    <string name="settings_sources_row_help">Az OK megnyitja a lejátszási lista műveleteit: szinkronizálás, szerkesztés, ellenőrzés, törlés.</string>
     <string name="settings_sources_edit">Szerkesztés</string>
     <string name="settings_sources_delete">Törlés</string>
     <string name="settings_sources_cancel">Mégse</string>
@@ -795,7 +801,12 @@
     <string name="settings_epg_sources_logos_description">A logók megjelenítése ebből az XMLTV-forrásból a lejátszási listád logói helyett. Azok a csatornák, amikhez ez a forrás nem ad logót, megtartják a lejátszási listáét.</string>
     <string name="settings_epg_sources_name">Név</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">Hozzáadja a műsorújságot, és most betölti a műsorait.</string>
+    <string name="settings_epg_sources_save_help">Menti a módosításokat, és újra betölti a műsorújságot.</string>
+    <string name="settings_epg_sources_url_help">Egy XMLTV műsorújság címe, általában .xml vagy .gz végződéssel.</string>
+    <string name="settings_epg_sources_add_row_help">Adjon hozzá műsorújságot a címe alapján, vagy válassza a lejátszási listával érkezőt.</string>
     <string name="settings_epg_sources_portal_guide">Műsorújság a portálról</string>
+    <string name="settings_epg_sources_row_help">Az OK megnyitja a műsorújság műveleteit: szinkronizálás, szerkesztés, átrendezés, törlés.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (nem kötelező)</string>
     <string name="settings_epg_sources_name_hint">pl. Magyar műsorújság</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -811,7 +822,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatikus frissítés</string>
     <string name="settings_epg_sources_auto_refresh_description">Ki, induláskor, vagy ha az adatok elavultak</string>
     <string name="settings_epg_sources_not_synced">Még nincs szinkronizálva</string>
+    <string name="settings_epg_badge_failed">Sikertelen</string>
+    <string name="settings_epg_badge_not_synced">Nincs szinkronizálva</string>
+    <string name="settings_epg_fact_last_sync">Utolsó szinkronizálás</string>
     <string name="settings_epg_sources_priority">Műsorújság-prioritás: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. Ha két forrás ugyanazt a csatornát tartalmazza, a listában feljebb lévő lesz használva.</string>
+    <string name="settings_epg_fact_priority">Prioritás</string>
     <string name="settings_epg_refresh_1h">1 óra</string>
     <string name="settings_epg_refresh_3h">3 óra</string>
     <string name="settings_epg_refresh_6h">6 óra</string>
@@ -1004,7 +1019,7 @@
     <string name="settings_dns_server">DNS-kiszolgáló</string>
     <string name="settings_dns_server_hint">8.8.8.8 vagy https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS tesztelése</string>
-    <string name="settings_dns_explanation">Az egyéni DNS segíthet megkerülni a szolgáltatói domaintiltást, vagy SmartDNS-szolgáltatásokkal földrajzi feloldást tenni lehetővé. A DNS-over-HTTPS (DoH) ajánlott — titkosítja a lekérdezéseidet.</string>
+    <string name="settings_dns_explanation">A hálózatod helyett az általad választott DNS-kiszolgálóval keresi meg a kiszolgálócímeket. A DNS-over-HTTPS (DoH) titkosítja ezeket a lekérdezéseket. A MonoTV-re és az ExoPlayerre vonatkozik; az mpv a rendszer DNS-ét használja.</string>
     <string name="settings_dns_limitations">Ez a beállítás csak az OkHttp-alapú forgalmat érinti (lejátszásilista-szinkron, EPG, API-hívások, képek, ExoPlayer-adatfolyamok). Az mpv a rendszer feloldóját használja, és nem érintett.</string>
     <string name="settings_dns_resolved">A teszt sikerült (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Adj meg egy DNS-kiszolgálót vagy egy DoH URL-t.</string>
@@ -1016,19 +1031,21 @@
     <string name="settings_dns_no_addresses">A DNS nem adott vissza címet ehhez: <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Feliratok testreszabása</string>
     <string name="settings_subtitle_customize_off">Kikapcsolva a feliratok pontosan úgy jelennek meg, ahogy az adatfolyam és a lejátszó rajzolja őket.</string>
-    <string name="settings_subtitle_preview_stock">Előnézet — gyári megjelenés</string>
+    <string name="settings_subtitle_preview_stock">Ahogy a lejátszó megjeleníti</string>
     <string name="settings_subtitle_reset_all">Összes visszaállítása</string>
+    <string name="settings_subtitle_reset_all_description">Visszaállítja a méretet, a betűtípust, a színt, a helyet és a hátteret az alapértelmezettre.</string>
+    <string name="settings_subtitle_reset_all_confirm">Visszaállítod a felirat stílusát?</string>
     <string name="settings_subtitle_color">Felirat színe</string>
     <string name="settings_subtitle_color_default_description">Az Alapértelmezett a színt az adatfolyamra és a lejátszóra bízza.</string>
     <string name="settings_subtitle_color_hex_hint">Adj meg 6 hexadecimális jegyet, pl. FFEB3B</string>
     <string name="settings_subtitle_use_default">Alapértelmezett használata</string>
     <string name="settings_subtitle_position">Felirat helye</string>
     <string name="settings_subtitle_background_transparency">Háttér átlátszósága</string>
-    <string name="settings_subtitle_preview_sample">Árvíztűrő tükörfúrógép</string>
+    <string name="settings_subtitle_preview_sample">Még van időnk. Menjünk.</string>
     <string name="settings_subtitle_customize_description">Kapcsold be, majd csak azt módosítsd, amit szeretnél — ami Alapértelmezetten marad, megőrzi a gyári megjelenést, beleértve azokat a színeket és elhelyezést is, amiket a műsorszórók az élő TV feliratokba ágyaznak.</string>
     <string name="settings_subtitle_default">Alapértelmezett</string>
     <string name="settings_subtitle_color_short">Szín</string>
-    <string name="settings_subtitle_color_description">Szövegszín — előbeállítás, színválasztó vagy hexakód.</string>
+    <string name="settings_subtitle_color_description">A szöveg színe. Válasszon egy kész színt, vagy készítsen sajátot.</string>
     <string name="settings_subtitle_position_short">Hely</string>
     <string name="settings_subtitle_position_description">Hol helyezkedjenek el a feliratok a képernyőn.</string>
     <string name="settings_subtitle_background_description">Mennyire tömör a szöveg mögötti doboz.</string>
@@ -1074,6 +1091,17 @@
     <string name="settings_playback_kind_error">Hiba</string>
     <string name="settings_playback_kind_event">Esemény</string>
     <string name="settings_playback_kind_report">Jelentés</string>
+    <string name="settings_log_open">Részletek megjelenítése</string>
+    <string name="settings_log_close">Részletek elrejtése</string>
+    <string name="settings_log_report">Ezt a jelentést a lejátszóban készítetted. A lejátszás folyt.</string>
+    <string name="settings_log_account">A szolgáltató nem fogadta el a fiókot. Ellenőrizd a lejátszási lista adatait, és hogy az előfizetés még fut-e.</string>
+    <string name="settings_log_busy">A fiók egyszerre csak néhány streamet engedélyez. Állítsd le a lejátszást egy másik eszközön, majd próbáld újra.</string>
+    <string name="settings_log_provider">A hiba a szolgáltatónál van. Próbáld újra később; ha megmarad, szólj nekik.</string>
+    <string name="settings_log_network">A szolgáltató nem érhető el. Ellenőrizd az internetkapcsolatot, majd próbáld újra.</string>
+    <string name="settings_log_device">Ez a TV nem tudja lejátszani ezt a formátumot. Válassz másik verziót, ha van.</string>
+    <string name="settings_log_retry">A TV foglalt volt. Zárd be a többi alkalmazást, majd próbáld újra.</string>
+    <string name="settings_log_solved">Az alkalmazás magától másik lejátszási módra váltott. Nem kell semmit tenned.</string>
+    <string name="settings_log_unknown">A lejátszás leállt. Próbáld újra; ha újra előfordul, exportáld ezt a naplót.</string>
     <string name="settings_export">Exportálás</string>
     <string name="settings_detailed_playback_logging_description">Teljes nyomvonalat őriz meg arról, mit csinál az élő motor — minden hangolást, tartalékváltást és újracsatlakozást — a Logcatben és az exportált jelentésben. Hagyd kikapcsolva, hacsak nem egy problémát üldözöl; sosem változtat a lejátszáson, csak azon, mennyi kerül feljegyzésre.</string>
     <string name="settings_live_preroll_playlist_picker">Melyik lejátszási lista?</string>
@@ -1170,12 +1198,13 @@
     <string name="local_sync_received_items">Fogadott elemek: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Az adatai elküldve</string>
     <string name="local_sync_failed">A szinkronizálás sikertelen</string>
-    <string name="local_sync_error_unreachable">Ez az eszköz nem érhető el. Nyissa meg rajta a MonoTV → Továbbiak → Helyi szinkronizálás menüpontot, és kapcsolja be a Szinkronizálási módot. Mindkét eszköznek ugyanazon a Wi-Fi-n kell lennie.</string>
+    <string name="local_sync_error_unreachable">Ez az eszköz nem érhető el. Nyissa meg rajta a MonoTV → Helyi szinkronizálás menüpontot, és kapcsolja be a Szinkronizálási módot. Mindkét eszköznek ugyanazon a Wi-Fi-n kell lennie.</string>
     <string name="local_sync_error_unauthorized">A másik eszköz elutasította. Lehet, hogy a PIN hibás, vagy elfelejtette ezt az eszközt.</string>
     <string name="local_sync_error_bad_payload">A beérkezett adatokat nem sikerült beolvasni. Ha jelszót használt, ellenőrizze, hogy mindkét eszközön ugyanaz-e.</string>
     <string name="local_sync_error_unknown">Valami hiba történt. Próbálja újra.</string>
     <string name="local_sync_mode">Szinkronizálási mód</string>
     <string name="local_sync_connect">Csatlakozás</string>
+    <string name="local_sync_connect_device">Csatlakozás másik eszközhöz</string>
     <string name="local_sync_connect_description">Keressen másik eszközt, amelyen a Szinkronizálási mód be van kapcsolva</string>
     <string name="local_sync_last_synced">Utolsó szinkronizálás: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Már párosítva</string>
@@ -1209,7 +1238,7 @@
     <string name="more_pane_last_backup">Legutóbbi mentés</string>
     <string name="more_pane_encrypted">Titkosítva</string>
     <string name="more_group_your_things">Saját dolgaid</string>
-    <string name="more_group_keep_safe">Biztonságban</string>
+    <string name="more_group_keep_safe">Biztonsági mentés és szinkronizálás</string>
     <string name="more_profile_switch">Váltás</string>
     <string name="more_fav_movies_series">Filmek és sorozatok</string>
     <string name="more_fav_empty_title">Még nincsenek kedvencek</string>
@@ -1220,12 +1249,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> és minden testreszabás csak ezen a tévén van meg.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> és minden testreszabás csak ezen a telefonon van meg.</string>
     <string name="more_backup_now">Mentés most</string>
-    <string name="more_backup_now_body">Ments egy fájlt erre a tévére, vagy küldd el távolról egy másik eszközre</string>
+    <string name="more_backup_now_body">Biztonsági mentés fájlt ment erre az eszközre. Válaszd ki, mely profilok és részek kerüljenek bele.</string>
     <string name="more_backup_now_body_mobile">Ments egy fájlt erre a telefonra, vagy küldd el egy másik eszközre</string>
     <string name="more_backup_file_tv">Fájl ezen a tévén</string>
     <string name="more_backup_file_tv_mobile">Fájl ezen a telefonon</string>
-    <string name="more_restore_body">Fájlból ezen a tévén, vagy távolról egy másik eszközről</string>
+    <string name="more_restore_body">Visszaállít egy biztonsági mentés fájlból ezen az eszközön. Válaszd ki, mely részeket állítod vissza.</string>
     <string name="more_restore_body_mobile">Fájlból ezen a telefonon, vagy távolról egy másik eszközről</string>
+    <string name="settings_backup_save_device">Mentés erre az eszközre</string>
+    <string name="settings_backup_save_phone">Mentés telefonra</string>
+    <string name="settings_backup_restore_device">Visszaállítás erről az eszközről</string>
+    <string name="settings_backup_restore_phone">Visszaállítás telefonról</string>
+    <string name="settings_backup_save_phone_help">Biztonsági mentés fájlt küld egy ugyanazon a Wi-Fi-n lévő telefonra annak böngészőjén keresztül.</string>
+    <string name="settings_backup_restore_phone_help">Biztonsági mentés fájlt fogad egy ugyanazon a Wi-Fi-n lévő telefonról annak böngészőjén keresztül.</string>
     <string name="more_backup_included">Mit tartalmaz</string>
     <string name="more_about_up_to_date">Naprakész</string>
     <string name="more_about_checked">Ellenőrizve: <xliff:g id="value">%1$s</xliff:g></string>
@@ -1309,6 +1344,7 @@
     <string name="settings_key_change">Módosítás</string>
     <string name="settings_key_switch">Be/ki</string>
     <string name="settings_key_open">Megnyitás</string>
+    <string name="settings_key_test">Teszt</string>
     <string name="settings_key_unpin">Rögzítés feloldása</string>
     <string name="settings_panel_choices">Lehetőségek</string>
     <string name="settings_panel_recommended">Ajánlott</string>
@@ -1327,7 +1363,6 @@
     <string name="settings_line_fonts">Egy betűcsalád a felülethez és az ablakokhoz</string>
     <string name="settings_line_popup_size">Párbeszédablakok és menük méretezése a szöveg módosítása nélkül</string>
     <string name="settings_line_animations">Kikapcsolva gyengébb tévéboxokon fürgébb</string>
-    <string name="settings_line_weather">Időjárás jobbra fent: hely és °C / °F</string>
     <string name="settings_line_live_opens_in">A csatornalista vagy a műsorrács</string>
     <string name="settings_line_browsing">Az utolsó kategória és elem megjegyzése</string>
     <string name="settings_line_home">Sorok kiválasztása, sorrendje és szűrése</string>
@@ -1456,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> forrás</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> forrás</item>
     </plurals>
-    <string name="settings_line_show_weather">Aktuális időjárás a felső sávban</string>
-    <string name="settings_line_temperature_unit">Celsius vagy Fahrenheit</string>
     <string name="settings_clock_color_white">Fehér</string>
     <string name="settings_home_shown">Látható</string>
     <string name="settings_line_remote_shortcuts_on">Kikapcsolva a hozzárendelések megmaradnak</string>
@@ -1646,17 +1679,11 @@
     <string name="settings_verify_mpv_certificates">Tanúsítványok ellenőrzése az mpv-ben</string>
     <string name="settings_tier_built_in">Beépített kulcs</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profilok, a tárolt adatok és a zár</string>
     <string name="settings_page_playlists">Lejátszási listák és műsorújság</string>
-    <string name="settings_page_playlists_line">Lejátszási listák, műsorújság-források, kategóriák</string>
     <string name="settings_page_look">Megjelenés</string>
-    <string name="settings_page_look_line">Téma, megjelenítési méret és időjárás</string>
     <string name="settings_page_watching">Nézés</string>
-    <string name="settings_page_watching_line">Következő epizód, nyelvek, emlékeztetők</string>
     <string name="settings_page_app">Alkalmazás</string>
-    <string name="settings_page_app_line">Nyelv, indítás és látható fülek</string>
     <string name="settings_page_fix">Hibaelhárítás</string>
-    <string name="settings_page_fix_line">Kép, hang, hálózat és hibanapló</string>
     <string name="settings_page_current">Jelenlegi nyelv</string>
     <string name="settings_page_profile_in_use">A használatban lévő profil</string>
     <string name="settings_page_guide">TV-műsorújság</string>
@@ -1675,10 +1702,9 @@
     <string name="settings_page_info_language">A filmadatok nyelve</string>
     <string name="settings_page_startup">Ezzel indul</string>
     <string name="settings_page_tabs">Látható fülek</string>
-    <string name="settings_page_tabs_help">A felső sáv fülei. A Keresés és a Több mindig ott marad.</string>
+    <string name="settings_page_tabs_help">A felső sáv fülei.</string>
     <string name="settings_page_sports_help">A követett csapatok és ligák, az eredmények, valamint az, hogy mit mutat a Sport oldal.</string>
     <string name="settings_page_sound">Hang</string>
-    <string name="settings_page_engine">Lejátszómotor</string>
     <string name="settings_page_motion">A mozgás nem folyamatos</string>
     <string name="settings_page_motion_help">Teljes képernyőn a TV-t a videó képkockasebességéhez igazítja filmek, sorozatok és élő TV esetén. A képernyő egy pillanatra fekete lehet, amikor egy videó elindul.</string>
     <string name="settings_page_hdr">A HDR-színek fakónak tűnnek</string>
@@ -1694,4 +1720,72 @@
     <string name="settings_page_stutters">Ez a lejátszási lista akadozik</string>
     <string name="settings_page_stutters_help">Csatornánként többet tart készen. Az élő TV így néhány másodperces késéssel megy.</string>
     <string name="settings_page_catchup_wrong">A visszanézés rossz időponttól indul</string>
+    <string name="settings_service_title">Szolgáltatások ellenőrzése</string>
+    <string name="settings_service_help">Egyszer ellenőrzi, hogy működnek-e az egyes szolgáltatások. Semmit sem játszik le, és semmit sem módosít.</string>
+    <string name="settings_service_run">Ellenőrzés</string>
+    <string name="settings_service_checking">Ellenőrzés…</string>
+    <string name="settings_service_all">Minden szolgáltatás</string>
+    <string name="settings_service_others">Egyéb szolgáltatások</string>
+    <string name="settings_service_working">Működik: %1$d</string>
+    <string name="settings_service_working_help">Ezek a szolgáltatások válaszoltak: %1$s.</string>
+    <string name="settings_service_problem">Hiba: %1$s</string>
+    <string name="settings_service_not_set_up">Nincs beállítva</string>
+    <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Működik</string>
+    <string name="settings_service_state_problem">Hiba</string>
+    <string name="settings_service_works_help">Ez a szolgáltatás válaszolt. Nem kell semmit tenned.</string>
+    <string name="settings_service_film_info">Filmadatok</string>
+    <string name="settings_service_trailers">Előzetesek</string>
+    <string name="settings_service_subtitles">OpenSubtitles-fiók</string>
+    <string name="settings_service_storage">Tárhely</string>
+    <string name="settings_service_offline">nincs kapcsolat</string>
+    <string name="settings_service_ended">az előfizetés lejárt</string>
+    <string name="settings_service_refused">bejelentkezés elutasítva</string>
+    <string name="settings_service_silent">nincs válasz</string>
+    <string name="settings_service_guide_failed">az utolsó frissítés sikertelen</string>
+    <string name="settings_service_guide_never">még soha nem frissült</string>
+    <string name="settings_service_guide_old">%1$s óta nem frissült</string>
+    <string name="settings_service_key_refused">kulcs elutasítva</string>
+    <string name="settings_service_signed_out">kijelentkezve</string>
+    <string name="settings_service_space">csak %1$s szabad hely</string>
+    <string name="settings_service_offline_help">A TV-nek nincs internetkapcsolata. Ellenőrizd a Wi-Fi-t vagy a kábelt a TV saját beállításaiban.</string>
+    <string name="settings_service_ended_help">A MonoTV működik, de a szolgáltatód már nem küld csatornákat. Csak ők tudják megújítani.</string>
+    <string name="settings_service_refused_help">A szolgáltató válaszolt, de nem fogadta el a bejelentkezést. Nyisd meg a lejátszólistát, és javítsd ki az adatait.</string>
+    <string name="settings_service_silent_playlist_help">A szolgáltató szervere nem válaszol. Csak ők tudják helyrehozni. Próbáld újra később.</string>
+    <string name="settings_service_silent_help">Ez a szolgáltatás most nem válaszol. Nem az alkalmazásban vagy a lejátszólistádban van a hiba. Próbáld újra később.</string>
+    <string name="settings_service_no_playlist_help">Adj hozzá egy lejátszólistát, hogy legyen mit nézned.</string>
+    <string name="settings_service_guide_help">Előfordulhat, hogy hibás műsorok jelennek meg a csatornák alatt. A frissítés a háttérben fut, így tovább nézheted.</string>
+    <string name="settings_service_no_guide_help">A műsorújság megmutatja, mi megy most és mi következik. Adj hozzá egy műsorújság címét.</string>
+    <string name="settings_service_no_film_info_help">A képek, leírások és értékelések a TMDB-től származnak. Ehhez kulcs kell.</string>
+    <string name="settings_service_key_refused_help">A TMDB nem fogadta el a saját kulcsodat. Javítsd ki, vagy töröld, hogy az alkalmazás kulcsát használd.</string>
+    <string name="settings_service_no_subtitles_help">Ingyenes fiókkal a lejátszó feliratokat kereshet.</string>
+    <string name="settings_service_signed_out_help">Az OpenSubtitles kijelentkeztetett. Jelentkezz be újra a feliratok kereséséhez.</string>
+    <string name="settings_service_space_help">Kevés szabad hely maradt a letöltésekhez és felvételekhez. Törölj belőlük, hogy helyet szabadíts fel.</string>
+    <string name="settings_service_update">Frissítés</string>
+    <string name="settings_service_updating">Frissítés…</string>
+    <string name="settings_page_category_help">Mozgasd, nevezd át vagy rejtsd el ezt a kategóriát, vagy nyisd meg, hogy módosítsd a tartalmát.</string>
+    <string name="settings_page_category_open">Tartalom</string>
+    <string name="settings_page_category_several">Több kiválasztása</string>
+    <string name="settings_page_category_several_line">Menj az utolsó kategóriához, és nyomd meg az OK gombot. A közte lévők is kiválasztódnak.</string>
+    <string name="settings_page_category_order">Sorrend</string>
+    <string name="settings_page_category_order_help">A kategóriák sorrendje itt és az oldalakon.</string>
+    <string name="settings_page_category_new_help">Saját kategória. Töltsd meg csatornákkal, filmekkel vagy sorozatokkal úgy, hogy hosszan nyomva tartod rajtuk az OK gombot.</string>
+    <string name="settings_page_category_from_provider">Új kategóriák a szolgáltatótól</string>
+    <string name="settings_page_category_from_provider_help">Azt állítja be, hogy a szolgáltató által később hozzáadott kategória azonnal megjelenjen-e, vagy rejtve induljon.</string>
+    <string name="settings_page_category_more">További lehetőségek</string>
+    <string name="settings_page_category_more_help">Nevezz át egyszerre többet, állítsd be a zárolt kategóriák PIN-kódját, vagy állíts vissza mindent úgy, ahogy a szolgáltató megadta.</string>
+    <string name="settings_page_hidden_help">El van rejtve az oldalak és a keresés elől. Ha megjeleníted, visszakerül a helyére.</string>
+    <string name="settings_page_hidden_none">Nincs rejtett elem.</string>
+    <string name="content_playlist_resync_line">Letölti a legújabb csatornákat és filmeket</string>
+    <string name="settings_line_categories">Elrejtés, átnevezés és rendezés</string>
+    <string name="settings_action_edit_help">A név, a cím és a többi beállítás módosítása.</string>
+    <string name="settings_action_info_help">Válaszol-e a szerver, meddig tart az előfizetés, és hány kapcsolatot enged.</string>
+    <string name="settings_action_fix_help">Akadozó lejátszási listához, vagy ha a visszanézés rossz időpontban kezdődik.</string>
+    <string name="settings_action_guide_resync_help">Letölti a műsorújság legfrissebb műsorait.</string>
+    <string name="settings_action_sync_help">Válaszd ki, mit küldesz most erre az eszközre, vagy mit fogadsz róla.</string>
+    <string name="settings_form_advanced_line">Ritkán szükséges</string>
+    <string name="settings_clock">Óra</string>
+    <string name="settings_clock_help">Hogyan írja ki az alkalmazás az időpontokat: a felső óra, a műsorok és a lejátszó.</string>
+    <string name="settings_colors">Színek</string>
+    <string name="settings_colors_help">Az egész alkalmazás színei. Az előnézet mindegyiket megmutatja, mielőtt kiválasztod.</string>
 </resources>

@@ -136,7 +136,21 @@
     <string name="setup_vod_movie_catalog">VOD 电影目录</string>
     <string name="setup_series">剧集</string>
     <string name="setup_tv_series_catalog">电视剧集目录</string>
-    <string name="setup_start_import">开始导入</string>
+    <string name="setup_start_import">添加</string>
+    <string name="setup_form_missing">还缺少：<xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">检查服务器是否响应以及账户是否有效。不保存任何内容。</string>
+    <string name="setup_add_help">添加播放列表并开始加载其频道、电影和系列。</string>
+    <string name="setup_save_help">保存您的更改。仅在服务器、登录或同步内容发生更改时重新加载播放列表。</string>
+    <string name="setup_name_help">在应用中显示的名称。留空则使用默认名称。</string>
+    <string name="setup_address_help">请完全按照服务商发来的内容填写。</string>
+    <string name="setup_login_help">服务商会随订阅一起发给您。</string>
+    <string name="setup_mac_help">服务商为您的订阅登记的地址。</string>
+    <string name="setup_asked_only_help">除非服务商要求，否则请留空。</string>
+    <string name="setup_home_login_help">您服务器的登录信息。如果服务器不需要，请留空。</string>
+    <string name="setup_server_save_help">保存此服务器，以便其文件夹出现在“资料库”的“文件”中。</string>
+    <string name="setup_add_with_remote">使用遥控器</string>
+    <string name="setup_add_with_remote_help">在此电视上输入您的播放列表详细信息。</string>
+    <string name="setup_add_other_device">从手机或电脑</string>
     <string name="setup_update_source_save">保存</string>
     <string name="setup_pick_playlist_file">选择播放列表文件（.m3u / .m3u8）</string>
     <string name="setup_device_model_preset_title">设备型号预设</string>
@@ -167,14 +181,14 @@
     <string name="companion_service_config_again">发送其他连接信息</string>
     <string name="companion_add_page_title">MonoTV — 添加源</string>
     <string name="companion_add_heading">添加源</string>
-    <string name="companion_add_description">填写一个源并按下“发送”。源会显示在电视上——准备就绪后，拿起遥控器并在电视上按下“开始导入”。</string>
+    <string name="companion_add_description">填写一个源并按下“发送”。源会显示在电视上——准备就绪后，拿起遥控器并在电视上按下“添加”。</string>
     <string name="companion_default_playlist">默认播放列表</string>
     <string name="companion_send_to_tv">发送到电视</string>
     <string name="companion_sync_xtream_hint">要同步的内容——“立即”会优先导入，“稍后”会在后台同步，“关闭”则永远不会获取。</string>
     <string name="companion_sync_stalker_hint">要同步的内容——直播默认为“立即”；电影/剧集默认为“稍后”（Stalker VOD 速度较慢）。</string>
     <string name="companion_saved_page_title">MonoTV — 已发送</string>
     <string name="companion_saved_heading">已发送到电视 ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> 现已显示在电视的“添加源”界面上。请在电视上检查详细信息，然后使用遥控器按下“开始导入”。</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> 现已显示在电视的“添加源”界面上。请在电视上检查详细信息，然后使用遥控器按下“添加”。</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> 现已显示在电视的“添加源”界面上。请在电视上检查详细信息，然后使用遥控器按下“保存”。</string>
     <string name="companion_saved_send_another">发送另一个源</string>
     <string name="companion_edit_page_title">MonoTV — 编辑源</string>
@@ -276,4 +290,8 @@
     <string name="setup_importing_title">正在导入 <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">添加电视节目指南</string>
     <string name="setup_add_guide_line">全新安装还没有节目指南</string>
+    <string name="setup_stalker_serial_number">序列号</string>
+    <string name="setup_stalker_device_id">设备 ID</string>
+    <string name="setup_stalker_device_id2">设备 ID2</string>
+    <string name="setup_stalker_signature">签名</string>
 </resources>

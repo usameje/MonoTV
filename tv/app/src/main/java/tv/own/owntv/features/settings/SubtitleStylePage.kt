@@ -1,6 +1,7 @@
 package tv.own.owntv.features.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,23 +23,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SubtitleStyle
+import tv.own.owntv.features.settings.page.SettingsStepper
 import tv.own.owntv.player.alignment
 import tv.own.owntv.player.textAlign
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.ui.theme.asComposeFamily
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.rememberScrollState
+import tv.own.owntv.ui.components.rememberDialogFocusRestore
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.components.mono.MonoConfirmDialog
 
-/** Backdrop for both subtitle previews: a busy-ish frame, because a flat panel makes even a solid box look harmless. */
-private val SUB_PREVIEW_BRUSH = androidx.compose.ui.graphics.Brush.linearGradient(
-    listOf(Color(0xFF2E4A6B), Color(0xFF7A5C3E), Color(0xFF3B6B4A)),
-)
 internal val SUB_SIZES = listOf(0.8f to R.string.settings_subtitle_small, 1.0f to R.string.settings_subtitle_normal, 1.3f to R.string.settings_subtitle_large, 1.6f to R.string.settings_subtitle_extra_large)
 
 private fun nearestSubSize(scale: Float) = SUB_SIZES.minByOrNull { kotlin.math.abs(it.first - scale) } ?: SUB_SIZES[1]
@@ -87,7 +87,7 @@ private fun subtitlePositionName(position: SubtitleStyle.Position): String = str
 
 /**
  * Settings › Watching › Subtitle style as a Stage page: the custom look's
- * switch, then — while it is on — each engine's size, font, colour, position and background, with the
+ * switch, then — while it is on — size, font, colour, position and background, with the
  * live preview at the top of the panel. Simple values open in the panel; the colour opens the Stage
  * colour popup. Every change writes through at once, as before.
  *
@@ -99,23 +99,29 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
     val enabled by vm.subtitleStyleEnabled.collectAsStateWithLifecycle()
     val scaleExo by vm.subtitleScaleExo.collectAsStateWithLifecycle()
-    val scaleMpv by vm.subtitleScaleMpv.collectAsStateWithLifecycle()
     val font by vm.subtitleFont.collectAsStateWithLifecycle()
     val color by vm.subtitleColor.collectAsStateWithLifecycle()
     val position by vm.subtitlePosition.collectAsStateWithLifecycle()
     val bgOpacity by vm.subtitleBgOpacity.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<SubEdit?>(null) }
+    var confirmReset by remember { mutableStateOf(false) }
     val first = remember { FocusRequester() }
+    val resetFocus = remember { FocusRequester() }
+    val scrollState = rememberScrollState()
+    val dialogFocus = rememberDialogFocusRestore(editing != null || confirmReset, scrollState)
+    val rowFocus = remember { SubEdit.entries.associateWith { FocusRequester() } }
+    val open = { edit: SubEdit -> dialogFocus.value = rowFocus.getValue(edit); editing = edit }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     val sizes = SUB_SIZES.map { it.first.toString() to stringResource(it.second) }
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_sound_subtitles)),
         title = stringResource(R.string.settings_subtitle_appearance),
-        count = pluralStringResource(R.plurals.settings_setting_count, if (enabled) 8 else 1, if (enabled) 8 else 1),
+        count = "",
         onBack = onBack,
         modifier = modifier,
+        scroll = scrollState,
         // The point of every row is how the subtitle looks, so the preview stays at the top of the panel.
-        panelTop = { Box(Modifier.padding(bottom = 20.mpx)) { SubtitlePreview(enabled = enabled, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity) } },
+        panelTop = { Box(Modifier.padding(bottom = MonoThemeTokens.spacing.sm)) { SubtitlePreview(enabled = enabled, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity) } },
     ) {
         val custom = stringResource(R.string.settings_subtitle_customize)
         val customValue = SettingValue.Switch(enabled)
@@ -126,24 +132,20 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.focusRequester(first),
         )
         if (enabled) {
-            SubStyleRow(stringResource(R.string.settings_subtitle_size) + dotSeparator() + stringResource(R.string.settings_player_exoplayer),
-                stringResource(R.string.settings_subtitle_size_description), SettingValue.Choice(subSizeName(scaleExo)), sizes.map { it.second }) { editing = SubEdit.SIZE_EXO }
-            SubStyleRow(stringResource(R.string.settings_subtitle_size) + dotSeparator() + stringResource(R.string.settings_player_mpv),
-                stringResource(R.string.settings_subtitle_size_description), SettingValue.Choice(subSizeName(scaleMpv)), sizes.map { it.second }) { editing = SubEdit.SIZE_MPV }
+            SubStyleRow(stringResource(R.string.settings_subtitle_size), stringResource(R.string.settings_subtitle_size_description),
+                SettingValue.Choice(subSizeName(scaleExo)), sizes.map { it.second }, Modifier.focusRequester(rowFocus.getValue(SubEdit.SIZE))) { open(SubEdit.SIZE) }
             val fonts = listOf("" to stringResource(R.string.settings_subtitle_default)) + AppFontFamily.entries.map { it.name to subtitleFontFamilyLabel(it) }
             SubStyleRow(stringResource(R.string.settings_subtitle_font), stringResource(R.string.settings_choose_font),
-                SettingValue.Choice(font?.let { subtitleFontFamilyLabel(it) } ?: stringResource(R.string.settings_subtitle_default)), fonts.map { it.second }) { editing = SubEdit.FONT }
+                SettingValue.Choice(font?.let { subtitleFontFamilyLabel(it) } ?: stringResource(R.string.settings_subtitle_default)), fonts.map { it.second }, Modifier.focusRequester(rowFocus.getValue(SubEdit.FONT))) { open(SubEdit.FONT) }
             SubStyleRow(stringResource(R.string.settings_subtitle_color_short), stringResource(R.string.settings_subtitle_color_description),
-                SettingValue.Opens(subColorLabel(color)), emptyList()) { editing = SubEdit.COLOR }
+                SettingValue.Opens(subColorLabel(color)), emptyList(), Modifier.focusRequester(rowFocus.getValue(SubEdit.COLOR))) { open(SubEdit.COLOR) }
             val positions = listOf(SubtitleStyle.Position.DEFAULT) + SubtitleStyle.Position.ANCHORS
             SubStyleRow(stringResource(R.string.settings_subtitle_position_short), stringResource(R.string.settings_subtitle_position_description),
-                SettingValue.Choice(subtitlePositionName(position)), positions.map { subtitlePositionName(it) }) { editing = SubEdit.POSITION }
+                SettingValue.Choice(subtitlePositionName(position)), positions.map { subtitlePositionName(it) }, Modifier.focusRequester(rowFocus.getValue(SubEdit.POSITION))) { open(SubEdit.POSITION) }
             SubStyleRow(stringResource(R.string.settings_subtitle_background_transparency), stringResource(R.string.settings_subtitle_background_description),
-                SettingValue.Stepper(subOpacityLabel(bgOpacity)), emptyList(), onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) }) { editing = SubEdit.BACKGROUND }
-            val reset = stringResource(R.string.settings_subtitle_reset_all)
-            StageSettingRow(
-                icon = OwnTVIcon.REFRESH, title = reset, desc = null, value = null,
-                onClick = {
+                SettingValue.Stepper(subOpacityLabel(bgOpacity)), emptyList(), Modifier.focusRequester(rowFocus.getValue(SubEdit.BACKGROUND)), onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) }) { open(SubEdit.BACKGROUND) }
+            SubtitleStyleResetRow(
+                onReset = {
                     vm.setSubtitleScaleExo(SubtitleStyle.SCALE_DEFAULT)
                     vm.setSubtitleScaleMpv(SubtitleStyle.SCALE_DEFAULT)
                     vm.setSubtitleFont(null)
@@ -151,22 +153,24 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     vm.setSubtitlePosition(SubtitleStyle.Position.DEFAULT)
                     vm.setSubtitleBgOpacity(SubtitleStyle.OPACITY_DEFAULT)
                 },
-                help = SettingHelp(reset, stringResource(R.string.settings_subtitle_customize_description), hints = settingHints(null, pinnable = false)),
+                modifier = Modifier.focusRequester(resetFocus),
+                onDialogOpenChange = { open ->
+                    if (open) dialogFocus.value = resetFocus
+                    confirmReset = open
+                },
             )
         }
 
         val close = { editing = null }
         when (editing) {
-            SubEdit.SIZE_EXO, SubEdit.SIZE_MPV -> {
-                val exo = editing == SubEdit.SIZE_EXO
-                PickerDialog(
-                    title = stringResource(R.string.settings_subtitle_size),
-                    options = sizes,
-                    selected = nearestSubSize(if (exo) scaleExo else scaleMpv).first.toString(),
-                    onSelect = { v -> if (exo) vm.setSubtitleScaleExo(v.toFloat()) else vm.setSubtitleScaleMpv(v.toFloat()); close() },
-                    onDismiss = close,
-                )
-            }
+            // One size for both engines; what each has stored stays until another one is chosen here.
+            SubEdit.SIZE -> PickerDialog(
+                title = stringResource(R.string.settings_subtitle_size),
+                options = sizes,
+                selected = nearestSubSize(scaleExo).first.toString(),
+                onSelect = { v -> vm.setSubtitleScaleExo(v.toFloat()); vm.setSubtitleScaleMpv(v.toFloat()); close() },
+                onDismiss = close,
+            )
             SubEdit.FONT -> PickerDialog(
                 title = stringResource(R.string.settings_subtitle_font),
                 options = listOf("" to stringResource(R.string.settings_subtitle_default)) + AppFontFamily.entries.map { it.name to subtitleFontFamilyLabel(it) },
@@ -181,23 +185,31 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 onSelect = { v -> vm.setSubtitlePosition(SubtitleStyle.Position.valueOf(v)); close() },
                 onDismiss = close,
             )
-            SubEdit.BACKGROUND -> panelEditor(close) {
-                PanelStepper(
-                    value = subOpacityLabel(bgOpacity),
-                    onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) },
-                    onReset = { vm.setSubtitleBgOpacity(SubtitleStyle.OPACITY_DEFAULT) },
-                    onDone = close,
-                )
-            }
+            SubEdit.BACKGROUND -> SettingsStepper(
+                icon = OwnTVIcon.SUBTITLE,
+                title = stringResource(R.string.settings_subtitle_background_transparency),
+                line = stringResource(R.string.settings_subtitle_background_description),
+                label = stringResource(R.string.settings_subtitle_background_transparency),
+                value = subOpacityLabel(bgOpacity),
+                onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) },
+                onReset = { vm.setSubtitleBgOpacity(SubtitleStyle.OPACITY_DEFAULT) },
+                onClose = close,
+            )
             SubEdit.COLOR -> {
                 val start = remember { color }
                 val white = Color(SubtitleStyle.colorArgb("#FFFFFF"))
-                StageColorPopup(
-                    eyebrow = stringResource(R.string.settings_subtitle_appearance),
+                MonoColorWindow(
                     title = stringResource(R.string.settings_subtitle_color),
                     // "Default" hands the colour back to the stream and the player.
-                    presets = listOf(ColorChoice(white, stringResource(R.string.settings_subtitle_default)) { vm.setSubtitleColor(SubtitleStyle.COLOR_DEFAULT) }) +
-                        SUB_COLOR_PRESETS.map { (label, hex) -> ColorChoice(Color(SubtitleStyle.colorArgb(hex)), stringResource(label)) { vm.setSubtitleColor(hex) } },
+                    presets = listOf(
+                        ColorChoice(white, stringResource(R.string.settings_subtitle_default), chosen = !SubtitleStyle.hasColor(color)) {
+                            vm.setSubtitleColor(SubtitleStyle.COLOR_DEFAULT)
+                        },
+                    ) + SUB_COLOR_PRESETS.map { (label, hex) ->
+                        ColorChoice(Color(SubtitleStyle.colorArgb(hex)), stringResource(label), chosen = color.equals(hex, ignoreCase = true)) {
+                            vm.setSubtitleColor(hex)
+                        }
+                    },
                     start = if (SubtitleStyle.hasColor(start)) Color(SubtitleStyle.colorArgb(start)) else white,
                     current = if (SubtitleStyle.hasColor(color)) Color(SubtitleStyle.colorArgb(color)) else white,
                     onLive = { vm.setSubtitleColor(it) },
@@ -205,7 +217,7 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     onDone = { hex -> if (hex != null) vm.setSubtitleColor(hex) },
                     onDismiss = close,
                 ) {
-                    Box(Modifier.padding(top = 20.mpx)) { SubtitlePreview(enabled = true, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity, height = 110.dp) }
+                    SubtitlePreview(enabled = true, scale = scaleExo, font = font, color = color, position = position, bgOpacity = bgOpacity, height = 90.dp)
                 }
             }
             null -> Unit
@@ -213,11 +225,44 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+/** Resets every subtitle style option after confirming; Cancel gets first focus. */
+@Composable
+internal fun SubtitleStyleResetRow(
+    onReset: () -> Unit,
+    modifier: Modifier = Modifier,
+    onDialogOpenChange: (Boolean) -> Unit = {},
+) {
+    var confirmReset by remember { mutableStateOf(false) }
+    val setOpen = { open: Boolean -> confirmReset = open; onDialogOpenChange(open) }
+    val reset = stringResource(R.string.settings_subtitle_reset_all)
+    val desc = stringResource(R.string.settings_subtitle_reset_all_description)
+    StageSettingRow(
+        icon = OwnTVIcon.REFRESH,
+        title = reset,
+        desc = null,
+        value = null,
+        onClick = { setOpen(true) },
+        modifier = modifier,
+        help = SettingHelp(reset, desc, hints = settingHints(null, pinnable = false), okHint = R.string.common_reset),
+    )
+    if (confirmReset) {
+        MonoConfirmDialog(
+            icon = OwnTVIcon.REFRESH,
+            title = stringResource(R.string.settings_subtitle_reset_all_confirm),
+            body = desc,
+            confirmLabel = stringResource(R.string.common_reset),
+            onConfirm = { setOpen(false); onReset() },
+            onCancel = { setOpen(false) },
+            focusCancel = true,
+        )
+    }
+}
+
 /** A row of the subtitle page: its value on the right, its choices in the panel. */
 @Composable
-private fun SubStyleRow(title: String, line: String, value: SettingValue, choices: List<String>, onStep: ((Int) -> Unit)? = null, onClick: () -> Unit) {
+private fun SubStyleRow(title: String, line: String, value: SettingValue, choices: List<String>, modifier: Modifier = Modifier, onStep: ((Int) -> Unit)? = null, onClick: () -> Unit) {
     StageSettingRow(
-        icon = OwnTVIcon.SUBTITLE, title = title, desc = line, value = value, onClick = onClick, onStep = onStep,
+        icon = OwnTVIcon.SUBTITLE, title = title, desc = line, value = value, onClick = onClick, modifier = modifier, onStep = onStep,
         help = settingHelp(null, title, line, value, choices, pinnable = false),
     )
 }
@@ -228,7 +273,7 @@ private fun stepSubOpacity(current: Int, d: Int): Int =
     else (current + d * SubtitleStyle.OPACITY_STEP).coerceIn(SubtitleStyle.OPACITY_MIN, SubtitleStyle.OPACITY_MAX)
 
 /** What the subtitle page is editing in the panel or the colour popup. */
-private enum class SubEdit { SIZE_EXO, SIZE_MPV, FONT, COLOR, POSITION, BACKGROUND }
+private enum class SubEdit { SIZE, FONT, COLOR, POSITION, BACKGROUND }
 
 @Composable
 private fun subtitleFontFamilyLabel(family: AppFontFamily): String = stringResource(
@@ -278,8 +323,9 @@ private fun SubtitlePreview(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(12.dp))
-            .background(SUB_PREVIEW_BRUSH),
+            .clip(MonoThemeTokens.shapes.medium)
+            .previewScene()
+            .border(1.dp, MonoThemeTokens.colors.popupBorder, MonoThemeTokens.shapes.medium),
         contentAlignment = anchor.alignment(),
     ) {
         BasicText(
@@ -303,9 +349,9 @@ private fun SubtitlePreview(
                 .padding(horizontal = 10.dp, vertical = baseVertPad + extraVertPad),
         )
         if (!enabled) {
-            Text(
+            MonoText(
                 stringResource(R.string.settings_subtitle_preview_stock),
-                style = tv.own.owntv.ui.theme.stageText(20, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
+                style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
             )
         }

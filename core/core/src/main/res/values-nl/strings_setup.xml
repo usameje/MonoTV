@@ -139,7 +139,21 @@
     <string name="setup_vod_movie_catalog">VOD-filmcatalogus</string>
     <string name="setup_series">Series</string>
     <string name="setup_tv_series_catalog">Catalogus met tv-series</string>
-    <string name="setup_start_import">Importeren starten</string>
+    <string name="setup_start_import">Toevoegen</string>
+    <string name="setup_form_missing">Ontbreekt nog: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Controleert of de server reageert en het account werkt. Er wordt niets opgeslagen.</string>
+    <string name="setup_add_help">Voegt de playlist toe en begint met het laden van de kanalen, films en series.</string>
+    <string name="setup_save_help">Slaat je wijzigingen op. De playlist wordt alleen opnieuw geladen wanneer de server, de login of wat er gesynchroniseerd moet worden is veranderd.</string>
+    <string name="setup_name_help">De naam die in de app staat. Laat leeg voor de standaardnaam.</string>
+    <string name="setup_address_help">Neem het precies over zoals je provider het heeft gestuurd.</string>
+    <string name="setup_login_help">Je provider stuurt het mee met het abonnement.</string>
+    <string name="setup_mac_help">Het adres dat je provider voor je abonnement heeft geregistreerd.</string>
+    <string name="setup_asked_only_help">Laat leeg, tenzij je provider erom vraagt.</string>
+    <string name="setup_home_login_help">De login van je server. Laat leeg als de server er geen nodig heeft.</string>
+    <string name="setup_server_save_help">Slaat deze server op, zodat de mappen verschijnen in de Bibliotheek onder Bestanden.</string>
+    <string name="setup_add_with_remote">Met de afstandsbediening</string>
+    <string name="setup_add_with_remote_help">Voer de details van je playlist hier in op de TV.</string>
+    <string name="setup_add_other_device">Van telefoon of computer</string>
     <string name="setup_update_source_save">Opslaan</string>
     <string name="setup_pick_playlist_file">Kies een afspeellijstbestand (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Voorinstelling voor apparaatmodel</string>
@@ -170,14 +184,14 @@
     <string name="companion_service_config_again">Andere verbindingsgegevens verzenden</string>
     <string name="companion_add_page_title">MonoTV — Bron toevoegen</string>
     <string name="companion_add_heading">Een bron toevoegen</string>
-    <string name="companion_add_description">Vul één bron in en druk op Verzenden. Deze verschijnt op de tv — pak de afstandsbediening en druk daar op Importeren starten wanneer je klaar bent.</string>
+    <string name="companion_add_description">Vul één bron in en druk op Verzenden. Deze verschijnt op de tv — pak de afstandsbediening en druk daar op Toevoegen wanneer je klaar bent.</string>
     <string name="companion_default_playlist">Standaardafspeellijst</string>
     <string name="companion_send_to_tv">Naar tv verzenden</string>
     <string name="companion_sync_xtream_hint">Wat synchroniseren — Nu wordt als eerste geïmporteerd, Later wordt op de achtergrond gesynchroniseerd en Uit wordt nooit opgehaald.</string>
     <string name="companion_sync_stalker_hint">Wat synchroniseren — Live staat standaard op Nu; Films/Series staan standaard op Later (Stalker VOD is traag).</string>
     <string name="companion_saved_page_title">MonoTV — Verzonden</string>
     <string name="companion_saved_heading">Naar je tv verzonden ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> staat nu op het scherm Bron toevoegen van de tv. Controleer daar de gegevens en druk met de afstandsbediening op Importeren starten.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> staat nu op het scherm Bron toevoegen van de tv. Controleer daar de gegevens en druk met de afstandsbediening op Toevoegen.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> staat nu op het scherm Bron toevoegen van de tv. Controleer daar de gegevens en druk met de afstandsbediening op Opslaan.</string>
     <string name="companion_saved_send_another">Nog een bron verzenden</string>
     <string name="companion_edit_page_title">MonoTV — Bron bewerken</string>
@@ -280,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> importeren</string>
     <string name="setup_add_guide">Tv-gids toevoegen</string>
     <string name="setup_add_guide_line">Een nieuwe installatie heeft nog geen gids</string>
+    <string name="setup_stalker_serial_number">Serienummer</string>
+    <string name="setup_stalker_device_id">Apparaat-ID</string>
+    <string name="setup_stalker_device_id2">Apparaat-ID2</string>
+    <string name="setup_stalker_signature">Handtekening</string>
 </resources>

@@ -139,7 +139,21 @@
     <string name="setup_vod_movie_catalog">VOD സിനിമാ കാറ്റലോഗ്</string>
     <string name="setup_series">സീരീസ്</string>
     <string name="setup_tv_series_catalog">ടിവി സീരീസ് കാറ്റലോഗ്</string>
-    <string name="setup_start_import">ഇമ്പോർട്ട് ആരംഭിക്കുക</string>
+    <string name="setup_start_import">ചേർക്കുക</string>
+    <string name="setup_form_missing">ഇനിയും ആവശ്യമാണ്: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">സർവർ പ്രതികരിക്കുന്നുണ്ടോ അക്കൗണ്ട് പ്രവർത്തിക്കുന്നുണ്ടോ പരിശോധിക്കുന്നു. ഒന്നും സേവ് ചെയ്യുന്നില്ല.</string>
+    <string name="setup_add_help">പ്ലേലിസ്റ്റ് ചേർക്കുകയും അതിന്റെ ചാനലുകൾ, സിനിമകൾ, സീരീസുകൾ ലോഡ് ചെയ്യാൻ ആരംഭിക്കുകയും ചെയ്യുന്നു.</string>
+    <string name="setup_save_help">നിങ്ങളുടെ മാറ്റങ്ങൾ സേവ് ചെയ്യുന്നു. സർവർ, ലോഗിൻ അല്ലെങ്കിൽ സിങ്ക് ചെയ്യേണ്ട കാര്യങ്ങൾ മാറിയാൽ മാത്രമേ പ്ലേലിസ്റ്റ് വീണ്ടും ലോഡ് ചെയ്യൂ.</string>
+    <string name="setup_name_help">ആപ്പിൽ കാണിക്കുന്ന പേര്. ഡിഫോൾട്ട് പേരിന് ഒഴിച്ചിടുക.</string>
+    <string name="setup_address_help">നിങ്ങളുടെ ദാതാവ് അയച്ചതുപോലെ തന്നെ കൃത്യമായി നൽകുക.</string>
+    <string name="setup_login_help">സബ്സ്ക്രിപ്ഷനോടൊപ്പം ദാതാവ് ഇത് അയച്ചുതരും.</string>
+    <string name="setup_mac_help">നിങ്ങളുടെ സബ്സ്ക്രിപ്ഷനായി ദാതാവ് രജിസ്റ്റർ ചെയ്ത വിലാസം.</string>
+    <string name="setup_asked_only_help">ദാതാവ് ആവശ്യപ്പെട്ടാൽ മാത്രം പൂരിപ്പിക്കുക.</string>
+    <string name="setup_home_login_help">നിങ്ങളുടെ സെർവറിന്റെ ലോഗിൻ. സെർവറിന് ആവശ്യമില്ലെങ്കിൽ ഒഴിച്ചിടുക.</string>
+    <string name="setup_server_save_help">ഈ സർവർ സേവ് ചെയ്യുന്നു, അതിനാൽ അതിന്റെ ഫോൾഡറുകൾ ലൈബ്രറിയിലെ ഫയലുകൾക്ക് കീഴെ കാണാം.</string>
+    <string name="setup_add_with_remote">റിമോട്ട് ഉപയോഗിച്ച്</string>
+    <string name="setup_add_with_remote_help">ടിവിയിൽ നിങ്ങളുടെ പ്ലേലിസ്റ്റ് വിശദാംശങ്ങൾ നൽകുക.</string>
+    <string name="setup_add_other_device">ഫോണിൽ നിന്നോ കമ്പ്യൂട്ടറിൽ നിന്നോ</string>
     <string name="setup_update_source_save">സംരക്ഷിക്കുക</string>
     <string name="setup_pick_playlist_file">ഒരു പ്ലേലിസ്റ്റ് ഫയൽ തിരഞ്ഞെടുക്കുക (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">ഉപകരണ മോഡൽ പ്രീസെറ്റ്</string>
@@ -170,14 +184,14 @@
     <string name="companion_service_config_again">മറ്റ് കണക്ഷൻ വിവരങ്ങൾ അയയ്ക്കുക</string>
     <string name="companion_add_page_title">MonoTV — ഉറവിടം ചേർക്കുക</string>
     <string name="companion_add_heading">ഒരു ഉറവിടം ചേർക്കുക</string>
-    <string name="companion_add_description">ഒരു ഉറവിടത്തിന്റെ വിവരങ്ങൾ പൂരിപ്പിച്ച് അയയ്ക്കുക അമർത്തുക. അത് ടിവിയിൽ ദൃശ്യമാകും — തയ്യാറാകുമ്പോൾ റിമോട്ട് കൺട്രോൾ എടുത്ത് അവിടെ ഇമ്പോർട്ട് ആരംഭിക്കുക അമർത്തുക.</string>
+    <string name="companion_add_description">ഒരു ഉറവിടത്തിന്റെ വിവരങ്ങൾ പൂരിപ്പിച്ച് അയയ്ക്കുക അമർത്തുക. അത് ടിവിയിൽ ദൃശ്യമാകും — തയ്യാറാകുമ്പോൾ റിമോട്ട് കൺട്രോൾ എടുത്ത് അവിടെ ചേർക്കുക അമർത്തുക.</string>
     <string name="companion_default_playlist">ഡിഫോൾട്ട് പ്ലേലിസ്റ്റ്</string>
     <string name="companion_send_to_tv">ടിവിയിലേക്ക് അയയ്ക്കുക</string>
     <string name="companion_sync_xtream_hint">എന്തെല്ലാം സമന്വയിപ്പിക്കണം — ഇപ്പോൾ എന്നത് ആദ്യം ഇമ്പോർട്ട് ചെയ്യും, പിന്നീട് എന്നത് പശ്ചാത്തലത്തിൽ സമന്വയിപ്പിക്കും, ഓഫ് ചെയ്തവ ഒരിക്കലും ലഭ്യമാക്കില്ല.</string>
     <string name="companion_sync_stalker_hint">എന്തെല്ലാം സമന്വയിപ്പിക്കണം — തത്സമയ ടിവിയുടെ ഡിഫോൾട്ട് ഇപ്പോൾ ആണ്; സിനിമകൾ/സീരീസ് എന്നിവയുടെ ഡിഫോൾട്ട് പിന്നീട് ആണ് (Stalker VOD മന്ദഗതിയിലാണ്).</string>
     <string name="companion_saved_page_title">MonoTV — അയച്ചു</string>
     <string name="companion_saved_heading">നിങ്ങളുടെ ടിവിയിലേക്ക് അയച്ചു ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> ഇപ്പോൾ ടിവിയിലെ ഉറവിടം ചേർക്കുക സ്ക്രീനിലുണ്ട്. അവിടെ വിവരങ്ങൾ പരിശോധിച്ച് റിമോട്ട് കൺട്രോളിൽ ഇമ്പോർട്ട് ആരംഭിക്കുക അമർത്തുക.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> ഇപ്പോൾ ടിവിയിലെ ഉറവിടം ചേർക്കുക സ്ക്രീനിലുണ്ട്. അവിടെ വിവരങ്ങൾ പരിശോധിച്ച് റിമോട്ട് കൺട്രോളിൽ ചേർക്കുക അമർത്തുക.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> ഇപ്പോൾ ടിവിയിലെ ഉറവിടം ചേർക്കുക സ്ക്രീനിലുണ്ട്. അവിടെ വിവരങ്ങൾ പരിശോധിച്ച് റിമോട്ട് കൺട്രോളിൽ സംരക്ഷിക്കുക അമർത്തുക.</string>
     <string name="companion_saved_send_another">മറ്റൊരു ഉറവിടം അയയ്ക്കുക</string>
     <string name="companion_edit_page_title">MonoTV — ഉറവിടം എഡിറ്റ് ചെയ്യുക</string>
@@ -280,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> ഇംപോർട്ട് ചെയ്യുന്നു</string>
     <string name="setup_add_guide">ടിവി ഗൈഡ് ചേർക്കുക</string>
     <string name="setup_add_guide_line">പുതിയ ഇൻസ്റ്റാളിൽ ഇതുവരെ ഗൈഡ് ഇല്ല</string>
+    <string name="setup_stalker_serial_number">സീരിയൽ നമ്പർ</string>
+    <string name="setup_stalker_device_id">ഉപകരണ ID</string>
+    <string name="setup_stalker_device_id2">ഉപകരണ ID2</string>
+    <string name="setup_stalker_signature">ഒപ്പ്</string>
 </resources>

@@ -18,7 +18,7 @@ import tv.own.owntv.ui.components.mono.MonoPinPanel
 /**
  * The PIN prompt for a protected profile that is not the one in use: either its profile PIN or its
  * Settings PIN opens it ([verify], core's ProfileProtection, which counts wrong entries on the
- * profile door). [body] says what the PIN is for.
+ * profile door). [body] says what the PIN is for. The start screen uses it too, with its own [title].
  */
 @Composable
 internal fun ProtectedProfilePinDialog(
@@ -27,6 +27,8 @@ internal fun ProtectedProfilePinDialog(
     verify: suspend (String) -> PinAttempt,
     onUnlocked: () -> Unit,
     onDismiss: () -> Unit,
+    title: String = stringResource(R.string.settings_backup_profile_locked, profileName),
+    wrongText: String = stringResource(R.string.settings_backup_pin_incorrect),
 ) {
     var wrong by remember { mutableStateOf(false) }
     var waitSeconds by remember { mutableIntStateOf(0) }
@@ -35,9 +37,9 @@ internal fun ProtectedProfilePinDialog(
         while (waitSeconds > 0) { delay(1_000); waitSeconds-- }
     }
     MonoPinPanel(
-        title = stringResource(R.string.settings_backup_profile_locked, profileName),
+        title = title,
         line = body,
-        error = if (wrong) stringResource(R.string.settings_backup_pin_incorrect) else null,
+        error = if (wrong) wrongText else null,
         waitSeconds = waitSeconds,
         onSubmit = { entered ->
             scope.launch {

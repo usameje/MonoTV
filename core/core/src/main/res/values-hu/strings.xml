@@ -167,7 +167,6 @@
     <string name="sync_error_guide_empty">Ez a műsorújság jelenleg üres. Lehet, hogy a szolgáltató még nem tette közzé — próbáld meg később.</string>
     <string name="sync_error_guide_no_matching_channels">A műsorújság egyik csatornája sem egyezik még a lejátszási listád csatornáival. Nyisd meg a Műsorújságot, és az EPG automatikus párosítása gombbal párosítsd őket név szerint.</string>
     <string name="shell_rail_detail_next">Következő: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Elvetés</string>
     <string name="database_migration_title">Adatbázis-migráció folyamatban</string>
     <string name="database_migration_body">Ez a verzió új adatbázis-formátumban tárolja a csatornáidat, filmjeidet és sorozataidat. Ez csak egyszer történik meg, és nagy lejátszási listáknál akár 2 percig is tarthat.</string>

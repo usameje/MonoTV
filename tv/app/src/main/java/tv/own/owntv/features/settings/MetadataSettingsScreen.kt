@@ -1,12 +1,7 @@
 package tv.own.owntv.features.settings
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,22 +9,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.metadata.MetadataConfig
+import tv.own.owntv.features.settings.page.SettingsFact
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.StageColors
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageText
-import androidx.compose.ui.text.style.TextOverflow
+import tv.own.owntv.ui.shared.text.MonoText
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.components.mono.MonoActionPanel
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSidePanelItem
+import tv.own.owntv.ui.components.MonoCompanionStatus
 
 /**
  * TMDB content languages (ISO 639-1, region-qualified where TMDB's coverage is meaningfully better for
@@ -148,28 +144,15 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         onBack = onBack,
         modifier = modifier,
         rowsFocus = firstFocus,
-        panelTop = {
-            SettingPanelHeading(stringResource(R.string.settings_metadata_active_source))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(metadataTierLabelRes(tier)), style = stageText(22, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val detail = when (tier) {
-                    MetadataConfig.Tier.DISABLED -> null
-                    MetadataConfig.Tier.BUILT_IN -> null
-                    MetadataConfig.Tier.OWN_KEY -> maskSecret(storedKey)
-                }
-                if (detail != null) Text(detail, style = stageText(17, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (tier == MetadataConfig.Tier.DISABLED) {
-                Text(stringResource(R.string.settings_metadata_key_hint), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-            } else if (tier == MetadataConfig.Tier.BUILT_IN) {
-                Text(stringResource(R.string.settings_metadata_built_in_description), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-            } else if (rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim()) {
-                Text(stringResource(R.string.settings_metadata_key_rejected), style = stageText(16, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 8.mpx))
-            }
-            Box(Modifier.padding(top = 18.mpx, bottom = 18.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Ink.copy(alpha = 0.1f)))
-        },
     ) {
-        StageSettingsHeading(stringResource(R.string.settings_metadata_connection), null, first = true)
+        val sourceDetail = when {
+            tier == MetadataConfig.Tier.DISABLED -> stringResource(R.string.settings_metadata_key_hint)
+            tier == MetadataConfig.Tier.BUILT_IN -> stringResource(R.string.settings_metadata_built_in_description)
+            rejectedKey.isNotEmpty() && rejectedKey == storedKey.trim() -> stringResource(R.string.settings_metadata_key_rejected)
+            else -> maskSecret(storedKey)
+        }
+        SettingsFact(OwnTVIcon.INFO, stringResource(R.string.settings_metadata_active_source), stringResource(metadataTierLabelRes(tier)), sourceDetail)
+        StageSettingsHeading(stringResource(R.string.settings_metadata_connection), null)
         val advTitle = stringResource(R.string.settings_metadata_remote_advanced)
         val advValue = SettingValue.Opens(
             when (tier) {
@@ -196,26 +179,24 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             label = testLabel,
             value = testTitle,
             onValueChange = { testTitle = it },
-            placeholder = stringResource(R.string.settings_metadata_test_title),
+            placeholder = defaultTestTitle,
             help = SettingHelp(
                 testLabel,
                 stringResource(R.string.settings_lookup_movie),
-                extra = { Box(Modifier.padding(top = 12.mpx)) { MetadataTestLabel(testState) } },
+                extra = { Box(Modifier.padding(top = MonoThemeTokens.spacing.md)) { MetadataTestLabel(testState) } },
             ),
             onDone = { vm.testMetadataLookup(testTitle) },
         )
 
         // TMDB attribution — logo + line, required by TMDB's API terms.
-        Column(Modifier.padding(start = 22.mpx, top = 28.mpx)) {
+        Column(Modifier.padding(MonoThemeTokens.spacing.lg)) {
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(tv.own.owntv.R.drawable.ic_tmdb_logo),
                 contentDescription = stringResource(R.string.settings_metadata),
             )
-            Text(
-                stringResource(R.string.settings_tmdb_attribution),
-                style = stageText(15, 500),
-                color = StageColors.Muted,
-                modifier = Modifier.padding(top = 8.mpx),
+            MonoText(
+                stringResource(R.string.settings_tmdb_attribution), style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted,
+                modifier = Modifier.padding(top = MonoThemeTokens.spacing.sm),
             )
         }
     }
@@ -227,10 +208,10 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             key = key,
             onKeyChange = { key = it },
             onRemote = { showAdvanced = false; showRemoteHandover = true },
-            onRemove = {
+            onRemove = if (storedKey.isNotBlank()) ({
                 showAdvanced = false
-                if (storedKey.isNotBlank()) confirmClearAdvanced = true
-            },
+                confirmClearAdvanced = true
+            }) else null,
             onSave = {
                 vm.setTmdbApiKey(key); vm.resetMetadataTest()
                 showAdvanced = false
@@ -287,17 +268,17 @@ private fun MetadataTestLabel(state: SettingsViewModel.MetadataTestState) {
             // The space lives here: Weblate trims it from the start of the string resource.
             state.year?.let { " " + stringResource(R.string.settings_metadata_year, it) } ?: "",
             state.tmdbId,
-        ) to tv.own.owntv.ui.theme.stageAccent.accent
+        ) to MonoThemeTokens.colors.accent
         is SettingsViewModel.MetadataTestState.Fail -> when (val failure = state.failure) {
             SettingsViewModel.MetadataFailure.EmptyTitle -> stringResource(R.string.settings_metadata_empty_title)
             SettingsViewModel.MetadataFailure.ServerUnavailable -> stringResource(R.string.settings_metadata_server_unavailable)
             is SettingsViewModel.MetadataFailure.NoMatch -> stringResource(R.string.settings_metadata_no_match, failure.query)
             is SettingsViewModel.MetadataFailure.Unknown -> failure.rawMessage ?: stringResource(R.string.settings_metadata_lookup_failed)
-        } to androidx.compose.ui.graphics.Color(0xFFEF4444)
-        else -> null to tv.own.owntv.ui.theme.StageColors.Muted
+        } to MonoThemeTokens.colors.error
+        else -> null to MonoThemeTokens.colors.onSurfaceMuted
     }
     if (text != null) {
-        Text(text, style = stageText(16, 600), color = color)
+        MonoText(text, style = MonoThemeTokens.typography.meta, color = color)
     }
 }
 
@@ -313,41 +294,44 @@ private fun AdvancedMetadataPopup(
     key: String,
     onKeyChange: (String) -> Unit,
     onRemote: () -> Unit,
-    onRemove: () -> Unit,
+    onRemove: (() -> Unit)?,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.IMAGE,
         title = stringResource(R.string.settings_metadata_remote_advanced),
-        body = stringResource(
+        line = stringResource(
             if (MetadataConfig.hasBuiltInKey) R.string.settings_metadata_own_key_description
             else R.string.settings_metadata_key_hint,
         ),
-        buttons = {
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_metadata_clear_advanced_title), onClick = onRemove, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19)
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_save), onClick = onSave, height = 56.mpx, textSize = 19, tinted = true)
-        },
+        onDismiss = onDismiss,
+        first = firstFocus,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+            MonoWindowButton(stringResource(R.string.common_save), onSave),
+        ),
     ) {
-        tv.own.owntv.ui.stage.StagePopupOption(
-            title = stringResource(R.string.settings_metadata_key_from_phone),
+        MonoSidePanelItem(
+            text = stringResource(R.string.settings_metadata_key_from_phone),
             subtitle = stringResource(R.string.settings_metadata_key_from_phone_desc),
             onClick = onRemote,
+            icon = OwnTVIcon.SHARE,
+            wrapText = true,
             modifier = Modifier.focusRequester(firstFocus),
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.SHARE) },
         )
-        Column(Modifier.padding(top = 10.mpx), verticalArrangement = Arrangement.spacedBy(12.mpx)) {
-            tv.own.owntv.features.settings.StageFieldRow(
-                icon = tv.own.owntv.ui.components.OwnTVIcon.PENCIL,
-                label = stringResource(R.string.settings_tmdb_api_key),
-                value = key,
-                onValueChange = onKeyChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = stringResource(R.string.settings_metadata_optional),
+        StageFieldRow(
+            icon = OwnTVIcon.PENCIL,
+            label = stringResource(R.string.settings_tmdb_api_key),
+            value = key,
+            onValueChange = onKeyChange,
+            placeholder = stringResource(R.string.settings_metadata_optional),
+        )
+        if (onRemove != null) {
+            MonoSidePanelItem(
+                text = stringResource(R.string.settings_metadata_clear_advanced_title), onClick = onRemove,
+                icon = OwnTVIcon.TRASH, danger = true, wrapText = true,
             )
         }
     }
@@ -372,18 +356,13 @@ internal fun CompanionKeyDialog(
     onStop: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val closeFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        onStart(tv.own.owntv.core.companion.CompanionLink.DEFAULT_PORT)
-        kotlinx.coroutines.delay(60)
-        runCatching { closeFocus.requestFocus() }
-    }
+    LaunchedEffect(Unit) { onStart(tv.own.owntv.core.companion.CompanionLink.DEFAULT_PORT) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onStop() } }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoWindow(
         icon = OwnTVIcon.PHONE,
         title = stringResource(titleRes),
-        width = 820.mpx,
-        buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_cancel), onClick = onDismiss, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(closeFocus)) },
-    ) { tv.own.owntv.ui.components.StageCompanionStatus(state) }
+        line = null,
+        onDismiss = onDismiss,
+        buttons = listOf(MonoWindowButton(stringResource(R.string.common_cancel), onDismiss, focused = true)),
+    ) { MonoCompanionStatus(state) }
 }

@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Erabiltzaile-izena (aukerakoa)</string>
     <string name="settings_password_optional">Pasahitza (aukerakoa)</string>
     <string name="settings_test_proxy">Probatu proxya</string>
+    <string name="settings_proxy_test_help">Goian sartutako proxyaren bidez MonoTV konekta daitekeen egiaztatzen du eta erantzun-denbora erakusten du.</string>
     <string name="settings_testing">Probatzen…</string>
     <string name="settings_proxy_privacy">Zure proxy-hornitzaileak ikus dezake zein zerbitzaritara konektatzen zaren, eta HTTPS ez den trafikoaren edukia.</string>
     <string name="settings_proxy_limitations">HTTP proxya soilik oraingoz — SOCKS eta erreprodukzio-zerrendako proxyak ez dira onartzen oraindik.</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Gehitu gogokoetara edo kendu</string>
     <string name="settings_remote_action_record_or_download">Grabatu edo deskargatu</string>
     <string name="settings_large_skips_warning">Salto handiek zerrenda laburrak gainditzen dituzte eta eten-etenka senti daitezke gama baxuko telebistetan.</string>
-    <string name="settings_weather">Eguraldia</string>
-    <string name="settings_show_weather">Erakutsi eguraldia</string>
-    <string name="settings_show_weather_description">Erakutsi uneko eguraldia goiko barran.</string>
-    <string name="settings_temperature_unit">Tenperatura-unitatea</string>
-    <string name="settings_temperature_description">Erakutsi tenperatura Celsius edo Fahrenheit gradutan.</string>
     <string name="settings_auto">Automatikoa</string>
-    <string name="settings_city_latlon">Hiria edo lat,lon</string>
     <string name="settings_metadata">Metadatuak (TMDB)</string>
     <string name="settings_metadata_source">Metadatuen iturburua</string>
     <string name="settings_metadata_source_description">Aukeratu Filmen eta Telesailen xehetasunak nondik datozen.</string>
@@ -274,7 +269,6 @@
     <string name="settings_subtitle_font">Azpitituluen letra-tipoa</string>
     <string name="settings_animations">Animazioak</string>
     <string name="settings_animations_description">Aktibatu edo desaktibatu interfazearen mugimendua — Desaktibatuta arinagoa sentitzen da gama baxuko telebista-kutxetan</string>
-    <string name="settings_weather_description_root">Goiko barrako eguraldi-txipa: erakutsi edo ezkutatu, kokaleku pertsonalizatua, eta Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Erreprodukzioa</string>
     <string name="settings_live_preview_description">Erreproduzitu kanal bat automatikoki fokuratzen duzunean</string>
     <string name="settings_preview_audio">Aurrebistaren audioa</string>
@@ -345,6 +339,15 @@
     <string name="settings_live_latency">Zuzeneko latentzia</string>
     <string name="settings_no_settings_match">Ez dago <xliff:g id="query">%1$s</xliff:g> bilaketarekin bat datorren ezarpenik</string>
     <string name="settings_search_empty_hint">Idatzi ezarpen baten izena</string>
+    <string name="settings_tips_title">Jakiteko</string>
+    <string name="settings_tip_hold">Mantendu OK</string>
+    <string name="settings_tip_hold_line">Kanal, film edo kategoria batean OK sakatuta mantenduta, haren aukerak irekitzen dira (gogokoa, ezkutatu, mugitu …).</string>
+    <string name="settings_tip_number">Kanalaren zenbakia</string>
+    <string name="settings_tip_number_line">Zuzeneko telebista ikusten duzun bitartean, idatzi zenbaki bat zenbaki hori duen kanala irekitzeko.</string>
+    <string name="settings_tip_channel">CH+ eta CH−</string>
+    <string name="settings_tip_channel_line">Ikusten ari zaren bitartean hurrengo edo aurreko kanalera pasatzen dute.</string>
+    <string name="settings_tip_back">Atzera</string>
+    <string name="settings_tip_back_line">Ezarpenetan, Atzera ilaratik menuera itzultzen da.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Hasiera</string>
     <string name="settings_startup_last_channel">Azken kanala</string>
@@ -372,6 +375,7 @@
     <string name="settings_live">Zuzena</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Garbitu egunkaria</string>
+    <string name="settings_clear_log_confirm">Garbitu errore-egunkaria?</string>
     <string name="settings_browsing_description_full">Zer ikusten duten berriro Zuzeneko telebistak, Filmek eta Telesailek itzultzen zarenean.</string>
     <string name="settings_catchup_timezone_description">Berrikusteko denbora-zigiluak nola bidaltzen diren. Automatikoak zure hornitzailearen zerbitzariak adierazten duen ordu-zona erabiltzen du, edo zure gailuarena, ez badu bat ere adierazten. Gailua ere aukera dezakezu, edo desplazamendua zuk zeuk ezarri.</string>
     <string name="settings_manual">Eskuzkoa</string>
@@ -423,7 +427,6 @@
     <string name="settings_search_keywords_focus">fokua eraztuna ertza hautapena kurtsorea ingerada focus ring border selection cursor outline</string>
     <string name="settings_search_keywords_zoom">eskalatu interfazea tamaina scale interface size</string>
     <string name="settings_search_keywords_animation">mugimendua arinagoa errendimendua motion snappier performance</string>
-    <string name="settings_search_keywords_weather">goiko barra txipa kokalekua celsius fahrenheit top bar chip location</string>
     <string name="settings_search_keywords_live_preview">erreprodukzio automatikoa fokua kanala auto play focus channel</string>
     <string name="settings_search_keywords_sound">soinua zuzeneko aurrebista sound live preview</string>
     <string name="settings_search_keywords_audio">bolumena ozena isila ezpainen sinkronizazioa atzerapena audio-pista hizkuntza volume loud quiet lip sync delay audio track language</string>
@@ -774,7 +777,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Iturburuak</string>
     <string name="settings_sources_empty">Oraindik ez dago iturbururik. Gehitu M3U edo Xtream iturburu bat.</string>
-    <string name="settings_sources_add">Gehitu iturburua</string>
+    <string name="settings_sources_add">Gehitu erreprodukzio-zerrenda bat</string>
+    <string name="settings_sources_add_help">Gehitu Xtream, M3U edo Stalker zerrenda bat, beste gailu batetik edo urrutiko agintearekin.</string>
     <string name="settings_sources_deleting">EZABATZEN…</string>
     <string name="settings_sources_resync">Birsinkronizatu</string>
     <string name="settings_sources_delete_title">Ezabatu “<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -784,6 +788,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry"><xliff:g id="date">%1$s</xliff:g> iraungitzen da</string>
+    <string name="settings_sources_fact_expiry">Iraungitzea</string>
     <string name="settings_sources_test_title">Iturburuaren proba</string>
     <string name="settings_sources_test_ok">Konexioa ondo</string>
     <string name="settings_sources_test_auth">Hornitzaileak datu hauek baztertu ditu. Egiaztatu erabiltzaile-izena, pasahitza edo MAC helbidea.</string>
@@ -818,6 +823,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Katalogoa prestatzen</string>
     <string name="settings_sources_removing_detail">Kentzen…</string>
+    <string name="settings_sources_row_help">OK sakatzeak erreprodukzio-zerrenda honetarako ekintzak irekitzen ditu: sinkronizatu, editatu, egiaztatu, ezabatu.</string>
     <string name="settings_sources_edit">Editatu</string>
     <string name="settings_sources_delete">Ezabatu</string>
     <string name="settings_sources_cancel">Utzi</string>
@@ -854,7 +860,12 @@
     <string name="settings_epg_sources_logos_description">Erakutsi XMLTV jario honetako logoak zure erreprodukzio-zerrendakoen ordez. Jario honek logorik ez duen kanalek erreprodukzio-zerrendakoa mantentzen dute.</string>
     <string name="settings_epg_sources_name">Izena</string>
     <string name="settings_epg_sources_url">XMLTV URLa</string>
+    <string name="settings_epg_sources_add_help">Gida gehitzen du eta haren programak orain kargatzen ditu.</string>
+    <string name="settings_epg_sources_save_help">Aldaketak gordetzen ditu eta gida berriro kargatzen du.</string>
+    <string name="settings_epg_sources_url_help">XMLTV gida baten helbidea, normalean .xml edo .gz amaierakoa.</string>
+    <string name="settings_epg_sources_add_row_help">Gehitu gida bat helbidearen bidez, edo hartu erreprodukzio-zerrenda batekin etorri dena.</string>
     <string name="settings_epg_sources_portal_guide">Atariko gida</string>
+    <string name="settings_epg_sources_row_help">OK sakatzeak gida honetarako ekintzak irekitzen ditu: sinkronizatu, editatu, berrantolatu, ezabatu.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (aukerakoa)</string>
     <string name="settings_epg_sources_name_hint">adib. Euskal gida</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -870,7 +881,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Freskatze automatikoa</string>
     <string name="settings_epg_sources_auto_refresh_description">Desaktibatuta, abiatzean, edo datuak zaharkituta daudenean</string>
     <string name="settings_epg_sources_not_synced">Oraindik ez da sinkronizatu</string>
+    <string name="settings_epg_badge_failed">Huts egin du</string>
+    <string name="settings_epg_badge_not_synced">Sinkronizatu gabe</string>
+    <string name="settings_epg_fact_last_sync">Azken sinkronizazioa</string>
     <string name="settings_epg_sources_priority">Gidaren lehentasuna: <xliff:g id="position">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g>. Bi iturrik kanal bera badute, zerrenda honetan gorago dagoena erabiltzen da.</string>
+    <string name="settings_epg_fact_priority">Lehentasuna</string>
     <string name="settings_epg_refresh_1h">ordu 1</string>
     <string name="settings_epg_refresh_3h">3 ordu</string>
     <string name="settings_epg_refresh_6h">6 ordu</string>
@@ -1063,7 +1078,7 @@
     <string name="settings_dns_server">DNS zerbitzaria</string>
     <string name="settings_dns_server_hint">8.8.8.8 edo https://dns.google/dns-query</string>
     <string name="settings_dns_test">Probatu DNSa</string>
-    <string name="settings_dns_explanation">DNS pertsonalizatuak ISPren mailako domeinu-blokeoak saihesten edo geo-desblokeoa ahalbidetzen lagun dezake SmartDNS zerbitzuen bidez. DNS-over-HTTPS (DoH) gomendatzen da — zure bilaketak enkriptatzen ditu.</string>
+    <string name="settings_dns_explanation">Zerbitzari-helbideak zuk aukeratutako DNS zerbitzariarekin bilatzen ditu, zure sarearenaren ordez. DNS-over-HTTPS (DoH)-k bilaketa horiek enkriptatzen ditu. MonoTV eta ExoPlayer-i aplikatzen zaie; mpv-k sistemaren DNSa erabiltzen du.</string>
     <string name="settings_dns_limitations">Ezarpen honek OkHttp oinarritutako trafikoari soilik eragiten dio (erreprodukzio-zerrenden sinkronizazioa, EPG, API deiak, irudiak, ExoPlayer jarioak). mpv-k sistemaren ebazlea erabiltzen du eta ez du eraginik jasotzen.</string>
     <string name="settings_dns_resolved">Proba gainditu da (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Idatzi DNS zerbitzari baten ostalaria edo DoH URL bat.</string>
@@ -1075,19 +1090,21 @@
     <string name="settings_dns_no_addresses">DNSak ez du helbiderik itzuli <xliff:g id="host">%1$s</xliff:g> ostalarirako.</string>
     <string name="settings_subtitle_customize">Pertsonalizatu azpitituluak</string>
     <string name="settings_subtitle_customize_off">Desaktibatuta, azpitituluak jarioak eta erreproduzigailuak marrazten dituzten bezalaxe mantentzen dira.</string>
-    <string name="settings_subtitle_preview_stock">Aurrebista — jatorrizko itxura</string>
+    <string name="settings_subtitle_preview_stock">Grabagailuak erakusten duen bezala</string>
     <string name="settings_subtitle_reset_all">Berrezarri guztiak</string>
+    <string name="settings_subtitle_reset_all_description">Tamaina, letra-tipoa, kolorea, kokalekua eta atzealdea lehenetsira berrezartzen ditu.</string>
+    <string name="settings_subtitle_reset_all_confirm">Berrezarri azpitituluen estiloa?</string>
     <string name="settings_subtitle_color">Azpitituluen kolorea</string>
     <string name="settings_subtitle_color_default_description">Lehenetsiak kolorea jarioari eta erreproduzigailuari uzten dio.</string>
     <string name="settings_subtitle_color_hex_hint">Idatzi 6 digitu hexadezimal, adib. FFEB3B</string>
     <string name="settings_subtitle_use_default">Erabili lehenetsia</string>
     <string name="settings_subtitle_position">Azpitituluen kokalekua</string>
     <string name="settings_subtitle_background_transparency">Atzealdearen gardentasuna</string>
-    <string name="settings_subtitle_preview_sample">Zaldun beltz bat, hegazkin azkar bat</string>
+    <string name="settings_subtitle_preview_sample">Oraindik denbora dugu. Goazen.</string>
     <string name="settings_subtitle_customize_description">Aktibatu hau, eta gero aldatu nahi duzuna soilik — Lehenetsian geratzen den orok jatorrizko itxura mantentzen du, emisoreek Zuzeneko telebistako azpitituluetan txertatzen dituzten koloreak eta kokalekua barne.</string>
     <string name="settings_subtitle_default">Lehenetsia</string>
     <string name="settings_subtitle_color_short">Kolorea</string>
-    <string name="settings_subtitle_color_description">Testuaren kolorea — aurrezarpen bat, hautatzailea edo hex kode bat.</string>
+    <string name="settings_subtitle_color_description">Testuaren kolorea. Aukeratu prest dagoen bat edo sortu zurea.</string>
     <string name="settings_subtitle_position_short">Kokalekua</string>
     <string name="settings_subtitle_position_description">Azpitituluak pantailan non kokatzen diren.</string>
     <string name="settings_subtitle_background_description">Testuaren atzeko kutxa zein solidoa den.</string>
@@ -1133,6 +1150,17 @@
     <string name="settings_playback_kind_error">Errorea</string>
     <string name="settings_playback_kind_event">Gertaera</string>
     <string name="settings_playback_kind_report">Txostena</string>
+    <string name="settings_log_open">Erakutsi xehetasunak</string>
+    <string name="settings_log_close">Ezkutatu xehetasunak</string>
+    <string name="settings_log_report">Zuk txosten hau egin duzu erreproduzitzailean. Erreprodukzioa abian zegoen.</string>
+    <string name="settings_log_account">Hornitzaileak ez zuen kontua onartu. Egiaztatu erreprodukzio-zerrendaren datuak eta harpidetza oraindik aktibo dagoen.</string>
+    <string name="settings_log_busy">Kontuak stream gutxi batzuk baino ez ditu onartzen aldi berean. Gelditu erreprodukzioa beste gailu batean, eta saiatu berriro.</string>
+    <string name="settings_log_provider">Akatsa hornitzailearen aldetik dago. Saiatu geroago; jarraitzen badu, esaiozu haiei.</string>
+    <string name="settings_log_network">Ezin izan da hornitzailearekin konektatu. Egiaztatu internet konexioa, eta saiatu berriro.</string>
+    <string name="settings_log_device">Telebista honek ezin du formatu hau erreproduzitu. Aukeratu beste bertsio bat, badago.</string>
+    <string name="settings_log_retry">Telebista lanpetuta zegoen. Itxi beste aplikazioak, eta saiatu berriro.</string>
+    <string name="settings_log_solved">Aplikazioak berak erreproduzitzeko beste modu batera aldatu da. Ez duzu ezer egin behar.</string>
+    <string name="settings_log_unknown">Erreprodukzioa gelditu da. Saiatu berriro; berriro gertatzen bada, esportatu erregistro hau.</string>
     <string name="settings_export">Esportatu</string>
     <string name="settings_detailed_playback_logging_description">Gorde zuzeneko motorrak egiten duenaren trazu osoa — sintonizazio, ordezko eta birkonexio guztiak — Logcat-en eta esportatutako txostenean. Utzi desaktibatuta arazo baten atzetik ez bazabiltza; ez du inoiz erreprodukzioa aldatzen, idatzitakoaren kopurua soilik.</string>
     <string name="settings_live_preroll_playlist_picker">Zein erreprodukzio-zerrenda?</string>
@@ -1229,12 +1257,13 @@
     <string name="local_sync_received_items">Jasotako elementuak: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Zure datuak bidali dira</string>
     <string name="local_sync_failed">Sinkronizazioak huts egin du</string>
-    <string name="local_sync_error_unreachable">Gailu hori ezin izan da atzitu. Bertan, ireki MonoTV → Gehiago → Tokiko sinkronizazioa eta aktibatu Sinkronizazio modua. Bi gailuak Wi-Fi sare berean egon behar dute.</string>
+    <string name="local_sync_error_unreachable">Gailu hori ezin izan da atzitu. Bertan, ireki MonoTV → Tokiko sinkronizazioa eta aktibatu Sinkronizazio modua. Bi gailuak Wi-Fi sare berean egon behar dute.</string>
     <string name="local_sync_error_unauthorized">Beste gailuak ukatu egin du. Baliteke PINa okerra izatea, edo gailu hau ahaztu izana.</string>
     <string name="local_sync_error_bad_payload">Iritsi dena ezin izan da irakurri. Pasahitz bat erabili baduzu, egiaztatu bi gailuetan berdina dela.</string>
     <string name="local_sync_error_unknown">Zerbait gaizki atera da. Saiatu berriro.</string>
     <string name="local_sync_mode">Sinkronizazio modua</string>
     <string name="local_sync_connect">Konektatu</string>
+    <string name="local_sync_connect_device">Konektatu beste gailu batera</string>
     <string name="local_sync_connect_description">Bilatu Sinkronizazio modua aktibatuta duen beste gailu bat</string>
     <string name="local_sync_last_synced">Azken sinkronizazioa: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Dagoeneko parekatuta</string>
@@ -1268,7 +1297,7 @@
     <string name="more_pane_last_backup">Azken babeskopia</string>
     <string name="more_pane_encrypted">Enkriptatuta</string>
     <string name="more_group_your_things">Zure gauzak</string>
-    <string name="more_group_keep_safe">Mantendu seguru</string>
+    <string name="more_group_keep_safe">Babeskopia eta sinkronizazioa</string>
     <string name="more_profile_switch">Aldatu</string>
     <string name="more_fav_movies_series">Filmak &amp; Telesailak</string>
     <string name="more_fav_empty_title">Oraindik ez dago gogokorik</string>
@@ -1309,6 +1338,7 @@
     <string name="settings_key_change">Aldatu</string>
     <string name="settings_key_switch">Aldatu</string>
     <string name="settings_key_open">Ireki</string>
+    <string name="settings_key_test">Probatu</string>
     <string name="settings_key_unpin">Desainguratu</string>
     <string name="settings_panel_choices">Aukerak</string>
     <string name="settings_panel_recommended">Gomendatua</string>
@@ -1327,7 +1357,6 @@
     <string name="settings_line_fonts">Familia bat interfaze nagusirako eta leiho gainerakorretarako</string>
     <string name="settings_line_popup_size">Eskalatu elkarrizketa-koadroak eta menuak testua aldatu gabe</string>
     <string name="settings_line_animations">Desaktibatuta arinagoa sentitzen da gama baxuko telebista-kutxetan</string>
-    <string name="settings_line_weather">Goiko eskuineko eguraldia: kokalekua eta °C / °F</string>
     <string name="settings_line_live_opens_in">Kanal-zerrenda, edo gida-sareta</string>
     <string name="settings_line_browsing">Gogoratu azken kategoria eta elementua</string>
     <string name="settings_line_home">Aukeratu, berrantolatu eta iragazi errenkadak</string>
@@ -1347,12 +1376,18 @@
     <string name="settings_line_quick_channel_numbers">Idatzi zenbaki bat urrutiko agintean sintonizatzeko</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> eta pertsonalizazio guztiak telefono honetan bakarrik daude.</string>
     <string name="more_backup_now">Egin babeskopia orain</string>
-    <string name="more_backup_now_body">Gorde fitxategi bat telebista honetan, edo bidali Urrutikoa bidez beste gailu batera</string>
+    <string name="more_backup_now_body">Babeskopia-fitxategi bat gordetzen du gailu honetan. Aukeratu zein profil eta atal sartu.</string>
     <string name="more_backup_now_body_mobile">Gorde fitxategi bat telefono honetan, edo bidali beste gailu batera</string>
     <string name="more_backup_file_tv">Fitxategia telebista honetan</string>
     <string name="more_backup_file_tv_mobile">Fitxategia telefono honetan</string>
-    <string name="more_restore_body">Telebista honetako fitxategi batetik, edo Urrutikoa bidez beste gailu batetik</string>
+    <string name="more_restore_body">Gailu honetako babeskopia-fitxategi batetik leheneratzen du. Aukeratu zein atal berreskuratu.</string>
     <string name="more_restore_body_mobile">Telefono honetako fitxategi batetik, edo urrunetik beste gailu batetik</string>
+    <string name="settings_backup_save_device">Gorde gailu honetan</string>
+    <string name="settings_backup_save_phone">Gorde telefono batean</string>
+    <string name="settings_backup_restore_device">Leheneratu gailu honetatik</string>
+    <string name="settings_backup_restore_phone">Leheneratu telefono batetik</string>
+    <string name="settings_backup_save_phone_help">Babeskopia-fitxategi bat bidaltzen du Wi-Fi bereko telefono batera, haren nabigatzailearen bidez.</string>
+    <string name="settings_backup_restore_phone_help">Babeskopia-fitxategi bat jasotzen du Wi-Fi bereko telefono batetik, haren nabigatzailearen bidez.</string>
     <string name="more_backup_included">Zer sartzen den</string>
     <string name="more_about_up_to_date">Eguneratuta</string>
     <string name="more_about_checked">Egiaztatuta: <xliff:g id="value">%1$s</xliff:g></string>
@@ -1553,8 +1588,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> jario</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> jario</item>
     </plurals>
-    <string name="settings_line_show_weather">Uneko eguraldia goiko barran</string>
-    <string name="settings_line_temperature_unit">Celsius edo Fahrenheit</string>
     <string name="settings_clock_color_white">Zuria</string>
     <string name="settings_home_shown">Erakusten da</string>
     <string name="settings_line_remote_shortcuts_on">Desaktibatuta zure esleipenak mantentzen ditu</string>
@@ -1646,17 +1679,11 @@
     <string name="settings_verify_mpv_certificates">Egiaztatu ziurtagiriak mpv-n</string>
     <string name="settings_tier_built_in">Gako integratua</string>
     <string name="settings_page_profile">Profila</string>
-    <string name="settings_page_profile_line">Profilak, zer gordetzen duten eta blokeoa</string>
     <string name="settings_page_playlists">Erreprodukzio-zerrendak eta gida</string>
-    <string name="settings_page_playlists_line">Erreprodukzio-zerrendak, gidaren iturburuak, kategoriak</string>
     <string name="settings_page_look">Itxura</string>
-    <string name="settings_page_look_line">Gaia, pantailaren tamaina eta eguraldia</string>
     <string name="settings_page_watching">Ikustea</string>
-    <string name="settings_page_watching_line">Hurrengo atala, hizkuntzak, gogorarazpenak</string>
     <string name="settings_page_app">Aplikazioa</string>
-    <string name="settings_page_app_line">Hizkuntza, abioa eta fitxa ikusgaiak</string>
     <string name="settings_page_fix">Arazoak konpondu</string>
-    <string name="settings_page_fix_line">Irudia, soinua, sarea eta errore-egunkaria</string>
     <string name="settings_page_current">Uneko hizkuntza</string>
     <string name="settings_page_profile_in_use">Erabiltzen ari den profila</string>
     <string name="settings_page_guide">TV gida</string>
@@ -1675,10 +1702,9 @@
     <string name="settings_page_info_language">Filmen informazioaren hizkuntza</string>
     <string name="settings_page_startup">Honela irekitzen da</string>
     <string name="settings_page_tabs">Fitxa ikusgaiak</string>
-    <string name="settings_page_tabs_help">Goiko barrako fitxak. Bilaketa eta Gehiago beti egoten dira.</string>
+    <string name="settings_page_tabs_help">Goiko barrako fitxak.</string>
     <string name="settings_page_sports_help">Jarraitzen dituzun taldeak eta ligak, puntuazioak eta Kirolen orriak erakusten duena.</string>
     <string name="settings_page_sound">Soinua</string>
-    <string name="settings_page_engine">Erreproduktorearen motorra</string>
     <string name="settings_page_motion">Mugimendua ez da leuna</string>
     <string name="settings_page_motion_help">Pantaila osoko bideoaren fotograma-abiadurara egokitzen du telebista, filmetan, serieetan eta zuzeneko telebistan. Pantaila beltz geratu daiteke une batez bideoa hasten denean.</string>
     <string name="settings_page_hdr">HDR koloreak zurbil ikusten dira</string>
@@ -1694,4 +1720,72 @@
     <string name="settings_page_stutters">Erreprodukzio-zerrenda honek trabak egiten ditu</string>
     <string name="settings_page_stutters_help">Kanal bakoitzaren zati gehiago prestatuta mantentzen du. Zuzeneko telebista orduan segundo batzuk atzeratuta dabil.</string>
     <string name="settings_page_catchup_wrong">Atzera ikusteak ordu okerra erreproduzitzen du</string>
+    <string name="settings_service_title">Zerbitzuen egiaztapena</string>
+    <string name="settings_service_help">Zerbitzu bakoitzari behin galdetzen dio ea funtzionatzen duen. Ez da ezer erreproduzitzen eta ez da ezer aldatzen.</string>
+    <string name="settings_service_run">Egiaztatu</string>
+    <string name="settings_service_checking">Egiaztatzen…</string>
+    <string name="settings_service_all">Zerbitzu guztiak</string>
+    <string name="settings_service_others">Beste zerbitzuak</string>
+    <string name="settings_service_working">Funtzionatzen dutenak: %1$d</string>
+    <string name="settings_service_working_help">Zerbitzu hauek erantzun dute: %1$s.</string>
+    <string name="settings_service_problem">Arazoa: %1$s</string>
+    <string name="settings_service_not_set_up">Ezarri gabe</string>
+    <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Funtzionatzen du</string>
+    <string name="settings_service_state_problem">Arazoa</string>
+    <string name="settings_service_works_help">Zerbitzu honek erantzun du. Ez duzu ezer egin behar.</string>
+    <string name="settings_service_film_info">Filmaren informazioa</string>
+    <string name="settings_service_trailers">Trailerrak</string>
+    <string name="settings_service_subtitles">OpenSubtitles kontua</string>
+    <string name="settings_service_storage">Biltegia</string>
+    <string name="settings_service_offline">konexiorik ez</string>
+    <string name="settings_service_ended">harpidetza amaitu da</string>
+    <string name="settings_service_refused">saio-hasiera ukatu da</string>
+    <string name="settings_service_silent">erantzunik ez</string>
+    <string name="settings_service_guide_failed">azken eguneratzeak huts egin du</string>
+    <string name="settings_service_guide_never">inoiz ez da eguneratu</string>
+    <string name="settings_service_guide_old">%1$s darama eguneratu gabe</string>
+    <string name="settings_service_key_refused">gakoa ukatu da</string>
+    <string name="settings_service_signed_out">saioa itxita</string>
+    <string name="settings_service_space">bakarrik %1$s libre</string>
+    <string name="settings_service_offline_help">Telebistak ez du internet konexiorik. Egiaztatu Wi-Fi-a edo kablea telebistaren beraren ezarpenetan.</string>
+    <string name="settings_service_ended_help">MonoTV ondo dabil, baina zure hornitzaileak jada ez ditu kanalak bidaltzen. Haiek bakarrik berritu dezakete.</string>
+    <string name="settings_service_refused_help">Hornitzaileak erantzun du, baina ez du saio-hasiera onartu. Ireki erreprodukzio-zerrenda eta zuzendu haren datuak.</string>
+    <string name="settings_service_silent_playlist_help">Hornitzailearen zerbitzariak ez du erantzuten. Haiek bakarrik konpon dezakete. Saiatu berriro geroago.</string>
+    <string name="settings_service_silent_help">Zerbitzu honek ez du oraintxe erantzuten. Ez da aplikazioaren edo zure erreprodukzio-zerrendaren errua. Saiatu berriro geroago.</string>
+    <string name="settings_service_no_playlist_help">Gehitu erreprodukzio-zerrenda bat, ikusteko zerbait izan dezazun.</string>
+    <string name="settings_service_guide_help">Baliteke programak oker agertzea kanalen azpian. Eguneratzea atzeko planoan egiten da, beraz, ikusten jarrai dezakezu.</string>
+    <string name="settings_service_no_guide_help">Gidak orain eta gero zer dagoen erakusten du. Gehitu gida baten helbidea.</string>
+    <string name="settings_service_no_film_info_help">Irudiak, deskribapenak eta balorazioak TMDB-tik datoz. Horretarako gako bat behar da.</string>
+    <string name="settings_service_key_refused_help">TMDB-k ez du zure gakoa onartu. Zuzendu edo ezabatu zure gakoa, aplikazioarena erabiltzeko.</string>
+    <string name="settings_service_no_subtitles_help">Doako kontu batekin, erreproduzitzaileak azpitituluak bilatu ditzake.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles-ek saioa itxi dizu. Hasi saioa berriro azpitituluak bilatzeko.</string>
+    <string name="settings_service_space_help">Leku gutxi geratzen da deskargetarako eta grabaketetarako. Ezabatu batzuk lekua egiteko.</string>
+    <string name="settings_service_update">Eguneratu</string>
+    <string name="settings_service_updating">Eguneratzen…</string>
+    <string name="settings_page_category_help">Mugitu, aldatu izena edo ezkutatu kategoria hau, edo ireki barruan dagoena aldatzeko.</string>
+    <string name="settings_page_category_open">Barruan dagoena</string>
+    <string name="settings_page_category_several">Aukeratu hainbat</string>
+    <string name="settings_page_category_several_line">Zoaz azken kategoriara eta sakatu OK. Tartean dagoen guztia ere aukeratzen da.</string>
+    <string name="settings_page_category_order">Ordena</string>
+    <string name="settings_page_category_order_help">Kategorien ordena, hemen eta orrietan.</string>
+    <string name="settings_page_category_new_help">Zuk zeuk sortutako kategoria. Bete ezazu kanalekin, filmekin edo serieekin, horietan OK sakatuta mantenduz.</string>
+    <string name="settings_page_category_from_provider">Hornitzailearen kategoria berriak</string>
+    <string name="settings_page_category_from_provider_help">Hornitzaileak geroago gehitzen duen kategoria berehala agertzen den edo ezkutatuta hasten den.</string>
+    <string name="settings_page_category_more">Aukera gehiago</string>
+    <string name="settings_page_category_more_help">Aldatu izena hainbati aldi berean, ezarri blokeatutako kategorien PINa, edo berrezarri dena hornitzaileak duen bezala.</string>
+    <string name="settings_page_hidden_help">Orrietatik eta bilaketatik ezkutatuta dago. Erakusten duzunean, bere lekura itzultzen da.</string>
+    <string name="settings_page_hidden_none">Ez dago ezer ezkutatuta.</string>
+    <string name="content_playlist_resync_line">Azken kanalak eta filmak ekartzen ditu</string>
+    <string name="settings_line_categories">Ezkutatu, berrizendatu eta ordenatu</string>
+    <string name="settings_action_edit_help">Aldatu izena, helbidea eta gainerako aukerak.</string>
+    <string name="settings_action_info_help">Zerbitzariak erantzuten duen, harpidetzak zenbat irauten duen eta zenbat konexio onartzen dituen.</string>
+    <string name="settings_action_fix_help">Eteten den edo artxiboa ordu okerrean hasten den zerrenda baterako.</string>
+    <string name="settings_action_guide_resync_help">Gida honen azken saioak ekartzen ditu.</string>
+    <string name="settings_action_sync_help">Aukeratu zer bidali gailu honetara edo zer jaso bertatik orain.</string>
+    <string name="settings_form_advanced_line">Gutxitan behar da</string>
+    <string name="settings_clock">Erlojua</string>
+    <string name="settings_clock_help">Nola idazten dituen aplikazioak ordu guztiak: goiko erlojua, saioak eta erreproduzigailua.</string>
+    <string name="settings_colors">Koloreak</string>
+    <string name="settings_colors_help">Aplikazio osoaren koloreak. Aurrebistak bakoitza erakusten du aukeratu aurretik.</string>
 </resources>

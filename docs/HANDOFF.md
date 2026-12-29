@@ -7,6 +7,7 @@ Written 2026-12-23 for the next coding agent. Read `AGENTS.md` first; its rules 
 - **v0.2.0** is published (2026-12-23): the first release with only the new TV interface. The owner tested its release build on the TV.
 - **v0.2.1** is published (2026-12-23, [PR 15](https://github.com/usameje/MonoTV/pull/15)): TMDB trending in the big pictures of Movies and Series, a daily refresh, and hub rows from TMDB's lists (Popular; In theatres or On air now; New on streaming; New on Netflix) with only the titles the playlists hold. Asked to look at the new rows on the TV, Usame answered that everything is fine (2026-12-23).
 - **v0.2.2** is published (2026-12-24, PRs [17](https://github.com/usameje/MonoTV/pull/17) to [22](https://github.com/usameje/MonoTV/pull/22)): TMDB posters first on TV, TMDB texts and pictures (the For you hero too) follow a language or mode change without a restart, IBM Plex Sans Arabic as a subtitle font in both apps, Stalker continues into the next season, release dates always stored in ASCII digits. Usame tried the hero, the posters and the font in the debug build on the TV and confirmed them (2026-12-24).
+- **v0.4.0** (2026-12-29, PRs 32 to 39): new windows, Library, Search, channel logos, Settings with the service check, profiles and the "Who is watching?" start screen. The weather is removed.
 - **Started, not merged:** a skeleton for the first screen (For you, Movies and Series hubs first, then the grids and Details). Usame's rule: no page that fills in piece by piece; the skeleton stays until the pictures, logo and texts of the first screen are ready, at most 4 seconds once the lists are there (10 in all), and does not come back on return from Details or the player. Rows below load in the background. Only the gate class and its test are drafted.
 - **Planned next:** step 1 of the player rewrite (section 5, item 3): structure only, one player interface and smaller files, same look and behaviour. Not merged before Usame has tried it on real channels and films.
 - Database version: 64. v0.2.1 and v0.2.2 did not change it.
@@ -14,12 +15,12 @@ Written 2026-12-23 for the next coding agent. Read `AGENTS.md` first; its rules 
 | Part of the TV app | State |
 | :-- | :-- |
 | Tabs and shell, For you, Live with Home, search and guide part 1, Movies and Series hubs and grids, Details pages, trailer player, Search, Hold-OK panels, toast | New |
-| Profile page, Settings start page, About | New look; Settings sub-pages are old |
+| Settings with all its pages, Customize, profiles, adding a playlist, "Who is watching?" | New |
 | General windows (exit, text input, move, reminder, update, ...) | Old content in the colours of the new popups, a stopgap |
 | Player | New: controls, the two small panels, the one channel list, error screens, next-episode card. The television has no mini player, Multiview or audio only. The music player is old |
-| First-run setup, adding a playlist, profile management | Old |
+| First-run setup | Old |
 | Library: My List, History, Downloads, Recordings, Files | New |
-| Sports; Customize | Old |
+| Sports (its settings page is new) | Old |
 
 Jellyfin and the old dock interface are removed. **Mobile** still has its old interface; it only has to build and pass its checks until its turn comes.
 

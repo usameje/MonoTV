@@ -153,7 +153,6 @@
         <item quantity="other">지금 인기 급상승 항목 숨김 · 일치 항목이 <xliff:g id="count">%1$d</xliff:g>개뿐임</item>
     </plurals>
     <string name="shell_rail_detail_next">다음: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">닫기</string>
     <string name="database_migration_title">데이터베이스 마이그레이션 중</string>
     <string name="database_migration_body">이 버전은 채널, 영화, 시리즈를 새 데이터베이스 형식으로 저장합니다. 한 번만 진행되며 큰 재생목록에서는 최대 2분이 걸릴 수 있습니다.</string>

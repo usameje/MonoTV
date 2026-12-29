@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -78,14 +77,6 @@ internal fun MonoSettingPanelHeading(text: String, modifier: Modifier = Modifier
         overflow = TextOverflow.Ellipsis,
         modifier = modifier.padding(bottom = MonoThemeTokens.spacing.xs),
     )
-}
-
-@Composable
-internal fun MonoSettingPanelLine(label: String, value: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm)) {
-        MonoText(label, style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        MonoText(value.westernDigits(), style = MonoThemeTokens.typography.label, color = MonoThemeTokens.colors.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
 }
 
 @Composable
@@ -266,7 +257,7 @@ private fun MonoPanelChoiceRow(
         Column(Modifier.weight(1f, fill = false)) {
             MonoText(label.westernDigits(), style = MonoThemeTokens.typography.label, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (!description.isNullOrBlank()) {
-                MonoText(description, style = MonoThemeTokens.typography.meta, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                MonoText(description.westernDigits(), style = MonoThemeTokens.typography.meta, color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (preview != null) {
                 Box(
@@ -371,7 +362,7 @@ internal fun MonoPanelSwitches(items: List<Triple<String, Boolean, () -> Unit>>,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MonoText(
-                    label,
+                    label.westernDigits(),
                     style = MonoThemeTokens.typography.label,
                     color = if (focused) colors.onFocus else colors.onBackground,
                     maxLines = 1,
@@ -446,19 +437,6 @@ internal fun MonoPopupSizeSample(sizePercent: Int) {
             }
         }
     }
-}
-
-@Composable
-internal fun MonoSpanHelpBlock() {
-    MonoPanelDivider()
-    MonoSettingPanelHeading(stringResource(R.string.settings_span_heading))
-    MonoText(stringResource(R.string.settings_span_help), style = MonoThemeTokens.typography.meta, color = MonoThemeTokens.colors.onSurfaceMuted)
-    MonoText(
-        stringResource(R.string.settings_span_ch_help),
-        style = MonoThemeTokens.typography.meta,
-        color = MonoThemeTokens.colors.onSurfaceMuted,
-        modifier = Modifier.padding(top = MonoThemeTokens.spacing.xs),
-    )
 }
 
 @Composable

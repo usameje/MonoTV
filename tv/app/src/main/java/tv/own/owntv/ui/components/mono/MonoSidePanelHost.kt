@@ -26,10 +26,14 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import tv.own.owntv.features.library.rememberLibraryTop
+import tv.own.owntv.features.settings.page.SettingsExplanation
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
+import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
@@ -79,6 +83,10 @@ fun MonoSidePanelHost(
     hintHidden: Boolean = false,
     /** For a panel that holds a keyboard; every other panel keeps the shared width. */
     width: Dp = MonoSidePanelDefaults.Width,
+    /** In a panel that has the screen for itself: what stands at the end side in place of [icon] and [line], and how wide the rows are. */
+    aside: (@Composable () -> Unit)? = null,
+    settledWidth: Dp = MonoSidePanelDefaults.SettledWidth,
+    settledAsideWidth: Dp = MonoSidePanelDefaults.SettledAsideWidth,
     /** Optional overlay rendered inside the popup ABOVE the background scrim (e.g. live subtitle sample). */
     overlay: (@Composable BoxScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -86,8 +94,7 @@ fun MonoSidePanelHost(
     val scrollState = rememberScrollState()
     LaunchedEffect(focusKey) {
         if (initialFocus == null) return@LaunchedEffect
-        withFrameNanos { }
-        runCatching { initialFocus.requestFocus() }
+        restoreAfterDialogClose(initialFocus)
         if (topFocus != null) {
             repeat(3) { withFrameNanos { } }
             var frames = 0
@@ -100,6 +107,7 @@ fun MonoSidePanelHost(
     }
     BackHandler { onBack() }
     val passKeys = LocalSidePanelKeys.current
+    val settled = LocalSettledPanel.current && edge == MonoPanelEdge.END
     OwnTVPopup(onDismissRequest = onBack, stageLayout = true, stageScaled = false) {
         CompositionLocalProvider(LocalMonoHint provides hints) {
             MonoSidePanel(
@@ -111,10 +119,15 @@ fun MonoSidePanelHost(
                 scrimModifier = Modifier.longPressMenuGuard(),
                 modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit()
                     // The panel sets its own width inside the safe margins; fixing the outer width overrules it.
-                    .width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2),
+                    .then(if (settled) Modifier else Modifier.width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2)),
                 enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
-                header = header ?: icon?.let { { MonoPanelHeading(it, title, line) } },
+                // With the screen for itself the panel has the icon and the line at its end side.
+                header = header ?: icon?.let { { MonoPanelHeading(it.takeUnless { settled }, title, line.takeUnless { settled }) } },
                 edge = edge,
+                aside = aside ?: icon?.let { { SettingsExplanation(it, title, line.orEmpty()) } },
+                settledWidth = settledWidth,
+                settledAsideWidth = settledAsideWidth,
+                settledTop = rememberLibraryTop(),
                 content = content,
             )
         }

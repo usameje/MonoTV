@@ -224,6 +224,11 @@ class SettingsViewModel(
         .map { it.orEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** How many guide feeds there are. */
+    val guideCount: StateFlow<Int> = epgSourceStore.sources
+        .map { it.size }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     /**
      * Subscription expiry per source id — the "Expires …" note in the Manage-sources row.
      * Xtream reads `user_info.exp_date` from the panel; Stalker reads `account_info`/`get_profile`
@@ -823,9 +828,9 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
     fun setNavSectionHidden(section: tv.own.owntv.core.nav.MainSection, hidden: Boolean) {
         viewModelScope.launch {
-            val current = navMenuHidden.first()
-            val next = if (hidden) current + section else current - section
-            settings.setNavMenuHidden(next.map { it.name }.toSet())
+            settings.setNavMenuHidden(
+                tv.own.owntv.features.settings.page.toggleHiddenNavSection(settings.navMenuHidden.first(), section, hidden),
+            )
         }
     }
 
@@ -914,19 +919,9 @@ class SettingsViewModel(
         settings.ambientGlowPulse.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     fun setAmbientGlowPulse(enabled: Boolean) { viewModelScope.launch { settings.setAmbientGlowPulse(enabled) } }
 
-    // Weather chip: visibility toggle + manual city by default, opt-in IP location lookup.
-    val weatherEnabled: StateFlow<Boolean> =
-        settings.weatherEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
-    fun setWeatherEnabled(enabled: Boolean) { viewModelScope.launch { settings.setWeatherEnabled(enabled) } }
-    val weatherLocation: StateFlow<String> =
-        settings.weatherLocation.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
-    fun setWeatherLocation(location: String) { viewModelScope.launch { settings.setWeatherLocation(location) } }
-    val weatherAutoLocation: StateFlow<Boolean> =
-        settings.weatherAutoLocation.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-    fun setWeatherAutoLocation(enabled: Boolean) { viewModelScope.launch { settings.setWeatherAutoLocation(enabled) } }
-    val weatherFahrenheit: StateFlow<Boolean> =
-        settings.weatherFahrenheit.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-    fun setWeatherFahrenheit(fahrenheit: Boolean) { viewModelScope.launch { settings.setWeatherFahrenheit(fahrenheit) } }
+    /** The clock's hours as the user picked them; null: as the device has them. */
+    val clock24: StateFlow<Boolean?> = settings.clock24.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    fun setClock24(on: Boolean) { viewModelScope.launch { settings.setClock24(on) } }
 
     // Per-section "remember last item per category" (default OFF). OFF resets the browse list to the top
     // when switching category; ON keeps a separate scroll position per category. The Live toggle also

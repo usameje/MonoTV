@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Job
@@ -46,12 +47,12 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
-import tv.own.owntv.core.weather.WeatherInfo
 import tv.own.owntv.features.library.LibraryScreen
 import tv.own.owntv.features.library.rememberLibraryTop
-import tv.own.owntv.features.more.PlaylistSwitch
-import tv.own.owntv.features.more.TopTabsMore
+import tv.own.owntv.features.settings.page.PlaylistSwitch
+import tv.own.owntv.features.settings.page.SettingsWho
 import tv.own.owntv.features.shell.LibraryPage
 import tv.own.owntv.features.shell.LocalShellTop
 import tv.own.owntv.features.shell.OfflineBanner
@@ -99,8 +100,6 @@ internal fun MonoShell(
     profileName: String,
     playlists: List<SourceEntity>,
     activePlaylistId: Long,
-    weatherInfo: WeatherInfo?,
-    weatherFahrenheit: Boolean,
     activeProfileId: Long?,
     isOffline: Boolean,
     onSwitchProfile: () -> Unit,
@@ -133,7 +132,7 @@ internal fun MonoShell(
     var parked by remember { mutableStateOf(false) }
     var entryJob by remember { mutableStateOf<Job?>(null) }
 
-    // Where Back from Search or More returns to.
+    // Where Back from Search or Settings returns to.
     var lastSection by remember { mutableStateOf(MainSection.HOME) }
     val tabs = monoTabs(visibleSections)
     val tab = monoTabOf(selectedSection)
@@ -187,6 +186,7 @@ internal fun MonoShell(
             runCatching { selectedTab.requestFocus() }
         }
     }
+    val backToLastTab: () -> Unit = { selectAndFocusBar(lastSection.takeIf { monoTabOf(it) in tabs } ?: MainSection.HOME) }
     val enterWithin: (Int) -> Unit = { frames ->
         entryJob?.cancel()
         focus.held = false
@@ -246,13 +246,8 @@ internal fun MonoShell(
         )
         when (back) {
             MonoBack.ForYou -> selectAndFocusBar(MainSection.HOME)
-            MonoBack.LastTab -> selectAndFocusBar(lastSection.takeIf { monoTabOf(it) in tabs } ?: MainSection.HOME)
+            MonoBack.LastTab -> backToLastTab()
             is MonoBack.Shared -> when (back.action) {
-                BackAction.SETTINGS_TO_MORE -> {
-                    focus.held = false
-                    host.restoreFocus = true
-                    onSelectSection(MainSection.MORE)
-                }
                 BackAction.RETURN_TO_SEARCH -> {
                     focus.held = false
                     content.returnToSearch()
@@ -361,8 +356,9 @@ internal fun MonoShell(
                         tabs = tabs,
                         selectedIndex = selectedIndex,
                         selectedSection = selectedSection,
-                        weatherInfo = weatherInfo,
-                        weatherFahrenheit = weatherFahrenheit,
+                        avatarId = avatarId,
+                        avatarPath = avatarPath,
+                        profileName = profileName,
                         selectedTab = selectedTab,
                         focusable = focus::barOpen,
                         onSelectTab = selectTab,
@@ -374,7 +370,7 @@ internal fun MonoShell(
                         },
                         onProfile = {
                             host.restoreFocus = false
-                            onSelectSection(MainSection.MORE)
+                            onSelectSection(MainSection.SETTINGS)
                             enterScreen()
                         },
                         onDown = { fromIcon ->
@@ -479,16 +475,14 @@ internal fun MonoShell(
                                         uiZoomPercent = uiZoomPercent,
                                         onSetZoom = onSetZoom,
                                         onFocusBar = focusBar,
-                                        profileName = profileName,
-                                        avatarId = avatarId,
-                                        avatarPath = avatarPath,
-                                        onSwitchProfile = onSwitchProfile,
-                                        topTabsMore = TopTabsMore(
-                                            playlist = if (playlists.size > 1) {
-                                                PlaylistSwitch(host::openPlaylistPicker, host::updatePlaylistPillBounds)
-                                            } else {
-                                                null
-                                            },
+                                        onLeaveSettings = backToLastTab,
+                                        settingsWho = SettingsWho(
+                                            name = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
+                                            avatarId = avatarId,
+                                            avatarPath = avatarPath,
+                                            onSwitch = onSwitchProfile,
+                                            onPickAvatar = host::openAvatarPicker,
+                                            playlist = if (playlists.size > 1) PlaylistSwitch(host.playlistLabel, host::openPlaylistPicker) else null,
                                         ),
                                         monoHome = if (selectedSection == MainSection.HOME) {
                                             MonoHomeHost(

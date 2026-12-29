@@ -52,32 +52,32 @@
     <string name="sync_error_unreachable">تعذّر الوصول إلى الخادم. تحقق من العنوان ومن اتصالك.</string>
     <string name="sync_error_connection">تعذّر الاتصال بالخادم. قد يكون متوقفًا، أو قد يكون العنوان غير صحيح.</string>
     <string name="sync_error_interrupted">قاطع الخادم عملية التنزيل. يُرجى المحاولة مرة أخرى.</string>
-    <string name="sync_error_mac">رفضت البوابة عنوان MAC هذا. تحقق من عنوان MAC (ومن تاريخ التلفاز ووقته) — أو ربما انتهت صلاحية الاشتراك.</string>
-    <string name="sync_error_invalid_mac">عنوان MAC غير صالح — استخدم AA:BB:CC:DD:EE:FF</string>
+    <string name="sync_error_mac">رفضت البوابة عنوان MAC هذا. تحقق من عنوان MAC وتاريخ التلفزيون ووقته، أو ربما انتهت صلاحية الاشتراك.</string>
+    <string name="sync_error_invalid_mac">عنوان MAC غير صالح. استخدم AA:BB:CC:DD:EE:FF.</string>
     <string name="sync_counts_separator">"  ·  "</string>
     <string name="sync_counts_success">تمت المزامنة بنجاح</string>
     <string name="sync_counts_synced">تمت مزامنة <xliff:g id="counts">%1$s</xliff:g></string>
     <string name="sync_import_warnings">تم الاستيراد مع وجود تحذيرات: <xliff:g id="phases">%1$s</xliff:g></string>
     <string name="sync_warning_phase_error"><xliff:g id="phase">%1$s</xliff:g>: <xliff:g id="message">%2$s</xliff:g></string>
     <plurals name="sync_warning_catalog_shrink">
-        <item quantity="zero">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> من العناصر الموجودة — أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أجرِ المزامنة مرة أخرى، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
-        <item quantity="one">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصر موجود — أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أجرِ المزامنة مرة أخرى، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزاله بالفعل.</item>
-        <item quantity="two">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصرين موجودين — أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أجرِ المزامنة مرة أخرى، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالهما بالفعل.</item>
-        <item quantity="few">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عناصر موجودة — أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أجرِ المزامنة مرة أخرى، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
-        <item quantity="many">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصرًا موجودًا — أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أجرِ المزامنة مرة أخرى، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
-        <item quantity="other">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصر موجود — أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أجرِ المزامنة مرة أخرى، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
+        <item quantity="zero">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> من العناصر الموجودة. أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أعد المزامنة، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
+        <item quantity="one">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصر موجود. أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أعد المزامنة، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزاله بالفعل.</item>
+        <item quantity="two">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصرين موجودين. أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أعد المزامنة، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالهما بالفعل.</item>
+        <item quantity="few">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عناصر موجودة. أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أعد المزامنة، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
+        <item quantity="many">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصرًا موجودًا. أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أعد المزامنة، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
+        <item quantity="other">تم الاحتفاظ بـ <xliff:g id="stored">%1$d</xliff:g> عنصر موجود. أعاد هذا الاستيراد عددًا أقل بنسبة <xliff:g id="percent">%2$d</xliff:g>%%. أعد المزامنة، أو استخدم فرض المزامنة النظيفة إذا كان المزوّد قد أزالها بالفعل.</item>
     </plurals>
     <string name="sync_warning_bulk_truncated">انقطعت قائمة المزوّد في منتصفها، لذلك جُلب الباقي فئةً تلو الأخرى. كل شيء موجود، لكن هذه المزامنة استغرقت وقتًا أطول من المعتاد.</string>
     <string name="sync_warning_bulk_truncated_partial">انقطعت قائمة المزوّد في منتصفها ولم يتسنَّ استرداد كل شيء. قد تكون بعض العناوين مفقودة حتى المزامنة التالية.</string>
     <plurals name="sync_warning_page_failures">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> صفحة من صفحات المصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> صفحة مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> صفحتان من صفحات المصدر تعذّر تحميلهما؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
+        <item quantity="two">صفحتان من صفحات المصدر تعذّر تحميلهما؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="few"><xliff:g id="count">%1$d</xliff:g> صفحات مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> صفحة مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> صفحة مصدر تعذّر تحميلها؛ قد يكون بعض المحتوى مفقودًا حتى المزامنة التالية.</item>
     </plurals>
-    <string name="sync_remainder_note">لا تزال بقية الكتالوج قيد المزامنة في الخلفية — يمكنك بدء المشاهدة الآن. يظهر التقدم في الشريحة الصغيرة أسفل الشاشة.</string>
+    <string name="sync_remainder_note">لا تزال بقية الكتالوج قيد المزامنة في الخلفية، ويمكنك بدء المشاهدة الآن. يظهر التقدم في الشريحة الصغيرة أسفل الشاشة.</string>
     <string name="sync_progress_preparing">جارٍ تحضير الكتالوج</string>
     <string name="sync_progress_connecting">جارٍ الاتصال بالمصدر…</string>
     <string name="sync_progress_syncing">جارٍ مزامنة الكتالوج</string>
@@ -109,7 +109,7 @@
     <plurals name="sync_count_channels">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> قناة</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> قناة</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> قناتان</item>
+        <item quantity="two">قناتان</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> قنوات</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> قناة</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> قناة</item>
@@ -117,7 +117,7 @@
     <plurals name="sync_count_movies">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> فيلم</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> فيلم</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> فيلمان</item>
+        <item quantity="two">فيلمان</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> أفلام</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> فيلمًا</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> فيلم</item>
@@ -125,7 +125,7 @@
     <plurals name="sync_count_series">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> مسلسل</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> مسلسل</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> مسلسلان</item>
+        <item quantity="two">مسلسلان</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> مسلسلات</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> مسلسلًا</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> مسلسل</item>
@@ -133,7 +133,7 @@
     <plurals name="sync_count_epg">
         <item quantity="zero"><xliff:g id="count">%1$s</xliff:g> إدخال في دليل البرامج الإلكتروني</item>
         <item quantity="one"><xliff:g id="count">%1$s</xliff:g> إدخال في دليل البرامج الإلكتروني</item>
-        <item quantity="two"><xliff:g id="count">%1$s</xliff:g> إدخالان في دليل البرامج الإلكتروني</item>
+        <item quantity="two">إدخالان في دليل البرامج الإلكتروني</item>
         <item quantity="few"><xliff:g id="count">%1$s</xliff:g> إدخالات في دليل البرامج الإلكتروني</item>
         <item quantity="many"><xliff:g id="count">%1$s</xliff:g> إدخالًا في دليل البرامج الإلكتروني</item>
         <item quantity="other"><xliff:g id="count">%1$s</xliff:g> إدخال في دليل البرامج الإلكتروني</item>
@@ -149,7 +149,7 @@
     <plurals name="sync_categories_added">
         <item quantity="zero">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="one">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
-        <item quantity="two">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئتين</item>
+        <item quantity="two">تمت إضافة فئتين</item>
         <item quantity="few">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئات</item>
         <item quantity="many">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="other">تمت إضافة <xliff:g id="count">%1$d</xliff:g> فئة</item>
@@ -157,19 +157,19 @@
     <plurals name="sync_categories_removed">
         <item quantity="zero">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="one">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
-        <item quantity="two">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئتين</item>
+        <item quantity="two">تمت إزالة فئتين</item>
         <item quantity="few">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئات</item>
         <item quantity="many">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
         <item quantity="other">تمت إزالة <xliff:g id="count">%1$d</xliff:g> فئة</item>
     </plurals>
-    <string name="sync_error_portal">تعذّر الوصول إلى البوابة. تحقق من عنوان URL الخاص بالبوابة — فهو ينتهي عادةً بـ /c/.</string>
+    <string name="sync_error_portal">تعذّر الوصول إلى البوابة. تحقق من عنوان البوابة، فهو ينتهي عادةً بـ /c/.</string>
     <string name="sync_error_session">انتهت صلاحية جلسة البوابة. يُرجى المحاولة مرة أخرى.</string>
     <string name="sync_error_auth">رفض الخادم بيانات تسجيل دخولك. تحقق من اسم المستخدم وكلمة المرور.</string>
     <string name="sync_error_not_found">لم يتم العثور عليه على الخادم. تحقق من عنوان URL.</string>
     <string name="sync_error_server">واجه الخادم مشكلة. يُرجى المحاولة مرة أخرى لاحقًا.</string>
-    <string name="sync_error_secure">فشل الاتصال الآمن — ربما تكون شهادة الخادم غير صالحة.</string>
-    <string name="sync_error_malformed_guide">كانت بيانات دليل البرامج الواردة من الخادم بتنسيق غير صالح. ربما تم تحميل بعضها رغم ذلك — يُرجى المحاولة مرة أخرى، أو التحقق من عنوان URL الخاص بدليل البرامج الإلكتروني.</string>
-    <string name="sync_error_guide_empty">هذا الدليل فارغ حاليًا. ربما لم ينشره المزوّد بعد — يرجى المحاولة لاحقًا.</string>
+    <string name="sync_error_secure">فشل الاتصال الآمن. ربما تكون شهادة الخادم غير صالحة.</string>
+    <string name="sync_error_malformed_guide">وصلت بيانات دليل البرامج من الخادم بتنسيق غير صالح، وربما تم تحميل بعضها رغم ذلك. حاول مرة أخرى، أو تحقق من رابط دليل البرامج.</string>
+    <string name="sync_error_guide_empty">هذا الدليل فارغ حاليًا. ربما لم ينشره المزوّد بعد، فحاول لاحقًا.</string>
     <string name="sync_error_guide_no_matching_channels">لا تتطابق أي من قنوات هذا الدليل مع قنوات قائمة التشغيل بعد. افتح دليل البرامج الإلكتروني واستخدم مطابقة دليل البرامج الإلكتروني تلقائيًا لربطها حسب الاسم.</string>
     <string name="common_minutes">دقائق</string>
     <string name="common_size_mb"><xliff:g id="size">%1$s</xliff:g> ميجابايت</string>
@@ -196,7 +196,7 @@
     <plurals name="sync_status_trending_received">
         <item quantity="zero">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصر رائج</item>
         <item quantity="one">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصر رائج</item>
-        <item quantity="two">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصرين رائجين</item>
+        <item quantity="two">تم استلام أحدث عنصرين رائجين</item>
         <item quantity="few">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عناصر رائجة</item>
         <item quantity="many">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصرًا رائجًا</item>
         <item quantity="other">تم استلام أحدث <xliff:g id="count">%1$d</xliff:g> عنصر رائج</item>
@@ -234,7 +234,6 @@
         <item quantity="other">«الرائج الآن» مخفي · <xliff:g id="count">%1$d</xliff:g> مطابقة فقط</item>
     </plurals>
     <string name="shell_rail_detail_next">التالي: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">تجاهل</string>
     <string name="database_migration_title">جارٍ ترحيل قاعدة البيانات</string>
     <string name="database_migration_body">يخزّن هذا الإصدار قنواتك وأفلامك ومسلسلاتك بتنسيق قاعدة بيانات جديد. يحدث هذا مرة واحدة فقط وقد يستغرق حتى دقيقتين مع قوائم التشغيل الكبيرة.</string>

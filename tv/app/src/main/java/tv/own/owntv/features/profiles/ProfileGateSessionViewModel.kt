@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import tv.own.owntv.core.home.GateTitle
 
 /**
  * Activity-scoped gate/session state for the profile gate and the in-session "Who's watching?"
@@ -47,6 +48,21 @@ class ProfileGateSessionViewModel : ViewModel() {
     var switchProfileRequested by mutableStateOf(false)
         private set
 
+    /** The title chosen on the start screen, opened once after a profile was entered. Memory only. */
+    var wantedTitle by mutableStateOf<GateTitle?>(null)
+        private set
+
+    fun wantTitle(title: GateTitle) {
+        wantedTitle = title
+    }
+
+    fun forgetWantedTitle() {
+        wantedTitle = null
+    }
+
+    /** The wanted title, once: the next call has none. */
+    fun takeWantedTitle(): GateTitle? = wantedTitle.also { wantedTitle = null }
+
     /** Record successful authentication for exactly [profileId], then close any pending switch gate. */
     fun authenticateProfile(profileId: Long?) {
         authenticatedProfileId = profileId?.takeIf { it >= 0L }
@@ -81,6 +97,7 @@ class ProfileGateSessionViewModel : ViewModel() {
     /** Open the add-profile onboarding from the gate. */
     fun startAddingProfile() {
         addingProfile = true
+        forgetWantedTitle()
         switchProfileRequested = false
     }
 
@@ -97,6 +114,7 @@ class ProfileGateSessionViewModel : ViewModel() {
 
     /** Back out of a user-requested switch: restore authentication for the unchanged active profile. */
     fun cancelSwitchProfileRequest(activeProfileId: Long?) {
+        forgetWantedTitle()
         switchProfileRequested = false
         authenticateProfile(activeProfileId)
     }
@@ -110,6 +128,7 @@ class ProfileGateSessionViewModel : ViewModel() {
         // A forced chooser is a new authentication boundary. If the user backs out, the caller
         // explicitly restores the unchanged active profile id via cancelSwitchProfileRequest().
         authenticatedProfileId = null
+        forgetWantedTitle()
         switchProfileRequested = true
     }
 }

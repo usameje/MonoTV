@@ -34,6 +34,10 @@ object SourceOverrides {
     fun vodEngineOf(source: SourceEntity?): EnginePreference? =
         source?.vodEnginePreference?.let { runCatching { EnginePreference.valueOf(it) }.getOrNull() }
 
+    /** [source]'s own Live TV engine, or null when it follows the global one. */
+    fun liveEngineOf(source: SourceEntity?): EnginePreference? =
+        source?.liveEnginePreference?.let { runCatching { EnginePreference.valueOf(it) }.getOrNull() }
+
     /** [source]'s own "Give up after" in seconds (0 = never), or null when it follows the global one. */
     fun liveTuneTimeoutSecsOf(source: SourceEntity?): Int? =
         source?.liveTuneTimeoutSecs?.coerceIn(0, MAX_TUNE_TIMEOUT_SECS)

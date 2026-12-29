@@ -6,11 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
+- **Service check on TV:** "Fix problems" in Settings asks the playlists, guides, film details, trailers, subtitles and skip times, and looks at the free space. A problem comes first, with what to do about it.
+- **"Who is watching?" is a new start screen on TV:** the profiles are a list of round pictures with an edit button, beside a film or series from your playlists that you can open right after choosing a profile. It shows only titles that are safe to show before a profile is chosen.
+- **20 new profile pictures** in the colours of the theme, on TV and phone. On TV the picture of the profile in use stands in the top bar.
+- **12 or 24 hour clock on TV,** as you choose in Settings. The clock in the bar is larger.
 - **Channel logos on TV** come from the public iptv-org list first, when the name and country match. The country comes from the channel's or its category's name, and small differences in writing do not matter. The provider's logo is next, then the picons collection, then the channel's name. A missing or broken picture gives way to the next source by itself. A "+1" channel has the logo of its channel, and a coloured badge that is readable by itself gets no white box. A general picture the provider gave many channels comes after a channel's own picons logo, and a small logo in a large empty picture fills its place.
 - **Provider labels on TV are badges:** a word like "VIP:" that a provider puts in front of many channel names is a small badge beside the clean name. Inside a category whose title already says it, the badge is left out. A colon that belongs to a real name stays.
 
 ### Changed
+- **New Settings on TV:** a menu at the side, rows in cards with their value under the name, and an explanation of the row you are on beside them. Everything that opens inside is a page of the same design, and Back returns to its row. The person icon opens Settings directly.
+- **Playlists and guides on TV:** the facts of a playlist or guide stand in order beside the list. Adding one asks only for what is needed, with an explanation for every field; the rest is under Advanced options.
+- **Categories and hidden** is one page in the TV Settings. One press on a hidden category, channel, film or series shows it again.
+- **Colours on TV** show a live preview of each theme before you choose it, and the start screen has the colour of your theme.
+- **Changing the app's language on TV** happens in place, without a flicker.
 - **New Library on TV:** My List, History, Downloads, Recordings and Files are pages of one design, chosen from a menu at the side. Films and series are posters without text; the title, facts and description of the one you are on stand above the rows, over its picture. History also holds the channels you watched, Downloads shows progress on the poster and pauses or resumes with OK, and holding OK opens every other action.
 - **One order for a title's facts on TV:** Films and series show the year, the length or seasons and the genres in this order on every page. The badges stand side by side: rating and quality on their own line above the facts, rating and age at the start of the line in Library and Search. They all have one height, and For you shows the quality as well. Genres are one list with commas, and a dot stands only between two different facts.
 - **Files on TV** is one list: your folders and servers at the side, the open folder beside them. Back goes up a folder, OK continues a video where you left it, and holding OK offers starting over, another app, downloading and deleting.
@@ -20,7 +31,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Names on TV are typed with the app's own keyboard.** The keys for space, delete and clear show only an icon.
 - **App updates on TV** download in the background without interrupting what you watch. When one is ready, a window says what is new and what happens next, then Android's own install screen opens; its Open button brings you back.
 
+### Removed
+- **Weather** is gone from the TV app.
+- **Engine and decoder settings on TV:** the app chooses by itself. The choice in the player for one film or channel stays.
+- **The Quick group of the TV Settings,** the developer page, and settings that are now a fixed value.
+
 ### Fixed
+- **Audio and subtitle language lists in the TV Settings** open at once.
+- **Files on TV** says when Android's storage permission is missing, and asks for it.
 - **The player's tabs and labels on TV are readable over a bright picture:** the bottom of the picture is darker behind the controls, the live tabs and the episodes.
 
 ## [0.3.2] - 2026-12-28

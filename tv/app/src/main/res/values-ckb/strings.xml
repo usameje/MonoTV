@@ -58,4 +58,16 @@
         <item quantity="one">%1$d بڕگە</item>
         <item quantity="other">%1$d بڕگە</item>
     </plurals>
+    <string name="library_files_hidden">فایلەکانت شاراوەن</string>
+    <string name="library_files_hidden_help">ڕێگە بە دەستگەیشتن بە بیرگە بدە بۆ بینینی ڤیدیۆ و مۆسیقای سەر ئەم ئامێرە و درایڤەکانی USB.</string>
+    <string name="library_files_allow">ڕێگەدان</string>
+    <string name="settings_dev_title">گەشەپێدەر</string>
+    <string name="settings_dev_help">ئامراز بۆ تاقیکردنەوەی ئەپەکە. تەنها لە وەشانە تاقیکارییەکاندا هەن.</string>
+    <string name="settings_dev_trending">نوێکردنەوەی باوەکان ئێستا</string>
+    <string name="settings_dev_trending_help">فیلم و زنجیرە باوەکان بۆ هەموو لیستەکان دووبارە بار دەکات، بەبێ چاوەڕوانی نوێکردنەوەی داهاتوو.</string>
+    <string name="settings_about_app">ئەپەکە</string>
+    <string name="settings_about_data">پۆستەر و وردەکاری</string>
+    <string name="settings_about_sent">چی دەنێردرێت</string>
+    <string name="settings_about_sent_help">ناوی ئەو بابەتانەی دەیانبینیت بۆ TMDB دەنێردرێن بۆ دۆزینەوەی پۆستەر و وردەکاری.</string>
+    <string name="settings_about_code">کۆدی سەرچاوە</string>
 </resources>

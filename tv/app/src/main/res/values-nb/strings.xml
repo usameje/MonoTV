@@ -57,4 +57,16 @@
         <item quantity="one">%1$d element</item>
         <item quantity="other">%1$d elementer</item>
     </plurals>
+    <string name="library_files_hidden">Filene dine er skjult</string>
+    <string name="library_files_hidden_help">Gi tilgang til lagringen for å se videoer og musikk på denne enheten og på USB-stasjoner.</string>
+    <string name="library_files_allow">Gi tilgang</string>
+    <string name="settings_dev_title">Utvikler</string>
+    <string name="settings_dev_help">Verktøy for å teste appen. De finnes bare i testversjoner.</string>
+    <string name="settings_dev_trending">Oppdater trender nå</string>
+    <string name="settings_dev_trending_help">Laster populære filmer og serier på nytt for alle spillelister, uten å vente på neste planlagte oppdatering.</string>
+    <string name="settings_about_app">Appen</string>
+    <string name="settings_about_data">Plakater og detaljer</string>
+    <string name="settings_about_sent">Hva som sendes</string>
+    <string name="settings_about_sent_help">Titlene du blar gjennom, sendes til TMDB for å finne plakater og detaljer.</string>
+    <string name="settings_about_code">Kildekode</string>
 </resources>

@@ -12,12 +12,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
-import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.home.HomeViewModel
@@ -56,14 +54,11 @@ internal class ShellContentState(
     // "Add a playlist" on the start page: Settings opens on Sources with the add form up.
     var openSourceAdd by mutableStateOf(false)
     var searchReturn by mutableStateOf<MainSection?>(null)
-    // More › Settings opens Settings at a group, or with its search open.
-    var settingsStart by mutableStateOf<tv.own.owntv.features.settings.page.SettingsStart?>(null)
     var homeEntry by mutableStateOf<(() -> Boolean)?>(null)
     // The Live page's entry hook, the guide's included.
     var guideEntry by mutableStateOf<(() -> Boolean)?>(null)
     var vodEntry by mutableStateOf<(() -> Boolean)?>(null)
     var searchEntry by mutableStateOf<(() -> Boolean)?>(null)
-    var moreEntry by mutableStateOf<(() -> Boolean)?>(null)
     var sportsEntry by mutableStateOf<(() -> Boolean)?>(null)
     var settingsEntry by mutableStateOf<(() -> Boolean)?>(null)
 
@@ -72,7 +67,7 @@ internal class ShellContentState(
     val setLibraryEntry: ((() -> Boolean)?) -> Unit = { libraryEntry = it }
     var libraryKey by mutableStateOf<String?>(null)
 
-    // More's and Library's play and open actions: the paths Home uses, so the engine ladder, resume and
+    // Library's play and open actions: the paths Home uses, so the engine ladder, resume and
     // Continue all apply.
     fun playChannel(id: Long) {
         scope.launch { if (liveVm.ensurePlayingByIdAsync(id)) host.playback.openFullscreen(MainSection.LIVE_TV) }
@@ -99,7 +94,6 @@ internal class ShellContentState(
         MainSection.MOVIES, MainSection.SERIES -> vodEntry
         MainSection.DOWNLOADS, MainSection.FILES -> libraryEntry
         MainSection.SEARCH -> searchEntry
-        MainSection.MORE -> moreEntry
         MainSection.SPORTS -> sportsEntry
         MainSection.SETTINGS -> settingsEntry
         else -> null
@@ -232,12 +226,8 @@ internal fun ShellContent(
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     onFocusBar: () -> Unit,
-    profileName: String,
-    avatarId: Int,
-    avatarPath: String,
-    onSwitchProfile: () -> Unit,
-    /** What More needs of the top-tab shell. */
-    topTabsMore: tv.own.owntv.features.more.TopTabsMore? = null,
+    onLeaveSettings: () -> Unit,
+    settingsWho: tv.own.owntv.features.settings.page.SettingsWho,
     /** Home's host; null in every other section. */
     monoHome: tv.own.owntv.features.shell.mono.MonoHomeHost? = null,
     /** Host of the Live page with its guide; null in every other section. */
@@ -250,7 +240,6 @@ internal fun ShellContent(
     var playerMode by shellVm.playerMode
     // One-shot: set when leaving the player so the returning browse screen re-focuses the item you played.
     var restoreFocus by host::restoreFocus
-    val playlistLabel = host.playlistLabel
     // Home's Live sports row opens a match page through the same request the player's Match button uses.
     val sportsMatchRequests = koinInject<tv.own.owntv.features.sports.SportsPlayback>()
     // Every change of the player's mode is the host's; these names are what the screens' wiring calls.
@@ -270,34 +259,7 @@ internal fun ShellContent(
     }
 
         when {
-            // More — the hub the rail's last item opens. Settings is a row in it.
-            selectedSection == MainSection.MORE -> tv.own.owntv.features.more.MoreScreen(
-                profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
-                playlistLabel = playlistLabel,
-                avatarId = avatarId,
-                avatarPath = avatarPath,
-                onSwitchProfile = onSwitchProfile,
-                onPickAvatar = { host.openAvatarPicker() },
-                onOpenSettings = { place ->
-                    settingsStart = tv.own.owntv.features.settings.page.SettingsStart(place)
-                    onSelectSection(MainSection.SETTINGS)
-                },
-                onPlayChannel = ::playChannel,
-                onPlayMovie = ::playMovie,
-                onPlayEpisode = ::playEpisode,
-                onOpenSeries = ::openSeries,
-                onChildFocused = { onContentFocused() },
-                onEntryHook = { moreEntry = it },
-                restoreFocus = restoreFocus,
-                onRestored = { restoreFocus = false },
-                topTabs = topTabsMore,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .onFocusChanged { if (it.hasFocus) onContentFocused() }
-                    .focusGroup(),
-            )
-
-            selectedSection == MainSection.SETTINGS -> SettingsSection(state, uiZoomPercent, onSetZoom, onFocusBar, onContentFocused)
+            selectedSection == MainSection.SETTINGS -> SettingsSection(state, uiZoomPercent, onSetZoom, onFocusBar, onContentFocused, settingsWho, onLeaveSettings)
 
             selectedSection == MainSection.HOME && monoHome != null -> ShellHome(
                 state = state,

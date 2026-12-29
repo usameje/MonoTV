@@ -56,4 +56,16 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d 件</item>
     </plurals>
+    <string name="library_files_hidden">ファイルが表示されていません</string>
+    <string name="library_files_hidden_help">このデバイスとUSBドライブの動画や音楽を表示するには、ストレージへのアクセスを許可してください。</string>
+    <string name="library_files_allow">アクセスを許可</string>
+    <string name="settings_dev_title">開発者</string>
+    <string name="settings_dev_help">アプリをテストするためのツールです。テスト版にのみあります。</string>
+    <string name="settings_dev_trending">トレンドを今すぐ更新</string>
+    <string name="settings_dev_trending_help">次の更新を待たずに、すべてのプレイリストの人気の映画とシリーズを読み込み直します。</string>
+    <string name="settings_about_app">アプリ</string>
+    <string name="settings_about_data">ポスターと詳細</string>
+    <string name="settings_about_sent">送信される内容</string>
+    <string name="settings_about_sent_help">閲覧したタイトルは、ポスターと詳細を検索するため TMDB に送信されます。</string>
+    <string name="settings_about_code">ソースコード</string>
 </resources>

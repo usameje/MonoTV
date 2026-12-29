@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.longPressMenuGuard
+import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
@@ -36,13 +38,14 @@ private val WindowIcon = 64.dp
 private val WindowIconLine = 3.7.dp
 private val LineWidth = 320.dp
 
-/** One button of a window. [focused] marks the one the window opens on. */
+/** One button of a window. [focused] marks the one the window opens on; [primary] gives it the accent fill at rest. */
 class MonoWindowButton(
     val label: String,
     val onClick: () -> Unit,
     val focused: Boolean = false,
     val icon: OwnTVIcon? = null,
     val enabled: Boolean = true,
+    val primary: Boolean = false,
 )
 
 /**
@@ -67,8 +70,7 @@ fun MonoWindow(
 ) {
     val first = remember { FocusRequester() }
     LaunchedEffect(focusKey) {
-        withFrameNanos { }
-        runCatching { first.requestFocus() }
+        restoreAfterDialogClose(first)
     }
     MonoPopupDialog(
         onDismiss = { if (closable) onDismiss() },
@@ -95,7 +97,7 @@ private fun WindowHeading(icon: OwnTVIcon, title: String, line: String?) {
         OwnTVIcon(icon, colors.onBackground, Modifier.size(WindowIcon), strokeWidth = WindowIconLine)
         MonoText(
             title,
-            style = type.title.copy(lineBreak = LineBreak.Heading),
+            style = monoHeadingStyle().copy(lineBreak = LineBreak.Heading),
             color = colors.onBackground,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -128,15 +130,26 @@ fun MonoWindowButtons(buttons: List<MonoWindowButton>, first: FocusRequester = r
         modifier = modifier.fillMaxWidth().padding(top = MonoSidePanelDefaults.ButtonsGap),
         content = {
             buttons.forEachIndexed { index, button ->
-                PillButton(
-                    text = button.label,
-                    onClick = button.onClick,
-                    enabled = button.enabled,
-                    translucent = true,
-                    horizontalPadding = MonoThemeTokens.spacing.md,
-                    modifier = if (index == start) Modifier.focusRequester(first) else Modifier,
-                    leadingIcon = button.icon?.let { { tint -> OwnTVIcon(it, tint, Modifier.size(18.dp)) } },
-                )
+                // Keep the marked button's node and focus if another button is inserted before it.
+                key(if (index == start) -1 else index) {
+                    val draw: @Composable () -> Unit = {
+                        PillButton(
+                            text = button.label,
+                            onClick = button.onClick,
+                            primary = button.primary,
+                            enabled = button.enabled,
+                            translucent = !button.primary,
+                            horizontalPadding = MonoThemeTokens.spacing.md,
+                            modifier = if (index == start) Modifier.focusRequester(first) else Modifier,
+                            leadingIcon = button.icon?.let { { tint -> OwnTVIcon(it, tint, Modifier.size(18.dp)) } },
+                        )
+                    }
+                    if (button.primary) {
+                        CompositionLocalProvider(LocalPopupButtons provides false, content = draw)
+                    } else {
+                        draw()
+                    }
+                }
             }
         },
     ) { measurables, constraints ->

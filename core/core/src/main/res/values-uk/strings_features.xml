@@ -6,7 +6,7 @@
     <string name="profiles_edit">Редагувати профіль</string>
     <string name="profiles_name">Ім’я</string>
     <string name="profiles_name_hint">наприклад, Олексій</string>
-    <string name="profiles_avatar">АВАТАР</string>
+    <string name="profiles_avatar">Аватар</string>
     <string name="profiles_avatar_own_picture">Власне зображення</string>
     <string name="profiles_kids">Дитячий профіль</string>
     <string name="profiles_kids_description">Спрощений безпечний перегляд</string>
@@ -25,6 +25,9 @@
     <string name="profiles_save">Зберегти</string>
     <string name="profiles_gate_title">Хто дивиться?</string>
     <string name="profiles_gate_subtitle">Кожен профіль має власне обране та історію</string>
+    <string name="profiles_gate_new">Новий</string>
+    <string name="profiles_gate_pick_for_title">Виберіть, хто дивиться, щоб відкрити</string>
+    <string name="profiles_gate_new_title">Профіль для кожного вдома</string>
     <string name="profiles_wrong_pin">Неправильний PIN-код — спробуйте ще раз</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — введіть PIN-код</string>
     <string name="profiles_protected_edit">Цей профіль має блокування профілю або блокування налаштувань. Введіть будь-який із двох PIN-кодів, щоб його змінити.</string>
@@ -596,4 +599,17 @@
     <string name="sports_broadcasts_espn">Від ESPN (лише США)</string>
     <string name="sports_broadcasts_find_first">Скористайтеся «Знайти канали», щоб показати канали з вашої програми передач, які показують цей матч.</string>
     <string name="sports_broadcasts_none">Немає</string>
+    <string name="sports_none_chosen">Немає</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> команда</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> команди</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> команд</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> команди</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="few">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="many">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="other">Вибрано <xliff:g id="chosen">%1$d</xliff:g> з <xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>

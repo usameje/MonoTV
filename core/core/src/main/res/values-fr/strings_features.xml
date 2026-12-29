@@ -5,7 +5,7 @@
     <string name="profiles_edit">Modifier le profil</string>
     <string name="profiles_name">Nom</string>
     <string name="profiles_name_hint">p. ex. Alex</string>
-    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar">Avatar</string>
     <string name="profiles_avatar_own_picture">Votre propre image</string>
     <string name="profiles_kids">Profil enfant</string>
     <string name="profiles_kids_description">Navigation simplifiée et sécurisée</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Enregistrer</string>
     <string name="profiles_gate_title">Qui regarde ?</string>
     <string name="profiles_gate_subtitle">Chaque profil garde ses propres favoris et son historique</string>
+    <string name="profiles_gate_new">Nouveau</string>
+    <string name="profiles_gate_pick_for_title">Choisissez qui regarde pour l\'ouvrir</string>
+    <string name="profiles_gate_new_title">Un profil pour chacun à la maison</string>
     <string name="profiles_wrong_pin">PIN incorrect — réessayez</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — saisissez le PIN</string>
     <string name="profiles_protected_edit">Il a un verrouillage de profil ou un verrouillage des paramètres. Saisissez l’un des deux PIN pour le modifier.</string>
@@ -572,4 +575,15 @@
     <string name="sports_broadcasts_espn">Selon ESPN (États-Unis uniquement)</string>
     <string name="sports_broadcasts_find_first">Utilisez Trouver les chaînes pour lister les chaînes de votre guide qui diffusent ce match.</string>
     <string name="sports_broadcasts_none">Aucune indiquée</string>
+    <string name="sports_none_chosen">Aucun</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> équipe</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> équipes</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> équipes</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> sur <xliff:g id="total">%2$d</xliff:g> choisie</item>
+        <item quantity="many"><xliff:g id="chosen">%1$d</xliff:g> sur <xliff:g id="total">%2$d</xliff:g> choisies</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> sur <xliff:g id="total">%2$d</xliff:g> choisies</item>
+    </plurals>
 </resources>

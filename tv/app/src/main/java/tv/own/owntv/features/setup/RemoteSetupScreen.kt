@@ -1,5 +1,9 @@
 package tv.own.owntv.features.setup
 
+import androidx.compose.ui.unit.dp
+import tv.own.owntv.features.settings.mono.MonoSyncHostingCard
+import tv.own.owntv.features.settings.page.LocalSettingsInner
+import tv.own.owntv.features.settings.page.SettingsInnerRow
 import tv.own.owntv.ui.theme.stageTone
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -74,11 +78,21 @@ fun RemoteSetupScreen(
 
     // The heading is drawn above the QR by [RemotePanel], so the help itself carries none.
     val help = SettingHelp(
-        title = "",
+        title = if (LocalSettingsInner.current == null) "" else stringResource(R.string.settings_remote_waiting),
         text = note,
         hints = listOf(stringResource(R.string.common_back) to stringResource(R.string.settings_key_stop_back)),
     )
-    val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { RemotePanel(state) }
+    val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+        // In Settings the card of the phone sync, with the same three things in it.
+        if (LocalSettingsInner.current == null) RemotePanel(state)
+        else (state as? CompanionServerState.Listening)?.let {
+            MonoSyncHostingCard(
+                deviceName = stringResource(R.string.settings_remote_scan), hint = stringResource(R.string.settings_remote_or_open),
+                pin = it.pin, qr = it.qr, urls = it.urls, qrDescription = stringResource(R.string.common_qr_code_companion_url),
+                width = REMOTE_CARD_WIDTH, qrSize = REMOTE_QR_SIZE,
+            )
+        }
+    }
     StageFullPage(
         parents = parents,
         title = stringResource(R.string.setup_from_phone),
@@ -95,9 +109,13 @@ fun RemoteSetupScreen(
             is CompanionServerState.Failed -> state.failure.displayText() to true
             CompanionServerState.Locked -> companionLockedText() to true
         }
-        StageSettingRow(
+        val waiting = stringResource(R.string.settings_remote_waiting)
+        // In Settings the row is only read, so it offers no OK.
+        if (LocalSettingsInner.current != null) {
+            SettingsInnerRow(OwnTVIcon.PHONE, waiting, line, null, {}, help = help, fact = true)
+        } else StageSettingRow(
             icon = OwnTVIcon.PHONE,
-            title = stringResource(R.string.settings_remote_waiting),
+            title = waiting,
             desc = line,
             value = if (problem) null else SettingValue.Custom {
                 Text("…", style = stageText(18, 700), color = StageColors.Dim)
@@ -112,7 +130,7 @@ fun RemoteSetupScreen(
             value = null,
             // Restarting mints a fresh PIN — also the way out of a failed or locked server.
             onClick = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) },
-            help = help,
+            help = help.copy(okHint = R.string.settings_key_change),
         )
     }
 }
@@ -147,3 +165,6 @@ private fun RemotePanel(state: CompanionServerState) {
 }
 
 private val PanelText: Color @Composable get() = stageTone(Color(0xFFD3DCD8), StageColors.Body)
+
+private val REMOTE_CARD_WIDTH = 250.dp
+private val REMOTE_QR_SIZE = 188.dp

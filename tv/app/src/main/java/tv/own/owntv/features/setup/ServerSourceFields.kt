@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.launch
@@ -42,6 +45,7 @@ internal fun ServerSourceFields(
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<DownloadDestination.Message?>(null) }
+    val addressFocus = remember { FocusRequester() }
     fun submit(save: Boolean) {
         if (busy || address.isBlank()) return
         busy = true
@@ -53,21 +57,21 @@ internal fun ServerSourceFields(
         }
     }
     val nameTitle = stringResource(R.string.setup_source_name_optional)
-    StageFieldRow(OwnTVIcon.PENCIL, nameTitle, name, onName, help = SettingHelp(nameTitle, stringResource(R.string.settings_form_field_help)))
+    StageFieldRow(OwnTVIcon.PENCIL, nameTitle, name, onName, help = SettingHelp(nameTitle, stringResource(R.string.setup_name_help)))
     val addressTitle = stringResource(R.string.setup_server_url)
     val addressHelp = listOfNotNull(
         stringResource(R.string.server_protocol_examples),
         stringResource(R.string.setup_smb_help).takeIf { smb },
     ).joinToString("\n\n")
     StageFieldRow(
-        OwnTVIcon.NETWORK, addressTitle, address, onAddress, help = SettingHelp(addressTitle, addressHelp),
-        placeholder = if (smb) SMB_EXAMPLE else WEBDAV_EXAMPLE, keyboardType = KeyboardType.Uri,
+        OwnTVIcon.NETWORK, addressTitle, address, onAddress, modifier = Modifier.focusRequester(addressFocus), help = SettingHelp(addressTitle, addressHelp),
+        placeholder = if (smb) SMB_EXAMPLE else WEBDAV_EXAMPLE, keyboardType = KeyboardType.Uri, secret = true,
     )
     val userTitle = stringResource(R.string.setup_username)
-    StageFieldRow(OwnTVIcon.PERSON, userTitle, user, onUser, help = SettingHelp(userTitle, stringResource(R.string.settings_form_field_help)))
+    StageFieldRow(OwnTVIcon.PERSON, userTitle, user, onUser, secret = true, help = SettingHelp(userTitle, stringResource(R.string.setup_home_login_help)))
     val passwordTitle = stringResource(R.string.setup_password)
     StageFieldRow(OwnTVIcon.LOCK, passwordTitle, password, onPassword, password = true,
-        help = SettingHelp(passwordTitle, stringResource(R.string.settings_form_field_help)))
+        help = SettingHelp(passwordTitle, stringResource(R.string.setup_home_login_help)))
     val readOnlyTitle = stringResource(R.string.server_read_only)
     val readOnlyHelp = stringResource(R.string.server_read_only_help)
     StageSettingRow(
@@ -85,25 +89,24 @@ internal fun ServerSourceFields(
         destination.plainHttpCredentials(address, user) -> stringResource(R.string.download_server_plain_http)
         else -> null
     }
+    val missingAddress = if (address.isBlank()) stringResource(R.string.setup_form_missing, addressTitle) else null
     val testTitle = stringResource(R.string.setup_test_connection)
     StageSettingRow(
         icon = OwnTVIcon.INFO,
         title = testTitle,
-        desc = status,
+        desc = status ?: missingAddress,
         value = null,
-        onClick = { submit(save = false) },
-        enabled = address.isNotBlank(),
-        help = SettingHelp(testTitle, status ?: testTitle),
+        onClick = { if (address.isBlank()) runCatching { addressFocus.requestFocus() } else submit(save = false) },
+        help = SettingHelp(testTitle, status ?: stringResource(R.string.setup_test_connection_help), okHint = R.string.settings_service_run),
     )
     val saveTitle = stringResource(R.string.common_save)
     StageSettingRow(
         icon = OwnTVIcon.CHECK,
         title = saveTitle,
-        desc = null,
+        desc = missingAddress,
         value = null,
-        onClick = { submit(save = true) },
-        enabled = address.isNotBlank(),
-        help = SettingHelp(saveTitle, readOnlyHelp),
+        onClick = { if (address.isBlank()) runCatching { addressFocus.requestFocus() } else submit(save = true) },
+        help = SettingHelp(saveTitle, stringResource(R.string.setup_server_save_help), okHint = R.string.common_save),
     )
 }
 

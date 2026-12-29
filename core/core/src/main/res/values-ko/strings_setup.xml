@@ -136,7 +136,21 @@
     <string name="setup_vod_movie_catalog">VOD 영화 카탈로그</string>
     <string name="setup_series">시리즈</string>
     <string name="setup_tv_series_catalog">TV 시리즈 카탈로그</string>
-    <string name="setup_start_import">가져오기 시작</string>
+    <string name="setup_start_import">추가</string>
+    <string name="setup_form_missing">아직 필요함: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">서버가 응답하고 계정이 작동하는지 확인합니다. 아무것도 저장되지 않습니다.</string>
+    <string name="setup_add_help">재생 목록을 추가하고 해당 채널, 영화, 시리즈 로드를 시작합니다.</string>
+    <string name="setup_save_help">변경 사항을 저장합니다. 서버, 로그인 또는 동기화할 항목이 변경된 경우에만 재생 목록이 다시 로드됩니다.</string>
+    <string name="setup_name_help">앱에 표시되는 이름입니다. 기본 이름을 쓰려면 비워 두세요.</string>
+    <string name="setup_address_help">제공업체가 보내 준 그대로 정확히 입력하세요.</string>
+    <string name="setup_login_help">제공업체가 구독과 함께 보내 줍니다.</string>
+    <string name="setup_mac_help">제공업체가 구독용으로 등록한 주소입니다.</string>
+    <string name="setup_asked_only_help">제공업체가 요구하지 않으면 비워 두세요.</string>
+    <string name="setup_home_login_help">서버의 로그인 정보입니다. 필요 없으면 비워 두세요.</string>
+    <string name="setup_server_save_help">이 서버를 저장하므로, 해당 폴더가 라이브러리의 파일 아래에 표시됩니다.</string>
+    <string name="setup_add_with_remote">리모컨으로</string>
+    <string name="setup_add_with_remote_help">TV에서 재생 목록 세부 정보를 입력하세요.</string>
+    <string name="setup_add_other_device">휴대폰 또는 컴퓨터에서</string>
     <string name="setup_update_source_save">저장</string>
     <string name="setup_pick_playlist_file">플레이리스트 파일 선택(.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">기기 모델 사전 설정</string>
@@ -167,14 +181,14 @@
     <string name="companion_service_config_again">다른 연결 정보 보내기</string>
     <string name="companion_add_page_title">MonoTV — 소스 추가</string>
     <string name="companion_add_heading">소스 추가</string>
-    <string name="companion_add_description">소스 하나의 정보를 입력하고 보내기를 누르세요. TV에 표시되면 준비가 되었을 때 리모컨을 들고 TV에서 가져오기 시작을 누르세요.</string>
+    <string name="companion_add_description">소스 하나의 정보를 입력하고 보내기를 누르세요. TV에 표시되면 준비가 되었을 때 리모컨을 들고 TV에서 추가을 누르세요.</string>
     <string name="companion_default_playlist">기본 플레이리스트</string>
     <string name="companion_send_to_tv">TV로 보내기</string>
     <string name="companion_sync_xtream_hint">동기화할 항목 — 지금은 먼저 가져오고, 나중에는 백그라운드에서 동기화하며, 끔은 데이터를 가져오지 않습니다.</string>
     <string name="companion_sync_stalker_hint">동기화할 항목 — 실시간 TV의 기본값은 지금이며, 영화/시리즈의 기본값은 나중에입니다(Stalker VOD는 느림).</string>
     <string name="companion_saved_page_title">MonoTV — 전송 완료</string>
     <string name="companion_saved_heading">TV로 전송했습니다 ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g>이(가) 이제 TV의 소스 추가 화면에 표시됩니다. 해당 화면에서 세부 정보를 확인하고 리모컨으로 가져오기 시작을 누르세요.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g>이(가) 이제 TV의 소스 추가 화면에 표시됩니다. 해당 화면에서 세부 정보를 확인하고 리모컨으로 추가을 누르세요.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g>이(가) 이제 TV의 소스 추가 화면에 표시됩니다. 해당 화면에서 세부 정보를 확인하고 리모컨으로 저장을 누르세요.</string>
     <string name="companion_saved_send_another">다른 소스 보내기</string>
     <string name="companion_edit_page_title">MonoTV — 소스 편집</string>
@@ -276,4 +290,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> 가져오는 중</string>
     <string name="setup_add_guide">TV 가이드 추가</string>
     <string name="setup_add_guide_line">새로 설치하면 아직 가이드가 없습니다</string>
+    <string name="setup_stalker_serial_number">일련번호</string>
+    <string name="setup_stalker_device_id">기기 ID</string>
+    <string name="setup_stalker_device_id2">기기 ID2</string>
+    <string name="setup_stalker_signature">서명</string>
 </resources>

@@ -41,6 +41,7 @@
     <string name="settings_username_optional">Ім’я користувача (необов’язково)</string>
     <string name="settings_password_optional">Пароль (необов’язково)</string>
     <string name="settings_test_proxy">Перевірити проксі</string>
+    <string name="settings_proxy_test_help">Перевіряє, чи може MonoTV підключитися через указаний вище проксі, і показує час відповіді.</string>
     <string name="settings_testing">Перевірка…</string>
     <string name="settings_proxy_privacy">Ваш провайдер проксі бачить, до яких серверів ви підключаєтеся, і вміст будь-якого трафіку без HTTPS.</string>
     <string name="settings_proxy_limitations">Поки що лише HTTP-проксі — SOCKS і проксі для окремих плейлистів ще не підтримуються.</string>
@@ -118,13 +119,7 @@
     <string name="settings_remote_action_toggle_favorite">Додати в обране або прибрати</string>
     <string name="settings_remote_action_record_or_download">Записати або завантажити</string>
     <string name="settings_large_skips_warning">Великі пропуски проскакують короткі списки й можуть здаватися стрибкоподібними на слабких телевізорах.</string>
-    <string name="settings_weather">Погода</string>
-    <string name="settings_show_weather">Показувати погоду</string>
-    <string name="settings_show_weather_description">Показувати поточну погоду у верхній панелі.</string>
-    <string name="settings_temperature_unit">Одиниця температури</string>
-    <string name="settings_temperature_description">Показувати температуру в градусах Цельсія або Фаренгейта.</string>
     <string name="settings_auto">Авто</string>
-    <string name="settings_city_latlon">Місто або lat,lon</string>
     <string name="settings_metadata">Метадані (TMDB)</string>
     <string name="settings_metadata_source">Джерело метаданих</string>
     <string name="settings_metadata_source_description">Виберіть, звідки беруться подробиці про фільми та серіали.</string>
@@ -261,7 +256,6 @@
     <string name="settings_subtitle_font">Шрифт субтитрів</string>
     <string name="settings_animations">Анімація</string>
     <string name="settings_animations_description">Вмикайте чи вимикайте рух інтерфейсу — без анімації швидше на слабших ТБ-приставках</string>
-    <string name="settings_weather_description_root">Погода у верхній панелі: показати чи сховати, власне розташування, Цельсій / Фаренгейт.</string>
     <string name="settings_playback_group">Відтворення</string>
     <string name="settings_live_preview_description">Автоматично відтворювати канал, коли на ньому фокус</string>
     <string name="settings_preview_audio">Звук попереднього перегляду</string>
@@ -333,6 +327,15 @@
     <string name="settings_live_latency">Затримка наживо</string>
     <string name="settings_no_settings_match">Жодне налаштування не відповідає «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="settings_search_empty_hint">Введіть назву налаштування</string>
+    <string name="settings_tips_title">Корисно знати</string>
+    <string name="settings_tip_hold">Утримуйте OK</string>
+    <string name="settings_tip_hold_line">Утримуйте OK на каналі, фільмі або категорії, щоб відкрити параметри (у вибране, приховати, перемістити …).</string>
+    <string name="settings_tip_number">Номер каналу</string>
+    <string name="settings_tip_number_line">Під час перегляду прямого ефіру введіть номер, щоб відкрити канал із цим номером.</string>
+    <string name="settings_tip_channel">CH+ і CH−</string>
+    <string name="settings_tip_channel_line">Під час перегляду переходять на наступний або попередній канал.</string>
+    <string name="settings_tip_back">Назад</string>
+    <string name="settings_tip_back_line">У Налаштуваннях «Назад» повертає з рядків до меню.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Головна</string>
     <string name="settings_startup_last_channel">Останній канал</string>
@@ -360,6 +363,7 @@
     <string name="settings_live">Наживо</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Очистити журнал</string>
+    <string name="settings_clear_log_confirm">Очистити журнал помилок?</string>
     <string name="settings_browsing_description_full">До чого повертаються ТБ наживо, фільми й серіали, коли ви повертаєтеся.</string>
     <string name="settings_catchup_timezone_description">Як надсилаються мітки часу архіву. «Автоматично» використовує часовий пояс, який повідомляє сервер вашого провайдера, або пристрою, якщо провайдер його не повідомляє. Також можна вибрати «Пристрій» або задати зсув самостійно.</string>
     <string name="settings_manual">Вручну</string>
@@ -411,7 +415,6 @@
     <string name="settings_search_keywords_focus">фокус рамка межа вибір курсор контур</string>
     <string name="settings_search_keywords_zoom">масштаб інтерфейс розмір</string>
     <string name="settings_search_keywords_animation">рух швидше продуктивність</string>
-    <string name="settings_search_keywords_weather">верхня панель чип розташування цельсій фаренгейт</string>
     <string name="settings_search_keywords_live_preview">автовідтворення фокус канал</string>
     <string name="settings_search_keywords_sound">звук перегляд наживо</string>
     <string name="settings_search_keywords_audio">гучність гучно тихо синхронізація губ затримка звукова доріжка мова</string>
@@ -732,7 +735,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Джерела</string>
     <string name="settings_sources_empty">Джерел ще немає. Додайте джерело M3U або Xtream.</string>
-    <string name="settings_sources_add">Додати джерело</string>
+    <string name="settings_sources_add">Додати плейлист</string>
+    <string name="settings_sources_add_help">Додайте плейлист Xtream, M3U або Stalker, з іншого пристрою або з пульта.</string>
     <string name="settings_sources_deleting">ВИДАЛЕННЯ…</string>
     <string name="settings_sources_resync">Синхронізувати знову</string>
     <string name="settings_sources_delete_title">Видалити «<xliff:g id="name">%1$s</xliff:g>»?</string>
@@ -742,6 +746,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Спливає <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Спливає</string>
     <string name="settings_sources_test_title">Перевірка джерела</string>
     <string name="settings_sources_test_ok">З’єднання працює</string>
     <string name="settings_sources_test_auth">Провайдер відхилив ці дані. Перевірте ім’я користувача, пароль або MAC-адресу.</string>
@@ -776,6 +781,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Підготовка каталогу</string>
     <string name="settings_sources_removing_detail">Видалення…</string>
+    <string name="settings_sources_row_help">OK відкриває дії для цього списку відтворення: синхронізувати, змінити, перевірити, видалити.</string>
     <string name="settings_sources_edit">Змінити</string>
     <string name="settings_sources_delete">Видалити</string>
     <string name="settings_sources_cancel">Скасувати</string>
@@ -815,7 +821,12 @@
     <string name="settings_epg_sources_logos_description">Показувати логотипи з цієї стрічки XMLTV замість логотипів вашого плейлиста. Канали, для яких у цій стрічці немає логотипа, зберігають логотип плейлиста.</string>
     <string name="settings_epg_sources_name">Назва</string>
     <string name="settings_epg_sources_url">URL XMLTV</string>
+    <string name="settings_epg_sources_add_help">Додає гід і завантажує його програми зараз.</string>
+    <string name="settings_epg_sources_save_help">Зберігає ваші зміни і завантажує гід знову.</string>
+    <string name="settings_epg_sources_url_help">Адреса гіду XMLTV, зазвичай закінчується на .xml або .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Додайте гід за адресою або оберіть той, що йде разом з плейлистом.</string>
     <string name="settings_epg_sources_portal_guide">Програма передач із порталу</string>
+    <string name="settings_epg_sources_row_help">OK відкриває дії для цієї програми передач: синхронізувати, змінити, змінити порядок, видалити.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (необов’язково)</string>
     <string name="settings_epg_sources_name_hint">наприклад, Українська програма</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -833,7 +844,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Автооновлення</string>
     <string name="settings_epg_sources_auto_refresh_description">Вимкнено, під час запуску або коли дані застаріли</string>
     <string name="settings_epg_sources_not_synced">Ще не синхронізовано</string>
+    <string name="settings_epg_badge_failed">Помилка</string>
+    <string name="settings_epg_badge_not_synced">Не синхронізовано</string>
+    <string name="settings_epg_fact_last_sync">Остання синхронізація</string>
     <string name="settings_epg_sources_priority">Пріоритет програми передач: <xliff:g id="position">%1$d</xliff:g> із <xliff:g id="total">%2$d</xliff:g>. Коли два джерела містять той самий канал, використовується те, що вище в цьому списку.</string>
+    <string name="settings_epg_fact_priority">Пріоритет</string>
     <string name="settings_epg_refresh_1h">1 година</string>
     <string name="settings_epg_refresh_3h">3 години</string>
     <string name="settings_epg_refresh_6h">6 годин</string>
@@ -1045,7 +1060,7 @@
     <string name="settings_dns_server">DNS-сервер</string>
     <string name="settings_dns_server_hint">8.8.8.8 або https://dns.google/dns-query</string>
     <string name="settings_dns_test">Перевірити DNS</string>
-    <string name="settings_dns_explanation">Власний DNS може допомогти обійти блокування доменів на рівні провайдера інтернету або забезпечити георозблокування через служби SmartDNS. Рекомендується DNS-over-HTTPS (DoH) — він шифрує ваші запити.</string>
+    <string name="settings_dns_explanation">Визначає адреси серверів через вибраний вами DNS-сервер замість DNS мережі. DNS-over-HTTPS (DoH) шифрує ці запити. Діє для MonoTV і ExoPlayer; mpv використовує системний DNS.</string>
     <string name="settings_dns_limitations">Це налаштування впливає лише на трафік на основі OkHttp (синхронізація плейлистів, EPG, виклики API, зображення, потоки ExoPlayer). mpv використовує системний розв’язувач і не зачіпається.</string>
     <string name="settings_dns_resolved">Перевірка пройдена (<xliff:g id="millis">%1$d</xliff:g> мс)</string>
     <string name="settings_dns_enter_server">Введіть хост DNS-сервера або URL DoH.</string>
@@ -1057,19 +1072,21 @@
     <string name="settings_dns_no_addresses">DNS не повернув адрес для <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Налаштувати субтитри</string>
     <string name="settings_subtitle_customize_off">Вимкнено: субтитри залишаються точно такими, як їх малюють потік і плеєр.</string>
-    <string name="settings_subtitle_preview_stock">Перегляд — стандартний вигляд</string>
+    <string name="settings_subtitle_preview_stock">Як показує плеєр</string>
     <string name="settings_subtitle_reset_all">Скинути все</string>
+    <string name="settings_subtitle_reset_all_description">Скидає розмір, шрифт, колір, позицію та фон до типових значень.</string>
+    <string name="settings_subtitle_reset_all_confirm">Скинути стиль субтитрів?</string>
     <string name="settings_subtitle_color">Колір субтитрів</string>
     <string name="settings_subtitle_color_default_description">«Типовий» залишає колір потоку й плеєра.</string>
     <string name="settings_subtitle_color_hex_hint">Введіть 6 шістнадцяткових цифр, наприклад FFEB3B</string>
     <string name="settings_subtitle_use_default">Використати типовий</string>
     <string name="settings_subtitle_position">Позиція субтитрів</string>
     <string name="settings_subtitle_background_transparency">Прозорість фону</string>
-    <string name="settings_subtitle_preview_sample">Швидка руда лисиця</string>
+    <string name="settings_subtitle_preview_sample">У нас ще є час. Ходімо.</string>
     <string name="settings_subtitle_customize_description">Увімкніть це, потім змініть лише те, що хочете — усе, що залишиться «Типовим», зберігає стандартний вигляд, зокрема кольори й розміщення, які мовники вбудовують у субтитри ТБ наживо.</string>
     <string name="settings_subtitle_default">Типовий</string>
     <string name="settings_subtitle_color_short">Колір</string>
-    <string name="settings_subtitle_color_description">Колір тексту — пресет, вибір або hex-код.</string>
+    <string name="settings_subtitle_color_description">Колір тексту. Виберіть готовий або створіть власний.</string>
     <string name="settings_subtitle_position_short">Позиція</string>
     <string name="settings_subtitle_position_description">Де субтитри розташовані на екрані.</string>
     <string name="settings_subtitle_background_description">Наскільки суцільна рамка за текстом.</string>
@@ -1117,6 +1134,17 @@
     <string name="settings_playback_kind_error">Помилка</string>
     <string name="settings_playback_kind_event">Подія</string>
     <string name="settings_playback_kind_report">Звіт</string>
+    <string name="settings_log_open">Показати подробиці</string>
+    <string name="settings_log_close">Сховати подробиці</string>
+    <string name="settings_log_report">Ви створили цей звіт у програвачі. Відтворення тривало.</string>
+    <string name="settings_log_account">Провайдер не прийняв обліковий запис. Перевірте дані списку відтворення й чи досі діє підписка.</string>
+    <string name="settings_log_busy">Обліковий запис дозволяє лише кілька потоків одночасно. Зупиніть відтворення на іншому пристрої й спробуйте знову.</string>
+    <string name="settings_log_provider">Помилка на боці провайдера. Спробуйте пізніше; якщо не минає, повідомте йому.</string>
+    <string name="settings_log_network">Не вдалося підключитися до провайдера. Перевірте підключення до інтернету й спробуйте знову.</string>
+    <string name="settings_log_device">Цей телевізор не може відтворити цей формат. Виберіть іншу версію, якщо вона є.</string>
+    <string name="settings_log_retry">Телевізор був зайнятий. Закрийте інші застосунки й спробуйте знову.</string>
+    <string name="settings_log_solved">Застосунок сам перейшов на інший спосіб відтворення. Вам нічого не треба робити.</string>
+    <string name="settings_log_unknown">Відтворення зупинилося. Спробуйте знову; якщо повториться, експортуйте цей журнал.</string>
     <string name="settings_export">Експорт</string>
     <string name="settings_detailed_playback_logging_description">Вести повний журнал того, що робить рушій наживо — кожне перемикання, перехід на резерв і повторне підключення — у Logcat і в експортованому звіті. Залишайте вимкненим, якщо не шукаєте проблему; це ніколи не змінює відтворення, лише обсяг записаного.</string>
     <string name="settings_live_preroll_playlist_picker">Який плейлист?</string>
@@ -1212,12 +1240,13 @@
     <string name="local_sync_received_items">Отримано елементів: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Ваші дані надіслано</string>
     <string name="local_sync_failed">Не вдалося синхронізувати</string>
-    <string name="local_sync_error_unreachable">Не вдалося зв’язатися з цим пристроєм. На ньому відкрийте MonoTV → Ще → Локальна синхронізація й увімкніть режим синхронізації. Обидва пристрої мають бути в тій самій мережі Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Не вдалося зв’язатися з цим пристроєм. На ньому відкрийте MonoTV → Локальна синхронізація й увімкніть режим синхронізації. Обидва пристрої мають бути в тій самій мережі Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">Інший пристрій відмовив. Можливо, PIN-код неправильний або він забув цей пристрій.</string>
     <string name="local_sync_error_bad_payload">Те, що надійшло, не вдалося прочитати. Якщо ви використовували пароль, переконайтеся, що він однаковий на обох пристроях.</string>
     <string name="local_sync_error_unknown">Щось пішло не так. Спробуйте ще раз.</string>
     <string name="local_sync_mode">Режим синхронізації</string>
     <string name="local_sync_connect">Підключити</string>
+    <string name="local_sync_connect_device">Підключити до іншого пристрою</string>
     <string name="local_sync_connect_description">Знайти інший пристрій з увімкненим режимом синхронізації</string>
     <string name="local_sync_last_synced">Остання синхронізація: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Уже з’єднано</string>
@@ -1251,7 +1280,7 @@
     <string name="more_pane_last_backup">Остання резервна копія</string>
     <string name="more_pane_encrypted">Зашифровано</string>
     <string name="more_group_your_things">Ваше</string>
-    <string name="more_group_keep_safe">У безпеці</string>
+    <string name="more_group_keep_safe">Резервне копіювання та синхронізація</string>
     <string name="more_profile_switch">Перемкнути</string>
     <string name="more_fav_movies_series">Фільми й серіали</string>
     <string name="more_fav_empty_title">Обраного поки немає</string>
@@ -1262,12 +1291,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> і всі налаштування вмісту зберігаються лише на цьому телевізорі.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> і всі налаштування вмісту зберігаються лише на цьому телефоні.</string>
     <string name="more_backup_now">Створити копію зараз</string>
-    <string name="more_backup_now_body">Збережіть файл на цьому телевізорі або надішліть його на інший пристрій</string>
+    <string name="more_backup_now_body">Зберігає файл резервної копії на цьому пристрої. Виберіть, які профілі та розділи включити.</string>
     <string name="more_backup_now_body_mobile">Збережіть файл на цьому телефоні або надішліть його на інший пристрій</string>
     <string name="more_backup_file_tv">Файл на цьому телевізорі</string>
     <string name="more_backup_file_tv_mobile">Файл на цьому телефоні</string>
-    <string name="more_restore_body">З файлу на цьому телевізорі або з іншого пристрою</string>
+    <string name="more_restore_body">Відновлює дані з файлу резервної копії на цьому пристрої. Виберіть, які розділи повернути.</string>
     <string name="more_restore_body_mobile">З файлу на цьому телефоні або з іншого пристрою</string>
+    <string name="settings_backup_save_device">Зберегти на цей пристрій</string>
+    <string name="settings_backup_save_phone">Зберегти на телефон</string>
+    <string name="settings_backup_restore_device">Відновити з цього пристрою</string>
+    <string name="settings_backup_restore_phone">Відновити з телефону</string>
+    <string name="settings_backup_save_phone_help">Надсилає файл резервної копії на телефон у тій самій мережі Wi-Fi через його браузер.</string>
+    <string name="settings_backup_restore_phone_help">Отримує файл резервної копії з телефону в тій самій мережі Wi-Fi через його браузер.</string>
     <string name="more_backup_included">Що включено</string>
     <string name="more_about_up_to_date">Актуальна версія</string>
     <string name="more_about_checked">Перевірено <xliff:g id="value">%1$s</xliff:g></string>
@@ -1365,6 +1400,7 @@
     <string name="settings_key_change">Змінити</string>
     <string name="settings_key_switch">Перемкнути</string>
     <string name="settings_key_open">Відкрити</string>
+    <string name="settings_key_test">Перевірити</string>
     <string name="settings_key_unpin">Відкріпити</string>
     <string name="settings_panel_choices">Варіанти</string>
     <string name="settings_panel_recommended">Рекомендовано</string>
@@ -1383,7 +1419,6 @@
     <string name="settings_line_fonts">Одна гарнітура для інтерфейсу й спливних вікон</string>
     <string name="settings_line_popup_size">Масштаб діалогів і меню без зміни їхнього тексту</string>
     <string name="settings_line_animations">Без анімації швидше на слабших ТВ-приставках</string>
-    <string name="settings_line_weather">Погода вгорі праворуч: розташування й °C / °F</string>
     <string name="settings_line_live_opens_in">Список каналів або сітка програми передач</string>
     <string name="settings_line_browsing">Запам’ятовувати останню категорію й елемент</string>
     <string name="settings_line_home">Вибір, упорядкування й фільтрування рядків</string>
@@ -1518,8 +1553,6 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> стрічок</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> стрічок</item>
     </plurals>
-    <string name="settings_line_show_weather">Поточна погода у верхній панелі</string>
-    <string name="settings_line_temperature_unit">Цельсій або Фаренгейт</string>
     <string name="settings_clock_color_white">Білий</string>
     <string name="settings_home_shown">Показано</string>
     <string name="settings_line_remote_shortcuts_on">Вимкнено зберігає ваші призначення</string>
@@ -1726,17 +1759,11 @@
     <string name="settings_verify_mpv_certificates">Перевіряти сертифікати в mpv</string>
     <string name="settings_tier_built_in">Вбудований ключ</string>
     <string name="settings_page_profile">Профіль</string>
-    <string name="settings_page_profile_line">Профілі, їхні дані та блокування</string>
     <string name="settings_page_playlists">Плейлісти й програма передач</string>
-    <string name="settings_page_playlists_line">Плейлісти, джерела програми передач, категорії</string>
     <string name="settings_page_look">Вигляд</string>
-    <string name="settings_page_look_line">Тема, розмір відображення й погода</string>
     <string name="settings_page_watching">Перегляд</string>
-    <string name="settings_page_watching_line">Наступний епізод, мови, нагадування</string>
     <string name="settings_page_app">Застосунок</string>
-    <string name="settings_page_app_line">Мова, запуск і видимі вкладки</string>
     <string name="settings_page_fix">Виправлення проблем</string>
-    <string name="settings_page_fix_line">Зображення, звук, мережа й журнал помилок</string>
     <string name="settings_page_current">Поточна мова</string>
     <string name="settings_page_profile_in_use">Активний профіль</string>
     <string name="settings_page_guide">Програма передач</string>
@@ -1755,10 +1782,9 @@
     <string name="settings_page_info_language">Мова відомостей про фільми</string>
     <string name="settings_page_startup">Відкривати на</string>
     <string name="settings_page_tabs">Видимі вкладки</string>
-    <string name="settings_page_tabs_help">Вкладки у верхній панелі. «Пошук» і «Більше» завжди залишаються.</string>
+    <string name="settings_page_tabs_help">Вкладки у верхній панелі.</string>
     <string name="settings_page_sports_help">Команди й ліги, за якими стежите, рахунки та що показує сторінка «Спорт».</string>
     <string name="settings_page_sound">Звук</string>
-    <string name="settings_page_engine">Рушій відтворювача</string>
     <string name="settings_page_motion">Рух не плавний</string>
     <string name="settings_page_motion_help">Узгоджує частоту оновлення телевізора з частотою кадрів відео на весь екран для фільмів, серіалів і ТБ наживо. Екран може на мить стати чорним, коли починається відео.</string>
     <string name="settings_page_hdr">Кольори HDR виглядають блідими</string>
@@ -1774,4 +1800,72 @@
     <string name="settings_page_stutters">Цей плейлист смикається</string>
     <string name="settings_page_stutters_help">Тримає більший буфер для кожного каналу. ТБ наживо тоді працюватиме на кілька секунд пізніше.</string>
     <string name="settings_page_catchup_wrong">Архів показує не той час</string>
+    <string name="settings_service_title">Перевірка сервісів</string>
+    <string name="settings_service_help">Запитує кожен сервіс один раз, чи працює він. Нічого не відтворюється і нічого не змінюється.</string>
+    <string name="settings_service_run">Перевірити</string>
+    <string name="settings_service_checking">Перевірка…</string>
+    <string name="settings_service_all">Усі сервіси</string>
+    <string name="settings_service_others">Інші сервіси</string>
+    <string name="settings_service_working">Працюють: %1$d</string>
+    <string name="settings_service_working_help">Ці сервіси відповідали: %1$s.</string>
+    <string name="settings_service_problem">Проблема: %1$s</string>
+    <string name="settings_service_not_set_up">Не налаштовано</string>
+    <string name="settings_service_internet">Інтернет</string>
+    <string name="settings_service_state_works">Працює</string>
+    <string name="settings_service_state_problem">Проблема</string>
+    <string name="settings_service_works_help">Цей сервіс відповів. Вам нічого не треба робити.</string>
+    <string name="settings_service_film_info">Інформація про фільм</string>
+    <string name="settings_service_trailers">Трейлери</string>
+    <string name="settings_service_subtitles">Обліковий запис OpenSubtitles</string>
+    <string name="settings_service_storage">Сховище</string>
+    <string name="settings_service_offline">Немає з\'єднання</string>
+    <string name="settings_service_ended">Підписка закінчилася</string>
+    <string name="settings_service_refused">Логін відхилено</string>
+    <string name="settings_service_silent">Без відповіді</string>
+    <string name="settings_service_guide_failed">Останнє оновлення не вдалося</string>
+    <string name="settings_service_guide_never">Ніколи не оновлювалось</string>
+    <string name="settings_service_guide_old">Не оновлювалося %1$s</string>
+    <string name="settings_service_key_refused">Ключ відхилено</string>
+    <string name="settings_service_signed_out">Ви вийшли</string>
+    <string name="settings_service_space">Вільно лише %1$s</string>
+    <string name="settings_service_offline_help">TV не має з\'єднання з інтернетом. Перевірте Wi-Fi або кабель у власних налаштуваннях TV.</string>
+    <string name="settings_service_ended_help">MonoTV працює, але ваш провайдер більше не надсилає канали. Лише він може продовжити підписку.</string>
+    <string name="settings_service_refused_help">Провайдер відповів, але не прийняв логін. Відкрийте плейлист і виправте його дані.</string>
+    <string name="settings_service_silent_playlist_help">Сервер провайдера не відповідає. Тільки вони можуть це виправити. Спробуйте пізніше.</string>
+    <string name="settings_service_silent_help">Цей сервіс зараз не відповідає. Винувата не програма і не ваш плейлист. Спробуйте пізніше.</string>
+    <string name="settings_service_no_playlist_help">Додайте плейлист, щоб мати що подивитись.</string>
+    <string name="settings_service_guide_help">Неправильні програми можуть з\'являтися під каналами. Оновлення працює у фоні, тому ви можете продовжити дивитись.</string>
+    <string name="settings_service_no_guide_help">Програма передач показує, що зараз йде і що буде далі. Додайте адресу програми передач.</string>
+    <string name="settings_service_no_film_info_help">Зображення, описи та рейтинги надходять з TMDB. Потрібен ключ.</string>
+    <string name="settings_service_key_refused_help">TMDB не прийняв ваш ключ. Виправте його або видаліть, щоб використовувати ключ додатка.</string>
+    <string name="settings_service_no_subtitles_help">З безкоштовним обліковим записом програвач може шукати субтитри.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles вийшла з вашого облікового запису. Увійдіть знову, щоб шукати субтитри.</string>
+    <string name="settings_service_space_help">Мало місця для завантажень і записів. Видаліть деякі з них, щоб звільнити місце.</string>
+    <string name="settings_service_update">Оновити</string>
+    <string name="settings_service_updating">Оновлення…</string>
+    <string name="settings_page_category_help">Перемістіть, перейменуйте або приховайте цю категорію, або відкрийте її, щоб змінити її вміст.</string>
+    <string name="settings_page_category_open">Що всередині</string>
+    <string name="settings_page_category_several">Обрати декілька</string>
+    <string name="settings_page_category_several_line">Перейдіть до останньої категорії та натисніть OK. Все між ними обрано також.</string>
+    <string name="settings_page_category_order">Порядок</string>
+    <string name="settings_page_category_order_help">Порядок категорій, тут і на сторінках.</string>
+    <string name="settings_page_category_new_help">Ваша власна категорія. Наповніть її каналами, фільмами або серіалами довгим натисканням OK на них.</string>
+    <string name="settings_page_category_from_provider">Нові від провайдера</string>
+    <string name="settings_page_category_from_provider_help">Чи з\'являється відразу, чи починається прихованою категорія, яку ваш провайдер додасть пізніше.</string>
+    <string name="settings_page_category_more">Інші параметри</string>
+    <string name="settings_page_category_more_help">Перейменуйте декілька одразу, встановіть PIN для закритих категорій або поверніть все як у провайдера.</string>
+    <string name="settings_page_hidden_help">Приховано со сторінок і із пошуку. Коли ви покажете її, вона повернеться на своє місце.</string>
+    <string name="settings_page_hidden_none">Нічого не приховано.</string>
+    <string name="content_playlist_resync_line">Отримує найновіші канали та фільми</string>
+    <string name="settings_line_categories">Приховати, перейменувати й упорядкувати</string>
+    <string name="settings_action_edit_help">Змінити назву, адресу та інші параметри.</string>
+    <string name="settings_action_info_help">Чи відповідає сервер, скільки триває підписка та скільки з’єднань вона дозволяє.</string>
+    <string name="settings_action_fix_help">Для плейлиста, що переривається або чий архів починається не вчасно.</string>
+    <string name="settings_action_guide_resync_help">Отримує найновіші передачі цієї програми.</string>
+    <string name="settings_action_sync_help">Виберіть, що зараз надіслати на цей пристрій або отримати з нього.</string>
+    <string name="settings_form_advanced_line">Потрібні рідко</string>
+    <string name="settings_clock">Годинник</string>
+    <string name="settings_clock_help">Як застосунок пише будь-який час: годинник угорі, передачі та плеєр.</string>
+    <string name="settings_colors">Кольори</string>
+    <string name="settings_colors_help">Кольори всього застосунку. Попередній перегляд показує кожен до вибору.</string>
 </resources>

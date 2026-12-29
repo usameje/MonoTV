@@ -15,15 +15,16 @@ import tv.own.owntv.core.model.DownloadStatus
 import tv.own.owntv.core.storage.StorageAccess
 import tv.own.owntv.features.epg.guideDayLabel
 import tv.own.owntv.features.epg.localMidnight
-import tv.own.owntv.ui.format.rememberBestDateFormatter
+import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.format.vodRuntime
 import java.io.File
 import java.text.NumberFormat
 import kotlin.math.ceil
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /** "Today 21:10", "Tomorrow 06:00", "Thu 2 Oct 20:15" — the guide's own day words. */
 @Composable
-internal fun recordingWhen(atMs: Long): String = guideDayLabel(localMidnight(atMs)) + " " + rememberBestDateFormatter("jm")(atMs)
+internal fun recordingWhen(atMs: Long): String = guideDayLabel(localMidnight(atMs)) + " " + rememberSystemTimeFormatter()(atMs)
 
 /** 3.1 GB from a gigabyte up, 840.2 MB below it. */
 @Composable
@@ -39,7 +40,7 @@ private const val BYTES_PER_MB = 1_048_576.0
 private fun decimal(value: Double): String = NumberFormat.getNumberInstance().apply {
     minimumFractionDigits = 1
     maximumFractionDigits = 1
-}.format(value)
+}.format(value).westernDigits()
 
 /**
  * The volume's own name as Android words it, in the user's language — "USB drive", "Internal shared
@@ -79,12 +80,12 @@ internal fun downloadProgressFacts(d: DownloadEntity, live: ActiveDownload?, que
                 ?: DownloadQueue.startsAfter(queue, d.id)?.let { stringResource(R.string.content_downloads_starts_after, it.title) }
                 ?: stringResource(R.string.content_downloads_queued),
         )
-        DownloadStatus.RUNNING, DownloadStatus.PAUSED -> buildList {
+        DownloadStatus.RUNNING, DownloadStatus.PAUSED -> buildList<String> {
             val fraction = downloadFraction(d, live)
             if (d.status == DownloadStatus.PAUSED) add(reason ?: stringResource(R.string.content_downloads_paused))
             add(fraction?.let { stringResource(R.string.content_progress_percent, (it * 100).toInt()) } ?: fileSize(live?.downloadedBytes ?: d.downloadedBytes))
             live?.bytesPerSecond?.takeIf { it > 0 }?.let { add(stringResource(R.string.content_downloads_speed, decimal(it / BYTES_PER_MB))) }
             live?.secondsLeft?.let { add(stringResource(R.string.home_time_left, vodRuntime(maxOf(60, (ceil(it / 60.0) * 60).toInt())))) }
-        }
+        }.map { it.westernDigits() }
     }
 }

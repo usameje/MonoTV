@@ -45,6 +45,8 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
     // refocused the "Add EPG" button, which is why focus escaped the menu.
     var contextId by remember { mutableStateOf<Long?>(null) }
     var contextIndex by remember { mutableIntStateOf(-1) }
+    // The add row opened the form: Back lands on it.
+    var fromAdd by remember { mutableStateOf(false) }
     val contextFocus = remember { FocusRequester() }
     val firstRowFocus = remember { FocusRequester() }
 
@@ -55,7 +57,7 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
         val targetId = contextId
         if (targetId != null && sources.any { it.id == targetId }) {
             runCatching { contextFocus.requestFocus() }
-        } else if (sources.isNotEmpty()) {
+        } else if (sources.isNotEmpty() && !fromAdd) {
             runCatching { firstRowFocus.requestFocus() }
         } else {
             runCatching { addFocus.requestFocus() }
@@ -100,23 +102,23 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
     }
 
     // The guides as rows; the focused one's Re-sync / Edit / Delete in the panel.
-    val actionsFocus = remember { FocusRequester() }
     StageFullPage(
         parents = listOf(stringResource(R.string.settings_group_sources)),
         title = stringResource(R.string.settings_epg_sources_title),
         count = "",
         onBack = onBack,
         modifier = modifier,
-        toolbar = {
-            tv.own.owntv.ui.stage.StageTool(
-                stringResource(R.string.content_epg_add), onClick = { adding = true },
-                icon = OwnTVIcon.ADD, boxed = true, modifier = Modifier.focusRequester(addFocus),
-            )
-        },
     ) {
+        val addTitle = stringResource(R.string.content_epg_add)
+        StageSettingRow(
+            OwnTVIcon.ADD, addTitle, null, null, { contextId = null; fromAdd = true; adding = true },
+            Modifier.focusRequester(addFocus),
+            help = SettingHelp(addTitle, stringResource(R.string.settings_epg_sources_add_row_help), okHint = R.string.settings_key_open),
+        )
         if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_epg_sources_empty), null)
+        if (sources.isNotEmpty()) StageSettingsHeading(stringResource(R.string.settings_epg_sources_title), null)
         sources.forEachIndexed { index, source ->
-            // Keyed: Move up / Move down reorder the rows, and the moved guide keeps its panel.
+            // Keyed: Move up / Move down reorder the rows, and the moved guide keeps the focus.
             key(source.id) {
                 val syncState by remember(source.id) { vm.observeSync(source.id) }
                     .collectAsStateWithLifecycle(EpgSyncState.Idle)
@@ -132,10 +134,9 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
                         index == 0 -> firstRowFocus
                         else -> null
                     },
-                    actionsFocus = actionsFocus,
-                    keepPanel = source.id == contextId,
-                    priority = epgSourcePriorityLine(index, sources.size),
-                    orderActions = epgSourceOrderActions(sources.size) { up ->
+                    priority = epgSourcePriority(index, sources.size),
+                    priorityHelp = epgSourcePriorityLine(index, sources.size),
+                    orderActions = epgSourceOrderActions(index, sources.size) { up ->
                         contextId = source.id; contextIndex = index; vm.move(source, up)
                     },
                     onFocused = { contextId = source.id; contextIndex = index },

@@ -139,7 +139,21 @@
     <string name="setup_vod_movie_catalog">VOD-filmkatalog</string>
     <string name="setup_series">Serier</string>
     <string name="setup_tv_series_catalog">Katalog over tv-serier</string>
-    <string name="setup_start_import">Start importering</string>
+    <string name="setup_start_import">Tilføj</string>
+    <string name="setup_form_missing">Mangler stadig: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Tjekker om serveren svarer, og kontoen virker. Intet gemmes.</string>
+    <string name="setup_add_help">Tilføjer afspilningslisten og begynder at indlæse dens kanaler, film og serier.</string>
+    <string name="setup_save_help">Gemmer dine ændringer. Afspilningslisten indlæses igen kun, når serveren, login eller hvad der skal synkroniseres er ændret.</string>
+    <string name="setup_name_help">Navnet, der vises i appen. Lad feltet være tomt for standardnavnet.</string>
+    <string name="setup_address_help">Skriv det præcis, som din udbyder har sendt det.</string>
+    <string name="setup_login_help">Din udbyder sender det med abonnementet.</string>
+    <string name="setup_mac_help">Den adresse, din udbyder har registreret til dit abonnement.</string>
+    <string name="setup_asked_only_help">Lad feltet være tomt, medmindre din udbyder beder om det.</string>
+    <string name="setup_home_login_help">Login til din server. Lad feltet være tomt, hvis serveren ikke kræver det.</string>
+    <string name="setup_server_save_help">Gemmer denne server, så dens mapper vises i Biblioteket under Filer.</string>
+    <string name="setup_add_with_remote">Med fjernbetjening</string>
+    <string name="setup_add_with_remote_help">Indtast detaljerne for din afspilningsliste her på TV\'et.</string>
+    <string name="setup_add_other_device">Fra telefon eller computer</string>
     <string name="setup_update_source_save">Gem</string>
     <string name="setup_pick_playlist_file">Vælg en afspilningslistefil (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Forudindstilling for enhedsmodel</string>
@@ -170,14 +184,14 @@
     <string name="companion_service_config_again">Send andre forbindelsesoplysninger</string>
     <string name="companion_add_page_title">MonoTV — Tilføj kilde</string>
     <string name="companion_add_heading">Tilføj en kilde</string>
-    <string name="companion_add_description">Udfyld én kilde, og tryk på Send. Den vises på tv\'et — tag fjernbetjeningen, og tryk på Start importering dér, når du er klar.</string>
+    <string name="companion_add_description">Udfyld én kilde, og tryk på Send. Den vises på tv\'et — tag fjernbetjeningen, og tryk på Tilføj dér, når du er klar.</string>
     <string name="companion_default_playlist">Standardafspilningsliste</string>
     <string name="companion_send_to_tv">Send til tv</string>
     <string name="companion_sync_xtream_hint">Hvad skal synkroniseres — Nu importeres først, Senere synkroniseres i baggrunden, og Fra hentes aldrig.</string>
     <string name="companion_sync_stalker_hint">Hvad skal synkroniseres — Live-tv er som standard indstillet til Nu, mens Film/Serier er indstillet til Senere (Stalker VOD er langsom).</string>
     <string name="companion_saved_page_title">MonoTV — Sendt</string>
     <string name="companion_saved_heading">Sendt til dit tv ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> findes nu på skærmen Tilføj kilde på tv\'et. Kontrollér oplysningerne dér, og tryk på Start importering med fjernbetjeningen.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> findes nu på skærmen Tilføj kilde på tv\'et. Kontrollér oplysningerne dér, og tryk på Tilføj med fjernbetjeningen.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> findes nu på skærmen Tilføj kilde på tv\'et. Kontrollér oplysningerne dér, og tryk på Gem med fjernbetjeningen.</string>
     <string name="companion_saved_send_another">Send en anden kilde</string>
     <string name="companion_edit_page_title">MonoTV — Rediger kilde</string>
@@ -280,4 +294,8 @@
     <string name="setup_importing_title">Importerer <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Tilføj en tv-guide</string>
     <string name="setup_add_guide_line">En ny installation har endnu ingen guide</string>
+    <string name="setup_stalker_serial_number">Serienummer</string>
+    <string name="setup_stalker_device_id">Enheds-id</string>
+    <string name="setup_stalker_device_id2">Enheds-id2</string>
+    <string name="setup_stalker_signature">Signatur</string>
 </resources>

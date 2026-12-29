@@ -58,6 +58,7 @@ internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, s
     val browser = rememberFilesBrowser(settings)
     val progress = rememberFileProgress(settings)
     val files = rememberFilePlayer(state)
+    val allow = rememberStorageAccessRequest(browser::refresh)
     val awayInPlayer = rememberExternalPlayerReturn(state)
     var held by remember { mutableStateOf<LocalFile?>(null) }
     val sorting = fileSortTool(browser.sort, settings)
@@ -96,7 +97,7 @@ internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, s
                 val covers by settings.onlineCovers.collectAsStateWithLifecycle(false)
                 val pictures = rememberFilePictures(browser.shown, covers)
                 FolderPane(
-                    browser, inFolder, up,
+                    browser, inFolder, up, allow,
                     back = towardsStart(),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 ) { file, folder, focus ->
@@ -123,10 +124,11 @@ internal fun LibraryFilesPage(state: ShellContentState, host: LibraryPageHost, s
 
 /** The folder that is open, a [row] for each of its files, under the way to it. */
 @Composable
-private fun FolderPane(
+internal fun FolderPane(
     browser: FilesBrowser,
     host: LibraryPageHost,
     onUp: () -> Unit,
+    onAllow: () -> Unit,
     back: FocusDirection,
     modifier: Modifier,
     row: @Composable (LocalFile, LoadedFolder, Modifier) -> Unit,
@@ -156,14 +158,21 @@ private fun FolderPane(
                     state = browser.list,
                 ) { file, focus -> if (shown != null) row(file, shown, focus) }
             }
-            if (shown != null && shown.files.isEmpty()) FolderMessage(shown, browser, Modifier.align(Alignment.Center))
+            if (shown != null && shown.files.isEmpty()) FolderMessage(shown, browser, onAllow, Modifier.align(Alignment.Center))
         }
     }
 }
 
 @Composable
-private fun FolderMessage(shown: LoadedFolder, browser: FilesBrowser, modifier: Modifier) {
-    if (shown.listing == null) {
+private fun FolderMessage(shown: LoadedFolder, browser: FilesBrowser, onAllow: () -> Unit, modifier: Modifier) {
+    if (shown.locked) {
+        EmptyState(
+            stringResource(R.string.library_files_hidden), stringResource(R.string.library_files_hidden_help), modifier, OwnTVIcon.LOCK,
+            stringResource(R.string.library_files_allow), onAllow,
+            Modifier.focusRequester(browser.retryButton).onFocusChanged { browser.asking = it.isFocused },
+            messageLines = 3,
+        )
+    } else if (shown.listing == null) {
         ErrorState(
             stringResource(R.string.files_folder_unavailable), shown.path.last(), modifier,
             stringResource(R.string.common_retry), browser::retry, Modifier.focusRequester(browser.retryButton),

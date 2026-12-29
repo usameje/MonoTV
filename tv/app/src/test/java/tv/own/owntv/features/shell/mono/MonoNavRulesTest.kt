@@ -115,10 +115,10 @@ class MonoNavRulesTest {
     }
 
     @Test
-    fun `Back from Search and More goes to the last tab, from Settings to More`() {
+    fun `Back from Search and Settings goes to the last tab`() {
         assertEquals(MonoBack.LastTab, back(MainSection.SEARCH))
-        assertEquals(MonoBack.LastTab, back(MainSection.MORE, barFocused = true))
-        assertEquals(MonoBack.Shared(BackAction.SETTINGS_TO_MORE), back(MainSection.SETTINGS))
+        assertEquals(MonoBack.LastTab, back(MainSection.SETTINGS, barFocused = true))
+        assertEquals(MonoBack.LastTab, back(MainSection.SETTINGS))
     }
 
     @Test
@@ -134,7 +134,7 @@ class MonoNavRulesTest {
     @Test
     fun `the player, the dialogs and the return to search come first`() {
         assertEquals(MonoBack.Shared(BackAction.EXIT_PLAYER), back(MainSection.SEARCH, playerMode = PlayerMode.FULLSCREEN))
-        assertEquals(MonoBack.Shared(BackAction.CLOSE_EXIT_DIALOG), back(MainSection.MORE, showExit = true))
+        assertEquals(MonoBack.Shared(BackAction.CLOSE_EXIT_DIALOG), back(MainSection.SETTINGS, showExit = true))
         assertEquals(MonoBack.Shared(BackAction.RETURN_TO_SEARCH), back(MainSection.MOVIES, searchReturn = MainSection.MOVIES))
         assertEquals(MonoBack.ForYou, back(MainSection.MOVIES, searchReturn = MainSection.MOVIES, barFocused = true))
     }

@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">Balorazio onenak</string>
     <string name="content_sort_highest_rated_hint">Balorazio onenak lehenik; boto gutxi dituzten izenburuak kanpo uzten dira</string>
+    <string name="files_app_storage">Aplikazioaren fitxategiak</string>
 </resources>

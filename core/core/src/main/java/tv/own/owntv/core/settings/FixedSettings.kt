@@ -19,6 +19,8 @@ class FixedSettings private constructor(
     private val unsetPrefixes: List<String> = emptyList(),
     /** Settings that now share one row: the first reads what the second holds. */
     private val follows: Map<Preferences.Key<*>, Preferences.Key<*>> = emptyMap(),
+    /** Whether a playlist may name its own engine; these are stored with the playlist, not here. */
+    internal val playlistEngines: Boolean = true,
 ) {
     /** The last file seen and its result: every collector gets the same [Preferences] on a write. */
     @Volatile private var last: Pair<Preferences, Preferences>? = null
@@ -65,6 +67,7 @@ class FixedSettings private constructor(
                     Keys.SKIP_PREVIEW to Keys.SKIP_INTRO,
                     Keys.AUTO_FRAME_RATE_LIVE to Keys.AUTO_FRAME_RATE,
                 ),
+                playlistEngines = false,
             )
         }
 
@@ -95,6 +98,9 @@ class FixedSettings private constructor(
             Keys.LIVE_LATENCY_MODE, Keys.LIVE_LATENCY_CUSTOM_SECS, Keys.LIVE_PREROLL_SECS, Keys.LIVE_TUNE_TIMEOUT_SECS,
             Keys.VOD_BUFFER_SECS, Keys.VOD_NETWORK_TIMEOUT_SECS, Keys.VOD_RECONNECTS, Keys.VERIFY_MPV_CERTIFICATES,
             Keys.AFR_PAUSE_SECS, Keys.AFR_MATCH_RESOLUTION, Keys.MEASURED_STREAM_STATS,
+            // The engine and the decoders
+            Keys.LIVE_ENGINE, Keys.VOD_ENGINE, Keys.VOD_PREFER_EXO, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
+            Keys.TUNNELED_PLAYBACK, Keys.TUNNELING_FAILED, Keys.AUDIO_PASSTHROUGH,
             // Services
             Keys.METADATA_ENABLED, Keys.THEINTRODB_API_KEY, Keys.UPDATE_CHECK_ON_START,
         )

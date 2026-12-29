@@ -11,6 +11,8 @@ import tv.own.owntv.core.player.AudioOutputKind
 import tv.own.owntv.core.player.TrackLanguages
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.skip.SkipMode
+import tv.own.owntv.ui.shared.epg.isolated
+import tv.own.owntv.ui.shared.format.westernDigits
 
 // What a setting is set to, in the words of its row and its panel.
 
@@ -66,8 +68,8 @@ internal fun languageLabel(tag: String): String =
     SupportedLocales.all.find { it.languageTag == tag }?.endonym ?: stringResource(R.string.settings_language_system_default)
 
 @Composable
-internal fun trackLanguageLabel(code: String): String = when (code) {
-    "" -> stringResource(R.string.settings_none_auto)
+internal fun trackLanguageLabel(code: String, audio: Boolean = false): String = when (code) {
+    "" -> stringResource(if (audio) R.string.settings_auto else R.string.settings_none_auto)
     TrackLanguages.ORIGINAL -> stringResource(R.string.settings_language_original)
     else -> TrackLanguages.displayName(code, LocalConfiguration.current.locales[0])
 }
@@ -76,10 +78,12 @@ internal fun trackLanguageLabel(code: String): String = when (code) {
 @Composable
 internal fun trackLanguageChoices(withOriginal: Boolean): List<SettingsChoice<String>> {
     val locale = LocalConfiguration.current.locales[0]
-    val codes = remember(locale, withOriginal) {
-        listOf("") + listOfNotNull(TrackLanguages.ORIGINAL.takeIf { withOriginal }) + TrackLanguages.sortedFor(locale)
+    val auto = trackLanguageLabel("", audio = withOriginal)
+    val original = trackLanguageLabel(TrackLanguages.ORIGINAL)
+    return remember(locale, withOriginal, auto, original) {
+        listOfNotNull(SettingsChoice("", auto), SettingsChoice(TrackLanguages.ORIGINAL, original).takeIf { withOriginal }) +
+            TrackLanguages.sortedFor(locale).map { SettingsChoice(it, TrackLanguages.displayName(it, locale)) }
     }
-    return codes.map { SettingsChoice(it, trackLanguageLabel(it)) }
 }
 
 @Composable
@@ -89,7 +93,11 @@ internal fun savedLabel(count: Int): String =
 
 @Composable
 internal fun outputDelayLabel(output: AudioOutputKind, ms: Int): String =
-    stringResource(R.string.settings_output_audio_delay_value, stringResource(outputName(output)), stringResource(R.string.settings_audio_delay_value, ms))
+    stringResource(
+        R.string.settings_output_audio_delay_value,
+        isolated(stringResource(outputName(output))),
+        isolated(stringResource(R.string.settings_audio_delay_value, ms).westernDigits()),
+    )
 
 internal fun outputName(output: AudioOutputKind): Int = when (output) {
     AudioOutputKind.HDMI -> R.string.settings_audio_output_hdmi

@@ -136,7 +136,21 @@
     <string name="setup_vod_movie_catalog">VOD映画カタログ</string>
     <string name="setup_series">シリーズ</string>
     <string name="setup_tv_series_catalog">TVシリーズカタログ</string>
-    <string name="setup_start_import">インポートを開始</string>
+    <string name="setup_start_import">追加</string>
+    <string name="setup_form_missing">未入力: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">サーバーが応答し、アカウントが機能するかどうかを確認します。何も保存されません。</string>
+    <string name="setup_add_help">プレイリストを追加し、そのチャンネル、映画、シリーズの読み込みを開始します。</string>
+    <string name="setup_save_help">変更を保存します。サーバー、ログイン、または同期する内容が変更された場合にのみ、プレイリストが再読み込みされます。</string>
+    <string name="setup_name_help">アプリに表示される名前です。空欄にすると既定の名前になります。</string>
+    <string name="setup_address_help">プロバイダーから届いたとおりに正確に入力してください。</string>
+    <string name="setup_login_help">契約時にプロバイダーから送られてきます。</string>
+    <string name="setup_mac_help">契約用にプロバイダーが登録したアドレスです。</string>
+    <string name="setup_asked_only_help">プロバイダーから求められない限り空欄にしてください。</string>
+    <string name="setup_home_login_help">サーバーのログイン情報です。不要な場合は空欄にしてください。</string>
+    <string name="setup_server_save_help">このサーバーを保存すると、そのフォルダがライブラリの「ファイル」に表示されます。</string>
+    <string name="setup_add_with_remote">リモコンで</string>
+    <string name="setup_add_with_remote_help">TV上でプレイリストの詳細を入力してください。</string>
+    <string name="setup_add_other_device">電話またはコンピューターから</string>
     <string name="setup_update_source_save">保存</string>
     <string name="setup_pick_playlist_file">プレイリストファイル（.m3u / .m3u8）を選択</string>
     <string name="setup_device_model_preset_title">デバイスモデルのプリセット</string>
@@ -167,14 +181,14 @@
     <string name="companion_service_config_again">別の接続情報を送信</string>
     <string name="companion_add_page_title">MonoTV — ソースを追加</string>
     <string name="companion_add_heading">ソースを追加</string>
-    <string name="companion_add_description">1つのソースの情報を入力して［送信］を押してください。TVに表示されたら、準備ができた時点でリモコンを手に取り、TV側で［インポートを開始］を押してください。</string>
+    <string name="companion_add_description">1つのソースの情報を入力して［送信］を押してください。TVに表示されたら、準備ができた時点でリモコンを手に取り、TV側で［追加］を押してください。</string>
     <string name="companion_default_playlist">デフォルトのプレイリスト</string>
     <string name="companion_send_to_tv">TVに送信</string>
     <string name="companion_sync_xtream_hint">同期する項目 — ［今すぐ］は最初にインポートし、［後で］はバックグラウンドで同期します。［オフ］は取得しません。</string>
     <string name="companion_sync_stalker_hint">同期する項目 — ライブTVのデフォルトは［今すぐ］、映画／シリーズのデフォルトは［後で］です（Stalker VODは低速です）。</string>
     <string name="companion_saved_page_title">MonoTV — 送信完了</string>
     <string name="companion_saved_heading">TVに送信しました ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g>がTVの［ソースを追加］画面に表示されています。そこで詳細を確認し、リモコンで［インポートを開始］を押してください。</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g>がTVの［ソースを追加］画面に表示されています。そこで詳細を確認し、リモコンで［追加］を押してください。</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g>がTVの［ソースを追加］画面に表示されています。そこで詳細を確認し、リモコンで［保存］を押してください。</string>
     <string name="companion_saved_send_another">別のソースを送信</string>
     <string name="companion_edit_page_title">MonoTV — ソースを編集</string>
@@ -276,4 +290,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> をインポート中</string>
     <string name="setup_add_guide">番組ガイドを追加</string>
     <string name="setup_add_guide_line">新しくインストールした直後はガイドがありません</string>
+    <string name="setup_stalker_serial_number">シリアル番号</string>
+    <string name="setup_stalker_device_id">デバイスID</string>
+    <string name="setup_stalker_device_id2">デバイスID2</string>
+    <string name="setup_stalker_signature">署名</string>
 </resources>

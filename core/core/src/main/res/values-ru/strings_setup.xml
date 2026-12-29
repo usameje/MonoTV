@@ -145,7 +145,21 @@
     <string name="setup_vod_movie_catalog">Каталог фильмов VOD</string>
     <string name="setup_series">Сериалы</string>
     <string name="setup_tv_series_catalog">Каталог сериалов</string>
-    <string name="setup_start_import">Начать импорт</string>
+    <string name="setup_start_import">Добавить</string>
+    <string name="setup_form_missing">Не хватает: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Проверяет, отвечает ли сервер и работает ли аккаунт. Ничего не сохраняется.</string>
+    <string name="setup_add_help">Добавляет плейлист и начинает загружать его каналы, фильмы и сериалы.</string>
+    <string name="setup_save_help">Сохраняет ваши изменения. Плейлист загружается снова только при изменении сервера, логина или того, что синхронизировать.</string>
+    <string name="setup_name_help">Название, которое видно в приложении. Оставьте пустым, чтобы взять стандартное.</string>
+    <string name="setup_address_help">Введите точно так, как прислал провайдер.</string>
+    <string name="setup_login_help">Провайдер присылает это вместе с подпиской.</string>
+    <string name="setup_mac_help">Адрес, который провайдер зарегистрировал для вашей подписки.</string>
+    <string name="setup_asked_only_help">Оставьте пустым, если провайдер этого не требует.</string>
+    <string name="setup_home_login_help">Данные для входа на ваш сервер. Оставьте пустым, если они не нужны.</string>
+    <string name="setup_server_save_help">Сохраняет этот сервер, чтобы его папки появились в Библиотеке в разделе Файлы.</string>
+    <string name="setup_add_with_remote">С пульта</string>
+    <string name="setup_add_with_remote_help">Введите данные плейлиста здесь, на ТВ.</string>
+    <string name="setup_add_other_device">С телефона или компьютера</string>
     <string name="setup_update_source_save">Сохранить</string>
     <string name="setup_pick_playlist_file">Выберите файл плейлиста (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Предустановка модели устройства</string>
@@ -176,14 +190,14 @@
     <string name="companion_service_config_again">Отправить другие данные подключения</string>
     <string name="companion_add_page_title">MonoTV — добавить источник</string>
     <string name="companion_add_heading">Добавить источник</string>
-    <string name="companion_add_description">Заполните данные одного источника и нажмите «Отправить». Он появится на телевизоре — когда будете готовы, возьмите пульт ДУ и нажмите там «Начать импорт».</string>
+    <string name="companion_add_description">Заполните данные одного источника и нажмите «Отправить». Он появится на телевизоре — когда будете готовы, возьмите пульт ДУ и нажмите там «Добавить».</string>
     <string name="companion_default_playlist">Плейлист по умолчанию</string>
     <string name="companion_send_to_tv">Отправить на телевизор</string>
     <string name="companion_sync_xtream_hint">Что синхронизировать: «Сейчас» — импорт в первую очередь, «Позже» — синхронизация в фоновом режиме, «Выкл.» — данные не загружаются.</string>
     <string name="companion_sync_stalker_hint">Что синхронизировать: по умолчанию для прямого эфира выбрано «Сейчас», а для фильмов и сериалов — «Позже» (VOD в Stalker работает медленно).</string>
     <string name="companion_saved_page_title">MonoTV — отправлено</string>
     <string name="companion_saved_heading">Отправлено на телевизор ✓</string>
-    <string name="companion_saved_source_body">Источник <xliff:g id="name">%1$s</xliff:g> теперь отображается на экране добавления источника на телевизоре. Проверьте там данные и нажмите «Начать импорт» на пульте ДУ.</string>
+    <string name="companion_saved_source_body">Источник <xliff:g id="name">%1$s</xliff:g> теперь отображается на экране добавления источника на телевизоре. Проверьте там данные и нажмите «Добавить» на пульте ДУ.</string>
     <string name="companion_saved_server_body">Источник <xliff:g id="name">%1$s</xliff:g> теперь отображается на экране добавления источника на телевизоре. Проверьте там данные и нажмите «Сохранить» на пульте ДУ.</string>
     <string name="companion_saved_send_another">Отправить другой источник</string>
     <string name="companion_edit_page_title">MonoTV — Изменить источник</string>
@@ -288,4 +302,8 @@
     <string name="setup_importing_title">Импорт: <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Добавить телегид</string>
     <string name="setup_add_guide_line">У новой установки ещё нет телегида</string>
+    <string name="setup_stalker_serial_number">Серийный номер</string>
+    <string name="setup_stalker_device_id">Идентификатор устройства</string>
+    <string name="setup_stalker_device_id2">Идентификатор устройства 2</string>
+    <string name="setup_stalker_signature">Подпись</string>
 </resources>

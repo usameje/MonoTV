@@ -715,4 +715,5 @@
         <item quantity="one">Add <xliff:g id="count">%1$d</xliff:g> folder</item>
         <item quantity="other">Add <xliff:g id="count">%1$d</xliff:g> folders</item>
     </plurals>
+    <string name="files_app_storage">App files</string>
 </resources>

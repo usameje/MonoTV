@@ -144,7 +144,21 @@
     <string name="setup_vod_movie_catalog">کاتالۆگی فیلمی VOD</string>
     <string name="setup_series">زنجیرەکان</string>
     <string name="setup_tv_series_catalog">کاتالۆگی زنجیرە تیڤییەکان</string>
-    <string name="setup_start_import">دەستپێکردنی هێنان</string>
+    <string name="setup_start_import">زیادکردن</string>
+    <string name="setup_form_missing">ماوە: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">دەپشکنێت ئایا سێرڤەر وەڵام دەداتەوە و هەژمارەکە کار دەکات. هیچ پاشەکەوت ناکرێت.</string>
+    <string name="setup_add_help">لیستی پەخشەکە زیاد دەکات و دەست دەکات بە بارکردنی کەناڵ و فیلم و زنجیرەکانی.</string>
+    <string name="setup_save_help">گۆڕانکارییەکان پاشەکەوت دەکات. لیستەکە تەنها کاتێک دووبارە بار دەکرێتەوە کە سێرڤەر یان چوونەژوورەوە یان ئەوەی هاوکات دەکرێت گۆڕابێت.</string>
+    <string name="setup_name_help">ئەو ناوەی لە ئەپەکەدا دەردەکەوێت. بۆ ناوی بنەڕەتی بە بەتاڵی جێی بهێڵە.</string>
+    <string name="setup_address_help">ڕێک وەک ئەوەی دابینکەرەکەت ناردوویەتی بینووسە.</string>
+    <string name="setup_login_help">دابینکەرەکەت لەگەڵ بەشدارییەکەدا دەینێرێت.</string>
+    <string name="setup_mac_help">ئەو ناونیشانەی دابینکەرەکەت بۆ بەشدارییەکەت تۆماری کردووە.</string>
+    <string name="setup_asked_only_help">بە بەتاڵی جێی بهێڵە مەگەر دابینکەرەکەت داوای بکات.</string>
+    <string name="setup_home_login_help">زانیاری چوونەژوورەوەی سێرڤەرەکەت. ئەگەر سێرڤەرەکە پێویستی پێی نییە بە بەتاڵی جێی بهێڵە.</string>
+    <string name="setup_server_save_help">ئەم سێرڤەرە پاشەکەوت دەکات، بۆ ئەوەی بوخچەکانی لە کتێبخانە لە بەشی فایلەکان دەربکەون.</string>
+    <string name="setup_add_with_remote">بە ڕیمۆت</string>
+    <string name="setup_add_with_remote_help">زانیارییەکانی لیستی پەخشەکەت لێرە لەسەر تەلەفزیۆن بنووسە.</string>
+    <string name="setup_add_other_device">لە مۆبایل یان کۆمپیوتەرەوە</string>
     <string name="setup_update_source_save">پاشەکەوتکردن</string>
     <string name="setup_pick_playlist_file">فایلی لیستی پەخش هەڵبژێرە (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">ڕێکخستنی پێشوەختەی مۆدێلی ئامێر</string>
@@ -175,14 +189,14 @@
     <string name="companion_service_config_again">ناردنی وردەکاری پەیوەندیی جیاواز</string>
     <string name="companion_add_page_title">MonoTV — زیادکردنی سەرچاوە</string>
     <string name="companion_add_heading">زیادکردنی سەرچاوە</string>
-    <string name="companion_add_description">یەک سەرچاوە پڕ بکەرەوە و ناردن دابگرە. لەسەر تیڤییەکە دەردەکەوێت — کاتێک ئامادە بووی ڕیمۆتەکە هەڵبگرە و لەوێ دەستپێکردنی هێنان دابگرە.</string>
+    <string name="companion_add_description">یەک سەرچاوە پڕ بکەرەوە و ناردن دابگرە. لەسەر تیڤییەکە دەردەکەوێت — کاتێک ئامادە بووی ڕیمۆتەکە هەڵبگرە و لەوێ زیادکردن دابگرە.</string>
     <string name="companion_default_playlist">لیستی پەخشی بنەڕەتی</string>
     <string name="companion_send_to_tv">ناردن بۆ تیڤی</string>
     <string name="companion_sync_xtream_hint">چی هاوکات بکرێت — ئێستا یەکەم جار دەهێنرێت، دواتر لە پاشبنەمادا هاوکات دەبێت، کوژاو هەرگیز وەرناگیرێت.</string>
     <string name="companion_sync_stalker_hint">چی هاوکات بکرێت — ڕاستەوخۆ بنەڕەتی ئێستایە؛ فیلم/زنجیرە بنەڕەتی دواتر (VODی Stalker خاوە).</string>
     <string name="companion_saved_page_title">MonoTV — نێردرا</string>
     <string name="companion_saved_heading">بۆ تیڤییەکەت نێردرا ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> ئێستا لەسەر شاشەی زیادکردنی سەرچاوەی تیڤییەکەیە. وردەکارییەکان لەوێ بپشکنە و دەستپێکردنی هێنان لەسەر ڕیمۆتەکە دابگرە.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> ئێستا لەسەر شاشەی زیادکردنی سەرچاوەی تیڤییەکەیە. وردەکارییەکان لەوێ بپشکنە و زیادکردن لەسەر ڕیمۆتەکە دابگرە.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> ئێستا لەسەر شاشەی زیادکردنی سەرچاوەی تیڤییەکەیە. وردەکارییەکان لەوێ بپشکنە و پاشەکەوتکردن لەسەر ڕیمۆتەکە دابگرە.</string>
     <string name="companion_saved_send_another">ناردنی سەرچاوەیەکی تر</string>
     <string name="companion_edit_page_title">MonoTV — دەستکاریکردنی سەرچاوە</string>
@@ -280,4 +294,8 @@
     <string name="setup_importing_title">هێنانی <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">زیادکردنی ڕێنمای تیڤی</string>
     <string name="setup_add_guide_line">دامەزراندنی نوێ هێشتا ڕێنمای نییە</string>
+    <string name="setup_stalker_serial_number">ژمارەی زنجیرەیی</string>
+    <string name="setup_stalker_device_id">Device ID</string>
+    <string name="setup_stalker_device_id2">Device ID2</string>
+    <string name="setup_stalker_signature">واژۆ</string>
 </resources>

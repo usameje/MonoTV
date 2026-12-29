@@ -5,7 +5,7 @@
     <string name="profiles_edit">Profili düzenle</string>
     <string name="profiles_name">Ad</string>
     <string name="profiles_name_hint">ör. Alex</string>
-    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar">Avatar</string>
     <string name="profiles_avatar_own_picture">Kendi resminiz</string>
     <string name="profiles_kids">Çocuk profili</string>
     <string name="profiles_kids_description">Basitleştirilmiş, güvenli gezinme</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Kaydet</string>
     <string name="profiles_gate_title">Kim izliyor?</string>
     <string name="profiles_gate_subtitle">Her profil kendi favorilerini ve geçmişini tutar</string>
+    <string name="profiles_gate_new">Yeni</string>
+    <string name="profiles_gate_pick_for_title">Açmak için kimin izlediğini seçin</string>
+    <string name="profiles_gate_new_title">Evdeki herkes için bir profil</string>
     <string name="profiles_wrong_pin">Yanlış PIN — tekrar deneyin</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PIN\'i girin</string>
     <string name="profiles_protected_edit">Bir profil kilidi veya ayarlar kilidi var. Değiştirmek için iki PIN’den birini girin.</string>
@@ -548,4 +551,13 @@
     <string name="sports_broadcasts_espn">ESPN’den (yalnızca ABD)</string>
     <string name="sports_broadcasts_find_first">Bu maçı veren rehber kanallarını görmek için Kanalları bul’u kullan.</string>
     <string name="sports_broadcasts_none">Yok</string>
+    <string name="sports_none_chosen">Yok</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> takım</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> takım</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="total">%2$d</xliff:g> ligden <xliff:g id="chosen">%1$d</xliff:g> seçildi</item>
+        <item quantity="other"><xliff:g id="total">%2$d</xliff:g> ligden <xliff:g id="chosen">%1$d</xliff:g> seçildi</item>
+    </plurals>
 </resources>

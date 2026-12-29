@@ -1,19 +1,14 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.ui.components.mono.MonoActionPanel
 import tv.own.owntv.ui.components.mono.MonoConfirmDialog
-import tv.own.owntv.ui.theme.stageText
-import tv.own.owntv.ui.theme.StageColors
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,20 +25,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
-import androidx.compose.ui.focus.focusProperties
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.theme.mpx
-import androidx.compose.ui.focus.onFocusChanged
 import tv.own.owntv.core.database.entity.SourceEntity
-import tv.own.owntv.core.model.SourceType
-import tv.own.owntv.core.model.isRetired
-import tv.own.owntv.core.sync.SyncCounts
-import tv.own.owntv.core.sync.SyncProgressCounts
-import tv.own.owntv.core.sync.resyncProgressPercent
 import tv.own.owntv.core.sync.work.CatalogSyncState
-import tv.own.owntv.ui.components.breakdownText
+import tv.own.owntv.ui.components.mono.panelWordsInset
 import tv.own.owntv.ui.components.summaryText
 import tv.own.owntv.ui.components.displayText
 import tv.own.owntv.ui.components.remainderText
@@ -51,9 +37,7 @@ import tv.own.owntv.ui.components.warningText
 import tv.own.owntv.core.repository.SourceTestResult
 import tv.own.owntv.core.setup.detailLines
 import tv.own.owntv.core.setup.headline
-import tv.own.owntv.core.settings.PlaylistAutoRefresh
 import tv.own.owntv.core.settings.PlaylistRefresh
-import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 import tv.own.owntv.features.setup.AddSourceChooserScreen
 import tv.own.owntv.features.setup.AddSourceScreen
 import tv.own.owntv.features.setup.RemoteSetupScreen
@@ -61,15 +45,22 @@ import tv.own.owntv.features.setup.SourceAddingWindow
 import tv.own.owntv.features.setup.SourceFailedWindow
 import tv.own.owntv.features.setup.SourceReadyWindow
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.format.westernDigits
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.MonoSwitchRow
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
+import tv.own.owntv.ui.shared.theme.MonoThemeTokens
+import tv.own.owntv.ui.shared.text.MonoText
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 
 /** List / add / re-sync / delete the active profile's IPTV sources. */
 @Composable
 fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnAdd: Boolean = false, onAddGuide: (() -> Unit)? = null) {
     val vm: SettingsViewModel = koinViewModel()
     val sources by vm.sources.collectAsStateWithLifecycle()
-    val destination = org.koin.compose.koinInject<tv.own.owntv.core.download.DownloadDestination>()
-    val webdav by destination.servers.collectAsStateWithLifecycle()
-    val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
     val importState by vm.importState.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle()
     val playlistAutoRefresh by vm.playlistAutoRefresh.collectAsStateWithLifecycle()
@@ -85,6 +76,8 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     var showAdd by remember { mutableStateOf(startOnAdd) }
     // Within "Add source": null = the Remote|Manual chooser, else the chosen path.
     var addMode by remember { mutableStateOf<AddMode?>(null) }
+    // The way chosen last, so that Back from it lands on its row.
+    var typedHere by remember { mutableStateOf(false) }
     var editingSource by remember { mutableStateOf<SourceEntity?>(null) }
     // Within "Edit source": the Remote page that edits it from a browser on another device.
     var editRemote by remember { mutableStateOf(false) }
@@ -101,19 +94,24 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     // else the nearest neighbour that slid into its slot, else the first row, else "Add Source".
     var contextId by remember { mutableStateOf<Long?>(null) }
     var contextIndex by remember { mutableIntStateOf(-1) }
+    // The add row opened the form: Back lands on it.
+    var fromAdd by remember { mutableStateOf(false) }
     val contextFocus = remember { FocusRequester() }
     val firstRowFocus = remember { FocusRequester() }
 
     // Whenever the list view is showing (no add form / edit form / delete dialog on top), restore
     // focus inside the list — not on "Add Source" as before, which is what pushed focus out of the
     // menu. contextId/contextFocus decide the specific row; firstRowFocus is the empty-list fallback.
-    LaunchedEffect(showAdd, editingSource, confirmDelete) {
-        if (showAdd || editingSource != null || confirmDelete != null) return@LaunchedEffect
+    val overlayOpen = showAdd || editingSource != null || confirmDelete != null ||
+        resyncChoice != null || problemsOf != null || nameCleanup != null ||
+        sourceTest != null || confirmRetest != null
+    LaunchedEffect(overlayOpen) {
+        if (overlayOpen) return@LaunchedEffect
         kotlinx.coroutines.delay(120)
         val targetId = contextId
         if (targetId != null && sources.any { it.id == targetId }) {
             runCatching { contextFocus.requestFocus() }
-        } else if (sources.isNotEmpty()) {
+        } else if (sources.isNotEmpty() && !fromAdd) {
             runCatching { firstRowFocus.requestFocus() }
         } else {
             runCatching { addFocus.requestFocus() }
@@ -140,7 +138,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
     }
     // Leaving "Add source" always returns to the Remote|Manual chooser next time (and drops any
     // running Remote listener), so a prior choice never skips the chooser.
-    LaunchedEffect(showAdd) { if (showAdd) vm.watchImport() else { addMode = null; vm.stopRemoteListener() } }
+    LaunchedEffect(showAdd) { if (showAdd) vm.watchImport() else { addMode = null; typedHere = false; vm.stopRemoteListener() } }
     BackHandler {
         when {
             showAdd -> { showAdd = false; addMode = null; vm.stopRemoteListener(); vm.cancelImport() }
@@ -204,8 +202,9 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
             when (val s = importState) {
                 SettingsViewModel.ImportState.Idle -> when (addMode) {
                     null -> AddSourceChooserScreen(
-                        onRemote = { addMode = AddMode.REMOTE },
-                        onManual = { addMode = AddMode.MANUAL },
+                        onRemote = { addMode = AddMode.REMOTE; typedHere = false },
+                        onManual = { addMode = AddMode.MANUAL; typedHere = true },
+                        startOnManual = typedHere,
                         onBack = { showAdd = false },
                         modifier = Modifier,
                     )
@@ -276,24 +275,22 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
             }
         } else {
             // The playlists as rows; the focused one's Edit / Info / Re-sync / Delete in the panel.
-            val actionsFocus = remember { FocusRequester() }
             StageFullPage(
                 parents = listOf(stringResource(R.string.settings_group_sources)),
                 title = stringResource(R.string.settings_playlists),
                 count = "",
                 onBack = onBack,
                 handleBack = false,
-                toolbar = {
-                    tv.own.owntv.ui.stage.StageTool(
-                        stringResource(R.string.settings_sources_add), onClick = { showAdd = true },
-                        icon = tv.own.owntv.ui.components.OwnTVIcon.ADD, boxed = true,
-                        modifier = Modifier.focusRequester(addFocus),
-                    )
-                },
             ) {
-                if (sources.isEmpty() && webdav.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
+                val addTitle = stringResource(R.string.settings_sources_add)
+                StageSettingRow(
+                    OwnTVIcon.ADD, addTitle, null, null, { contextId = null; fromAdd = true; showAdd = true },
+                    Modifier.focusRequester(addFocus),
+                    help = SettingHelp(addTitle, stringResource(R.string.settings_sources_add_help), okHint = R.string.settings_key_open),
+                )
+                if (sources.isEmpty()) StageSettingsNote(stringResource(R.string.settings_sources_empty), null)
                 sources.forEachIndexed { index, source ->
-                    if (index == 0) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_online).uppercase(locale))
+                    if (index == 0) StageSettingsHeading(stringResource(R.string.settings_sources_online), null)
                     val isDefault = source.id == defaultId
                     val counts by remember(source.id) { vm.contentCounts(source.id) }.collectAsStateWithLifecycle(null)
                     val syncState by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(CatalogSyncState.Idle)
@@ -311,8 +308,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         syncState = syncState,
                         isDeleting = source.id in deletingIds,
                         rowFocus = rowFocus,
-                        actionsFocus = actionsFocus,
-                        keepPanel = source.id == contextId,
                         onFocused = { contextId = source.id; contextIndex = index },
                         onEdit = { contextId = source.id; contextIndex = index; editingSource = source },
                         onTest = { contextId = source.id; contextIndex = index; vm.testSource(source) },
@@ -321,20 +316,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                         onCleanNames = { contextId = source.id; contextIndex = index; nameCleanup = source },
                         onCancelSync = { contextId = source.id; contextIndex = index; vm.cancelResync(source) },
                         onDelete = { contextId = source.id; contextIndex = index; confirmDelete = source },
-                    )
-                }
-                // WebDAV servers: the same list as Downloads › Download servers, edited in the same form.
-                if (webdav.isNotEmpty()) tv.own.owntv.ui.stage.StageGroupLabel(stringResource(R.string.settings_sources_home).uppercase(locale))
-                webdav.forEach { server ->
-                    StageSettingRow(
-                        icon = OwnTVIcon.NETWORK,
-                        title = server.title,
-                        desc = listOfNotNull(stringResource(if (server.smb) R.string.setup_smb else R.string.setup_webdav),
-                            server.root.substringAfter("://").takeIf { it != server.title },
-                            stringResource(if (server.readOnly) R.string.server_read_only else R.string.settings_sources_webdav_use))
-                            .joinToString(stringResource(R.string.settings_sources_details_separator)),
-                        value = SettingValue.Action(stringResource(R.string.common_edit)),
-                        onClick = { destination.edit(server) },
                     )
                 }
             }
@@ -374,6 +355,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
                 onToggleIgnoreLimit = { src?.let { vm.setIgnoreConnectionLimit(it, !it.ignoreConnectionLimit) } },
                 providerGuide = src?.useProviderGuide,
                 onToggleProviderGuide = { src?.let { vm.setUseProviderGuide(it, !it.useProviderGuide) } },
+                refocusKey = confirmRetest == null,
             )
         }
 
@@ -399,150 +381,6 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, start
             )
         }
     }
-}
-
-@Composable
-private fun SourceRow(
-    source: SourceEntity,
-    autoRefresh: PlaylistRefresh,
-    isDefault: Boolean,
-    expiry: String?,
-    counts: SyncCounts?,
-    syncState: CatalogSyncState,
-    isDeleting: Boolean,
-    rowFocus: FocusRequester?,
-    actionsFocus: FocusRequester,
-    keepPanel: Boolean,
-    onFocused: () -> Unit,
-    onEdit: () -> Unit,
-    onTest: () -> Unit,
-    onResync: () -> Unit,
-    onProblems: () -> Unit,
-    onCleanNames: () -> Unit,
-    onCancelSync: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val activeSync = syncState as? CatalogSyncState.Syncing
-    val activeCounts = activeSync?.countsLabel(source.type, counts)
-    val typeName = stringResource(
-        when (source.type) {
-            SourceType.XTREAM -> R.string.settings_sources_type_xtream
-            SourceType.M3U -> R.string.settings_sources_type_m3u
-            SourceType.STALKER -> R.string.settings_sources_type_stalker
-            SourceType.JELLYFIN -> R.string.settings_sources_type_retired
-            SourceType.LOCAL_BACKUP -> R.string.settings_sources_backup
-        },
-        source.url,
-    )
-    val visibleCounts = if (activeSync == null) counts?.breakdownText() else activeCounts?.displayText()
-    val sep = stringResource(R.string.settings_sources_details_separator)
-    // The row's line: counts, refresh and expiry; the URL itself goes to the panel.
-    val line = buildList {
-        if (!visibleCounts.isNullOrBlank()) add(visibleCounts)
-        else if (activeSync != null) add(stringResource(R.string.settings_sources_preparing_detail))
-        if (autoRefresh.mode != PlaylistAutoRefresh.OFF) add(stringResource(R.string.settings_sources_auto_refresh, playlistAutoRefreshLabel(autoRefresh)))
-        if (!expiry.isNullOrBlank()) add(stringResource(R.string.settings_sources_expiry, expiry))
-    }.joinToString(sep)
-    val status = when {
-        isDeleting -> stringResource(R.string.settings_sources_deleting)
-        activeSync != null -> resyncProgressPercent(activeSync.baseItemCount, activeSync.totalProcessed)
-            ?.let { stringResource(R.string.sync_progress_percent, it) } ?: stringResource(R.string.sync_progress_syncing)
-        isDefault -> stringResource(R.string.settings_sources_default)
-        else -> null
-    }
-    val back = rowFocus ?: remember { FocusRequester() }
-    val delete = StageAction(OwnTVIcon.TRASH, stringResource(R.string.settings_sources_delete), onDelete, danger = true)
-    val actions = if (isDeleting) emptyList() else if (source.type.isRetired) listOf(delete) else listOf(
-        // Re-sync first, the action used most, as on the phone. A stray press only opens its choice dialog.
-        StageAction(
-            OwnTVIcon.REFRESH,
-            stringResource(if (syncState.isActive) R.string.settings_sources_cancel else R.string.settings_sources_resync),
-            if (syncState.isActive) onCancelSync else onResync,
-        ),
-        StageAction(OwnTVIcon.PENCIL, stringResource(R.string.settings_sources_edit), onEdit),
-        // "Info", not "Test": the expensive measurement lives behind Re-test inside the popup.
-        StageAction(OwnTVIcon.INFO, stringResource(R.string.settings_sources_info), onTest),
-        StageAction(OwnTVIcon.GEAR, stringResource(R.string.settings_page_source_fix), onProblems),
-        StageAction(OwnTVIcon.SPARKLE, stringResource(R.string.settings_sources_clean_names), onCleanNames),
-        delete,
-    )
-    StageSettingRow(
-        icon = OwnTVIcon.PLAYLIST,
-        title = source.name,
-        desc = line.ifBlank { typeName },
-        value = status?.let { SettingValue.Action(it) },
-        onClick = { runCatching { actionsFocus.requestFocus() } },
-        keepPanel = keepPanel,
-        help = SettingHelp(
-            title = source.name,
-            // The address on one line, the counts on the next.
-            text = listOfNotNull(typeName, visibleCounts).joinToString("\n"),
-            hints = listOf(
-                "▶" to stringResource(R.string.settings_key_actions),
-                stringResource(R.string.common_back) to stringResource(R.string.common_nav_settings),
-            ),
-            extra = {
-                if (isDeleting) {
-                    Text(
-                        stringResource(R.string.settings_sources_removing_detail),
-                        style = tv.own.owntv.ui.theme.stageText(16, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
-                        modifier = Modifier.padding(top = 14.mpx),
-                    )
-                } else {
-                    StageActionColumn(actions, back, actionsFocus)
-                }
-            },
-        ),
-        modifier = Modifier
-            .focusRequester(back)
-            .focusProperties { right = actionsFocus }
-            .onFocusChanged { if (it.isFocused) onFocused() },
-    )
-}
-
-private fun CatalogSyncState.Syncing.countsLabel(sourceType: SourceType, stored: SyncCounts?): tv.own.owntv.core.sync.SyncProgressCounts? {
-    fun visibleCount(active: Boolean, processed: Int, storedCount: Int): Int =
-        if (active) processed else storedCount
-
-    val live = visibleCount(liveActive, liveProcessed, stored?.channels ?: 0)
-    val movies = visibleCount(moviesActive, moviesProcessed, stored?.movies ?: 0)
-    val series = visibleCount(seriesActive, seriesProcessed, stored?.series ?: 0)
-    val counts = when (sourceType) {
-        SourceType.M3U -> SyncProgressCounts(
-            live = live,
-            movies = 0,
-            series = 0,
-            liveActive = true,
-            moviesActive = false,
-            seriesActive = false,
-        )
-        SourceType.XTREAM -> SyncProgressCounts(
-            live = live,
-            movies = movies,
-            series = series,
-            liveActive = liveActive || live > 0,
-            moviesActive = moviesActive || movies > 0,
-            seriesActive = seriesActive || series > 0,
-        )
-        SourceType.LOCAL_BACKUP, SourceType.JELLYFIN -> SyncProgressCounts(
-            live = 0,
-            movies = 0,
-            series = 0,
-            liveActive = false,
-            moviesActive = false,
-            seriesActive = false,
-        )
-        // Stalker: LIVE + VOD/series all populate.
-        SourceType.STALKER -> SyncProgressCounts(
-            live = live,
-            movies = movies,
-            series = series,
-            liveActive = liveActive || live > 0,
-            moviesActive = moviesActive || movies > 0,
-            seriesActive = seriesActive || series > 0,
-        )
-    }
-    return counts.takeIf { it.hasItems }
 }
 
 @Composable
@@ -592,73 +430,50 @@ internal fun SourceTestDialog(
     /** The playlist's "Use the provider's guide"; null hides the button (no saved playlist). */
     providerGuide: Boolean? = null,
     onToggleProviderGuide: () -> Unit = {},
+    /** False while a confirmation dialog covers this popup; returning to true restores focus. */
+    refocusKey: Boolean = true,
 ) {
-    val focus = remember { FocusRequester() }
-    // Keyed on *which* button carries the requester, not on first composition: while measuring it is
-    // Skip, then OK replaces it — a one-shot request left focus on a node that no longer existed, so
-    // the finished dialog could not be dismissed. A frame is waited for so the replacement exists.
+    val done = state is SourceTestUi.Done
     val measuring = state is SourceTestUi.Measuring
-    LaunchedEffect(measuring) {
-        withFrameNanos { }
-        kotlinx.coroutines.delay(60)
-        runCatching { focus.requestFocus() }
-    }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
+    MonoActionPanel(
         icon = OwnTVIcon.NETWORK,
         title = stringResource(R.string.settings_sources_test_title),
-        body = state.sourceName,
-        buttons = {
+        line = state.sourceName,
+        onDismiss = onDismiss,
+        // The focus moves on when Skip gives way to OK, and comes back when a question over this window closes.
+        first = remember { FocusRequester() },
+        startOnButton = true,
+        focusKey = measuring to refocusKey,
+        buttons = listOfNotNull(
             // Only once the quick check has finished: a measurement on top of a running request would
             // race it for the same connection.
-            if (onRetest != null && state is SourceTestUi.Done) {
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_retest), onClick = onRetest, height = 56.mpx, textSize = 19)
-            }
-            // Beside Re-test: for a provider that allows more than it says, when measuring cannot show it.
-            if (ignoreLimit != null && state is SourceTestUi.Done) {
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.settings_sources_ignore_limit),
-                    onClick = onToggleIgnoreLimit,
-                    trailing = stringResource(if (ignoreLimit) R.string.common_on else R.string.common_off),
-                    height = 56.mpx, textSize = 19,
-                )
-            }
-            if (providerGuide != null && state is SourceTestUi.Done) {
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.settings_sources_provider_guide),
-                    onClick = onToggleProviderGuide,
-                    trailing = stringResource(if (providerGuide) R.string.common_on else R.string.common_off),
-                    height = 56.mpx, textSize = 19,
-                )
-            }
+            onRetest?.takeIf { done }?.let { MonoWindowButton(stringResource(R.string.settings_sources_retest), it) },
             // While measuring, the only honest button abandons it: OK would suggest the answer is in.
-            if (state is SourceTestUi.Measuring) {
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_probe_skip), onClick = onSkip ?: onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
-            } else {
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_ok), onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))
-            }
-        },
+            if (measuring) MonoWindowButton(stringResource(R.string.settings_sources_probe_skip), onSkip ?: onDismiss, focused = true)
+            else MonoWindowButton(stringResource(R.string.common_ok), onDismiss, primary = true, focused = true),
+        ),
     ) {
-        val line = tv.own.owntv.ui.theme.stageText(18, 500)
         when (state) {
-            is SourceTestUi.Running -> Row(verticalAlignment = Alignment.CenterVertically) {
-                OwnTVSpinner(sizeDp = 22)
-                Spacer(Modifier.width(16.mpx))
-                Text(stringResource(R.string.setup_testing), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)
-            }
+            is SourceTestUi.Running -> SourceTestBusy(stringResource(R.string.setup_testing))
             // Slow by nature, so it says which stream it is on rather than looking like a hang.
-            is SourceTestUi.Measuring -> Row(verticalAlignment = Alignment.CenterVertically) {
-                OwnTVSpinner(sizeDp = 22)
-                Spacer(Modifier.width(16.mpx))
-                Text(stringResource(R.string.settings_sources_probe_running, state.progress.stream, state.progress.maxStreams), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)
-            }
-            is SourceTestUi.Done -> Column(verticalArrangement = Arrangement.spacedBy(8.mpx)) {
+            is SourceTestUi.Measuring ->
+                SourceTestBusy(stringResource(R.string.settings_sources_probe_running, state.progress.stream, state.progress.maxStreams).westernDigits())
+            is SourceTestUi.Done -> {
                 SourceTestReport(state.result, state.limit)
-                if (ignoreLimit == true) {
-                    Text(stringResource(R.string.settings_sources_ignore_limit_on), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
+                // For a provider that allows more than it says, when measuring cannot show it.
+                if (ignoreLimit != null) {
+                    MonoSwitchRow(
+                        text = stringResource(R.string.settings_sources_ignore_limit),
+                        subtitle = if (ignoreLimit) stringResource(R.string.settings_sources_ignore_limit_on) else null,
+                        on = ignoreLimit, onToggle = onToggleIgnoreLimit,
+                    )
                 }
                 if (providerGuide != null) {
-                    Text(stringResource(R.string.settings_sources_provider_guide_info), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
+                    MonoSwitchRow(
+                        text = stringResource(R.string.settings_sources_provider_guide),
+                        subtitle = stringResource(R.string.settings_sources_provider_guide_info),
+                        on = providerGuide, onToggle = onToggleProviderGuide,
+                    )
                 }
             }
         }
@@ -666,15 +481,28 @@ internal fun SourceTestDialog(
 }
 
 @Composable
+private fun SourceTestBusy(text: String) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = MonoThemeTokens.spacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.sm, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OwnTVSpinner(sizeDp = 22)
+        MonoText(text, style = MonoThemeTokens.typography.body, color = MonoThemeTokens.colors.onSurfaceMuted)
+    }
+}
+
+/** What came out, on the rows' line: the answer, then its details. */
+@Composable
 private fun SourceTestReport(result: SourceTestResult, limit: tv.own.owntv.core.live.ConnectionLimit?) {
     val res = LocalResources.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.mpx)) {
-        Text(
-            result.headline(res), style = tv.own.owntv.ui.theme.stageText(20, 700),
-            color = if (result is SourceTestResult.Ok) tv.own.owntv.ui.theme.StageColors.Ok else tv.own.owntv.ui.theme.StageColors.Danger,
-        )
-        result.detailLines(res, limit).forEach {
-            Text(it, style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
-        }
+    val colors = MonoThemeTokens.colors
+    val type = MonoThemeTokens.typography
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = panelWordsInset).padding(bottom = MonoListRhythm.HeadingToRows),
+        verticalArrangement = Arrangement.spacedBy(MonoListRhythm.LineGap),
+    ) {
+        MonoText(result.headline(res).westernDigits(), style = type.heading, color = if (result is SourceTestResult.Ok) colors.onBackground else colors.error)
+        result.detailLines(res, limit).forEach { MonoText(it.westernDigits(), style = type.body, color = colors.onSurfaceMuted) }
     }
 }

@@ -181,7 +181,6 @@
         <item quantity="other">Tendencias del momento ocultas · solo <xliff:g id="count">%1$d</xliff:g> coincidencias</item>
     </plurals>
     <string name="shell_rail_detail_next">Siguiente: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Descartar</string>
     <string name="database_migration_title">Migrando la base de datos</string>
     <string name="database_migration_body">Esta versión guarda tus canales, películas y series en un nuevo formato de base de datos. Solo ocurre una vez y puede tardar hasta 2 minutos con listas grandes.</string>

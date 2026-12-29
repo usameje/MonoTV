@@ -206,7 +206,7 @@ class HomeFeedReader(
 
             val config = configAsync.await()
             val metadataConfig = metadataAsync.await()
-            val preferredLanguage = metadataConfig.resolvedLanguage.substringBefore('-').ifBlank { "en" }.uppercase()
+            val preferredLanguage = preferredTrendingLanguage(metadataConfig.resolvedLanguage)
             val liveIds = liveIdsAsync.await()
             val movieIds = movieIdsAsync.await()
             val seriesIds = seriesIdsAsync.await()
@@ -393,22 +393,6 @@ class HomeFeedReader(
         )
     }
 
-    private fun homeLanguageRank(language: String?, preferred: String): Int = when {
-        language == preferred -> 0
-        language == "EN" -> 1
-        language == null -> 2
-        else -> 3
-    }
-
-    private fun homeQualityRank(quality: String?): Int = when (quality) {
-        "8K" -> 5
-        "4K", "4K UHD" -> 4
-        "FHD", "1080p FHD" -> 3
-        "HD", "720p HD" -> 2
-        "SD" -> 1
-        else -> 0
-    }
-
     private suspend fun isContinuationHidden(item: LauncherContinuationItem, h: HomeHiddenState): Boolean {
         if (h.isEmpty) return false
         return when (item.kind) {
@@ -512,19 +496,45 @@ private const val HALF_HOUR_MS = 30 * 60_000L
 private const val RECENT_LIVE_ROW_LIMIT = 20
 private const val FAVORITE_VOD_ROW_LIMIT = 50
 
-/** For you's trending titles: films and shows in turn, up to ten; a type that runs short leaves its places to the other. */
-internal fun mixTrending(
-    movies: List<TrendingHomeItem>,
-    series: List<TrendingHomeItem>,
-): List<TrendingHomeItem> {
-    val total = TrendingMatcher.MAX_HOME_ITEMS
-    val selectedSeries = series.take(if (movies.size >= total / 2) total / 2 else total - movies.size)
-    val selectedMovies = movies.take(total - selectedSeries.size)
-    val interleaved = buildList {
+internal fun preferredTrendingLanguage(resolvedLanguage: String): String =
+    resolvedLanguage.substringBefore('-').ifBlank { "en" }.uppercase()
+
+internal fun homeLanguageRank(language: String?, preferred: String): Int = when {
+    language == preferred -> 0
+    language == "EN" -> 1
+    language == null -> 2
+    else -> 3
+}
+
+internal fun homeQualityRank(quality: String?): Int = when (quality) {
+    "8K" -> 5
+    "4K", "4K UHD" -> 4
+    "FHD", "1080p FHD" -> 3
+    "HD", "720p HD" -> 2
+    "SD" -> 1
+    else -> 0
+}
+
+/** Films and shows in turn up to [limit]; a type that runs short leaves its places to the other. */
+internal fun <T> interleaveTrending(
+    movies: List<T>,
+    series: List<T>,
+    limit: Int,
+): List<T> {
+    val selectedSeries = series.take(if (movies.size >= limit / 2) limit / 2 else limit - movies.size)
+    val selectedMovies = movies.take(limit - selectedSeries.size)
+    return buildList(selectedMovies.size + selectedSeries.size) {
         for (index in 0 until maxOf(selectedMovies.size, selectedSeries.size)) {
             selectedMovies.getOrNull(index)?.let(::add)
             selectedSeries.getOrNull(index)?.let(::add)
         }
     }
-    return interleaved.takeIf { it.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }.orEmpty()
 }
+
+/** For you's trending titles: films and shows in turn, up to ten; a type that runs short leaves its places to the other. */
+internal fun mixTrending(
+    movies: List<TrendingHomeItem>,
+    series: List<TrendingHomeItem>,
+): List<TrendingHomeItem> =
+    interleaveTrending(movies, series, TrendingMatcher.MAX_HOME_ITEMS)
+        .takeIf { it.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }.orEmpty()

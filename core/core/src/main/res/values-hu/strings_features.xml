@@ -5,7 +5,7 @@
     <string name="profiles_edit">Profil szerkesztése</string>
     <string name="profiles_name">Név</string>
     <string name="profiles_name_hint">pl. Anna</string>
-    <string name="profiles_avatar">AVATÁR</string>
+    <string name="profiles_avatar">Avatár</string>
     <string name="profiles_avatar_own_picture">Saját kép</string>
     <string name="profiles_kids">Gyerekprofil</string>
     <string name="profiles_kids_description">Egyszerűsített, biztonságos böngészés</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Mentés</string>
     <string name="profiles_gate_title">Ki néz most?</string>
     <string name="profiles_gate_subtitle">Minden profil saját kedvenceket és előzményeket tárol</string>
+    <string name="profiles_gate_new">Új</string>
+    <string name="profiles_gate_pick_for_title">A megnyitáshoz válaszd ki, ki néz most</string>
+    <string name="profiles_gate_new_title">Egy profil mindenkinek otthon</string>
     <string name="profiles_wrong_pin">Hibás PIN-kód — próbáld újra</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — add meg a PIN-kódot</string>
     <string name="profiles_protected_edit">Profilzárral vagy beállítászárral rendelkezik. A módosításához add meg a két PIN-kód egyikét.</string>
@@ -548,4 +551,13 @@
     <string name="sports_broadcasts_espn">Az ESPN szerint (csak USA)</string>
     <string name="sports_broadcasts_find_first">A Csatornák keresése mutatja meg a műsorújságod meccset adó csatornáit.</string>
     <string name="sports_broadcasts_none">Nincs</string>
+    <string name="sports_none_chosen">Nincs</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> csapat</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> csapat</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g> kiválasztva</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> / <xliff:g id="total">%2$d</xliff:g> kiválasztva</item>
+    </plurals>
 </resources>

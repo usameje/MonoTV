@@ -142,7 +142,21 @@
     <string name="setup_vod_movie_catalog">Catálogo de películas VOD</string>
     <string name="setup_series">Series</string>
     <string name="setup_tv_series_catalog">Catálogo de series de TV</string>
-    <string name="setup_start_import">Iniciar importación</string>
+    <string name="setup_start_import">Añadir</string>
+    <string name="setup_form_missing">Falta: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Comprueba si el servidor responde y la cuenta funciona. No se guarda nada.</string>
+    <string name="setup_add_help">Añade la lista de reproducción y comienza a cargar sus canales, películas y series.</string>
+    <string name="setup_save_help">Guarda tus cambios. La lista de reproducción se vuelve a cargar solo cuando cambia el servidor, el inicio de sesión o lo que se va a sincronizar.</string>
+    <string name="setup_name_help">El nombre que se muestra en la app. Déjalo vacío para usar el predeterminado.</string>
+    <string name="setup_address_help">Cópialo exactamente como te lo envió tu proveedor.</string>
+    <string name="setup_login_help">Tu proveedor lo envía con la suscripción.</string>
+    <string name="setup_mac_help">La dirección que tu proveedor registró para tu suscripción.</string>
+    <string name="setup_asked_only_help">Déjalo vacío salvo que tu proveedor lo pida.</string>
+    <string name="setup_home_login_help">Los datos de acceso de tu servidor. Déjalos vacíos si no los necesita.</string>
+    <string name="setup_server_save_help">Guarda este servidor, para que sus carpetas aparezcan en la Biblioteca en Archivos.</string>
+    <string name="setup_add_with_remote">Con el mando a distancia</string>
+    <string name="setup_add_with_remote_help">Introduce los detalles de tu lista de reproducción aquí en el televisor.</string>
+    <string name="setup_add_other_device">Desde el teléfono o el ordenador</string>
     <string name="setup_update_source_save">Guardar</string>
     <string name="setup_pick_playlist_file">Elegir un archivo de lista de reproducción (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Modelo de dispositivo predefinido</string>
@@ -173,14 +187,14 @@
     <string name="companion_service_config_again">Enviar otros datos de conexión</string>
     <string name="companion_add_page_title">MonoTV — Añadir fuente</string>
     <string name="companion_add_heading">Añadir una fuente</string>
-    <string name="companion_add_description">Rellena los datos de una fuente y pulsa Enviar. Aparecerá en el televisor; cuando estés listo, coge el mando y pulsa allí Iniciar importación.</string>
+    <string name="companion_add_description">Rellena los datos de una fuente y pulsa Enviar. Aparecerá en el televisor; cuando estés listo, coge el mando y pulsa allí Añadir.</string>
     <string name="companion_default_playlist">Lista de reproducción predeterminada</string>
     <string name="companion_send_to_tv">Enviar a la TV</string>
     <string name="companion_sync_xtream_hint">Qué sincronizar: Ahora se importa primero, Más tarde se sincroniza en segundo plano y Desactivado nunca se descarga.</string>
     <string name="companion_sync_stalker_hint">Qué sincronizar: TV en directo usa Ahora de forma predeterminada; Películas/Series usan Más tarde (el VOD de Stalker es lento).</string>
     <string name="companion_saved_page_title">MonoTV — Enviado</string>
     <string name="companion_saved_heading">Enviado al televisor ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> ya está en la pantalla Añadir fuente del televisor. Comprueba allí los datos y pulsa Iniciar importación con el mando.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> ya está en la pantalla Añadir fuente del televisor. Comprueba allí los datos y pulsa Añadir con el mando.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> ya está en la pantalla Añadir fuente del televisor. Comprueba allí los datos y pulsa Guardar con el mando.</string>
     <string name="companion_saved_send_another">Enviar otra fuente</string>
     <string name="companion_edit_page_title">MonoTV — Editar fuente</string>
@@ -284,4 +298,8 @@
     <string name="setup_importing_title">Importando <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Añadir una guía de TV</string>
     <string name="setup_add_guide_line">Una instalación nueva aún no tiene guía</string>
+    <string name="setup_stalker_serial_number">Número de serie</string>
+    <string name="setup_stalker_device_id">Device ID</string>
+    <string name="setup_stalker_device_id2">Device ID2</string>
+    <string name="setup_stalker_signature">Firma</string>
 </resources>

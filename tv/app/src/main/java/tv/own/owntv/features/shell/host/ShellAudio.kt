@@ -21,7 +21,7 @@ internal fun ShellAudioHud(state: ShellOverlayState) {
 }
 
 /**
- * Audio Mode: the now-playing bar — in the top bar left of the weather chip, or in the Stage
+ * Audio Mode: the now-playing bar — in the top bar left of the clock, or in the Stage
  * cluster in the Continue pill's place. Present only while PlayerMode.AUDIO.
  */
 @Composable

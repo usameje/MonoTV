@@ -248,7 +248,7 @@
     <string name="content_epg_skip">تێپەڕاندن</string>
     <string name="content_epg_skip_all">تێپەڕاندنی هەموو</string>
     <string name="content_epg_pick_manually">هەڵبژاردنی EPG بە دەستی</string>
-    <string name="content_epg_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
+    <string name="content_epg_time_range">\u200F<xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_epg_all">هەموو</string>
     <string name="content_epg_sort_alpha">A–Z</string>
     <string name="content_epg_sort_provider">دابینکەر</string>
@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">بەرزترین هەڵسەنگاندن</string>
     <string name="content_sort_highest_rated_hint">بەرزترین هەڵسەنگاندن یەکەم؛ ناونیشانی دەنگی کەم لادەبرێن</string>
+    <string name="files_app_storage">فایلەکانی ئەپ</string>
 </resources>

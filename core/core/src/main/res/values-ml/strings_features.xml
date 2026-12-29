@@ -24,6 +24,9 @@
     <string name="profiles_save">സംരക്ഷിക്കുക</string>
     <string name="profiles_gate_title">ആരാണ് കാണുന്നത്?</string>
     <string name="profiles_gate_subtitle">ഓരോ പ്രൊഫൈലും സ്വന്തം പ്രിയപ്പെട്ടവയും ചരിത്രവും സൂക്ഷിക്കുന്നു</string>
+    <string name="profiles_gate_new">പുതിയത്</string>
+    <string name="profiles_gate_pick_for_title">ഇത് തുറക്കാൻ ആരാണ് കാണുന്നതെന്ന് തിരഞ്ഞെടുക്കുക</string>
+    <string name="profiles_gate_new_title">വീട്ടിലെ ഓരോരുത്തർക്കും ഒരു പ്രൊഫൈൽ</string>
     <string name="profiles_wrong_pin">തെറ്റായ PIN — വീണ്ടും ശ്രമിക്കുക</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — PIN നൽകുക</string>
     <string name="profiles_protected_edit">ഇതിന് പ്രൊഫൈൽ ലോക്കോ ക്രമീകരണ ലോക്കോ ഉണ്ട്. മാറ്റാൻ ഏതെങ്കിലും ഒരു PIN നൽകുക.</string>
@@ -548,4 +551,13 @@
     <string name="sports_broadcasts_espn">ESPN-ൽ നിന്ന് (അമേരിക്ക മാത്രം)</string>
     <string name="sports_broadcasts_find_first">ഈ മത്സരം കാണിക്കുന്ന ഗൈഡിലെ ചാനലുകൾ കാണാൻ ചാനലുകൾ കണ്ടെത്തുക ഉപയോഗിക്കുക.</string>
     <string name="sports_broadcasts_none">ഒന്നുമില്ല</string>
+    <string name="sports_none_chosen">ഒന്നുമില്ല</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ടീം</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ടീമുകൾ</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="total">%2$d</xliff:g>-ൽ <xliff:g id="chosen">%1$d</xliff:g> തിരഞ്ഞെടുത്തു</item>
+        <item quantity="other"><xliff:g id="total">%2$d</xliff:g>-ൽ <xliff:g id="chosen">%1$d</xliff:g> തിരഞ്ഞെടുത്തു</item>
+    </plurals>
 </resources>

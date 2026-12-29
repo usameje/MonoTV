@@ -195,7 +195,6 @@
     <string name="common_show">Показати</string>
     <string name="common_qr_code_companion_url">QR-код для URL-адреси компаньйона</string>
     <string name="shell_rail_detail_next">Далі: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Закрити</string>
     <string name="database_migration_title">Виконується міграція бази даних</string>
     <string name="database_migration_body">Ця версія зберігає ваші канали, фільми та серіали в новому форматі бази даних. Це відбувається лише один раз і для великих плейлистів може тривати до 2 хвилин.</string>

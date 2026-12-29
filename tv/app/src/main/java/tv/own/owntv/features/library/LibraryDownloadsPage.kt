@@ -36,6 +36,7 @@ import tv.own.owntv.ui.components.mono.PosterCard
 import tv.own.owntv.ui.components.mono.WatchedProgress
 import tv.own.owntv.ui.components.mono.keyHint
 import tv.own.owntv.ui.format.vodRuntime
+import tv.own.owntv.ui.shared.format.westernDigits
 
 /** A download and what is known about its title. */
 internal data class DownloadCard(
@@ -174,7 +175,7 @@ private fun downloadContent(card: DownloadCard, vm: DownloadsViewModel, queue: L
         info?.quality?.let { add(it) }
         if (d.totalBytes > 0) add(fileSize(d.totalBytes))
     }
-    return HeroContent(title = card.title, backdrop = info?.backdropUrl, description = info?.overview, details = facts, id = card.key)
+    return HeroContent(title = card.title, backdrop = info?.backdropUrl, description = info?.overview, details = facts.map { it.westernDigits() }, id = card.key)
 }
 
 @Composable

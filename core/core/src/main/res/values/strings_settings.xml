@@ -75,6 +75,8 @@
     <string name="settings_password_optional">Password (optional)</string>
     <!-- Translators: Button to test the proxy connection. -->
     <string name="settings_test_proxy">Test proxy</string>
+    <!-- Translators: Explanation shown in the side panel when the Test proxy row has focus. -->
+    <string name="settings_proxy_test_help">Checks that MonoTV can connect through the proxy entered above and shows the response time.</string>
     <!-- Translators: Loading status shown while testing the proxy connection. -->
     <string name="settings_testing">Testing…</string>
     <!-- Translators: Privacy notice about what the proxy provider can see. -->
@@ -229,32 +231,8 @@
     <string name="settings_remote_action_record_or_download">Record or download</string>
     <!-- Translators: Warning about large skip values on low-end TVs. -->
     <string name="settings_large_skips_warning">Large skips overshoot short lists and may feel jumpy on low-end TVs.</string>
-    <!-- Translators: Section header for weather settings. -->
-    <string name="settings_weather">Weather</string>
-    <!-- Translators: Toggle label to show/hide the weather chip in the top bar. -->
-    <string name="settings_show_weather">Show weather</string>
-    <!-- Translators: Description of the show-weather toggle. -->
-    <string name="settings_show_weather_description">Display the current weather in the top bar.</string>
-    <!-- Translators: Setting label for the temperature unit (Celsius/Fahrenheit). -->
-    <string name="settings_temperature_unit">Temperature unit</string>
-    <!-- Translators: Description of the temperature unit setting. -->
-    <string name="settings_temperature_description">Show the temperature in Celsius or Fahrenheit.</string>
-    <!-- Translators: Option label for automatic weather location detection via public IP. -->
+    <!-- Translators: Option label: the app decides by itself. -->
     <string name="settings_auto">Auto</string>
-    <!-- Translators: Text-field label for entering a city name or coordinates. -->
-    <string name="settings_city_latlon">City or lat,lon</string>
-    <!-- Translators: Setting label for the manual weather location. -->
-    <string name="settings_weather_location">Location</string>
-    <!-- Translators: Description of the manual weather location setting. -->
-    <string name="settings_weather_location_description">Enter a city (e.g. London) or \"lat,lon\" (e.g. 51.5,-0.12) to show weather in the top bar. Leave blank to hide weather unless IP location lookup is turned on.</string>
-    <!-- Translators: Placeholder hint text in the weather location dialog. -->
-    <string name="settings_weather_location_hint">Enter a city (e.g. London) or \"lat,lon\" (e.g. 51.5,-0.12).</string>
-    <!-- Translators: Value label when no weather location is entered and IP lookup is off. -->
-    <string name="settings_weather_location_not_set">Not set</string>
-    <!-- Translators: Toggle label for opting into IP-based weather location lookup via ipapi.co. -->
-    <string name="settings_weather_auto_location">Auto-detect location from IP</string>
-    <!-- Translators: Description of the opt-in IP-based weather location toggle. 'ipapi.co' is a service name. -->
-    <string name="settings_weather_auto_location_description">Optional. Sends your public IP address to ipapi.co to estimate your city when no manual location is set. Off by default.</string>
     <!-- Translators: Section header for metadata settings. 'TMDB' is a brand name (The Movie Database). -->
     <string name="settings_metadata">Metadata (TMDB)</string>
     <!-- Translators: Setting label for the metadata source choice. -->
@@ -518,8 +496,6 @@
     <string name="settings_animations">Animations</string>
     <!-- Translators: Description of the Animations setting. -->
     <string name="settings_animations_description">Turn interface motion on or off — Off feels snappier on lower-end TV boxes</string>
-    <!-- Translators: Description of the Weather row in Settings › Appearance. -->
-    <string name="settings_weather_description_root">Top-bar weather chip: show or hide, custom location, and Celsius / Fahrenheit.</string>
     <!-- Translators: Name of the phone's media playback notification channel, as listed in Android's notification settings for the app. -->
     <string name="settings_playback_group">Playback</string>
     <!-- Translators: Description of the Live preview setting. -->
@@ -657,6 +633,15 @@
     <string name="settings_no_settings_match">No settings match “<xliff:g id="query">%1$s</xliff:g>”</string>
     <!-- Translators: Shown on the Settings search page while the search field is still empty. -->
     <string name="settings_search_empty_hint">Type the name of a setting</string>
+    <string name="settings_tips_title">Good to know</string>
+    <string name="settings_tip_hold">Hold OK</string>
+    <string name="settings_tip_hold_line">Hold OK on a channel, a film or a category to open its options (favourite, hide, move …).</string>
+    <string name="settings_tip_number">Channel number</string>
+    <string name="settings_tip_number_line">While watching live TV, type a number to open the channel with that number.</string>
+    <string name="settings_tip_channel">CH+ and CH−</string>
+    <string name="settings_tip_channel_line">They change to the next or previous channel while watching.</string>
+    <string name="settings_tip_back">Back</string>
+    <string name="settings_tip_back_line">In Settings, Back goes from the rows to the menu.</string>
     <!-- Translators: Settings breadcrumb navigation display. 'group' is the group name, 'title' is the section title. -->
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <!-- Translators: App startup option: open to the Home screen. -->
@@ -711,6 +696,8 @@
     <string name="settings_vod">VOD</string>
     <!-- Translators: Button to clear the playback error log. -->
     <string name="settings_clear_log">Clear log</string>
+    <!-- Translators: Confirmation dialog title before clearing the playback error log. -->
+    <string name="settings_clear_log_confirm">Clear error log?</string>
     <!-- Translators: Description of the Browsing & lists settings. -->
     <string name="settings_browsing_description_full">What Live TV, Movies and Series return to when you come back.</string>
     <!-- Translators: Description of the catch-up time zone setting. Automatic and Device are its first two choices (settings_catchup_timezone_automatic, settings_catchup_timezone_device). -->
@@ -813,8 +800,6 @@
     <string name="settings_search_keywords_zoom">scale interface size</string>
     <!-- Translators: Hidden keyword bag for the Animations settings. Translate as individual search terms. -->
     <string name="settings_search_keywords_animation">motion snappier performance</string>
-    <!-- Translators: Hidden keyword bag for the Weather settings. Translate as individual search terms. -->
-    <string name="settings_search_keywords_weather">top bar chip location celsius fahrenheit</string>
     <!-- Translators: Hidden keyword bag for the Live preview settings. Translate as individual search terms. -->
     <string name="settings_search_keywords_live_preview">auto play focus channel</string>
     <!-- Translators: Hidden keyword bag for the Preview sound settings. Translate as individual search terms. -->
@@ -1437,7 +1422,9 @@
     <!-- Translators: Empty-state message when no sources are configured. 'M3U' and 'Xtream' are protocol names. -->
     <string name="settings_sources_empty">No sources yet. Add an M3U or Xtream source.</string>
     <!-- Translators: Button to add a new source. -->
-    <string name="settings_sources_add">Add Source</string>
+    <string name="settings_sources_add">Add playlist</string>
+    <!-- Translators: Explains the row that adds a playlist. -->
+    <string name="settings_sources_add_help">Add an Xtream, M3U or Stalker playlist, from another device or with the remote.</string>
     <!-- Translators: Loading status shown while deleting a source. All caps is intentional. -->
     <string name="settings_sources_deleting">DELETING…</string>
     <!-- Translators: Button to re-sync a source. -->
@@ -1456,6 +1443,8 @@
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <!-- Translators: Expiry date display for a source. 'date' is the expiry date. -->
     <string name="settings_sources_expiry">Expires <xliff:g id="date">%1$s</xliff:g></string>
+    <!-- Translators: Label for the playlist expiry date fact in the side explanation column. -->
+    <string name="settings_sources_fact_expiry">Expires</string>
     <!-- Translators: Title of the popup that reports the result of testing a saved source. -->
     <string name="settings_sources_test_title">Source test</string>
     <!-- Translators: Success line in the source-test popup: the server answered and accepted the account. -->
@@ -1524,6 +1513,8 @@
     <string name="settings_sources_preparing_detail">Preparing catalog</string>
     <!-- Translators: Loading status shown while removing a source. -->
     <string name="settings_sources_removing_detail">Removing…</string>
+    <!-- Translators: Side explanation help text for a playlist row in Settings. -->
+    <string name="settings_sources_row_help">OK opens what you can do with this playlist: sync, edit, check, delete.</string>
     <!-- Translators: Button to edit a source. -->
     <string name="settings_sources_edit">Edit</string>
     <!-- Translators: Button to delete a source. -->
@@ -1592,8 +1583,18 @@
     <string name="settings_epg_sources_name">Name</string>
     <!-- Translators: Text-field label for the EPG XMLTV URL. -->
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <!-- Translators: Explains the button that adds a TV guide. -->
+    <string name="settings_epg_sources_add_help">Adds the guide and loads its programmes now.</string>
+    <!-- Translators: Explains the button that saves an edited TV guide. -->
+    <string name="settings_epg_sources_save_help">Saves your changes and loads the guide again.</string>
+    <!-- Translators: Explains the address field of a TV guide. -->
+    <string name="settings_epg_sources_url_help">The address of an XMLTV guide, usually ending in .xml or .gz.</string>
+    <!-- Translators: Explains the row that adds a TV guide. -->
+    <string name="settings_epg_sources_add_row_help">Add a guide by its address, or take the one that came with a playlist.</string>
     <!-- Translators: Shown instead of a feed address for the guide that comes from a Stalker portal itself, which has no URL. -->
     <string name="settings_epg_sources_portal_guide">Guide from the portal</string>
+    <!-- Translators: Side explanation help text for a TV guide source row in Settings. -->
+    <string name="settings_epg_sources_row_help">OK opens what you can do with this guide: sync, edit, reorder, delete.</string>
     <!-- Translators: Text-field label for an optional custom User-Agent. -->
     <string name="settings_epg_sources_user_agent">User-Agent (optional)</string>
     <!-- Translators: Placeholder example in the EPG source name field. -->
@@ -1621,8 +1622,16 @@
     <string name="settings_epg_sources_auto_refresh_description">Off, on startup, or when data is stale</string>
     <!-- Translators: Status text when the EPG source has not been synced yet. -->
     <string name="settings_epg_sources_not_synced">Not synced yet</string>
+    <!-- Translators: Short status badge on a TV guide row when its last sync failed. -->
+    <string name="settings_epg_badge_failed">Failed</string>
+    <!-- Translators: Short status badge on a TV guide row when it has never been synced. -->
+    <string name="settings_epg_badge_not_synced">Not synced</string>
+    <!-- Translators: Label for the last sync date and time fact in the TV guide side explanation column. -->
+    <string name="settings_epg_fact_last_sync">Last sync</string>
     <!-- Translators: Line in an EPG source's panel giving its place in the list, which decides whose guide is shown when two sources list the same channel. 'position' is this source's place (1 = top), 'total' is how many sources there are. -->
     <string name="settings_epg_sources_priority">Guide priority <xliff:g id="position">%1$d</xliff:g> of <xliff:g id="total">%2$d</xliff:g>. When two sources list the same channel, the one higher in this list is used.</string>
+    <!-- Translators: Label for the TV guide priority order fact in the side explanation column. -->
+    <string name="settings_epg_fact_priority">Priority</string>
     <!-- Translators: EPG refresh interval: every 1 hour. -->
     <string name="settings_epg_refresh_1h">1 hour</string>
     <!-- Translators: EPG refresh interval: every 3 hours. -->
@@ -1983,8 +1992,8 @@
     <string name="settings_dns_server_hint">8.8.8.8 or https://dns.google/dns-query</string>
     <!-- Translators: Button that tests the configured DNS server. -->
     <string name="settings_dns_test">Test DNS</string>
-    <!-- Translators: Explains possible reasons to use custom DNS. DNS-over-HTTPS and DoH stay unchanged. -->
-    <string name="settings_dns_explanation">Custom DNS can help bypass ISP-level domain blocking or enable geo-unblocking via SmartDNS services. DNS-over-HTTPS (DoH) is recommended — it encrypts your lookups.</string>
+    <!-- Translators: Explains what custom DNS does on the DNS page. Keep MonoTV, DNS-over-HTTPS (DoH), ExoPlayer and mpv unchanged. -->
+    <string name="settings_dns_explanation">Looks up server addresses with the DNS server you choose instead of your network\'s. DNS-over-HTTPS (DoH) encrypts these lookups. Applies to MonoTV and ExoPlayer; mpv uses the system DNS.</string>
     <!-- Translators: Technical limitation of custom DNS. Keep OkHttp, EPG, API, ExoPlayer and mpv unchanged. -->
     <string name="settings_dns_limitations">This setting only affects OkHttp-based traffic (playlist sync, EPG, API calls, images, ExoPlayer streams). mpv uses the system resolver and is not affected.</string>
     <!-- Translators: DNS test success result. 'millis' is latency in milliseconds. -->
@@ -2009,9 +2018,13 @@
     <!-- Translators: Description when custom subtitle styling is disabled. -->
     <string name="settings_subtitle_customize_off">Off keeps subtitles exactly as the stream and the player draw them.</string>
     <!-- Translators: Heading above the custom subtitle preview. -->
-    <string name="settings_subtitle_preview_stock">Preview — stock look</string>
+    <string name="settings_subtitle_preview_stock">As the player shows it</string>
     <!-- Translators: Button that restores every subtitle appearance setting to its default. -->
     <string name="settings_subtitle_reset_all">Reset all</string>
+    <!-- Translators: Description of the Reset all row on Subtitle appearance, and body of its confirmation dialog. -->
+    <string name="settings_subtitle_reset_all_description">Resets size, font, color, position and background to their defaults.</string>
+    <!-- Translators: Confirmation dialog title before resetting every subtitle appearance option. -->
+    <string name="settings_subtitle_reset_all_confirm">Reset subtitle style?</string>
     <!-- Translators: Subtitle color setting title. -->
     <string name="settings_subtitle_color">Subtitle color</string>
     <!-- Translators: Description of the default subtitle color. -->
@@ -2025,7 +2038,7 @@
     <!-- Translators: Subtitle background transparency setting title. -->
     <string name="settings_subtitle_background_transparency">Background transparency</string>
     <!-- Translators: Preview sentence for subtitle appearance. Replace with a short, natural sample sentence in the target language. -->
-    <string name="settings_subtitle_preview_sample">The quick brown fox</string>
+    <string name="settings_subtitle_preview_sample">We still have time. Let\'s go.</string>
     <!-- Translators: Description of how custom subtitle appearance options inherit defaults. -->
     <string name="settings_subtitle_customize_description">Turn this on, then change only what you want — anything left on Default keeps the stock look, including the colors and placement broadcasters embed in Live TV subtitles.</string>
     <!-- Translators: Short label for a default or inherited subtitle appearance value. -->
@@ -2033,7 +2046,7 @@
     <!-- Translators: Short subtitle color row title. -->
     <string name="settings_subtitle_color_short">Color</string>
     <!-- Translators: Description of the subtitle text color control. -->
-    <string name="settings_subtitle_color_description">Text color — a preset, the picker, or a hex code.</string>
+    <string name="settings_subtitle_color_description">The color of the text. Choose a ready one or make your own.</string>
     <!-- Translators: Short subtitle position row title. -->
     <string name="settings_subtitle_position_short">Position</string>
     <!-- Translators: Description of the subtitle position control. -->
@@ -2106,6 +2119,17 @@
     <string name="settings_playback_kind_error">Error</string>
     <string name="settings_playback_kind_event">Event</string>
     <string name="settings_playback_kind_report">Report</string>
+    <string name="settings_log_open">Show details</string>
+    <string name="settings_log_close">Hide details</string>
+    <string name="settings_log_report">You made this report in the player. Playback was running.</string>
+    <string name="settings_log_account">The provider did not accept the account. Check the playlist\'s details and whether the subscription still runs.</string>
+    <string name="settings_log_busy">The account allows only a few streams at a time. Stop playback on another device, then try again.</string>
+    <string name="settings_log_provider">The fault is at the provider. Try again later; if it stays, tell them.</string>
+    <string name="settings_log_network">The provider could not be reached. Check the internet connection, then try again.</string>
+    <string name="settings_log_device">This TV cannot play this format. Choose another version if there is one.</string>
+    <string name="settings_log_retry">The TV was busy. Close other apps, then try again.</string>
+    <string name="settings_log_solved">The app switched to another way of playing by itself. You do not have to do anything.</string>
+    <string name="settings_log_unknown">Playback stopped. Try again; if it happens again, export this log.</string>
     <string name="settings_export">Export</string>
     <string name="settings_detailed_playback_logging_description">Keep a full trace of what the live engine does — every tune, fallback and reconnect — in Logcat and in the exported report. Leave it off unless you are chasing a problem; it never changes playback, only how much is written down.</string>
     <string name="settings_live_preroll_playlist_picker">Which playlist?</string>
@@ -2279,7 +2303,7 @@
     <!-- Translators: Title of the sheet shown when a sync failed. -->
     <string name="local_sync_failed">Sync failed</string>
     <!-- Translators: Failure reason: the other device did not answer. -->
-    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → More → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
     <!-- Translators: Failure reason: wrong PIN, or the pairing was removed on the other device. -->
     <string name="local_sync_error_unauthorized">The other device refused. The PIN may be wrong, or it may have forgotten this device.</string>
     <!-- Translators: Failure reason: what arrived could not be read. -->
@@ -2290,6 +2314,8 @@
     <string name="local_sync_mode">Sync mode</string>
     <!-- Translators: Button that goes looking for another device to pair with. -->
     <string name="local_sync_connect">Connect</string>
+    <!-- Translators: Row title on the Local sync screen that starts looking for another device to connect to. -->
+    <string name="local_sync_connect_device">Connect to another device</string>
     <!-- Translators: Description under the Connect button. -->
     <string name="local_sync_connect_description">Find another device that has Sync mode on</string>
     <!-- Translators: Subtitle of a paired device row. %1$s is a relative time such as “2 hours ago”. -->
@@ -2358,7 +2384,7 @@
     <!-- Translators: More menu: group heading over Favorites and History. Shown in capitals by the style. -->
     <string name="more_group_your_things">Your things</string>
     <!-- Translators: More menu: group heading over Backup & Restore and Local sync. Shown in capitals by the style. -->
-    <string name="more_group_keep_safe">Keep it safe</string>
+    <string name="more_group_keep_safe">Backup and sync</string>
     <!-- Translators: More menu: button beside the profile name that switches to another profile. One short verb. -->
     <string name="more_profile_switch">Switch</string>
     <!-- Translators: More › Favorites: heading over the favorite movies and series. -->
@@ -2379,18 +2405,30 @@
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> and every customization live only on this phone.</string>
     <!-- Translators: More › Backup & Restore: tile that makes a backup. -->
     <string name="more_backup_now">Back up now</string>
-    <!-- Translators: More › Backup & Restore: line under Back up now. -->
-    <string name="more_backup_now_body">Save a file on this TV, or send it by Remote to another device</string>
+    <!-- Translators: Settings › Backup: explanation for saving a backup file on this device. -->
+    <string name="more_backup_now_body">Saves a backup file on this device. Choose which profiles and sections to include.</string>
     <!-- Translators: Phone version of more_backup_now_body: line under Back up now on More › Backup & Restore. -->
     <string name="more_backup_now_body_mobile">Save a file on this phone, or send it to another device</string>
     <!-- Translators: More › Backup & Restore: button that saves the backup as a file on this TV. -->
     <string name="more_backup_file_tv">File on this TV</string>
     <!-- Translators: Phone version of more_backup_file_tv: button that saves the backup as a file on the phone. -->
     <string name="more_backup_file_tv_mobile">File on this phone</string>
-    <!-- Translators: More › Backup & Restore: line under Restore. -->
-    <string name="more_restore_body">From a file on this TV, or by Remote from another device</string>
+    <!-- Translators: Settings › Backup: explanation for restoring from a backup file on this device. -->
+    <string name="more_restore_body">Restores from a backup file on this device. Choose which sections to bring back.</string>
     <!-- Translators: Phone version of more_restore_body: line under Restore on More › Backup & Restore. -->
     <string name="more_restore_body_mobile">From a file on this phone, or by Remote from another device</string>
+    <!-- Translators: Settings › Backup: row title to save a backup file on this device. -->
+    <string name="settings_backup_save_device">Save to this device</string>
+    <!-- Translators: Settings › Backup: row title to save a backup to a phone over Wi-Fi. -->
+    <string name="settings_backup_save_phone">Save to a phone</string>
+    <!-- Translators: Settings › Backup: row title to restore from a backup file on this device. -->
+    <string name="settings_backup_restore_device">Restore from this device</string>
+    <!-- Translators: Settings › Backup: row title to restore from a backup sent by a phone over Wi-Fi. -->
+    <string name="settings_backup_restore_phone">Restore from a phone</string>
+    <!-- Translators: Settings › Backup: explanation for saving a backup to a phone over Wi-Fi. -->
+    <string name="settings_backup_save_phone_help">Sends a backup file to a phone on the same Wi-Fi through its browser.</string>
+    <!-- Translators: Settings › Backup: explanation for restoring a backup from a phone over Wi-Fi. -->
+    <string name="settings_backup_restore_phone_help">Receives a backup file from a phone on the same Wi-Fi through its browser.</string>
     <!-- Translators: More › Backup & Restore: heading over the list of what a backup contains. Shown in capitals by the style. -->
     <string name="more_backup_included">What\'s included</string>
     <!-- Translators: More › About: tag beside the version after a check found no newer version. Shown in capitals by the style. -->
@@ -2538,6 +2576,8 @@
     <string name="settings_key_switch">Switch</string>
     <!-- Translators: Remote-key hint in the Settings explanation panel: OK opens this setting's own screen. -->
     <string name="settings_key_open">Open</string>
+    <!-- Translators: Remote-key hint in the Settings explanation panel: OK runs a connection test. -->
+    <string name="settings_key_test">Test</string>
     <!-- Translators: Remote-key hint on the Quick settings group: holding OK removes this row from Quick. -->
     <string name="settings_key_unpin">Unpin</string>
     <!-- Translators: Heading in the Settings explanation panel above the list of values this setting can take. Shown in capitals. -->
@@ -2574,8 +2614,6 @@
     <string name="settings_line_popup_size">Scale dialogs and menus without changing their text</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
     <string name="settings_line_animations">Off feels snappier on lower-end TV boxes</string>
-    <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
-    <string name="settings_line_weather">Top-right weather: location and °C / °F</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
     <string name="settings_line_live_opens_in">The channel list, or the guide grid</string>
     <!-- Translators: One-line description under a setting's name on a Settings page; keep it short, it is cut to one line. -->
@@ -2742,8 +2780,6 @@
     <string name="settings_help_zoom">Scales everything on screen. Larger is easier to read from a distance; smaller fits more on screen. Below <xliff:g id="zoom">%1$d</xliff:g>%% low-memory TV boxes can run out of memory.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_animations">Sheets, menus and focus move smoothly while this is on. Off makes every change instant.</string>
-    <!-- Translators: Explanation shown in the panel beside the Weather row when manual location is the default and IP lookup is opt-in. -->
-    <string name="settings_help_weather_manual">Shows the temperature and your city next to the clock. Enter a city manually, or optionally turn on IP-based location lookup, and choose Celsius or Fahrenheit.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
     <string name="settings_help_home">Pick which rows Home shows.</string>
     <!-- Translators: Explanation shown in the panel beside the Settings rows while this setting has focus. -->
@@ -2826,14 +2862,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> feed</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> feeds</item>
     </plurals>
-    <!-- Translators: Short line under the Show weather row. -->
-    <string name="settings_line_show_weather">Current weather in the top bar</string>
-    <!-- Translators: Short line under the Location row in weather settings. -->
-    <string name="settings_line_weather_location">City name or lat,lon</string>
-    <!-- Translators: Short line under the Auto-detect location from IP row. 'ipapi.co' is a service name. -->
-    <string name="settings_line_weather_auto_location">Uses ipapi.co when location is blank</string>
-    <!-- Translators: Short line under the Temperature unit row. -->
-    <string name="settings_line_temperature_unit">Celsius or Fahrenheit</string>
     <!-- Translators: Colour value: white. -->
     <string name="settings_clock_color_white">White</string>
     <!-- Translators: Value of a Home row that is shown on Home (opposite of Hidden). -->
@@ -3183,17 +3211,11 @@
 
     <!-- The TV's Settings page: its six places, and rows named after what the user sees or hears. -->
     <string name="settings_page_profile">Profile</string>
-    <string name="settings_page_profile_line">Profiles, what they keep, and the lock</string>
     <string name="settings_page_playlists">Playlists and guide</string>
-    <string name="settings_page_playlists_line">Playlists, guide sources, categories</string>
     <string name="settings_page_look">Look</string>
-    <string name="settings_page_look_line">Theme, display size and weather</string>
     <string name="settings_page_watching">Watching</string>
-    <string name="settings_page_watching_line">Next episode, languages, reminders</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Language, start and visible tabs</string>
     <string name="settings_page_fix">Fix problems</string>
-    <string name="settings_page_fix_line">Picture, sound, network and error log</string>
     <string name="settings_page_current">Current language</string>
     <string name="settings_page_profile_in_use">The profile in use</string>
     <string name="settings_page_guide">TV guide</string>
@@ -3212,10 +3234,9 @@
     <string name="settings_page_info_language">Language of film information</string>
     <string name="settings_page_startup">Opens with</string>
     <string name="settings_page_tabs">Visible tabs</string>
-    <string name="settings_page_tabs_help">The tabs in the top bar. Search and More always stay.</string>
+    <string name="settings_page_tabs_help">The tabs in the top bar.</string>
     <string name="settings_page_sports_help">Teams and leagues you follow, scores and what the Sports page shows.</string>
     <string name="settings_page_sound">Sound</string>
-    <string name="settings_page_engine">Player engine</string>
     <string name="settings_page_motion">Motion is not smooth</string>
     <string name="settings_page_motion_help">Matches the TV to the frame rate of the video in full screen, for films, series and live TV. The screen may go black for a moment when a video starts.</string>
     <string name="settings_page_hdr">HDR colors look pale</string>
@@ -3235,4 +3256,84 @@
     <string name="settings_page_stutters_help">Keeps more of each channel ready. Live TV then runs a few seconds later.</string>
     <!-- Translators: Setting for one playlist: corrects the clock used for catch-up. Its values are Automatic, Device or an offset such as UTC+03:00. -->
     <string name="settings_page_catchup_wrong">Catch-up plays the wrong time</string>
+    <string name="settings_service_title">Service check</string>
+    <string name="settings_service_help">Asks each service once whether it works. Nothing is played and nothing is changed.</string>
+    <string name="settings_service_run">Check</string>
+    <string name="settings_service_checking">Checking…</string>
+    <string name="settings_service_all">All services</string>
+    <string name="settings_service_others">Other services</string>
+    <string name="settings_service_working">Working: %1$d</string>
+    <string name="settings_service_working_help">These services answered: %1$s.</string>
+    <string name="settings_service_problem">Problem: %1$s</string>
+    <string name="settings_service_not_set_up">Not set up</string>
+    <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Works</string>
+    <string name="settings_service_state_problem">Problem</string>
+    <string name="settings_service_works_help">This service answered. You do not have to do anything.</string>
+    <string name="settings_service_film_info">Film information</string>
+    <string name="settings_service_trailers">Trailers</string>
+    <string name="settings_service_subtitles">OpenSubtitles account</string>
+    <string name="settings_service_storage">Storage</string>
+    <string name="settings_service_offline">no connection</string>
+    <string name="settings_service_ended">subscription ended</string>
+    <string name="settings_service_refused">login refused</string>
+    <string name="settings_service_silent">no answer</string>
+    <string name="settings_service_guide_failed">last update failed</string>
+    <string name="settings_service_guide_never">never updated</string>
+    <string name="settings_service_guide_old">not updated for %1$s</string>
+    <string name="settings_service_key_refused">key refused</string>
+    <string name="settings_service_signed_out">signed out</string>
+    <string name="settings_service_space">only %1$s free</string>
+    <string name="settings_service_offline_help">The TV has no internet connection. Check the Wi-Fi or the cable in the TV\'s own settings.</string>
+    <string name="settings_service_ended_help">MonoTV works, but your provider no longer sends channels. Only they can renew it.</string>
+    <string name="settings_service_refused_help">The provider answered but did not accept the login. Open the playlist and correct its details.</string>
+    <string name="settings_service_silent_playlist_help">The provider\'s server does not answer. Only they can fix it. Try again later.</string>
+    <string name="settings_service_silent_help">This service does not answer right now. The fault is not with the app or your playlist. Try again later.</string>
+    <string name="settings_service_no_playlist_help">Add a playlist to have something to watch.</string>
+    <string name="settings_service_guide_help">Wrong programs may show under the channels. The update runs in the background, so you can go on watching.</string>
+    <string name="settings_service_no_guide_help">The guide shows what is on now and next. Add the address of one.</string>
+    <string name="settings_service_no_film_info_help">Pictures, descriptions and ratings come from TMDB. This needs a key.</string>
+    <string name="settings_service_key_refused_help">TMDB did not accept your own key. Correct it, or delete it to use the app\'s key.</string>
+    <string name="settings_service_no_subtitles_help">With a free account the player can search for subtitles.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles signed you out. Sign in again to search for subtitles.</string>
+    <string name="settings_service_space_help">Little space is left for downloads and recordings. Delete some of them to make room.</string>
+    <string name="settings_service_update">Update</string>
+    <string name="settings_service_updating">Updating…</string>
+    <string name="settings_page_category_help">Move, rename or hide this category, or open it to change what is in it.</string>
+    <string name="settings_page_category_open">What is in it</string>
+    <string name="settings_page_category_several">Choose several</string>
+    <string name="settings_page_category_several_line">Go to the last category and press OK. Everything in between is chosen too.</string>
+    <string name="settings_page_category_order">Order</string>
+    <string name="settings_page_category_order_help">The order of the categories, here and on the pages.</string>
+    <string name="settings_page_category_new_help">A category of your own. Fill it with channels, films or series by holding OK on them.</string>
+    <string name="settings_page_category_from_provider">New ones from the provider</string>
+    <string name="settings_page_category_from_provider_help">Whether a category that your provider adds later shows at once or starts hidden.</string>
+    <string name="settings_page_category_more">More options</string>
+    <string name="settings_page_category_more_help">Rename many at once, set the PIN for locked categories, or put everything back as the provider has it.</string>
+    <string name="settings_page_hidden_help">Hidden from the pages and from search. When you show it, it goes back to its place.</string>
+    <string name="settings_page_hidden_none">Nothing is hidden.</string>
+    <!-- Translators: Short line under the button that syncs the playlists again. -->
+    <string name="content_playlist_resync_line">Fetches the latest channels and movies</string>
+    <!-- Translators: Short line under the Categories and hidden row. -->
+    <string name="settings_line_categories">Hide, rename and sort</string>
+    <!-- Translators: Line about Edit in the actions of a playlist or guide. -->
+    <string name="settings_action_edit_help">Change its name, its address and its other options.</string>
+    <!-- Translators: Line about Info in the actions of a playlist. -->
+    <string name="settings_action_info_help">Whether the server answers, how long the subscription runs and how many connections it allows.</string>
+    <!-- Translators: Line about Playback problems in the actions of a playlist. -->
+    <string name="settings_action_fix_help">For a playlist that stutters or whose catch-up starts at the wrong time.</string>
+    <!-- Translators: Line about Re-sync in the actions of a guide source. -->
+    <string name="settings_action_guide_resync_help">Fetches the latest programs for this guide.</string>
+    <!-- Translators: Line about Sync now in the actions of a paired device. -->
+    <string name="settings_action_sync_help">Choose what to send to this device or receive from it now.</string>
+    <!-- Translators: Line under Advanced options in the form that adds a playlist or guide. -->
+    <string name="settings_form_advanced_line">Rarely needed</string>
+    <!-- Translators: Settings › Look: row and page for writing times in 12 or 24 hours. -->
+    <string name="settings_clock">Clock</string>
+    <!-- Translators: Explanation of the Clock row. -->
+    <string name="settings_clock_help">How the app writes every time of day: the clock at the top, the programmes and the player.</string>
+    <!-- Translators: Settings › Look: row and page for the app's colour theme. -->
+    <string name="settings_colors">Colours</string>
+    <!-- Translators: Explanation of the Colours row. -->
+    <string name="settings_colors_help">The colours of the whole app. The preview shows each one before you choose it.</string>
 </resources>

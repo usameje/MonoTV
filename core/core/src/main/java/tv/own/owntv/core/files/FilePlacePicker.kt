@@ -207,7 +207,7 @@ class FilePlacePicker(
                 Folder(root.file.path, when (root.kind) {
                     StorageAccess.RootKind.INTERNAL -> app.getString(R.string.content_storage_internal)
                     StorageAccess.RootKind.REMOVABLE -> root.volumeName ?: app.getString(R.string.content_storage_removable)
-                    StorageAccess.RootKind.APP -> app.getString(R.string.content_storage_app)
+                    StorageAccess.RootKind.APP -> app.getString(R.string.files_app_storage)
                 })
             }
         }

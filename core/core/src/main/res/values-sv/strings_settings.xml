@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Användarnamn (valfritt)</string>
     <string name="settings_password_optional">Lösenord (valfritt)</string>
     <string name="settings_test_proxy">Testa proxy</string>
+    <string name="settings_proxy_test_help">Kontrollerar att MonoTV kan ansluta via proxyn som angetts ovan och visar svarstiden.</string>
     <string name="settings_testing">Testar…</string>
     <string name="settings_proxy_privacy">Din proxyleverantör kan se vilka servrar du ansluter till och innehållet i all trafik som inte använder HTTPS.</string>
     <string name="settings_proxy_limitations">För närvarande stöds endast HTTP-proxy — SOCKS och separata proxyservrar per spellista stöds inte än.</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Lägg till eller ta bort favorit</string>
     <string name="settings_remote_action_record_or_download">Spela in eller ladda ned</string>
     <string name="settings_large_skips_warning">Stora hopp går förbi korta listor och kan kännas ryckiga på enklare tv-apparater.</string>
-    <string name="settings_weather">Väder</string>
-    <string name="settings_show_weather">Visa väder</string>
-    <string name="settings_show_weather_description">Visa aktuellt väder i det övre fältet.</string>
-    <string name="settings_temperature_unit">Temperaturenhet</string>
-    <string name="settings_temperature_description">Visa temperaturen i Celsius eller Fahrenheit.</string>
     <string name="settings_auto">Automatisk</string>
-    <string name="settings_city_latlon">Stad eller lat,lon</string>
     <string name="settings_metadata">Metadata (TMDB)</string>
     <string name="settings_metadata_source">Metadatakälla</string>
     <string name="settings_metadata_source_description">Välj varifrån information om filmer och serier ska hämtas.</string>
@@ -209,7 +204,6 @@
     <string name="settings_ui_zoom_description">Skala hela gränssnittet</string>
     <string name="settings_animations">Animationer</string>
     <string name="settings_animations_description">Slå på eller av rörelser i gränssnittet — avstängt känns snabbare på enklare tv-boxar</string>
-    <string name="settings_weather_description_root">Väderchip i det övre fältet: visa eller dölj, anpassad plats samt Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Uppspelning</string>
     <string name="settings_live_preview_description">Spela automatiskt upp en kanal när du fokuserar den</string>
     <string name="settings_preview_audio">Ljud vid förhandsvisning</string>
@@ -273,6 +267,15 @@
     <string name="settings_live_latency">Livefördröjning</string>
     <string name="settings_no_settings_match">Inga inställningar matchar ”<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="settings_search_empty_hint">Skriv namnet på en inställning</string>
+    <string name="settings_tips_title">Bra att veta</string>
+    <string name="settings_tip_hold">Håll in OK</string>
+    <string name="settings_tip_hold_line">Håll in OK på en kanal, en film eller en kategori för att öppna alternativen (favorit, dölj, flytta …).</string>
+    <string name="settings_tip_number">Kanalnummer</string>
+    <string name="settings_tip_number_line">Skriv en siffra medan du tittar på live-tv för att öppna kanalen med det numret.</string>
+    <string name="settings_tip_channel">CH+ och CH−</string>
+    <string name="settings_tip_channel_line">De byter till nästa eller föregående kanal medan du tittar.</string>
+    <string name="settings_tip_back">Tillbaka</string>
+    <string name="settings_tip_back_line">I Inställningar går Tillbaka från raderna till menyn.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Start</string>
     <string name="settings_startup_last_channel">Senaste kanalen</string>
@@ -300,6 +303,7 @@
     <string name="settings_live">Live</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Rensa loggen</string>
+    <string name="settings_clear_log_confirm">Rensa felloggen?</string>
     <string name="settings_browsing_description_full">Vad live-tv, filmer och serier återgår till när du kommer tillbaka.</string>
     <string name="settings_catchup_timezone_description">Hur tidsstämplar för tv-arkiv skickas. Automatisk använder den tidszon som leverantörens server anger, eller enhetens om den inte anger någon. Du kan också välja Enhet eller ange förskjutningen själv.</string>
     <string name="settings_manual">Manuell</string>
@@ -351,7 +355,6 @@
     <string name="settings_search_keywords_focus">fokus ram kant markering markör kontur</string>
     <string name="settings_search_keywords_zoom">skala gränssnitt storlek</string>
     <string name="settings_search_keywords_animation">rörelse snabbare prestanda</string>
-    <string name="settings_search_keywords_weather">övre fält chip plats celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatisk uppspelning fokus kanal</string>
     <string name="settings_search_keywords_sound">ljud live förhandsvisning</string>
     <string name="settings_search_keywords_audio">volym högt lågt läppsynk fördröjning ljudspår språk</string>
@@ -676,7 +679,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Källor</string>
     <string name="settings_sources_empty">Det finns inga källor ännu. Lägg till en M3U- eller Xtream-källa.</string>
-    <string name="settings_sources_add">Lägg till källa</string>
+    <string name="settings_sources_add">Lägg till en spellista</string>
+    <string name="settings_sources_add_help">Lägg till en Xtream-, M3U- eller Stalker-spellista, från en annan enhet eller med fjärren.</string>
     <string name="settings_sources_deleting">TAR BORT…</string>
     <string name="settings_sources_resync">Omsynkronisera</string>
     <string name="settings_sources_delete_title">Ta bort ”<xliff:g id="name">%1$s</xliff:g>”?</string>
@@ -686,6 +690,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Upphör <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Upphör</string>
     <string name="settings_sources_test_title">Källtest</string>
     <string name="settings_sources_test_ok">Anslutningen fungerar</string>
     <string name="settings_sources_test_auth">Leverantören avvisade de här uppgifterna. Kontrollera användarnamn, lösenord eller MAC-adress.</string>
@@ -720,6 +725,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Förbereder katalogen</string>
     <string name="settings_sources_removing_detail">Tar bort…</string>
+    <string name="settings_sources_row_help">OK öppnar åtgärder för den här spellistan: synkronisera, redigera, kontrollera, ta bort.</string>
     <string name="settings_sources_edit">Redigera</string>
     <string name="settings_sources_delete">Ta bort</string>
     <string name="settings_sources_cancel">Avbryt</string>
@@ -756,7 +762,12 @@
     <string name="settings_epg_sources_logos_description">Visa logotyper från detta XMLTV-flöde i stället för från spellistan. Kanaler som saknar en logotyp i flödet behåller spellistans logotyp.</string>
     <string name="settings_epg_sources_name">Namn</string>
     <string name="settings_epg_sources_url">XMLTV-webbadress</string>
+    <string name="settings_epg_sources_add_help">Lägger till guiden och laddar dess program nu.</string>
+    <string name="settings_epg_sources_save_help">Sparar dina ändringar och laddar om guiden.</string>
+    <string name="settings_epg_sources_url_help">Adressen till en XMLTV-guide, som vanligtvis slutar på .xml eller .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Lägg till en guide via dess adress, eller ta den som följde med spellistan.</string>
     <string name="settings_epg_sources_portal_guide">Guide från portalen</string>
+    <string name="settings_epg_sources_row_help">OK öppnar åtgärder för den här guiden: synkronisera, redigera, ändra ordning, ta bort.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (valfritt)</string>
     <string name="settings_epg_sources_name_hint">t.ex. brittisk guide</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -772,7 +783,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatisk uppdatering</string>
     <string name="settings_epg_sources_auto_refresh_description">Av, vid start eller när data är inaktuella</string>
     <string name="settings_epg_sources_not_synced">Inte synkroniserad ännu</string>
+    <string name="settings_epg_badge_failed">Misslyckades</string>
+    <string name="settings_epg_badge_not_synced">Inte synkroniserad</string>
+    <string name="settings_epg_fact_last_sync">Senaste synkronisering</string>
     <string name="settings_epg_sources_priority">Guideprioritet <xliff:g id="position">%1$d</xliff:g> av <xliff:g id="total">%2$d</xliff:g>. När två källor har samma kanal används den som står högst i listan.</string>
+    <string name="settings_epg_fact_priority">Prioritet</string>
     <string name="settings_epg_refresh_1h">1 timme</string>
     <string name="settings_epg_refresh_3h">3 timmar</string>
     <string name="settings_epg_refresh_6h">6 timmar</string>
@@ -965,7 +980,7 @@
     <string name="settings_dns_server">DNS-server</string>
     <string name="settings_dns_server_hint">8.8.8.8 eller https://dns.google/dns-query</string>
     <string name="settings_dns_test">Testa DNS</string>
-    <string name="settings_dns_explanation">Anpassad DNS kan hjälpa till att kringgå domänblockering på internetleverantörsnivå eller möjliggöra geografisk avblockering via SmartDNS-tjänster. DNS-over-HTTPS (DoH) rekommenderas – det krypterar dina uppslagningar.</string>
+    <string name="settings_dns_explanation">Slår upp serveradresser med den DNS-server du väljer i stället för nätverkets. DNS-over-HTTPS (DoH) krypterar dessa uppslagningar. Gäller MonoTV och ExoPlayer; mpv använder systemets DNS.</string>
     <string name="settings_dns_limitations">Den här inställningen påverkar endast OkHttp-baserad trafik (synkronisering av spellistor, EPG, API-anrop, bilder, ExoPlayer-strömmar). mpv använder systemets resolver och påverkas inte.</string>
     <string name="settings_dns_resolved">Uppslagning klar (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Ange ett värdnamn för en DNS-server eller en DoH-URL.</string>
@@ -977,19 +992,21 @@
     <string name="settings_dns_no_addresses">DNS returnerade inga adresser för <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Anpassa undertexter</string>
     <string name="settings_subtitle_customize_off">När inställningen är av visas undertexterna precis som strömmen och spelaren återger dem.</string>
-    <string name="settings_subtitle_preview_stock">Förhandsvisning – standardutseende</string>
+    <string name="settings_subtitle_preview_stock">Som spelaren visar det</string>
     <string name="settings_subtitle_reset_all">Återställ allt</string>
+    <string name="settings_subtitle_reset_all_description">Återställer storlek, teckensnitt, färg, placering och bakgrund till standard.</string>
+    <string name="settings_subtitle_reset_all_confirm">Återställa undertextstilen?</string>
     <string name="settings_subtitle_color">Undertextfärg</string>
     <string name="settings_subtitle_color_default_description">Standard låter strömmen och spelaren styra färgen.</string>
     <string name="settings_subtitle_color_hex_hint">Ange 6 hexadecimala siffror, t.ex. FFEB3B</string>
     <string name="settings_subtitle_use_default">Använd standard</string>
     <string name="settings_subtitle_position">Undertexternas placering</string>
     <string name="settings_subtitle_background_transparency">Bakgrundens genomskinlighet</string>
-    <string name="settings_subtitle_preview_sample">Den snabba räven hoppar.</string>
+    <string name="settings_subtitle_preview_sample">Vi har fortfarande tid. Nu går vi.</string>
     <string name="settings_subtitle_customize_description">Slå på detta och ändra sedan bara det du vill – allt som lämnas på Standard behåller standardutseendet, inklusive de färger och den placering som tv-bolagen bäddar in i undertexter för live-tv.</string>
     <string name="settings_subtitle_default">Standard</string>
     <string name="settings_subtitle_color_short">Färg</string>
-    <string name="settings_subtitle_color_description">Textfärg – en förinställning, väljaren eller en hexkod.</string>
+    <string name="settings_subtitle_color_description">Textens färg. Välj en färdig eller skapa din egen.</string>
     <string name="settings_subtitle_position_short">Placering</string>
     <string name="settings_subtitle_position_description">Var undertexterna placeras på skärmen.</string>
     <string name="settings_subtitle_background_description">Hur ogenomskinlig rutan bakom texten är.</string>
@@ -1035,6 +1052,17 @@
     <string name="settings_playback_kind_error">Fel</string>
     <string name="settings_playback_kind_event">Händelse</string>
     <string name="settings_playback_kind_report">Rapport</string>
+    <string name="settings_log_open">Visa detaljer</string>
+    <string name="settings_log_close">Dölj detaljer</string>
+    <string name="settings_log_report">Du skapade den här rapporten i spelaren. Uppspelningen pågick.</string>
+    <string name="settings_log_account">Leverantören accepterade inte kontot. Kontrollera spellistans uppgifter och om prenumerationen fortfarande gäller.</string>
+    <string name="settings_log_busy">Kontot tillåter bara några få strömmar samtidigt. Stoppa uppspelningen på en annan enhet och försök igen.</string>
+    <string name="settings_log_provider">Felet ligger hos leverantören. Försök igen senare; om det kvarstår, säg till dem.</string>
+    <string name="settings_log_network">Leverantören kunde inte nås. Kontrollera internetanslutningen och försök igen.</string>
+    <string name="settings_log_device">Den här TV:n kan inte spela upp det här formatet. Välj en annan version om det finns en.</string>
+    <string name="settings_log_retry">TV:n var upptagen. Stäng andra appar och försök igen.</string>
+    <string name="settings_log_solved">Appen bytte av sig själv till ett annat sätt att spela upp. Du behöver inte göra något.</string>
+    <string name="settings_log_unknown">Uppspelningen stoppades. Försök igen; om det händer igen, exportera den här loggen.</string>
     <string name="settings_export">Exportera</string>
     <string name="settings_detailed_playback_logging_description">Spara en fullständig spårning av vad livemotorn gör – varje kanalbyte, fallback och återanslutning – i Logcat och i den exporterade rapporten. Ha den avstängd om du inte jagar ett problem; den ändrar aldrig uppspelningen, bara hur mycket som skrivs ner.</string>
     <string name="settings_live_preroll_playlist_picker">Vilken spellista?</string>
@@ -1170,12 +1198,13 @@
     <string name="local_sync_received_items">Mottagna objekt: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Dina data skickades</string>
     <string name="local_sync_failed">Synkroniseringen misslyckades</string>
-    <string name="local_sync_error_unreachable">Enheten gick inte att nå. Öppna MonoTV → Mer → Lokal synkronisering på den och slå på Synkroniseringsläge. Båda enheterna måste vara på samma Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">Enheten gick inte att nå. Öppna MonoTV → Lokal synkronisering på den och slå på Synkroniseringsläge. Båda enheterna måste vara på samma Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">Den andra enheten nekade. PIN-koden kan vara fel, eller så har den glömt den här enheten.</string>
     <string name="local_sync_error_bad_payload">Det som kom fram gick inte att läsa. Om du använde ett lösenord, kontrollera att det är samma på båda enheterna.</string>
     <string name="local_sync_error_unknown">Något gick fel. Försök igen.</string>
     <string name="local_sync_mode">Synkroniseringsläge</string>
     <string name="local_sync_connect">Anslut</string>
+    <string name="local_sync_connect_device">Anslut till en annan enhet</string>
     <string name="local_sync_connect_description">Hitta en annan enhet som har Synkroniseringsläge på</string>
     <string name="local_sync_last_synced">Senast synkroniserad: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Redan parkopplad</string>
@@ -1209,7 +1238,7 @@
     <string name="more_pane_last_backup">Senaste säkerhetskopian</string>
     <string name="more_pane_encrypted">Krypterad</string>
     <string name="more_group_your_things">Dina saker</string>
-    <string name="more_group_keep_safe">Håll det säkert</string>
+    <string name="more_group_keep_safe">Säkerhetskopiering och synkronisering</string>
     <string name="more_profile_switch">Byt</string>
     <string name="more_fav_movies_series">Filmer och serier</string>
     <string name="more_fav_empty_title">Inga favoriter än</string>
@@ -1220,12 +1249,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> och alla anpassningar finns bara på den här tv:n.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> och alla anpassningar finns bara på den här telefonen.</string>
     <string name="more_backup_now">Säkerhetskopiera nu</string>
-    <string name="more_backup_now_body">Spara en fil på den här tv:n eller skicka den via fjärrenhet till en annan enhet</string>
+    <string name="more_backup_now_body">Sparar en säkerhetskopia på den här enheten. Välj vilka profiler och delar som ska ingå.</string>
     <string name="more_backup_now_body_mobile">Spara en fil på den här telefonen eller skicka den till en annan enhet</string>
     <string name="more_backup_file_tv">Fil på den här tv:n</string>
     <string name="more_backup_file_tv_mobile">Fil på den här telefonen</string>
-    <string name="more_restore_body">Från en fil på den här tv:n, eller på distans från en annan enhet</string>
+    <string name="more_restore_body">Återställer från en säkerhetskopia på den här enheten. Välj vilka delar som ska återställas.</string>
     <string name="more_restore_body_mobile">Från en fil på den här telefonen, eller på distans från en annan enhet</string>
+    <string name="settings_backup_save_device">Spara på den här enheten</string>
+    <string name="settings_backup_save_phone">Spara på en telefon</string>
+    <string name="settings_backup_restore_device">Återställ från den här enheten</string>
+    <string name="settings_backup_restore_phone">Återställ från en telefon</string>
+    <string name="settings_backup_save_phone_help">Skickar en säkerhetskopia till en telefon på samma wifi via dess webbläsare.</string>
+    <string name="settings_backup_restore_phone_help">Tar emot en säkerhetskopia från en telefon på samma wifi via dess webbläsare.</string>
     <string name="more_backup_included">Vad som ingår</string>
     <string name="more_about_up_to_date">Uppdaterad</string>
     <string name="more_about_checked">Kontrollerad <xliff:g id="value">%1$s</xliff:g></string>
@@ -1309,6 +1344,7 @@
     <string name="settings_key_change">Ändra</string>
     <string name="settings_key_switch">Slå på/av</string>
     <string name="settings_key_open">Öppna</string>
+    <string name="settings_key_test">Testa</string>
     <string name="settings_key_unpin">Lossa</string>
     <string name="settings_panel_choices">Val</string>
     <string name="settings_panel_recommended">Rekommenderas</string>
@@ -1327,7 +1363,6 @@
     <string name="settings_line_fonts">En typsnittsfamilj för gränssnittet och popup-fönster</string>
     <string name="settings_line_popup_size">Skala dialogrutor och menyer utan att ändra texten</string>
     <string name="settings_line_animations">Av känns kvickare på enklare tv-boxar</string>
-    <string name="settings_line_weather">Väder uppe till höger: plats och °C / °F</string>
     <string name="settings_line_live_opens_in">Kanallistan eller guiderutnätet</string>
     <string name="settings_line_browsing">Kom ihåg senaste kategorin och objektet</string>
     <string name="settings_line_home">Välj, sortera och filtrera raderna</string>
@@ -1456,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> källa</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> källor</item>
     </plurals>
-    <string name="settings_line_show_weather">Aktuellt väder i det övre fältet</string>
-    <string name="settings_line_temperature_unit">Celsius eller Fahrenheit</string>
     <string name="settings_clock_color_white">Vit</string>
     <string name="settings_home_shown">Visas</string>
     <string name="settings_line_remote_shortcuts_on">Av behåller dina tilldelningar</string>
@@ -1646,17 +1679,11 @@
     <string name="settings_verify_mpv_certificates">Verifiera certifikat i mpv</string>
     <string name="settings_tier_built_in">Inbyggd nyckel</string>
     <string name="settings_page_profile">Profil</string>
-    <string name="settings_page_profile_line">Profiler, vad de sparar och låset</string>
     <string name="settings_page_playlists">Spellistor och guide</string>
-    <string name="settings_page_playlists_line">Spellistor, guidekällor, kategorier</string>
     <string name="settings_page_look">Utseende</string>
-    <string name="settings_page_look_line">Tema, visningsstorlek och väder</string>
     <string name="settings_page_watching">Uppspelning</string>
-    <string name="settings_page_watching_line">Nästa avsnitt, språk, påminnelser</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Språk, start och synliga flikar</string>
     <string name="settings_page_fix">Åtgärda problem</string>
-    <string name="settings_page_fix_line">Bild, ljud, nätverk och fellogg</string>
     <string name="settings_page_current">Aktuellt språk</string>
     <string name="settings_page_profile_in_use">Aktiv profil</string>
     <string name="settings_page_guide">TV-guide</string>
@@ -1675,10 +1702,9 @@
     <string name="settings_page_info_language">Språk för filminformation</string>
     <string name="settings_page_startup">Öppnas med</string>
     <string name="settings_page_tabs">Synliga flikar</string>
-    <string name="settings_page_tabs_help">Flikarna i den övre raden. Sök och Mer finns alltid kvar.</string>
+    <string name="settings_page_tabs_help">Flikarna i den övre raden.</string>
     <string name="settings_page_sports_help">Lag och ligor du följer, resultat och vad sportsidan visar.</string>
     <string name="settings_page_sound">Ljud</string>
-    <string name="settings_page_engine">Spelarmotor</string>
     <string name="settings_page_motion">Rörelsen är inte mjuk</string>
     <string name="settings_page_motion_help">Anpassar TV:n till videons bildfrekvens i fullskärm, för filmer, serier och live-tv. Skärmen kan bli svart ett ögonblick när en video startar.</string>
     <string name="settings_page_hdr">HDR-färger ser bleka ut</string>
@@ -1694,4 +1720,72 @@
     <string name="settings_page_stutters">Den här spellistan hackar</string>
     <string name="settings_page_stutters_help">Håller mer av varje kanal redo. Live-tv ligger då några sekunder efter.</string>
     <string name="settings_page_catchup_wrong">Catch-up spelar upp från fel tidpunkt</string>
+    <string name="settings_service_title">Tjänstkontroll</string>
+    <string name="settings_service_help">Frågar varje tjänst en gång om den fungerar. Inget spelas upp och inget ändras.</string>
+    <string name="settings_service_run">Kontrollera</string>
+    <string name="settings_service_checking">Kontrollerar…</string>
+    <string name="settings_service_all">Alla tjänster</string>
+    <string name="settings_service_others">Övriga tjänster</string>
+    <string name="settings_service_working">Fungerar: %1$d</string>
+    <string name="settings_service_working_help">Dessa tjänster svarade: %1$s.</string>
+    <string name="settings_service_problem">Problem: %1$s</string>
+    <string name="settings_service_not_set_up">Inte konfigurerad</string>
+    <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Fungerar</string>
+    <string name="settings_service_state_problem">Problem</string>
+    <string name="settings_service_works_help">Denna tjänst svarade. Du behöver inte göra något.</string>
+    <string name="settings_service_film_info">Film-info</string>
+    <string name="settings_service_trailers">Trailers</string>
+    <string name="settings_service_subtitles">OpenSubtitles-konto</string>
+    <string name="settings_service_storage">Lagring</string>
+    <string name="settings_service_offline">ingen anslutning</string>
+    <string name="settings_service_ended">prenumeration avslutad</string>
+    <string name="settings_service_refused">inloggning nekad</string>
+    <string name="settings_service_silent">inget svar</string>
+    <string name="settings_service_guide_failed">senaste uppdateringen misslyckades</string>
+    <string name="settings_service_guide_never">aldrig uppdaterad</string>
+    <string name="settings_service_guide_old">inte uppdaterad på %1$s</string>
+    <string name="settings_service_key_refused">nyckel nekad</string>
+    <string name="settings_service_signed_out">utloggad</string>
+    <string name="settings_service_space">bara %1$s ledigt</string>
+    <string name="settings_service_offline_help">TV:n har ingen internetanslutning. Kontrollera Wi-Fi eller kabeln i TV:ns egna inställningar.</string>
+    <string name="settings_service_ended_help">MonoTV fungerar, men din leverantör skickar inte längre några kanaler. Endast de kan förnya det.</string>
+    <string name="settings_service_refused_help">Leverantören svarade men godkände inte inloggningen. Öppna spellistan och korrigera dess uppgifter.</string>
+    <string name="settings_service_silent_playlist_help">Leverantörens server svarar inte. Endast de kan åtgärda det. Försök igen senare.</string>
+    <string name="settings_service_silent_help">Den här tjänsten svarar inte just nu. Felet ligger inte i appen eller din spellista. Försök igen senare.</string>
+    <string name="settings_service_no_playlist_help">Lägg till en spellista så har du något att titta på.</string>
+    <string name="settings_service_guide_help">Fel program kan visas under kanalerna. Uppdateringen körs i bakgrunden, så du kan fortsätta titta.</string>
+    <string name="settings_service_no_guide_help">Guiden visar vad som sänds nu och därefter. Lägg till adressen till en guide.</string>
+    <string name="settings_service_no_film_info_help">Bilder, beskrivningar och betyg kommer från TMDB. Det kräver en nyckel.</string>
+    <string name="settings_service_key_refused_help">TMDB godkände inte din egen nyckel. Korrigera den, eller ta bort den för att använda appens nyckel.</string>
+    <string name="settings_service_no_subtitles_help">Med ett kostnadsfritt konto kan spelaren söka efter undertexter.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles loggade ut dig. Logga in igen för att söka efter undertexter.</string>
+    <string name="settings_service_space_help">Lite utrymme återstår för nedladdningar och inspelningar. Radera några av dem för att skapa plats.</string>
+    <string name="settings_service_update">Uppdatera</string>
+    <string name="settings_service_updating">Uppdaterar…</string>
+    <string name="settings_page_category_help">Flytta, byt namn på eller dölj den här kategorin, eller öppna den för att ändra vad som finns i den.</string>
+    <string name="settings_page_category_open">Vad som finns i den</string>
+    <string name="settings_page_category_several">Välj flera</string>
+    <string name="settings_page_category_several_line">Gå till den sista kategorin och tryck på OK. Allt däremellan väljs också.</string>
+    <string name="settings_page_category_order">Ordning</string>
+    <string name="settings_page_category_order_help">Kategoriernas ordning, här och på sidorna.</string>
+    <string name="settings_page_category_new_help">En egen kategori. Fyll den med kanaler, filmer eller serier genom att hålla in OK på dem.</string>
+    <string name="settings_page_category_from_provider">Nya från leverantören</string>
+    <string name="settings_page_category_from_provider_help">Om en kategori som leverantören lägger till senare visas direkt eller börjar dold.</string>
+    <string name="settings_page_category_more">Fler alternativ</string>
+    <string name="settings_page_category_more_help">Byt namn på många samtidigt, ställ in PIN-koden för låsta kategorier, eller återställ allt som leverantören har det.</string>
+    <string name="settings_page_hidden_help">Dold från sidorna och från sökning. När du visar den igen åker den tillbaka till sin plats.</string>
+    <string name="settings_page_hidden_none">Inget är dolt.</string>
+    <string name="content_playlist_resync_line">Hämtar de senaste kanalerna och filmerna</string>
+    <string name="settings_line_categories">Dölj, byt namn och sortera</string>
+    <string name="settings_action_edit_help">Ändra namn, adress och övriga alternativ.</string>
+    <string name="settings_action_info_help">Om servern svarar, hur länge abonnemanget gäller och hur många anslutningar det tillåter.</string>
+    <string name="settings_action_fix_help">För en spellista som hackar eller vars arkiv börjar vid fel tid.</string>
+    <string name="settings_action_guide_resync_help">Hämtar de senaste programmen för den här guiden.</string>
+    <string name="settings_action_sync_help">Välj vad du vill skicka till eller ta emot från enheten nu.</string>
+    <string name="settings_form_advanced_line">Behövs sällan</string>
+    <string name="settings_clock">Klocka</string>
+    <string name="settings_clock_help">Hur appen skriver alla klockslag: klockan högst upp, programmen och spelaren.</string>
+    <string name="settings_colors">Färger</string>
+    <string name="settings_colors_help">Färgerna i hela appen. Förhandsvisningen visar varje färg innan du väljer.</string>
 </resources>

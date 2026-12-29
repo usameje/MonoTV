@@ -139,7 +139,21 @@
     <string name="setup_vod_movie_catalog">VOD फ़िल्म कैटलॉग</string>
     <string name="setup_series">सीरीज़</string>
     <string name="setup_tv_series_catalog">टीवी सीरीज़ कैटलॉग</string>
-    <string name="setup_start_import">इंपोर्ट शुरू करें</string>
+    <string name="setup_start_import">जोड़ें</string>
+    <string name="setup_form_missing">अभी बाकी है: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">सर्वर उत्तर देता है और खाता काम करता है या नहीं, यह जाँचता है। कुछ भी सेव नहीं किया जाता।</string>
+    <string name="setup_add_help">प्लेलिस्ट जोड़ता है और उसके चैनल, फ़िल्में और सीरीज़ लोड करना शुरू करता है।</string>
+    <string name="setup_save_help">आपके बदलाव सेव करता है। प्लेलिस्ट तभी फिर से लोड होती है जब सर्वर, लॉगिन या सिंक की सेटिंग बदल गई हो।</string>
+    <string name="setup_name_help">ऐप में दिखने वाला नाम। डिफ़ॉल्ट नाम के लिए खाली छोड़ें।</string>
+    <string name="setup_address_help">ठीक वैसा ही लिखें जैसा आपके प्रोवाइडर ने भेजा है।</string>
+    <string name="setup_login_help">आपका प्रोवाइडर इसे सब्सक्रिप्शन के साथ भेजता है।</string>
+    <string name="setup_mac_help">वह पता जो आपके प्रोवाइडर ने आपकी सब्सक्रिप्शन के लिए रजिस्टर किया है।</string>
+    <string name="setup_asked_only_help">जब तक आपका प्रोवाइडर न माँगे, इसे खाली छोड़ें।</string>
+    <string name="setup_home_login_help">आपके सर्वर का लॉगिन। अगर सर्वर को ज़रूरत नहीं है तो खाली छोड़ें।</string>
+    <string name="setup_server_save_help">इस सर्वर को सेव करता है, ताकि इसके फ़ोल्डर लाइब्रेरी में फ़ाइलों के अंतर्गत दिखाई दें।</string>
+    <string name="setup_add_with_remote">रिमोट से</string>
+    <string name="setup_add_with_remote_help">टीवी पर अपनी प्लेलिस्ट का विवरण दर्ज करें।</string>
+    <string name="setup_add_other_device">फोन या कंप्यूटर से</string>
     <string name="setup_update_source_save">सहेजें</string>
     <string name="setup_pick_playlist_file">प्लेलिस्ट फ़ाइल चुनें (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">डिवाइस मॉडल प्रीसेट</string>
@@ -170,14 +184,14 @@
     <string name="companion_service_config_again">दूसरी कनेक्शन जानकारी भेजें</string>
     <string name="companion_add_page_title">MonoTV — स्रोत जोड़ें</string>
     <string name="companion_add_heading">स्रोत जोड़ें</string>
-    <string name="companion_add_description">एक स्रोत की जानकारी भरें और भेजें दबाएँ। वह टीवी पर दिखाई देगा — तैयार होने पर रिमोट कंट्रोल उठाएँ और वहाँ इंपोर्ट शुरू करें दबाएँ।</string>
+    <string name="companion_add_description">एक स्रोत की जानकारी भरें और भेजें दबाएँ। वह टीवी पर दिखाई देगा — तैयार होने पर रिमोट कंट्रोल उठाएँ और वहाँ जोड़ें दबाएँ।</string>
     <string name="companion_default_playlist">डिफ़ॉल्ट प्लेलिस्ट</string>
     <string name="companion_send_to_tv">टीवी पर भेजें</string>
     <string name="companion_sync_xtream_hint">क्या सिंक करना है — अभी से पहले इंपोर्ट होता है, बाद में से बैकग्राउंड में सिंक होता है और बंद का डेटा कभी प्राप्त नहीं किया जाता।</string>
     <string name="companion_sync_stalker_hint">क्या सिंक करना है — लाइव टीवी के लिए डिफ़ॉल्ट रूप से अभी और फ़िल्मों/सीरीज़ के लिए बाद में चुना जाता है (Stalker VOD धीमा है)।</string>
     <string name="companion_saved_page_title">MonoTV — भेजा गया</string>
     <string name="companion_saved_heading">आपके टीवी पर भेज दिया गया ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> अब टीवी की स्रोत जोड़ें स्क्रीन पर है। वहाँ विवरण जाँचें और रिमोट कंट्रोल पर इंपोर्ट शुरू करें दबाएँ।</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> अब टीवी की स्रोत जोड़ें स्क्रीन पर है। वहाँ विवरण जाँचें और रिमोट कंट्रोल पर जोड़ें दबाएँ।</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> अब टीवी की स्रोत जोड़ें स्क्रीन पर है। वहाँ विवरण जाँचें और रिमोट कंट्रोल पर सहेजें दबाएँ।</string>
     <string name="companion_saved_send_another">कोई दूसरा स्रोत भेजें</string>
     <string name="companion_edit_page_title">MonoTV — स्रोत में बदलाव करें</string>
@@ -280,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> इम्पोर्ट हो रही है</string>
     <string name="setup_add_guide">टीवी गाइड जोड़ें</string>
     <string name="setup_add_guide_line">नए इंस्टॉल में अभी कोई गाइड नहीं है</string>
+    <string name="setup_stalker_serial_number">सीरियल नंबर</string>
+    <string name="setup_stalker_device_id">डिवाइस ID</string>
+    <string name="setup_stalker_device_id2">डिवाइस ID2</string>
+    <string name="setup_stalker_signature">हस्ताक्षर</string>
 </resources>

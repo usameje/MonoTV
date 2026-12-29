@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.MonoListRhythm
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
@@ -112,7 +114,7 @@ internal fun <K : Any> SideMenu(
             .focusProperties { onEnter = { runCatching { openRow.requestFocus() } } }
             .focusGroup()
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(MonoListRhythm.RowGap),
     ) {
         items.forEach { item ->
             val here = Modifier.focusRequester(focus.row(item.key)).onFocusChanged { focus.changed(item.key, it.isFocused) }
@@ -144,7 +146,8 @@ internal fun SideMenuRow(label: String, icon: OwnTVIcon, chosen: Boolean, onClic
             .background(fill)
             .then(if (chosen) Modifier.semantics { selected = true } else Modifier)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(horizontal = spacing.md, vertical = spacing.md),
+            .heightIn(min = MonoListRhythm.RowMinHeight)
+            .padding(horizontal = spacing.md, vertical = MonoListRhythm.RowPadding),
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {

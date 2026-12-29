@@ -23,6 +23,9 @@ import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import tv.own.owntv.mobile.ui.components.MobileIcons
 import tv.own.owntv.mobile.ui.stage.LocalStagePalette
+import tv.own.owntv.mobile.ui.stage.stageAccent
+import tv.own.owntv.ui.shared.profile.ProfileFace
+import tv.own.owntv.ui.shared.profile.ProfileFaceIds
 
 /**
  * A profile's picture, drawn rather than loaded — ten object tiles (lightning, sword, tree, car,
@@ -57,7 +60,13 @@ fun ProfileAvatar(avatarId: Int, modifier: Modifier = Modifier, imagePath: Strin
         // The drawn tile stays underneath the picture rather than being replaced by it: it costs a
         // few Canvas paths, it fills the moment while the file is read, and it is what shows if the
         // picture has gone — no file-existence check on every composition, and never a blank hole.
-        if (avatarId >= 0) {
+        if (ProfileFaceIds.has(avatarId)) {
+            ProfileFace(
+                avatarId = avatarId,
+                accent = stageAccent.accent,
+                modifier = Modifier.matchParentSize().clip(CircleShape),
+            )
+        } else if (avatarId >= 0) {
             Canvas(modifier = Modifier.matchParentSize()) { drawAvatar(i) }
         }
         if (imagePath.isNotBlank()) {

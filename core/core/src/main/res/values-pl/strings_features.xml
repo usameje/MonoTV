@@ -5,7 +5,7 @@
     <string name="profiles_edit">Edytuj profil</string>
     <string name="profiles_name">Nazwa</string>
     <string name="profiles_name_hint">np. Alex</string>
-    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar">Avatar</string>
     <string name="profiles_avatar_own_picture">Własny obraz</string>
     <string name="profiles_kids">Profil dziecięcy</string>
     <string name="profiles_kids_description">Uproszczone, bezpieczne przeglądanie</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Zapisz</string>
     <string name="profiles_gate_title">Kto ogląda?</string>
     <string name="profiles_gate_subtitle">Każdy profil ma własne ulubione i historię</string>
+    <string name="profiles_gate_new">Nowy</string>
+    <string name="profiles_gate_pick_for_title">Wybierz, kto ogląda, aby otworzyć</string>
+    <string name="profiles_gate_new_title">Profil dla każdego w domu</string>
     <string name="profiles_wrong_pin">Nieprawidłowy PIN — spróbuj ponownie</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — wprowadź PIN</string>
     <string name="profiles_protected_edit">Ma blokadę profilu lub blokadę ustawień. Wpisz jeden z dwóch PIN-ów, aby go zmienić.</string>
@@ -596,4 +599,17 @@
     <string name="sports_broadcasts_espn">Według ESPN (tylko Stany Zjednoczone)</string>
     <string name="sports_broadcasts_find_first">Użyj Znajdź kanały, aby zobaczyć kanały z przewodnika pokazujące ten mecz.</string>
     <string name="sports_broadcasts_none">Brak</string>
+    <string name="sports_none_chosen">Brak</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> drużyna</item>
+        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> drużyny</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> drużyn</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> drużyn</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="few">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="many">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+        <item quantity="other">Wybrano <xliff:g id="chosen">%1$d</xliff:g> z <xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>

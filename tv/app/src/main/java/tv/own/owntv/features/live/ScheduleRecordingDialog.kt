@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.RecordingEntity
@@ -20,8 +21,8 @@ import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoStepRow
 import tv.own.owntv.ui.components.mono.MonoWindowButton
 import tv.own.owntv.ui.components.mono.MonoWindowButtons
-import tv.own.owntv.ui.components.twoDigits
 import tv.own.owntv.ui.format.rememberBestDateFormatter
+import tv.own.owntv.ui.shared.format.formatClockMinutes
 import tv.own.owntv.ui.shared.format.westernDigits
 import java.util.Calendar
 
@@ -36,6 +37,7 @@ internal fun ScheduleRecordingDialog(
     onSchedule: (startMs: Long, stopMs: Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val nowMs = remember { System.currentTimeMillis() }
     val formatDay = rememberBestDateFormatter("EEEEdMMMM")
     val firstStart = remember { nextFiveMinutes(nowMs) }
@@ -65,7 +67,7 @@ internal fun ScheduleRecordingDialog(
         MonoStepRow(
             icon = OwnTVIcon.PLAY_CIRCLE,
             label = stringResource(R.string.recording_schedule_start),
-            value = clockText(startMin),
+            value = formatClockMinutes(context, startMin),
             // The end goes along, so the length stays as it was.
             onStep = { step, repeats ->
                 val length = lengthMinutes(startMin, endMin)
@@ -76,7 +78,7 @@ internal fun ScheduleRecordingDialog(
         MonoStepRow(
             icon = OwnTVIcon.STOP_CIRCLE,
             label = stringResource(R.string.recording_schedule_end),
-            value = clockText(endMin),
+            value = formatClockMinutes(context, endMin),
             onStep = { step, repeats -> endMin = steppedMinute(endMin, step, repeats) },
         )
         ScheduleNote(past = window == null, clashes.firstOrNull(), startMin, endMin)
@@ -110,8 +112,6 @@ private fun nextFiveMinutes(nowMs: Long): Long = Calendar.getInstance()
 
 private fun minuteOfDay(ms: Long): Int = Calendar.getInstance()
     .apply { timeInMillis = ms }.let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
-
-private fun clockText(minuteOfDay: Int): String = twoDigits(minuteOfDay / 60) + ":" + twoDigits(minuteOfDay % 60)
 
 /** The instant [minuteOfDay] minutes into the day [dayOffset] days after today. */
 private fun instantOf(nowMs: Long, dayOffset: Int, minuteOfDay: Int): Long = Calendar.getInstance().apply {

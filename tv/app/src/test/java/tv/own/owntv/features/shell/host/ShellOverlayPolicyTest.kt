@@ -55,7 +55,6 @@ class ShellOverlayPolicyTest {
 
     @Test
     fun navigationBack() {
-        assertEquals(BackAction.SETTINGS_TO_MORE, back(PlayerMode.NONE, section = MainSection.SETTINGS, chrome = true))
         assertEquals(
             BackAction.RETURN_TO_SEARCH,
             back(PlayerMode.NONE, section = MainSection.MOVIES, searchReturn = MainSection.MOVIES),

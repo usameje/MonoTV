@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -35,7 +36,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.features.library.libraryPageStart
@@ -45,17 +45,21 @@ import tv.own.owntv.features.library.successorOf
 import tv.own.owntv.ui.components.mono.LocalMonoHint
 import tv.own.owntv.ui.components.mono.MonoHintBar
 import tv.own.owntv.ui.components.mono.MonoHintState
+import tv.own.owntv.ui.components.mono.MonoPageHeading
+import tv.own.owntv.ui.components.mono.SIDE_MENU_WIDTH
 import tv.own.owntv.ui.components.mono.SideMenu
 import tv.own.owntv.ui.components.mono.SideMenuItem
 import tv.own.owntv.ui.components.mono.hintBarPlace
 import tv.own.owntv.ui.components.mono.rememberHintRoom
 import tv.own.owntv.ui.components.mono.towardsStart
+import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
-import tv.own.owntv.ui.stage.StageSearchField
+import tv.own.owntv.features.settings.mono.MonoSettingsSearchField
 
-private val CARDS_WIDTH = 520.dp
-private val EXPLANATION_WIDTH = 255.dp
+private val CARDS_WIDTH = 480.dp
+private val EXPLANATION_WIDTH = MonoSidePanelDefaults.SettledAsideWidth
 
 /** How long the page waits for the row it came from before it takes the first one. */
 private const val ROW_FRAMES = 20
@@ -73,40 +77,56 @@ internal fun SettingsPage(
     modifier: Modifier = Modifier,
     /** The page's own way in for the shell; false while there is nothing to focus. */
     onEntryHook: ((() -> Boolean)?) -> Unit = {},
+    places: List<SettingsPlace> = SettingsPlace.entries,
+    /** The profile over the menu. */
+    who: SettingsWho? = null,
 ) {
-    BackHandler(onBack = onBack)
-    val hints = remember { MonoHintState() }
     val cards = if (state.place == SettingsPlace.SEARCH) searchCards(state.query, cardsOf) else cardsOf(state.place)
     val rows = cards.flatMap { it.rows }
     var rowsFocused by remember { mutableStateOf(false) }
+    // From the rows to the menu, and from there out: one step at a time.
+    BackHandler { if (!rowsFocused || !runCatching { state.menu.requestFocus() }.getOrDefault(false)) onBack() }
+    MenuFocus(state)
     RowFocus(state, rows.map { it.key })
     androidx.compose.runtime.DisposableEffect(Unit) {
         onEntryHook { enterPage(state) }
         onDispose { onEntryHook(null) }
     }
+    val explained = if (rowsFocused || state.sheet != null) rows.firstOrNull { it.key == state.row } else null
+    SettingsFrame(explained, modifier, menu = { SettingsMenu(state, places, who, onFocusBar) }) { place ->
+        SettingsColumn(state, cards, onFocusBar, place.onFocusChanged { rowsFocused = it.hasFocus })
+    }
+}
+
+/** A menu at the start side, a column of rows beside it, what the focused one does at the end side, and the hint for OK. */
+@Composable
+internal fun SettingsFrame(explained: SettingsRow?, modifier: Modifier, menu: @Composable () -> Unit, column: @Composable (Modifier) -> Unit) =
+    SettingsFrame(modifier, menu, explained?.let { row -> { SettingsExplanation(row) } }, column)
+
+@Composable
+internal fun SettingsFrame(
+    modifier: Modifier,
+    menu: @Composable () -> Unit,
+    explanation: (@Composable () -> Unit)?,
+    column: @Composable (Modifier) -> Unit,
+) {
+    val hints = remember { MonoHintState() }
     CompositionLocalProvider(LocalMonoHint provides hints) {
         BoxWithConstraints(modifier.fillMaxSize()) {
             val spacing = MonoThemeTokens.spacing
             val room = maxWidth - libraryPageStart - spacing.tvSafeHorizontal
             val wide = room >= CARDS_WIDTH * 0.75f + spacing.xxl + EXPLANATION_WIDTH
-            SettingsMenu(state, onFocusBar)
+            menu()
             Row(
                 Modifier
                     .padding(start = libraryPageStart, end = spacing.tvSafeHorizontal, top = rememberLibraryTop(), bottom = rememberHintRoom())
                     .fillMaxSize(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                SettingsColumn(
-                    state, cards, onFocusBar,
-                    Modifier
-                        .weight(1f, fill = false)
-                        .widthIn(max = CARDS_WIDTH)
-                        .fillMaxHeight()
-                        .onFocusChanged { rowsFocused = it.hasFocus },
-                )
+                column(Modifier.weight(1f, fill = false).widthIn(max = CARDS_WIDTH).fillMaxHeight())
                 if (wide) {
-                    Box(Modifier.padding(start = spacing.xxl).width(EXPLANATION_WIDTH).fillMaxHeight()) {
-                        if (rowsFocused || state.sheet != null) rows.firstOrNull { it.key == state.row }?.let { SettingsExplanation(it) }
+                    Box(Modifier.padding(start = spacing.xxl, top = MonoListRhythm.TitleInk).width(EXPLANATION_WIDTH).fillMaxHeight()) {
+                        explanation?.invoke()
                     }
                 }
             }
@@ -121,6 +141,16 @@ private fun enterPage(state: SettingsPageState): Boolean {
     val row = state.row
     if (state.inRows && row != null && state.focus(row)) return true
     return runCatching { state.menu.requestFocus() }.getOrDefault(false)
+}
+
+/** Settings was just opened: the focus goes on the open place in the menu. */
+@Composable
+private fun MenuFocus(state: SettingsPageState) = LaunchedEffect(Unit) {
+    repeat(ROW_FRAMES) {
+        if (!state.wantsMenu || state.wantsRows) return@LaunchedEffect
+        withFrameNanos { }
+        if (runCatching { state.menu.requestFocus() }.getOrDefault(false)) state.wantsMenu = false
+    }
 }
 
 /** Brings the focus into the rows when the page wants it there, and to a neighbour when its row goes away. */
@@ -159,28 +189,58 @@ private fun RowFocus(state: SettingsPageState, keys: List<String>) {
 }
 
 @Composable
-private fun SettingsMenu(state: SettingsPageState, onFocusBar: () -> Unit) {
-    SideMenu(
-        items = SettingsPlace.entries.map { SideMenuItem(it, stringResource(it.title), it.icon) },
-        open = state.place,
-        openRow = state.menu,
-        onOpen = state::show,
-        onInto = state::enter,
-        onUp = onFocusBar,
-        // The same place as Library's menu: the middle of the screen, ending under the bar.
-        modifier = Modifier
-            .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal)
-            .fillMaxHeight()
-            .padding(vertical = rememberLibraryTop())
-            .wrapContentHeight(Alignment.CenterVertically)
-            .onFocusChanged { if (it.hasFocus) state.inRows = false },
-    )
+internal fun SettingsMenu(
+    state: SettingsPageState,
+    places: List<SettingsPlace>,
+    who: SettingsWho?,
+    onFocusBar: () -> Unit,
+    onInto: (SettingsPlace) -> Unit = state::enter,
+) {
+    Column(
+        // The portrait stands on that height, and its row a little over it.
+        Modifier.settingsMenuPlace().offset(y = if (who != null) -MonoThemeTokens.spacing.sm else 0.dp).width(SIDE_MENU_WIDTH).onFocusChanged { if (it.hasFocus) state.inRows = false },
+        verticalArrangement = Arrangement.spacedBy(MonoListRhythm.GroupGap),
+    ) {
+        if (who != null) ProfileRow(who, Modifier.focusRequester(state.header).profileKeys(state, onFocusBar) { onInto(state.place) })
+        SideMenu(
+            items = places.map { SideMenuItem(it, stringResource(it.title), it.icon) },
+            open = state.place,
+            openRow = state.menu,
+            onOpen = state::show,
+            onInto = onInto,
+            onUp = { if (who == null || !runCatching { state.header.requestFocus() }.getOrDefault(false)) onFocusBar() },
+            modifier = Modifier.weight(1f, fill = false),
+        )
+    }
 }
+
+/** The profile's keys, as an item of the menu has them. */
+@Composable
+private fun Modifier.profileKeys(state: SettingsPageState, onFocusBar: () -> Unit, onInto: () -> Unit): Modifier {
+    val back = towardsStart()
+    return onPreviewKeyEvent { e ->
+        val action: () -> Unit = when (e.key) {
+            Key.DirectionUp -> onFocusBar
+            Key.DirectionDown -> ({ runCatching { state.menu.requestFocus() } })
+            Key.DirectionLeft -> ({ if (back != FocusDirection.Left) onInto() })
+            Key.DirectionRight -> ({ if (back != FocusDirection.Right) onInto() })
+            else -> return@onPreviewKeyEvent false
+        }
+        if (e.type == KeyEventType.KeyDown) action()
+        true
+    }
+}
+
+/** At the start side, from the height the page's title and the explanation start at too. */
+@Composable
+internal fun Modifier.settingsMenuPlace(): Modifier = this
+    .padding(start = MonoThemeTokens.spacing.tvSafeHorizontal, top = rememberLibraryTop() + MonoListRhythm.TitleInk, bottom = MonoListRhythm.ScreenEdge)
+    .fillMaxHeight()
+    .wrapContentHeight(Alignment.Top)
 
 /** The open place's name over its cards; the search has its field in between. */
 @Composable
 private fun SettingsColumn(state: SettingsPageState, cards: List<SettingsCard>, onFocusBar: () -> Unit, modifier: Modifier) {
-    val spacing = MonoThemeTokens.spacing
     val back = if (towardsStart() == FocusDirection.Left) Key.DirectionLeft else Key.DirectionRight
     val searching = state.place == SettingsPlace.SEARCH
     Column(
@@ -193,21 +253,18 @@ private fun SettingsColumn(state: SettingsPageState, cards: List<SettingsCard>, 
             }
             .focusGroup(),
     ) {
-        MonoText(
-            stringResource(state.place.title),
-            style = MonoThemeTokens.typography.title,
-            color = MonoThemeTokens.colors.onBackground,
-            modifier = Modifier.padding(bottom = spacing.lg),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        MonoPageHeading(stringResource(state.place.title))
         if (searching) SettingsSearchField(state, onFocusBar)
         if (searching && cards.isEmpty()) {
-            MonoText(
-                if (state.query.isBlank()) stringResource(R.string.settings_search_empty_hint) else stringResource(R.string.settings_no_settings_match, state.query),
-                style = MonoThemeTokens.typography.body,
-                color = MonoThemeTokens.colors.onSurfaceMuted,
-            )
+            if (state.query.isBlank()) {
+                SettingsTips()
+            } else {
+                MonoText(
+                    stringResource(R.string.settings_no_settings_match, state.query),
+                    style = MonoThemeTokens.typography.body,
+                    color = MonoThemeTokens.colors.onSurfaceMuted,
+                )
+            }
         }
         key(state.place) {
             SettingsCards(
@@ -221,13 +278,13 @@ private fun SettingsColumn(state: SettingsPageState, cards: List<SettingsCard>, 
 
 @Composable
 private fun SettingsSearchField(state: SettingsPageState, onFocusBar: () -> Unit) {
-    StageSearchField(
+    MonoSettingsSearchField(
         query = state.query,
         onQueryChange = { state.query = it },
         placeholder = stringResource(R.string.settings_search_empty_hint),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = MonoThemeTokens.spacing.lg)
+            .padding(bottom = MonoListRhythm.GroupGap)
             .onUpKey(onFocusBar)
             .focusRequester(state.search)
             .onFocusChanged { if (it.hasFocus) state.row = null },

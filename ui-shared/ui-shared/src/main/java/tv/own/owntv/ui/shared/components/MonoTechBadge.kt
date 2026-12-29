@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.shared.format.westernDigits
@@ -72,6 +73,7 @@ fun MonoTechBadge(
             style = meta.centeredInLine().copy(fontWeight = FontWeight.Bold, fontSize = meta.fontSize * scale, lineHeight = meta.lineHeight * scale),
             color = textInk,
             maxLines = 1,
+            overflow = TextOverflow.Visible,
             textDirection = TextDirection.Ltr,
         )
     }

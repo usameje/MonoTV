@@ -385,4 +385,5 @@
     </plurals>
     <string name="content_sort_highest_rated">ഉയർന്ന റേറ്റിംഗ്</string>
     <string name="content_sort_highest_rated_hint">ഉയർന്ന റേറ്റിംഗ് ആദ്യം; കുറച്ച് വോട്ടുകളുള്ള ശീർഷകങ്ങൾ ഒഴിവാക്കുന്നു</string>
+    <string name="files_app_storage">ആപ്പ് ഫയലുകൾ</string>
 </resources>

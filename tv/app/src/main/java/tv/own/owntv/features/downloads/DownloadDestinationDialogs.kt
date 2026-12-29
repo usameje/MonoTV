@@ -164,10 +164,10 @@ private fun EditStep(destination: DownloadDestination, step: Step.Edit) {
         StageFieldRow(OwnTVIcon.PENCIL, stringResource(R.string.download_server_name), name, { name = it },
             modifier = Modifier.fillMaxWidth().focusRequester(first))
         StageFieldRow(OwnTVIcon.NETWORK, stringResource(R.string.setup_server_url), root, { root = it },
-            modifier = Modifier.fillMaxWidth(), placeholder = "https://server/dav")
+            modifier = Modifier.fillMaxWidth(), placeholder = "https://server/dav", secret = true)
         Text(stringResource(R.string.server_protocol_examples), style = stageText(15, 500), color = StageColors.Muted,
             modifier = Modifier.padding(start = 63.mpx, bottom = 6.mpx))
-        StageFieldRow(OwnTVIcon.PERSON, stringResource(R.string.setup_username), user, { user = it }, modifier = Modifier.fillMaxWidth())
+        StageFieldRow(OwnTVIcon.PERSON, stringResource(R.string.setup_username), user, { user = it }, modifier = Modifier.fillMaxWidth(), secret = true)
         // A saved password is never read back into the form: empty keeps it, and the dots say one is there.
         StageFieldRow(OwnTVIcon.LOCK, stringResource(if (original != null) R.string.setup_password_keep else R.string.setup_password),
             password, { password = it }, modifier = Modifier.fillMaxWidth(), password = true,

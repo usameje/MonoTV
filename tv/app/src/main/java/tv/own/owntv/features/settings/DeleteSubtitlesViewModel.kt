@@ -18,24 +18,10 @@ class DeleteSubtitlesViewModel(
         MOVIES("MOVIE"), SERIES("SERIES")
     }
 
-    private val _section = MutableStateFlow(Section.MOVIES)
-    val section: StateFlow<Section> = _section.asStateFlow()
-
-    private val _items = MutableStateFlow<List<LinkedSubtitle>>(emptyList())
-    val items: StateFlow<List<LinkedSubtitle>> = _items.asStateFlow()
-
-    /** Counts per section for the toggle labels + empty states. */
-    private val _movieCount = MutableStateFlow(0)
-    val movieCount: StateFlow<Int> = _movieCount.asStateFlow()
-    private val _seriesCount = MutableStateFlow(0)
-    val seriesCount: StateFlow<Int> = _seriesCount.asStateFlow()
+    private val _items = MutableStateFlow<Map<Section, List<LinkedSubtitle>>>(emptyMap())
+    val items: StateFlow<Map<Section, List<LinkedSubtitle>>> = _items.asStateFlow()
 
     init { refresh() }
-
-    fun selectSection(section: Section) {
-        _section.value = section
-        reloadItems()
-    }
 
     fun deleteOne(item: LinkedSubtitle) {
         viewModelScope.launch {
@@ -57,14 +43,6 @@ class DeleteSubtitlesViewModel(
     }
 
     private fun refresh() {
-        viewModelScope.launch {
-            _movieCount.value = controller.downloadsForType(Section.MOVIES.mediaType).size
-            _seriesCount.value = controller.downloadsForType(Section.SERIES.mediaType).size
-            reloadItems()
-        }
-    }
-
-    private fun reloadItems() {
-        viewModelScope.launch { _items.value = controller.downloadsForType(_section.value.mediaType) }
+        viewModelScope.launch { _items.value = Section.entries.associateWith { controller.downloadsForType(it.mediaType) } }
     }
 }

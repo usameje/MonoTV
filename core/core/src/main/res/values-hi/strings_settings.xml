@@ -37,6 +37,7 @@
     <string name="settings_username_optional">उपयोगकर्ता नाम (वैकल्पिक)</string>
     <string name="settings_password_optional">पासवर्ड (वैकल्पिक)</string>
     <string name="settings_test_proxy">प्रॉक्सी जाँचें</string>
+    <string name="settings_proxy_test_help">जाँचता है कि MonoTV ऊपर दर्ज प्रॉक्सी के माध्यम से कनेक्ट हो सकता है या नहीं और प्रतिक्रिया समय दिखाता है।</string>
     <string name="settings_testing">जाँच की जा रही है…</string>
     <string name="settings_proxy_privacy">आपका प्रॉक्सी प्रदाता देख सकता है कि आप किन सर्वरों से कनेक्ट होते हैं और किसी भी गैर-HTTPS ट्रैफ़िक में क्या सामग्री है।</string>
     <string name="settings_proxy_limitations">फ़िलहाल केवल HTTP प्रॉक्सी समर्थित है — SOCKS और प्रत्येक प्लेलिस्ट के लिए अलग प्रॉक्सी अभी समर्थित नहीं हैं।</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">पसंदीदा में जोड़ें या हटाएँ</string>
     <string name="settings_remote_action_record_or_download">रिकॉर्ड या डाउनलोड करें</string>
     <string name="settings_large_skips_warning">बड़ी छलाँग छोटी सूचियों के अंत से आगे निकल जाती है और कम क्षमता वाले TV पर झटकेदार लग सकती है।</string>
-    <string name="settings_weather">मौसम</string>
-    <string name="settings_show_weather">मौसम दिखाएँ</string>
-    <string name="settings_show_weather_description">शीर्ष बार में वर्तमान मौसम दिखाएँ।</string>
-    <string name="settings_temperature_unit">तापमान की इकाई</string>
-    <string name="settings_temperature_description">तापमान सेल्सियस या फ़ारेनहाइट में दिखाएँ।</string>
     <string name="settings_auto">अपने-आप</string>
-    <string name="settings_city_latlon">शहर या lat,lon</string>
     <string name="settings_metadata">मेटाडेटा (TMDB)</string>
     <string name="settings_metadata_source">मेटाडेटा स्रोत</string>
     <string name="settings_metadata_source_description">चुनें कि फ़िल्मों और सीरीज़ का विवरण कहाँ से आएगा।</string>
@@ -209,7 +204,6 @@
     <string name="settings_ui_zoom_description">पूरे इंटरफ़ेस का आकार बदलें</string>
     <string name="settings_animations">ऐनिमेशन</string>
     <string name="settings_animations_description">इंटरफ़ेस की गति चालू या बंद करें — बंद करने पर कम क्षमता वाले TV बॉक्स पर प्रतिक्रिया अधिक तेज़ लगती है</string>
-    <string name="settings_weather_description_root">शीर्ष बार का मौसम चिप: दिखाएँ या छिपाएँ, कस्टम स्थान चुनें और सेल्सियस / फ़ारेनहाइट सेट करें।</string>
     <string name="settings_playback_group">प्लेबैक</string>
     <string name="settings_live_preview_description">चैनल पर फ़ोकस करने पर उसे अपने-आप चलाएँ</string>
     <string name="settings_preview_audio">पूर्वावलोकन का ऑडियो</string>
@@ -273,6 +267,15 @@
     <string name="settings_live_latency">लाइव विलंबता</string>
     <string name="settings_no_settings_match">“<xliff:g id="query">%1$s</xliff:g>” से मेल खाने वाली कोई सेटिंग नहीं है</string>
     <string name="settings_search_empty_hint">किसी सेटिंग का नाम लिखें</string>
+    <string name="settings_tips_title">जानने योग्य</string>
+    <string name="settings_tip_hold">OK दबाकर रखें</string>
+    <string name="settings_tip_hold_line">किसी चैनल, फ़िल्म या श्रेणी पर OK दबाकर रखें, उसके विकल्प खुलेंगे (पसंदीदा, छिपाएँ, ले जाएँ …)।</string>
+    <string name="settings_tip_number">चैनल नंबर</string>
+    <string name="settings_tip_number_line">लाइव टीवी देखते समय एक नंबर टाइप करें, उस नंबर का चैनल खुलेगा।</string>
+    <string name="settings_tip_channel">CH+ और CH−</string>
+    <string name="settings_tip_channel_line">देखते समय ये अगले या पिछले चैनल पर ले जाते हैं।</string>
+    <string name="settings_tip_back">वापस</string>
+    <string name="settings_tip_back_line">सेटिंग्स में वापस दबाने पर पंक्तियों से मेन्यू पर लौटते हैं।</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">होम</string>
     <string name="settings_startup_last_channel">पिछला चैनल</string>
@@ -300,6 +303,7 @@
     <string name="settings_live">लाइव</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">लॉग मिटाएँ</string>
+    <string name="settings_clear_log_confirm">त्रुटि लॉग मिटाएँ?</string>
     <string name="settings_browsing_description_full">वापस आने पर लाइव टीवी, फ़िल्में और सीरीज़ किस जगह लौटेंगी।</string>
     <string name="settings_catchup_timezone_description">कैच-अप टाइमस्टैम्प कैसे भेजे जाते हैं। अपने-आप विकल्प आपके प्रदाता के सर्वर द्वारा बताए गए समय क्षेत्र का उपयोग करता है, और यदि वह कोई समय क्षेत्र नहीं बताता तो आपके डिवाइस का। आप डिवाइस भी चुन सकते हैं या ऑफ़सेट खुद सेट कर सकते हैं।</string>
     <string name="settings_manual">मैन्युअल</string>
@@ -351,7 +355,6 @@
     <string name="settings_search_keywords_focus">फ़ोकस रिंग बॉर्डर चयन कर्सर आउटलाइन</string>
     <string name="settings_search_keywords_zoom">स्केल इंटरफ़ेस आकार</string>
     <string name="settings_search_keywords_animation">गति तेज़ प्रदर्शन</string>
-    <string name="settings_search_keywords_weather">शीर्ष बार चिप स्थान सेल्सियस फ़ारेनहाइट</string>
     <string name="settings_search_keywords_live_preview">अपने-आप चलाएँ फ़ोकस चैनल</string>
     <string name="settings_search_keywords_sound">ध्वनि लाइव पूर्वावलोकन</string>
     <string name="settings_search_keywords_audio">वॉल्यूम तेज़ धीमा लिप सिंक विलंब ऑडियो ट्रैक भाषा</string>
@@ -676,7 +679,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">स्रोत</string>
     <string name="settings_sources_empty">अभी कोई स्रोत नहीं है। एक M3U या Xtream स्रोत जोड़ें।</string>
-    <string name="settings_sources_add">स्रोत जोड़ें</string>
+    <string name="settings_sources_add">प्लेलिस्ट जोड़ें</string>
+    <string name="settings_sources_add_help">एक Xtream, M3U या Stalker प्लेलिस्ट जोड़ें, दूसरे डिवाइस से या रिमोट के साथ।</string>
     <string name="settings_sources_deleting">हटाया जा रहा है…</string>
     <string name="settings_sources_resync">रीसिंक करें</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” हटाएँ?</string>
@@ -686,6 +690,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">समाप्ति <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">समाप्ति</string>
     <string name="settings_sources_test_title">स्रोत जाँच</string>
     <string name="settings_sources_test_ok">कनेक्शन ठीक है</string>
     <string name="settings_sources_test_auth">प्रदाता ने ये विवरण अस्वीकार कर दिए। यूज़रनेम, पासवर्ड या MAC पता जाँचें।</string>
@@ -720,6 +725,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">कैटलॉग तैयार किया जा रहा है</string>
     <string name="settings_sources_removing_detail">हटाया जा रहा है…</string>
+    <string name="settings_sources_row_help">OK दबाने पर इस प्लेलिस्ट के विकल्प खुलते हैं: सिंक, संपादित करें, जाँचें, हटाएँ।</string>
     <string name="settings_sources_edit">संपादित करें</string>
     <string name="settings_sources_delete">हटाएँ</string>
     <string name="settings_sources_cancel">रद्द करें</string>
@@ -756,7 +762,12 @@
     <string name="settings_epg_sources_logos_description">अपनी प्लेलिस्ट के बजाय इस XMLTV फ़ीड के लोगो दिखाएँ। जिन चैनल के लिए इस फ़ीड में लोगो नहीं है, वे प्लेलिस्ट वाला लोगो बनाए रखते हैं।</string>
     <string name="settings_epg_sources_name">नाम</string>
     <string name="settings_epg_sources_url">XMLTV URL</string>
+    <string name="settings_epg_sources_add_help">गाइड जोड़ता है और उसके प्रोग्राम अब लोड करता है।</string>
+    <string name="settings_epg_sources_save_help">आपके बदलाव सेव करता है और गाइड फिर से लोड करता है।</string>
+    <string name="settings_epg_sources_url_help">एक XMLTV गाइड का पता, जो आमतौर पर .xml या .gz पर समाप्त होता है।</string>
+    <string name="settings_epg_sources_add_row_help">पते से गाइड जोड़ें, या प्लेलिस्ट के साथ आई गाइड लें।</string>
     <string name="settings_epg_sources_portal_guide">पोर्टल से गाइड</string>
+    <string name="settings_epg_sources_row_help">OK दबाने पर इस गाइड के विकल्प खुलते हैं: सिंक, संपादित करें, क्रम बदलें, हटाएँ।</string>
     <string name="settings_epg_sources_user_agent">User-Agent (वैकल्पिक)</string>
     <string name="settings_epg_sources_name_hint">जैसे, UK गाइड</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -772,7 +783,11 @@
     <string name="settings_epg_sources_auto_refresh_title">अपने-आप रीफ़्रेश</string>
     <string name="settings_epg_sources_auto_refresh_description">बंद, स्टार्टअप पर या डेटा पुराना होने पर</string>
     <string name="settings_epg_sources_not_synced">अभी तक सिंक नहीं हुआ</string>
+    <string name="settings_epg_badge_failed">विफल</string>
+    <string name="settings_epg_badge_not_synced">सिंक नहीं हुआ</string>
+    <string name="settings_epg_fact_last_sync">आखिरी सिंक</string>
     <string name="settings_epg_sources_priority">गाइड प्राथमिकता: <xliff:g id="total">%2$d</xliff:g> में से <xliff:g id="position">%1$d</xliff:g>। जब दो स्रोतों में एक ही चैनल हो, तो इस सूची में ऊपर वाला स्रोत उपयोग होता है।</string>
+    <string name="settings_epg_fact_priority">प्राथमिकता</string>
     <string name="settings_epg_refresh_1h">1 घंटा</string>
     <string name="settings_epg_refresh_3h">3 घंटे</string>
     <string name="settings_epg_refresh_6h">6 घंटे</string>
@@ -965,7 +980,7 @@
     <string name="settings_dns_server">DNS सर्वर</string>
     <string name="settings_dns_server_hint">8.8.8.8 या https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS जाँचें</string>
-    <string name="settings_dns_explanation">कस्टम DNS, ISP-स्तर पर डोमेन ब्लॉकिंग को बायपास करने या SmartDNS सेवाओं के माध्यम से भौगोलिक प्रतिबंध हटाने में मदद कर सकता है। DNS-over-HTTPS (DoH) का सुझाव दिया जाता है — यह आपके लुकअप एन्क्रिप्ट करता है।</string>
+    <string name="settings_dns_explanation">आपके नेटवर्क के बजाय आपके चुने गए DNS सर्वर से सर्वर पते खोजता है। DNS-over-HTTPS (DoH) इन लुकअप को एन्क्रिप्ट करता है। MonoTV और ExoPlayer पर लागू होता है; mpv सिस्टम DNS उपयोग करता है।</string>
     <string name="settings_dns_limitations">यह सेटिंग केवल OkHttp-आधारित ट्रैफ़िक (प्लेलिस्ट सिंक, EPG, API कॉल, चित्र, ExoPlayer स्ट्रीम) को प्रभावित करती है। mpv सिस्टम रिज़ॉल्वर का इस्तेमाल करता है और इससे प्रभावित नहीं होता।</string>
     <string name="settings_dns_resolved">रिज़ॉल्व हुआ (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">DNS सर्वर होस्ट या DoH URL दर्ज करें।</string>
@@ -977,19 +992,21 @@
     <string name="settings_dns_no_addresses">DNS ने <xliff:g id="host">%1$s</xliff:g> के लिए कोई पता नहीं दिया।</string>
     <string name="settings_subtitle_customize">सबटाइटल कस्टमाइज़ करें</string>
     <string name="settings_subtitle_customize_off">बंद रखने पर सबटाइटल ठीक वैसे ही रहते हैं, जैसे स्ट्रीम और प्लेयर उन्हें दिखाते हैं।</string>
-    <string name="settings_subtitle_preview_stock">पूर्वावलोकन — मूल दिखावट</string>
+    <string name="settings_subtitle_preview_stock">जैसा प्लेयर दिखाता है</string>
     <string name="settings_subtitle_reset_all">सभी रीसेट करें</string>
+    <string name="settings_subtitle_reset_all_description">आकार, फ़ॉन्ट, रंग, स्थान और पृष्ठभूमि को डिफ़ॉल्ट पर रीसेट करता है।</string>
+    <string name="settings_subtitle_reset_all_confirm">सबटाइटल स्टाइल रीसेट करें?</string>
     <string name="settings_subtitle_color">सबटाइटल का रंग</string>
     <string name="settings_subtitle_color_default_description">डिफ़ॉल्ट में रंग स्ट्रीम और प्लेयर के अनुसार रहता है।</string>
     <string name="settings_subtitle_color_hex_hint">6 हेक्स अंक दर्ज करें, जैसे FFEB3B</string>
     <string name="settings_subtitle_use_default">डिफ़ॉल्ट इस्तेमाल करें</string>
     <string name="settings_subtitle_position">सबटाइटल का स्थान</string>
     <string name="settings_subtitle_background_transparency">पृष्ठभूमि की पारदर्शिता</string>
-    <string name="settings_subtitle_preview_sample">यह एक नमूना है</string>
+    <string name="settings_subtitle_preview_sample">हमारे पास अभी भी समय है। चलो चलें।</string>
     <string name="settings_subtitle_customize_description">इसे चालू करें, फिर केवल वही बदलें जो आप चाहते हैं — डिफ़ॉल्ट पर छोड़ी गई हर चीज़ मूल दिखावट बनाए रखती है, जिसमें लाइव टीवी के सबटाइटल में प्रसारकों द्वारा एम्बेड किए गए रंग और स्थान शामिल हैं।</string>
     <string name="settings_subtitle_default">डिफ़ॉल्ट</string>
     <string name="settings_subtitle_color_short">रंग</string>
-    <string name="settings_subtitle_color_description">टेक्स्ट का रंग — कोई प्रीसेट, चयनकर्ता या हेक्स कोड।</string>
+    <string name="settings_subtitle_color_description">टेक्स्ट का रंग। कोई तैयार रंग चुनें या अपना खुद बनाएं।</string>
     <string name="settings_subtitle_position_short">स्थान</string>
     <string name="settings_subtitle_position_description">स्क्रीन पर सबटाइटल कहाँ दिखाई दें।</string>
     <string name="settings_subtitle_background_description">टेक्स्ट के पीछे का बॉक्स कितना ठोस हो।</string>
@@ -1035,6 +1052,17 @@
     <string name="settings_playback_kind_error">त्रुटि</string>
     <string name="settings_playback_kind_event">ईवेंट</string>
     <string name="settings_playback_kind_report">रिपोर्ट</string>
+    <string name="settings_log_open">विवरण दिखाएँ</string>
+    <string name="settings_log_close">विवरण छिपाएँ</string>
+    <string name="settings_log_report">आपने प्लेयर में यह रिपोर्ट बनाई। प्लेबैक चल रहा था।</string>
+    <string name="settings_log_account">प्रदाता ने खाता स्वीकार नहीं किया। प्लेलिस्ट का विवरण और सदस्यता अभी भी चल रही है या नहीं, जाँचें।</string>
+    <string name="settings_log_busy">खाता एक साथ केवल कुछ स्ट्रीम की अनुमति देता है। किसी दूसरे डिवाइस पर प्लेबैक रोकें, फिर फिर से कोशिश करें।</string>
+    <string name="settings_log_provider">गड़बड़ी प्रदाता की ओर से है। बाद में फिर से कोशिश करें; बनी रहे तो उन्हें बताएँ।</string>
+    <string name="settings_log_network">प्रदाता तक पहुँचा नहीं जा सका। इंटरनेट कनेक्शन जाँचें, फिर फिर से कोशिश करें।</string>
+    <string name="settings_log_device">यह टीवी यह फ़ॉर्मैट नहीं चला सकता। अगर कोई दूसरा संस्करण हो तो चुनें।</string>
+    <string name="settings_log_retry">टीवी व्यस्त था। दूसरे ऐप बंद करें, फिर फिर से कोशिश करें।</string>
+    <string name="settings_log_solved">ऐप अपने आप चलाने के किसी दूसरे तरीके पर चला गया। आपको कुछ करने की ज़रूरत नहीं है।</string>
+    <string name="settings_log_unknown">प्लेबैक रुक गया। फिर से कोशिश करें; दोबारा हो तो यह लॉग निर्यात करें।</string>
     <string name="settings_export">निर्यात</string>
     <string name="settings_detailed_playback_logging_description">लाइव इंजन जो करता है उसका पूरा ट्रेस रखें — हर ट्यून, फ़ॉलबैक और फिर से कनेक्शन — Logcat और निर्यात की गई रिपोर्ट में। जब तक आप किसी समस्या की तलाश में न हों, इसे बंद रखें; यह प्लेबैक में कभी बदलाव नहीं करता, केवल यह बदलता है कि कितना कुछ लिखा जाता है।</string>
     <string name="settings_live_preroll_playlist_picker">कौन सी प्लेलिस्ट?</string>
@@ -1170,12 +1198,13 @@
     <string name="local_sync_received_items">प्राप्त आइटम: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">आपका डेटा भेज दिया गया</string>
     <string name="local_sync_failed">सिंक विफल</string>
-    <string name="local_sync_error_unreachable">इस डिवाइस तक नहीं पहुँचा जा सका। उस पर MonoTV → अधिक → लोकल सिंक खोलें और सिंक मोड चालू करें। दोनों डिवाइस एक ही वाई-फ़ाई पर होने चाहिए।</string>
+    <string name="local_sync_error_unreachable">इस डिवाइस तक नहीं पहुँचा जा सका। उस पर MonoTV → लोकल सिंक खोलें और सिंक मोड चालू करें। दोनों डिवाइस एक ही वाई-फ़ाई पर होने चाहिए।</string>
     <string name="local_sync_error_unauthorized">दूसरे डिवाइस ने मना कर दिया। पिन ग़लत हो सकता है, या उसने इस डिवाइस को भुला दिया है।</string>
     <string name="local_sync_error_bad_payload">जो आया उसे पढ़ा नहीं जा सका। अगर आपने पासवर्ड लगाया है, तो देखें कि वह दोनों डिवाइस पर एक जैसा है।</string>
     <string name="local_sync_error_unknown">कुछ ग़लत हो गया। दोबारा कोशिश करें।</string>
     <string name="local_sync_mode">सिंक मोड</string>
     <string name="local_sync_connect">कनेक्ट करें</string>
+    <string name="local_sync_connect_device">दूसरे डिवाइस से कनेक्ट करें</string>
     <string name="local_sync_connect_description">ऐसा दूसरा डिवाइस ढूँढें जिस पर सिंक मोड चालू है</string>
     <string name="local_sync_last_synced">पिछला सिंक: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">पहले से युग्मित</string>
@@ -1209,7 +1238,7 @@
     <string name="more_pane_last_backup">पिछला बैकअप</string>
     <string name="more_pane_encrypted">एन्क्रिप्टेड</string>
     <string name="more_group_your_things">आपकी चीज़ें</string>
-    <string name="more_group_keep_safe">सुरक्षित रखें</string>
+    <string name="more_group_keep_safe">बैकअप और सिंक</string>
     <string name="more_profile_switch">बदलें</string>
     <string name="more_fav_movies_series">फ़िल्में और सीरीज़</string>
     <string name="more_fav_empty_title">अभी कोई पसंदीदा नहीं</string>
@@ -1220,12 +1249,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> और हर कस्टमाइज़ेशन सिर्फ़ इसी टीवी पर हैं।</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> और हर कस्टमाइज़ेशन सिर्फ़ इसी फ़ोन पर हैं।</string>
     <string name="more_backup_now">अभी बैकअप लें</string>
-    <string name="more_backup_now_body">इस टीवी पर फ़ाइल सहेजें, या उसे दूर से किसी दूसरे डिवाइस पर भेजें</string>
+    <string name="more_backup_now_body">इस डिवाइस पर बैकअप फ़ाइल सहेजता है। चुनें कि कौन-से प्रोफ़ाइल और अनुभाग शामिल करने हैं।</string>
     <string name="more_backup_now_body_mobile">इस फ़ोन पर फ़ाइल सहेजें, या उसे किसी दूसरे डिवाइस पर भेजें</string>
     <string name="more_backup_file_tv">इस टीवी पर फ़ाइल</string>
     <string name="more_backup_file_tv_mobile">इस फ़ोन पर फ़ाइल</string>
-    <string name="more_restore_body">इस टीवी की फ़ाइल से, या किसी दूसरे डिवाइस से रिमोट से</string>
+    <string name="more_restore_body">इस डिवाइस की बैकअप फ़ाइल से रीस्टोर करता है। चुनें कि कौन-से अनुभाग वापस लाने हैं।</string>
     <string name="more_restore_body_mobile">इस फ़ोन की फ़ाइल से, या किसी दूसरे डिवाइस से रिमोट से</string>
+    <string name="settings_backup_save_device">इस डिवाइस पर सहेजें</string>
+    <string name="settings_backup_save_phone">फ़ोन पर सहेजें</string>
+    <string name="settings_backup_restore_device">इस डिवाइस से रीस्टोर करें</string>
+    <string name="settings_backup_restore_phone">फ़ोन से रीस्टोर करें</string>
+    <string name="settings_backup_save_phone_help">एक ही Wi-Fi पर मौजूद फ़ोन को उसके ब्राउज़र के ज़रिए बैकअप फ़ाइल भेजता है।</string>
+    <string name="settings_backup_restore_phone_help">एक ही Wi-Fi पर मौजूद फ़ोन से उसके ब्राउज़र के ज़रिए बैकअप फ़ाइल प्राप्त करता है।</string>
     <string name="more_backup_included">क्या शामिल है</string>
     <string name="more_about_up_to_date">अप-टू-डेट</string>
     <string name="more_about_checked">जाँचा गया <xliff:g id="value">%1$s</xliff:g></string>
@@ -1309,6 +1344,7 @@
     <string name="settings_key_change">बदलें</string>
     <string name="settings_key_switch">चालू/बंद</string>
     <string name="settings_key_open">खोलें</string>
+    <string name="settings_key_test">जाँचें</string>
     <string name="settings_key_unpin">अनपिन करें</string>
     <string name="settings_panel_choices">विकल्प</string>
     <string name="settings_panel_recommended">अनुशंसित</string>
@@ -1327,7 +1363,6 @@
     <string name="settings_line_fonts">मुख्य इंटरफ़ेस और पॉपअप के लिए एक ही फ़ॉन्ट</string>
     <string name="settings_line_popup_size">टेक्स्ट बदले बिना डायलॉग और मेनू का आकार बदलें</string>
     <string name="settings_line_animations">बंद करने पर कमज़ोर टीवी बॉक्स पर तेज़ लगता है</string>
-    <string name="settings_line_weather">ऊपर दाईं ओर मौसम: स्थान और °C / °F</string>
     <string name="settings_line_live_opens_in">चैनल सूची, या गाइड ग्रिड</string>
     <string name="settings_line_browsing">आखिरी श्रेणी और आइटम याद रखें</string>
     <string name="settings_line_home">पंक्तियाँ चुनें, क्रम बदलें और फ़िल्टर करें</string>
@@ -1456,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> फ़ीड</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> फ़ीड</item>
     </plurals>
-    <string name="settings_line_show_weather">ऊपर की पट्टी में मौजूदा मौसम</string>
-    <string name="settings_line_temperature_unit">सेल्सियस या फ़ारेनहाइट</string>
     <string name="settings_clock_color_white">सफ़ेद</string>
     <string name="settings_home_shown">दिख रही है</string>
     <string name="settings_line_remote_shortcuts_on">बंद करने पर आपके असाइनमेंट बने रहते हैं</string>
@@ -1646,17 +1679,11 @@
     <string name="settings_verify_mpv_certificates">mpv में प्रमाणपत्र जाँचें</string>
     <string name="settings_tier_built_in">अंतर्निहित कुंजी</string>
     <string name="settings_page_profile">प्रोफ़ाइल</string>
-    <string name="settings_page_profile_line">प्रोफ़ाइल, उनमें क्या सहेजा जाता है और लॉक</string>
     <string name="settings_page_playlists">प्लेलिस्ट और गाइड</string>
-    <string name="settings_page_playlists_line">प्लेलिस्ट, गाइड स्रोत और श्रेणियाँ</string>
     <string name="settings_page_look">दिखावट</string>
-    <string name="settings_page_look_line">थीम, डिस्प्ले आकार और मौसम</string>
     <string name="settings_page_watching">देखना</string>
-    <string name="settings_page_watching_line">अगला एपिसोड, भाषाएँ और रिमाइंडर</string>
     <string name="settings_page_app">ऐप</string>
-    <string name="settings_page_app_line">भाषा, शुरुआत और दिखने वाले टैब</string>
     <string name="settings_page_fix">समस्याएँ ठीक करें</string>
-    <string name="settings_page_fix_line">तस्वीर, आवाज़, नेटवर्क और त्रुटि लॉग</string>
     <string name="settings_page_current">मौजूदा भाषा</string>
     <string name="settings_page_profile_in_use">चालू प्रोफ़ाइल</string>
     <string name="settings_page_guide">टीवी गाइड</string>
@@ -1675,10 +1702,9 @@
     <string name="settings_page_info_language">फ़िल्म जानकारी की भाषा</string>
     <string name="settings_page_startup">इसके साथ खुलता है</string>
     <string name="settings_page_tabs">दिखने वाले टैब</string>
-    <string name="settings_page_tabs_help">ऊपर की पट्टी के टैब। खोज और अधिक हमेशा रहते हैं।</string>
+    <string name="settings_page_tabs_help">ऊपर की पट्टी के टैब।</string>
     <string name="settings_page_sports_help">आपकी फ़ॉलो की गई टीमें और लीगें, स्कोर और खेल पेज पर क्या दिखता है।</string>
     <string name="settings_page_sound">आवाज़</string>
-    <string name="settings_page_engine">प्लेयर इंजन</string>
     <string name="settings_page_motion">मोशन स्मूद नहीं है</string>
     <string name="settings_page_motion_help">फ़िल्मों, सीरीज़ और लाइव टीवी के लिए फ़ुल स्क्रीन में वीडियो की फ़्रेम रेट से टीवी को मिलाता है। वीडियो शुरू होने पर स्क्रीन पल भर के लिए काली हो सकती है।</string>
     <string name="settings_page_hdr">HDR रंग फीके दिखते हैं</string>
@@ -1694,4 +1720,72 @@
     <string name="settings_page_stutters">इस प्लेलिस्ट में रुकावटें आती हैं</string>
     <string name="settings_page_stutters_help">हर चैनल का ज़्यादा हिस्सा तैयार रखता है। इससे लाइव टीवी कुछ सेकंड देर से चलता है।</string>
     <string name="settings_page_catchup_wrong">कैच-अप गलत समय पर चलता है</string>
+    <string name="settings_service_title">सेवा जाँच</string>
+    <string name="settings_service_help">हर सेवा से एक बार पूछता है कि वह काम करती है या नहीं। कुछ भी चलाया या बदला नहीं जाता।</string>
+    <string name="settings_service_run">जाँचें</string>
+    <string name="settings_service_checking">जाँच हो रही है…</string>
+    <string name="settings_service_all">सभी सेवाएँ</string>
+    <string name="settings_service_others">अन्य सेवाएँ</string>
+    <string name="settings_service_working">काम कर रही हैं: %1$d</string>
+    <string name="settings_service_working_help">इन सेवाओं ने जवाब दिया: %1$s।</string>
+    <string name="settings_service_problem">समस्या: %1$s</string>
+    <string name="settings_service_not_set_up">सेट नहीं है</string>
+    <string name="settings_service_internet">इंटरनेट</string>
+    <string name="settings_service_state_works">काम करता है</string>
+    <string name="settings_service_state_problem">समस्या</string>
+    <string name="settings_service_works_help">इस सेवा ने जवाब दिया। आपको कुछ करने की ज़रूरत नहीं है।</string>
+    <string name="settings_service_film_info">फ़िल्म जानकारी</string>
+    <string name="settings_service_trailers">ट्रेलर</string>
+    <string name="settings_service_subtitles">OpenSubtitles खाता</string>
+    <string name="settings_service_storage">स्टोरेज</string>
+    <string name="settings_service_offline">कनेक्शन नहीं</string>
+    <string name="settings_service_ended">सदस्यता खत्म</string>
+    <string name="settings_service_refused">लॉगिन अस्वीकृत</string>
+    <string name="settings_service_silent">कोई जवाब नहीं</string>
+    <string name="settings_service_guide_failed">पिछला अपडेट विफल</string>
+    <string name="settings_service_guide_never">कभी अपडेट नहीं हुआ</string>
+    <string name="settings_service_guide_old">पिछले %1$s से अपडेट नहीं हुआ</string>
+    <string name="settings_service_key_refused">कुंजी अस्वीकृत</string>
+    <string name="settings_service_signed_out">साइन आउट</string>
+    <string name="settings_service_space">केवल %1$s खाली</string>
+    <string name="settings_service_offline_help">TV में इंटरनेट कनेक्शन नहीं है। TV की अपनी सेटिंग में Wi-Fi या केबल जाँचें।</string>
+    <string name="settings_service_ended_help">MonoTV काम करता है, लेकिन आपका प्रदाता अब चैनल नहीं भेजता। इसे केवल वही रिन्यू कर सकते हैं।</string>
+    <string name="settings_service_refused_help">प्रदाता ने जवाब दिया, लेकिन लॉगिन स्वीकार नहीं किया। प्लेलिस्ट खोलें और उसका विवरण ठीक करें।</string>
+    <string name="settings_service_silent_playlist_help">प्रदाता का सर्वर जवाब नहीं दे रहा। केवल वही इसे ठीक कर सकते हैं। बाद में फिर कोशिश करें।</string>
+    <string name="settings_service_silent_help">यह सेवा अभी जवाब नहीं दे रही। गड़बड़ी ऐप या आपकी प्लेलिस्ट में नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="settings_service_no_playlist_help">कुछ देखने के लिए एक प्लेलिस्ट जोड़ें।</string>
+    <string name="settings_service_guide_help">चैनलों के नीचे गलत प्रोग्राम दिख सकते हैं। अपडेट बैकग्राउंड में चलता है, इसलिए आप देखना जारी रख सकते हैं।</string>
+    <string name="settings_service_no_guide_help">गाइड से पता चलता है कि अभी और आगे क्या चल रहा है। एक गाइड का पता जोड़ें।</string>
+    <string name="settings_service_no_film_info_help">तस्वीरें, विवरण और रेटिंग TMDB से मिलते हैं। इसके लिए एक कुंजी चाहिए।</string>
+    <string name="settings_service_key_refused_help">TMDB ने आपकी अपनी कुंजी स्वीकार नहीं की। उसे ठीक करें, या ऐप की कुंजी इस्तेमाल करने के लिए उसे हटाएँ।</string>
+    <string name="settings_service_no_subtitles_help">मुफ़्त खाते के साथ प्लेयर सबटाइटल खोज सकता है।</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles ने आपको साइन आउट कर दिया। सबटाइटल खोजने के लिए फिर से साइन इन करें।</string>
+    <string name="settings_service_space_help">डाउनलोड और रिकॉर्डिंग के लिए थोड़ी जगह बची है। जगह बनाने के लिए उनमें से कुछ हटाएँ।</string>
+    <string name="settings_service_update">अपडेट</string>
+    <string name="settings_service_updating">अपडेट हो रहा है…</string>
+    <string name="settings_page_category_help">इस श्रेणी को खिसकाएँ, नाम बदलें या छिपाएँ, या इसके अंदर की चीज़ें बदलने के लिए इसे खोलें।</string>
+    <string name="settings_page_category_open">इसमें क्या है</string>
+    <string name="settings_page_category_several">कई चुनें</string>
+    <string name="settings_page_category_several_line">आख़िरी श्रेणी पर जाएँ और OK दबाएँ। बीच की सभी श्रेणियाँ भी चुन ली जाएँगी।</string>
+    <string name="settings_page_category_order">क्रम</string>
+    <string name="settings_page_category_order_help">श्रेणियों का क्रम, यहाँ और पेजों पर।</string>
+    <string name="settings_page_category_new_help">आपकी अपनी एक श्रेणी। इसे भरने के लिए चैनलों, फ़िल्मों या सीरीज़ पर OK दबाए रखें।</string>
+    <string name="settings_page_category_from_provider">प्रदाता से नई श्रेणियाँ</string>
+    <string name="settings_page_category_from_provider_help">आपका प्रदाता बाद में जो श्रेणी जोड़े, वह तुरंत दिखे या शुरू में छिपी रहे।</string>
+    <string name="settings_page_category_more">अधिक विकल्प</string>
+    <string name="settings_page_category_more_help">एक साथ कई का नाम बदलें, लॉक की गई श्रेणियों का PIN सेट करें, या सब कुछ वापस प्रदाता के जैसा कर दें।</string>
+    <string name="settings_page_hidden_help">पेजों और खोज से छिपा हुआ। दिखाने पर यह अपनी जगह पर वापस आ जाता है।</string>
+    <string name="settings_page_hidden_none">कुछ भी छिपा नहीं है।</string>
+    <string name="content_playlist_resync_line">नए चैनल और फ़िल्में लाता है</string>
+    <string name="settings_line_categories">छिपाएँ, नाम बदलें और क्रम दें</string>
+    <string name="settings_action_edit_help">इसका नाम, पता और बाकी विकल्प बदलें।</string>
+    <string name="settings_action_info_help">सर्वर जवाब देता है या नहीं, सदस्यता कब तक है और कितने कनेक्शन की अनुमति है।</string>
+    <string name="settings_action_fix_help">ऐसी प्लेलिस्ट के लिए जो अटकती है या जिसका कैच-अप गलत समय पर शुरू होता है।</string>
+    <string name="settings_action_guide_resync_help">इस गाइड के नए कार्यक्रम लाता है।</string>
+    <string name="settings_action_sync_help">चुनें कि अभी इस डिवाइस को क्या भेजना है या इससे क्या लेना है।</string>
+    <string name="settings_form_advanced_line">शायद ही ज़रूरत पड़े</string>
+    <string name="settings_clock">घड़ी</string>
+    <string name="settings_clock_help">ऐप दिन का हर समय कैसे लिखता है: ऊपर की घड़ी, कार्यक्रम और प्लेयर।</string>
+    <string name="settings_colors">रंग</string>
+    <string name="settings_colors_help">पूरे ऐप के रंग। चुनने से पहले झलक में हर रंग दिखता है।</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
@@ -182,18 +183,19 @@ private fun AudioList(tracks: List<TrackOption>, onPick: (TrackOption) -> Unit, 
                 modifier = if (track.id == focusId) Modifier.focusRequester(first) else Modifier,
             )
         }
+        // From the stored value: a second press may come before the row shows the first.
         PopoverOptionRow(
             text = stringResource(R.string.settings_night_mode),
             checked = false,
             on = night,
-            onClick = { scope.launch { settings.setNightMode(!night) } },
+            onClick = { scope.launch { settings.setNightMode(!settings.nightMode.first()) } },
             modifier = if (focusId == null) Modifier.focusRequester(first) else Modifier,
         )
         PopoverOptionRow(
             text = stringResource(R.string.settings_volume_leveling),
             checked = false,
             on = level,
-            onClick = { scope.launch { settings.setVolumeLevelling(!level) } },
+            onClick = { scope.launch { settings.setVolumeLevelling(!settings.volumeLevelling.first()) } },
         )
     }
 }

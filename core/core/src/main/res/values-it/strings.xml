@@ -181,7 +181,6 @@
         <item quantity="other">Di tendenza ora nascosto · solo <xliff:g id="count">%1$d</xliff:g> corrispondenze</item>
     </plurals>
     <string name="shell_rail_detail_next">Prossimo: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Ignora</string>
     <string name="database_migration_title">Migrazione del database in corso</string>
     <string name="database_migration_body">Questa versione salva canali, film e serie in un nuovo formato di database. Succede una sola volta e può richiedere fino a 2 minuti con playlist grandi.</string>

@@ -139,7 +139,21 @@
     <string name="setup_vod_movie_catalog">VOD-Filmkatalog</string>
     <string name="setup_series">Serien</string>
     <string name="setup_tv_series_catalog">TV-Serienkatalog</string>
-    <string name="setup_start_import">Importieren starten</string>
+    <string name="setup_start_import">Hinzufügen</string>
+    <string name="setup_form_missing">Es fehlt noch: <xliff:g id="field">%1$s</xliff:g></string>
+    <string name="setup_test_connection_help">Prüft, ob der Server antwortet und das Konto funktioniert. Nichts wird gespeichert.</string>
+    <string name="setup_add_help">Fügt die Wiedergabeliste hinzu und beginnt, ihre Kanäle, Filme und Serien zu laden.</string>
+    <string name="setup_save_help">Speichert Ihre Änderungen. Die Wiedergabeliste wird nur erneut geladen, wenn sich der Server, die Anmeldung oder das zu Synchronisierende geändert hat.</string>
+    <string name="setup_name_help">Der Name, der in der App erscheint. Leer lassen für den Standardnamen.</string>
+    <string name="setup_address_help">Genau so übernehmen, wie der Anbieter es geschickt hat.</string>
+    <string name="setup_login_help">Der Anbieter schickt es mit dem Abo.</string>
+    <string name="setup_mac_help">Die Adresse, die der Anbieter für Ihr Abo registriert hat.</string>
+    <string name="setup_asked_only_help">Leer lassen, außer der Anbieter verlangt es.</string>
+    <string name="setup_home_login_help">Die Anmeldung Ihres Servers. Leer lassen, wenn er keine verlangt.</string>
+    <string name="setup_server_save_help">Speichert diesen Server, sodass seine Ordner in der Bibliothek unter Dateien erscheinen.</string>
+    <string name="setup_add_with_remote">Mit der Fernbedienung</string>
+    <string name="setup_add_with_remote_help">Geben Sie die Details Ihrer Wiedergabeliste hier auf dem Fernseher ein.</string>
+    <string name="setup_add_other_device">Vom Telefon oder Computer</string>
     <string name="setup_update_source_save">Speichern</string>
     <string name="setup_pick_playlist_file">Datei einer Wiedergabeliste auswählen (.m3u / .m3u8)</string>
     <string name="setup_device_model_preset_title">Gerätemodell-Voreinstellung</string>
@@ -170,14 +184,14 @@
     <string name="companion_service_config_again">Andere Verbindungsdaten senden</string>
     <string name="companion_add_page_title">MonoTV — Quelle hinzufügen</string>
     <string name="companion_add_heading">Quelle hinzufügen</string>
-    <string name="companion_add_description">Füllen Sie die Angaben für eine Quelle aus und drücken Sie „Senden“. Sie wird auf dem Fernseher angezeigt — nehmen Sie die Fernbedienung und drücken Sie dort „Importieren starten“, wenn Sie bereit sind.</string>
+    <string name="companion_add_description">Füllen Sie die Angaben für eine Quelle aus und drücken Sie „Senden“. Sie wird auf dem Fernseher angezeigt — nehmen Sie die Fernbedienung und drücken Sie dort „Hinzufügen“, wenn Sie bereit sind.</string>
     <string name="companion_default_playlist">Standard-Wiedergabeliste</string>
     <string name="companion_send_to_tv">An TV senden</string>
     <string name="companion_sync_xtream_hint">Was synchronisiert werden soll — Jetzt wird zuerst importiert, Später wird im Hintergrund synchronisiert und Aus wird nie abgerufen.</string>
     <string name="companion_sync_stalker_hint">Was synchronisiert werden soll — Live ist standardmäßig auf Jetzt eingestellt; Filme/Serien auf Später (Stalker-VOD ist langsam).</string>
     <string name="companion_saved_page_title">MonoTV — Gesendet</string>
     <string name="companion_saved_heading">An deinen TV gesendet ✓</string>
-    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> befindet sich jetzt auf dem Bildschirm „Quelle hinzufügen“ Ihres Fernsehers. Prüfen Sie dort die Angaben und drücken Sie auf der Fernbedienung „Importieren starten“.</string>
+    <string name="companion_saved_source_body"><xliff:g id="name">%1$s</xliff:g> befindet sich jetzt auf dem Bildschirm „Quelle hinzufügen“ Ihres Fernsehers. Prüfen Sie dort die Angaben und drücken Sie auf der Fernbedienung „Hinzufügen“.</string>
     <string name="companion_saved_server_body"><xliff:g id="name">%1$s</xliff:g> befindet sich jetzt auf dem Bildschirm „Quelle hinzufügen“ Ihres Fernsehers. Prüfen Sie dort die Angaben und drücken Sie auf der Fernbedienung „Speichern“.</string>
     <string name="companion_saved_send_another">Weitere Quelle senden</string>
     <string name="companion_edit_page_title">MonoTV — Quelle bearbeiten</string>
@@ -280,4 +294,8 @@
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> wird importiert</string>
     <string name="setup_add_guide">TV-Guide hinzufügen</string>
     <string name="setup_add_guide_line">Eine Neuinstallation hat noch keinen Guide</string>
+    <string name="setup_stalker_serial_number">Seriennummer</string>
+    <string name="setup_stalker_device_id">Geräte-ID</string>
+    <string name="setup_stalker_device_id2">Geräte-ID 2</string>
+    <string name="setup_stalker_signature">Signatur</string>
 </resources>

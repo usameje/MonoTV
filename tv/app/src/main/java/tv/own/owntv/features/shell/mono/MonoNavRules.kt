@@ -102,7 +102,7 @@ internal sealed interface MonoBack {
     data class Shared(val action: BackAction) : MonoBack
     /** From a tab on the bar to For you. */
     data object ForYou : MonoBack
-    /** From Search or More to the tab they were opened from. */
+    /** From Search or Settings to the tab they were opened from. */
     data object LastTab : MonoBack
 }
 
@@ -124,7 +124,7 @@ internal fun resolveMonoBack(
     val tab = monoTabOf(selectedSection)
     return when {
         shared != BackAction.OPEN_EXIT_DIALOG && shared != BackAction.FOCUS_CHROME -> MonoBack.Shared(shared)
-        selectedSection == MainSection.SEARCH || selectedSection == MainSection.MORE -> MonoBack.LastTab
+        selectedSection == MainSection.SEARCH || selectedSection == MainSection.SETTINGS -> MonoBack.LastTab
         shared == BackAction.OPEN_EXIT_DIALOG && tab != MonoTab.FOR_YOU -> MonoBack.ForYou
         else -> MonoBack.Shared(shared)
     }

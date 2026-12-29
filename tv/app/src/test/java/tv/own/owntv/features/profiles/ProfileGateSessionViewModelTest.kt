@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.own.owntv.core.home.GateTitle
+import tv.own.owntv.core.model.MediaType
 
 /**
  * ProfileGateSessionViewModel unit tests (docs/internationalization.md, "Unit tests → Profile gate").
@@ -108,5 +110,25 @@ class ProfileGateSessionViewModelTest {
         assertEquals(10L, vm.authenticatedProfileId)
         vm.invalidateIfNotProfile(20L)
         assertNull(vm.authenticatedProfileId)
+    }
+
+    @Test
+    fun `the title chosen on the start screen is used once and forgotten on back, on add and on a switch`() {
+        val title = GateTitle(1, 1, MediaType.MOVIE, "Title", emptyList(), 12, "/1.jpg", null)
+        val vm = ProfileGateSessionViewModel()
+        vm.wantTitle(title)
+        vm.authenticateProfile(42L)
+        assertEquals(title, vm.takeWantedTitle())
+        assertNull(vm.takeWantedTitle())
+        listOf<ProfileGateSessionViewModel.() -> Unit>(
+            { forgetWantedTitle() },
+            { startAddingProfile() },
+            { cancelSwitchProfileRequest(1L) },
+            { requestSwitchProfile() },
+        ).forEach { leave ->
+            vm.wantTitle(title)
+            vm.leave()
+            assertNull(vm.wantedTitle)
+        }
     }
 }

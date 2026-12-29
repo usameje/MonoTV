@@ -37,6 +37,7 @@
     <string name="settings_username_optional">Gebruikersnaam (optioneel)</string>
     <string name="settings_password_optional">Wachtwoord (optioneel)</string>
     <string name="settings_test_proxy">Proxy testen</string>
+    <string name="settings_proxy_test_help">Controleert of MonoTV verbinding kan maken via de hierboven ingevoerde proxy en toont de reactietijd.</string>
     <string name="settings_testing">Testen…</string>
     <string name="settings_proxy_privacy">Je proxyaanbieder kan zien met welke servers je verbinding maakt en kan de inhoud van al het niet-HTTPS-verkeer bekijken.</string>
     <string name="settings_proxy_limitations">Voorlopig alleen een HTTP-proxy — SOCKS en afzonderlijke proxy\'s per afspeellijst worden nog niet ondersteund.</string>
@@ -114,13 +115,7 @@
     <string name="settings_remote_action_toggle_favorite">Favoriet toevoegen of verwijderen</string>
     <string name="settings_remote_action_record_or_download">Opnemen of downloaden</string>
     <string name="settings_large_skips_warning">Bij grote sprongen schiet je voorbij het einde van korte lijsten en kan de navigatie op minder krachtige tv\'s schokkerig aanvoelen.</string>
-    <string name="settings_weather">Weer</string>
-    <string name="settings_show_weather">Weer tonen</string>
-    <string name="settings_show_weather_description">Toon het huidige weer in de bovenbalk.</string>
-    <string name="settings_temperature_unit">Temperatuureenheid</string>
-    <string name="settings_temperature_description">Toon de temperatuur in Celsius of Fahrenheit.</string>
     <string name="settings_auto">Automatisch</string>
-    <string name="settings_city_latlon">Plaats of lat,lon</string>
     <string name="settings_metadata">Metagegevens (TMDB)</string>
     <string name="settings_metadata_source">Bron voor metagegevens</string>
     <string name="settings_metadata_source_description">Kies waar de details van films en series vandaan komen.</string>
@@ -209,7 +204,6 @@
     <string name="settings_ui_zoom_description">Schaal de volledige interface</string>
     <string name="settings_animations">Animaties</string>
     <string name="settings_animations_description">Schakel beweging in de interface in of uit — Uit voelt sneller aan op minder krachtige tv-boxen</string>
-    <string name="settings_weather_description_root">Weerchip in de bovenbalk: tonen of verbergen, aangepaste locatie en Celsius / Fahrenheit.</string>
     <string name="settings_playback_group">Afspelen</string>
     <string name="settings_live_preview_description">Speel automatisch een zender af wanneer je deze focust</string>
     <string name="settings_preview_audio">Geluid bij voorvertoning</string>
@@ -273,6 +267,15 @@
     <string name="settings_live_latency">Livevertraging</string>
     <string name="settings_no_settings_match">Geen instellingen gevonden voor ‘<xliff:g id="query">%1$s</xliff:g>’</string>
     <string name="settings_search_empty_hint">Typ de naam van een instelling</string>
+    <string name="settings_tips_title">Goed om te weten</string>
+    <string name="settings_tip_hold">OK ingedrukt houden</string>
+    <string name="settings_tip_hold_line">Houd OK ingedrukt op een kanaal, film of categorie om de opties te openen (favoriet, verbergen, verplaatsen …).</string>
+    <string name="settings_tip_number">Kanaalnummer</string>
+    <string name="settings_tip_number_line">Typ een nummer tijdens live tv om het kanaal met dat nummer te openen.</string>
+    <string name="settings_tip_channel">CH+ en CH−</string>
+    <string name="settings_tip_channel_line">Ze schakelen tijdens het kijken naar het volgende of vorige kanaal.</string>
+    <string name="settings_tip_back">Terug</string>
+    <string name="settings_tip_back_line">In Instellingen gaat Terug van de rijen naar het menu.</string>
     <string name="settings_breadcrumb"><xliff:g id="group">%1$s</xliff:g> › <xliff:g id="title">%2$s</xliff:g></string>
     <string name="settings_startup_home">Startscherm</string>
     <string name="settings_startup_last_channel">Laatste zender</string>
@@ -300,6 +303,7 @@
     <string name="settings_live">Live</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Logboek wissen</string>
+    <string name="settings_clear_log_confirm">Foutenlogboek wissen?</string>
     <string name="settings_browsing_description_full">Waarnaar live-tv, Films en Series terugkeren wanneer je terugkomt.</string>
     <string name="settings_catchup_timezone_description">Hoe tijdstempels voor terugkijken worden verzonden. Automatisch gebruikt de tijdzone die de server van je aanbieder doorgeeft, of die van je apparaat als hij er geen doorgeeft. Je kunt ook Apparaat kiezen of de tijdsafwijking zelf instellen.</string>
     <string name="settings_manual">Handmatig</string>
@@ -351,7 +355,6 @@
     <string name="settings_search_keywords_focus">focus rand kader selectie cursor omtrek</string>
     <string name="settings_search_keywords_zoom">schalen interface grootte</string>
     <string name="settings_search_keywords_animation">beweging sneller prestaties</string>
-    <string name="settings_search_keywords_weather">bovenbalk chip locatie celsius fahrenheit</string>
     <string name="settings_search_keywords_live_preview">automatisch afspelen focus zender</string>
     <string name="settings_search_keywords_sound">geluid live voorvertoning</string>
     <string name="settings_search_keywords_audio">volume luid zacht lipsynchronisatie vertraging audiospoor taal</string>
@@ -676,7 +679,8 @@
     <string name="settings_customize_metadata_separator">"  ·  "</string>
     <string name="settings_sources_title">Bronnen</string>
     <string name="settings_sources_empty">Nog geen bronnen. Voeg een M3U- of Xtream-bron toe.</string>
-    <string name="settings_sources_add">Bron toevoegen</string>
+    <string name="settings_sources_add">Een afspeellijst toevoegen</string>
+    <string name="settings_sources_add_help">Voeg een Xtream-, M3U- of Stalker-playlist toe, vanaf een ander apparaat of met de afstandsbediening.</string>
     <string name="settings_sources_deleting">VERWIJDEREN…</string>
     <string name="settings_sources_resync">Opnieuw synchroniseren</string>
     <string name="settings_sources_delete_title">“<xliff:g id="name">%1$s</xliff:g>” verwijderen?</string>
@@ -686,6 +690,7 @@
     <string name="settings_sources_type_xtream">Xtream · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_type_stalker">Stalker · <xliff:g id="url">%1$s</xliff:g></string>
     <string name="settings_sources_expiry">Verloopt op <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="settings_sources_fact_expiry">Verloopt</string>
     <string name="settings_sources_test_title">Brontest</string>
     <string name="settings_sources_test_ok">Verbinding in orde</string>
     <string name="settings_sources_test_auth">De provider heeft deze gegevens geweigerd. Controleer de gebruikersnaam, het wachtwoord of het MAC-adres.</string>
@@ -720,6 +725,7 @@
     <string name="settings_sources_details_separator">"  •  "</string>
     <string name="settings_sources_preparing_detail">Catalogus voorbereiden</string>
     <string name="settings_sources_removing_detail">Verwijderen…</string>
+    <string name="settings_sources_row_help">OK opent wat je met deze afspeellijst kunt doen: synchroniseren, bewerken, testen, verwijderen.</string>
     <string name="settings_sources_edit">Bewerken</string>
     <string name="settings_sources_delete">Verwijderen</string>
     <string name="settings_sources_cancel">Annuleren</string>
@@ -756,7 +762,12 @@
     <string name="settings_epg_sources_logos_description">Toon logo\'s uit deze XMLTV-feed in plaats van die uit uw afspeellijst. Zenders waarvoor deze feed geen logo bevat, behouden het logo uit de afspeellijst.</string>
     <string name="settings_epg_sources_name">Naam</string>
     <string name="settings_epg_sources_url">XMLTV-URL</string>
+    <string name="settings_epg_sources_add_help">Voegt de tv-gids toe en laadt de programma\'s nu.</string>
+    <string name="settings_epg_sources_save_help">Slaat je wijzigingen op en laadt de tv-gids opnieuw.</string>
+    <string name="settings_epg_sources_url_help">Het adres van een XMLTV-gids, meestal eindigend op .xml of .gz.</string>
+    <string name="settings_epg_sources_add_row_help">Voeg een tv-gids toe op basis van het adres, of neem de bij een playlist geleverde gids.</string>
     <string name="settings_epg_sources_portal_guide">Gids van de portal</string>
+    <string name="settings_epg_sources_row_help">OK opent wat je met deze gids kunt doen: synchroniseren, bewerken, herschikken, verwijderen.</string>
     <string name="settings_epg_sources_user_agent">User-Agent (optioneel)</string>
     <string name="settings_epg_sources_name_hint">bijv. Britse gids</string>
     <string name="settings_epg_sources_url_hint">https://…/epg.xml(.gz)</string>
@@ -772,7 +783,11 @@
     <string name="settings_epg_sources_auto_refresh_title">Automatisch vernieuwen</string>
     <string name="settings_epg_sources_auto_refresh_description">Uit, bij opstarten of wanneer gegevens verouderd zijn</string>
     <string name="settings_epg_sources_not_synced">Nog niet gesynchroniseerd</string>
+    <string name="settings_epg_badge_failed">Mislukt</string>
+    <string name="settings_epg_badge_not_synced">Niet gesynchroniseerd</string>
+    <string name="settings_epg_fact_last_sync">Laatste synchronisatie</string>
     <string name="settings_epg_sources_priority">Gidsprioriteit <xliff:g id="position">%1$d</xliff:g> van <xliff:g id="total">%2$d</xliff:g>. Als twee bronnen dezelfde zender bevatten, wordt de bron die hoger in deze lijst staat gebruikt.</string>
+    <string name="settings_epg_fact_priority">Prioriteit</string>
     <string name="settings_epg_refresh_1h">1 uur</string>
     <string name="settings_epg_refresh_3h">3 uur</string>
     <string name="settings_epg_refresh_6h">6 uur</string>
@@ -965,7 +980,7 @@
     <string name="settings_dns_server">DNS-server</string>
     <string name="settings_dns_server_hint">8.8.8.8 of https://dns.google/dns-query</string>
     <string name="settings_dns_test">DNS testen</string>
-    <string name="settings_dns_explanation">Aangepaste DNS kan helpen om domeinblokkades door je internetprovider te omzeilen of geografische blokkades via SmartDNS-services op te heffen. DNS-over-HTTPS (DoH) wordt aanbevolen — hiermee worden je zoekopdrachten versleuteld.</string>
+    <string name="settings_dns_explanation">Zoekt serveradressen op via de DNS-server die je kiest in plaats van die van je netwerk. DNS-over-HTTPS (DoH) versleutelt deze opzoekingen. Geldt voor MonoTV en ExoPlayer; mpv gebruikt de systeem-DNS.</string>
     <string name="settings_dns_limitations">Deze instelling is alleen van invloed op verkeer op basis van OkHttp (afspeellijsten synchroniseren, EPG, API-aanroepen, afbeeldingen en ExoPlayer-streams). mpv gebruikt de systeemresolver en wordt niet beïnvloed.</string>
     <string name="settings_dns_resolved">Omgezet (<xliff:g id="millis">%1$d</xliff:g> ms)</string>
     <string name="settings_dns_enter_server">Voer de host van een DNS-server of een DoH-URL in.</string>
@@ -977,19 +992,21 @@
     <string name="settings_dns_no_addresses">DNS heeft geen adressen geretourneerd voor <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Ondertiteling aanpassen</string>
     <string name="settings_subtitle_customize_off">Als deze optie uitstaat, blijft de ondertiteling precies zoals de stream en de speler die weergeven.</string>
-    <string name="settings_subtitle_preview_stock">Voorbeeld — standaardweergave</string>
+    <string name="settings_subtitle_preview_stock">Zoals de speler het weergeeft</string>
     <string name="settings_subtitle_reset_all">Alles resetten</string>
+    <string name="settings_subtitle_reset_all_description">Zet grootte, lettertype, kleur, positie en achtergrond terug op de standaardwaarden.</string>
+    <string name="settings_subtitle_reset_all_confirm">Ondertitelingsstijl resetten?</string>
     <string name="settings_subtitle_color">Kleur van ondertiteling</string>
     <string name="settings_subtitle_color_default_description">Bij Standaard bepalen de stream en de speler de kleur.</string>
     <string name="settings_subtitle_color_hex_hint">Voer 6 hexadecimale tekens in, bijv. FFEB3B</string>
     <string name="settings_subtitle_use_default">Standaard gebruiken</string>
     <string name="settings_subtitle_position">Positie van ondertiteling</string>
     <string name="settings_subtitle_background_transparency">Achtergrondtransparantie</string>
-    <string name="settings_subtitle_preview_sample">De snelle bruine vos</string>
+    <string name="settings_subtitle_preview_sample">We hebben nog tijd. Laten we gaan.</string>
     <string name="settings_subtitle_customize_description">Schakel dit in en wijzig vervolgens alleen wat je wilt — alles wat op Standaard blijft staan, behoudt de standaardweergave, inclusief de kleuren en plaatsing die omroepen in ondertiteling voor live-tv hebben vastgelegd.</string>
     <string name="settings_subtitle_default">Standaard</string>
     <string name="settings_subtitle_color_short">Kleur</string>
-    <string name="settings_subtitle_color_description">Tekstkleur — een voorinstelling, de kleurkiezer of een hexcode.</string>
+    <string name="settings_subtitle_color_description">De kleur van de tekst. Kies er een kant-en-klare of maak je eigen kleur.</string>
     <string name="settings_subtitle_position_short">Positie</string>
     <string name="settings_subtitle_position_description">Waar de ondertiteling op het scherm staat.</string>
     <string name="settings_subtitle_background_description">Hoe dekkend het vlak achter de tekst is.</string>
@@ -1035,6 +1052,17 @@
     <string name="settings_playback_kind_error">Fout</string>
     <string name="settings_playback_kind_event">Gebeurtenis</string>
     <string name="settings_playback_kind_report">Rapport</string>
+    <string name="settings_log_open">Details tonen</string>
+    <string name="settings_log_close">Details verbergen</string>
+    <string name="settings_log_report">Je hebt dit rapport in de speler gemaakt. De afspeling liep.</string>
+    <string name="settings_log_account">De aanbieder accepteerde het account niet. Controleer de gegevens van de afspeellijst en of het abonnement nog loopt.</string>
+    <string name="settings_log_busy">Het account staat maar een paar streams tegelijk toe. Stop de afspeling op een ander apparaat en probeer het opnieuw.</string>
+    <string name="settings_log_provider">De fout zit bij de aanbieder. Probeer het later opnieuw; blijft het, zeg het dan tegen hen.</string>
+    <string name="settings_log_network">De aanbieder was niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw.</string>
+    <string name="settings_log_device">Deze tv kan dit formaat niet afspelen. Kies een andere versie als die er is.</string>
+    <string name="settings_log_retry">De tv was bezet. Sluit andere apps en probeer het opnieuw.</string>
+    <string name="settings_log_solved">De app is vanzelf overgestapt op een andere manier van afspelen. Je hoeft niets te doen.</string>
+    <string name="settings_log_unknown">De afspeling is gestopt. Probeer het opnieuw; gebeurt het weer, exporteer dan dit logboek.</string>
     <string name="settings_export">Exporteren</string>
     <string name="settings_detailed_playback_logging_description">Leg een volledig spoor vast van wat de live-engine doet — elke afstemming, fallback en herverbinding — in Logcat en in het geëxporteerde rapport. Laat het uit staan tenzij je een probleem opspoort; het verandert nooit de weergave, alleen hoeveel er wordt vastgelegd.</string>
     <string name="settings_live_preroll_playlist_picker">Welke afspeellijst?</string>
@@ -1170,12 +1198,13 @@
     <string name="local_sync_received_items">Ontvangen items: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Je gegevens zijn verstuurd</string>
     <string name="local_sync_failed">Synchroniseren mislukt</string>
-    <string name="local_sync_error_unreachable">Dit apparaat was niet bereikbaar. Open daarop MonoTV → Meer → Lokaal synchroniseren en zet Synchronisatiemodus aan. Beide apparaten moeten op hetzelfde wifinetwerk zitten.</string>
+    <string name="local_sync_error_unreachable">Dit apparaat was niet bereikbaar. Open daarop MonoTV → Lokaal synchroniseren en zet Synchronisatiemodus aan. Beide apparaten moeten op hetzelfde wifinetwerk zitten.</string>
     <string name="local_sync_error_unauthorized">Het andere apparaat weigerde. De pincode klopt mogelijk niet, of het is dit apparaat vergeten.</string>
     <string name="local_sync_error_bad_payload">Wat binnenkwam kon niet worden gelezen. Als je een wachtwoord gebruikte, controleer of het op beide apparaten hetzelfde is.</string>
     <string name="local_sync_error_unknown">Er is iets misgegaan. Probeer het opnieuw.</string>
     <string name="local_sync_mode">Synchronisatiemodus</string>
     <string name="local_sync_connect">Verbinden</string>
+    <string name="local_sync_connect_device">Verbinden met een ander apparaat</string>
     <string name="local_sync_connect_description">Zoek een ander apparaat waarop Synchronisatiemodus aan staat</string>
     <string name="local_sync_last_synced">Laatst gesynchroniseerd: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Al gekoppeld</string>
@@ -1209,7 +1238,7 @@
     <string name="more_pane_last_backup">Laatste back-up</string>
     <string name="more_pane_encrypted">Versleuteld</string>
     <string name="more_group_your_things">Jouw dingen</string>
-    <string name="more_group_keep_safe">Veilig bewaren</string>
+    <string name="more_group_keep_safe">Backup en synchronisatie</string>
     <string name="more_profile_switch">Wisselen</string>
     <string name="more_fav_movies_series">Films en series</string>
     <string name="more_fav_empty_title">Nog geen favorieten</string>
@@ -1220,12 +1249,18 @@
     <string name="more_backup_never_body"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> en alle aanpassingen staan alleen op deze tv.</string>
     <string name="more_backup_never_body_mobile"><xliff:g id="playlists">%1$s</xliff:g>, <xliff:g id="favorites">%2$s</xliff:g>, <xliff:g id="history">%3$s</xliff:g> en alle aanpassingen staan alleen op deze telefoon.</string>
     <string name="more_backup_now">Nu back-up maken</string>
-    <string name="more_backup_now_body">Sla een bestand op deze tv op, of stuur het op afstand naar een ander apparaat</string>
+    <string name="more_backup_now_body">Slaat een back-upbestand op dit apparaat op. Kies welke profielen en onderdelen je wilt meenemen.</string>
     <string name="more_backup_now_body_mobile">Sla een bestand op deze telefoon op, of stuur het naar een ander apparaat</string>
     <string name="more_backup_file_tv">Bestand op deze tv</string>
     <string name="more_backup_file_tv_mobile">Bestand op deze telefoon</string>
-    <string name="more_restore_body">Uit een bestand op deze tv, of op afstand vanaf een ander apparaat</string>
+    <string name="more_restore_body">Herstelt vanuit een back-upbestand op dit apparaat. Kies welke onderdelen je wilt terugzetten.</string>
     <string name="more_restore_body_mobile">Uit een bestand op deze telefoon, of op afstand vanaf een ander apparaat</string>
+    <string name="settings_backup_save_device">Opslaan op dit apparaat</string>
+    <string name="settings_backup_save_phone">Opslaan op een telefoon</string>
+    <string name="settings_backup_restore_device">Herstellen vanaf dit apparaat</string>
+    <string name="settings_backup_restore_phone">Herstellen vanaf een telefoon</string>
+    <string name="settings_backup_save_phone_help">Stuurt een back-upbestand naar een telefoon op hetzelfde wifi-netwerk via de browser.</string>
+    <string name="settings_backup_restore_phone_help">Ontvangt een back-upbestand van een telefoon op hetzelfde wifi-netwerk via de browser.</string>
     <string name="more_backup_included">Wat erin zit</string>
     <string name="more_about_up_to_date">Up-to-date</string>
     <string name="more_about_checked">Gecontroleerd <xliff:g id="value">%1$s</xliff:g></string>
@@ -1309,6 +1344,7 @@
     <string name="settings_key_change">Wijzigen</string>
     <string name="settings_key_switch">Aan/uit</string>
     <string name="settings_key_open">Openen</string>
+    <string name="settings_key_test">Testen</string>
     <string name="settings_key_unpin">Losmaken</string>
     <string name="settings_panel_choices">Keuzes</string>
     <string name="settings_panel_recommended">Aanbevolen</string>
@@ -1327,7 +1363,6 @@
     <string name="settings_line_fonts">Eén lettertype voor de interface en pop-ups</string>
     <string name="settings_line_popup_size">Dialogen en menu’s schalen zonder de tekst te veranderen</string>
     <string name="settings_line_animations">Uit voelt vlotter op eenvoudigere tv-boxen</string>
-    <string name="settings_line_weather">Weer rechtsboven: locatie en °C / °F</string>
     <string name="settings_line_live_opens_in">De zenderlijst of het gidsraster</string>
     <string name="settings_line_browsing">De laatste categorie en het laatste item onthouden</string>
     <string name="settings_line_home">Rijen kiezen, ordenen en filteren</string>
@@ -1456,8 +1491,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> bron</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> bronnen</item>
     </plurals>
-    <string name="settings_line_show_weather">Actueel weer in de bovenbalk</string>
-    <string name="settings_line_temperature_unit">Celsius of Fahrenheit</string>
     <string name="settings_clock_color_white">Wit</string>
     <string name="settings_home_shown">Getoond</string>
     <string name="settings_line_remote_shortcuts_on">Uit behoudt je toewijzingen</string>
@@ -1646,17 +1679,11 @@
     <string name="settings_verify_mpv_certificates">Certificaten controleren in mpv</string>
     <string name="settings_tier_built_in">Ingebouwde sleutel</string>
     <string name="settings_page_profile">Profiel</string>
-    <string name="settings_page_profile_line">Profielen, wat ze bewaren en de vergrendeling</string>
     <string name="settings_page_playlists">Afspeellijsten en gids</string>
-    <string name="settings_page_playlists_line">Afspeellijsten, gidsbronnen, categorieën</string>
     <string name="settings_page_look">Weergave</string>
-    <string name="settings_page_look_line">Thema, weergavegrootte en weer</string>
     <string name="settings_page_watching">Kijken</string>
-    <string name="settings_page_watching_line">Volgende aflevering, talen, herinneringen</string>
     <string name="settings_page_app">App</string>
-    <string name="settings_page_app_line">Taal, opstarten en zichtbare tabbladen</string>
     <string name="settings_page_fix">Problemen oplossen</string>
-    <string name="settings_page_fix_line">Beeld, geluid, netwerk en foutenlogboek</string>
     <string name="settings_page_current">Huidige taal</string>
     <string name="settings_page_profile_in_use">Het profiel in gebruik</string>
     <string name="settings_page_guide">TV-gids</string>
@@ -1675,10 +1702,9 @@
     <string name="settings_page_info_language">Taal van filminformatie</string>
     <string name="settings_page_startup">Opent met</string>
     <string name="settings_page_tabs">Zichtbare tabbladen</string>
-    <string name="settings_page_tabs_help">De tabbladen in de bovenbalk. Zoeken en Meer blijven altijd staan.</string>
+    <string name="settings_page_tabs_help">De tabbladen in de bovenbalk.</string>
     <string name="settings_page_sports_help">Teams en competities die je volgt, scores en wat de sportpagina toont.</string>
     <string name="settings_page_sound">Geluid</string>
-    <string name="settings_page_engine">Speler-engine</string>
     <string name="settings_page_motion">Beweging is niet soepel</string>
     <string name="settings_page_motion_help">Past de TV aan op de framesnelheid van de video op volledig scherm, voor films, series en live-tv. Het scherm kan even zwart worden als een video start.</string>
     <string name="settings_page_hdr">HDR-kleuren zien er bleek uit</string>
@@ -1694,4 +1720,72 @@
     <string name="settings_page_stutters">Deze afspeellijst hapert</string>
     <string name="settings_page_stutters_help">Houdt meer van elk kanaal gereed. Live-tv loopt dan een paar seconden achter.</string>
     <string name="settings_page_catchup_wrong">Terugkijken speelt verkeerde tijd af</string>
+    <string name="settings_service_title">Diensten controleren</string>
+    <string name="settings_service_help">Vraagt elke dienst één keer of hij werkt. Er wordt niets afgespeeld en niets gewijzigd.</string>
+    <string name="settings_service_run">Controleren</string>
+    <string name="settings_service_checking">Controleren…</string>
+    <string name="settings_service_all">Alle diensten</string>
+    <string name="settings_service_others">Overige diensten</string>
+    <string name="settings_service_working">Werken: %1$d</string>
+    <string name="settings_service_working_help">Deze diensten hebben geantwoord: %1$s.</string>
+    <string name="settings_service_problem">Probleem: %1$s</string>
+    <string name="settings_service_not_set_up">Niet ingesteld</string>
+    <string name="settings_service_internet">Internet</string>
+    <string name="settings_service_state_works">Werkt</string>
+    <string name="settings_service_state_problem">Probleem</string>
+    <string name="settings_service_works_help">Deze dienst heeft geantwoord. Je hoeft niets te doen.</string>
+    <string name="settings_service_film_info">Filminformatie</string>
+    <string name="settings_service_trailers">Trailers</string>
+    <string name="settings_service_subtitles">OpenSubtitles-account</string>
+    <string name="settings_service_storage">Opslag</string>
+    <string name="settings_service_offline">geen verbinding</string>
+    <string name="settings_service_ended">abonnement beëindigd</string>
+    <string name="settings_service_refused">inloggen geweigerd</string>
+    <string name="settings_service_silent">geen antwoord</string>
+    <string name="settings_service_guide_failed">laatste update mislukt</string>
+    <string name="settings_service_guide_never">nooit bijgewerkt</string>
+    <string name="settings_service_guide_old">al %1$s niet bijgewerkt</string>
+    <string name="settings_service_key_refused">sleutel geweigerd</string>
+    <string name="settings_service_signed_out">afgemeld</string>
+    <string name="settings_service_space">slechts %1$s vrij</string>
+    <string name="settings_service_offline_help">De TV heeft geen internetverbinding. Controleer de Wi-Fi of de kabel in de eigen instellingen van de TV.</string>
+    <string name="settings_service_ended_help">MonoTV werkt, maar je provider stuurt geen zenders meer. Alleen de provider kan het verlengen.</string>
+    <string name="settings_service_refused_help">De provider geeft antwoord, maar accepteert het inloggen niet. Open de afspeellijst en corrigeer de gegevens.</string>
+    <string name="settings_service_silent_playlist_help">De server van de provider geeft geen antwoord. Alleen de provider kan dit oplossen. Probeer het later opnieuw.</string>
+    <string name="settings_service_silent_help">Deze dienst geeft nu geen antwoord. Het probleem ligt niet bij de app of je afspeellijst. Probeer het later opnieuw.</string>
+    <string name="settings_service_no_playlist_help">Voeg een afspeellijst toe om iets te kunnen kijken.</string>
+    <string name="settings_service_guide_help">Onder de zenders kunnen verkeerde programma\'s staan. De update loopt op de achtergrond, dus je kunt blijven kijken.</string>
+    <string name="settings_service_no_guide_help">De gids toont wat er nu en straks op is. Voeg het adres van een gids toe.</string>
+    <string name="settings_service_no_film_info_help">Afbeeldingen, beschrijvingen en beoordelingen komen van TMDB. Hiervoor is een sleutel nodig.</string>
+    <string name="settings_service_key_refused_help">TMDB heeft je eigen sleutel niet geaccepteerd. Corrigeer hem of verwijder hem om de sleutel van de app te gebruiken.</string>
+    <string name="settings_service_no_subtitles_help">Met een gratis account kan de speler ondertitels zoeken.</string>
+    <string name="settings_service_signed_out_help">OpenSubtitles heeft je afgemeld. Meld je opnieuw aan om ondertitels te zoeken.</string>
+    <string name="settings_service_space_help">Er is weinig ruimte over voor downloads en opnames. Verwijder er een paar om ruimte te maken.</string>
+    <string name="settings_service_update">Bijwerken</string>
+    <string name="settings_service_updating">Bijwerken…</string>
+    <string name="settings_page_category_help">Verplaats, hernoem of verberg deze categorie, of open hem om te wijzigen wat erin zit.</string>
+    <string name="settings_page_category_open">Wat erin zit</string>
+    <string name="settings_page_category_several">Meerdere kiezen</string>
+    <string name="settings_page_category_several_line">Ga naar de laatste categorie en druk op OK. Alles ertussen wordt ook gekozen.</string>
+    <string name="settings_page_category_order">Volgorde</string>
+    <string name="settings_page_category_order_help">De volgorde van de categorieën, hier en op de pagina\'s.</string>
+    <string name="settings_page_category_new_help">Een eigen categorie. Vul hem met zenders, films of series door er OK op ingedrukt te houden.</string>
+    <string name="settings_page_category_from_provider">Nieuwe categorieën van de provider</string>
+    <string name="settings_page_category_from_provider_help">Bepaalt of een categorie die je provider later toevoegt meteen verschijnt of eerst verborgen blijft.</string>
+    <string name="settings_page_category_more">Meer opties</string>
+    <string name="settings_page_category_more_help">Hernoem meerdere categorieën tegelijk, stel de pincode in voor vergrendelde categorieën of zet alles terug zoals de provider het heeft.</string>
+    <string name="settings_page_hidden_help">Verborgen op de pagina\'s en in de zoekfunctie. Als je hem weer toont, gaat hij terug naar zijn plek.</string>
+    <string name="settings_page_hidden_none">Er is niets verborgen.</string>
+    <string name="content_playlist_resync_line">Haalt de nieuwste zenders en films op</string>
+    <string name="settings_line_categories">Verbergen, hernoemen en sorteren</string>
+    <string name="settings_action_edit_help">Wijzig de naam, het adres en de andere opties.</string>
+    <string name="settings_action_info_help">Of de server antwoordt, hoe lang het abonnement loopt en hoeveel verbindingen het toestaat.</string>
+    <string name="settings_action_fix_help">Voor een afspeellijst die hapert of waarvan het archief op het verkeerde moment begint.</string>
+    <string name="settings_action_guide_resync_help">Haalt de nieuwste programma’s voor deze gids op.</string>
+    <string name="settings_action_sync_help">Kies wat je nu naar dit apparaat stuurt of ervan ontvangt.</string>
+    <string name="settings_form_advanced_line">Zelden nodig</string>
+    <string name="settings_clock">Klok</string>
+    <string name="settings_clock_help">Hoe de app elke tijd schrijft: de klok bovenaan, de programma’s en de speler.</string>
+    <string name="settings_colors">Kleuren</string>
+    <string name="settings_colors_help">De kleuren van de hele app. Het voorbeeld toont elke kleur voordat je kiest.</string>
 </resources>

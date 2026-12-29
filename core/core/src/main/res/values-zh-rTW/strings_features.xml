@@ -24,6 +24,9 @@
     <string name="profiles_save">儲存</string>
     <string name="profiles_gate_title">誰正在觀看？</string>
     <string name="profiles_gate_subtitle">每個設定檔都有自己的收藏和觀看記錄</string>
+    <string name="profiles_gate_new">新增</string>
+    <string name="profiles_gate_pick_for_title">選擇誰正在觀看即可開啟</string>
+    <string name="profiles_gate_new_title">為家中每個人準備一個設定檔</string>
     <string name="profiles_wrong_pin">PIN 錯誤——請再試一次</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — 輸入 PIN</string>
     <string name="profiles_protected_edit">它設有使用者檔案鎖或設定鎖。輸入其中任一 PIN 即可變更。</string>
@@ -524,4 +527,11 @@
     <string name="sports_broadcasts_espn">來自 ESPN（僅限美國）</string>
     <string name="sports_broadcasts_find_first">使用「尋找頻道」列出節目表中轉播這場比賽的頻道。</string>
     <string name="sports_broadcasts_none">暫無</string>
+    <string name="sports_none_chosen">無</string>
+    <plurals name="sports_team_count">
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 支球隊</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="other">已選 <xliff:g id="chosen">%1$d</xliff:g>/<xliff:g id="total">%2$d</xliff:g></item>
+    </plurals>
 </resources>

@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
 import tv.own.owntv.core.live.CatchupJumps
@@ -19,7 +20,8 @@ import tv.own.owntv.core.live.CatchupProgrammeStart
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.mono.MonoSidePanelHost
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
-import tv.own.owntv.ui.format.rememberBestDateFormatter
+import tv.own.owntv.ui.format.formatBestDateTime
+import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.shared.format.westernDigits
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import java.util.TimeZone
@@ -36,8 +38,8 @@ internal fun CatchupJumpRows(
 ) {
     val nowMs = remember { System.currentTimeMillis() }
     val zone = remember { TimeZone.getDefault() }
-    val timeOnly = rememberBestDateFormatter("Hm")
-    val withDay = rememberBestDateFormatter("EEEHm")
+    val timeOnly = rememberSystemTimeFormatter()
+    val context = LocalContext.current
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(MonoSidePanelDefaults.RowGap)) {
         if (programmeStart != null) {
             item(key = "programme-start", contentType = "jump_start") {
@@ -57,7 +59,7 @@ internal fun CatchupJumpRows(
         }
         items(offsetsSec, key = { it }, contentType = { "jump_offset" }) { offset ->
             val at = CatchupJumps.instantFor(offset, nowMs)
-            val label = (if (CatchupJumps.crossesDay(offset, nowMs, zone)) withDay(at) else timeOnly(at)).westernDigits()
+            val label = (if (CatchupJumps.crossesDay(offset, nowMs, zone)) formatBestDateTime(context, "EEE", at) else timeOnly(at)).westernDigits()
             MonoSidePanelItem(
                 text = label,
                 icon = OwnTVIcon.CATCHUP,

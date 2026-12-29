@@ -41,6 +41,7 @@ import tv.own.owntv.features.setup.Onboarding
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.shell.mono.MonoShell
 import tv.own.owntv.features.shell.mono.MonoShellTheme
+import tv.own.owntv.features.startup.StartScreen
 import tv.own.owntv.ui.shared.theme.MonoThemeId
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import tv.own.owntv.ui.theme.BlurredBackdrop
@@ -109,6 +110,9 @@ open class MainActivity : ComponentActivity() {
     private val localeStore: tv.own.owntv.core.i18n.LocaleStore by inject()
     private var pendingDeepLink by mutableStateOf<LauncherDeepLink?>(null)
 
+    /** The logo in the theme's colour while the app starts. */
+    private val startScreen by lazy { StartScreen(this) }
+
     /** The app's one toast. Also takes what the player and recordings say while this activity is on screen. */
     private val toast = InAppToastState()
     private val noticeSink = tv.own.owntv.core.ui.UserNotice.Sink { text ->
@@ -134,6 +138,10 @@ open class MainActivity : ComponentActivity() {
     /** The language can change while this activity lives, and dialogs read their texts from here. */
     override fun getResources(): android.content.res.Resources =
         super.getResources().let { own -> language?.resources(own) ?: own }
+
+    // Activity's own public method; lint only sees the library class that overrides it.
+    @android.annotation.SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean = startScreen.swallows(event) || super.dispatchKeyEvent(event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -233,11 +241,11 @@ open class MainActivity : ComponentActivity() {
         visibility.addListener(onVisibility)
         val splashDeadline = SystemClock.uptimeMillis() + SPLASH_TIMEOUT_MS
         var readyAt = 0L
-        splash.setKeepOnScreenCondition {
+        startScreen.hold(splash) {
             val now = SystemClock.uptimeMillis()
             // A database migration can run for a minute or more; its own screen explains the wait.
-            if (DatabaseUpgrade.running.value) return@setKeepOnScreenCondition false
-            if (!contentReady) return@setKeepOnScreenCondition now < splashDeadline
+            if (DatabaseUpgrade.running.value) return@hold false
+            if (!contentReady) return@hold now < splashDeadline
             if (readyAt == 0L) readyAt = now
             // Then until the shell is on the start-up screen, so Home does not flash first.
             !startupSettled && now < readyAt + STARTUP_SETTLE_TIMEOUT_MS
@@ -263,7 +271,7 @@ open class MainActivity : ComponentActivity() {
             return
         }
         Perf.stamp("db-probed") // main thread was blocked here: everything above is pre-composition
-        setContent {
+        startScreen.setContent {
             // First composition pass — splits "process start → Compose is running" from
             // "Compose is running → the destination's data arrived".
             // Deliberately a Unit-returning remember: the point is the side effect happening DURING
@@ -302,16 +310,7 @@ open class MainActivity : ComponentActivity() {
             val uiZoomPercent by viewModel.uiZoomPercent.collectAsStateWithLifecycle()
             val fontCustomization by viewModel.fontCustomization.collectAsStateWithLifecycle()
             val animationLevel by viewModel.animationLevel.collectAsStateWithLifecycle()
-            // Animations Off also stills the launch screen. Android shows it before the app runs, so the
-            // choice can only be handed over for the next launch, and only from Android 13 on.
-            LaunchedEffect(animationLevel) {
-                if (android.os.Build.VERSION.SDK_INT >= 33) {
-                    val still = animationLevel == tv.own.owntv.core.theme.AnimationLevel.OFF
-                    splashScreen.setSplashScreenTheme(
-                        if (still) R.style.Theme_OwnTV_Starting_Eggshell_Still else 0,
-                    )
-                }
-            }
+            LaunchedEffect(monoTheme) { monoTheme?.let(startScreen::use) }
             val bgImagePath by viewModel.bgImagePath.collectAsStateWithLifecycle()
             val glassConfig by viewModel.glassConfig.collectAsStateWithLifecycle()
             val background by viewModel.backgroundConfig.collectAsStateWithLifecycle()
@@ -321,8 +320,6 @@ open class MainActivity : ComponentActivity() {
             val sourceSummary by viewModel.sourceSummary.collectAsStateWithLifecycle()
             val playlists by viewModel.playlists.collectAsStateWithLifecycle()
             val activePlaylistId by viewModel.activePlaylistId.collectAsStateWithLifecycle()
-            val weather by viewModel.weather.collectAsStateWithLifecycle()
-            val weatherFahrenheit by viewModel.weatherFahrenheit.collectAsStateWithLifecycle()
             val selectedSection by viewModel.selectedSection.collectAsStateWithLifecycle()
             val visibleSections by viewModel.visibleSections.collectAsStateWithLifecycle()
             val activeProfileId by viewModel.activeProfileId.collectAsStateWithLifecycle()
@@ -535,8 +532,6 @@ open class MainActivity : ComponentActivity() {
                                 profileName = profileName,
                                 playlists = playlists,
                                 activePlaylistId = activePlaylistId,
-                                weatherInfo = weather,
-                                weatherFahrenheit = weatherFahrenheit,
                                 activeProfileId = activeProfileId,
                                 isOffline = !isOnline,
                                 onSwitchProfile = switchProfile,

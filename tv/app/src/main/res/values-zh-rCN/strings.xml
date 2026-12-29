@@ -56,4 +56,16 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d 个项目</item>
     </plurals>
+    <string name="library_files_hidden">您的文件已隐藏</string>
+    <string name="library_files_hidden_help">请允许访问存储空间，以查看此设备和 USB 驱动器上的视频和音乐。</string>
+    <string name="library_files_allow">允许访问</string>
+    <string name="settings_dev_title">开发者</string>
+    <string name="settings_dev_help">用于测试应用的工具，仅在测试版中提供。</string>
+    <string name="settings_dev_trending">立即更新热门</string>
+    <string name="settings_dev_trending_help">为每个播放列表重新加载热门电影和剧集，无需等待下一次计划更新。</string>
+    <string name="settings_about_app">应用</string>
+    <string name="settings_about_data">海报和详情</string>
+    <string name="settings_about_sent">发送的内容</string>
+    <string name="settings_about_sent_help">你浏览的标题将发送到 TMDB 以查找海报和详情。</string>
+    <string name="settings_about_code">源代码</string>
 </resources>

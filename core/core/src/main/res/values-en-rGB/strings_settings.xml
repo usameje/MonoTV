@@ -21,7 +21,21 @@
     <string name="settings_subtitle_color_default_description">Default leaves the colour to the stream and the player.</string>
     <string name="settings_subtitle_customize_description">Turn this on, then change only what you want — anything left on Default keeps the stock look, including the colours and placement broadcasters embed in Live TV subtitles.</string>
     <string name="settings_subtitle_color_short">Colour</string>
-    <string name="settings_subtitle_color_description">Text colour — a preset, the picker, or a hex code.</string>
+    <string name="settings_subtitle_color_description">The colour of the text. Choose a ready one or make your own.</string>
+    <string name="settings_subtitle_reset_all_description">Resets size, font, colour, position and background to their defaults.</string>
+    <string name="settings_subtitle_reset_all_confirm">Reset subtitle style?</string>
+    <string name="settings_clear_log_confirm">Clear error log?</string>
+    <string name="settings_log_open">Show details</string>
+    <string name="settings_log_close">Hide details</string>
+    <string name="settings_log_report">You made this report in the player. Playback was running.</string>
+    <string name="settings_log_account">The provider did not accept the account. Check the playlist\'s details and whether the subscription still runs.</string>
+    <string name="settings_log_busy">The account allows only a few streams at a time. Stop playback on another device, then try again.</string>
+    <string name="settings_log_provider">The fault is at the provider. Try again later; if it stays, tell them.</string>
+    <string name="settings_log_network">The provider could not be reached. Check the internet connection, then try again.</string>
+    <string name="settings_log_device">This TV cannot play this format. Choose another version if there is one.</string>
+    <string name="settings_log_retry">The TV was busy. Close other apps, then try again.</string>
+    <string name="settings_log_solved">The app switched to another way of playing by itself. You do not have to do anything.</string>
+    <string name="settings_log_unknown">Playback stopped. Try again; if it happens again, export this log.</string>
     <string name="settings_ambient_glow">Ambient glow</string>
     <string name="settings_ambient_glow_description">Adds setup-style radiance to the solid interface</string>
     <string name="settings_ambient_glow_dialog_description">Adds a soft accent aura to the non-glass interface. Slow pulse gently breathes when animations are enabled.</string>
@@ -79,12 +93,13 @@
     <string name="local_sync_received_items">Items received: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Your data was sent</string>
     <string name="local_sync_failed">Sync failed</string>
-    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → More → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
+    <string name="local_sync_error_unreachable">This device could not be reached. On it, open MonoTV → Local sync and turn Sync mode on. Both devices must be on the same Wi-Fi.</string>
     <string name="local_sync_error_unauthorized">The other device refused. The PIN may be wrong, or it may have forgotten this device.</string>
     <string name="local_sync_error_bad_payload">What arrived could not be read. If you used a password, check it is the same on both devices.</string>
     <string name="local_sync_error_unknown">Something went wrong. Try again.</string>
     <string name="local_sync_mode">Sync mode</string>
     <string name="local_sync_connect">Connect</string>
+    <string name="local_sync_connect_device">Connect to another device</string>
     <string name="local_sync_connect_description">Find another device that has Sync mode on</string>
     <string name="local_sync_last_synced">Last synced: <xliff:g id="when">%1$s</xliff:g></string>
     <string name="local_sync_already_paired">Already paired</string>
@@ -134,4 +149,24 @@
     <string name="settings_verify_mpv_certificates">Check certificates on mpv</string>
     <string name="settings_page_reminder">When a programme starts</string>
     <string name="settings_page_hdr">HDR colours look pale</string>
+    <string name="settings_service_guide_help">Wrong programmes may show under the channels. The update runs in the background, so you can go on watching.</string>
+    <string name="settings_service_state_works">Works</string>
+    <string name="settings_service_state_problem">Problem</string>
+    <string name="settings_service_works_help">This service answered. You do not have to do anything.</string>
+    <string name="settings_tips_title">Good to know</string>
+    <string name="settings_tip_hold">Hold OK</string>
+    <string name="settings_tip_hold_line">Hold OK on a channel, a film or a category to open its options (favourite, hide, move …).</string>
+    <string name="settings_tip_number">Channel number</string>
+    <string name="settings_tip_number_line">While watching live TV, type a number to open the channel with that number.</string>
+    <string name="settings_tip_channel">CH+ and CH−</string>
+    <string name="settings_tip_channel_line">They change to the next or previous channel while watching.</string>
+    <string name="settings_tip_back">Back</string>
+    <string name="settings_tip_back_line">In Settings, Back goes from the rows to the menu.</string>
+    <string name="settings_sources_fact_expiry">Expires</string>
+    <string name="settings_sources_row_help">OK opens what you can do with this playlist: sync, edit, check, delete.</string>
+    <string name="settings_epg_sources_row_help">OK opens what you can do with this guide: sync, edit, reorder, delete.</string>
+    <string name="settings_epg_badge_failed">Failed</string>
+    <string name="settings_epg_badge_not_synced">Not synced</string>
+    <string name="settings_epg_fact_last_sync">Last sync</string>
+    <string name="settings_epg_fact_priority">Priority</string>
 </resources>

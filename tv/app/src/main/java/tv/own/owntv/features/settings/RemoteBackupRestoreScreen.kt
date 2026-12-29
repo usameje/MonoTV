@@ -1,17 +1,9 @@
 package tv.own.owntv.features.settings
 
-import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageText
-import tv.own.owntv.ui.theme.StageColors
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.tv.material3.Text
 import kotlinx.coroutines.flow.Flow
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.R
@@ -19,6 +11,9 @@ import tv.own.owntv.core.companion.CompanionLink
 import tv.own.owntv.core.companion.CompanionServerState
 import tv.own.owntv.ui.components.OwnTVIcon
 import java.io.File
+import tv.own.owntv.ui.components.mono.MonoWindow
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.MonoCompanionStatus
 
 /**
  * Remote restore: opens the LAN companion server in backup-upload mode and shows the PIN, a QR of the
@@ -38,36 +33,29 @@ fun RemoteBackupRestoreScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val actionFocus = remember { FocusRequester() }
-    LaunchedEffect(state::class) { runCatching { actionFocus.requestFocus() } }
-
     // Open a fresh backup-upload session on entry; stop it when the screen leaves.
     LaunchedEffect(Unit) { onStart(CompanionLink.DEFAULT_PORT) }
     LaunchedEffect(backups) { backups.collect(onBackupReceived) }
     DisposableEffect(Unit) { onDispose { onStop() } }
 
     val restart = { onStart(CompanionLink.DEFAULT_PORT) }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onBack,
+    MonoWindow(
         icon = OwnTVIcon.BACKUP,
         title = stringResource(R.string.settings_restore_remote_title),
-        body = stringResource(R.string.settings_restore_remote_description),
-        width = 820.mpx,
+        line = stringResource(R.string.settings_restore_remote_description),
+        onDismiss = onBack,
         modifier = modifier,
-        buttons = {
+        focusKey = state::class,
+        buttons = listOfNotNull(
             when (state) {
-                is CompanionServerState.Failed ->
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_try_again), onClick = restart, height = 56.mpx, textSize = 19)
+                is CompanionServerState.Failed -> MonoWindowButton(stringResource(R.string.settings_try_again), restart)
                 // Restarting mints a fresh PIN, so this is the recovery path — not a retry of a failure.
-                CompanionServerState.Locked ->
-                    tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_new_pin), onClick = restart, height = 56.mpx, textSize = 19)
-                else -> Unit
-            }
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_back), onClick = onBack, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(actionFocus))
-        },
-    ) {
-        tv.own.owntv.ui.components.StageCompanionStatus(state)
-    }
+                CompanionServerState.Locked -> MonoWindowButton(stringResource(R.string.settings_new_pin), restart)
+                else -> null
+            },
+            MonoWindowButton(stringResource(R.string.common_back), onBack, focused = true),
+        ),
+    ) { MonoCompanionStatus(state) }
 }
 
 /**
@@ -84,25 +72,15 @@ fun RemoteBackupExportScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val actionFocus = remember { FocusRequester() }
-    LaunchedEffect(state::class) { runCatching { actionFocus.requestFocus() } }
     DisposableEffect(Unit) { onDispose { onStop() } }
 
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onBack,
+    MonoWindow(
         icon = OwnTVIcon.BACKUP,
         title = stringResource(R.string.settings_download_remote_title),
-        body = stringResource(R.string.settings_download_remote_description),
-        width = 820.mpx,
+        line = stringResource(if (preparing) R.string.settings_preparing_backup else R.string.settings_download_remote_description),
+        onDismiss = onBack,
         modifier = modifier,
-        buttons = {
-            tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_done), onClick = onBack, height = 56.mpx, textSize = 19, modifier = Modifier.focusRequester(actionFocus))
-        },
-    ) {
-        if (preparing) {
-            Text(stringResource(R.string.settings_preparing_backup), style = stageText(18, 500), color = StageColors.Muted)
-        } else {
-            tv.own.owntv.ui.components.StageCompanionStatus(state)
-        }
-    }
+        focusKey = state::class,
+        buttons = listOf(MonoWindowButton(stringResource(R.string.common_done), onBack, focused = true)),
+    ) { if (!preparing) MonoCompanionStatus(state) }
 }

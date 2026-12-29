@@ -27,7 +27,6 @@ import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.core.sync.SyncManager
 import tv.own.owntv.core.sync.work.CatalogSyncScheduler
 import tv.own.owntv.core.sync.work.EpgSyncScheduler
-import tv.own.owntv.core.weather.WeatherRepository
 import java.util.concurrent.TimeUnit
 
 /** Networking, parsers, sync engine, and repositories. */
@@ -192,7 +191,6 @@ val dataModule = module {
     single { tv.own.owntv.core.subtitles.OpenSubtitlesAccountManager(get(), get()) }
     // context, client, accountManager, okHttpClient, subtitleDao — search/download/cache orchestration
     single { tv.own.owntv.core.subtitles.SubtitleRepository(androidContext(), get(), get(), get(), get()) }
-    single { WeatherRepository(get(), get()) }
     // Skip intro & credits: TheIntroDB straight from the device on the shared client (its terms forbid a
     // server in between), answers kept in memory only. The user's own key is read per lookup.
     single { tv.own.owntv.core.skip.TheIntroDbClient(get()) }
@@ -206,6 +204,12 @@ val dataModule = module {
     single { tv.own.owntv.core.skip.TheIntroDbAccount(get(), get(), get()) }
     // client, metadata, settings — the long-press "Check TheIntroDB" in both apps.
     single { tv.own.owntv.core.skip.TheIntroDbCheck(get(), get(), get()) }
+    // The service check of the settings: asks each service once, only when the page asks.
+    single {
+        tv.own.owntv.core.health.ServiceCheck(
+            tv.own.owntv.core.health.AppServiceProbes(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()),
+        )
+    }
     // Sports Hub: ESPN straight from the device on the shared client (no Worker, no key). Lazy like
     // everything here — none of it exists, let alone fetches, until a sports screen asks (startup zero-work).
     single<tv.own.owntv.core.sports.SportsSource> { tv.own.owntv.core.sports.EspnSportsSource(get()) }
@@ -517,4 +521,18 @@ val dataModule = module {
     // launcherIntegration, catalogSyncScheduler, stalkerAuth, xtreamClient, context — onboarding: add a
     // source, sync it, undo it when it fails. Factory, not single: each wizard run owns its own state machine.
     factory { tv.own.owntv.core.setup.SourceImporter(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), androidContext()) }
+    // Local-only titles for the "Who is watching?" start screen.
+    single {
+        tv.own.owntv.core.home.GateTitlesReader(
+            movieDao = get(),
+            seriesDao = get(),
+            categoryDao = get(),
+            customize = get(),
+            sourceDao = get(),
+            settings = get(),
+            profileDao = get(),
+            trendingDao = get(),
+            metadataDao = get(),
+        )
+    }
 }

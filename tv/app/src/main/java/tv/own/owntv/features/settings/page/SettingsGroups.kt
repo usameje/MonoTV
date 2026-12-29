@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -20,7 +21,10 @@ import tv.own.owntv.features.settings.mono.monoThemeLabelRes
 import tv.own.owntv.features.settings.tmdbLangName
 import tv.own.owntv.features.shell.components.startupLabel
 import tv.own.owntv.features.shell.mono.LocalMonoThemeId
+import tv.own.owntv.features.shell.mono.MonoTab
+import tv.own.owntv.features.shell.mono.label
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.format.ClockHours
 import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 
 // The rows of the menu's places, in the order of docs/design/settings-31.md.
@@ -29,6 +33,7 @@ import tv.own.owntv.ui.shared.settings.MonoThemePreviews
 internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
     val sources by env.vm.sources.collectAsStateWithLifecycle()
     val shift by env.vm.epgOffsetMinutes.collectAsStateWithLifecycle()
+    val guideCount by env.vm.guideCount.collectAsStateWithLifecycle()
     val playlists = SettingsRow(
         key = "playlists",
         icon = OwnTVIcon.PLAYLIST,
@@ -44,6 +49,7 @@ internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
         icon = OwnTVIcon.EPG,
         title = stringResource(R.string.settings_epg_sources),
         help = stringResource(R.string.settings_help_epg_sources),
+        value = pluralStringResource(R.plurals.settings_epg_feed_count, guideCount, guideCount),
         words = stringResource(R.string.settings_search_keywords_epg),
         okHint = R.string.settings_key_open,
         onClick = env.opens(SettingsSub.GUIDES, "guides"),
@@ -62,12 +68,13 @@ internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
         icon = OwnTVIcon.EYE_OFF,
         title = stringResource(R.string.settings_page_categories),
         help = stringResource(R.string.settings_help_customize),
+        value = stringResource(R.string.settings_line_categories),
         words = stringResource(R.string.settings_search_keywords_customize) + " " + stringResource(R.string.settings_customize),
         okHint = R.string.settings_key_open,
         onClick = env.opens(SettingsSub.CATEGORIES, "categories"),
     )
     return listOf(
-        SettingsCard(null, listOf(playlists)),
+        SettingsCard(null, listOfNotNull(playlistInUseRow(env), playlists)),
         SettingsCard(stringResource(R.string.settings_page_guide), listOf(guides, offset)),
         SettingsCard(null, listOf(categories)),
     )
@@ -76,8 +83,7 @@ internal fun playlistCards(env: SettingsEnv): List<SettingsCard> {
 @Composable
 internal fun lookCards(env: SettingsEnv, uiZoomPercent: Int): List<SettingsCard> {
     val theme = LocalMonoThemeId.current
-    val weather by env.vm.weatherEnabled.collectAsStateWithLifecycle()
-    val city by env.vm.weatherLocation.collectAsStateWithLifecycle()
+    val is24 = ClockHours.is24(LocalContext.current)
     return listOf(
         SettingsCard(
             null,
@@ -85,8 +91,8 @@ internal fun lookCards(env: SettingsEnv, uiZoomPercent: Int): List<SettingsCard>
                 SettingsRow(
                     key = "theme",
                     icon = OwnTVIcon.PALETTE,
-                    title = stringResource(R.string.settings_mono_theme),
-                    help = stringResource(R.string.settings_mono_theme_description),
+                    title = stringResource(R.string.settings_colors),
+                    help = stringResource(R.string.settings_colors_help),
                     value = stringResource(monoThemeLabelRes(theme)),
                     words = stringResource(R.string.settings_search_keywords_accent),
                     preview = { MonoThemeBannerPreview(MonoThemePreviews.of(theme), logoWidth = 96.dp, modifier = Modifier.fillMaxWidth()) },
@@ -108,14 +114,13 @@ internal fun lookCards(env: SettingsEnv, uiZoomPercent: Int): List<SettingsCard>
             null,
             listOf(
                 SettingsRow(
-                    key = "weather",
-                    icon = OwnTVIcon.WEATHER,
-                    title = stringResource(R.string.settings_weather),
-                    help = stringResource(R.string.settings_help_weather_manual),
-                    value = if (weather && city.isNotBlank()) city else onOff(weather),
-                    words = stringResource(R.string.settings_search_keywords_weather),
-                    okHint = R.string.settings_key_open,
-                    onClick = env.opens(SettingsSub.WEATHER, "weather"),
+                    key = "clock",
+                    icon = OwnTVIcon.CLOCK,
+                    title = stringResource(R.string.settings_clock),
+                    help = stringResource(R.string.settings_clock_help),
+                    value = stringResource(if (is24) R.string.settings_clock_24 else R.string.settings_clock_12),
+                    words = stringResource(R.string.settings_clock_12) + " " + stringResource(R.string.settings_clock_24),
+                    onClick = env.opens(SettingsSheet.CLOCK, "clock"),
                 ),
             ),
         ),
@@ -249,6 +254,7 @@ internal fun appCards(env: SettingsEnv): List<SettingsCard> = listOf(
     SettingsCard(stringResource(R.string.settings_language), languageRows(env)),
     SettingsCard(stringResource(R.string.settings_app_startup), startRows(env)),
     SettingsCard(null, partRows(env)),
+    SettingsCard(stringResource(R.string.more_group_keep_safe), keepSafeRows(env)),
 )
 
 @Composable
@@ -330,7 +336,7 @@ private fun partRows(env: SettingsEnv): List<SettingsRow> {
             icon = OwnTVIcon.GRID,
             title = stringResource(R.string.settings_page_tabs),
             help = stringResource(R.string.settings_page_tabs_help),
-            value = partsLabel(MENU_SECTIONS.map { stringResource(it.labelRes) to (it !in hidden) }),
+            value = partsLabel(VISIBLE_TABS.map { stringResource(it.labelRes) to (it.section !in hidden) }),
             words = stringResource(R.string.settings_navigation) + " " + stringResource(R.string.settings_nav_menu_items),
             onClick = env.opens(SettingsSheet.TABS, "tabs"),
         ),
@@ -354,8 +360,34 @@ private fun partRows(env: SettingsEnv): List<SettingsRow> {
     )
 }
 
-/** The tabs of the top bar that can be hidden, in its order. Search and More always stay. */
-internal val MENU_SECTIONS: List<MainSection> = listOf(
-    MainSection.HOME, MainSection.LIVE_TV, MainSection.SPORTS, MainSection.EPG,
-    MainSection.MOVIES, MainSection.SERIES, MainSection.DOWNLOADS, MainSection.FILES,
+/** One switch in Visible tabs: its stored section key, its bar or Library label and its icon. */
+internal data class VisibleTabToggle(
+    val section: MainSection,
+    val labelRes: Int,
+    val icon: OwnTVIcon,
 )
+
+/** Top-bar tabs that can be hidden, in bar order. For you and Library always stay. */
+internal val VISIBLE_TOP_BAR_TABS: List<VisibleTabToggle> = listOf(
+    VisibleTabToggle(MainSection.LIVE_TV, MonoTab.LIVE.label, OwnTVIcon.LIVE_TV),
+    VisibleTabToggle(MainSection.EPG, R.string.common_nav_guide, OwnTVIcon.EPG),
+    VisibleTabToggle(MainSection.MOVIES, MonoTab.MOVIES.label, OwnTVIcon.MOVIES),
+    VisibleTabToggle(MainSection.SERIES, MonoTab.SERIES.label, OwnTVIcon.SERIES),
+    VisibleTabToggle(MainSection.SPORTS, MonoTab.SPORTS.label, OwnTVIcon.SPORTS),
+)
+
+/** Library pages that can be hidden, in Library menu order. */
+internal val VISIBLE_LIBRARY_TABS: List<VisibleTabToggle> = listOf(
+    VisibleTabToggle(MainSection.DOWNLOADS, R.string.common_nav_downloads, OwnTVIcon.DOWNLOADS),
+    VisibleTabToggle(MainSection.FILES, R.string.files_title, OwnTVIcon.FOLDER),
+)
+
+/** Every switch offered in Visible tabs, top bar first and then Library. */
+internal val VISIBLE_TABS: List<VisibleTabToggle> = VISIBLE_TOP_BAR_TABS + VISIBLE_LIBRARY_TABS
+
+/** The sections offered by Visible tabs, in the same order. */
+internal val MENU_SECTIONS: List<MainSection> = VISIBLE_TABS.map { it.section }
+
+/** Adds or removes [section]'s key without disturbing unknown or unoffered keys in [stored]. */
+internal fun toggleHiddenNavSection(stored: Set<String>, section: MainSection, hidden: Boolean): Set<String> =
+    if (hidden) stored + section.name else stored - section.name

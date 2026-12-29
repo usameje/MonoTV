@@ -58,4 +58,16 @@
         <item quantity="many">%1$d éléments</item>
         <item quantity="other">%1$d éléments</item>
     </plurals>
+    <string name="library_files_hidden">Vos fichiers sont masqués</string>
+    <string name="library_files_hidden_help">Autorisez l’accès au stockage pour voir les vidéos et la musique de cet appareil et des clés USB.</string>
+    <string name="library_files_allow">Autoriser l’accès</string>
+    <string name="settings_dev_title">Développeur</string>
+    <string name="settings_dev_help">Outils pour tester l’application. Présents uniquement dans les versions de test.</string>
+    <string name="settings_dev_trending">Mettre à jour les tendances</string>
+    <string name="settings_dev_trending_help">Recharge les films et séries en tendance pour toutes les listes de lecture, sans attendre la prochaine mise à jour prévue.</string>
+    <string name="settings_about_app">L’application</string>
+    <string name="settings_about_data">Affiches et détails</string>
+    <string name="settings_about_sent">Ce qui est envoyé</string>
+    <string name="settings_about_sent_help">Les titres que vous consultez sont envoyés à TMDB pour trouver des affiches et des détails.</string>
+    <string name="settings_about_code">Code source</string>
 </resources>

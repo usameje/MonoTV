@@ -16,7 +16,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.categorylock.PinAttempt
@@ -25,10 +24,12 @@ import tv.own.owntv.features.profiles.ProtectedProfilePinDialog
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.StorageBrowser
+import tv.own.owntv.ui.components.mono.MonoActionPanel
 import tv.own.owntv.ui.components.mono.MonoCheckOptionRow
-import tv.own.owntv.ui.components.mono.MonoMenuDivider
-import tv.own.owntv.ui.components.mono.MonoPopupDialog
-import tv.own.owntv.ui.components.mono.PillButton
+import tv.own.owntv.ui.components.mono.MonoWindowButton
+import tv.own.owntv.ui.components.mono.panelWordsInset
+import tv.own.owntv.ui.shared.components.MonoListRhythm
+import tv.own.owntv.ui.shared.components.MonoSidePanelDivider
 import tv.own.owntv.ui.shared.text.MonoText
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 import java.io.File
@@ -181,7 +182,7 @@ private fun backupNeedPasswordMessage(need: BackupViewModel.State.NeedPassword):
 
 /** A single-secret prompt with a confirm (encrypt/restore), a skip (no passwords) and cancel. */
 @Composable
-private fun BackupPasswordDialog(
+internal fun BackupPasswordDialog(
     title: String,
     message: String,
     confirmLabel: String,
@@ -192,17 +193,17 @@ private fun BackupPasswordDialog(
 ) {
     var password by remember { mutableStateOf(String()) }
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { firstFocus.requestFocus() } }
-    MonoPopupDialog(
-        onDismiss = onDismiss,
+    MonoActionPanel(
+        icon = OwnTVIcon.LOCK,
         title = title,
-        body = message,
-        width = 520.dp,
-        buttons = {
-            PillButton(stringResource(R.string.common_cancel), onClick = onDismiss, primary = false)
-            if (skipLabel != null) PillButton(skipLabel, onClick = onSkip, primary = false)
-            PillButton(confirmLabel, onClick = { if (password.isNotBlank()) onConfirm(password) }, primary = true)
-        },
+        line = message,
+        onDismiss = onDismiss,
+        first = firstFocus,
+        buttons = listOfNotNull(
+            MonoWindowButton(confirmLabel, { if (password.isNotBlank()) onConfirm(password) }, primary = true),
+            skipLabel?.let { MonoWindowButton(it, onSkip) },
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+        ),
     ) {
         StageFieldRow(
             icon = OwnTVIcon.PENCIL,
@@ -229,15 +230,16 @@ private fun ProfilePickerDialog(
     var pinFor by remember { mutableStateOf<ProfileEntity?>(null) }
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(pinFor == null) { if (pinFor == null) { withFrameNanos { }; runCatching { firstFocus.requestFocus() } } }
-    MonoPopupDialog(
-        onDismiss = onDismiss,
+    MonoActionPanel(
+        icon = OwnTVIcon.PERSON,
         title = stringResource(R.string.settings_backup_which_profiles),
-        body = stringResource(R.string.settings_backup_selected_profiles),
-        width = 520.dp,
-        buttons = {
-            PillButton(stringResource(R.string.common_cancel), onClick = onDismiss, primary = false)
-            PillButton(stringResource(R.string.settings_backup_continue), onClick = { if (ticked.isNotEmpty()) onConfirm(ticked) }, primary = true)
-        },
+        line = stringResource(R.string.settings_backup_selected_profiles),
+        onDismiss = onDismiss,
+        first = firstFocus,
+        buttons = listOf(
+            MonoWindowButton(stringResource(R.string.settings_backup_continue), { if (ticked.isNotEmpty()) onConfirm(ticked) }, primary = true),
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+        ),
     ) {
         profiles.forEachIndexed { i, p ->
             val locked = p.id in protectedIds && p.id != activeId
@@ -257,9 +259,7 @@ private fun ProfilePickerDialog(
                         else -> ticked = ticked + p.id
                     }
                 },
-                modifier = Modifier
-                    .padding(bottom = MonoThemeTokens.spacing.xs)
-                    .then(if (i == 0) Modifier.focusRequester(firstFocus) else Modifier),
+                modifier = if (i == 0) Modifier.focusRequester(firstFocus) else Modifier,
             )
         }
     }
@@ -309,13 +309,16 @@ internal fun SectionPickerDialog(
 ) {
     var selected by remember { mutableStateOf(initial) }
     val firstFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { withFrameNanos { }; runCatching { firstFocus.requestFocus() } }
-    MonoPopupDialog(
-        onDismiss = onDismiss, title = title, width = 560.dp,
-        buttons = {
-            PillButton(stringResource(R.string.common_cancel), onClick = onDismiss, primary = false)
-            PillButton(confirmLabel, onClick = { if (selected.isNotEmpty()) onConfirm(selected) }, primary = true)
-        },
+    MonoActionPanel(
+        icon = OwnTVIcon.BACKUP,
+        title = title,
+        line = null,
+        onDismiss = onDismiss,
+        first = firstFocus,
+        buttons = listOf(
+            MonoWindowButton(confirmLabel, { if (selected.isNotEmpty()) onConfirm(selected) }, primary = true),
+            MonoWindowButton(stringResource(R.string.common_cancel), onDismiss),
+        ),
     ) {
         MonoCheckOptionRow(
             label = stringResource(R.string.settings_backup_everything),
@@ -324,18 +327,17 @@ internal fun SectionPickerDialog(
             onToggle = { selected = if (selected.size == sections.size) emptySet() else sections.toSet() },
             modifier = Modifier.focusRequester(firstFocus),
         )
-        MonoMenuDivider()
+        MonoSidePanelDivider()
         sections.forEach { section ->
             MonoCheckOptionRow(
                 label = stringResource(sectionLabelRes(section)),
                 desc = stringResource(sectionDescriptionRes(section)),
                 checked = section in selected,
                 onToggle = { selected = if (section in selected) selected - section else selected + section },
-                modifier = Modifier.padding(bottom = MonoThemeTokens.spacing.xs),
             )
         }
         if (deviceSettings != null && BackupManager.Section.SETTINGS in selected) {
-            MonoMenuDivider()
+            MonoSidePanelDivider()
             MonoCheckOptionRow(
                 label = stringResource(R.string.settings_backup_device_settings),
                 desc = stringResource(R.string.settings_backup_device_settings_desc),
@@ -344,13 +346,14 @@ internal fun SectionPickerDialog(
             )
         }
         if (warnWithoutSources && selected.isNotEmpty() && BackupManager.Section.SOURCES !in selected) {
-            Spacer(Modifier.height(MonoThemeTokens.spacing.sm))
+            Spacer(Modifier.height(MonoListRhythm.HeadingToRows))
             MonoText(
                 text = stringResource(R.string.settings_backup_no_sources_warning),
                 style = MonoThemeTokens.typography.meta,
                 color = MonoThemeTokens.colors.error,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = panelWordsInset),
             )
         }
     }

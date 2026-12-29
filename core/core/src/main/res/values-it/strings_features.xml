@@ -5,7 +5,7 @@
     <string name="profiles_edit">Modifica profilo</string>
     <string name="profiles_name">Nome</string>
     <string name="profiles_name_hint">es. Alex</string>
-    <string name="profiles_avatar">AVATAR</string>
+    <string name="profiles_avatar">Avatar</string>
     <string name="profiles_avatar_own_picture">Una tua immagine</string>
     <string name="profiles_kids">Profilo per bambini</string>
     <string name="profiles_kids_description">Navigazione semplificata e sicura</string>
@@ -24,6 +24,9 @@
     <string name="profiles_save">Salva</string>
     <string name="profiles_gate_title">Chi sta guardando?</string>
     <string name="profiles_gate_subtitle">Ogni profilo ha i propri preferiti e la propria cronologia</string>
+    <string name="profiles_gate_new">Nuovo</string>
+    <string name="profiles_gate_pick_for_title">Scegli chi sta guardando per aprirlo</string>
+    <string name="profiles_gate_new_title">Un profilo per ognuno in casa</string>
     <string name="profiles_wrong_pin">PIN errato — riprova</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — inserisci il PIN</string>
     <string name="profiles_protected_edit">Ha un blocco del profilo o un blocco impostazioni. Inserisci uno dei due PIN per modificarlo.</string>
@@ -572,4 +575,15 @@
     <string name="sports_broadcasts_espn">Da ESPN (solo Stati Uniti)</string>
     <string name="sports_broadcasts_find_first">Usa Trova canali per elencare i canali della tua guida che trasmettono questa partita.</string>
     <string name="sports_broadcasts_none">Nessuna indicata</string>
+    <string name="sports_none_chosen">Nessuno</string>
+    <plurals name="sports_team_count">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> squadra</item>
+        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> squadre</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> squadre</item>
+    </plurals>
+    <plurals name="sports_leagues_chosen_of">
+        <item quantity="one"><xliff:g id="chosen">%1$d</xliff:g> su <xliff:g id="total">%2$d</xliff:g> scelta</item>
+        <item quantity="many"><xliff:g id="chosen">%1$d</xliff:g> su <xliff:g id="total">%2$d</xliff:g> scelte</item>
+        <item quantity="other"><xliff:g id="chosen">%1$d</xliff:g> su <xliff:g id="total">%2$d</xliff:g> scelte</item>
+    </plurals>
 </resources>

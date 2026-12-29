@@ -123,4 +123,16 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="library_files_hidden">Your files are hidden</string>
+    <string name="library_files_hidden_help">Allow storage access to see the videos and music on this device and on USB drives.</string>
+    <string name="library_files_allow">Allow access</string>
+    <string name="settings_dev_title">Developer</string>
+    <string name="settings_dev_help">Tools for testing the app. They are only in test builds.</string>
+    <string name="settings_dev_trending">Update trending now</string>
+    <string name="settings_dev_trending_help">Loads the trending films and series again for every playlist, without waiting for the next planned update.</string>
+    <string name="settings_about_app">The app</string>
+    <string name="settings_about_data">Posters and details</string>
+    <string name="settings_about_sent">What is sent</string>
+    <string name="settings_about_sent_help">The titles you browse are sent to TMDB to find posters and details.</string>
+    <string name="settings_about_code">Source code</string>
 </resources>

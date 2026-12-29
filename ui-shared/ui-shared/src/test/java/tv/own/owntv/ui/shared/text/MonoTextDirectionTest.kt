@@ -90,4 +90,13 @@ class MonoTextDirectionTest {
         )
         assertEquals(cases.map { it.parts }, drawn(cases))
     }
+
+    @Test
+    fun aSentenceThatStartsWithALatinNameRunsWithThePage() {
+        val parts = listOf("User", "اختياري")
+        val sentence = "User-Agent (اختياري)"
+        assertEquals(listOf(parts.reversed()), drawn(listOf(Case(sentence.inPageDirection(rtl = true), parts, rtl = true))))
+        assertEquals(sentence, sentence.inPageDirection(rtl = false))
+        assertEquals("Late News", "Late News".inPageDirection(rtl = true))
+    }
 }
