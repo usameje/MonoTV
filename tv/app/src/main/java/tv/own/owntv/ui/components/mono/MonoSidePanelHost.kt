@@ -31,6 +31,7 @@ import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.ui.shared.components.MonoPanelEdge
 import tv.own.owntv.ui.shared.components.MonoSidePanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
@@ -100,6 +101,7 @@ fun MonoSidePanelHost(
     }
     BackHandler { onBack() }
     val passKeys = LocalSidePanelKeys.current
+    val settled = LocalSettledPanel.current && edge == MonoPanelEdge.END
     OwnTVPopup(onDismissRequest = onBack, stageLayout = true, stageScaled = false) {
         CompositionLocalProvider(LocalMonoHint provides hints) {
             MonoSidePanel(
@@ -111,7 +113,7 @@ fun MonoSidePanelHost(
                 scrimModifier = Modifier.longPressMenuGuard(),
                 modifier = (if (passKeys != null) Modifier.onPreviewKeyEvent(passKeys) else Modifier).trapAllFocusExit()
                     // The panel sets its own width inside the safe margins; fixing the outer width overrules it.
-                    .width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2),
+                    .then(if (settled) Modifier else Modifier.width(width + MonoThemeTokens.spacing.tvSafeHorizontal * 2)),
                 enterSpec = ownTvTween(MonoSidePanelDefaults.SlideMs),
                 header = header ?: icon?.let { { MonoPanelHeading(it, title, line) } },
                 edge = edge,

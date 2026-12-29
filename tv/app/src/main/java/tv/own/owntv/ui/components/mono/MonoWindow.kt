@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -37,13 +38,14 @@ private val WindowIcon = 64.dp
 private val WindowIconLine = 3.7.dp
 private val LineWidth = 320.dp
 
-/** One button of a window. [focused] marks the one the window opens on. */
+/** One button of a window. [focused] marks the one the window opens on; [primary] gives it the accent fill at rest. */
 class MonoWindowButton(
     val label: String,
     val onClick: () -> Unit,
     val focused: Boolean = false,
     val icon: OwnTVIcon? = null,
     val enabled: Boolean = true,
+    val primary: Boolean = false,
 )
 
 /**
@@ -130,15 +132,23 @@ fun MonoWindowButtons(buttons: List<MonoWindowButton>, first: FocusRequester = r
             buttons.forEachIndexed { index, button ->
                 // Keep the marked button's node and focus if another button is inserted before it.
                 key(if (index == start) -1 else index) {
-                    PillButton(
-                        text = button.label,
-                        onClick = button.onClick,
-                        enabled = button.enabled,
-                        translucent = true,
-                        horizontalPadding = MonoThemeTokens.spacing.md,
-                        modifier = if (index == start) Modifier.focusRequester(first) else Modifier,
-                        leadingIcon = button.icon?.let { { tint -> OwnTVIcon(it, tint, Modifier.size(18.dp)) } },
-                    )
+                    val draw: @Composable () -> Unit = {
+                        PillButton(
+                            text = button.label,
+                            onClick = button.onClick,
+                            primary = button.primary,
+                            enabled = button.enabled,
+                            translucent = !button.primary,
+                            horizontalPadding = MonoThemeTokens.spacing.md,
+                            modifier = if (index == start) Modifier.focusRequester(first) else Modifier,
+                            leadingIcon = button.icon?.let { { tint -> OwnTVIcon(it, tint, Modifier.size(18.dp)) } },
+                        )
+                    }
+                    if (button.primary) {
+                        CompositionLocalProvider(LocalPopupButtons provides false, content = draw)
+                    } else {
+                        draw()
+                    }
                 }
             }
         },

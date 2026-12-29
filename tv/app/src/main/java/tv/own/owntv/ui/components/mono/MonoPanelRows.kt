@@ -29,6 +29,7 @@ import tv.own.owntv.core.i18n.horizontalDirection
 import tv.own.owntv.features.settings.mono.MonoToggle
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.shared.components.LocalOnFocusFill
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.components.MonoSidePanelRow
 import tv.own.owntv.ui.shared.text.MonoText
@@ -41,17 +42,30 @@ private val ArrowGap = 6.dp
 /** The head of a side panel that explains itself: a small [icon], the title and one muted [line]. */
 @Composable
 fun MonoPanelHeading(icon: OwnTVIcon, title: String, line: String?) {
+    val settled = LocalSettledPanel.current
     val colors = MonoThemeTokens.colors
     val type = MonoThemeTokens.typography
+    val inset = if (settled) MonoSidePanelDefaults.SettledRowInset else MonoSidePanelDefaults.TextInset
+    val bottom = if (settled) MonoSidePanelDefaults.SettledTitleBottomGap else MonoThemeTokens.spacing.md
+    val titleStyle = if (settled) {
+        monoHeadingStyle().copy(
+            fontSize = MonoSidePanelDefaults.SettledTitleSize,
+            lineHeight = MonoSidePanelDefaults.SettledTitleLineHeight,
+        )
+    } else {
+        type.heading
+    }
     Row(
-        Modifier.fillMaxWidth().padding(
-            start = MonoSidePanelDefaults.TextInset, end = MonoSidePanelDefaults.TextInset, bottom = MonoThemeTokens.spacing.md,
-        ),
+        Modifier.fillMaxWidth().padding(start = inset, end = inset, bottom = bottom),
         horizontalArrangement = Arrangement.spacedBy(MonoThemeTokens.spacing.md),
     ) {
-        OwnTVIcon(icon, colors.onBackground, Modifier.padding(top = 1.dp).size(22.dp))
+        OwnTVIcon(
+            icon,
+            colors.onBackground,
+            Modifier.padding(top = if (settled) 3.dp else 1.dp).size(if (settled) 24.dp else 22.dp),
+        )
         Column(Modifier.weight(1f)) {
-            MonoText(title, style = type.heading, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            MonoText(title, style = titleStyle, color = colors.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!line.isNullOrBlank()) {
                 MonoText(
                     line, style = type.meta, color = colors.onSurfaceMuted, modifier = Modifier.padding(top = MonoThemeTokens.spacing.xs),
@@ -65,13 +79,12 @@ fun MonoPanelHeading(icon: OwnTVIcon, title: String, line: String?) {
 /** A muted note between a panel's rows and its buttons. */
 @Composable
 fun MonoPanelNote(text: String, modifier: Modifier = Modifier, error: Boolean = false) {
+    val inset = if (LocalSettledPanel.current) MonoSidePanelDefaults.SettledRowInset else MonoSidePanelDefaults.TextInset
     MonoText(
         text,
         style = MonoThemeTokens.typography.meta,
         color = if (error) MonoThemeTokens.colors.error else MonoThemeTokens.colors.onSurfaceMuted,
-        modifier = modifier.fillMaxWidth().padding(
-            start = MonoSidePanelDefaults.TextInset, end = MonoSidePanelDefaults.TextInset, top = MonoThemeTokens.spacing.sm,
-        ),
+        modifier = modifier.fillMaxWidth().padding(start = inset, end = inset, top = MonoThemeTokens.spacing.sm),
     )
 }
 

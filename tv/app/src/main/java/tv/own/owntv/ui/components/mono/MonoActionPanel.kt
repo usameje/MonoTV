@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tv.own.owntv.ui.components.LocalTvImeMetrics
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 
 /** Set inside a [MonoActionPanel]: a form row there is drawn as one of the panel's rows. */
@@ -48,10 +49,11 @@ internal fun MonoActionPanel(
 ) {
     MonoSidePanelHost(title = title, onBack = onDismiss, icon = icon, line = line, scrollable = false, initialFocus = first, focusKey = focusKey, width = width) {
         val ime = LocalTvImeMetrics.current
+        val rowGap = if (LocalSettledPanel.current) 0.dp else MonoSidePanelDefaults.RowGap
         CompositionLocalProvider(LocalPanelRows provides true, LocalPopupButtons provides true) {
             Column(
                 Modifier.weight(1f, fill = false).then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
-                verticalArrangement = Arrangement.spacedBy(MonoSidePanelDefaults.RowGap),
+                verticalArrangement = Arrangement.spacedBy(rowGap),
                 content = content,
             )
             if (ime.visible) {

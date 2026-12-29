@@ -26,6 +26,7 @@ import tv.own.owntv.features.settings.SubtitleStylePage
 import tv.own.owntv.features.settings.WeatherSettingsScreen
 import tv.own.owntv.features.settings.lock.SettingsGate
 import tv.own.owntv.features.sports.SportsSettingsScreen
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
 
 /** What another part of the app asks Settings to open with. */
 internal data class SettingsLinks(
@@ -42,6 +43,37 @@ internal data class SettingsLinks(
  */
 @Composable
 internal fun SettingsHome(
+    uiZoomPercent: Int,
+    onSetZoom: (Int) -> Unit,
+    links: SettingsLinks,
+    who: SettingsWho,
+    gate: SettingsGate,
+    onFocusBar: () -> Unit,
+    onBack: () -> Unit,
+    onOpenSportsTeam: (FollowedTeam) -> Unit,
+    onOpenDownloads: () -> Unit,
+    onEntryHook: ((() -> Boolean)?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    CompositionLocalProvider(LocalSettledPanel provides true) {
+        SettingsHomeContent(
+            uiZoomPercent = uiZoomPercent,
+            onSetZoom = onSetZoom,
+            links = links,
+            who = who,
+            gate = gate,
+            onFocusBar = onFocusBar,
+            onBack = onBack,
+            onOpenSportsTeam = onOpenSportsTeam,
+            onOpenDownloads = onOpenDownloads,
+            onEntryHook = onEntryHook,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun SettingsHomeContent(
     uiZoomPercent: Int,
     onSetZoom: (Int) -> Unit,
     links: SettingsLinks,

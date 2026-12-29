@@ -42,8 +42,8 @@ import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.ui.components.ToastKind
 import tv.own.owntv.ui.components.rememberInAppToast
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
-import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.features.live.LocalChannelNames
 import tv.own.owntv.features.live.LocalMeasuredSizes
 
@@ -174,23 +174,23 @@ internal fun ShellOverlayHost(
                 )
             }
             if (state.showAvatarChooser) {
-                ProfilePictureChooser(
-                    hasImage = avatarPath.isNotBlank(),
-                    onPicked = { file -> onSetCustomAvatar(file); state.showAvatarChooser = false },
-                    onClear = { onClearCustomAvatar(); state.showAvatarChooser = false },
-                    onDismiss = { state.showAvatarChooser = false },
-                )
-            }
-            if (state.showPlaylistPicker) {
-                OwnTVPopup(onDismissRequest = { state.showPlaylistPicker = false }, stageLayout = true) {
-                    StagePlaylistMenu(
-                        playlists = playlists,
-                        activeId = activePlaylistId,
-                        onSelect = onSelectPlaylist,
-                        onResync = { shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists }) },
-                        onDismiss = { state.showPlaylistPicker = false },
+                CompositionLocalProvider(LocalSettledPanel provides true) {
+                    ProfilePictureChooser(
+                        hasImage = avatarPath.isNotBlank(),
+                        onPicked = { file -> onSetCustomAvatar(file); state.showAvatarChooser = false },
+                        onClear = { onClearCustomAvatar(); state.showAvatarChooser = false },
+                        onDismiss = { state.showAvatarChooser = false; state.showAvatarPicker = true },
                     )
                 }
+            }
+            if (state.showPlaylistPicker) {
+                StagePlaylistMenu(
+                    playlists = playlists,
+                    activeId = activePlaylistId,
+                    onSelect = onSelectPlaylist,
+                    onResync = { shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists }) },
+                    onDismiss = { state.showPlaylistPicker = false },
+                )
             }
 
             ShellGuideMatchToast(state)

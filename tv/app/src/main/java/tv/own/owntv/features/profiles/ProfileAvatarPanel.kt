@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -37,13 +37,18 @@ import tv.own.owntv.ui.components.mono.MonoActionPanel
 import tv.own.owntv.ui.components.mono.MonoSidePanelItem
 import tv.own.owntv.ui.components.mono.monoFocusBorder
 import tv.own.owntv.ui.components.mono.monoFocusScale
+import tv.own.owntv.ui.shared.components.LocalSettledPanel
 import tv.own.owntv.ui.shared.components.MonoCheckMark
+import tv.own.owntv.ui.shared.components.MonoSidePanelDefaults
 import tv.own.owntv.ui.shared.profile.ProfileFaceIds
 import tv.own.owntv.ui.shared.theme.MonoThemeTokens
 
-private const val COLUMNS = 5
-private val TILE = 60.dp
-private val TILE_CHECK = 18.dp
+private const val COLUMNS = 4
+private val TILE = 64.dp
+private val TILE_RING_ROOM = 6.dp
+private val TILE_GAP = 16.dp
+private val TILE_CHECK = 22.dp
+private val TILE_CHECK_RIM = 2.dp
 
 /** The avatar ids in the grid: the letter tile, the old tile when kept, then the 20 faces. */
 internal fun avatarChoices(selectedId: Int): List<Int> =
@@ -66,30 +71,32 @@ internal fun ProfileAvatarPanel(
     val chosenId = selectedId.takeIf { picturePath.isBlank() && it in choices }
     val ownFocus = remember { FocusRequester() }
     val chosenFocus = remember { FocusRequester() }
-    MonoActionPanel(
-        icon = OwnTVIcon.PERSON,
-        title = title,
-        line = null,
-        onDismiss = onDismiss,
-        first = if (chosenId != null) chosenFocus else ownFocus,
-    ) {
-        MonoSidePanelItem(
-            text = stringResource(R.string.profiles_avatar_own_picture),
-            icon = OwnTVIcon.IMAGE,
-            checked = picturePath.isNotBlank(),
-            opens = true,
-            onClick = onOwnPicture,
-            modifier = Modifier.focusRequester(ownFocus),
-        )
-        AvatarGrid(
-            choices = choices,
-            chosenId = chosenId,
-            name = name,
+    CompositionLocalProvider(LocalSettledPanel provides true) {
+        MonoActionPanel(
+            icon = OwnTVIcon.PERSON,
             title = title,
-            ownFocus = ownFocus,
-            chosenFocus = chosenFocus,
-            onSelect = onSelect,
-        )
+            line = null,
+            onDismiss = onDismiss,
+            first = if (chosenId != null) chosenFocus else ownFocus,
+        ) {
+            MonoSidePanelItem(
+                text = stringResource(R.string.profiles_avatar_own_picture),
+                icon = OwnTVIcon.IMAGE,
+                checked = picturePath.isNotBlank(),
+                opens = true,
+                onClick = onOwnPicture,
+                modifier = Modifier.focusRequester(ownFocus),
+            )
+            AvatarGrid(
+                choices = choices,
+                chosenId = chosenId,
+                name = name,
+                title = title,
+                ownFocus = ownFocus,
+                chosenFocus = chosenFocus,
+                onSelect = onSelect,
+            )
+        }
     }
 }
 
@@ -103,15 +110,17 @@ private fun AvatarGrid(
     chosenFocus: FocusRequester,
     onSelect: (Int) -> Unit,
 ) {
-    val spacing = MonoThemeTokens.spacing
+    val rowInset = if (LocalSettledPanel.current) MonoSidePanelDefaults.SettledRowInset else MonoSidePanelDefaults.TextInset
+    // Each cell carries TILE_RING_ROOM around the circle so BringIntoView includes the focus ring; subtract it so col 0 lines up with rows above.
+    val gridInset = (rowInset - TILE_RING_ROOM).coerceAtLeast(0.dp)
     Column(
-        Modifier.fillMaxWidth().padding(vertical = spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        Modifier.fillMaxWidth().padding(start = gridInset, end = gridInset, top = 16.dp, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(TILE_GAP),
     ) {
         choices.chunked(COLUMNS).forEachIndexed { rowIndex, row ->
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(TILE_GAP, Alignment.Start),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 row.forEachIndexed { column, id ->
@@ -127,7 +136,6 @@ private fun AvatarGrid(
                         onSelect = onSelect,
                     )
                 }
-                repeat(COLUMNS - row.size) { Spacer(Modifier.size(TILE)) }
             }
         }
     }
@@ -145,6 +153,7 @@ private fun AvatarTile(
     onSelect: (Int) -> Unit,
 ) {
     val colors = MonoThemeTokens.colors
+    val panelBg = if (LocalSettledPanel.current) colors.background else colors.popupSurface
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val focusModifier = Modifier
@@ -153,25 +162,32 @@ private fun AvatarTile(
     Box(
         focusModifier
             .zIndex(if (focused) 1f else 0f)
-            .size(TILE)
-            .monoFocusScale(focused)
-            .monoFocusBorder(focused, CircleShape, colors.accent)
-            .background(if (id == -1) colors.accent else colors.surfaceVariant, CircleShape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.RadioButton,
-                onClick = { onSelect(id) },
-            )
-            .semantics {
-                selected = isChosen
-                contentDescription = spoken
-            },
+            .clickable(interactionSource = interaction, indication = null, role = Role.RadioButton, onClick = { onSelect(id) })
+            .semantics { selected = isChosen; contentDescription = spoken }
+            .padding(TILE_RING_ROOM),
         contentAlignment = Alignment.Center,
     ) {
-        ProfilePortrait(avatarId = id, name = name, picturePath = "", modifier = Modifier.fillMaxSize())
-        if (isChosen) {
-            MonoCheckMark(Color.White, Modifier.align(Alignment.BottomEnd).background(colors.background, CircleShape).size(TILE_CHECK))
+        Box(Modifier.size(TILE).monoFocusScale(focused), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .monoFocusBorder(focused, CircleShape, colors.accent)
+                    .background(if (id == -1) colors.accent else colors.surfaceVariant, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                ProfilePortrait(avatarId = id, name = name, picturePath = "", modifier = Modifier.fillMaxSize())
+            }
+            if (isChosen) {
+                // Overlay outside the bordered portrait so the focus ring never cuts into the check.
+                MonoCheckMark(
+                    tint = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(TILE_CHECK)
+                        .background(panelBg, CircleShape)
+                        .padding(TILE_CHECK_RIM),
+                )
+            }
         }
     }
 }
